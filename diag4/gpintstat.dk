@@ -1,0 +1,675 @@
+#deck gpintstat
+jobname=gpintstat ; time=$gptime ; memory=$memory2
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   sk - merge gpint.dk, mslpr_eta.dk and gpstats.dk
+#
+#                gpintstat             ec,fm,gjb,dl,sk - Nov 25/08 - sk
+#   ---------------------------------- compute and save Q,T,Z,U,V,W,VR on
+#                                      pressure grids
+
+#   ---------------------------------- spectral sigma case.
+
+      if [ "$datatype" = "specsig" ] ; then
+.        spfiles.cdk
+         if [ "$moist" = " SL3D" -o "$moist" = " SLQB" ] ; then
+.           ggfiles.cdk
+         fi
+                                       # get q, t, and z on pressure grid.
+
+ccc      select npaksp ssphis sslnsp
+         cofagg ssphis gsphis
+         cofagg sslnsp gslnsp
+         if [ "$moist" = " SL3D" -o "$moist" = " SLQB" ] ; then
+ccc         select npakgg gses
+         else
+ccc         select npaksp sses
+            cofagg sses   gses
+         fi
+
+                                       # calculate gstemp.
+
+         if [ "$gcmtsav" = on ] ; then
+ccc         select npaksp sstemp
+         else
+ccc         select npaksp ssphi
+            ctemps ssphis ssphi sstemp
+         fi
+         cofagg sstemp gstemp
+                                       # calculates gsshum, gsrhum.
+
+         gshumh gses gstemp gslnsp gsshum gsrhum
+
+         if [ "$gcmtsav" = on ] ; then
+                                       # calculate gsphi.
+            xlin gsshum gsrgasm
+            taphi gstemp gsphis gslnsp gsrgasm gsphi
+
+                                       # calculate phi and t on pressure grid.
+
+            gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
+         else
+                                       # calculate gsphi.
+            cofagg ssphi gsphi
+                                       # calculate phi and t on pressure grid.
+
+            gsapzl gsphi gsphis gslnsp gpphi gpt
+
+         fi
+                                       # calculate msl pressure
+
+         gsmslph gstemp gslnsp gsphis pmsl
+
+                                       # calculate q on pressure grid.
+
+         gsapl gsshum gslnsp gpq
+                                       # calculate u and v on pressure grid.
+
+ccc      select npaksp ssvort ssdiv
+         cwinds ssvort ssdiv ssbigu ssbigv
+         cofagg ssbigu gsu
+         cofagg ssbigv gsv
+         gsapl gsu gslnsp gpu
+         gsapl gsv gslnsp gpv
+
+                                       # calculate w on pressure grid.
+
+         if [ "$wxstats" = "on" ] ; then
+            if [ "$gcm2plus" = on ] ; then
+               gsomgah sslnsp sstemp ssvort ssdiv gsomeg
+            fi
+            if [ "$gcm1" = on ] ; then
+               gsomega sslnsp ssvort ssdiv gsomeg
+            fi
+            gsapl gsomeg gslnsp gpw
+         fi
+                                       # calculate vorticity
+         gwtqd  gpu gpv spvort spdiv
+         cofagg spvort gpvort
+      fi
+
+#   ---------------------------------- spectral pressure case.
+
+      if [ "$datatype" = "specpr" ] ; then
+.        spfiles.cdk
+                                       # calculate q,t,phi on pressure grid.
+
+ccc      select npaksp spphi sptemp spshum
+         cofagg spphi  gpphi
+         cofagg sptemp gpt
+         cofagg spshum gpq
+
+                                       # calculate u and v on pressure grid.
+
+ccc      select npaksp spvort spdiv
+         cwinds spvort spdiv spbigu spbigv
+         cofagg spbigu gpu
+         cofagg spbigv gpv
+                                       # calculate w on pressure grid.
+
+         if [ "$wxstats" = "on" ] ; then
+ccc       select npaksp spomeg
+          cofagg spomeg gpw
+         fi
+                                       # calculate vorticity
+         cofagg spvort gpvort
+      fi
+
+#   ---------------------------------- grid pressure case.
+      if [ "$datatype" = "gridpr" ] ; then
+.        ggfiles.cdk
+ccc      select npakgg gpt gpq gpphi gpu gpv
+         if [ "$wxstats" = "on" ] ; then
+ccc       select npakgg gpw
+         fi
+                                       # calculate vorticity
+
+         gwtqd  gpu gpv spvort spdiv
+         cofagg spvort gpvort
+      fi
+
+#   ---------------------------------- grid sigma case.
+      if [ "$datatype" = "gridsig" ] ; then
+.        ggfiles.cdk
+                                       # calculate q,t,phi on pressure grid.
+
+ccc      select npakgg gses gstemp gslnsp gsphis
+         if [ "$rcm" = "on" ] ; then
+            calpres gstemp gslnsp gsphis _ lnpm lnpt lnpht
+            gsapl gses gslnsp x lnpt
+            newnam x gpq
+            rm gses x lnpht
+                                       # should convert to using taphi
+
+            gcaptp gstemp gsphis gslnsp gpphi gpt lnpt lnpm
+
+                                       # calculate msl pressure
+
+            gsmslph gstemp gslnsp gsphis mslp lnpt
+            xlin mslp pmsl
+            rm mslp
+         else
+            gshumh gses gstemp gslnsp gsshum gsrhum
+            gsapl gsshum gslnsp gpq
+            rm gses gsrhum
+            if [ "$gcmtsav" = on ] ; then
+               xlin gsshum gsrgasm
+               taphi gstemp gsphis gslnsp gsrgasm gsphi
+               gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
+               rm gsshum gsrgasm
+            else
+ccc            select npakgg gsphi
+               gsapzl gsphi gsphis gslnsp gpphi gpt
+            fi
+                                       # calculate msl pressure
+
+            gsmslph gstemp gslnsp gsphis pmsl
+            rm gsphi gstemp gsphis
+         fi
+                                       # calculate u and v on pressure grid.
+ccc      select npakgg gsu gsv
+         if [ "$rcm" = "on" ] ; then
+                                       # calculate grid parameters pi, pj.
+echo " &config
+             clat     = $clat
+             clon     = $clon
+             ni       = $ni
+             nj       = $nj
+             d60      = $d60
+             xaxis    = $xaxis
+ &end " > psgrid_in
+
+            psgrid psgrid_in psgrid_out
+
+                                       # put pi and pj into the environment.
+.           psgrid_out
+            rm psgrid_in psgrid_out
+
+                                       # calculate map scale factor.
+
+            echo "          $ni$nj$PI$PJ$d60" > .ic_calmap
+            calmap dummy mapscale fcoriolis input=.ic_calmap
+            rm dummy fcoriolis
+
+                                       # interpolate map factors on type F-type
+                                       # points to Q-type on horizontal grid.
+
+            barx mapscale   dummy mapscale_v
+            bary mapscale_v dummy mapscale_q
+            rm dummy mapscale_v
+                                       # interpolate model winds on type U-type
+                                       # points to Q-type on horizontal grid.
+            barx gsu dummy bu_q
+            bary gsv dummy bv_q
+            rm gsu gsv dummy
+                                       # do the vertical interpolation and
+                                       # and apply the mapscale factor.
+
+                                       # first, do for u.
+            gsapl bu_q gslnsp gpbu lnpm
+            gmlt gpbu mapscale_q x
+            newnam x pu
+            rm x bu_q
+
+                                       # do the same for v.
+            gsapl bv_q gslnsp gpbv lnpm
+            gmlt gpbv mapscale_q x
+            newnam x pv
+            rm x bv_q lnpm
+                                       # finally, rotate winds on P.S. grid
+                                       # to real winds.
+            pswinds pu pv gpu gpv
+            rm pu pv
+         else
+            gsapl gsu gslnsp gpu
+            gsapl gsv gslnsp gpv
+            rm gsu gsv
+         fi
+                                       # calculate w on pressure grid.
+ccc      select npakgg gsw
+         if [ "$rcm" = "on" ] ; then
+                                       # note that gsw from rcm is vertical
+                                       # velocity (not omega).
+           gsapl gsw gslnsp gpsw lnpt
+                                       # convert to omega.
+           rgopr gpt alpha
+           div gpsw alpha x
+           xlin x gpw
+           rm gsw x lnpt alpha gslnsp gpsw
+         else
+           gsapl gsw gslnsp gpw
+           rm gsw
+         fi
+                                       # calculate vorticity
+         if [ "$rcm" = "on" ] ; then
+            barx gpbv dummy bv_u
+            bary gpbu dummy bu_v
+
+            dely bu_v dummy dybu
+            delx bv_u dummy dxbv
+            sub dxbv dybu field
+            rm gpbu gpbv bu_v bv_u dxbv dybu
+
+            newnam field rot
+
+            square mapscale_q map2
+            gmlt rot map2 gpvort
+            rm field rot map2
+         else
+            gwtqd  gpu gpv spvort spdiv
+            cofagg spvort gpvort
+         fi
+      fi
+
+#   ---------------------------------- get time-averaged beta for zonal averaging
+
+      lzon="    0"
+      if [ "$rcm" != "on" ] ; then
+        lzon="    1"
+#                                      try first to access it directly
+
+        access beta ${flabel}_gptbeta na
+        if [ ! -s beta ] ; then
+#                                      if not available, get it from gp file
+           access oldgp ${flabel}gp
+           echo "XFIND.        $d" | ccc xfind oldgp beta
+        fi
+      fi
+
+#                                      set vertical velocity switch
+      lw="    0"
+      if [ "$wxstats" = "on" ]; then
+        lw="    1"
+      fi
+
+#   ---------------------------------- compute gp statistics
+      luvw="    1"
+      lbeta="    1"
+      if [ "$stat2nd" != "off" ] ; then
+	lstat="    1"
+	ldt="    1"
+      else
+	lstat="    0"
+	ldt="    0"
+      fi
+      echo "          $luvw$lw$ldt$lzon$lbeta$lstat$delt" > .ic_gpxstat
+      gpxstat beta gpu gpv gpw gpq gpt gpphi gpvort new_gp new_xp input=.ic_gpxstat
+
+#   ---------------------------------- compute PMSL statistics
+
+      mv pmsl PMSL
+      statsav PMSL new_gp new_xp $stat2nd
+
+#   ---------------------------------- save results.
+
+      if [ ! -s oldgp ] ; then
+        access oldgp ${flabel}gp
+      fi
+      xjoin  oldgp new_gp newgp
+      save   newgp ${flabel}gp
+      delete oldgp
+
+      if [ "$rcm" != "on" ] ; then
+        access oldxp ${flabel}xp
+        xjoin  oldxp new_xp newxp
+        save   newxp ${flabel}xp
+        delete oldxp
+      fi
+
+#   ---------------------------------- save qp files.
+
+.     tmpsave.cdk
+      save gpq   ${flabel}_gpq
+      save gpphi ${flabel}_gpz
+      save gpt   ${flabel}_gpt
+      save gpu   ${flabel}_gpu
+      save gpv   ${flabel}_gpv
+      if [ "$wxstats" = "on" ] ; then
+        save gpw   ${flabel}_gpw
+      fi
+      save gpvort ${flabel}_gpvr
+      save PMSL ${flabel}_pmsl
+
+#   ---------------------------------- save gs files (only for specsig)
+
+      if [ "$datatype" = "specsig" -a "$gssave" = "on" ] ; then
+        save gsshum ${flabel}_gsq
+        save gsphi  ${flabel}_gsz
+        save gstemp ${flabel}_gst
+        save gsu    ${flabel}_gsu
+        save gsv    ${flabel}_gsv
+        if [ "$wxstats" = "on" ] ; then
+          save gsomeg ${flabel}_gsw
+        fi
+      fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 GPINTSTAT  --------------------------------------------------------- GPINTSTAT
+if [ "$datatype" = "specsig" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME PHIS LNSP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES
+if [ "$moist" != " SL3D" -a "$moist" != " SLQB" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+fi
+if [ "$gcmtsav" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $t1 $t2 $t3 LEVS-9001 1000      TEMP
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $t1 $t2 $t3 LEVS-9001 1000       PHI
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSHUMH.   $coord$moist$plid$sref$spow
+if [ "$gcmtsav" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.      174.52032    287.04 RGAS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TAPHI.    $coord$lay$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSMSLPH       6.5E-3    0$lay$coord$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL(Q)  $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL(U)  $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL(V)  $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+if [ "$wxstats" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSOMEGA/H $lon$lat$npg$coord$plid$lay
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL(W)  $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD.    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+fi
+if [ "$datatype" = "specpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME  PHI TEMP SHUM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
+if [ "$wxstats" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME OMEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+fi
+if [ "$datatype" = "gridpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME TEMP SHUM  PHI
+SELECT        U    V
+if [ "$wxstats" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME OMEG
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD.    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+fi
+if [ "$datatype" = "gridsig" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES TEMP LNSP PHIS
+if [ "$rcm" = "on" ] ; then  # gridsig q,t,phi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CALPRES   $htoit$tmoyen
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL     $plv        0.        0.$coord
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SHUM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GCAPTP    ${plv}${htoit}${tmoyen}        0.    6.5E-3
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSMSLPH       6.5E-3    0$lay$coord$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.01
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSHUMH.   $coord$moist$plid$sref$spow
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+if [ "$gcmtsav" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.      174.52032    287.04 RGAS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TAPHI.    $coord$lay$plid
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSMSLPH       6.5E-3    0$lay$coord$plid
+fi
+if [ "$rcm" = "on" ] ; then  # gridsig u v
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   BU   BV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARX       0 interpole 4
+BARX2     $ni
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARY       0 interpole 4
+BARY2     $nj
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARX       0 interpole 4
+BARX2     $ni
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARY       0 interpole 4
+BARY2     $nj
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL     $plv        0.        0.$coord
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL     $plv        0.        0.$coord
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+PSWINDS   $clon$clat$d60$xaxis$khem
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME    U    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
+if [ "$rcm" = "on" ] ; then  # gridsig omega
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   SW
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL     $plv        0.        0.$coord
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN        -9.80616        0.    W
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME OMEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
+if [ "$rcm" = "on" ] ; then  # gridsig vorticity
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARX       1 interpole 4
+BARX2     $ni
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARY       1 interpole 4
+BARY2     $nj
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DELY       0
+DELY2     $nj$d60
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DELX       0
+DELX2     $ni$d60
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     VORT
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD.    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+fi
+fi
+end_of_data
+
+. endjcl.cdk

@@ -1,0 +1,114 @@
+#comdeck parmxtrct
+#
+# Extract from "parmsub.in" file "CPP_I", (if defined).
+#                 parmxtrct            FM - Apr 09/08 - FM. -----------parmxtrct
+
+#  ----------------------------------- From the "PARMSUB" section "parmsub.in" 
+#                                      create "txt2binm.in" file which will be
+#                                      used later on to generate "PARM" named
+#                                      binary record, and (if applicable) 
+#                                      create similarly, from the critical 
+#                                      section, "txt2binc.in" file for 
+#                                      generating "PARC" named binary record.
+#                                      Extract as well from "parmsub.in" file
+#                                      "CPP_I" (if defined).
+#                                      Also, a validation check is performed 
+#                                      on "delt" parameter setting.
+#                                      Note: "parmsub" section lines used to
+#                                            build "PARM/PARC" named binary 
+#                                            record are expected to be within
+#                                            128 characters in length. 
+
+(\rm -f critical0 txt2binc.in txt2binm.in || : )
+
+if [ -s "parmsub.in" ] ; then
+
+ # Force an abort if any "parmsub" line exceeds 128 characters long.
+ 
+ $AWK '{ print substr($0,1,128)}' parmsub.in > c128_parmsub.in
+
+ diff parmsub.in c128_parmsub.in > /dev/null && C128_Test_Passed='true' || C128_Test_Passed='false'
+
+ if [ "$C128_Test_Passed" != 'true' ] ; then
+   echo "" ; echo "parmxtrct: Sorry; detected parmsub lines exceeding 128 characters long:" ; echo "" 
+   touch haltit
+   (echo "" ; echo "parmxtrct: Sorry; detected parmsub lines exceeding 128 characters long:" ; echo "") >> haltit
+   diff parmsub.in c128_parmsub.in || :
+   diff parmsub.in c128_parmsub.in >> haltit || :
+   exit 1
+ fi
+
+ unset C128_Test_Passed
+
+ # Check for and extract a no-empty critical section into
+ # "critical0" local file.
+ 
+ sed -n '
+  /^ *## *[Pp][Aa][Rr][Cc]/,${
+    /^ *$/d
+   s/ *$//
+    /^ *## *[Pp][Aa][Rr][Cc]/!w critical0
+  }' parmsub.in
+
+ # Check for and extract CCP_I file contents,(if defined),
+ # in parmsub.in
+ 
+ sed -n '
+  /^ *## *[Cc][Pp][Pp]_[Ii]_[Ss][Tt][Aa][Rr][Tt]/,/^ *## *[Cc][Pp][Pp]_[Ii]_[Ee][Nn][Dd]/{
+    /^ *## *[Cc][Pp][Pp]_[Ii]_/!w CPP_I
+  }' parmsub.in
+
+ # setup for "PARM" record.
+
+ echo "cat > txt2binm.in <<'..end_of_parm'" > txt2binm.in
+ echo ' +PARM' >> txt2binm.in
+ cat c128_parmsub.in >> txt2binm.in
+ echo '..end_of_parm' >> txt2binm.in
+
+ # Since the critical section is not empty, ensure "delt"
+ # definition is based on 9 characters string long, and 
+ # maintain "delt" further operational use to be 6 characters
+ # long string by propagating the shorter setting in the
+ # bottom of "parmsub.in" local file.
+
+ chkdelt &&
+ chkdelt_test_ok='yes' || 
+ chkdelt_test_ok='no'
+   
+ # abort if any abnormality is detected in chkdelt.
+ 
+ if [ -s "haltit" -o "$chkdelt_test_ok" != 'yes' ] ; then
+  abort='yes'
+  exit 1
+ else
+  unset chkdelt_test_ok || :
+ fi
+
+ if [ -s "critical0" ] ; then
+
+  # setup for "PARC" record.
+
+  echo "cat > txt2binc.in <<'..end_of_parc'" > txt2binc.in
+  echo ' +PARC' >> txt2binc.in
+  $AWK '{ print substr($0,1,128)}' critical0 >> txt2binc.in
+  echo '..end_of_parc' >> txt2binc.in
+
+  (\rm -f critical0 || : )
+
+ fi
+
+
+
+else
+
+ # Force an abort if no parmsub section based "parmsub.in" file 
+ # is present ...
+
+ ls -ld parmsub.in 
+ touch haltit
+ echo "" ; echo " Sorry: parmsub section should not be empty!" 
+ (echo "" ; echo " Sorry: parmsub section should not be empty!") >> haltit
+ exit 1
+
+fi
+#  ....................................................................parmxtrct

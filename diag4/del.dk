@@ -1,0 +1,118 @@
+#deck del
+jobname=del ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+#   fm: Added "deletgps.cdk" and "deletsp.cdk" calls.
+#   sk: save daily _ps (instead of _gpps), _gslnsp, _gpbeta, and _gptbeta
+#
+#                  del                 gjb,ec,sk - Dec 18/08 - sk,fm
+#   ---------------------------------- compute delhat and beta.
+
+#   ---------------------------------- remove temporary "gp","gs","sp" files and
+#                                      splitted variables to ensure a clean start.
+.     deletgps.cdk
+.     deletsp.cdk
+.     delsplt.cdk
+
+      if [ "$datatype" = "specsig" ] ; then
+#   ---------------------------------- spectral sigma case.
+.        spfiles.cdk
+.        delhat.cdk
+      fi
+
+      if [ "$datatype" = "specpr" ] ; then
+#   ---------------------------------- spectral pressure case.
+.        spfiles.cdk
+.        delhato.cdk
+      fi
+
+      if [ "$datatype" = "gridpr" ] ; then
+#   ---------------------------------- gp grid pressure case.
+.        ggfiles.cdk
+.        delhato.cdk
+      fi
+
+      if [ "$datatype" = "gridsig" ] ; then
+#   ---------------------------------- grid sigma case.
+.        ggfiles.cdk
+.        delhat.cdk
+      fi
+
+#   ---------------------------------- PS statitsics
+      mv sfpr1 PS
+      statsav PS new_gp new_xp $stat2nd
+      
+#   ---------------------------------- time averages of other variables.
+      timavg gsphis tgsphis
+      timavg del1   tdel
+      timavg beta1  tbet
+
+      if [ "$rcm" != "on" ] ; then
+      zonavg tgsphis zphis
+      zonavg tdel    zdel
+      zonavg tbet    zbet
+      fi
+
+#   ---------------------------------- make initial gp and xp files.
+      xsave   new_gp tgsphis tdel tbet newgp
+      save newgp ${flabel}gp
+
+      if [ "$rcm" != "on" ] ; then
+       xsave   new_xp  zphis zdel zbet newxp
+       save newxp ${flabel}xp
+      fi
+
+#   ---------------------------------- save PS, beta, gslnsp for future computations
+.     tmpsave.cdk
+      save PS ${flabel}_ps
+      if [ "$rcm" != "on" ] ; then
+        if [ "$d" = "B" ] ; then
+          save beta1 ${flabel}_gpbeta
+          save tbet  ${flabel}_gptbeta
+        elif [ "$d" = "D" ] ; then
+          save del1  ${flabel}_gpbeta
+          save tdel  ${flabel}_gptbeta
+        fi
+      fi
+      if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then
+        save gslnsp ${flabel}_gslnsp
+      fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 DEL    ------------------------------------------------------------------- DEL
+if [ "$datatype" = "specsig" -o  "$datatype" = "gridsig" ] ; then
+. deldat.cdk
+else
+. deldato.cdk
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         PHIS
+NEWNAM
+XSAVE         D
+NEWNAM
+XSAVE         B
+NEWNAM
+if [ "$rcm" != "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (PHIS)
+NEWNAM
+XSAVE         (D)
+NEWNAM
+XSAVE         (B)
+NEWNAM
+fi
+end_of_data
+
+. endjcl.cdk

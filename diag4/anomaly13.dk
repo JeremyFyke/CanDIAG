@@ -1,0 +1,1127 @@
+#deck anomaly13
+jobname=anomaly13; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                  anomaly13           ml. nov 03/09.
+#                                      Based on anomaly12, but
+#                                      processes 1-9 mbs also.
+#                                      Previous version anomal12:
+#                                      - based on anomaly11 but
+#                                        revise superlabels in
+#                                        xfind's to work with
+#                                        new CERES dataset. 
+#                                      - handle both cases with/
+#                                        without CLDO.
+#                                      - uses new UWISC liquid water path
+#                                        dataset.  
+#                                      Previous version anomal10: 
+#                                      - CLDT -> CLDO.
+#                                      Previous version anomaly9:
+#                                      - GPCP/Xie&Archin replace Jaegger/L&W.
+#                                      - SSM/I Liquid water path added.
+#                                      Previous version anomaly8:
+#                                      - use new Ceres GEO (including PWAT). 
+#
+#                                       computes differences of mean fields
+#                                       for basic data. adjusts the layering
+#                                       and resolution so that model and
+#                                       observed data may be used or models
+#                                       with different resolution.
+# 
+#                                       model1 and letter x refer to control
+#                                       or observations, while model2 and
+#                                       letter y refer to experiment.
+# 
+#                                       obsfile refers to monthly, seasonally,
+#                                       or annually averaged surface
+#                                       observations.
+# 
+#
+    libncar plunit=$plunit 
+.   plotid.cdk
+# 
+#   ----------------------------------- access the data.
+# 
+    access filex ${model1}gp
+    access filey ${model2}gp
+    if [ "$obsdat" = "on" ] ; then
+      access ceresdat $obsceres
+      access ceresdatm ${obsceres_msk}   # Ceres climatology mask file
+      access cerescld ${ceres_cld}       # Ceres climatology cloud
+      access gpcp $obspcp_gpcp           # GPCP (precipitation) data
+      access xapcp $obspcp_xa            # Xie and Arkin (precipition) data
+      access uwisc  $obsuwisc            # UWISC cloud liquid water path
+      access uwiscm $obsuwisc_msk        # UWISC mask 
+#   ----------------------------------- remove levels not consistent with
+#                                       current diag levels in model.
+      enleve filex zz1
+      rm filex 
+      mv zz1 filex 
+    fi
+# 
+#   ----------------------------------- surface anomalies.
+# 
+#                                       pmsl.
+    xfind filey y
+    xfind filex x
+    sub y x dif 
+    ggplot dif
+
+    zonavg dif zdif
+    xmplot zdif
+
+    rm y x dif
+# 
+#                                       precipitation (convert to mm/day).
+    xfind filey yy
+    xlin yy y
+    rm yy 
+    if [ "$obsdat" = "on" ] ; then
+    if [ "$xiearchin" = "on" ] ; then
+    xfind xapcp x
+    fi
+    if [ "$gpcp" = "on" ] ; then
+    xfind gpcp x
+    fi
+    else
+    xfind filex xx
+    xlin xx x
+    rm xx
+    fi
+#
+    sub y x dif 
+    ggplot dif
+
+    zonavg dif zdif
+    xmplot zdif
+
+    rm y x dif
+# 
+#                                       total cloudiness.
+    xfind filey y
+#
+    if [ "$obsdat" = "on" ] ; then
+        xfind cerescld cldh
+        xfind cerescld cldum
+        xfind cerescld cldlm
+        xfind cerescld cldl
+        add cldh cldl c1
+        add cldum cldlm c2
+        add c1 c2 c3
+        xlin c3 x
+        rm cldh cldum cldlm cldl c1 c2 c3
+    else
+    xfind filex x
+    fi
+#
+    sub y x dif 
+    ggplot dif
+    rm y x dif
+# 
+#                                       outgoing longwave radiation - positive
+#                                       upwards.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm xm mask
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    globavg dif
+    ggplot dif 
+    rm y x dif 
+#
+#                                       clear-sky net longwave flux at toa.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm xm mask
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    globavg dif
+    ggplot dif 
+    rm y x dif 
+# 
+#                                       all-sky planetary albedo.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      cp mask mask0
+      rm xm
+    else
+      xfind filex x
+    fi 
+    sub y x dif
+    if [ "$obsdat" = "on" ] ; then
+      echo "C* FMSKPLT        -1 NEXT   GT      0.E0" | ccc fmskplt dif difm mask ; mv difm dif
+      rm mask
+    fi
+    ggplot dif
+    rm y x dif
+#
+#                                       clear-sky planetary albedo.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask1
+      mlt mask0 mask1 mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm xm mask0 mask1
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    if [ "$obsdat" = "on" ] ; then
+      echo "C* FMSKPLT        -1 NEXT   GT      0.E0" | ccc fmskplt dif difm mask ; mv difm dif
+      rm mask
+    fi
+    ggplot dif
+    rm y x dif
+# 
+#                                       reflected all-sky solar flux at toa.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm xm mask
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    globavg dif
+    ggplot dif 
+    rm y x dif 
+#
+#                                       reflected clear-sky solar flux at toa.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm xm mask
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    globavg dif
+ccc lpprint dif << CARD
+  LPPRINT.    0        1. 
+        FSRC DIFFERENCE [W/M2]
+CARD
+    ggplot dif 
+    rm y x dif 
+#
+#                                       short-wave cloud forcing at toa.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask  
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm mask
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    ggplot dif 
+    rm y x dif 
+#
+#                                       long-wave cloud forcing at toa.
+    xfind filey y
+# 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask  
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm mask
+    else
+      xfind filex x
+    fi
+    sub y x dif 
+    ggplot dif 
+    rm y x dif 
+# 
+#                                       balance at top of atmosphere.
+    xfind filey y 
+    if [ "$obsdat" = "on" ] ; then
+      xfind ceresdat x
+      xfind ceresdatm xm
+      fmask xm mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm xm mask
+    else
+      xfind filex x
+    fi 
+    sub y x dif 
+    ggplot dif 
+    rm y x dif 
+#                                       surface energy balance
+#
+    xfind filey y
+    xfind filex x
+    sub y x dif
+    ggplot dif
+    rm y x dif
+# 
+#                                       screen temperature.
+    xfind filey y 
+    xfind filex x 
+    if [ "$obsdat" = "on" ] ; then
+      xlin x z
+    mv z x
+    fi
+    sub y x dif 
+    ggplot dif 
+    rm y x dif
+#                                       precipitable water
+#
+    xfind filey y
+    xfind filex x
+    sub y x dif
+    ggplot dif
+    zonavg dif zdif
+    xmplot zdif 
+    rm y pwdat x dif zdif
+#                                       liquid water path
+#
+    xfind filey yy
+    xlin yy y
+    rm yy
+    if [ "$obsdat" = "on" ] ; then
+      xfind uwisc x
+      xfind uwiscm maskx
+      fmask maskx mask
+      mlt y mask my 
+      mlt x mask mx 
+      mv my y 
+      mv mx x 
+      rm uwisc uwiscm maskx
+    else
+      xfind filex xx
+      xlin xx x
+      rm xx 
+    fi
+    sub y x dif
+    if [ "$obsdat" = "on" ] ; then
+      echo "C* FMSKPLT        -1 NEXT   GT      0.E0" | ccc fmskplt dif difm mask ; mv difm dif
+      rm mask
+    fi
+    ggplot dif
+    rm y x dif
+# 
+#   ----------------------------------- atmospheric anomalies.
+#
+# 
+#                                       adjust observed levels if needed.
+#.   datfix.cdk
+# 
+#                                       get beta.
+    xfind filey beta 
+#                                       get zonal and meridional velocities and
+#                                       calculate simple (no beta) version of
+#                                       v* to be used by comdeck testx. also
+#                                       calculate various u,v standing eddy
+#                                       statistics to be plotted later.
+    xfind filex ux 
+    xfind filex vx 
+    xfind filey uy 
+    xfind filey vy 
+.   testv.cdk
+# 
+#                                       temperature.
+.   testx.cdk
+#                                       850 and 200 mb.
+    sub y x tdif 
+ccc select tdif tdiff 
+ccc select tdif tdif200 
+    rm x y tdif
+# 
+ccc select beta beta850 
+    mlt tdiff beta850 tdif850 
+    ggplot tdif850 
+    ggplot tdif200 
+    rm beta850 tdiff tdif850 tdif200
+#                                       t, t*t*, v*t*
+    zxlook zdif 
+    zxplot zdif 
+#
+    if [ "$obsdat" != "on" ] ; then
+    xfind filex cldx
+    xfind filey cldy
+    sub cldy cldx clddif
+    zonavg clddif zclddif
+    zxplot zclddif
+    rm cldx cldy clddif zclddif
+    fi
+
+    if [ "$obsdat" != "on" ] ; then
+    xfind filex omega_x
+    xfind filey omega_y
+    sub omega_y omega_x omega_diff
+    zonavg omega_diff zomega_diff
+    zxplot zomega_diff
+    rm omega_x omega_y omega_diff zomega_diff
+    fi
+#
+    if [ "$xtradif" = "on" ] ; then
+      zxplot sesd 
+      zxplot setran 
+      rm x y zdif sesd setran
+      if [ "$stat2nd" != "off" ] ; then
+#                                         t't'
+.     testsq.cdk
+      zxplot zdif 
+      rm x y zdif
+#                                         v't'
+.     testx.cdk
+      zxplot zdif 
+      fi
+    fi
+    rm x y zdif sesd setran
+# 
+#                                       zonal velocity.
+# 
+#                                       u, u*u*, u*v*
+    zxplot zudif 
+    rm zudif
+# 
+    if [ "$xtradif" = "on" ] ; then
+      zxplot seusd 
+      zxplot seutran 
+      if [ "$stat2nd" != "off" ] ; then
+#                                         u'u'
+.     testsq.cdk
+      zxplot zdif 
+      rm x y zdif seusd seutran
+#                                         u'v'
+.     testx.cdk
+      zxplot zdif 
+      rm x y zdif sesd setran
+      fi
+#   
+#                                         meridional velocity.
+#   
+#                                         v*v*
+      zxplot sevsd 
+      rm sevsd
+      if [ "$stat2nd" != "off" ] ; then
+#                                         v'v'
+.     testsq.cdk
+      zxplot zdif 
+      rm x y zdif
+      fi
+    fi
+# 
+#                                       vector plots of (u,v).
+#                                       850 and 200 mb.
+    joinup x ux vx 
+    joinup y uy vy 
+ccc select x u850x v850x 
+ccc select x u200x v200x 
+ccc select y u850y v850y 
+ccc select y u200y v200y 
+    rm uy vy ux vx x y
+# 
+    sub u850y u850x udif850 
+    sub v850y v850x vdif850 
+    square udif850 u2 
+    square vdif850 v2 
+    add u2 v2 amp2 
+    sqroot amp2 amp 
+    ggplot amp udif850 vdif850 
+    rm udif850 vdif850 u2 v2 amp2 amp
+# 
+    sub u200y u200x udif200 
+    sub v200y v200x vdif200 
+    square udif200 u2 
+    square vdif200 v2 
+    add u2 v2 amp2 
+    sqroot amp2 amp 
+    ggplot amp udif200 vdif200 
+# 
+    rm udif200 vdif200 u2 v2 amp2 amp
+# 
+#                                       velocity potential at 850 and 200 mbs
+#                                       (mean fields).
+# 
+#                                       model run.
+    gwtqd u200y v200y vor200 div200 
+    gwtqd u850y v850y vor850 div850 
+    splinv div200 nchi200 
+    splinv div850 nchi850 
+    rm u200y v200y u850y v850y vor200 div200 vor850 div850
+    xlin nchi200 schi200 
+    xlin nchi850 schi850 
+    cofagg schi200 c200y 
+    cofagg schi850 c850y 
+    rm nchi200 nchi850 schi200 schi850
+# 
+#                                       control run.
+    gwtqd u200x v200x vor200 div200 
+    gwtqd u850x v850x vor850 div850 
+    splinv div200 nchi200 
+    splinv div850 nchi850 
+    rm u200x v200x u850x v850x vor200 div200 vor850 div850
+    xlin nchi200 schi200 
+    xlin nchi850 schi850 
+    cofagg schi200 c200x 
+    cofagg schi850 c850x 
+    rm nchi200 nchi850 schi200 schi850
+# 
+    joinup chi c850y c200y c850x c200x 
+    ggplot chi 
+    rm c200y c850y c200x c850x chi
+# 
+#                                       specific humidity.
+.   testx.cdk
+#                                       q
+    zxplot zdif 
+    rm x y zdif sesd setran
+# 
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         MODEL1    = $model1
+         MODEL2    = $model2
+         OBSFILE   = $obsfile
+0 ANOMALY13 ---------------------------------------------------------- ANOMALY13
+. headfram.cdk
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ENLEVE STEP           0     99999    1 LEVS  775  775 NAME  ALL
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        PMSL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         PMSL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+  GGPLOT.          0 NEXT    1$map        1.     -100.      100.        2.0${b}8
+$run $days PMSL ANOMALY [MB]
+else
+  GGPLOT.          0 NEXT    13   0        1.     -100.      100.        2.0${b}8
+$run $days PMSL ANOMALY [MB]
+              7  187  184  180  140  150  154  157
+                -10.       -6.       -2.        2.        6.       10.      100.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOTPMSL         0 NEXT    1      -10.       10.    1    1
+$run $days PMSL ANOMALY [MB]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        PCP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       86400.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+if [ "$gpcp" != "on" ] ; then
+  XFIND.      PCP1
+else
+  XFIND.      PCPN
+fi
+else
+XFIND.        PCP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       86400.        0.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT PCP         0 NEXT    1 1  0        1.      -50.       50.        2.0${b}8
+$run $days PRECIP ANOMALY [MM/DAY]
+else
+  GGPLOT.          0 NEXT    131  0        1.      -50.       50.        2.0${b}8
+$run $days PRECIP ANOMALY [MM/DAY]
+              7  121  184  180  140  150  154  100
+                -10.       -6.       -2.        2.        6.       10.      100.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT PCP         0 NEXT    1       -5.        5.    1    1
+$run $days PRECIP ANOMALY [MM/DAY]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$nocldo" = "off" ] ; then
+  XFIND.      CLDO
+else
+  XFIND.      CLDT
+fi
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      High Cloud Area Fraction (percent)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      Uppermid Cloud Area Fraction (percent)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      Lowermid Cloud Area Fraction (percent)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      Low Cloud Area Fraction (percent)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.         0.01        0.
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$nocldo" = "off" ] ; then
+  XFIND.      CLDO
+else
+  XFIND.      CLDT
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOTCLDO         0 NEXT    1    0      100.     -100.      100.        5.0${b}8
+if [ "$nocldo" = "off" ] ; then
+$run $days (MODEL-CERES) TOTAL OVERLAPPED CLOUD ANOMALY [%]
+else
+$run $days (MODEL-ISCCP) TOTAL OVERLAPPED CLOUD ANOMALY [%]
+fi
+else
+GGPLOTCLDO         0 NEXT    13   0      100.     -100.      100.        5.0${b}8
+if [ "$nocldo" = "off" ] ; then
+$run $days (MODEL-CERES) TOTAL OVERLAPPED CLOUD ANOMALY [%]
+else
+$run $days (MODEL-ISCCP) TOTAL OVERLAPPED CLOUD ANOMALY [%]
+fi
+              7  186  184  182  105  150  152  154
+                -15.      -10.       -5.        0.        5.       10. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        OLR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+XFIND.        Total-sky TOA Outgoing LW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Total-sky TOA Outgoing LW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+XFIND.        OLR
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT OLR         0 NEXT    1    0        1.     -200.      200.       10.0${b}8
+$run $days OLR ANOMALY [W/M2]
+else
+GGPLOT OLR         0 NEXT    13   0        1.     -200.      200.       10.0${b}8
+$run $days OLR ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -30.      -20.      -10.        0.       10.       20. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        OLRC
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Clear-sky TOA Outgoing LW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Clear-sky TOA Outgoing LW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        OLRC
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT OLR         0 NEXT    1    0        1.     -200.      200.        5.0${b}8
+$run $days CLEAR-SKY OLR ANOMALY [W/M2]
+else
+GGPLOT OLR         0 NEXT    13   0        1.     -200.      200.        5.0${b}8
+$run $days CLEAR-SKY OLR ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -25.      -15.       -5.        0.        5.       15. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        LPA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+XFIND.        Total-sky TOA Albedo SSTF/SOLF (dimensionless)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Total-sky TOA Albedo SSTF/SOLF (dimensionless)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+XFIND.        LPA
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT LPA         0 NEXT    1    0      100.     -100.      100.        5.0${b}8
+$run $days LPA ANOMALY [%]
+else
+GGPLOT LPA         0 NEXT    13   0      100.     -100.      100.        5.0${b}8
+$run $days LPA ANOMALY [%]
+              7  186  184  182  105  150  152  154
+                -15.      -10.       -5.        0.        5.       10. 
+fi 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      LPAC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+XFIND.        Clear-sky TOA Albedo SATF/SOLF (dimensionless)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Clear-sky TOA Albedo SATF/SOLF (dimensionless)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+XFIND.        LPAC
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT LPA         0 NEXT    1    0      100.     -100.      100.        5.0${b}8
+$run $days CLEAR-SKY ALBEDO ANOMALY [%]
+else
+GGPLOT LPA         0 NEXT    13   0      100.     -100.      100.        5.0${b}8
+$run $days CLEAR-SKY ALBEDO ANOMALY [%]
+              7  186  184  182  105  150  152  154
+                -15.      -10.       -5.        0.        5.       10. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FSR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+XFIND.        Total-sky TOA Outgoing SW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Total-sky TOA Outgoing SW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+XFIND.        FSR
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT FSR         0 NEXT    1    0        1.     -200.      200.       10.0${b}8
+$run $days FSR ANOMALY [W/M2]
+else
+GGPLOT FSR         0 NEXT    13   0        1.     -200.      200.       10.0${b}8
+$run $days FSR ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -30.      -20.      -10.        0.       10.       20. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FSRC
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Clear-sky TOA Outgoing SW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Clear-sky TOA Outgoing SW Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FSRC
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOTFSRC         0 NEXT    1    0        1.        0.      500.        5.0${b}8
+$run $days FSRC ANOMALY [W/M2]
+else
+GGPLOTFSRC         0 NEXT    13   0        1.        0.      500.        5.0${b}8
+$run $days FSRC ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -25.      -15.       -5.        0.        5.       15. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      CFST
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+  XFIND.      SW cloud-radiative effect at TOA (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      SW cloud-radiative effect at TOA (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+  XFIND.      CFST
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOTCFST         0 NEXT    1    0        1.     -200.      200.       10.0${b}8
+$run $days CFST ANOMALY [W/M2]
+else
+GGPLOTCFST         0 NEXT    13   0        1.     -200.      200.       10.0${b}8
+$run $days CFST ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -30.      -20.      -10.        0.       10.       20. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      CFLT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+  XFIND.      LW cloud-radiative effect at TOA (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      LW cloud-radiative effect at TOA (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+  XFIND.      CFLT
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOTCFLT         0 NEXT    1    0        1.     -200.      200.       10.0${b}8
+$run $days CFLT ANOMALY [W/M2]
+else
+GGPLOTCFLT         0 NEXT    13   0        1.     -200.      200.       10.0${b}8
+$run $days CFLT ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -30.      -20.      -10.        0.       10.       20. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        BALT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$obsdat" = "on" ] ; then
+XFIND.        Total-sky TOA Net Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Total-sky TOA Net Flux (GEO) (W/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
+XFIND.        BALT
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOTBALT         0 NEXT    1    0        1.     -200.      200.       10.0${b}8
+$run $days BALANCE AT TOA ANOMALY [W/M2]
+else
+GGPLOTBALT         0 NEXT    13   0        1.     -200.      200.       10.0${b}8
+$run $days BALANCE AT TOA ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -30.      -20.      -10.        0.       10.       20. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      BEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      BEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT             0 NEXT    1    0        1.     -900.      900.       10.0${b}8 
+$run $days BEG ANOMALY [W/M2]
+else
+GGPLOT             0 NEXT    13   0        1.     -900.      900.       10.0${b}8 
+$run $days BEG ANOMALY [W/M2]
+              7  186  184  182  105  150  152  154
+                -30.      -20.      -10.        0.       10.       20. 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ST
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ST
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ XLIN.            1.   -273.16
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT  ST         0 NEXT    1    0        1.      -50.       50.        2.0${b}8
+$run $days SCREEN TEMPERATURE ANOMALY [K]
+else
+GGPLOT  ST         0 NEXT    13   0        1.      -50.       50.        2.0${b}8
+$run $days SCREEN TEMPERATURE ANOMALY [K]
+              7  186  184  182  105  150  152  154
+                -12.       -8.       -4.        0.        4.        8.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         PWAT
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         PW
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         PWAT
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT PCP         0 NEXT    1    0        1.      -90.       90.        2.0${b}8
+$run $days PRECIP. WATER ANOMALY [MM]
+else
+GGPLOT PCP         0 NEXT    13   0        1.      -90.       90.        2.0${b}8
+$run $days PRECIP. WATER ANOMALY [MM]
+              7  128  124  121  117  105  103  100
+                -15.      -10.       -5.        0.        5.       10.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XMPLOT           0 NEXT    1       -8.        3.    1    1
+$run $days PRECIP WAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      CLWT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.        1000.        0.
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      Total Cloud Liquid Water Path (g/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      Total Cloud Liquid Water Path (g/m2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GE       0.5
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      CLWT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.        1000.        0.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT             0 NEXT    1    0        1.     -130.      130.       20.0${b}8
+$run $days LIQUID WATER PATH ANOMALY [G/M2]
+else
+GGPLOT             0 NEXT    16   0        1.     -130.      130.       20.0${b}8
+$run $days LIQUID WATER PATH ANOMALY [G/M2]
+          0  13  124  120  117  113  109  107  141
+                 106  105  104  102  101  100
+               -110.      -90.      -70.      -50.      -30.      -10.       10.
+                 30.       50.       70.       90.      110.      130.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        $d
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V
+. rsldatv.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  850  850 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  200  200 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  850  850 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT   T         0 NEXT   -1    0        1.      -50.       50.        2.0${b}8
+$run $days T850 ANOMALY [K]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT   T         0 NEXT   -1    0        1.      -50.       50.        2.0${b}8
+$run $days T200 ANOMALY [K]
+else
+GGPLOT   T         0 NEXT   -12   0        1.      -50.       50.        2.0${b}8
+$run $days T850 ANOMALY [K]
+              7  187  184  180  140  150  154  157
+                -10.       -6.       -2.        2.        6.       10.      100.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT   T         0 NEXT   -12   0        1.      -50.       50.        2.0${b}8
+$run $days T200 ANOMALY [K]
+              7  187  184  180  140  150  154  157
+                -10.       -6.       -2.        2.        6.       10.      100.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOK.    NEXT$plv      1.E0      1.E0   22   33$kax$kin
+$run $days (T)R ANOMALY [K]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+ZXPLOT.    NEXT    0    0$lxp      1.E0    -40.E0     40.E0      1.E0$kax$kin
+$run $days (T)R ANOMALY [K]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -40.E0     40.E0      1.E0$kax$kin
+$run $days (T)R ANOMALY [K]
+              7  187  184  180  140  150  154  157
+                -10.       -6.       -2.        2.        6.       10.      100.
+fi
+if [ "$obsdat" != "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SCLD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SCLD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp     1.E02     -1.E2      1.E2        5.    0$kin
+$run $days CLOUDINESS ANOMALY (SCLD)R.
+fi
+if [ "$obsdat" != "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        W
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        W
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp     1.E03     -1.E2      1.E2        1.    0$kin
+$run $days  VERT.MOT. ANOMALY (W)R [1E-3*PA/S]
+fi
+if [ "$xtradif" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+$run $days ANOMALY ((T*T*)R)**0.5 [K]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+$run $days ANOMALY (V*T*)R [M*K/S]
+if [ "$stat2nd" != "off" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"T"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"T"
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+$run $days ANOMALY ((T+T+)R)**0.5 [K]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"V"
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+$run $days ANOMALY (V+T+)R [M*K/S]
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+ZXPLOT.    NEXT    0    0$lxp      1.E0    -40.E0     40.E0       2.5$kax$kin
+$run $days ANOMALY (U)R [M/S]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -40.E0     40.E0       2.5$kax$kin
+$run $days ANOMALY (U)R [M/S]
+              7  187  184  180  140  150  154  157
+                -10.       -5.      -2.5       2.5        5.       10.      100.
+fi
+if [ "$xtradif" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+$run $days ANOMALY ((U*U*)R)**0.5 [M/S]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+$run $days ANOMALY (U*V*)R [M2/S2]
+if [ "$stat2nd" != "off" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"U"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"U"
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+$run $days ANOMALY ((U+U+)R)**0.5 [M/S]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"V"
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+$run $days ANOMALY (U+V+)R [M2/S2]
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+$run $days ANOMALY ((V*V*)R)**0.5 [M/S]
+if [ "$stat2nd" != "off" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V"V"
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+$run $days ANOMALY ((V+V+)R)**0.5 [M/S]
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  850  850 NAME    U    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  200  200 NAME    U    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  850  850 NAME    U    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT.       $t1 $t2 $t3 LEVS  200  200 NAME    U    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1   -1  850$map        1.        0.       60.        4.2${b}8
+$run $days MEAN 850MB WIND ANOMALY [M/S]
+                  1.        0.       10.$ncx$ncy
+                  VECPLOT OF (U,V) [M/S]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1   -1  200$map        1.        0.       60.        4.2${b}8
+$run $days MEAN 200MB WIND ANOMALY [M/S]
+                  1.        0.       20.$ncx$ncy
+                  VECPLOT OF (U,V) [M/S]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GWTQD  $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GWTQD  $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.          -1.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.          -1.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GWTQD  $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GWTQD  $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.          -1.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.          -1.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT  850$map     1.E-6     -100.      100.        1.0${b}8
+$run $days EXP 850MB VELOCITY POTENTIAL [1E6*M2/S]
+GGPLOT.           -1 NEXT  200$map     1.E-6     -100.      100.        1.0${b}8
+$run $days EXP 200MB VELOCITY POTENTIAL [1E6*M2/S]
+GGPLOT.           -1 NEXT  850$map     1.E-6     -100.      100.        1.0${b}8
+$run $days CNTL 850MB VELOCITY POTENTIAL [1E6*M2/S]
+GGPLOT.           -1 NEXT  200$map     1.E-6     -100.      100.        1.0${b}8
+$run $days CNTL 200MB VELOCITY POTENTIAL [1E6*M2/S]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q
+. rsldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E3    -40.E0     40.E0      0.25    0$kin
+$run $days ANOMALY (Q)R [G/KG]
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk

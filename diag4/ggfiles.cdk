@@ -1,0 +1,53 @@
+#comdeck ggfiles
+# Add "gridsig" datatype support.
+#                  ggfiles             ec,dl,ml. mar 13/07 - sk 
+#   ---------------------------------- Attach gaussian grid files.
+#                                      If 'splitfiles=on', split gs/gp files.
+#
+
+#                                      set the name for spltdir
+      spltdir=${splitdir:-"$CCRNTMP/tmp_${flabel}_${username}_npakgg"}
+#
+      if [ -d $spltdir -a \
+       \( "$splitfiles" = 'on' -o "$splitfiles_gg" = 'on' \) -a "$splitfiles_gg" != 'off' ] ; then
+#                                      make symlink if $spltdir exists and
+#                                      split mode is on
+        rm npakgg
+        ln -s $spltdir npakgg
+      else
+#                                      build the command line for looper
+        if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then
+          loopline='access x$counter \${model$counter}gs'
+        elif [ "$datatype" = "gridpr" ] ; then
+          loopline='access x$counter \${model$counter}gp'
+        else
+          echo " *** Error in ggfiles.cdk: invalid value for datatype. ***"
+          echo " ***                       Use specsig or gridpr.      ***"
+        fi
+#                                      convert to 2-digit years
+        if [ "$amip2" = 'on' ] ; then
+          echo "  TSTEP.                           YYYYMMDDHH       YYMMDDHH" > .tstep_input_card
+          loopline=$loopline'
+          tstep x$counter _x$counter input=.tstep_input_card
+          rm x${counter} .x${counter}_Link
+          mv _x$counter x$counter'
+        fi
+#                                      access files by running the looper
+        rm x[1-9x]* .x[1-9]*_Link
+.       looper.cdk
+
+        if [ \( "$splitfiles" = 'on' -o "$splitfiles_gg" = 'on' \) -a "$splitfiles_gg" != 'off' ] ; then
+#                                      split mode is on, split the files
+.         spltall.cdk
+#                                      create a symlink to spltdir
+          rm npakgg
+          ln -s $spltdir npakgg
+          chmod -R a-w $spltdir
+        else
+#                                      split mode is off, join up the files
+.         joinfil.cdk
+          mv xall npakgg
+        fi
+        rm x[1-9x]* .x[1-9]*_Link .tstep_input_card
+      fi
+#   ....................................................................ggfiles

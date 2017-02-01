@@ -1,0 +1,27 @@
+#comdeck delhato
+#   use parameter datatype
+#                  delhato             gjb., m.l. oct 3/96 - dl. --------delhato
+#   ---------------------------------- module to calculate delhat beta and ps
+#                                      from observed phi.
+
+      access gsphis $mtnfile
+#   ---------------------------------- then get delta hat.
+      if [ "$datatype" = "specpr" ] ; then
+ccc      select npaksp spphi
+         cofagg spphi gpphi
+      fi
+
+      if [ "$datatype" = "gridpr" ] ; then
+ccc      select npakgg gpphi
+      fi
+
+      delhato gsphis gpphi del1
+      betao   gsphis gpphi beta1 sfpr1
+
+      if [ "$d" = 'D' ] ; then
+         timavg del1 del
+      else
+         timavg beta1 del
+      fi
+      zonavg del zdel
+#   .....................................................................delhato

@@ -1,0 +1,1276 @@
+#deck plothov
+jobname=plothov ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+#   ---------------------------------- This deck will be reviewed. The
+#                                      following three lines are temporary.
+eval sig$sig=on
+eval plvl$plvl=on
+eval export sig$sig plvl$plvl
+
+cat > Execute_Script <<'end_of_script'
+
+#   use parameter datatype;
+#     getmtmj.cdk->gsqt.cdk
+#     getmtmd.cdk->gsqtd.cdk
+#     replace some if-blocks with loops
+#     support up to 100 pressure levels.
+#   replace gsaptp with taphi and gsaplt.
+#                  plothov             ML. EC. jun 23/97 - dl.
+#   ---------------------------------- Hovmoller plots.
+
+      libncar plunit=$plunit
+
+      if [ "$datatype" = "specsig" ] ; then
+
+#   *************************************************************************
+#   ********************* spectral sigma case *******************************
+#
+#   ---------------------------------- Get time series of fields on sigma
+#                                      surfaces.
+.        spfiles.cdk
+.        ggfiles.cdk
+.        gsqt.cdk
+         cofagg ssphis gsphis
+         expone gslnsp sfpr
+         delhat sfpr del
+
+ccc      select npaksp ssvort ssdiv
+         cwinds ssvort ssdiv ssbigu ssbigv
+         cofagg ssbigu gsu
+         rm npaksp ssvort ssdiv ssbigu ssbigv sfpr
+
+ccc      select npakgg pcp
+         rm npakgg
+
+         if [ "$plvl" -gt 0 ] ; then
+#   ---------------------------------- Interpolate to pressure levels.
+            gsapl gsu gslnsp gpu
+            xlin gsshum gsrgasm
+            taphi gstemp gsphis gslnsp gsrgasm gsphi
+            gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
+            gsapl gsshum gslnsp gpq
+            rm gslnsp gsrgasm gsphis gsphi gpphi
+         fi
+#   ---------------------------------- Slice the resulting fields.
+         slice pcp zpcp
+         slice gstemp zgsta
+         xlin zgsta zgst
+         rm zgsta
+         slice gsshum zgsq
+         slice gsu zgsu
+         rm gstemp gsshum gsu pcp
+#   ---------------------------------- Select out the sigma levels desired
+#                                      and plot out the results.
+.        plotid.cdk
+
+         if [ "$tplot" = on ] ; then
+#   ---------------------------------- First zonal temperature.
+            i=1
+            while [ "$i" -le "$sig" ]
+            do
+ccc            select zgst x
+               hovplot x
+               rm x
+               i=`expr $i + 1`
+            done
+         fi
+         rm zgst
+
+         if [ "$qplot" = on ] ; then
+#   ---------------------------------- Now zonal specific humidity.
+            i=1
+            while [ "$i" -le "$sig" ]
+            do
+ccc            select zgsq x
+               hovplot x
+               rm x
+               i=`expr $i + 1`
+            done
+         fi
+         rm zgsq
+
+         if [ "$uplot" = on ] ; then
+#   ---------------------------------- Now zonal wind.
+            i=1
+            while [ "$i" -le "$sig" ]
+            do
+ccc            select zgsu x
+               hovplot x
+               rm x
+               i=`expr $i + 1`
+            done
+         fi
+         rm zgsu
+
+         if [ "$sig" -gt 0 ] ; then
+            if [ "$pcpplot" = on ] ; then
+               hovplot zpcp
+            fi
+            rm zpcp
+.           plotid.cdk
+.           plot.cdk
+            rm metacod
+         fi
+      fi
+
+      if [ "$datatype" = "specpr" ] ; then
+
+#   *************************************************************************
+#   ********************* spectral pressure case ****************************
+#
+.        spfiles.cdk
+ccc      select npaksp sptemp spvort spdiv spshum
+         cofagg sptemp gpt
+         cofagg spshum gpq
+         cwinds spvort spdiv spbigu spbigv
+         cofagg spbigu gpu
+         rm sptemp spshum spvort spdiv spbigu spbigv
+ccc      select npaksp spphi
+         cofagg spphi gpphi
+         access gsphis $mtnfile
+         delhato gsphis gpphi del
+         rm npaksp spphi gsphis gpphi
+      fi
+
+#   **************** computations common to all cases ***********************
+#
+#   ---------------------------------- Get zonally-averaged time series for
+#                                      the fields on pressure levels.
+      if [ "$plvl" -gt 0 ] ; then
+         rzonavg gpt del zgpta
+         xlin zgpta zgpt
+         rm zgpta
+         rzonavg gpq del zgpq
+         rzonavg gpu del zgpu
+         rm del gpt gpq gpu
+.        plotid.cdk
+      fi
+#   ---------------------------------- Select out the pressure levels desired
+#                                      and plot out the results.
+      if [ "$tplot" = on ] ; then
+#   ---------------------------------- First zonal temperature.
+         i=1
+         while [ "$i" -le "$plvl" ]
+         do
+ccc         select zgpt x
+            hovplot x
+            rm x
+            i=`expr $i + 1`
+         done
+      fi
+      rm zgpt
+
+      if [ "$qplot" = on ] ; then
+#   ---------------------------------- Now zonal specific humidity.
+         i=1
+         while [ "$i" -le "$plvl" ]
+         do
+ccc         select zgpq x
+            hovplot x
+            rm x
+            i=`expr $i + 1`
+         done
+      fi
+      rm zgpq
+
+      if [ "$uplot" = on ] ; then
+#   ---------------------------------- Now zonal wind.
+         i=1
+         while [ "$i" -le "$plvl" ]
+         do
+ccc         select zgpu x
+            hovplot x
+            rm x
+            i=`expr $i + 1`
+         done
+      fi
+      rm zgpu
+
+      if [ "$plvl" -gt 0 ] ; then
+.        plotid.cdk
+.        plot.cdk
+      fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0  PLOTHOV ------------------------------------------------------------- PLOTHOV
+if [ "$datatype" = "specsig" ] ; then
+. gsqtd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DELHAT    $plv
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PCP
+if [ "$plvl0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.      174.52032    287.04 RGAS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TAPHI.    $coord$lay$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPLT.   $plv       0.0    6.5E-3$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SLICE.    $row    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SLICE.    $row    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SLICE.    $row    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SLICE.    $row    1
+. headfram.cdk
+if [ "$tplot" = on ] ; then
+if [ "$sig0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h01$h01 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h01 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig1" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h02$h02 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h02 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig2" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h03$h03 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h03 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig3" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h04$h04 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h04 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig4" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h05$h05 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h05 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig5" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h06$h06 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h06 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig6" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h07$h07 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h07 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig7" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h08$h08 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h08 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig8" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h09$h09 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h09 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig9" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h10$h10 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h10 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig10" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h11$h11 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h11 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig11" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h12$h12 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h12 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig12" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h13$h13 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h13 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig13" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h14$h14 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h14 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig14" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h15$h15 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h15 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig15" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h16$h16 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h16 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig16" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h17$h17 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h17 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig17" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h18$h18 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h18 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig18" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h19$h19 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h19 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$sig19" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h20$h20 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT SLVL=$h20 TIME SERIES IN $model1.  UNITS DEG C.
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+if [ "$qplot" = on ] ; then
+if [ "$sig0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h01$h01 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h01 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig1" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h02$h02 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h02 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig2" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h03$h03 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h03 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig3" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h04$h04 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h04 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig4" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h05$h05 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h05 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig5" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h06$h06 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h06 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig6" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h07$h07 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h07 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig7" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h08$h08 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h08 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig8" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h09$h09 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h09 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig9" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h10$h10 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h10 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig10" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h11$h11 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h11 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig11" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h12$h12 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h12 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig12" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h13$h13 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h13 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig13" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h14$h14 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h14 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig14" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h15$h15 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h15 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig15" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h16$h16 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h16 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig16" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h17$h17 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h17 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig17" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h18$h18 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h18 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig18" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h19$h19 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h19 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$sig19" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $h20$h20 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT SLVL=$h20 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+if [ "$uplot" = on ] ; then
+if [ "$sig0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f01$f01 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f01 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig1" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f02$f02 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f02 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig2" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f03$f03 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f03 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig3" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f04$f04 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f04 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig4" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f05$f05 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f05 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig5" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f06$f06 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f06 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig6" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f07$f07 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f07 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig7" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f08$f08 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f08 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig8" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f09$f09 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f09 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig9" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f10$f10 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f10 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig10" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f11$f11 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f11 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig11" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f12$f12 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f12 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig12" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f13$f13 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f13 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig13" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f14$f14 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f14 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig14" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f15$f15 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f15 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig15" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f16$f16 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f16 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig16" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f17$f17 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f17 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig17" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f18$f18 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f18 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig18" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f19$f19 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f19 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$sig19" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $f20$f20 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT SLVL=$f20 TIME SERIES IN $model1.  UNITS M/SEC.
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+if [ "$sig0" != on ] ; then
+if [ "$pcpplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.     8.64E+4        0.      100.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW PRECIPITATION TIME SERIES IN $model1.  UNITS MM/DAY.
+fi
+. tailfram.cdk
+fi
+fi
+if [ "$datatype" = "specpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME TEMP VORT  DIV SHUM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
+fi
+if [ "$plvl0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
+. headfram.cdk
+fi
+if [ "$tplot" = on ] ; then
+if [ "$plvl0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p01$p01 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p01 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl1" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p02$p02 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p02 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl2" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p03$p03 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p03 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl3" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p04$p04 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p04 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl4" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p05$p05 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p05 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl5" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p06$p06 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p06 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl6" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p07$p07 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p07 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl7" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p08$p08 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p08 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl8" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p09$p09 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p09 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl9" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p10$p10 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p10 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl10" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p11$p11 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p11 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl11" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p12$p12 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p12 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl12" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p13$p13 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p13 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl13" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p14$p14 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p14 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl14" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p15$p15 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p15 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl15" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p16$p16 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p16 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl16" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p17$p17 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p17 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl17" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p18$p18 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p18 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl18" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p19$p19 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p19 TIME SERIES IN $model1.  UNITS DEG C.
+if [ "$plvl19" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p20$p20 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.       50.        5.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW T AT PLVL=$p20 TIME SERIES IN $model1.  UNITS DEG C.
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+if [ "$qplot" = on ] ; then
+if [ "$plvl0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p01$p01 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p01 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl1" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p02$p02 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p02 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl2" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p03$p03 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p03 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl3" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p04$p04 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p04 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl4" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p05$p05 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p05 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl5" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p06$p06 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p06 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl6" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p07$p07 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p07 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl7" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p08$p08 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p08 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl8" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p09$p09 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p09 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl9" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p10$p10 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p10 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl10" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p11$p11 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p11 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl11" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p12$p12 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p12 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl12" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p13$p13 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p13 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl13" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p14$p14 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p14 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl14" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p15$p15 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p15 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl15" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p16$p16 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p16 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl16" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p17$p17 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p17 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl17" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p18$p18 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p18 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl18" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p19$p19 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p19 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+if [ "$plvl19" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p20$p20 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.  $qscale        0.      120.        3.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW Q AT PLVL=$p20 TIME SERIES IN $model1.  UNITS$qscale*G/G.
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+if [ "$uplot" = on ] ; then
+if [ "$plvl0" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p01$p01 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p01 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl1" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p02$p02 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p02 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl2" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p03$p03 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p03 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl3" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p04$p04 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p04 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl4" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p05$p05 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p05 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl5" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p06$p06 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p06 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl6" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p07$p07 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p07 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl7" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p08$p08 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p08 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl8" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p09$p09 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p09 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl9" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p10$p10 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p10 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl10" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p11$p11 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p11 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl11" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p12$p12 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p12 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl12" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p13$p13 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p13 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl13" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p14$p14 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p14 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl14" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p15$p15 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p15 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl15" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p16$p16 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p16 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl16" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p17$p17 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p17 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl17" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p18$p18 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p18 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl18" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p19$p19 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p19 TIME SERIES IN $model1.  UNITS M/SEC.
+if [ "$plvl19" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEV $p20$p20 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+HOVPLOT.          1.     -100.      100.       20.      0.75 0213    0    0  0 0
+TIMESTEP NUMBER.     $t1 $t2    LONGITUDE.              0.      360.
+LATITUDE $row ROW U AT PLVL=$p20 TIME SERIES IN $model1.  UNITS M/SEC.
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+if [ "$plvl0" != on ] ; then
+. tailfram.cdk
+fi
+end_of_data
+
+. endjcl.cdk

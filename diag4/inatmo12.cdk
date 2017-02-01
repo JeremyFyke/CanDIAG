@@ -1,0 +1,23 @@
+#comdeck inatmo12
+#                  inatmo12             M.Lazare - Apr 10/08. -----inatmo12
+#   ----------------------------------- Preparation of spectral fields for
+#                                       model startup. Based on earlier
+#                                       Unix script inatmo11 but with 
+#                                       possible extrapolation to model
+#                                       grid if this is larger than 
+#                                       192x96. It also calls initss9
+#                                       instead of initss8 accordingly
+#                                       to determine analysis grid size
+#                                       from this result, rather than
+#                                       control file.
+
+initgs9 control gp gstemp 
+# interpolate "gs" if necessary to achieve model grid size.
+if [ "$lonsl" -le 192 -a "$nlat" -le 96 ] ; then 
+ \mv gstemp gs
+else
+ echo "  EXTFIL. $lonsl$nlat    3" | ccc extfil gstemp gs
+fi
+initss9 control spphis gs start
+mv start ST_nmf 
+rm control gp gstemp gs spphis start

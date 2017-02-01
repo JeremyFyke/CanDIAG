@@ -1,0 +1,67 @@
+#deck mslpr_rcm
+jobname=mslpr_rcm ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+# sk: optionally save daily _gppmsl (pmslstats=on)
+#
+#                  mslpr_rcm           ec. Mar 20/07 -sk.
+#   ---------------------------------- Compute msl pressure from temperature
+#                                      on gal-chen surfaces and surface pressure
+#                                      and topography, and saves the result
+#                                      to an existing diagnostic gp file.
+#
+#                                      Note that the converting program "gsmslph"
+#                                      assumes a hard-coded lapse rate of 0.0065
+#                                      and the reference temperature is taken at
+#                                      the lowest model level.
+#
+#                                      Also note that lay and plid are read into
+#                                      gsmlsph but are not used for the rcm.
+.     ggfiles.cdk
+#
+ccc   select npakgg gstemp gslnsp gsphis
+      calpres gstemp gslnsp gsphis _ lnpm lnpt lnpht
+      rm lnpm lnpht
+#
+#                                        Compute msl pressure
+#
+      gsmslph gstemp gslnsp gsphis mslp lnpt
+      xlin mslp PMSL
+      rm gstemp gslnsp gsphis mslp lnpt
+      if [ "$pmslstats" = "on" ] ; then
+         save PMSL ${flabel}_gppmsl
+      fi
+      statsav PMSL new_gp new_xp $stat2nd
+      rm PMSL
+
+#  ------------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        = $t3
+0 MSLPR_RCM  --------------------------------------------------------  MSLPR_RCM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME TEMP LNSP PHIS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CALPRES   $htoit$tmoyen
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GSMSLPH     .0065    0$lay$coord$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.01
+end_of_data
+
+. endjcl.cdk

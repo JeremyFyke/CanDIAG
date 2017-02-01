@@ -1,0 +1,76 @@
+#deck ustats
+jobname=ustat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: re-write for new timavg/xsave, phase out xtrans.
+#
+#                  ustats              gjb,dl. jan 24/01 - sk.
+#   ---------------------------------- calculate u statistics
+#                                      and covariances with v and w.
+#
+
+      access u ${flabel}_gpu
+      access v ${flabel}_gpv
+
+      dif u dudt
+      timavg u  tu up  tup2
+      timavg v  tv vp
+      timcov up vp tupvp
+
+      if [ "$wxstats" != on ]; then
+#   ---------------------------------- xsave
+         xsave new_gp tu dudt tup2 tupvp new.
+      else
+#   ---------------------------------- do calculations for w
+         access w  ${flabel}_gpw
+         timavg w  tw wp
+         timcov up wp tupwp
+#   ---------------------------------- xsave
+         xsave new_gp tu dudt tup2 tupvp tupwp new.
+      fi
+      mv new. new_gp
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 USTATS ---------------------------------------------------------------- USTATS
+if [ "$datatype" = "specsig" ]; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF          U $t1 $t2 $delt
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF          U $t1 $t2 $delt       1.0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        U
+NEWNAM.
+XSAVE.        DU/DT
+NEWNAM.      U.
+XSAVE.        U"U"
+NEWNAM.    U"U"
+XSAVE.        U"V"
+NEWNAM.    U"V"
+if [ "$wxstats" = on ]; then
+XSAVE.        U"W"
+NEWNAM.    U"W"
+fi
+end_of_data
+
+. endjcl.cdk

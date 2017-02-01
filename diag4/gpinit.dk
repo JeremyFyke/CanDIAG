@@ -1,0 +1,65 @@
+#deck gpinit
+jobname=gpinit ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   modify to use new version of getmtpj.
+#                   gpinit              RL. Oct 11/94 - EC.
+#   ----------------------------------- Creation of gpinit file.
+#
+    access npaksp ${model}ss
+#   ----------------------------------- Height, temperature, and MSL pressure.
+.   getmtpj.cdk
+    mslpr gpt gpphi mslp 
+#   ----------------------------------- Compute the winds.
+ccc select npaksp ssvort ssdiv
+    rm npaksp sses gsphis gsshum
+    cwinds ssvort ssdiv ssbu ssbv 
+    cofagg ssbu gsbu 
+    cofagg ssbv gsbv 
+    gsapl gsbu gslnsp gpbu 
+    gsapl gsbv gslnsp gpbv 
+    rm ssvort ssdiv ssbu ssbv gsbu gsbv
+#   ----------------------------------- Moisture variable.
+    gstmtd gses gstemp gslnsp tmtd 
+    gsapl tmtd gslnsp gpes 
+    rm gses gstemp gslnsp tmtd
+#   ----------------------------------- Now join all the files together.
+    joinup gp mslp gpphi gpt gpbu gpbv gpes 
+    ggstat gp 
+    save gp $gpinit
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         MODEL     = $model
+         GPINIT    = $gpinit
+         T1        = $t1
+0 GPINIT ---------------------------------------------------------------- GPINIT
+. getmtpd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t1    1 LEVS-9001 1000 NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    COFAGG$lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    COFAGG$lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GSAPL.  $plv        0.        0.$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GSAPL.  $plv        0.        0.$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GSTMTD. $coord$moist$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GSAPL.  $plv        0.        0.$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15
+
+end_of_data
+
+. endjcl.cdk
+
+

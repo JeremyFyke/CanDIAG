@@ -1,0 +1,89 @@
+#deck pdel
+jobname=pdelx ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   save both beta and del.
+#                   pdel                slc. jun 10/88 - ml.
+#   ----------------------------------- computation of long term or pooled
+#                                       del statistics.
+#
+.   gpattach.cdk
+    if [ "$pooladd" = on ] ; then
+      set_switch j1='pooladd' 
+      xfind gg1 fact1 
+      xlin fact1 m 
+      rm fact1
+      xlin m mm1 
+      xlin m two 
+    fi
+    if [ "$pooladd" != on ] ; then
+      set_switch j1='notadd' 
+    fi
+#   ----------------------------------- del.
+.   gpxfind.cdk
+    timavg x  del 
+    zonavg del  zdel 
+    zxlook zdel 
+#   ----------------------------------- beta.
+.   gpxfind.cdk
+    timavg x  beta 
+    zonavg beta  zbeta 
+    zxlook zbeta 
+#   ----------------------------------- make initial gp file.
+    xsave empty  del  new1 
+    xsave new1  beta  newg 
+    save newg ${flabel}gp
+    rm empty del beta new1 newg
+#   ----------------------------------- make initial xp file.
+    xsave zempty  zdel  newz1 
+    xsave newz1  zbeta  newz 
+    save newz ${flabel}xp
+    rm zempty zdel zbeta newz1 newz
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         FLABEL   = $flabel
+         YEARS    = $nyr 
+         DAYS     = $days
+         RUN      = $run 
+         MODEL1   = $model1
+0PDEL --------------------------------------------------------------------- PDEL
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      D 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0     $nyr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      2.E0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      D 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK      D$plv      1.E0      1.E1   22   33    0$kin
+  $nyr YEAR TIME AND ZONAL AVERAGED DEL  (D)    DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      B 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK      B$plv      1.E0      1.E1   22   33    0$kin
+  $nyr YEAR TIME AND ZONAL AVERAGED BETA  (B)    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         D 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         B 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (D) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (B) 
+
+end_of_data
+
+. endjcl.cdk
+
+

@@ -1,0 +1,73 @@
+#deck spvort
+jobname=spvort ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: rewrite for new xsave and spcdns.
+#                  spvort              gjb,rl,sk - feb 8/01.
+#   ---------------------------------- spectral vorticity statistics.
+
+      access vr ${flabel}_spvr
+
+#   ---------------------------------- spectral statistics.
+      spectrum  vr tvr tvrtvr tvrp2
+      xsave new_sp tvr tvrtvr tvrp2 new.
+      mv new. new_sp
+
+#   ---------------------------------- variances of spectral densities.
+      if [ "$spcvar" = on ] ; then
+         spcdns vr _ s
+#                                      variances of S(n,m,p) and S(n,m).
+         spcvar s tsp2 tisp2
+#                                      variances of S(n,p) and S(n).
+         spcsum s  sn
+         spcvar sn tsnp2 tisnp2
+
+         xsave new_sp tsp2 tisp2 tsnp2 tisnp2 new.
+         mv new. new_sp
+      fi
+
+#   ---------------------------------- save results.
+      access oldsp ${flabel}sp na
+      xjoin oldsp new_sp newsp
+      save newsp ${flabel}sp
+      delete oldsp na
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         S3        =      $s3
+0 SPVORT ---------------------------------------------------------------- SPVORT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        VORT
+NEWNAM
+XSAVE.        PBPB
+NEWNAM.    PBPB
+XSAVE.        P"P"
+NEWNAM.    P"P"
+if [ "$spcvar" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.      SPECTRAL DENSITY OF VORTICITY (S P)
+SPCSUM            -1  ALL   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        S"S"(VORT)
+NEWNAM     S"2P
+XSAVE.        IS"IS"(VORT)
+NEWNAM     S"2P
+XSAVE.        SN"SN"(VORT)
+NEWNAM     S"2P
+XSAVE.        ISN"ISN"(VORT)
+NEWNAM     S"2P
+fi
+end_of_data
+
+. endjcl.cdk

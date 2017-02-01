@@ -1,0 +1,14 @@
+#comdeck headfram
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+2 
+START - START - START - START - START - START - START - START - START 
+ DELIVER THE FOLLOWING PLOTS TO...
+
+          $user
+          CCCMA
+          3964 Gordon Head Road, Victoria, BC
+
+          Job Name  = $jobname
+          Host Name = $HOSTID
+          Plot Date = `date '+%H.%M.%S %Z, %a, %b. %e, %Y.'`
+

@@ -1,0 +1,23 @@
+#comdeck gsqt
+#   sk:  add $moist=" SLQB".
+#                  gsqt                dl,sk - jun 24/02.
+#   ---------------------------------- gets model temperature and moisture.
+
+ccc   select npaksp ssphis sslnsp
+      if [ "$moist" = " SL3D" -o "$moist" = " SLQB" ] ; then
+ccc      select npakgg gses
+      else
+ccc      select npaksp sses
+         cofagg sses   gses
+         rm sses
+      fi
+      cofagg sslnsp gslnsp
+      rm sslnsp
+
+.     sstemp.cdk
+      cofagg sstemp gstemp
+      rm sstemp
+#   ---------------------------------- calculates gsshum, gsrhum.
+      gshumh gses gstemp gslnsp gsshum gsrhum
+      rm gses
+#   ....................................................................... gsqt

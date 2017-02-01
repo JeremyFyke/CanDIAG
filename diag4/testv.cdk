@@ -1,0 +1,53 @@
+#comdeck testv
+#                  testv               ec. oct 13/92 - ec. ----------------testv
+#   ----------------------------------- calculate difference between experiment
+#                                       and control runs for zonal and
+#                                       meridional wind.
+# 
+#   ----------------------------------- if the data is of different resolution
+#                                       reduce to the same.
+.   rslfixv.cdk
+# 
+#   ----------------------------------- basic mean and standing eddy stats.
+    zonavg ux zux 
+    zonavg uy zuy 
+    zondev ux zux uxs 
+    zondev uy zuy uys 
+# 
+    zonavg vx zvx 
+    zonavg vy zvy 
+    zondev vx zvx v1s 
+    zondev vy zvy v2s 
+# 
+    rm zux zuy zux zuy zvx zvy zvx zvy
+# 
+    square uxs uxs2 
+    square uys uys2 
+    zonavg uxs2 zux2 
+    zonavg uys2 zuy2 
+    sqroot zux2 sduxs 
+    sqroot zuy2 sduys 
+    sub sduys sduxs seusd 
+    rm uxs2 uys2 zux2 zuy2 sduxs sduys
+# 
+    square v1s vxs2 
+    square v2s vys2 
+    zonavg vxs2 zvx2 
+    zonavg vys2 zvy2 
+    sqroot zvx2 sdvxs 
+    sqroot zvy2 sdvys 
+    sub sdvys sdvxs sevsd 
+    rm vxs2 vys2 zvx2 zvy2 sdvxs sdvys
+# 
+    mlt v1s uxs vsuxs 
+    mlt v2s uys vsuys 
+    sub vsuys vsuxs dvs 
+    mlt beta dvs bdvs 
+    zonavg bdvs seutran 
+    rm uxs uys vsuxs vsuys dvs bdvs
+# 
+    sub uy ux uymux 
+    mlt beta uymux udif 
+    zonavg udif zudif 
+    rm uymux udif
+#   ........................................................................testv

@@ -1,0 +1,321 @@
+#comdeck comgcm
+# Extensive code restructuring for better error trapping and exit processing.
+#                  comgcm              EC.- Jan 06/11 - FM. --------------comgcm
+#  ----------------------------------- Script common to model jobs.
+
+#
+#  * Execute unix commands common to all jobs. Note that a 'set -a' must
+#  * be executed in the current shell before this point is reached. 
+#  * All variables defined below are therefore automatically exported.
+#
+
+# Get the name of the host machine.
+
+host=${HOSTID-`hostname | cut -d'.' -f1`}
+if [ -z "${nqsext}" -a -z "${nqsprfx}" -a -n "${runid}" ] ; then nqsprfx="${runid}_" ; fi
+# if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
+#   job_id=`ps -lp $$ | tail -1 | cut -c24-28`
+# fi
+
+stamp=`date +%Y%j%H%M%S` ; stamp="${host}_${nqsprfx}${jobname}${nqsext}_${model}_${stamp}"
+
+#  * Set trap for interrupt and quit signals.
+## trap 'Cptr_Signal=$? ; echo "GCM Captured Signal=$Cptr_Signal" ; rm -f /tmp/$$* ; exit $Cptr_Signal' 0
+## trap 'Cptr_Signal=$? ; echo "JOB KILLED; GCM Captured Signal=$Cptr_Signal" ;
+##       cd ..;
+##       rm -r tmp$$_$stamp;
+##       (rmllfls || : );
+##       rm -f /tmp/$$* ;
+##       exit $Cptr_Signal' \
+##       2 3 15
+trap 'Cptr_Signal=$? ;
+      if [ $Cptr_Signal -eq 0 ] ; then
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       if [ -n "${LOADL_STEP_ID}" -a -d /fs/dev/crb/LAPI_TRACE_DIR/. ] ; then
+        rm -f /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.* || ls -ld /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.* 
+       fi ;
+       rm -f /tmp/$$* || ls -ld /tmp/$$* ; 
+       exit $Cptr_Signal
+      else
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+      #if [ -n "${LOADL_STEP_ID}" -a -d /fs/dev/crb/LAPI_TRACE_DIR/. ] ; then
+      # ls -ld /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.*  || :
+      #fi ;
+       Job_Id_Cptr="$LOADL_STEP_ID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
+       if [ -n "$LOADL_STEP_OUT" -a -f "$LOADL_STEP_OUT" -a "$LOADL_STEP_OUT" != "/dev/null" ] ; then
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$LOADL_STEP_OUT " | tee -a $HOME/problem_log | cat ;
+        Output_Cptr="$LOADL_STEP_OUT" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}${id}.${Orig_kount}_${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}.${Orig_kount}_${stamp}_error || :
+       elif [ -n "$SGE_STDERR_PATH" -a -f "$SGE_STDERR_PATH" -a "$SGE_STDERR_PATH" != "/dev/null" ] ; then
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$SGE_STDERR_PATH " | tee -a $HOME/problem_log | cat ;
+        Output_Cptr="$SGE_STDERR_PATH" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}${id}.${Orig_kount}_${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}.${Orig_kount}_${stamp}_error || :
+       elif [ -f "${output_dir}/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount}" ] ; then
+       #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} " | tee -a $HOME/problem_log | cat ;
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} " | tee -a $HOME/problem_log | cat >> ${output_dir}/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} ;
+        Output_Cptr="${output_dir}/${Orig_model}${id}.${Orig_kount}" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}${id}.${Orig_kount}_${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}.${Orig_kount}_${stamp}_error || :
+       else
+        if [ \( -s "${output_dir}/${Orig_model}${id}.${Orig_kount}" -o -s "${output_dir}/${Orig_model}.${Orig_kount}" \) -a \( -f  $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}${id}.${Orig_kount}_${stamp}_error -o -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}.${Orig_kount}_${stamp}_error \) ] ; then
+         \rm -f $HOME/.queue/${jobname}.${Orig_model}${id}.${Orig_kount}_${stamp}_error $HOME/.queue/${jobname}.${Orig_model}.${Orig_kount}_${stamp}_error || :
+        else
+         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${Orig_model}*.${Orig_kount}*" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${Orig_model}${id}.${Orig_kount}_${stamp}_error | cat 
+        fi
+       fi ;
+       # set -x ;
+       # if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 137 -o "$Cptr_Signal" -eq 143 \) ] ; then
+       if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a "$Cptr_Signal" -eq 137 ] ; then
+        pwd ;
+        if [ -d "../tmp$$_$stamp/." ] ; then
+         kill -6 $$
+        else
+         kill -9 $$
+        fi
+       else
+       #if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 24 -o "$Cptr_Signal" -eq 152 -o "$Cptr_Signal" -eq 143 \) ] ; then
+        if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 24 -o "$Cptr_Signal" -eq 152 \) ] ; then
+         HOSTIDf=`echo $HOSTID | cut -c 1-3`
+         if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then
+          set -x ; debug='on' ; touch haltit ; echo "Captured signal $Cptr_Signal" >> haltit
+          sleep 60
+         fi
+        fi
+        if [ -d "../tmp$$_$stamp/." -a -f "$Output_Cptr" -a "$debug" != "on" ] ; then
+         cd ..;
+         rm -r tmp$$_$stamp ;
+         (rmllfls || : ) ;
+         rm -f /tmp/$$* ;
+         exit $Cptr_Signal
+        else
+         (rmllfls || : ) ;
+         rm -f /tmp/$$* ;
+         (exit $Cptr_Signal)
+        fi 
+       fi
+      fi ' \
+      0 2 3 15 24
+
+## if [ "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' ] ; then
+##  ulimit
+## fi
+
+#  * Make temporary directory and move into it for the duration of the job.
+#  * Use XMU if desired. 
+
+output_dir=${output_dir:=`pwd`}
+
+# if [ "$xmu" = on -a \( "$host" = 'hiru' -o "$host" = 'asa' \) ] ; then
+# # if [ \( "$host" = hiru -o "$host" = 'asa' \) -a "$pakjob" = 'on' ] ; then
+# #  echo " COMGCM: Sorry, use of XMU on SX4 is not allowed with pakjob=on"
+# #  echo " COMGCM: Sorry, use of XMU on SX4 is not allowed with pakjob=on" >> haltit ; exit 1
+# # fi
+#   if [ "$host" = hiru -o "$host" = 'asa' ] ; then xmutmp=`tmpclean big` ; else xmutmp=`xmuclean` ; fi
+#   if [ -z "$xmutmp" ] ; then
+#     echo "COMGCM: xmuclean/tmpclean failed" 
+#     echo "COMGCM: xmuclean/tmpclean failed" >> haltit ; exit 1
+#   fi
+#   mkdir $xmutmp/tmp$$_$stamp 
+#   cd $xmutmp/tmp$$_$stamp
+# else
+
+  if [ "$OS" = 'Linux' -a "$SITE_ID" = 'Dorval' -a ! -d "$CCRNTMP/." ] ; then (df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp
+  cd $CCRNTMP/tmp$$_$stamp
+  if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a "$SITE_ID" = 'Dorval' ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
+
+# fi
+
+#  * Setup the standard output/error.
+
+if [ "$log" != yes ] ; then
+  exec > ${model}.$kount 2> ${model}_$kount
+fi
+ 
+#  * Print out date and time.
+
+if [ -n "$LOADL_STEP_ID" ] ; then
+ echo ; echo "                  Beginning of $host job $LOADL_STEP_ID:" `date` ; echo
+else
+ echo ; echo "                  Beginning of $host job $JOB_ID:" `date` ; echo
+fi
+HOSTID=${HOSTID-`hostname | cut -d'.' -f1`} ; HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then ulimit || : ; fi
+#  * Set the path to the directory containing the executables (lopgm=lopgm:
+#  * low resolution, lopgm=lopgmhr: high resolution). Also, get the name
+#  * of the host machine.
+OSbin=${OSbin-`ostarget bin`}
+if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then
+ if [ -d "$TSTRDIR/." ] ; then
+  USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR"
+ else
+  abort=abort ; touch haltit
+  echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo ""
+  (echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo "") >> haltit
+  USRPRTY=".:$HOME/bin${OSbin}"
+ fi
+else
+ USRPRTY=".:$HOME/bin${OSbin}"
+fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
+if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
+ abort=abort ; touch haltit
+ echo "" ; echo "comgcm.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!" ; echo ""
+ (echo "" ; echo "comgcm.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!" ; echo "") >> haltit
+ # exit 1
+fi
+
+# if [ "$SITE_ID" = Victoria -o "$SITE_ID" = York ] ; then
+    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'` 
+# else
+# # if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
+# #  if [ \( "$host" = 'asa' -o "$host" = 'hiru' \) -a "$f90x4" = 'on' ] ; then
+# #    PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}_f90x4:$PATH" ':'`
+# #  else
+# #    PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}:$PATH" ':'`
+# #  fi
+# # else
+#    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+# # fi
+# fi
+unset USRPRTY 
+
+#  * Define various environment variables.
+
+umask 077
+SHELL=${CCCSHELL:='/bin/sh'} 
+
+if [ "$SITE_ID" = Victoria ] ; then
+  morigin=$host
+else
+  morigin=${morigin:=$host}
+fi
+( [ ! -f "$CCRNTMP/tmp$$_$stamp/endgcm.cdk" ] && \cp `which endgcm.cdk` /tmp/$$_tmp$$_${stamp}_endgcm.cdk && chmod u+wx /tmp/$$_tmp$$_${stamp}_endgcm.cdk && ln -s /tmp/$$_tmp$$_${stamp}_endgcm.cdk $CCRNTMP/tmp$$_${stamp}/endgcm.cdk || : )
+set +a
+
+#  *************************************************************************
+#
+#                        Function Definitions
+#
+#  *************************************************************************
+
+#  * Define the functions set_switch and get_switch by setting the 
+#  * parameter "functions" to the definitions. The parameter is exported
+#  * so that subsequent child process may use these functions simply 
+#  * by performing an "eval" on the parameter.
+
+#  * "Set_switch" evaluates and saves one or more arguments of the form: 
+#  * "switch=expression" (quotes optional) where 'switch' is the name
+#  * of the switch and 'expression' is either an arithmetic expression
+#  * recognized by the basic calculator "bc" or a string (should be 
+#  * enclosed with single quotes). Switches local to the process are
+#  * saved as a shell variable (not exported) and begin with the letter 'j'.
+#  * All other switches are assumed to be global and are saved in a 
+#  * temporary file "Switches" in addition to being saved as variables. 
+
+#  * "Get_switch" may be used to retrieve the value of a global switch.
+#  * It sets a shell variable with the same name as the switch to the
+#  * retrieved value.
+
+
+cat <<'endcat' > setupdk
+           get_switch () {
+             set +e                                                        ;
+             for Arg in $@                                                 ;
+             do 
+               if [ `expr $Arg : "j"` -eq 0 -a -f Switches ] ; then
+                 eval "$Arg"=`sed -n "/^$Arg /s///p" Switches 2>/dev/null` ;
+               fi                                                          ;
+             done                                                          ;
+             set -e                                                        ;
+           }
+#          if [ "$host" = sx3r ] ; then
+#            rm () { /fast/bin/rm -f $@ ; } 
+#          elif [ "$host" = 'asa' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'hiru' -o "$host" = 'kaze' ] ; then rm () { /sbin/rm -f $@ ; } ; else 
+             rmf=`whereis rm`           
+             rmf=`expr "$rmf" : "rm: *\([^ ]*\)"`
+             rm () { $rmf -f $@ ; }             
+#          fi      
+           if [ "$OS" = 'AIX' -a "$SITE_ID" = 'Dorval' ] ; then
+            HOSTIDf=`echo $HOSTID | cut -c 1-3`
+            if [ "$HOSTIDf" != 'c4f' -a "$HOSTIDf" != 'c7f' -a "$HOSTIDf" != 'c6f' -a "$HOSTIDf" != 'c8f' -a "$HOSTIDf" != 'c1f' -a "$HOSTIDf" != 'c1h' -a "$HOSTIDf" != 'c1r' -a "$HOSTIDf" != 'c1s' -a "$HOSTIDf" != 'c2f' -a "$HOSTIDf" != 'c2h' -a "$HOSTIDf" != 'c2r' -a "$HOSTIDf" != 'c2s' ] ; then
+             poe () {
+                set -x
+                poe_xt_st=255
+                while [ $poe_xt_st -eq 255 ]
+                 do
+                  /fs/system/loadl/ext/ll_wait 
+                  echo "MP_PULSE = $MP_PULSE"
+                  /bin/poe $* &&
+                  poe_xt_st=$? ||
+                  poe_xt_st=$?
+                  if [ $poe_xt_st -ne 0 -a $poe_xt_st -ne 192 ] ; then
+                   noprint=off
+                  fi
+                  ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+                  echo "poe function: poe_xt_st=$poe_xt_st"
+                 done 
+                 if [ $poe_xt_st -ne 0 ] ; then
+                  (exit $poe_xt_st)
+                 else 
+                  :
+                 fi || (exit $poe_xt_st) ;
+             }
+            else
+             poe () {
+                set -x
+              # poe_xt_st=255
+              # while [ $poe_xt_st -eq 255 ]
+              #  do
+              #   /fs/system/loadl/ext/ll_wait 
+                  echo "MP_PULSE = $MP_PULSE, date/time - `date`"
+                  /bin/poe $* &&
+                  poe_xt_st=$? ||
+                  poe_xt_st=$?
+                  if [ $poe_xt_st -ne 0 -a $poe_xt_st -ne 192 ] ; then
+                   noprint=off
+                  fi
+                  echo "poe function: poe_xt_st=$poe_xt_st, date/time - `date`"
+                  if [ $poe_xt_st -eq 24 -o $poe_xt_st -eq 152 ] ; then
+                   sleep 90
+                   echo "poe function: after sleep poe_xt_st=$poe_xt_st, date/time - `date`"
+                  fi
+                  # A workaround MPI_FINALIZE task0 hang
+                  if [ $poe_xt_st -eq 15 ] ; then
+                    echo "poe function:  poe_xt_st=$poe_xt_st, date/time - `date`"
+                    if [ -s '/users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log' ] ; then
+                     if [ -s "./OUTINV" ] ; then
+                      echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${LOADL_STEP_ID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT ; attempting to continue job execution ..." | tee -a /users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log | tee -a $HOME/.queue/${model}_${host}_${stamp}_mpi_finalize_task0_hang_warning_note | cat
+                     else
+                      echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${LOADL_STEP_ID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT ; no data in OUTINV! ; attempting to continue job execution ..." | tee -a /users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log | tee -a $HOME/.queue/${model}_${host}_${stamp}_mpi_finalize_task0_hang_warning_note | cat
+                     fi
+                    else
+                     echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${LOADL_STEP_ID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT " 
+                    fi
+                    if [ -s "./Switches" ] ; then
+                     CpTr=`cat ./Switches | sed -n -e '/^g0 0/p'`
+                     if [ "$CpTr" = 'g0 0' ] ; then
+                       poe_xt_st=0
+                       echo "poe function: Based on Switches file, it seems to be ok to continue the job ... adjusted poe_xt_st=$poe_xt_st, date/time - `date`"
+                     fi
+                    else
+                      poe_xt_st=0
+                      echo "poe function: Switches file is not present, will attempt continuing the job ... adjusted poe_xt_st=$poe_xt_st, date/time - `date`"
+                    fi
+                  fi
+              #  done 
+                 if [ $poe_xt_st -ne 0 ] ; then
+                  (exit $poe_xt_st)
+                 else 
+                  :
+                 fi || (exit $poe_xt_st) ;
+             }
+            fi
+           fi
+endcat
+
+. setupdk
+
+cat <<endcat >> setupdk
+  set -ex
+endcat
+if [ "$OS" = 'AIX' -a "$SITE_ID" = 'Dorval' ] ; then . suppress_compilers_setup ; HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$xlf12104" = 'on' ] ; then . xlf12104_setup ; elif [ "$xlf14103" = 'on' ] ; then . xlf14103_setup ; elif [ "$xlf13108" = 'on' -o \( \( "$HOSTIDf" = 'c8f' -o "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' \) -a \( "$prof" = 'on' -o "$fansx" = 'on' -o "$p5lib" = 'on' \) \) ] ; then . xlf13108_setup ; fi ; fi ; which xlf90 # if [ "$OS" = 'AIX' -a "$SITE_ID" = 'Dorval' -a "$fansx" != on ] ; then . suppress_compilers_setup ; fi 
+#  *************************************************************************
+# if [ "$mpifdbg" = 'on' -a -s "/u/cmis/tools/bin/extend_wall_clock" ] ; then sudo /u/cmis/tools/bin/extend_wall_clock ; fi
+#   .......................................................................comgcm

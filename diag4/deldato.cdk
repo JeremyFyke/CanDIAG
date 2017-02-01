@@ -1,0 +1,11 @@
+#comdeck deldato
+if [ "$datatype" = "specpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME  PHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ COFAGG.  $lon$lat     $npg
+fi
+if [ "$datatype" = "gridpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS$p01$pmaxl NAME  PHI
+fi

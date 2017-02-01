@@ -1,0 +1,580 @@
+#deck tndpsta
+jobname=tndpsta ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   sk: add moist=" SLQB".
+#                  tndpsta             ml,ec,dl,sk - jun 24/02.
+#   ---------------------------------- physics tendency components on eta levels
+#                                      "fiz" simulation must be done first.
+
+      access npaktd ${model1}td
+      libncar plunit=$plunit
+.     plotid.cdk
+.     spfiles.cdk
+      if [ "$moist" = " SL3D" -o "$moist" = " SLQB" ] ; then
+.        ggfiles.cdk
+      fi
+
+#   ---------------------------------- select model data and transform to grid.
+.     gsqt.cdk
+      xlin gstemp gstc
+
+ccc   select npaksp ssvort ssdiv
+      cwinds ssvort ssdiv ssbigu ssbigv
+      cofagg ssbigu gsu
+      cofagg ssbigv gsv
+      rm npaksp ssvort ssdiv ssbigu ssbigv
+
+#   ---------------------------------- time/zonal average primary variables.
+      timavg gstc tgst
+      rm gstc
+      timavg gsshum tgsq
+      timavg gsu tgsu
+      timavg gsv tgsv
+      zonavg tgst ztgst
+      zonavg tgsq ztgsq
+      zonavg tgsu ztgsu
+      zonavg tgsv ztgsv
+      rm tgst tgsq tgsu tgsv
+
+#   ---------------------------------- for each primary variable
+#                                      time/zonal average and determine net
+#                                      mean value and net tendency over period.
+#                                      select individual component tendencies
+#                                      and process in similar manner.
+#                                      save and display all results.
+#                                      also obtain "residual" tendency and
+#                                      save/display it.
+
+      if [ "$tplot" = on ] ; then
+#   ---------------------------------- temperature.
+         dif gstemp diffgst
+         dif gstemp tendgst
+
+ccc      select npaktd gsttps gsttpl gsttpv
+ccc      select npaktd gsttpc gsttpm gsttpp
+         timavg gsttps tgsttps
+         timavg gsttpl tgsttpl
+         timavg gsttpv tgsttpv
+         timavg gsttpc tgsttpc
+         timavg gsttpm tgsttpm
+         timavg gsttpp tgsttpp
+         rm gsttps gsttpl gsttpv gsttpc gsttpm gsttpp
+
+         add tgsttps tgsttpl tgsttpn
+         add tgsttpn tgsttpv b1
+         add tgsttpc tgsttpm b2
+         add b1 b2 b3
+         add tgsttpp b3 tgsttp
+         sub tendgst tgsttp resgst
+         rm b1 b2 b3
+
+         zonavg diffgst  zdifgst
+         zonavg tendgst  ztndgst
+         zonavg resgst  zresgst
+         zonavg tgsttp   ztttp
+         zonavg tgsttps  ztttps
+         zonavg tgsttpl  ztttpl
+         zonavg tgsttpn  ztttpn
+         zonavg tgsttpv  ztttpv
+         zonavg tgsttpc  ztttpc
+         zonavg tgsttpm  ztttpm
+         zonavg tgsttpp  ztttpp
+
+         for field in "ztgst"  "zdifgst" "ztndgst" "zresgst" \
+		      "ztttp"  "ztttps"  "ztttpl"  "ztttpn"  \
+		      "ztttpv" "ztttpc"  "ztttpm"  "ztttpp"
+         do
+            zxplot $field
+         done
+
+#   ---------------------------------- xsave fields.
+
+         xsaveup new_gp tendgst tgsttp  tgsttps tgsttpl \
+	                tgsttpv tgsttpc tgsttpm tgsttpp
+         xsaveup new_xp ztndgst ztttp   ztttps  ztttpl  \
+                        ztttpv  ztttpc  ztttpm  ztttpp
+
+         rm tendgst tgsttp tgsttps tgsttpl tgsttpv tgsttpc tgsttpm tgsttpp \
+            ztndgst ztttp  ztttps  ztttpl  ztttpv  ztttpc  ztttpm  ztttpp
+      fi
+
+      if [ "$qplot" = on ] ; then
+#   ---------------------------------- specific humidity.
+         dif gsshum diffgsq
+         dif gsshum tendgsq
+
+ccc      select npaktd gsqtpv gsqtpc gsqtpm gsqtpp
+         timavg gsqtpv tgsqtpv
+         timavg gsqtpc tgsqtpc
+         timavg gsqtpm tgsqtpm
+         timavg gsqtpp tgsqtpp
+         rm gsqtpv gsqtpc gsqtpm gsqtpp
+
+         add tgsqtpv tgsqtpc b1
+         add tgsqtpm tgsqtpp b2
+         add b1 b2 tgsqtp
+         sub tendgsq tgsqtp resgsq
+         rm b1 b2
+
+         zonavg diffgsq  zdifgsq
+         zonavg tendgsq  ztndgsq
+         zonavg resgsq  zresgsq
+         zonavg tgsqtp   ztqtp
+         zonavg tgsqtpv  ztqtpv
+         zonavg tgsqtpc  ztqtpc
+         zonavg tgsqtpm  ztqtpm
+         zonavg tgsqtpp  ztqtpp
+
+         for field in "ztgsq"  "zdifgsq" "ztndgsq" "zresgsq" "ztqtp" \
+                      "ztqtpv" "ztqtpc"  "ztqtpm"  "ztqtpp"
+         do
+            zxplot $field
+         done
+
+#   ---------------------------------- xsave fields.
+
+         xsaveup new_gp tendgsq tgsqtp tgsqtpv tgsqtpc tgsqtpm tgsqtpp
+         xsaveup new_xp ztndgsq ztqtp  ztqtpv  ztqtpc  ztqtpm  ztqtpp
+
+         rm tendgsq tgsqtp tgsqtpv tgsqtpc tgsqtpm tgsqtpp \
+            ztndgsq ztqtp  ztqtpv  ztqtpc  ztqtpm  ztqtpp
+      fi
+
+      if [ "$uplot" = on ] ; then
+#   ---------------------------------- u-wind.
+         dif gsu diffgsu
+         dif gsu tendgsu
+
+ccc      select npaktd gsutpv gsutpg gsutpc gsutpm
+         timavg gsutpv tgsutpv
+         timavg gsutpg tgsutpg
+         timavg gsutpc tgsutpc
+         timavg gsutpm tgsutpm
+         rm gsutpv gsutpg gsutpc gsutpm
+
+         add tgsutpv tgsutpg b1
+         add tgsutpc tgsutpm b2
+         add b1 b2 tgsutp
+         sub tendgsu tgsutp resgsu
+         rm b1 b2
+
+         zonavg diffgsu  zdifgsu
+         zonavg tendgsu  ztndgsu
+         zonavg resgsu  zresgsu
+         zonavg tgsutp   ztutp
+         zonavg tgsutpv  ztutpv
+         zonavg tgsutpg  ztutpg
+         zonavg tgsutpc  ztutpc
+         zonavg tgsutpm  ztutpm
+
+         for field in "ztgsu"   "zdifgsu" "ztndgsu" \
+                      "zresgsu" "ztutp"   "ztutpv"  \
+                      "ztutpg"  "ztutpc"  "ztutpm"
+         do
+            zxplot $field
+         done
+
+#   ---------------------------------- xsave fields.
+
+         xsaveup new_gp tendgsu tgsutp tgsutpv tgsutpg tgsutpc tgsutpm
+         xsaveup new_xp ztndgsu ztutp  ztutpv  ztutpg  ztutpc  ztutpm
+
+         rm tendgsu tgsutp tgsutpv tgsutpg tgsutpc tgsutpm \
+            ztndgsu ztutp  ztutpv  ztutpg  ztutpc  ztutpm
+
+      fi
+
+      if [ "$vplot" = on ] ; then
+#   ---------------------------------- v-wind.
+         dif gsv diffgsv
+         dif gsv tendgsv
+
+ccc      select npaktd gsvtpv gsvtpg gsvtpc gsvtpm
+         timavg gsvtpv tgsvtpv
+         timavg gsvtpg tgsvtpg
+         timavg gsvtpc tgsvtpc
+         timavg gsvtpm tgsvtpm
+         rm gsvtpv gsvtpg gsvtpc gsvtpm
+
+         add tgsvtpv tgsvtpg b1
+         add tgsvtpc tgsvtpm b2
+         add b1 b2 tgsvtp
+         sub tendgsv tgsvtp resgsv
+         rm b1 b2
+
+         zonavg diffgsv  zdifgsv
+         zonavg tendgsv  ztndgsv
+         zonavg resgsv  zresgsv
+         zonavg tgsvtp   ztvtp
+         zonavg tgsvtpv  ztvtpv
+         zonavg tgsvtpg  ztvtpg
+         zonavg tgsvtpc  ztvtpc
+         zonavg tgsvtpm  ztvtpm
+
+         for field in "ztgsv"   "zdifgsv" "ztndgsv" \
+		      "zresgsv" "ztvtp"   "ztvtpv"  \
+		      "ztvtpg"  "ztvtpc"  "ztvtpm"
+         do
+            zxplot $field
+         done
+
+#   ---------------------------------- xsave fields.
+
+         xsaveup new_gp tendgsv tgsvtp tgsvtpv tgsvtpg tgsvtpc tgsvtpm
+         xsaveup new_xp ztndgsv ztvtp  ztvtpv  ztvtpg  ztvtpc  ztvtpm
+
+         rm tendgsv tgsvtp tgsvtpv tgsvtpg tgsvtpc tgsvtpm \
+            ztndgsv ztvtp  ztvtpv  ztvtpg  ztvtpc  ztvtpm
+      fi
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp na
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp na
+
+      access oldxp ${flabel}xp na
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp na
+
+.     plotid.cdk
+.     plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         R1        = $r1
+         R2        = $r2
+         R3        =      $r3
+         DELT      = $delt
+0 TNDPSTA--------------------------------------------------------------- TNDPSTA
+. headfram.cdk
+. gsqtd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
+if [ "$tplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2 $delt
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $r1 $r2 $r3 LEVS-9001 1000 NAME TTPS TTPL TTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $r1 $r2 $r3 LEVS-9001 1000 NAME TTPC TTPM TTPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp        1.     -120.       60.       10.$kax$kin
+ RUN $run. DAYS $days.  AVERAGE TEMPERATURE.                 UNITS DEG C.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp        1.     -100.      100.        1.$kax$kin
+ RUN $run. DAYS $days.  TEMPERATURE CHANGE OVER PERIOD.      UNITS DEG C.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  TEMPERATURE TENDENCY OVER PERIOD.    UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.$kax$kin
+ RUN $run. DAYS $days.  "RES" T-TENDENCY OVER PERIOD. UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS TOTAL TEMPERATURE TENDENCY.  UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE HRS.   UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE HRL.   UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE HR.    UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.    0$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE VRT.   UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.    0$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE DEEP CON.   UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.    0$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE SHAL MIX.   UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.    0$kin
+ RUN $run. DAYS $days.  PHYSICS T-TENDENCY DUE EVAP/COND.   UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTND
+NEWNAM.    TTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPT
+NEWNAM.    TTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPS
+NEWNAM.    TTPS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPL
+NEWNAM.    TTPL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPV
+NEWNAM.    TTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPC
+NEWNAM.    TTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPM
+NEWNAM.    TTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTPP
+NEWNAM.    TTPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTND)R
+NEWNAM.    TTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPT)R
+NEWNAM.    TTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPS)R
+NEWNAM.    TTPS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPL)R
+NEWNAM.    TTPL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPV)R
+NEWNAM.    TTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPC)R
+NEWNAM.    TTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPM)R
+NEWNAM.    TTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTPP)R
+NEWNAM.    TTPP
+fi
+if [ "$qplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2 $delt
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $r1 $r2 $r3 LEVS-9001 1000 NAME QTPV QTPC QTPM QTPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp     1.E+3      -10.       30.        1.    0$kin
+ RUN $run. DAYS $days.  AVERAGE SPEC HUM.                 UNITS (G/KG).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp     1.E+3      -10.       30.       0.5    0$kin
+ RUN $run. DAYS $days.  SPEC HUM CHANGE OVER PERIOD.      UNITS (G/KG).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  SPEC HUM TENDENCY OVER PERIOD.    UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  "RES" Q-TENDENCY OVER PERIOD. UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  PHYSICS TOTAL SPEC HUM TENDENCY.  UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  PHYSICS Q-TENDENCY DUE VRT.   UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  PHYSICS Q-TENDENCY DUE DEEP CON.   UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  PHYSICS Q-TENDENCY DUE SHAL MIX.   UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2    0$kin
+ RUN $run. DAYS $days.  PHYSICS Q-TENDENCY DUE EVAP/COND.   UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTND
+NEWNAM.    QTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTPT
+NEWNAM.    QTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTPV
+NEWNAM.    QTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTPC
+NEWNAM.    QTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTPM
+NEWNAM.    QTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTPP
+NEWNAM.    QTPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTND)R
+NEWNAM.    QTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTPT)R
+NEWNAM.    QTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTPV)R
+NEWNAM.    QTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTPC)R
+NEWNAM.    QTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTPM)R
+NEWNAM.    QTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTPP)R
+NEWNAM.    QTPP
+fi
+if [ "$uplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2 $delt
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $r1 $r2 $r3 LEVS-9001 1000 NAME UTPV UTPG UTPC UTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp        1.      -50.      150.        5.$kax$kin
+ RUN $run. DAYS $days.  AVERAGE U-WIND.                   UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp        1.      -50.       50.        1.$kax$kin
+ RUN $run. DAYS $days.  U-WIND CHANGE OVER PERIOD.        UNITS (M/SEC).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  U-WIND TENDENCY OVER PERIOD.    UNITS 0.1*(M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  "RES" U-TENDENCY OVER PERIOD.   UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS TOTAL U-WIND TENDENCY.    UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.    0$kin
+ RUN $run. DAYS $days.  PHYSICS U-TENDENCY DUE VRT.     UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS U-TENDENCY DUE GWD.     UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS U-TENDENCY DUE DEEP CON.   UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS U-TENDENCY DUE SHAL MIX.     UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTND
+NEWNAM.    UTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTPT
+NEWNAM.    UTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTPV
+NEWNAM.    UTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTPG
+NEWNAM.    UTPG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTPC
+NEWNAM.    UTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTPM
+NEWNAM.    UTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTND)R
+NEWNAM.    UTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTPT)R
+NEWNAM.    UTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTPV)R
+NEWNAM.    UTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTPG)R
+NEWNAM.    UTPG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTPC)R
+NEWNAM.    UTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTPM)R
+NEWNAM.    UTPM
+fi
+if [ "$vplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF.        -1 $t1 $t2 $delt
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $r1 $r2 $r3 LEVS-9001 1000 NAME VTPV VTPG VTPC VTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp       10.      -50.      150.        5.$kax$kin
+ RUN $run. DAYS $days.  AVERAGE V-WIND.                   UNITS 0.1*M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp       10.      -50.       50.        1.$kax$kin
+ RUN $run. DAYS $days.  V-WIND CHANGE OVER PERIOD.        UNITS 0.1*(M/SEC).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  V-WIND TENDENCY OVER PERIOD.    UNITS 0.1*(M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  "RES" V-TENDENCY OVER PERIOD.   UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS TOTAL V-WIND TENDENCY.    UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.    0$kin
+ RUN $run. DAYS $days.  PHYSICS V-TENDENCY DUE VRT.     UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS V-TENDENCY DUE GWD.     UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS V-TENDENCY DUE DEEP CON.   UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4     -200.      200.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS V-TENDENCY DUE SHAL MIX.     UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTND
+NEWNAM.    VTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTPT
+NEWNAM.    VTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTPV
+NEWNAM.    VTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTPG
+NEWNAM.    VTPG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTPC
+NEWNAM.    VTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTPM
+NEWNAM.    VTPM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTND)R
+NEWNAM.    VTND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTPT)R
+NEWNAM.    VTPT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTPV)R
+NEWNAM.    VTPV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTPG)R
+NEWNAM.    VTPG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTPC)R
+NEWNAM.    VTPC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTPM)R
+NEWNAM.    VTPM
+fi
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

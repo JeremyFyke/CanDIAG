@@ -1,0 +1,118 @@
+#deck plotxr
+jobname=plotxr ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   sk: rewrite for multiple tracers.
+#
+#                  plotxr              rl,dl. oct 24/00 - sk
+#   ---------------------------------- tracer plots.
+#
+      libncar plunit=$plunit
+.     plotid.cdk
+#                                      access gp and xp files
+      access xpfile ${flabel}xp
+      access gpfile ${flabel}gp
+
+#   ---------------------------------- process all tracers
+      for x in $trac ; do
+ccc     xfind xpfile x xsxs xpxp xsvs xpvp <<.EOR
+XFIND         (${x})R
+XFIND         (${x}*${x}*)R
+XFIND         (${x}"${x}")R
+XFIND         (${x}*V*)R
+XFIND         (${x}"V")R
+.EOR
+        if [ "$wxstats" = "on" ]; then
+ccc       xfind xpfile xsws xpwp <<.EOR
+XFIND         (${x}*W*)R
+XFIND         (${x}"W")R
+.EOR
+	fi
+ccc     xfind gpfile x <<.EOR
+XFIND         ${x}
+.EOR
+#                                      make plots
+ccc     zxplot x <<.EOR
+ZXPLOT.    NEXT    0    0$lxp        1.       10.      400.       10.$kax$kin
+ RUN $run. DAYS $days. XER (${x})R
+.EOR
+ccc     zxplot xsxs <<.EOR
+ZXPLOT.    NEXT    0    0$lxp        1.       20.     1000.       20.$kax$kin
+ RUN $run. DAYS $days. STANDING VARIANCE OF XER (${x}*${x}*)R
+.EOR
+ccc     zxplot xpxp <<.EOR
+ZXPLOT.    NEXT    0    0$lxp        1.       20.      400.       20.$kax$kin
+ RUN $run. DAYS $days. TRANSIENT VARIANCE OF XER (${x}+${x}+)R
+.EOR
+ccc     zxplot xsvs <<.EOR
+ZXPLOT.    NEXT    0    0$lxp        1.      -40.      +40.        2.$kax$kin
+ RUN $run. DAYS $days. STANDING MERIDIONAL TRANSPORT OF XER (${x}*V*)R
+.EOR
+ccc     zxplot xpvp <<.EOR
+ZXPLOT.    NEXT    0    0$lxp        1.      -40.      +40.        2.$kax$kin
+ RUN $run. DAYS $days. TRANSIENT MERIDIONAL TRANSPORT OF XER (${x}+V+)R
+.EOR
+ccc     zxplot xsws <<.EOR
+ZXPLOT.    NEXT    0    0$lxp      100.      -40.      +40.        2.$kax$kin
+ RUN $run. DAYS $days. STANDING VERTICAL TRANSPORT OF XER (${x}*W*)R *100
+.EOR
+ccc     zxplot xpwp <<.EOR
+ZXPLOT.    NEXT    0    0$lxp      100.      -40.      +40.        2.$kax$kin
+ RUN $run. DAYS $days. TRANSIENT VERTICAL TRANSPORT OF XER (${x}+W+)R *100
+.EOR
+ccc     ggplot x <<.EOR
+GGPLOT.           -1 ${x}$p01    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p01 MB
+GGPLOT.           -1 ${x}$p02    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p02 MB
+GGPLOT.           -1 ${x}$p03    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p03 MB
+GGPLOT.           -1 ${x}$p04    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p04 MB
+GGPLOT.           -1 ${x}$p05    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p05 MB
+GGPLOT.           -1 ${x}$p06    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p06 MB
+GGPLOT.           -1 ${x}$p07    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p07 MB
+GGPLOT.           -1 ${x}$p08    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p08 MB
+GGPLOT.           -1 ${x}$p09    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p09 MB
+GGPLOT.           -1 ${x}$p10    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p10 MB
+GGPLOT.           -1 ${x}$p11    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p11 MB
+GGPLOT.           -1 ${x}$p12    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p12 MB
+GGPLOT.           -1 ${x}$p13    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p13 MB
+GGPLOT.           -1 ${x}$p14    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p14 MB
+GGPLOT.           -1 ${x}$p15    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p15 MB
+GGPLOT.           -1 ${x}$p16    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p16 MB
+GGPLOT.           -1 ${x}$p17    0        1.       10.      400.       10.0${b}8
+ RUN $run. DAYS $days. XER ${x} AT $p17 MB
+.EOR
+      done
+.     plotid.cdk
+.     plot.cdk
+.     plotid.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 PLOTXR ---------------------------------------------------------------- PLOTXR
+. headfram.cdk
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

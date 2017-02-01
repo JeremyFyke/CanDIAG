@@ -1,0 +1,89 @@
+#deck spvdqtz
+jobname=spvdqtz ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                  spvdqtz             dl. oct 3/96
+#   ---------------------------------- catalog spectral vort, div, q, t and z.
+#                                      based on spqd.dk.
+
+      if [ "$datatype" = "specpr" ] ; then
+.        spfiles.cdk
+ccc      select npaksp spvort spdiv
+ccc      select npaksp spq spt spphi
+      else
+#   ---------------------------------- compute spectral vorticity and divergence
+#                                      on p-levels from _gpu and _gpv data.
+         access gpu ${flabel}_gpu
+         access gpv ${flabel}_gpv
+ccc      select gpu agpu
+ccc      select gpv agpv
+         gwtqd agpu agpv spvort spdiv
+         rm gpu gpv agpu agpv
+
+#   ---------------------------------- spectral specific humidity from _gpq.
+         access gpq ${flabel}_gpq
+         ggacof gpq spq
+         rm gpq
+
+#   ---------------------------------- spectral temperature from _gpt.
+         access gpt ${flabel}_gpt
+ccc      select gpt gptemp
+         ggacof gptemp spt
+         rm gptemp gpt
+
+#   ---------------------------------- spectral geopotential from _gpz.
+         access gpphi ${flabel}_gpz
+         cwinds spvort spdiv spbigu spbigv
+         ggacof gpphi  spphi
+      fi
+
+#   ---------------------------------- initialize file ${flabel}sp.
+      touch null
+      save null ${flabel}sp
+
+#   ---------------------------------- save _sp files.
+.     tmpsave.cdk
+      save spvort ${flabel}_spvr
+      save spdiv  ${flabel}_spdiv
+      save spq    ${flabel}_spq
+      save spt    ${flabel}_spt
+      save spphi  ${flabel}_spz
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         S3        =      $s3
+0 SPVDQT ---------------------------------------------------------------- SPVDQT
+if [ "$datatype" = "specpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS$p01$pmaxl NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS$p01$pmaxl NAME SHUM TEMP  PHI
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS-9001 1000 NAME    U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS-9001 1000 NAME    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD.    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF    $lrt$lmt$typ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS-9001 1000 NAME TEMP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF    $lrt$lmt$typ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF    $lrt$lmt$typ
+fi
+end_of_data
+
+. endjcl.cdk

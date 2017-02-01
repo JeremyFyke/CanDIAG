@@ -1,0 +1,79 @@
+#deck cldmic2
+jobname=cldmic2 ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+#
+#
+#                  cldmic2             KvS - Oct 3/2006
+#   ---------------------------------- Microphysical sources and sinks.
+#
+#                                      jcl - Mar. 26, 2009
+#                                      Added ice sedimentation
+#
+#                                      jcl - Feb. 16, 2012
+#                                      Added cloud microphysical diagnostics
+#                                      Consistent with "aerosol" table in
+#                                      CMIP5 data request.
+# -------------------------------------------------------------------------
+#
+.   ggfiles.cdk
+#
+#  ---------------------------------- select input fields.
+#
+ccc select npakgg AGG AUT CND DEP  \
+                  EVP FRH FRK FRS  \
+                  MLTI MLTS RACL SACI \
+                  SACL SUB SEDI RAIN SNOW \
+                  VAGG VAUT VCND VDEP VEVP \
+                  VFRH VFRK VFRS VMLI VMLS \
+                  VRCL VSCI VSCL VSUB VSED \
+                  RLIQ RICE CLIQ CICE LNC \
+                  RELL RELI CLDL CLDI CTLN CLLN
+#
+#  ----------------------------------- compute and save statistics.
+#
+    statsav  AGG  AUT  CND  DEP  EVP  FRH  FRK  FRS MLTI MLTS RACL \
+            SACI SACL  SUB SEDI RAIN SNOW \
+            VAGG VAUT VCND VDEP VEVP VFRH VFRK VFRS \
+            VMLI VMLS VRCL VSCI VSCL VSUB VSED \
+            RLIQ RICE CLIQ CICE LNC \
+            RELL RELI CLDL CLDI CTLN CLLN \
+            new_gp new_xp $stat2nd
+#
+    rm       AGG  AUT  CND  DEP  EVP  FRH  FRK  FRS  MLTI MLTS RACL \
+            SACI SACL  SUB SEDI VAGG VAUT VCND VDEP VEVP VFRH VFRK \
+            VFRS VMLI VMLS VRCL VSCI VSCL VSUB VSED RAIN SNOW \
+            RLIQ RICE CLIQ CICE LNC RELL RELI CLDL CLDI CTLN CLLN
+      
+#  ----------------------------------- save results.
+    access oldgp ${flabel}gp na
+    xjoin oldgp new_gp newgp
+    save newgp ${flabel}gp na
+    delete oldgp na
+
+    access oldxp ${flabel}xp na
+    xjoin oldxp new_xp newxp
+    save newxp ${flabel}xp na
+    delete oldxp na
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         CNDBEL    = $flabel
+         MODEL1    = $model1
+         R1        = $r1
+         R2        = $r2
+         R3        =      $r3
+0 CLDMIC2 -------------------------------------------------------------- CLDMIC2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $r1 $r2 $r3     -9001 1000       AGG  AUT  CND  DEP
+SELECT      EVP  FRH  FRK  FRS MLTI MLTS RACL SACI SACL  SUB SEDI RAIN SNOW VAGG 
+           VAUT VCND VDEP VEVP VFRH VFRK VFRS VMLI VMLS VRCL VSCI VSCL VSUB VSED
+           RLIQ RICE CLIQ CICE  LNC RELL RELI CLDL CLDI CTLN CLLN
+end_of_data
+
+. endjcl.cdk

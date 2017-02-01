@@ -1,0 +1,66 @@
+#deck diqbud
+jobname=diqbd ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   diqbud              gjb. dec 7/84 - ml. ----------- diqbud
+#   ----------------------------------- dif integrated moisture budget.
+#
+.   difibud.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL1   = $flabel1
+         FLABEL2   = $flabel2
+0 DIQBUD ------------------------------------------------------ DIQBUD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIM QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIT QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIT QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      I Q R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIM QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIT QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIT QV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      I Q R 
+. difdata.cdk 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1          1.E+3      -10.       10.       .5  ${b}8
+  RUN $run DAYS $days   DIF VERT REP AVG Q   UNITS GM/KG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1         1.0E-7     -100.      100.      10. 2${b}8
+  RUN $run DAYS $days    DIF PSI FOR INT Q BUDGET   1.OE7 KG/SEC
+   VECPLT        1.0        0.      200.$ncx$ncy
+         MOISTURE FLUX VECTORS IN   KG/M*SEC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1         1.0E-6     -400.      400.      40. 2${b}8
+  RUN $run DAYS $days    DIF CHI FOR INT Q BUDGET   1.OE6 KG/SEC
+   VECPLT        1.0        0.       80.$ncx$ncy
+         MOISTURE FLUX VECTORS IN   KG/M*SEC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1         1.0E+5      -10.       10.       2.  ${b}8
+  RUN $run DAYS $days  DIF E-P  (T=$tso) FROM NET QV FLX  1.0E-5 KG/M2*SEC 
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

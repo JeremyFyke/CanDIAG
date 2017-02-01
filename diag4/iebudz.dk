@@ -1,0 +1,51 @@
+#deck iebudz
+jobname=iebdz ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   iebudz              gjb. mar 20/86 ---------------- iebudz
+#   ----------------------------------- zonavg vert int dry stat engy budget.
+#
+.   combudz.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+0 IEBUDZ -------------------------------------------------------------- IEBUDZ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM EV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIT EV 
+. dataz.cdk 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XPLOT             NEXT       -1.25E16   1.25E16
+   RUN $run  DAYS $days    TRAN FOR E BUDGET   UNITS W
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XPLOT             NEXT       -1.25E16   1.25E16
+   RUN $run  DAYS $days    TRANM FOR E BUDGET   UNITS W 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XPLOT             NEXT       -1.25E16   1.25E16
+   RUN $run  DAYS $days    TRANT FOR E BUDGET   UNITS W 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XPLOT             NEXT          -250.      250.
+   RUN $run  DAYS $days    SORC FOR E BUDGET (T=$tso)  UNITS W/M2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XPLOT             NEXT          -250.      250.
+   RUN $run  DAYS $days    SORCM FOR E BUDGET (T=$tso)  UNITS W/M2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XPLOT             NEXT          -250.      250.
+   RUN $run  DAYS $days    SORCT FOR E BUDGET (T=$tso)  UNITS W/M2 
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

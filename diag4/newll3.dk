@@ -1,0 +1,153 @@
+#deck newll3
+jobname=newll3 ; time=$stime ; memory=$memory1
+.   comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   ----------------------------------- select out the model information.
+    access ggf ${model}gs
+ccc select ggf tbar thlq thic
+ccc select ggf gt sno sic sicn
+    rm ggf
+#   ----------------------------------- Use low-res land mask to insert
+#                                       "gt" over non-land prior to
+#                                       ggall, so that zero values over
+#                                       non-land won't improperly affect
+#                                       the interpolation.  
+    fmask tbar land_mask
+    fmask tbar noland_mask
+    psmlt gt noland_mask sst
+    add tbar sst tbar1
+    ggstat tbar
+    ggstat gt
+    ggstat tbar1
+    rm land_mask noland_mask tbar
+#   ----------------------------------- convert to gaussian grid.
+    ggall tbar1 tbar2
+    ggall thlq thlq1
+    ggall thic thic1
+    ggall gt   gt1
+    ggall sno  sno1
+    ggall sic  sic1 
+    ggall sicn sicn1 
+    rm tbar1 thlq thic gt sno sic sicn
+#   ----------------------------------- apply consistency checks based on
+#                                       high-res land mask.
+#                                       NO masking out of tbar due to change
+#                                       of high-res mask in initialization
+#                                       program to account for Weddel
+#                                       Sea - otherwise will be zero over
+#                                       water after masking yet changed
+#                                       to land so zero goes into
+#                                       area-averaging.
+    access old_llphys $old_llphys
+    xfind old_llphys mask
+    fmask mask land_mask
+    fmask mask noland_mask
+#   psmlt land_mask tbar2   tbar3
+    psmlt land_mask thlq1   thlq2
+    psmlt land_mask thic1   thic2
+    mlt sic1  noland_mask   sic2
+    mlt sicn1 noland_mask   sicn2
+    rm mask land_mask noland_mask thlq1 thic1 sic1 sicn1
+    relabl tbar2 tbar3
+    relabl thlq2 thlq3
+    relabl thic2 thic3
+    relabl sic2  sic3
+    relabl sicn2 sicn3
+    relabl sno1  sno2
+    relabl gt1   gt2
+    rm tbar2 thlq2 thic2 sic2 sicn2 sno1 gt1
+#   ----------------------------------- insert the new lat-long grids into the
+#                                       physics file.
+    xsave old_llphys gt2 a 
+    xsave a sno2 b 
+    xsave b sic3 c 
+    xsave c sicn3 d 
+    xsave d tbar3 e
+    xsave e thlq3 f
+    xsave f thic3 new_llphys
+#
+    ggstat new_llphys
+    save new_llphys $new_llphys
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         MODEL     = $model
+         IDAY      = $iday
+         GMT       = $gmt
+         LON       = $lon
+         LAT       = $lat
+         T1        = $t1
+         OLD_LLPHYS= $old_llphys
+         NEW_LLPHYS= $new_llphys
+0 NEWLL3 -------------------------------------------------------------- NEWLL3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT. STEPS $t1 $t1    1 LEVS-9001 1000 NAME TBAR THLQ THIC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SELECT. STEPS $t1 $t1    1 LEVS-9001 1000 NAME   GT  SNO  SIC SICN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GT        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   EQ        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  GGALL.  $lonb$latb   -1    1       0.5       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      LAND MASK
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   EQ       -1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   NE       -1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday    TBAR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday    THLQ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday    THIC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday     SIC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday    SICN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday     SNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  RELABL.  GRID
+                 $iday      GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     GROUND TEMPERATURE (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     SNOW MASS (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     SEA-ICE MASS (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     SEA-ICE CONCENTRATION (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     CLASS TBAR (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     CLASS THLQ (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+    XSAVE     CLASS THIC (DAY $iday)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+end_of_data
+
+. endjcl.cdk

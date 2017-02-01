@@ -1,0 +1,84 @@
+#comdeck gcmtpak
+# Replace "smcp" by "nrcp" ...
+#                  gcmtpak             FM - Jun 04/02 - FM --------------gcmtpak
+#  ----------------------------------- Handles the transfer of GCM data output 
+#                                      files, then the splitting and packing by
+#                                      invoking "gcmpak".
+
+# qstat -a
+TCwd=`pwd`
+mkdir -m 755 $CCRNTMP/tmp.$model.$$
+cd $CCRNTMP/tmp.$model.$$
+if [ "$OS" = 'IRIX64' ] ; then TrnsfrPrfx='nrcp -b 4M' ; else TrnsfrPrfx='scp -o NoneSwitch=yes' ; fi
+gcmXpctsz=`ssh $datahost \ls -alL $tCCRNTMP/$model.outgcm_$kount | $AWK '{ print \$5 ; }' `
+$TrnsfrPrfx $datahost:$tCCRNTMP/$model.outgcm_$kount OUTGCM
+gcmActlsz=`\ls -alL OUTGCM | $AWK '{ print \$5 ; }' `
+if [ "$gcmXpctsz" = "$gcmActlsz" ] ; then
+ ssh $datahost "\rm -f $tCCRNTMP/$model.outgcm_$kount"
+ unset gcmXpctsz gcmActlsz
+else
+ echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.outgcm_$kount file!"
+ echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.outgcm_$kount file!" >> haltit
+ df -k ./
+ \ls -alt `pwd`
+ cd $TCwd
+ exit 1
+fi
+
+if [ "$invsav" = 'on' ] ; then 
+ invXpctsz=`ssh $datahost \ls -alL $tCCRNTMP/$model.outinv_$kount | $AWK '{ print \$5 ; }' ` 
+ $TrnsfrPrfx $datahost:$tCCRNTMP/$model.outinv_$kount OUTINV
+ invActlsz=`\ls -alL OUTINV | $AWK '{ print \$5 ; }' `
+ if [ "$invXpctsz" = "$invActlsz" ] ; then
+  ssh $datahost "\rm -f $tCCRNTMP/$model.outinv_$kount"
+  unset invXpctsz invActlsz
+ else
+   echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.outinv_$kount file!"
+   echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.outinv_$kount file!" >> haltit
+   df -k ./
+   \ls -alt `pwd`
+   cd $TCwd
+   exit 2
+ fi
+fi
+
+if [ "$tdsav" = 'on' ] ; then 
+ tdXpctsz=`ssh $datahost \ls -alL $tCCRNTMP/$model.td_$kount | $AWK '{ print \$5 ; }' ` 
+ $TrnsfrPrfx $datahost:$tCCRNTMP/$model.td_$kount OUTEND
+ tdActlsz=`\ls -alL OUTEND | $AWK '{ print \$5 ; }' `
+ if [ "$tdXpctsz" = "$tdActlsz" ] ; then
+  ssh $datahost "\rm -f $tCCRNTMP/$model.td_$kount"
+  unset tdXpctsz tdActlsz
+ else
+   echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.td_$kount file!"
+   echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.td_$kount file!" >> haltit
+   df -k ./
+   \ls -alt `pwd`
+   cd $TCwd
+   exit 3
+ fi
+fi
+
+if [ "$fizssav" = 'on' ] ; then 
+ fizssXpctsz=`ssh $datahost \ls -alL $tCCRNTMP/$model.fizss_$kount | $AWK '{ print \$5 ; }' ` 
+ $TrnsfrPrfx $datahost:$tCCRNTMP/$model.fizss_$kount FIZSS
+ fizssActlsz=`ls -alL FIZSS | $AWK '{ print \$5 ; }' `
+ if [ "$fizssXpctsz" = "$fizssActlsz" ] ; then
+  ssh $datahost "\rm -f $tCCRNTMP/$model.fizss_$kount"
+  unset fizssXpctsz fizssActlsz
+ else
+  echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.fizss_$kount file!"
+  echo "Error in gcmtpak: Unable to successfully transfer $datahost:$tCCRNTMP/$model.fizss_$kount file!" >> haltit
+  df -k ./
+  \ls -alt `pwd`
+  cd $TCwd
+  exit 4
+ fi
+fi
+
+: ; . gcmpak.cdk
+
+cd $TCwd
+chmod -R u+w $CCRNTMP/tmp.$model.$$
+rm -r $CCRNTMP/tmp.$model.$$
+#   ......................................................................gcmtpak

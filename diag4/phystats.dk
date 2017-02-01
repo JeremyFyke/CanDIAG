@@ -1,0 +1,999 @@
+#deck phystats
+jobname=physt ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   replace =df newmod with =df gcm2+.
+#                   phystats            slc. jan 24/91. - ec.
+#   ----------------------------------- computation of long term or pooled
+#                                       physics statistics.
+#
+    echo off=jcl pdminf 
+.   gpattach.cdk
+    if [ "$pooladd" = on ] ; then
+      set_switch j1='pooladd' 
+      access zgg1 ${model1}xp
+    fi
+    if [ "$pooladd" != on ] ; then
+      set_switch j1='notadd' 
+    fi
+.   calcons.cdk
+#   ----------------------------------- xfind gt and compute stats.
+.   gpxfind.cdk
+    timavg x  tx 
+    zonavg tx  ztx 
+    xlin tx  del 
+.   calcsd.cdk
+#   ----------------------------------- xfind sno and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind wf and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind wl and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+    if [ "$gcm2plus" = on ] ; then
+#     ----------------------------------- xfind sage and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+#     ----------------------------------- xfind wfa and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+#     ----------------------------------- xfind wla and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+#     ----------------------------------- xfind obeg and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+#     ----------------------------------- xfind oufs and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+#     ----------------------------------- xfind ovfs and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+#     ----------------------------------- xfind  oufs ovfs  and compute
+#                                         covariance of monthly means.
+.     pvecovar.cdk
+    fi
+    if [ "$nobeg" != on ] ; then
+#     ----------------------------------- xfind beg and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+    fi
+    if [ "$nosic" != on ] ; then
+#     ----------------------------------- xfind sic and compute stats.
+.     gpxfind.cdk
+.     calcsd.cdk
+    fi
+#   ----------------------------------- xfind pcp and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind qfs and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind hfs and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind ufs and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind vfs and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind pmsl and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind ps and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind phis and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind gc and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind  ufs vfs  and compute covariance of
+#                                       monthly means.
+.   pvecovar.cdk
+    if [ "$pooladd" = on ] ; then
+      rm m mm1 mm2 zm zmm1 zmm2 ratio zratio
+    fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         FLABEL   = $flabel
+         YEARS    = $nyr 
+         DAYS     = $days
+         RUN      = $run 
+         MODEL1   = $model1
+0PHYSTAT-----------------------------------------------------------------PHYSTAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0     $nyr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      2.E0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(GT) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  S(GT)    1      0.E0      1.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF GROUND TEMPERATURE S(GT) DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(GT) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((GT)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     GT    1     -100.      100.   22   33$kax$kin
+  $nyr YEAR MEAN GROUND TEMPERATURE (GT)  UNITS DEG C.    DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS((GT))    1      0.E0      1.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL GROUND TEMP. S((GT))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (GT)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((GT)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SNO 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(SNO)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(SNO)    1        0.      1.E3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SNOW DEPTH S(SNO)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SNO)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((SNO))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    SNO    1        0.      2.E3   22   33$kax$kin
+  $nyr YEAR MEAN SNOW DEPTH (SNO)  UNITS CM.  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((SNO))    1      0.E0      1.E3   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL SNOW DEPTH S((SNO))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SNO) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SNO))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      WF
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(WF) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  S(WF)    1        0.     2.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF WF.  S(WF)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WF 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         WF
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WF 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(WF) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((WF)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     WF    1        0.        1.   22   33$kax$kin
+  $nyr YEAR MEAN WF.  UNITS PERCENT OF FIELD CAP.  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS((WF))    1      0.E0     2.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL WF.  S((WF))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WF 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (WF)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WF 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((WF)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      WL
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(WL) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  S(WL)    1        0.     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF WL.  S(WL)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         WL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(WL) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((WL)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     WL    1        0.        1.   22   33$kax$kin
+  $nyr YEAR MEAN WL.  UNITS PERCENT OF FIELD CAP.   DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS((WL))    1      0.E0     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL WL.  S((WL))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (WL)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       WL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((WL)) 
+fi
+if [ "$gcm2plus" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SAGE
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(SAGE) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOK S(SAGE)    1        0.     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SAGE.  S(SAGE)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SAGE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SAGE
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SAGE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SAGE) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((SAGE)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   SAGE    1        0.        1.   22   33$kax$kin
+  $nyr YEAR MEAN SNOW AGE.   DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((SAGE))    1        0.     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SAGE.  S((SAGE))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SAGE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SAGE)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SAGE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SAGE)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      WFA 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(WFA)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOK  S(WFA)    1        0.       40.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF WFA.  S(WFA)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WFA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         WFA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WFA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(WFA)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((WFA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    WFA    1        0.      600.   22   33$kax$kin
+  $nyr YEAR MEAN FROZEN WATER AMOUNT.  UNITS KG/M**2.   DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((WFA))    1        0.       20.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL WFA.  S((WFA))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WFA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (WFA) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WFA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((WFA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      WLA 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(WLA)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOK  S(WLA)    1        0.       40.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF WLA.  S(WLA)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         WLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(WLA)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((WLA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    WLA    1        0.      600.   22   33$kax$kin
+  $nyr YEAR MEAN LIQUID WATER AMOUNT.  UNITS KG/M**2.   DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((WLA))    1        0.       20.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL WLA.  S((WLA))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (WLA) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      WLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((WLA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      OBEG
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(OBEG) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOK S(OBEG)    1        0.       40.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF OBEG.  S(OBEG)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OBEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         OBEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OBEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(OBEG) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((OBEG)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   OBEG    1     -150.      150.   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE ENERGY FLUX INTO OCEAN.  UNITS W/M**2.   DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((OBEG))    1        0.       20.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL OBEG.  S((OBEG))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OBEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (OBEG)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OBEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((OBEG)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      OUFS
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(OUFS) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS(OUFS)     1        0.     2.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF OTAUX  S(OUFS)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OUFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         OUFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OUFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(OUFS) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((OUFS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   OUFS    1    -2.E-1     2.E-1   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE STRESS TERM OTAUX  (OUFS)  UNITS N/M2  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((OUFS))    1      0.E0     2.E-1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL OTAUX  S((OUFS))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OUFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (OUFS)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OUFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((OUFS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      OVFS
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(OVFS) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS(OVFS)     1        0.     2.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF OTAUY  S(OVFS)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OVFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         OVFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OVFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(OVFS) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((OVFS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   OVFS    1    -1.E-1     1.E-1   22   33$kax$kin
+  $nyr YEAR MEAN OF SURFACE STRESS TERM OTAUY (OVFS) UNITS N/M2  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((OVFS))    1      0.E0     2.E-1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL OTAUY  S((OVFS))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OVFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (OVFS)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     OVFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((OVFS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      OUFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      OVFS
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      OUFS-OVFS-
+fi
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         OUFS-OVFS-
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (OUFS-OVFS-)R 
+fi
+fi
+if [ "$nobeg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      BEG 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(BEG)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOK  S(BEG)    1        0.       40.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF BEG.  S(BEG)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      BEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         BEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      BEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(BEG)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((BEG))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    BEG    1     -150.      150.   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE ENERGY FLUX.  UNITS W/M**2.   DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((BEG))    1        0.       20.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL BEG.  S((BEG))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      BEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (BEG) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      BEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((BEG))
+fi
+fi
+if [ "$nosic" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SIC 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(SIC)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOK  S(SIC)    1        0.      600.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SIC.  S(SIC)    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SIC)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((SIC))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    SIC    1        0.     1.0E4   22   33$kax$kin
+  $nyr YEAR MEAN SEA ICE AMOUNT.  UNITS KG/M2.   DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((SIC))    1        0.      300.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SIC.  S((SIC))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SIC) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SIC))
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      PCP 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(PCP)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(PCP)     1        0.     1.E-4   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF PRECIP. RATE.  S(PCP)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      PCP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         PCP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      PCP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(PCP)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((PCP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   PCP     1        0.     1.E-4   22   33$kax$kin
+  $nyr YEAR MEAN PRECIPITATION RATE  (PCP)  UNITS KG/(M2*S)  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((PCP))    1      0.E0     1.E-4   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL PRECIP. RATE.  S((PCP))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      PCP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (PCP) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      PCP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((PCP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      QFS 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(QFS)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(QFS)     1        0.     2.E-5   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SURFACE MOISTURE FLUX S(QFS)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(QFS)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((QFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   QFS     1        0.     1.E-4   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE MOISTURE FLUX  (QFS)  UNITS KG/(M2*S)  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((QFS))    1      0.E0     2.E-5   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF ZONAL SURFACE MOISTURE FLUX S((QFS)) $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QFS) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((QFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      HFS 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(HFS)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(HFS)     1        0.      5.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SURFACE HEAT FLUX  S(HFS)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      HFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         HFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      HFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(HFS)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((HFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   HFS     1     -1.E2      1.E2   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE FLUX OF HEAT (HFS)  UNITS W/M2  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((HFS))    1      0.E0      5.E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL SURFACE HEAT FLUX S((HFS)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      HFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (HFS) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      HFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((HFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      UFS 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(UFS)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(UFS)     1        0.     2.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF TAUX  S(UFS)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(UFS)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((UFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   UFS     1    -2.E-1     2.E-1   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE STRESS TERM TAUX  (UFS)  UNITS N/M2  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((UFS))    1      0.E0     2.E-1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL TAUX  S((UFS))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UFS) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((UFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      VFS 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(VFS)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(VFS)     1        0.     2.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF TAUY  S(VFS)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(VFS)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((VFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   VFS     1    -1.E-1     1.E-1   22   33$kax$kin
+  $nyr YEAR MEAN OF SURFACE STRESS TERM TAUY (VFS) UNITS N/M2  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((VFS))    1      0.E0     2.E-1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL TAUY  S((VFS))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VFS) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((VFS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      PMSL
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(PMSL) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   PMSL    1        0.      1.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF PMSL (FROM SIGMA)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PMSL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         PMSL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PMSL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(PMSL) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((PMSL)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   PMSL    1      970.     1030.   22   33$kax$kin
+  $nyr YEAR MEAN SEA-LEVEL PRESSURE FROM SIGMA (PMSL)  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((PMSL))    1      0.E0      1.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEVIATION OF ZONAL PMSL (FROM SIGMA) S((PMSL))  $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PMSL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (PMSL)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PMSL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((PMSL)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      PS
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(PS) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   PS      1        0.      1.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF PS  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       PS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         PS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       PS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(PS) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((PS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     PS    1      970.     1030.   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE PRESSURE (PS)  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS  ((PS))    1      0.E0      1.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEVIATION OF ZONAL PS S((PS))  $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       PS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (PS)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       PS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((PS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      PHIS
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(PHIS) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK PHIS      1        0.      1.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF PHIS  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PHIS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         PHIS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PHIS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(PHIS) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((PHIS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   PHIS    1      970.     1030.   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE PRESSURE (PHIS)  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((PHIS))    1      0.E0      1.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEVIATION OF ZONAL PHIS S((PHIS))  $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PHIS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (PHIS)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     PHIS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((PHIS)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      GC
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S(GC) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   GC      1        0.      1.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF GC  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         GC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(GC) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         S((GC)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     GC    1      970.     1030.   22   33$kax$kin
+  $nyr YEAR MEAN SURFACE PRESSURE (GC)  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS  ((GC))    1      0.E0      1.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEVIATION OF ZONAL GC S((GC))  $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (GC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       GC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((GC)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      UFS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      VFS 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      UFS-VFS-
+fi
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UFS-VFS-
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UFS-VFS-)R 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+end_of_data
+
+. endjcl.cdk
+
+

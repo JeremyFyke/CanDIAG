@@ -1,0 +1,137 @@
+#deck sfc_stat
+jobname=sfc_stat ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+# ec,sk: add rcm support
+#                  sfc_stat            RH,sk - Mar 13/2007 - ec,sk
+#   ---------------------------------- compute basic stats for CLASS fields
+#                                      for gcm13.
+#                                      Deck is divided into 4 parts:
+#                                          1) Energy flux terms
+#                                          2) Moisture flux terms
+#                                          3) Energy storage terms
+#                                          4) Moisture storage terms
+#                                          5) Misc. terms
+#
+#  See dictionary for CLASS output variables.
+#
+
+.     ggfiles.cdk
+#  ---------------------------------- Select variables.
+
+#                                     energy flux terms.
+ccc   select npakgg FSGV FLGV HMFV HFCV
+ccc   select npakgg HFSV HFLV FSGN FLGN
+ccc   select npakgg HMFN HFCN HFSN HFLN
+ccc   select npakgg FSGG FLGG HFSG HFLG
+ccc   select npakgg HMFG HFCG
+
+#                                     moisture flux terms.
+ccc   select npakgg PIVF PIVL QFVF QFVL
+ccc   select npakgg ROFV  QFN  PIN ROFN
+ccc   select npakgg ROVG  PIG  QFG ROFO
+ccc   select npakgg  ROF
+ccc   select npakgg QFVG
+
+#                                     energy storage terms.
+ccc   select npakgg   TV   TN   GT TBAS
+ccc   select npakgg  FVG   FN  FVN
+ccc   select npakgg SKYG SKYN
+ccc   select npakgg   TG
+
+#                                     moisture storage terms.
+ccc   select npakgg  WVF  WVL  SNO
+ccc   select npakgg  WGF  WGL
+
+#                                     misc terms.
+ccc   select npakgg   AN   ZN RHON SMLT
+ccc   select npakgg   MV   TT  SIC SICN
+ccc   select npakgg   GC WTRN WTRG WTRV
+#
+      rm -f npakgg .npakgg_Link
+
+#                                     convert K->C
+      xlin GT GT_C
+      mv GT_C GT
+
+#  ---------------------------------- Compute and save statistics.
+      statsav FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN \
+              HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
+              PIVF PIVL QFVF QFVL ROFV QFN  PIN  ROFN ROVG PIG \
+              QFG  ROFO ROF  QFVG \
+              TV   TN   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
+              WVF  WVL  SNO  WGF  WGL \
+              AN   ZN   RHON SMLT MV   TT   GC   SIC  SICN \
+              WTRN WTRG WTRV \
+              new_gp new_xp $stat2nd
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+      if [ "$rcm" != "on" ] ; then
+      access oldxp ${flabel}xp
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp
+      fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 SFC_STATS ---------------------------------------------------------- SFC_STATS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME FSGV FLGV HMFV HFCV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME HFSV HFLV FSGN FLGN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME HMFN HFCN HFSN HFLN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME FSGG FLGG HFSG HFLG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    3 NAME HMFG HFCG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME PIVF PIVL QFVF QFVL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME ROFV  QFN  PIN ROFN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME ROVG  PIG  QFG ROFO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME  ROF
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    3 NAME QFVG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME   TV   TN   GT TBAS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME  FVG   FN  FVN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME SKYG SKYN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    3 NAME   TG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME  WVF  WVL  SNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    3 NAME  WGF  WGL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME   AN   ZN RHON SMLT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME   MV   TT  SIC SICN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME   GC WTRN WTRG WTRV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN              1.   -273.16
+end_of_data
+
+. endjcl.cdk

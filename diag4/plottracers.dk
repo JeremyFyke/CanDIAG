@@ -1,0 +1,1040 @@
+#deck plottracers
+jobname=plottracers; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+#  Adjust for changing XL01,XL02,...,XLNN to XK01,XK02,...,XKNN.
+#                  plottracers         KVS - Oct 29/09 - KVS.
+# ------------------------------------ Plots results for tracers.
+# ---------------------------------------------------------------
+#
+    libncar plunit=$plunit 
+.   plotid.cdk
+# 
+#   ----------------------------------- access the data.
+# 
+    access filex ${model}gp
+# 
+#   ----------------------------------- tracer burdens.
+# 
+    xfind filex VI03 VI04 VI05 VI06 VI07 VI08 VI09 VI10 VI11 VI12 VI13
+#
+    add VI03 VI04 VIBC
+    add VI05 VI06 VIOC
+    add VI07 VI08 VISS
+    add VI09 VI10 VIMD
+    rm VI03 VI04 VI05 VI06 VI07 VI08 VI09 VI10
+#
+    xlin VI13 VIS6P
+    xlin VIOC VIOCP
+    xlin VIBC VIBCP
+    xlin VIMD VIMDP
+    xlin VISS VISSP
+    xlin VI12 VIS4P
+    xlin VI11 VIDMP
+    rm VI13 VIOC VIBC VIMD VISS VI12 VI11
+#
+    ggplot VIS6P
+    ggplot VIOCP
+    ggplot VIBCP
+    ggplot VIMDP
+    ggplot VISSP
+    ggplot VIS4P
+    ggplot VIDMP
+#
+    globavg VIS6P output=dummy
+    globavg VIOCP output=dummy
+    globavg VIBCP output=dummy
+    globavg VIMDP output=dummy
+    globavg VISSP output=dummy
+    globavg VIS4P output=dummy
+    globavg VIDMP output=dummy
+    rm VIS6P VIOCP VIBCP VIMDP VISSP VIS4P VIDMP
+#
+    txtplot input=dummy
+    rm dummy
+# 
+#   ----------------------------------- surface concentrations.
+# 
+    xfind filex XK03 XK04 XK05 XK06 XK07 XK08 XK09 XK10 XK11 XK12 XK13
+#
+    add XK03 XK04 XKBC
+    add XK05 XK06 XKOC
+    add XK07 XK08 XKSS
+    add XK09 XK10 XKMD
+    rm XK03 XK04 XK05 XK06 XK07 XK08 XK09 XK10
+#
+    xlin XK13 XKS6P
+    xlin XKOC XKOCP
+    xlin XKBC XKBCP
+    xlin XKMD XKMDP
+    xlin XKSS XKSSP
+    xlin XK12 XKS4P
+    xlin XK11 XKDMP
+    rm XK13 XKOC XKBC XKMD XKSS XK12 XK11
+#
+    ggplot XKS6P
+    ggplot XKOCP
+    ggplot XKBCP
+    ggplot XKMDP
+    ggplot XKSSP
+    ggplot XKS4P
+    ggplot XKDMP
+#
+    globavg XKS6P output=dummy
+    globavg XKOCP output=dummy
+    globavg XKBCP output=dummy
+    globavg XKMDP output=dummy
+    globavg XKSSP output=dummy
+    globavg XKS4P output=dummy
+    globavg XKDMP output=dummy
+    rm XKS6P XKOCP XKBCP XKMDP XKSSP XKS4P XKDMP
+#
+    txtplot input=dummy
+    rm dummy
+# 
+#   ----------------------------------- zonal mean tracer mixing ratios.
+# 
+    xfind filex SO4I OCOI OCYI BCOI BCYI DUAI DUCI SSAI SSCI SO2I DMSI
+#
+    add OCOI OCYI OCI
+    add BCOI BCYI BCI
+    add DUAI DUCI MDI
+    add SSAI SSCI SSI
+    rm OCOI OCYI BCOI BCYI DUAI DUCI SSAI SSCI
+#
+    xlin SO4I S6
+    xlin OCI OC
+    xlin BCI BC
+    xlin MDI MD
+    xlin SSI SS
+    xlin SO2I S4
+    xlin DMSI DM
+    rm SO4I OCI BCI MDI SSI SO2I DMSI
+#
+    zonavg S6 S6Z
+    zonavg OC OCZ
+    zonavg BC BCZ
+    zonavg MD MDZ
+    zonavg SS SSZ
+    zonavg S4 S4Z
+    zonavg DM DMZ
+    rm S6 OC BC MD SS S4 DM
+#
+    zxplot S6Z
+    zxplot OCZ
+    zxplot BCZ
+    zxplot MDZ
+    zxplot SSZ
+    zxplot S4Z
+    zxplot DMZ
+    rm S6Z OCZ BCZ MDZ SSZ S4Z DMZ
+# 
+#   ----------------------------------- tracer sources and sinks.
+# 
+if [ "$xtrachem" = on ] ; then
+#
+#   ----------------------------------- OC emissions
+#
+    xfind filex ESFO EAIO ESTO EFIO
+#
+    add ESFO EAIO TMP1
+    add TMP1 ESTO TMP2
+    add TMP2 EFIO EMIO
+    rm TMP1 TMP2 ESFO EAIO ESTO EFIO
+    xlin EMIO EMIOX
+    ggplot EMIOX
+    globavg EMIOX output=dummy
+    rm EMIO
+#
+#   ----------------------------------- BC emissions
+#
+    xfind filex ESFB EAIB ESTB EFIB
+#
+    add ESFB EAIB TMP1
+    add TMP1 ESTB TMP2
+    add TMP2 EFIB EMIB
+    rm TMP1 TMP2 ESFB EAIB ESTB EFIB
+    xlin EMIB EMIBX
+    ggplot EMIBX
+    globavg EMIBX output=dummy
+    rm EMIB
+#
+#   ----------------------------------- mineral dust emissions
+#
+    xfind filex ESD
+    xlin ESD ESDX
+    ggplot ESDX
+    globavg ESDX output=dummy
+    rm ESD
+#
+#   ----------------------------------- sulphur dioxide emissions
+#
+    xfind filex ESFS EAIS ESTS EFIS ESVC ESVE
+#
+    add ESFS EAIS TMP1
+    add TMP1 ESTS TMP2
+    add TMP2 EFIS TMP3
+    add TMP3 ESVC TMP4
+    add TMP4 ESVE EMIS
+    rm TMP1 TMP2 TMP3 TMP4 ESFS EAIS ESTS EFIS ESVC ESVE
+    xlin EMIS EMISX
+    ggplot EMISX
+    globavg EMISX output=dummy
+    rm EMIS
+#
+#   ----------------------------------- DMS emissions
+#
+    xfind filex EDSL EDSO
+#
+    add EDSL EDSO EMID
+    rm EDSL EDSO
+    xlin EMID EMIDX
+    ggplot EMIDX
+    globavg EMIDX output=dummy
+    rm EMID
+#
+    txtplot input=dummy
+    rm dummy
+#
+#   ----------------------------------- sulphate clear-sky production from sulphur dioxide
+#
+    xfind filex DOX4
+    xlin DOX4 DOX4X
+    ggplot DOX4X
+    globavg DOX4X output=dummy
+    rm DOX4
+#
+#   ----------------------------------- sulphur dioxide clear-sky production from DMS
+#
+    xfind filex DOXD NOXD
+#
+    add DOXD NOXD OXD
+    rm DOXD NOXD
+    xlin OXD OXDX
+    ggplot OXDX
+    globavg OXDX output=dummy
+    rm OXD
+#
+#   ----------------------------------- sulphate in-cloud production from sulphur dioxide
+#
+    xfind filex SLO3 SLHP SDO3 SDHP SSO3 SSHP
+#
+    add SLO3 SLHP TMP1
+    add TMP1 SDO3 TMP2
+    add TMP2 SDHP TMP3
+    add TMP3 SSO3 TMP4
+    add TMP4 SSHP SICP
+    rm SLO3 SLHP SDO3 SDHP SSO3 SSHP TMP1 TMP2 TMP3 TMP4
+    xlin SICP SICPX
+    ggplot SICPX
+    globavg SICPX output=dummy
+    rm SICP
+#
+    txtplot input=dummy
+    rm dummy
+#
+#   ----------------------------------- sulphate dry deposition
+#
+    xfind filex DD6
+    xlin DD6 DD6X
+    ggplot DD6X
+    globavg DD6X output=dummy
+    rm DD6
+#
+#   ----------------------------------- OC dry deposition
+#
+    xfind filex DDO
+    xlin DDO DDOX
+    ggplot DDOX
+    globavg DDOX output=dummy
+    rm DDO
+#
+#   ----------------------------------- BC dry deposition
+#
+    xfind filex DDB
+    xlin DDB DDBX
+    ggplot DDBX
+    globavg DDBX output=dummy
+    rm DDB
+#
+#   ----------------------------------- mineral dust dry deposition
+#
+    xfind filex DDD
+    xlin DDD DDDX
+    ggplot DDDX
+    globavg DDDX output=dummy
+    rm DDD
+#
+#   ----------------------------------- sea salt dry deposition
+#
+    xfind filex DDS
+    xlin DDS DDSX
+    ggplot DDSX
+    globavg DDSX output=dummy
+    rm DDS DDSX
+#
+#   ----------------------------------- sulphur dioxide dry deposition
+#
+    xfind filex DD4
+    xlin DD4 DD4X
+    ggplot DD4X
+    globavg DD4X output=dummy
+    rm DD4
+#
+    txtplot input=dummy
+    rm dummy
+#
+#   ----------------------------------- sulphate wet deposition
+#
+    xfind filex WDL6 WDD6 WDS6
+#
+    add WDL6 WDD6 TMP1
+    add TMP1 WDS6 WD6
+    rm WDL6 WDD6 WDS6 TMP1
+    xlin WD6 WD6X
+    ggplot WD6X
+    globavg WD6X output=dummy
+    rm WD6
+#
+#   ----------------------------------- OC wet deposition
+#
+    xfind filex WDLO WDDO WDSO
+#
+    add WDLO WDDO TMP1
+    add TMP1 WDSO WDO
+    rm WDLO WDDO WDSO TMP1
+    xlin WDO WDOX
+    ggplot WDOX
+    globavg WDOX output=dummy
+    rm WDO
+#
+#   ----------------------------------- BC wet deposition
+#
+    xfind filex WDLB WDDB WDSB
+#
+    add WDLB WDDB TMP1
+    add TMP1 WDSB WDB
+    rm WDLB WDDB WDSB TMP1
+    xlin WDB WDBX
+    ggplot WDBX
+    globavg WDBX output=dummy
+    rm WDB
+#
+#   ----------------------------------- mineral dust wet deposition
+#
+    xfind filex WDLD WDDD WDSD
+#
+    add WDLD WDDD TMP1
+    add TMP1 WDSD WDD
+    rm WDLD WDDD WDSD TMP1
+    xlin WDD WDDX
+    ggplot WDDX
+    globavg WDDX output=dummy
+    rm WDD
+#
+#   ----------------------------------- sea salt wet deposition
+#
+    xfind filex WDLS WDDS WDSS
+#
+    add WDLS WDDS TMP1
+    add TMP1 WDSS WDS
+    rm WDLS WDDS WDSS TMP1
+    xlin WDS WDSX
+    ggplot WDSX
+    globavg WDSX output=dummy
+    rm WDS WDSX
+#
+#   ----------------------------------- sulphur dioxide wet deposition
+#
+    xfind filex WDL4 WDD4 WDS4
+#
+    add WDL4 WDD4 TMP1
+    add TMP1 WDS4 WD4
+    rm WDL4 WDD4 WDS4 TMP1
+    xlin WD4 WD4X
+    ggplot WD4X
+    globavg WD4X output=dummy
+    rm WD4
+#
+    txtplot input=dummy
+    rm dummy
+#
+#   ----------------------------------- sulphate net source
+#
+    add DOX4X SICPX TMP1
+    sub TMP1 DD6X TMP2
+    sub TMP2 WD6X NETSO4
+    rm DD6X WD6X TMP1 TMP2 
+    ggplot NETSO4
+    globavg NETSO4 output=dummy
+    rm NETSO4
+#
+#   ----------------------------------- OC net source
+#
+    sub EMIOX DDOX TMP1
+    sub TMP1 WDOX NETOC
+    rm EMIOX DDOX WDOX TMP1 
+    ggplot NETOC
+    globavg NETOC output=dummy
+    rm NETOC
+#
+#   ----------------------------------- BC net source
+#
+    sub EMIBX DDBX TMP1
+    sub TMP1 WDBX NETBC
+    rm EMIBX DDBX WDBX TMP1 
+    ggplot NETBC
+    globavg NETBC output=dummy
+    rm NETBC
+#
+#   ----------------------------------- mineral dust net source
+#
+    sub ESDX DDDX TMP1
+    sub TMP1 WDDX NETMD
+    rm ESDX DDDX WDDX TMP1 
+    ggplot NETMD
+    globavg NETMD output=dummy
+    rm NETMD
+#
+#   ----------------------------------- sulphur dioxide net source
+#
+    add EMISX OXDX TMP1
+    sub TMP1 DOX4X TMP2
+    sub TMP2 DD4X TMP3
+    sub TMP3 WD4X TMP4
+    sub TMP4 SICPX NETSO2
+    rm EMISX SICPX DOX4X DD4X WD4X TMP1 TMP2 TMP3 TMP4 
+    ggplot NETSO2
+    globavg NETSO2 output=dummy
+    rm NETSO2
+#
+#   ----------------------------------- DMS dust net source
+#
+    sub EMIDX OXDX NETDMS
+    rm EMIDX OXDX
+    ggplot NETDMS
+    globavg NETDMS output=dummy
+    rm NETDMS
+#
+    txtplot input=dummy
+    rm dummy
+fi
+# 
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         MODEL     = $model
+0 PLOTTRACERS ------------------------------------------------------ PLOTTRACERS
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        VI03
+XFIND.        VI04
+XFIND.        VI05
+XFIND.        VI06
+XFIND.        VI07
+XFIND.        VI08
+XFIND.        VI09
+XFIND.        VI10
+XFIND.        VI11
+XFIND.        VI12
+XFIND.        VI13
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+06        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days SULPHATE BURDEN UNITS MG-S/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days ORGANIC CARBON BURDEN UNITS MG-C/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days BLACK CARBON BURDEN UNITS MG-C/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days MINERAL DUST BURDEN UNITS MG/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days SEA SALT BURDEN UNITS MG/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days SULPHUR DIOXIDE BURDEN UNITS MG-S/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days DMS BURDEN UNITS MG-S/M2
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        XK03
+XFIND.        XK04
+XFIND.        XK05
+XFIND.        XK06
+XFIND.        XK07
+XFIND.        XK08
+XFIND.        XK09
+XFIND.        XK10
+XFIND.        XK11
+XFIND.        XK12
+XFIND.        XK13
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days SULPHATE SURFACE CONC UNITS MICROG-S/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days ORGANIC CARBON SURFACE CONC UNITS MICROG-C/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days BLACK CARBON SURFACE CONC UNITS MICROG-C/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days MINERAL DUST SURFACE CONC UNITS MICROG/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days SEA SALT SURFACE CONC UNITS MICROG/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days SULPHUR DIOXIDE SURFACE CONC UNITS MICROG-S/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       64.       -8.0${b}8
+RUN $run DAYS $days DMS SURFACE CONC UNITS MICROG-S/M3
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
+                  .5        1.        2.        4.        8.       16.       32.
+                 64.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SO4
+XFIND.        OCO
+XFIND.        OCY
+XFIND.        BCO
+XFIND.        BCY
+XFIND.        DUA
+XFIND.        DUC
+XFIND.        SSA
+XFIND.        SSC
+XFIND.        SO2
+XFIND.        DMS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.       1.E+09        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.      5.E0     1.E-1$kax$kin
+RUN $run DAYS $days SULPHATE MMR UNITS MG-S/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                  .1        .2        .3        .4        .5        .6        .7
+                  .8
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.      5.E0     1.E-1$kax$kin
+RUN $run DAYS $days ORGANIC CARBON MMR UNITS MG-C/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                  .1        .2        .3        .4        .5        .6        .7
+                  .8
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.      5.E0     1.E-1$kax$kin
+RUN $run DAYS $days BLACK CARBON MMR UNITS MG-C/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                  .1        .2        .3        .4        .5        .6        .7
+                  .8
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.    500.E0      1.E1$kax$kin
+RUN $run DAYS $days MINERAL DUST MMR UNITS MG/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                 10.       20.       30.       40.       50.       60.       70.
+                 80.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.    500.E0      1.E1$kax$kin
+RUN $run DAYS $days SEA SALT MMR UNITS MG/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                 10.       20.       30.       40.       50.       60.       70.
+                 80.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.      5.E0     1.E-1$kax$kin
+RUN $run DAYS $days SULPHUR DIOXIDE MMR UNITS MG-S/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                  .1        .2        .3        .4        .5        .6        .7
+                  .8
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   $pub$lxp      1.E0        0.      5.E0     1.E-1$kax$kin
+RUN $run DAYS $days DMS MMR UNITS MG-S/KG
+              9  122  120  117  110  107  106  105
+                 103  100
+                  .1        .2        .3        .4        .5        .6        .7
+                  .8
+if [ "$xtrachem" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ESFO
+XFIND.        EAIO
+XFIND.        ESTO
+XFIND.        EFIO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days OC EMISSIONS UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ESFB
+XFIND.        EAIB
+XFIND.        ESTB
+XFIND.        EFIB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days BC EMISSIONS UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ESD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.     1600.       -8.0${b}8
+RUN $run DAYS $days DUST EMISSIONS UNITS MG/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                12.5       25.       50.      100.      200.      400.      800.
+               1600.
+                12.5       25.       50.      100.      200.      400.      800.
+               1600.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ESFS
+XFIND.        EAIS
+XFIND.        ESTS
+XFIND.        EFIS
+XFIND.        ESVC
+XFIND.        ESVE
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SULPHUR DIOXIDE EMISSIONS UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        EDSL
+XFIND.        EDSO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days DMS EMISSIONS UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DOX4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days CLEAR-SKY SO2 TO SO4 UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DOXD
+XFIND.        NOXD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days CLEAR-SKY DMS TO SO2 UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SLO3
+XFIND.        SLHP
+XFIND.        SDO3
+XFIND.        SDHP
+XFIND.        SSO3
+XFIND.        SSHP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days IN-CLOUD SULPHATE PRODUCTION UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DD6
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SULPHATE DRY DEPOSITION UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DDO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days OC DRY DEPOSITION UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DDB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days BC DRY DEPOSITION UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DDD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days MINERAL DUST DRY DEPOSITION UNITS MG/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DDS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SEA SALT DRY DEPOSITION UNITS MG/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DD4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SULPHUR DIOXIDE DRY DEPOSITION UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WDL6
+XFIND.        WDD6
+XFIND.        WDS6
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SULPHATE WET DEPOSITION UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WDLO
+XFIND.        WDDO
+XFIND.        WDSO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days OC WET DEPOSITION UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WDLB
+XFIND.        WDDB
+XFIND.        WDSB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days BC WET DEPOSITION UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WDLD
+XFIND.        WDDD
+XFIND.        WDSD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days MINERAL DUST WET DEPOSITION UNITS MG/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WDLS
+XFIND.        WDDS
+XFIND.        WDSS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SEA SALT WET DEPOSITION UNITS MG/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WDL4
+XFIND.        WDD4
+XFIND.        WDS4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.     8.64E+10        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0        0.       16.       -8.0${b}8
+RUN $run DAYS $days SULPHUR DIOXIDE WET DEPOSITION UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
+                .125       .25        .5        1.        2.        4.        8.
+                 16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0      -10.       10.       -8.0${b}8
+RUN $run DAYS $days SULPHATE NET SOURCE UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0      -10.       10.       -8.0${b}8
+RUN $run DAYS $days OC NET SOURCE UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0      -10.       10.       -8.0${b}8
+RUN $run DAYS $days BC NET SOURCE UNITS MG-C/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0      -10.       10.       -8.0${b}8
+RUN $run DAYS $days MINERAL DUST NET SOURCE UNITS MG/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0      -10.       10.       -8.0${b}8
+RUN $run DAYS $days SULPHUR DIOXIDE NET SOURCE UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   $pub     1.E+0      -10.       10.       -8.0${b}8
+RUN $run DAYS $days DMS NET SOURCE UNITS MG-S/M2/DAY
+          0   9  122  120  117  110  107  106  105
+                 103  100
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+                 -2.       -1.       -.5      -.25       .25        .5        1.
+                  2.
+fi
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk

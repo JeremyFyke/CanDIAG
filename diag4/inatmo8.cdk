@@ -1,0 +1,12 @@
+#comdeck inatmo8
+#                  inatmo8              E.Chan - Apr 29/94. -----------inatmo8
+#   ----------------------------------- Preparation of spectral fields for
+#                                       model startup. Based on earlier
+#                                       Unix script.
+
+initgs8 control gp gs 
+initss6 control gs start
+intrac2 control gs sstrac input=intrac.dat
+ggstat sstrac 
+joinup ST_nmf start sstrac 
+rm control gp gs start sstrac

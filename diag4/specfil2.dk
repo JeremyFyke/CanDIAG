@@ -1,0 +1,60 @@
+#deck specfil2
+jobname=spf2x ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   specfil2            rl aug 06/82.
+#   ----------------------------------- convert standard grid pressure
+#                                       model q t z w to spectral.
+#
+    access gpw ${flabel}_gpw
+    access gpq ${flabel}_gpq
+    access gpt ${flabel}_gpt
+    access gpz ${flabel}_gpz
+ccc select gpw gpomeg1 
+ccc select gpq gpshum1 
+ccc select gpt gptemp1 
+ccc select gpz gpphi1 
+    ggacof gpomeg1 spomeg 
+    ggacof gpshum1 spshum 
+    ggacof gptemp1 sptemp 
+    ggacof gpphi1 spphi 
+    joinup npaktp sptemp spphi spomeg spshum 
+    save npaktp ${flabel}_specfil2
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+         MODEL1    = $model1 
+         A1        = $a1 
+         A2        = $a2 
+         A3        =      $a3
+0 SPECFIL2  -----------------------------------------------------  SPECFIL2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $a1 $a2 $a3 LEVS-9001 1000 NAME OMEG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $a1 $a2 $a3 LEVS-9001 1000 NAME SHUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $a1 $a2 $a3 LEVS-9001 1000 NAME TEMP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $a1 $a2 $a3 LEVS-9001 1000 NAME  PHI 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF.   $lrt$lmt$typ    0    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF.   $lrt$lmt$typ    0    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF.   $lrt$lmt$typ    0    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF.   $lrt$lmt$typ    0    2 
+
+end_of_data
+
+. endjcl.cdk
+
+

@@ -1,0 +1,307 @@
+#comdeck comjcl
+# Unless "debug=on" or "mpifdbg=on", disable core file dump generation on P7.
+#
+#                  comjcl              EC. Feb 05/14 FM. -----------------comjcl
+#  ----------------------------------- Execute unix commands common to all jobs. 
+#                                      Note that a 'set -a' must be executed in 
+#                                      the current shell before this point is 
+#                                      reached. All variables defined below until
+#                                      "set +a" are automatically exported.
+
+# Get the name of the host machine.
+
+host=${HOSTID-`hostname | cut -d'.' -f1`}
+if [ -z "${nqsext}" -a -z "${nqsprfx}" -a -n "${runid}" ] ; then nqsprfx="${runid}_" ; fi
+#  * Obtain job id (SX only) and generate time stamp.
+ 
+if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
+  job_id=`ps -lp $$ | tail -1 | cut -c24-28`
+fi
+
+stamp=`date +%Y%j%H%M%S` ; stamp="${host}_${nqsprfx}${jobname}${nqsext}_${stamp}"
+
+#  * Set trap for interrupt and quit signals.
+## trap 'Cptr_Signal=$? ; echo "JCL Captured Signal=$Cptr_Signal" ; rm -f /tmp/$$* ; exit $Cptr_Signal' 0
+## trap 'Cptr_Signal=$? ; echo "JOB KILLED; JCL Captured Signal=$Cptr_Signal" ;
+##       cd ..;
+##       rm -r tmp$$_$stamp;
+##       (rmllfls || : );
+##       rm -f /tmp/$$* ;
+##       exit $Cptr_Signal' \
+##       2 3 15
+trap 'Cptr_Signal=$? ;
+      if [ $Cptr_Signal -eq 0 ] ; then
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       rm -f /tmp/$$* || ls -ld /tmp/$$* ; 
+       exit $Cptr_Signal
+      else
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       Job_Id_Cptr="$LOADL_STEP_ID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
+       if [ -n "$LOADL_STEP_OUT" -a -f "$LOADL_STEP_OUT" -a "$LOADL_STEP_OUT" != "/dev/null" ] ; then
+       #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$LOADL_STEP_OUT " | tee -a $HOME/problem_log | cat ;
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " ; 
+        Output_Cptr="$LOADL_STEP_OUT" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
+       elif [ -n "$SGE_STDERR_PATH" -a -f "$SGE_STDERR_PATH" -a "$SGE_STDERR_PATH" != "/dev/null" ] ; then
+       #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$SGE_STDERR_PATH " | cat ;
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " ;
+        Output_Cptr="$SGE_STDERR_PATH" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
+       elif [ -f "${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}" ] ; then
+       #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp} " | tee -a $HOME/problem_log | cat  ;
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " >> ${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp} ;
+        Output_Cptr="${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
+       else
+        if [ \( -s "${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}" -o -s "${output_dir}/${nqsprfx}${jobname}${nqsext}.${stamp}" \) -a  \( -f "$HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error" -o -f "$HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error" \) ] ; then
+         \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || :
+        else
+         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${jobname}${nqsext}*.${stamp}*" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error | cat 
+        fi
+       fi ;
+       # set -x ;
+       # if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 137 -o "$Cptr_Signal" -eq 143 \)  ] ; then
+       if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a "$Cptr_Signal" -eq 137 ] ; then
+        pwd ;
+        if [ -d "../tmp$$_$stamp/." ] ; then
+         kill -6 $$
+        else
+         kill -9 $$
+        fi
+       else
+       #if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 24 -o "$Cptr_Signal" -eq 152 -o "$Cptr_Signal" -eq 143 \) ] ; then
+        if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 24 -o "$Cptr_Signal" -eq 152 \) ] ; then
+         HOSTIDf=`echo $HOSTID | cut -c 1-3`
+         if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then
+          set -x ; debug='on' ; touch haltit ; echo "Captured signal $Cptr_Signal" >> haltit
+         fi
+        fi
+        if [ -d "../tmp$$_$stamp/." -a -f "$Output_Cptr" -a "$debug" != "on" ] ; then
+         cd .. ;
+         rm -r tmp$$_$stamp ;
+         (rmllfls || : ) ;
+         rm -f /tmp/$$* ;
+         exit $Cptr_Signal
+        else
+         (rmllfls || : ) ;
+         rm -f /tmp/$$* ;
+         (exit $Cptr_Signal)
+        fi 
+       fi
+      fi ' \
+      0 2 3 15 24
+#  * Unless "debug=on" or "mpifdbg=on", disable core file dump generation on P7.
+if [ "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' -a "$debug" != 'on' -a "$mpifdbg" != 'on' ] ; then
+ ulimit -c 0 
+fi
+
+#  * Make temporary directory and move into it for the duration of the job.
+output_dir=${output_dir:=`pwd`}
+if [ "$OS" = 'Linux' -a "$SITE_ID" = 'Dorval' -a ! -d "$DATAPATH/." ] ; then (ls -ld $DATAPATH/. || df $DATAPATH/. || : ) ; if [ ! -d "$DATAPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $DATAPATH/. on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
+if [ ! -d "$RUNPATH/." ] ; then (ls -ld $RUNPATH/. || df $RUNPATH/. || : ) ; if [ ! -d "$RUNPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $RUNPATH/. on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
+if [ "$OS" = 'Linux' -a "$SITE_ID" = 'Dorval' -a ! -d "$CCRNTMP/." ] ; then (ls -ld $CCRNTMP/. || df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp 
+if [ -d "$CCRNTMP/tmp$$_$stamp/." ] ; then cd $CCRNTMP/tmp$$_$stamp ; else abort='abort' ; touch $HOME/problem_log ; echo " *** Failed to create $CCRNTMP/tmp$$_$stamp on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi
+if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a "$SITE_ID" = 'Dorval' ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; (chmod go+rx-w ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
+#  * Setup the standard output/error if the variable "log" has not been defined
+#  * via the log option in the script "submit3".
+
+if [ "$log" != yes ] ; then
+  exec > ${jobname}.$stamp 2> ${jobname}_$stamp
+fi
+ 
+#  * Print out date and time.
+
+if [ -n "$LOADL_STEP_ID" ] ; then
+ echo ; echo "                  Beginning of $host job $LOADL_STEP_ID:" `date` ; echo
+else
+ echo ; echo "                  Beginning of $host job $JOB_ID:" `date` ; echo
+fi
+# HOSTID=${HOSTID-`hostname | cut -d'.' -f1`} ; HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then ulimit || : ; fi
+#  * Set the path to the directory containing the "$lopgm" executables 
+
+OSbin=${OSbin-`ostarget bin`}
+if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then 
+ if [ -d "$TSTRDIR/." ] ; then 
+  USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR" 
+ else
+  abort=abort ; touch haltit
+  echo "\ncomjcl.cdk: ERROR; $TSTRDIR subdirectory is not accessible!\n"
+  echo "\ncomjcl.cdk: ERROR; $TSTRDIR subdirectory is not accessible!\n" >> haltit
+  USRPRTY=".:$HOME/bin${OSbin}" 
+ fi
+else
+ USRPRTY=".:$HOME/bin${OSbin}"
+fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
+if [ -n "$oldiag" ] ; then  
+  diaglib=$oldiag 
+else 
+  diaglib=${DEFDIAG:='newdiag2'} 
+fi
+if [ ! -d "$CCRNSRC/source${OSbin}/${diaglib}/." ] ; then
+ abort=abort ; touch haltit
+ echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n"
+ echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n" >> haltit
+fi
+if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
+ abort=abort ; touch haltit
+ echo "\ncomjcl.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!\n"
+ echo "\ncomjcl.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!\n" >> haltit
+fi
+if [ "$SITE_ID" = Victoria -o "$SITE_ID" = York ] ; then
+  PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+else
+  if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
+   if [ \( "$host" = 'asa' -o "$host" = 'hiru' \) -a "$f90x4" = 'on' ] ; then
+     PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}_f90x4:$PATH" ':'`
+   else
+     PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}:$PATH" ':'`
+   fi
+  else
+   PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+  fi
+fi
+unset USRPRTY 
+
+#  * Define various environment variables.
+
+umask 077
+SHELL=${CCCSHELL:='/bin/sh'} 
+
+if [ "$SITE_ID" = Victoria ] ; then
+  morigin=$host
+else
+  morigin=${morigin:=$host}
+fi
+( [ ! -f "$CCRNTMP/tmp$$_$stamp/endjcl.cdk" ] && \cp `which endjcl.cdk` /tmp/$$_tmp$$_${stamp}_endjcl.cdk && chmod u+wx /tmp/$$_tmp$$_${stamp}_endjcl.cdk && ln -s /tmp/$$_tmp$$_${stamp}_endjcl.cdk $CCRNTMP/tmp$$_${stamp}/endjcl.cdk || : )
+#DFLTPATH=".:$HOME/bin${OSbin}"
+
+#  * Set variable to the version of "awk" to be used. The original version
+#  * of 'awk' does not have the capabilities required for this script
+#  * and 'nawk' must be used instead. Fortunately, it seems that on most
+#  * systems, 'awk' is actually 'nawk'. On systems where this is not the
+#  * case, the variable AWK must be set to nawk.
+
+AWK=${AWK:-awk}
+
+set +a
+
+#  ************************************************************************
+#
+#                        Function Definitions
+#
+#  ************************************************************************
+
+#  * Define the functions set_switch and get_switch by setting the 
+#  * parameter "functions" to the definitions. The parameter is exported
+#  * so that subsequent child process may use these functions simply 
+#  * by performing an "eval" on the parameter.
+
+#  * "Set_switch" evaluates and saves one or more arguments of the form: 
+#  * "switch=expression" (quotes optional) where 'switch' is the name
+#  * of the switch and 'expression' is either an arithmetic expression
+#  * recognized by the basic calculator "bc" or a string (should be 
+#  * enclosed with single quotes). Switches local to the process are
+#  * saved as a shell variable (not exported) and begin with the letter 'j'.
+#  * All other switches are assumed to be global and are saved in a 
+#  * temporary file "Switches" in addition to being saved as variables. 
+
+#  * "Get_switch" may be used to retrieve the value of a global switch.
+#  * It sets a shell variable with the same name as the switch to the
+#  * retrieved value.
+
+#  * NOTE: THE *EOR LINE IN THE FOLLOWING cat MUST BE REMOVED WHEN 
+#  * THE NEW ccc SCRIPT IS INSTALLED.
+
+cat > read_data.sedfil <<'endcat'
+
+1i\
+cat <<end_of_cat
+/^\. \{1,\}[^ ]*\.cdk/{
+i\
+end_of_cat
+a\
+cat <<end_of_cat
+}
+/^if \{1,\}\[/{
+i\
+end_of_cat
+a\
+cat <<end_of_cat
+}
+/^else *$/{
+i\
+end_of_cat
+a\
+cat <<end_of_cat
+}
+/^fi *$/{
+i\
+end_of_cat
+a\
+cat <<end_of_cat
+}
+$a\
+end_of_cat
+s/^+/*EOR/
+/^ *#/d
+s/^\.  *\([^ ]*\)/ if [ -f \1 ] ; then\
+   read_data < \1\
+ elif [ -f $HOME\/bin$OSbin\/\1 ] ; then\
+   read_data < $HOME\/bin$OSbin\/\1\
+ elif [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" -a -d "$TSTRDIR" -a -f $TSTRDIR\/\1 ] ; then\
+   read_data < $TSTRDIR\/\1\
+ else\
+   read_data < $CCRNSRC\/source$OSbin\/$diaglib\/\1\
+ fi/
+endcat
+cat <<'endcat' > setupdk
+           set_switch () {
+             set +e                                                        ;
+             for Arg in "$@"                                               ;
+             do
+               Switch=`expr "$Arg" : "\([^ ]*\) *="`                       ;
+               Expression=`expr "$Arg" : ".*= *\(.*\)"`                    ;
+               if [ `expr "$Expression" : "[0-9]"` -ne 0 ] ; then 
+                 Value=`echo "$Expression" | bc`                           ;
+               else
+                 Value=$Expression                                         ;
+               fi                                                          ;
+               eval "$Switch=$Value"                                       ;
+               if [ `expr $Switch : "j"` -eq 0 ] ; then 
+                 sed "/^$Switch/d" Switches > Tmp_switches 2>/dev/null     ; 
+                 mv Tmp_switches Switches                                  ;
+                 echo "$Switch $Value" >> Switches                         ;
+               fi                                                          ;
+             done                                                          ;
+             set -e                                                        ;
+           }
+           get_switch () {
+             set +e                                                        ;
+             for Arg in $@                                                 ;
+             do 
+               if [ `expr $Arg : "j"` -eq 0 -a -f Switches ] ; then
+                 eval "$Arg"=`sed -n "/^$Arg /s///p" Switches 2>/dev/null` ;
+               fi                                                          ;
+             done                                                          ;
+             set -e                                                        ;
+           }
+           read_data () {
+             if [ -s mkdata ] ; then rm mkdatap ; ln mkdata mkdatap ; rm mkdata ; fi ;
+             sed -f read_data.sedfil > mkdata                              ;
+             chmod u+x mkdata                                              ;
+             . mkdata                                                      ;
+           }
+           rmf=`whereis rm`           
+           rmf=`expr "$rmf" : "rm: *\([^ ]*\)"`
+           rm () { $rmf -f $@ ; }             
+endcat
+             
+. setupdk
+
+cat <<endcat >> setupdk
+  set -ex
+endcat
+
+#  ************************************************************************
+
+#   .......................................................................comjcl

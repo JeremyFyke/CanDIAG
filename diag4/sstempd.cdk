@@ -1,0 +1,8 @@
+#comdeck sstempd
+if [ "$gcmtsav" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $t1 $t2 $t3 LEVS-9001 1000      TEMP
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $t1 $t2 $t3 LEVS-9001 1000       PHI
+fi

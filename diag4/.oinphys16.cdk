@@ -1,0 +1,109 @@
+#comdeck inphys16
+#                  inphys16             ML. - Oct 14/2009 - ML ----inphys16 
+#   ----------------------------------- Preparation of grid fields for GCM16
+#                                       startup. Based on earlier Unix script
+#                                       inphys15 except:
+#                                       - call to llagg to convert new 3D
+#                                         (chemistry) Randel ozone to gg.
+#                                       - provision to use new ozone
+#                                         initialization program inoz9m
+#                                         for new choice ioztyp=4
+#                                         (Randel data).
+#                                       - input file "llchem" is now 
+#                                         already on model gg hence no
+#                                         need to "boxavg" from low
+#                                         res to high res and then
+#                                         use program "inchem3" to
+#                                         put on gg.
+
+# Restrict use of "inphys16" to  GCM15H+ or later model versions.
+
+if [ -n "$modver" ] ; then
+ tmp_modver=`echo $modver | sed -e 's/ *//g'`
+ case "$tmp_modver" in
+   gcm6u|gcm15[bcdefg]|gcm13[de]) touch haltit ;
+     echo "" ; echo " INPHYS16: Invalid modver (=$modver) setting!" ; echo "" ;
+    (echo "" ; echo " INPHYS16: Invalid modver (=$modver) setting!" ; echo "") >> haltit ;
+    exit 1 ;;
+                              *) : ;;
+ esac
+else
+  echo "" ; echo " INPHYS16: Sorry, 'modver' must have a valid setting!" ; echo ""
+  touch haltit
+ (echo "" ; echo " INPHYS16: Sorry, 'modver' must have a valid setting!" ; echo "") >> haltit
+ exit 2
+fi
+
+# Ensure proper "ioztyp" setting and setup accordingly in "INOZM" 
+# the proper program name to call further down.
+
+if [ -n "$ioztyp" ] ; then
+ tmp_ioztyp=`echo $ioztyp | sed -e 's/ *//g'`
+ case "$tmp_ioztyp" in 
+  1) INOZM='inoz6m' ;;
+  2) INOZM='inoz7m' ;;
+  3) INOZM='inoz8m' ;;
+  4) INOZM='inoz9m' ;;
+  *) echo "" ; echo " INPHYS16: Sorry, invalid ioztyp (=$ioztyp) setting!" ; echo "" ;
+     touch haltit ;
+     (echo "" ; echo " INPHYS16: Sorry, invalid ioztyp (=$ioztyp) setting!" ; echo "") >> haltit ;
+     exit 3 ;;
+ esac
+else
+ echo "" ; echo " INPHYS16: Sorry, 'ioztyp' must have a valid setting!" ; echo ""
+ touch haltit
+ (echo "" ; echo " INPHYS16: Sorry, 'ioztyp' must have a valid setting!" ; echo "")  >> haltit
+ exit 4
+fi
+
+access veg $veg
+access lp_lr $llphys
+access ssti_lr $ssti
+access chm $llchem
+access oxi $oxi
+access oz $oz
+access llo3 $oz_chem
+#
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+access sub $subfle
+
+# Run look-up table program on high-res veg data.
+
+lpcrrev veg fcan lnz0 avw aiw lamax lamin cmass zroot gc
+
+# Extrapolate low-res (1x1) to high-res.
+
+echo '  BOXL2HR.    4' | ccc boxl2hr ssti_lr ssti
+rm ssti_lr
+
+echo '  BOXL2HR.    4' | ccc boxl2hr lp_lr lpx
+rm lp_lr  
+
+# ll initialization.
+
+cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc >> ground_in
+rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc
+#
+icntrlc gp spphis control input=icntrl.dat   
+initg12 control mask sub ground_in ground 
+
+# oxidants (can be straight interpolated since no gc sensitivity).
+initoxi control gp oxi ggoxi
+if [ "$lonsl" = '  192' -a "$nlat" = '   96' ] ; then 
+ \mv ggoxi gsoxi
+else
+ echo "  EXTFIL. $lonsl$nlat    3" | ccc extfil ggoxi gsoxi
+fi
+echo "  LLAGG.  $lonsl$nlat    1    1" | ccc llagg llo3 o3 
+echo "  NEWNAM.   O3C" | ccc newnam o3 o3c 
+
+# ozone.
+
+${INOZM} control oz ozone
+
+# joinup all to create final AN.
+
+joinup AN ground chm ozone gsoxi o3c
+rm lp ground chm ozone ggoxi gsoxi o3c o3

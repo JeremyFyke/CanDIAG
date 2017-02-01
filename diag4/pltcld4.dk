@@ -1,0 +1,762 @@
+#deck pltcld4
+jobname=pltcld4 ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   plot cldt instead of clds if using pooled files.
+#                   pltcld4             e.chan. jan 29/93 - ec.
+#                                       plot model cloud statistics. based on
+#                                       pltcld3 except to be used with deck
+#                                       cloud5 which saves clds  total sampled
+#                                       cloud . also plot  tac r on eta surfaces.
+# 
+#
+#   if the "shade" option is on, then:
+#     default shading is light background and dark clouds with shading card
+#                6    0   48   51   56   64    3
+#     if dark background and white clouds are desired  change shading card to
+#                6    3   64   56   51   48    0
+#
+#   ----------------------------------- cloud information plots.
+    libncar plunit=$plunit 
+.   plotid.cdk
+    access gg ${flabel}gp
+    access zx ${flabel}xp
+#   ----------------------------------- relative humidity cross-section.
+    xfind zx rhr 
+    zxplot rhr 
+    rm rhr
+#   ----------------------------------- cloudiness cross-section.
+    xfind zx scld 
+    zxplot scld 
+    xfind gg gc 
+#   ----------------------------------- land and ocean separately.
+#                                       ocean =1  non-ocean =0.
+    fmask gc mi 
+    fmask gc ml 
+    add ml mi mil 
+    xlin mil mo 
+    zonavg mo zmo 
+    zonavg mil zmil 
+    fpow zmil izmil 
+    globavg mo gmo 
+    rm mi ml gc mil zmil
+#   ----------------------------------- total cloudiness  sampled  unless
+#                                       using pooled data .
+    xfind gg tcld 
+    zonavg tcld ztcld 
+    mlt tcld mo tclda 
+    rzonavg tclda mo ztcldo 
+    gmlt ztcldo zmo a1 
+    sub ztcld a1 b1 
+    gmlt b1 izmil ztcldl 
+    rm a1 b1
+    div tclda gmo tcldo 
+    rm tclda
+# 
+    globavg tcld  output=dummy 
+    globavg tcldo output=dummy 
+    txtplot input=dummy 
+    rm tcldo
+# 
+    ggplot tcld 
+    joinup zcldj ztcldo ztcldl ztcld 
+    xmplot zcldj 
+    rm zcldj ztcldo ztcldl ztcld
+#   ----------------------------------- total liquid water path.
+    xfind gg lwct 
+    zonavg lwct zlwct 
+    mlt lwct mo lwcta 
+    rzonavg lwcta mo zlwcto 
+    gmlt zlwcto zmo a1 
+    sub zlwct a1 b1 
+    gmlt b1 izmil zlwctl 
+    rm a1 b1
+    div lwcta gmo lwcto 
+    rm lwcta
+# 
+    rm dummy
+    globavg lwct  output=dummy 
+    globavg lwcto output=dummy 
+    txtplot input=dummy 
+    rm lwcto
+# 
+    ggplot lwct 
+    joinup zlwcj zlwcto zlwctl zlwct 
+    xmplot zlwcj 
+    rm zlwcj zlwcto zlwctl zlwct
+#   ----------------------------------- additional 3-d fields.
+    if [ "$xtracld" = on ] ; then
+#     ----------------------------------- cloud emissivity cross-section.
+      xfind zx remi 
+      div remi scld rcldemi 
+      zxplot rcldemi 
+      rm rcldemi
+#     ----------------------------------- optical depth/100 mb cross-section.
+      xfind zx sztac 
+      div sztac scld scldtau 
+      zxplot scldtau 
+      rm scld sztac scldtau
+#     ----------------------------------- log10 cloud water content .
+      xfind zx ztlwcd 
+      zxplot ztlwcd 
+      rm ztlwcd
+#     ----------------------------------- equivalent radius  microns .
+      xfind zx ztrade 
+      zxplot ztrade 
+      rm ztrade
+#   
+    fi
+#   ------------------------------------ sigma level plots.
+    if [ "$plotlev" = on ] ; then
+      xfind gg cld 
+      ggplot cld 
+    if [ "$xtracld" = on ] ; then
+      xfind gg tac 
+      div tac cld ltac 
+      ggplot ltac 
+      xfind gg emi 
+      div emi cld lemi 
+      ggplot lemi 
+      rm cld tac ltac emi lemi
+    fi
+    fi
+#   ------------------------------------ block cloud plots.
+    if [ "$blckcld" = on ] ; then
+      xfind gg cldx 
+      ggplot cldx 
+      zonavg cldx lpcldx 
+      xplot lpcldx 
+#   
+    if [ "$xtracld" = on ] ; then
+      xfind gg tacx 
+      div tacx cldx btacx 
+      ggplot btacx 
+      zonavg tacx zxtacx 
+      div zxtacx lpcldx lptacx 
+      xplot lptacx 
+      rm tacx btacx zxtacx lptacx
+#   
+      xfind gg emix 
+      div emix cldx bemix 
+      ggplot bemix 
+      zonavg emix zxemix 
+      div zxemix lpcldx lpemix 
+      xplot lpemix 
+      rm emix bemix zxemix lpemix
+    fi
+    fi
+    rm gg zx cldx lpcldx
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 PLTCLD4 ----------------------------------------------------- PLTCLD4
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (RHC)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1     1.0E2     -200.      100.     1.0E1    0$kin
+  RUN $run.  DAYS $days.  MODEL RELATIVE HUMIDITY (RH)R.  UNITS PERCENTAGE.
+                 90.      -90.     $m01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (SCLD)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.        0.        1.     1.E-1    0$kin
+  RUN $run.  DAYS $days.  SIGMA CLOUDINESS (SCLD)R.
+                 90.      -90.     $m01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      GC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   GT       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FMASK.             NEXT   LT      -0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.          -1.        1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  FPOW.          -1.
+if [ "$pooled" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      CLDS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 CLDS   -1    0        1.        0.        1.     2.E-10${b}8
+    RUN $run.  DAYS $days.    TOTAL CLOUDINESS (SAMPLED).
+fi
+if [ "$pooled" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      CLDT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 CLDT   -1    0        1.        0.        1.     2.E-10${b}8
+    RUN $run.  DAYS $days.    TOTAL CLOUDINESS.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT.            0 NEXT    1        0.        1.    1    3
+   RUN $run.  DAYS $days.  OCEAN,LAND/ICE,TOTALCLOUDINESS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      TLWC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 TLWC   -1    0        1.        0.      500.       50.0${b}8
+    RUN $run.  DAYS $days.    TOTAL LIQUID WATER PATH.  UNITS G/M2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT.            0 NEXT    1        0.      200.    1    3
+   RUN $run. DAYS $days. OCEAN,LAND/ICE,TOTALLIQUIDWATERPATH.UNITSG/M2.
+if [ "$xtracld" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (EMI)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.        0.        1.     1.E-1    0$kin
+  RUN $run.  DAYS $days.  CLOUD EMISSIVITY (EMI)R.
+                 90.      -90.     $m01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (ZTAC)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.        0.      100.      2.E0    0$kin
+  RUN $run.  DAYS $days.  CLOUD OPTICAL DEPTH (TAC)R. (PER100MB)
+                 90.      -90.     $m01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (LWCD)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.      -10.       10.   0.33333    0$kin
+  RUN $run.  DAYS $days.  LOG10(CLOUDWATERCONTENT) (LWCD)R.
+                 90.      -90.     $m01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (RADE)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.     -100.      100.        5.    0$kin
+  RUN $run.  DAYS $days.  EQUIVALENT RADIUS (RADE)R. UNITS MICRONS.
+                 90.      -90.     $m01     1000.    0
+fi
+if [ "$plotlev" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      SCLD
+if [ "$shade" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-01.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-02.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-03.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-04.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-05.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-06.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-07.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-08.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-09.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-10.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-11.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-12.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-13.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-14.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-15.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-16.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-17.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-18.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-19.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-20.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-21.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-22.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-23.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-24.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-25.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-26.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-27.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-28.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-29.
+GGPLOT            -1 SCLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-30.
+fi
+if [ "$shade" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-01.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-02.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-03.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-04.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-05.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-06.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-07.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-08.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-09.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-10.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-11.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-12.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-13.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-14.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-15.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-16.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-17.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-18.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-19.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-20.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-21.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-22.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-23.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-24.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-25.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-26.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-27.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-28.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-29.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 SCLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-30.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+fi
+if [ "$xtracld" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      TAC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-01.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-02.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-03.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-04.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-05.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-06.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-07.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-08.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-09.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-10.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-11.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-12.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-13.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-14.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-15.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-16.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-17.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-18.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-19.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-20.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-21.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-22.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-23.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-24.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-25.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-26.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-27.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-28.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-29.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU IN LAYER-30.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      EMI
+if [ "$shade" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-01.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-02.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-03.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-04.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-05.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-06.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-07.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-08.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-09.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-10.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-11.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-12.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-13.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-14.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-15.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-16.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-17.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-18.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-19.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-20.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-21.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-22.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-23.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-24.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-25.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-26.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-27.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-28.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-29.
+GGPLOT            -1   -1   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-30.
+fi
+if [ "$shade" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-01.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-02.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-03.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-04.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-05.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-06.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-07.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-08.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-09.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-10.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-11.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-12.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-13.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-14.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-15.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-16.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-17.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-18.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-19.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-20.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-21.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-22.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-23.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-24.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-25.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-26.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-27.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-28.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-29.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1   -1   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY IN LAYER-30.
+              6    0   48   51   56   64    3
+                  .1        .3        .5        .7        .9       1.0
+fi
+fi
+fi
+if [ "$blckcld" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      BLOCK CLOUDINESS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS BETWEEN LEVELS $lt1 AND $lb1.
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS BETWEEN LEVELS $lt2 AND $lb2.
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS BETWEEN LEVELS $lt3 AND $lb3.
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS BETWEEN LEVELS $lt4 AND $lb4.
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS BETWEEN LEVELS $lt5 AND $lb5.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XPLOT ICLD         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUDINESS BETWEEN LEVELS $lt1 AND $lb1.
+XPLOT ICLD         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUDINESS BETWEEN LEVELS $lt2 AND $lb2.
+XPLOT ICLD         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUDINESS BETWEEN LEVELS $lt3 AND $lb3.
+XPLOT ICLD         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUDINESS BETWEEN LEVELS $lt4 AND $lb4.
+XPLOT ICLD         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUDINESS BETWEEN LEVELS $lt5 AND $lb5.
+if [ "$xtracld" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      BLOCK OPTICAL DEPTH
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  DIV   -1    0        1.        0.       50.       0.10${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU BETWEEN LEVELS $lt1 AND $lb1.
+GGPLOT            -1  DIV   -1    0        1.        0.       50.        5.0${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU BETWEEN LEVELS $lt2 AND $lb2.
+GGPLOT            -1  DIV   -1    0        1.        0.       50.        5.0${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU BETWEEN LEVELS $lt3 AND $lb3.
+GGPLOT            -1  DIV   -1    0        1.        0.       50.        1.0${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU BETWEEN LEVELS $lt4 AND $lb4.
+GGPLOT            -1  DIV   -1    0        1.        0.       50.        5.0${b}8
+    RUN $run.  DAYS $days.    CLOUD TAU BETWEEN LEVELS $lt5 AND $lb5.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XPLOT  DIV         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUD TAU BETWEEN LEVELS $lt1 AND $lb1.
+XPLOT  DIV         0 NEXT    1        0.       10.    1        0.
+   RUN $run. DAYS $days.   CLOUD TAU BETWEEN LEVELS $lt2 AND $lb2.
+XPLOT  DIV         0 NEXT    1        0.       30.    1        0.
+   RUN $run. DAYS $days.   CLOUD TAU BETWEEN LEVELS $lt3 AND $lb3.
+XPLOT  DIV         0 NEXT    1        0.       20.    1        0.
+   RUN $run. DAYS $days.   CLOUD TAU BETWEEN LEVELS $lt4 AND $lb4.
+XPLOT  DIV         0 NEXT    1        0.       20.    1        0.
+   RUN $run. DAYS $days.   CLOUD TAU BETWEEN LEVELS $lt5 AND $lb5.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      BLOCK EMISSIVITY
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  DIV   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY BETWEEN LEVELS $lt1 AND $lb1.
+GGPLOT            -1  DIV   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY BETWEEN LEVELS $lt2 AND $lb2.
+GGPLOT            -1  DIV   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY BETWEEN LEVELS $lt3 AND $lb3.
+GGPLOT            -1  DIV   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY BETWEEN LEVELS $lt4 AND $lb4.
+GGPLOT            -1  DIV   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUD EMISSIVITY BETWEEN LEVELS $lt5 AND $lb5.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XPLOT  DIV         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUD EMISSIVITY BETWEEN LEVELS $lt1 AND $lb1.
+XPLOT  DIV         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUD EMISSIVITY BETWEEN LEVELS $lt2 AND $lb2.
+XPLOT  DIV         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUD EMISSIVITY BETWEEN LEVELS $lt3 AND $lb3.
+XPLOT  DIV         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUD EMISSIVITY BETWEEN LEVELS $lt4 AND $lb4.
+XPLOT  DIV         0 NEXT    1        0.        1.    1        0.
+   RUN $run. DAYS $days.   CLOUD EMISSIVITY BETWEEN LEVELS $lt5 AND $lb5.
+fi
+fi
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

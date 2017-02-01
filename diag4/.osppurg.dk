@@ -1,0 +1,26 @@
+#deck sppurg
+jobname=sppurg ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+# fm: Replace code by a call to common "deletsp.cdk".
+#                  sppurg              dl - Dec 18/08 - fm
+#   ---------------------------------- purge sp-files.
+
+#   ---------------------------------- purge temporary "sp" files.
+
+.   deletsp.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+0 SPPURG ---------------------------------------------------------------- SPPURG
+end_of_data
+
+. endjcl.cdk

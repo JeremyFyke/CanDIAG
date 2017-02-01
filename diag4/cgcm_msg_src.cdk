@@ -1,0 +1,43 @@
+#comdeck cgcm_msg_src
+# 
+# 
+#                 cgcm_msg_src         LS,FM - Apr 23/08 ------cgcm_msg_src
+#
+#  ----------------------------------- Obtain MPI_Send and MPI_Recv subroutines
+#                                      from "user_source" (if requested and 
+#                                      applicable).
+#
+
+# Overwrite files from "cgcm_source" with files from "user_source",(if any)
+
+if [ -n "$user_source" ]; then
+  if [ -d "$user_source/." ]; then
+    echo "=========================================================="
+    echo "Using the following modified ocn source files"
+    # Force subshell to return no error to avoid traps set by comjcl
+    (cp ${user_source}/CPP_I_* .         || : )
+    (ls -1 ${user_source}/CPP_I_*        || : )
+    if [ ! -s "../CPP_I" ] ; then 
+     (cp ${user_source}/CPP_I .  || : ) 
+     (ls -1 ${user_source}/CPP_I || : ) 
+    fi
+    (cp ${user_source}/taginfo.h .       || : )
+    (ls -1 ${user_source}/taginfo.h      || : )
+    (cp ${user_source}/coupling.h .      || : )
+    (ls -1 ${user_source}/coupling.h     || : )
+
+    (cp ${user_source}/cpl_send_fld.F .  || : )
+    (ls -1 ${user_source}/cpl_send_fld.F || : )
+
+    (cp ${user_source}/cpl_recv_fld.F .  || : )
+    (ls -1 ${user_source}/cpl_recv_fld.F || : )
+
+    echo "=========================================================="
+  else
+    echo "cgcm_msg_src: *** WARNING *** user_source=$user_source is not a dir"
+    touch ../haltit
+    echo "cgcm_msg_src: *** WARNING *** user_source=$user_source is not a dir" >> ../haltit
+    cd ..
+    exit 1
+  fi
+fi

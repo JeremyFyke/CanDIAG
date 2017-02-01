@@ -1,0 +1,46 @@
+#comdeck tdfiles
+#
+#                  tdfiles             ec,dl,ml. aug 27/02 - sk.
+#   ---------------------------------- Attach 'tendency' files.
+#                                      If 'splitfiles=on', split td files.
+#
+
+#                                      set the name for spltdir
+      spltdir=${splitdir:-"$CCRNTMP/tmp_${flabel}_${username}_npaktd"}
+#
+      if [ -d $spltdir -a \
+       \( "$splitfiles" = 'on' -o "$splitfiles_td" = 'on' \) -a "$splitfiles_td" != 'off' ] ; then
+#                                      make symlink if $spltdir exists and
+#                                      split mode is on
+        rm npaktd
+        ln -s $spltdir npaktd
+      else
+#                                      build the command line for looper
+        loopline='access x$counter \${model$counter}td'
+#                                      convert to 2-digit years
+        if [ "$amip2" = 'on' ] ; then
+          echo "  TSTEP.                           YYYYMMDDHH       YYMMDDHH" > .tstep_input_card
+          loopline=$loopline'
+          tstep x$counter _x$counter input=.tstep_input_card
+          rm x${counter} .x${counter}_Link
+          mv _x$counter x$counter'
+        fi
+#                                      access files by running the looper
+        rm x[1-9x]* .x[1-9]*_Link
+.       looper.cdk
+
+        if [ \( "$splitfiles" = 'on' -o "$splitfiles_td" = 'on' \) -a "$splitfiles_td" != 'off' ] ; then
+#                                      split mode is on, split the files
+.         spltall.cdk
+#                                      create a symlink to spltdir
+          rm npaktd
+          ln -s $spltdir npaktd
+          chmod -R a-w $spltdir
+        else
+#                                      split mode is off, join up the files
+.         joinfil.cdk
+          mv xall npaktd
+        fi
+        rm x[1-9x]* .x[1-9]*_Link .tstep_input_card
+      fi
+#   ....................................................................tdfiles

@@ -1,0 +1,430 @@
+#deck zke
+jobname=zkexx ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script1 <<end_of_script
+
+#   modify job abort processing due to revision of "endjcl".
+#                   zke                 gjb. jun 22/90 - ec. ---------------- zke
+#   ----------------------------------- zonal avg ke budget terms.
+#                                       amounts of  kz  ks  kt.
+#                                       conversions  c kz ks   c kz kt   c ks kt 
+#                                                   ch az kz  ch as ks  ch at kt 
+#                                       boundary    cb az as 
+#                                       note - ke conversions have no w terms.
+#                                            - ae-ke conversions use v.grad phi .
+#                                            - beta bar approx.
+#
+    access ggfile ${flabel}gp
+#   ----------------------------------- zonal kinetic energy kz.
+    xfind ggfile del 
+    xlin del ndel 
+    zonavg del zdel 
+    xfind ggfile tu 
+    xfind ggfile tv 
+    rzonavg tu del rztu 
+    rzonavg tv del rztv 
+    ke rztu rztv kz1 
+    mlt kz1 zdel kz2 
+    newnam kz2 kz 
+    zxlook kz 
+    zxint kz 
+    rm kz1 kz2 zdel
+#   ----------------------------------- standing eddy kinetic energy ks.
+    zondev tu rztu us 
+    zondev tv rztv vs 
+    ke us vs ks1 
+    zoncov ks1 del ks2 
+    newnam ks2 ks 
+    zxlook ks 
+    zxint ks 
+    rm ks1 ks2
+#   ----------------------------------- transient eddy kinetic energy kt.
+    xfind ggfile up2 
+    xfind ggfile vp2 
+    add up2 vp2 kt1 
+    xlin kt1 kt2 
+    zoncov kt2 del kt3 
+    newnam kt3 kt 
+    zxlook kt 
+    zxint kt 
+    rm kt1 kt2 kt3
+#   ----------------------------------- total eddy kinetic energy ke.
+    add ks kt ke 
+    zxlook ke 
+    zxint ke 
+#   ----------------------------------- c kz ks .
+    mlt us del dus 
+    mlt vs del dvs 
+    zoncov dus  us  zdusus 
+    zoncov dvs  vs  zdvsvs 
+    zoncov dus  vs  zdusvs 
+    zxdlat rztu  dudy 
+    mlt dudy zdusvs a1 
+    zxdlat rztv  dvdy 
+    mlt dvdy zdvsvs a2 
+    add a1 a2 a3 
+    xlin a3 c1 
+    mlt rztu  zdusvs a4 
+    mlt rztv  zdusus a5 
+    rm zdusvs zdvsvs zdusus dus dvs
+    sub a4 a5 a6 
+    zxtrig a6 c2 
+    rm a1 a2 a3 a4 a5 a6
+    add c1 c2 c3 
+    newnam c3 ckzks 
+    zxlook ckzks 
+    zxint ckzks 
+    rm c1 c2 c3
+#   ----------------------------------- c kz kt .
+    xfind ggfile  upvp 
+    zoncov upvp del  zdupvp 
+    zoncov up2 del  zdup2 
+    zoncov vp2 del  zdvp2 
+    mlt zdupvp dudy a1 
+    mlt zdvp2 dvdy a2 
+    add a1 a2 a3 
+    xlin a3 c1 
+    mlt rztu  zdupvp a4 
+    mlt rztv  zdup2 a5 
+    rm zdupvp zdvp2 zdup2 dudy dvdy rztu rztv
+    sub a4 a5 a6 
+    zxtrig a6 c2 
+    rm a1 a2 a3 a4 a5 a6
+    add c1 c2 c3 
+    newnam c3  ckzkt 
+    zxlook ckzkt 
+    zxint ckzkt 
+    rm c1 c2 c3
+#   ----------------------------------- c ks kt .
+    gwtqd up2 upvp spquv spduv 
+    gwtqd upvp vp2 spqvv spdvv 
+    rm vp2
+    cwinds spquv spduv spu2 spuv 
+    cwinds spqvv spdvv spvu spv2 
+    ggacof us spus 
+    ggacof vs spvs 
+    spvdgx spu2 spuv spus spa1 
+    spvdgx spvu spv2 spvs spa2 
+    add spa1 spa2 spa3 
+    cofagg spa3 a1 
+    rm spquv spduv spqvv spdvv spa1 spa2 spa3
+    rm spa1 spa2 spa3 spu2 spv2 spuv spvu
+    zoncov a1 ndel c1 
+    mlt upvp us a3 
+    mlt up2 vs a4 
+    sub a3 a4 a5 
+    zoncov a5 del a6 
+    zxtrig a6 c2 
+    rm a1 a2 a3 a4 a5 a6
+    add c1 c2 c3 
+    newnam c3  ckskt 
+    zxlook ckskt 
+    zxint ckskt 
+    rm c1 c2 c3
+#   ----------------------------------- c kz ke .
+    add ckzks  ckzkt  ckzke 
+    zxlook ckzke 
+    zxint ckzke 
+#   ----------------------------------- conversion ape to ke.
+#                                       - note - for usual diag gz" u" v"  only
+#                                                available.
+    xfind ggfile  gz 
+    rzonavg gz del  rzgz 
+    zondev gz  rzgz  gzs 
+    ggacof gz spgz 
+    ggacof gzs spgzs 
+    gwtqd tu tv spq spd 
+    cwinds spq spd spu spv 
+    gwtqd us vs spquvs spduvs 
+    cwinds spquvs spduvs spus spvs 
+    spvdgx spu spv spgz spvdz 
+    spvdgx spus spvs spgz spvsdz 
+    spvdgx spu spv spgzs spvdzs 
+    spvdgx spus spvs spgzs spvsdzs 
+    rm rzgz gzs spgz spgzs spu spv
+    rm spquvs spduvs spus spvs
+    cofagg spvsdzs vsdzs 
+    cofagg spvdz vdz 
+    cofagg spvsdz vsdz 
+    cofagg spvdzs vdzs 
+    rm spvdz spvsdz spvdzs spvsdzs
+#   ----------------------------------- ch az kz .
+    sub vdz vsdz vrdz 
+    zoncov vrdz ndel c1 
+    newnam c1 chazkz 
+    zxlook chazkz 
+    zxint chazkz 
+#   ----------------------------------- ch as ks .
+    zoncov vsdz ndel c2 
+    newnam c2 chasks 
+    zxlook chasks 
+    zxint chasks 
+#   ----------------------------------- ch at kt .
+    xfind ggfile vpdzp 
+    zoncov vpdzp ndel c5 
+    newnam c5 chatkt 
+    zxlook chatkt 
+    zxint chatkt 
+#   ----------------------------------- ch ae ke .
+    add chasks  chatkt  chaeke 
+    zxlook chaeke 
+    zxint chaeke 
+#   ----------------------------------- boundary conversion term cb az as .
+    sub vdzs vsdzs c3 
+    zoncov c3 del cbazas 
+    zxlook cbazas 
+    zxint cbazas 
+    rm c1 c2 c3 c4 vdz vsdz vdzs
+    rm vrdz vsdzs
+
+end_of_script
+
+cat > Execute_Script2 <<end_of_script
+
+#   ----------------------------------- plot integrands.
+    libncar plunit=$plunit 
+.   plotid.cdk
+    zxplot kz 
+    zxplot ks 
+    zxplot kt 
+    zxplot ke 
+    zxplot ckzks 
+    zxplot ckzkt 
+    zxplot ckskt 
+    zxplot ckzke 
+    zxplot chazkz 
+    zxplot chasks 
+    zxplot chatkt 
+    zxplot chaeke 
+    zxplot cbazas 
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+0 ZKE ------------------------------------------------------------------- ZKE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       KZ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     KZ    0       10.       0.1   22   33$kax$kin
+  RUN $run   DAYS $days  KZ.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3        0.     5.0E6
+  RUN $run   DAYS $days  KZ.  UNITS J/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       KS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     KS    0       2.5       0.1   22   33$kax$kin
+  RUN $run   DAYS $days  KS.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3        0.     2.5E6
+  RUN $run   DAYS $days  KS.  UNITS J/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         U"U"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         V"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN             0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       KT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK     KT    0       5.0       0.1   22   33$kax$kin
+  RUN $run   DAYS $days  KT.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3        0.     2.5E6
+  RUN $run   DAYS $days  KT.  UNITS J/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0       40.        1.   22   33$kax$kin
+  RUN $run   DAYS $days  KE.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3        0.     2.5E6
+  RUN $run   DAYS $days  KE.  UNITS J/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXDLAT  $lrt 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXDLAT  $lrt 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN        -1.57E-7
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXTRIG     -1.57E-7  TAN    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ NEWNAM    KZKS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0     1000.      1.E7   22   33$kax$kin
+  RUN $run   DAYS $days  C(KZ,KS).  UNITS W/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -2.5       2.5
+  RUN $run   DAYS $days  C(KZ,KS).  UNITS W/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ XFIND        U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN        -1.57E-7
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXTRIG     -1.57E-7  TAN    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ NEWNAM    KZKT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0     1000.      1.E7   22   33$kax$kin
+  RUN $run   DAYS $days  C(KZ,KT)  UNITS W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -2.5       2.5
+  RUN $run   DAYS $days  C(KZ,KT)  UNITS W/M2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GWTQD    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GWTQD    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GGACOF   $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GGACOF   $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SPVDGX  $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SPVDGX  $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  COFAGG  $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXTRIG     -1.57E-7  TAN    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     KSKT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0     1000.      1.E7   22   33$kax$kin
+  RUN $run   DAYS $days  C(KS,KT)  UNITS W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3       -5.        5.
+  RUN $run   DAYS $days  C(KS,KT)  UNITS W/M2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0     1000.      1.E7   22   33$kax$kin
+  RUN $run   DAYS $days  C(KZ,KE)  UNITS W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -2.5       2.5
+  RUN $run   DAYS $days  C(KZ,KE)  UNITS W/M2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GZ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GGACOF   $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GGACOF   $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GWTQD    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ GWTQD    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SPVDGX  $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SPVDGX  $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SPVDGX  $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  SPVDGX  $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  COFAGG  $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  COFAGG  $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  COFAGG  $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  COFAGG  $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     AZKZ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0      400.      1.E6   22   33$kax$kin
+  RUN $run   DAYS $days  CH(AZ,KZ).  UNITS W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -20.       20.
+  RUN $run   DAYS $days  CH(AZ,KZ).  UNITS W/M2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     ASKS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0      400.      1.E6   22   33$kax$kin
+  RUN $run   DAYS $days  CH(AS,KS)  UNITS W/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -20.       20.
+  RUN $run   DAYS $days  CH(AS,KS)  UNITS W/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         V".DELGZ" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     ATKT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0      400.      1.E6   22   33$kax$kin
+  RUN $run   DAYS $days  CH(AT,KT)   UNITS W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -20.       20.
+  RUN $run   DAYS $days  CH(AT,KT)   UNITS W/M2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0      800.      1.E6   22   33$kax$kin
+  RUN $run   DAYS $days  CH(AE,KE)  UNITS W/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3      -25.       25.
+  RUN $run   DAYS $days  CH(AE,KE)  UNITS W/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    0       50.      1.E6   22   33$kax$kin
+  RUN $run   DAYS $days  CB(AZ,AS)  UNITS W/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXINT      102.E-3       -1.        1.
+  RUN $run   DAYS $days  CB(AZ,AS)  UNITS W/M2. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  IGNORE: THIS IS A DUMMY LINE READ BY THE ID.CDK CALL INSERTED BY ENDJCL IN 
+  THE SECOND EXECUTION SCRIPT IN ZKE.DK.
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT     KZ    0    0$lxp        1.      100.     3000.      100.$kax$kin
+  RUN $run   DAYS $days  KZ.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT     KS    0    0$lxp        1.       20.      600.       20.$kax$kin
+  RUN $run   DAYS $days  KS.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT     KT    0    0$lxp        1.       40.     1200.       40.$kax$kin
+  RUN $run   DAYS $days  KT.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp        1.       40.     1200.       40.$kax$kin
+  RUN $run   DAYS $days  KE.  UNITS J/KG. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -10.       10.        1.$kax$kin
+  RUN $run   DAYS $days  C(KZ,KS).   UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -10.       10.        1.$kax$kin
+  RUN $run   DAYS $days  C(KZ,KT).   UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -10.       10.        1.$kax$kin
+  RUN $run   DAYS $days  C(KS,KT).   UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -10.       10.        1.$kax$kin
+  RUN $run   DAYS $days  C(KZ,KE).   UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -40.       40.        4.$kax$kin
+  RUN $run   DAYS $days  CH(AZ,KZ).  UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -40.       40.        4.$kax$kin
+  RUN $run   DAYS $days  CH(AS,KS).  UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -80.       80.        8.$kax$kin
+  RUN $run   DAYS $days  CH(AT,KT).  UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4      -80.       80.        8.$kax$kin
+  RUN $run   DAYS $days  CH(AE,KE).  UNITS 1.E-4*W/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0    0$lxp      1.E4     -5.25      5.25        .5    0    1
+  RUN $run   DAYS $days  CB(AZ,AS).  UNITS 1.E-4*W/KG.
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

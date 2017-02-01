@@ -1,0 +1,48 @@
+#comdeck inphys13
+# Target calling "intchmo" instead of "initchm".
+# Target calling "initoz6/initoz7" if "ioztyp" set to "1/2",respectively.
+#                  inphys13             ML. - Feb 23/2006 - FM ----inphys13 
+#   ----------------------------------- Preparation of grid fields for GCM14+
+#                                       startup. Based on earlier Unix script
+#                                       inphys12 except calls program initchm
+#                                       for chemical fields initialization
+#                                       (initchm for surface sources and 
+#                                       initoxi for atmospheric oxidants);
+#                                       also new program icntrla.
+
+access lp $llphys
+access chem $llchem
+access oxi $oxi
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+access sub $subfle
+icntrla gp lp spphis control input=icntrl.dat
+initg10 control mask sub lp ground 
+intchmo control mask lp chem chm
+initoxi control gp oxi ggoxi
+if [ "$lonsl" = '  192' -a "$nlat" = '   96' ] ; then 
+    \mv ggoxi gsoxi
+else
+ccc extfil ggoxi gsoxi <<EOR
+  EXTFIL. $lonsl$nlat    3
+EOR
+fi
+if [ -n "$ioztyp" ] ; then
+ tmp_ioztyp=`echo $ioztyp | sed -e 's/ *//g'`
+ case "$tmp_ioztyp" in 
+  1) initoz6 control lp ozone ;;
+  2) initoz7 control lp ozone ;;
+  *) echo "\n INPHYS13: Sorry, invalid ioztyp (=$ioztyp) setting!\n" ;
+     touch haltit ;
+     echo "\n INPHYS13: Sorry, invalid ioztyp (=$ioztyp) setting!\n" >> haltit ;
+     exit 1 ;;
+ esac
+else
+ echo "\n INPHYS13: Sorry, variable 'ioztyp' must have a valid setting!\n"
+ touch haltit
+ echo "\n INPHYS13: Sorry, variable 'ioztyp' must have a valid setting!\n"  >> haltit
+ exit 2
+fi
+joinup AN ground chm ozone gsoxi
+rm lp ground chm ozone ggoxi gsoxi

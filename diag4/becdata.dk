@@ -1,0 +1,105 @@
+#deck becdata
+jobname=becdata ; time=$stime ; memory=$memory1 
+  CCRNTMP=$RUNPATH
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   
+#  
+#                  becdata             FM - Apr 05/12 ------------------ becdata
+#   ---------------------------------- Transfers back-end cluster data.
+#   ---------------------------------- Files can be transfered from one of the
+#                                      back-end clusters into the platform where
+#                                      the job ends up running at CMC. 
+#                                      Note: This deck is setup similar to
+#                                            the standard "tdumper" and 
+#                                            "tloader" since it makes use 
+#                                            of the same existing modules 
+#                                            (when and as much as possible).
+#                                            Target back-end cluster is 
+#                                            identified from BERUNPATH setting.
+#
+#   ---------------------------------- First, make sure none of parameters used
+#                                      to target the front-end is used (abort 
+#                                      if it is).
+
+    if [ "$sv" = on -o "$svvic" = on -o "$svcrd" = on -o "$both" = on ] ; then
+     touch haltit
+     echo "Targeting the front-end server to transfer data from is disallowed!"
+     echo "Targeting the front-end server to transfer data from is disallowed!" >> haltit
+     abort='abort'
+     exit 1
+    fi
+
+#   ---------------------------------- files to be transfered are possibly 
+#                                      residing on the back_end or Victoria.
+#                                      Default is to obtain files from the
+#                                      back_end based on BERUNPATH setting. 
+#                                      Obtain files from Victoria if the 
+#                                      "vic" switch is set.
+
+    if [ "$vic" = on ] ; then
+       mscan=vic
+    fi
+
+#   ---------------------------------- Allow deletion of transfered files
+#                                      (not valid with remote target platform)
+
+    if [ "$mscan" != 'vic' -a "$delet_files" = on ] ; then
+       delet_files='yes'
+    else
+       if [ "$delet_files" = on ] ; then
+         echo "Sorry, deletion of transfered files request is invalid and will be ignored!"
+       fi
+       unset delet_files
+    fi
+    
+#   ---------------------------------- set appropriate switches for the modules
+#                                      called further on.
+      
+    data_transfer=yes
+    time=$stime
+    newtape=yes
+    repfile=no
+    nolist=yes
+    protect=no
+    unset rep
+    unset tapback listape listapb unlist pwlist listapb
+
+#   ---------------------------------- setup for data transfer from target
+#                                      platform, create local temporary 
+#                                      subdirectory and define needed 
+#                                      functions.
+
+    mode=write
+    cfs=yes
+    invoker_deck='becdata'
+    set +e
+.   taprsrv                                                                   &&
+
+#   ---------------------------------- obtain the specified files ...
+
+    loopline='putfile vol=\$tape pdn=\${file$counter}'
+.   looper.cdk                                                                &&
+
+#   ---------------------------------- alter setup and "save" the files
+
+    tape='999999'
+    mode=read
+    if [ "$OS" = 'Linux' ] ; then
+     mscan=${CMCFEDEST:='pollux'}
+    fi
+    cfs=no
+
+.   endtpjb.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+0 TRANSFER BACK-END OR VIC DATASETS TO THE LOCAL PLATFORM.
+0BECDATA --------------------------------------------------------------- BECDATA
+end_of_data
+
+. endjcl.cdk

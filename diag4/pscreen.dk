@@ -1,0 +1,417 @@
+#deck pscreen
+jobname=pscreen ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   pscreen             ml. mar 10/88.
+#   ----------------------------------- computation of long term or pooled screen
+#                                       level statistics.
+#
+    if [ "$pooladd" != on ] ; then
+#     ----------------------------------- attach required gp files.
+.     gpattach.cdk
+      set_switch j1='notadd' 
+    fi
+    if [ "$pooladd" = on ] ; then
+      access gg1 ${model1}gp
+      access gg2 ${model2}gp
+      access zgg1 ${model1}xp
+      set_switch j1='pooladd' 
+    fi
+.   calcons.cdk
+#   ----------------------------------- xfind screen level st and compute stats
+.   gpxfind.cdk
+    timavg x  tx 
+    zonavg tx  ztx 
+    xlin tx  del 
+.   calcsd.cdk
+#   ----------------------------------- xfind screen level sq and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind screen level su and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind screen level sv and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind screen level maximum wind amplitude
+#                                       and compute stats.
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind  su sv  and compute covariance of
+#                                       monthly means.
+.   pvecovar.cdk
+#   ----------------------------------- xfind screen level stmx and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind screen level stmn and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind total cloud cover and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         FLABEL   = $flabel
+         YEARS    = $nyr 
+         DAYS     = $days
+         RUN      = $run 
+         MODEL1   = $model1
+0 PSCREEN -------------------------------------------------------------- PSCREEN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      ST
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0     $nyr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      2.E0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      ST
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(ST) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL ST  S(ST)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       ST 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         ST
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       ST 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(ST) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((ST)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1      -10.       10.   22   33$kax$kin
+  $nyr YEAR MEAN SCREEN LEVEL ST                 UNITS DEG K  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SCREEN LEVEL ST  S((ST))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       ST 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (ST)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       ST 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((ST)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SQ
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(SQ) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        2.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL SQ  S(SQ)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SQ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SQ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SQ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SQ) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((SQ)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1       -5.        5.   22   33$kax$kin
+  $nyr YEAR MEAN SCREEN LEVEL SQ                 UNITS G/G  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        2.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SCREEN LEVEL SQ  S((SQ))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SQ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SQ)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SQ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SQ)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SU
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(SU) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.     1.E-3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL U  S(SU)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SU 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SU
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SU 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SU) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((SU)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.    2.5E-2   22   33$kax$kin
+  $nyr YEAR MEAN SCREEN LEVEL U                 UNITS G/G    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.     1.E-3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SCREEN LEVEL U  S((SU))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SU 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SU)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SU 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SU)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SV
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(SV) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.     1.E-3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL V  S(SV)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SV) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((SV)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.    2.5E-2   22   33$kax$kin
+  $nyr YEAR MEAN SCREEN LEVEL V                 UNITS G/G    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.     1.E-3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SCREEN LEVEL V  S((SV))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SV)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       SV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SV)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SWMX
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(SWMX) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        4.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL SWMX S(SWMX) DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SWMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SWMX
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SWMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SWMX) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((SWMX)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.       15.   22   33$kax$kin
+  $nyr YEAR AMPLITUDE OF MAXIMUM SCREEN LEVEL WIND UNITS M/SEC  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        4.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL SCREEN LEVEL SWMX S((SWMX)) DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SWMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SWMX)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SWMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SWMX)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SU
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SV
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SU-SV-
+fi
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SU-SV-
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SU-SV-)R 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      STMX
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(STMX) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL STMX  S(STMX)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         STMX
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(STMX) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((STMX)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1     -100.      100.   22   33$kax$kin
+  $nyr YEAR MEAN SCREEN LEVEL STMX                 UNITS DEG K  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL STMX  S((STMX))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (STMX)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMX 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((STMX)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      STMN
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(STMN) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SCREEN LEVEL STMN  S(STMN)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMN 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         STMN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMN 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(STMN) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((STMN)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1     -100.      100.   22   33$kax$kin
+  $nyr YEAR MEAN SCREEN LEVEL STMN                 UNITS DEG K  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL STMN  S((STMN))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMN 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (STMN)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     STMN 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((STMN)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      CLDT
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(CLDT) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF TOTAL CLOUD  S(CLDT)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     CLDT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         CLDT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     CLDT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(CLDT) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((CLDT)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1     -100.      100.   22   33$kax$kin
+  $nyr YEAR MEAN TOTAL CLOUD                 UNITS DEG K  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   NEXT    1        0.        3.   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ZONAL CLDT  S((CLDT))  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     CLDT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (CLDT)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     CLDT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((CLDT)) 
+fi
+
+end_of_data
+
+. endjcl.cdk
+
+

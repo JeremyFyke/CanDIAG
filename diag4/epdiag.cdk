@@ -1,0 +1,130 @@
+#comdeck epdiag
+#   use parameter datatype
+#   modify to use new version of getmtpj.cdk.
+#                  epdiag              EC., EC. oct 3/96 - dl.------------epdiag
+#   ---------------------------------- Calculates statistics of selected
+#                                      variables used in deck epflux.
+
+      if [ "$datatype" = "specsig" ] ; then
+.        spfiles.cdk
+
+#   ---------------------------------- calculate u v w t on grid pressure
+#                                      levels.
+.        getmtpj.cdk
+         rm sses gses gsshum gpq gsphis gstemp gpphi
+ccc      select npaksp ssvort ssdiv sstemp sslnsp
+         cwinds ssvort ssdiv ssbigu ssbigv
+         cofagg ssbigu gsu
+         cofagg ssbigv gsv
+         gsapl gsu gslnsp gpu
+         gsapl gsv gslnsp gpv
+         if [ "$qg" != on ] ; then
+            if [ "$gcm2plus" = on ] ; then
+               gsomgah sslnsp sstemp ssvort ssdiv gsomeg
+            fi
+            if [ "$gcm1" = on ] ; then
+               gsomega sslnsp ssvort ssdiv gsomeg
+            fi
+            gsapl gsomeg gslnsp gpw
+         fi
+         rm sslnsp ssvort ssdiv ssbigu ssbigv npaksp gsu gsv gsomeg sstemp
+
+#   ---------------------------------- calculate beta.
+         expone gslnsp sfprx
+         newnam sfprx sfpr1
+         beta sfpr1 bet
+         rm gslnsp sfprx sfpr1
+      fi
+
+      if [ "$datatype" = "specpr" ] ; then
+.        spfiles.cdk
+         access gsphis $mtnfile
+
+#   ---------------------------------- allow for large-sized transformed fields.
+
+#   ---------------------------------- obtain fields on grid pressure surfaces
+#                                      and calculate betao called beta.
+ccc      select npaksp spt spphi spvort spdiv
+         cwinds spvort spdiv spu spv
+         cofagg spphi gpphi
+         cofagg spt gpt
+         cofagg spu gpu
+         cofagg spv gpv
+         if [ "$qg" != on ] ; then
+ccc         select npaksp spw
+            cofagg spw gpw
+         fi
+         betao gsphis gpphi bet sfpr
+         rm gsphis gpphi spphi sfpr
+         rm npaksp spvort spdiv spt spu spv spw
+      fi
+
+      if [ "$datatype" = "gridpr" ] ; then
+.        ggfiles.cdk
+         access gsphis $mtnfile
+
+#   ---------------------------------- obtain fields on grid pressure surfaces
+#                                      and calculate betao called beta.
+ccc      select npakgg gpt gpphi gpu gpv
+         betao gsphis gpphi bet sfpr
+         if [ "$qg" != on ] ; then
+ccc         select npakgg gpw
+         fi
+         rm gsphis gpphi sfpr npakgg
+      fi
+
+#   *********** computations common to all no diagnostic file cases *************
+#
+#   ---------------------------------- calculate representative zonal-time
+#                                      means.
+      timavg bet tbeta
+      timavg gpt tt
+      timavg gpu tu
+      timavg gpv tv
+      zonavg tbeta ztbeta
+      rzonavg tt tbeta rztt
+      rzonavg tu tbeta rztu
+      rzonavg tv tbeta rztv
+      rm bet
+
+#   ---------------------------------- calculate stationary eddy covariances.
+      zondev tt rztt ts
+      zondev tu rztu us
+      zondev tv rztv vs
+      mlt us vs usvs
+      mlt vs ts vsts
+      rzonavg usvs tbeta rzusvs
+      rzonavg vsts tbeta rzvsts
+      rm vs usvs vsts
+
+#   ---------------------------------- calculate transient eddy covariances.
+      timdev gpt tt tp
+      timdev gpu tu up
+      timdev gpv tv vp
+      rm gpt gpu gpv tt tu tv
+      timcov up vp tupvp
+      timcov vp tp tvptp
+      rzonavg tupvp tbeta rzupvp
+      rzonavg tvptp tbeta rzvptp
+      rm vp tupvp tvptp
+
+      if [ "$qg" != on ] ; then
+#   ---------------------------------- calculate means and covariances
+#                                      involving omega.
+        timavg gpw tw
+        rzonavg tw tbeta rztw
+        zondev tw rztw ws
+        mlt us ws usws
+        mlt ws ts wsts
+        rzonavg usws tbeta rzusws
+        rzonavg wsts tbeta rzwsts
+        rm ws usws wsts
+        timdev gpw tw wp
+        timcov up wp tupwp
+        timcov wp tp twptp
+        rzonavg tupwp tbeta rzupwp
+        rzonavg twptp tbeta rzwptp
+        rm gpw tw wp tupwp twptp
+      fi
+      rm us ts up tp tbeta
+#   ......................................................................epdiag

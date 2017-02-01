@@ -1,0 +1,92 @@
+#deck tloader
+jobname=tloader ; time=$stime ; memory=$memory1 ; [ "${svvic}" = 'on' -o "${vic}" = 'on' ] && queue=ccrnftp || queue='tape08'
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+# Revised in support of mez.
+#                                      modified to run on unix.
+#                  tloader             RL,FM,DL - May 06/15 - FM.
+#   ---------------------------------- reload ccrn files from tape to disk.
+
+      time=$stime
+      tape=$tape
+      mode=read
+#   ---------------------------------- loaded files are to be saved on front_end,
+#                                      back_end, crd_server and/or Victoria.
+#                                      Default is to save loaded files on the
+#                                      back_end. save loaded files on :
+#                                      the back_end/front_end if the "both"
+#                                          switch is set,
+#                                      the front_end if the "sv" switch is set,
+#                                      the crd_serve/front_end if the "svcrd"
+#                                          switch is set,
+#                                      crd_server if the "crd" switch is set,
+#                                      the Victoria/front_end if the "svvic"
+#                                          switch is set,
+#                                      Victoria if the "vic" switch is set.
+      if [ "$both" = on ] ; then
+         mscan=both
+      else
+         mscan=cidsc03
+         if [ "$sv" = on ] ; then
+#          if [ "$OS" = 'Linux' ] ; then
+          if [ "$OS" = 'Linux' -a "$morigin" = 'mez' ] ; then
+            mscan='mez'
+          elif [ "$OS" = 'Linux' -a "$morigin" = 'castor' ] ; then
+            mscan='castor'
+          elif [ "$OS" = 'Linux' -o "$morigin" = 'pollux' ] ; then
+           mscan='pollux'
+           else
+            # mscan=${CMCFEDEST:='pollux'}
+            mscan='pollux'
+           fi
+         fi
+         if [ "$svvic" = on ] ; then
+            mscan=svvic
+         fi
+         if [ "$vic" = on ] ; then
+            mscan=vic
+         fi
+         if [ "$svcrd" = on ] ; then
+            mscan=svcrd
+         fi
+         if [ "$crd" = on ] ; then
+            mscan=crd
+         fi
+      fi
+
+#   ---------------------------------- target archive server if cfs is set.
+
+      if [ "$cfs" = off ] ; then
+         cfs=no
+      else
+         cfs=yes
+      fi
+      Cwd=`pwd`
+      if samefs "$CCRNTMP" "$Cwd" ; then  
+       \cp `which taprsrv` ${Cwd};chmod u+w taprsrv; PATH=`clnstrng ".:${Cwd}:${PATH}" ':'`;export PATH;hash -r
+      else 
+       touch $HOME/problem_log
+       echo "TLOADER: wrong working subdirectory on `hostname` at `date`: Cwd=$Cwd, CCRNTMP=$CCRNTMP" | tee -a $HOME/problem_log
+       abort='abort'
+       exit 1
+      fi
+      set +e
+.     taprsrv                                                                 &&
+
+
+      loopline='getfile vol=\$tape pdn=\${file$counter} || abort=abort       '
+.     looper.cdk
+
+.     endtpjb.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+0 RELOAD CCRN FILES FROM TAPE $tape TO DISK.
+0TLOADER ------------------------------------------------------------- TLOADER
+end_of_data
+
+. endjcl.cdk

@@ -1,0 +1,72 @@
+#comdeck pvecovar
+#                  pvecovar            ml.   oct 28/87. ----------------pvecovar
+#   ----------------------------------- module to produce long term
+#                                       vector covariance of monthly means.
+#   ----------------------------------- find vector component files.
+.   gpxfind.cdk
+    if [ "$pooladd" = on ] ; then
+      cp x1 u1 
+      cp x2 u2 
+      rm x1 x2
+    fi
+    cp x mu 
+    rm x
+# 
+.   gpxfind.cdk
+    if [ "$pooladd" = on ] ; then
+      cp x1 v1 
+      cp x2 v2 
+      rm x1 x2
+    fi
+    cp x mv 
+    rm x
+#   ----------------------------------- time averages.
+    timavg mu  tu 
+    timavg mv  tv 
+#   ----------------------------------- covariance of monthly means u-v-
+# 
+    if [ "$pooladd" = on ] ; then
+      xfind gg1 var1 
+      sub u1 tu u1d 
+      sub v1 tv v1d 
+      mlt u1d v1d u1dv1d 
+      add var1 u1dv1d fact1 
+      mlt fact1 mm1 fact2 
+      rm u1 v1 var1 u1d v1d u1dv1d fact1
+      sub u2 tu u2d 
+      sub v2 tv v2d 
+      mlt u2d v2d u2dv2d 
+      add fact2 u2dv2d fact3 
+      div fact3 m tudvd 
+      rm u2 v2 u2d v2d u2dv2d fact2 fact3
+    fi
+    if [ "$pooladd" != on ] ; then
+      timdev mu  tu  ud 
+      timdev mv  tv  vd 
+      timcov ud  vd  tudvd 
+      rm ud vd
+    fi
+# 
+    rm mu mv tu tv
+    rzonavg tudvd  del  rztudvd 
+    if [ "$ggsave" = on ] ; then
+#     ----------------------------------- save u-v-
+      access old ${flabel}gp
+      newnam tudvd  sav 
+      xsave old  sav  new 
+      save new ${flabel}gp
+      delete old
+      rm new sav old
+    fi
+    rm tudvd
+    if [ "$zxsave" = on ] ; then
+#     ----------------------------------- save  u-v- r
+      access oldx ${flabel}xp
+      newnam rztudvd  savex 
+      xsave oldx  savex  newx 
+      save newx ${flabel}xp
+      delete oldx
+      rm newx savex oldx
+    fi
+    rm rztudvd
+#   .....................................................................pvecovar

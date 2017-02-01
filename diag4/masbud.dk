@@ -1,0 +1,233 @@
+#deck masbud
+jobname=masbud ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   masbud              nes.  july 25/83.
+#   ----------------------------------- computes mass budget
+#
+    libncar plunit=$plunit 
+#   ----------------------------------- get beta u and v.
+    access gp ${flabel}gp
+    xfind gp bet 
+    xfind gp u 
+    xfind gp v 
+    mlt bet  u bgu 
+    mlt bet  v bgv 
+#   ----------------------------------- vert. integrated mass stream function.
+#                                       first adjust integrated winds.
+    vpint bgu ibgu 
+    vpint bgv ibgv 
+    gwtqd ibgu ibgv ibvort ibdiv 
+    xlin ibdiv zero 
+    cwinds ibvort zero ibua ibva 
+    xlin ibvort zerov 
+    cwinds zerov ibdiv ibue ibve 
+#   ----------------------------------- mass stream function.
+    splinv ibvort nibpsi 
+    xlin nibpsi ibpsi 
+#   ----------------------------------- zonal and eddy parts of strm function.
+    cofagg ibpsi ibgpsi 
+    zonavg ibgpsi zibgpsi 
+    zondev ibgpsi zibgpsi ibgpsis 
+    ggacof ibgpsis ibpsis 
+    spdlsq ibpsis ivrts 
+    newnam ivrts ivorts 
+    cwinds ivorts zero mus mvs 
+#   ----------------------------------- zonally averaged mass budget.
+#                                       first adjust the winds.
+    zonavg bgv zbgv 
+    vpint zbgv izbgv 
+    xlin zbgv zunit 
+    vpint zunit izunit 
+    div izbgv izunit izbgvn 
+    psmlt izbgvn zunit zbgvn 
+    sub zbgv zbgvn zbgva 
+#   ----------------------------------- zonally integrated stream function.
+    zxpsi zbgva zpsia 
+#   ----------------------------------- display results.
+#                                       scalar fields to p.s. grid.
+    cofaps ibdiv idivpn 
+    cofaps ibdiv idivps 
+    cofaps ibpsi ibpsipn 
+    cofaps ibpsis ibpsisn 
+    cofaps ibpsi ibpsips 
+    cofaps ibpsis ibpsiss 
+#   ----------------------------------- fields to g.g. grid.
+    cofagg ibdiv ibgdiv 
+    cofagg ibua ibgua 
+    cofagg ibva ibgva 
+    cofagg ibue ibgue 
+    cofagg ibve ibgve 
+    cofagg mus mgus 
+    cofagg mvs mgvs 
+#   ----------------------------------- reorient vectors for p.s.
+    ggvecps ibgua ibgva ibnuapg ibnvapg ibsuapg ibsvapg 
+    ggvecps ibgue ibgve ibnuepg ibnvepg ibsuepg ibsvepg 
+    ggvecps mgus mgvs mnuspg mnvspg msuspg msvspg 
+#   ----------------------------------- vectors to p.s. grid.
+    ggaps ibnuapg ibuapn 
+    ggaps ibnvapg ibvapn 
+    ggaps ibnuepg ibuepn 
+    ggaps ibnvepg ibvepn 
+    ggaps mnuspg muspn 
+    ggaps mnvspg mvspn 
+    ggaps ibsuapg ibuaps 
+    ggaps ibsvapg ibvaps 
+    ggaps ibsuepg ibueps 
+    ggaps ibsvepg ibveps 
+    ggaps msuspg musps 
+    ggaps msvspg mvsps 
+#   ----------------------------------- plot.
+.   plotid.cdk
+    ggplot ibgdiv ibgue ibgve 
+    ggplot idivpn ibuepn ibvepn 
+    ggplot idivps ibueps ibveps 
+    ggplot ibgpsi ibgua ibgva 
+    ggplot ibpsipn ibuapn ibvapn 
+    ggplot ibpsips ibuaps ibvaps 
+    ggplot ibgpsis mgus mgvs 
+    ggplot ibpsisn muspn mvspn 
+    ggplot ibpsiss musps mvsps 
+    zxplot zpsia 
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+0 MASBUD ------------------------------------------------------------- MASBUD 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GWTQD  $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XLIN        0.0E0     0.0E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XLIN        0.0E0     0.0E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XLIN       -1.0E0     0.0E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGACOF $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   NEWNAM  VORT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XLIN        0.0E0     1.0E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAPS    47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAPS    47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAPS    47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAPS    47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAPS    47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAPS    47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    2 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGAPS     47   51   24   26    3.81E5    -1.0E1    2 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map     1.0E3   -5.50E1    5.50E1     1.0E12${b}8
+   RUN $run  DAYS $days  VERT INT DIV   N/M**2/S * 1.0E-3 
+   VECPLT    1.02E-4     0.0E0     2.0E0$ncx$ncy
+     SPURIOUS MASS FLUX  KG/M/S * 1.0E3 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map     1.0E3   -1.10E2    1.10E2     2.0E12${b}1
+   RUN $run  DAYS $days  VERT INT DIV  (NHEM) N/M**2/S * 1.0E-3
+   VECPLT    1.02E-4     0.0E0     2.0E0    2    2
+     SPURIOUS MASS FLUX  KG/M/S * 1.0E3 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map     1.0E3   -1.10E2    1.10E2     2.0E12${b}1
+   RUN $run  DAYS $days  VERT INT DIV  (SHEM) N/M**2/S * 1.0E-3
+   VECPLT    1.02E-4     0.0E0     2.0E0    2    2
+   SPURIOUS MASS FLUX  KG/M/S * 1.0E3 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.0E-9    -1.0E3     1.0E3     2.0E22${b}8
+   RUN $run  DAYS $days  VERT INT MASS STREAM FUNC KG/S * 1.0E9 
+   VECPLT    1.02E-4     0.0E0     2.0E1$ncx$ncy
+         VERT INT ADJUSTED MASS FLUX  KG/M/S * 1.0E3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.0E-9    -1.0E3     1.0E3     2.0E22${b}1
+   RUN $run   DAYS $days  VERT INT MASS STREAM FUNC (NHEM) KG/S * 1.0E9
+   VECPLT    1.02E-4     0.0E0     2.0E1    2    2
+         VERT INT ADJUSTED MASS FLUX  KG/M/S * 1.0E3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.0E-9    -1.0E3     1.0E3     2.0E22${b}1
+   RUN $run   DAYS $days  VERT INT MASS STREAM FUNC (SHEM) KG/S * 1.0E9
+   VECPLT    1.02E-4     0.0E0     2.0E1    2    2
+         VERT INT ADJUSTED MASS FLUX  KG/M/S * 1.0E3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.0E-9    -1.0E3     1.0E3     1.0E22${b}8
+   RUN $run  DAYS $days  VERT INT EDDY MASS STREAM FUNC  KG/S * 1.0E9 
+   VECPLT    1.02E-4     0.0E0     1.0E1$ncx$ncy
+                VERT INT EDDY ADJUSTED MASS FLUX  KG/M/S * 1.0E3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.0E-9    -1.0E3     1.0E3     1.0E22${b}1
+   RUN $run  DAYS $days  VERT INT EDDY MASS STREAM FUNC (NHEM) KG/S * 1.0E9
+   VECPLT    1.02E-4     0.0E0     1.0E1    2    2
+                  VERT INT EDDY ADJUSTED MASS FLUX  KG/M/S * 1.0E3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.0E-9    -1.0E3     1.0E3     1.0E22${b}1
+   RUN $run  DAYS $days  VERT INT EDDY MASS STREAM FUNC (SHEM) KG/S * 1.0E9
+   VECPLT    1.02E-4     0.0E0     1.0E1    2    2
+         VERT INT EDDY ADJUSTED MASS FLUX  KG/M/S * 1.0E3 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXPLOT   NEXT    0     $plv    1.0E-9    -4.0E2     4.0E2     2.0E1$kax$kin
+   RUN $run  DAYS $days  ZON INT MASS STREAM FUNCTION KG/S * 1.0E9
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

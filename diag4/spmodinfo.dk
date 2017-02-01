@@ -1,0 +1,63 @@
+#deck spmodinfo
+jobname=spmodinfo ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#  Incorporate "parcmp.cdk" call to verify critical parameters consistency.
+#                  spmodinfo           sk - Sep 27/02 - fm.
+#   ---------------------------------- add "DATA DESCRIPTION" set to sp diagnostic files
+#
+#   ---------------------------------- switch off splitting and file joining
+#par_def
+    splitfiles=off
+#par_def
+    splitfiles_sp=off
+#par_def
+    join=1
+
+#   ---------------------------------- access ss files 
+.   spfiles.cdk
+
+#   ---------------------------------- select "DATA DESCRIPTION" records
+    xfind npaksp modinfo
+
+#   ---------------------------------- verify consistency of active parameters 
+#                                      versus those specified in the "PARC"
+#                                      record.
+.   parcmp.cdk
+
+#   ---------------------------------- prepare "DATA DESCRIPTION" superlabeled set
+#                                      in ".modinfo" file.
+    xsave empty  modinfo  modinfo.
+
+#   ---------------------------------- prepend "DATA DESCRIPTION" to sp file.
+    access  oldsp ${flabel}sp
+
+    xjoin oldsp    modinfo. oldsp.
+    xjoin modinfo. oldsp.   newsp
+
+    save newsp ${flabel}sp
+    delete oldsp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 MODINFO -------------------------------------------------------------- MODINFO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DATA DESCRIPTION
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        DATA DESCRIPTION
+XSAVE.
+end_of_data
+
+. endjcl.cdk

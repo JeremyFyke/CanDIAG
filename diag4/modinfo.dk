@@ -1,0 +1,69 @@
+#deck modinfo
+jobname=modinfo ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#  Add rcm switch
+#                  modinfo             sk,fm - Mar 13/07 - sk
+#   ---------------------------------- add "DATA DESCRIPTION" section
+#                                      to gp and xp diagnostic files.
+#
+#   ---------------------------------- switch off splitting and file joining
+#par_def
+    splitfiles=off
+#par_def
+    splitfiles_gg=off
+#par_def
+    join=1
+
+#   ---------------------------------- access gs files 
+.   ggfiles.cdk
+
+#   ---------------------------------- select "DATA DESCRIPTION" records
+    xfind npakgg modinfo
+
+#   ---------------------------------- verify consistency of active parameters 
+#                                      versus those specified in the "PARC"
+#                                      record.
+.   parcmp.cdk
+
+#   ---------------------------------- prepare "DATA DESCRIPTION" superlabeled set
+#                                      in ".modinfo" file.
+    xsave empty  modinfo .modinfo
+
+#   ---------------------------------- prepend "DATA DESCRIPTION" to gp file.
+    access  oldgp ${flabel}gp
+    xjoin .modinfo oldgp newgp
+    save newgp ${flabel}gp
+    delete oldgp
+
+#   ---------------------------------- prepend "DATA DESCRIPTION" to xp file.
+    if [ "$rcm" != on ] ; then
+    access  oldxp ${flabel}xp
+    xjoin .modinfo oldxp newxp
+    save newxp ${flabel}xp
+    delete oldxp
+    fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 MODINFO -------------------------------------------------------------- MODINFO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        DATA DESCRIPTION
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        DATA DESCRIPTION
+XSAVE.
+end_of_data
+
+. endjcl.cdk

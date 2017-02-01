@@ -1,0 +1,16 @@
+#comdeck inphys12_mam
+#                  inphys12_mam         ML - Nov 03/99. -----inphys12_mam 
+#   ----------------------------------- Preparation of grid fields for GCM12
+#                                       startup. Based on earlier Unix script
+#                                       inphys12 except calls program
+#                                       initoz6 for MAM ozone.
+access lp $llphys
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+access sub $subfle
+icntrl9 gp lp spphis control input=icntrl.dat
+initg10 control mask sub lp ground 
+initoz6 control lp ozone
+joinup AN ground ozone
+rm lp ground ozone

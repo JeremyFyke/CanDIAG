@@ -1,0 +1,12 @@
+#comdeck inatmo7
+#                  inatmo7              E.Chan - Mar 14/94. -----------inatmo7
+#   ----------------------------------- Preparation of spectral fields for 
+#                                       model GCM7 startup. Based on earlier 
+#                                       Unix script.
+
+initgs7 control gp gs 
+initss6 control gs start 
+intrac2 control gs sstrac input=intrac.dat
+ggstat sstrac 
+joinup ST_nmf start sstrac 
+rm control gp gs start sstrac

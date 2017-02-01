@@ -1,0 +1,43 @@
+#comdeck pzontran
+#                  pzontran            slc.  oct 28/87. - ms. ----------pzontran
+#   ----------------------------------- module to produce long term
+#                                       ux statistics.
+#   ----------------------------------- time average.
+    timavg mu  tu 
+#   ----------------------------------- covariance of monthly means u-x-
+# 
+    get_switch j1 
+    if [ "$j1" = 'pooladd' ] ; then
+    xfind gg1 var1 
+    sub u1 tu u1d 
+    sub xx1 tx x1d 
+    mlt u1d x1d u1dx1d 
+    add var1 u1dx1d fact1 
+    mlt fact1 mm1 fact2 
+    rm var1 u1d x1d u1dx1d fact1
+    sub u2 tu u2d 
+    sub xx2 tx x2d 
+    mlt u2d x2d u2dx2d 
+    add fact2 u2dx2d fact3 
+    div fact3 m tudxd 
+    rm u2d x2d u2dx2d fact2 fact3
+  else
+    timdev mu  tu  ud 
+    timcov xd  ud  tudxd 
+    fi
+#   ----------------------------------- transient eddy term u"x"
+    timavg mupxp  tmupxp 
+    add  tmupxp  tudxd  tupxp 
+    if [ "$ggsave" = on ] ; then
+#     ----------------------------------- save u"x" and u-x-
+      access oldu ${flabel}gp
+      newnam tupxp  saveu1 
+      xsave oldu  saveu1  newu1 
+      newnam tudxd saveu2 
+      xsave newu1  saveu2  newu2 
+      save newu2 ${flabel}gp
+      delete oldu
+      rm newu1 newu2 saveu1 saveu2 oldu
+    fi
+    rm tu ud tudxd tmupxp tupxp
+#   .....................................................................pzontran

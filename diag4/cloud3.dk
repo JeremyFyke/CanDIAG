@@ -1,0 +1,219 @@
+#deck cloud3
+jobname=cloud ; time=$stime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   add extra input parameters to "gshumh" card.
+#                  cloud3              h.barker jpb ml. jun 14/2002 - ml.
+#   ---------------------------------- compute cloud fields.
+#
+.     spfiles.cdk
+.     ggfiles.cdk
+.     delhat.cdk
+#   ---------------------------------- select fields; do vertical interpolation.
+ccc   select npaksp ssphi sses
+ccc   select npakgg ltop
+      ctemps ssphis ssphi sstemp
+      cofagg sstemp t
+      cofagg sses   gses
+      rm npaksp npakgg ssphis sstemp sses ssphi sslnsp zdel
+
+      gshumh gses t gslnsp q gsrhum
+      rm gses gsrhum
+
+      cldprog t q gslnsp ltop stcld scld stlwc semi stac sztac rh cx tx ex
+      rm t q ltop
+
+#   ---------------------------------- cloud amount.
+      timavg  scld   tscld
+      zonavg  tscld  rztscld
+      xsaveup new_xp rztscld
+      xsaveup new_gp tscld
+      rm rztscld tscld
+
+      gsapl   scld   gslnsp cld
+      timavg  cld    tcld
+      rzonavg tcld   del    rztcld
+      xsaveup new_xp rztcld
+      xsaveup new_gp tcld
+      rm rztcld cld tcld
+#   ---------------------------------- relative humidity.
+      gsapl   rh     gslnsp rhum
+      timavg  rhum   trhum
+      rzonavg trhum  del    rztrhum
+      xsaveup new_xp rztrhum
+      xsaveup new_gp trhum
+      rm rztrhum rhum trhum
+#   ---------------------------------- total overlapped cloud amount.
+      timavg  stcld  tstcld
+      xsaveup new_gp tstcld
+      rm stcld tstcld
+#   ---------------------------------- total liquid water path.
+      timavg  stlwc  tstlwc
+      xsaveup new_gp tstlwc
+      rm stlwc tstlwc
+#   ---------------------------------- additional saved 3-d fields.
+      if [ "$xtracld" = on ] ; then
+#   ---------------------------------- cloud * emissivity.
+         gsapl   semi gslnsp emi
+         timavg  emi  temi
+         rzonavg temi del rztemi
+         xsaveup new_xp rztemi
+         xsaveup new_gp temi
+         rm semi emi temi rztemi
+#   ---------------------------------- cloud * optical depth.
+         gsapl   stac   gslnsp tac
+         timavg  tac    ttac
+         rzonavg ttac   del  rzttac
+         xsaveup new_xp rzttac
+         xsaveup new_gp ttac
+         rm stac tac ttac rzttac
+#   ---------------------------------- cloud optical depth per 100 mb.
+         gsapl   sztac  gslnsp ztac
+         timavg  ztac   tztac
+         rzonavg tztac  del rztztac
+         xsaveup new_xp rztztac
+         xsaveup new_gp tztac
+         rm sztac ztac tztac rztztac
+      fi
+      if [ "$blckcld" = on ] ; then
+#   ---------------------------------- extra Gaussian fields of cloud blocks
+#                                      coupled layers of cloud amount
+#                                      cloud amount * emissivity and
+#                                      cloud amount * optical depth.
+         timavg  cx tgscldx
+         timavg  ex tgsemix
+         timavg  tx tgstacx
+         xsaveup new_gp tgscldx
+         xsaveup new_gp tgsemix
+         xsaveup new_gp tgstacx
+         rm cx ex tx tgscldx tgsemix tgstacx
+      fi
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+      access oldxp ${flabel}xp
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 CLOUD3 ---------------------------------------------------------------- CLOUD3
+. deldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI   ES
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LTCV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSHUMH.   $coord$moist$plid$sref$spow
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CLDPROG.  $lay$coord$plid$nbl
+TOP       $lt1$lt2$lt3$lt4$lt5
+BASE      $lb1$lb2$lb3$lb4$lb5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (SCLD)R
+NEWNAM.    SCLD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        SCLD
+NEWNAM.    SCLD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (CLD)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        CLD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (RHC)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        RHC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        CLDT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        TLWC
+if [ "$xtracld" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (EMI)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        EMI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (TAC)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        TAC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (ZTAC)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        ZTAC
+fi
+if [ "$blckcld" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        BLOCK CLOUDINESS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        BLOCK EMISSIVITY
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        BLOCK OPTICAL DEPTH
+fi
+end_of_data
+
+. endjcl.cdk

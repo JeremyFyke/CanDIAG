@@ -1,0 +1,450 @@
+#deck pltmic
+jobname=pltmic ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+
+#   
+#                  pltmic              KvS - Oct 5/2006 
+#   ---------------------------------- Plotting of microphsyical 
+#                                      sources and sinks.
+#
+#   ---------------------------------- 
+#
+      libncar plunit=$plunit 
+.     plotid.cdk
+      access gpfile  ${flabel}gp
+      access xpfile  ${flabel}xp
+#
+#  ---------------------------------- select 2D fields.
+#
+      xfind gpfile vagg vaut vcnd vdep vevp vfrh vfrk \
+                   vfrs vmli vmls vrcl vsci vscl vsub
+#
+#  ---------------------------------- scaling. Convert to kg/m2/day
+#                                     from kg/m2/sec.
+#
+      xlin vagg svagg
+      xlin vaut svaut
+      xlin vcnd svcnd
+      xlin vdep svdep
+      xlin vevp svevp
+      xlin vfrh svfrh
+      xlin vfrk svfrk
+      xlin vfrs svfrs
+      xlin vmli svmli
+      xlin vmls svmls
+      xlin vrcl svrcl
+      xlin vsci svsci
+      xlin vscl svscl
+      xlin vsub svsub
+      rm vagg vaut vcnd vdep vevp vfrh vfrk \
+         vfrs vmli vmls vrcl vsci vscl vsub
+#
+#  ---------------------------------- lat/lon plotting.
+#
+      ggplot svagg
+      ggplot svaut
+      ggplot svcnd
+      ggplot svdep
+      ggplot svevp
+      ggplot svfrh
+      ggplot svfrk
+      ggplot svfrs
+      ggplot svmli
+      ggplot svmls
+      ggplot svrcl
+      ggplot svsci
+      ggplot svscl
+      ggplot svsub
+#
+#  ---------------------------------- select 3D fields.
+#
+      xfind xpfile aggr autr cndr depr evpr frhr frkr \
+                   frsr mlir mlsr rclr scir sclr subr
+#
+#  ---------------------------------- scaling. Convert to g/kg/day
+#                                     from kg/kg/sec.
+#
+      xlin aggr saggr
+      xlin autr sautr
+      xlin cndr scndr
+      xlin depr sdepr
+      xlin evpr sevpr
+      xlin frhr sfrhr
+      xlin frkr sfrkr
+      xlin frsr sfrsr
+      xlin mlir smlir
+      xlin mlsr smlsr
+      xlin rclr srclr
+      xlin scir sscir
+      xlin sclr ssclr
+      xlin subr ssubr
+      rm aggr autr cndr depr evpr frhr frkr \
+         frsr mlir mlsr rclr scir sclr subr
+#
+#  ---------------------------------- zonal mean plot of 3D results.
+#
+      zxplot saggr
+      zxplot sautr
+      zxplot scndr
+      zxplot sdepr
+      zxplot sevpr
+      zxplot sfrhr
+      zxplot sfrkr
+      zxplot sfrsr
+      zxplot smlir
+      zxplot smlsr
+      zxplot srclr
+      zxplot sscir
+      zxplot ssclr
+      zxplot ssubr
+      rm saggr sautr scndr sdepr sevpr sfrhr sfrkr 
+         sfrsr smlir smlsr srclr sscir ssclr ssubr
+#
+#  ---------------------------------- zonal mean plot of 2D results.
+#
+      zonavg svagg zagg
+      zonavg svaut zaut
+      zonavg svcnd zcnd
+      zonavg svdep zdep
+      zonavg svevp zevp
+      zonavg svfrh zfrh
+      zonavg svfrk zfrk
+      zonavg svfrs zfrs
+      zonavg svmli zmli
+      zonavg svmls zmls
+      zonavg svrcl zrcl
+      zonavg svsci zsci
+      zonavg svscl zscl
+      zonavg svsub zsub
+      joinup znlmic zagg zaut zcnd zdep zevp zfrh zfrk \
+                    zfrs zmli zmls zrcl zsci zscl zsub
+      xmplot znlmic
+      rm znlmic zagg zaut zcnd zdep zevp zfrh zfrk \
+                zfrs zmli zmls zrcl zsci zscl zsub
+#
+#  ---------------------------------- global averages.
+#
+      globavg svagg output=dummy
+      globavg svaut output=dummy
+      globavg svcnd output=dummy
+      globavg svdep output=dummy
+      globavg svevp output=dummy
+      globavg svfrh output=dummy
+      globavg svfrk output=dummy
+      globavg svfrs output=dummy
+      globavg svmli output=dummy
+      globavg svmls output=dummy
+      globavg svrcl output=dummy
+      globavg svsci output=dummy
+      globavg svscl output=dummy
+      globavg svsub output=dummy
+
+      txtplot input=dummy
+      rm dummy 
+#
+#  ---------------------------------- global budgets.
+#
+      sub svevp svcnd tmp1
+      add tmp1 svsub tmp2
+      sub tmp2 svdep watvapbud
+      globavg watvapbud output=dummy
+      rm tmp1 tmp2
+
+      add svcnd svmli tmp1
+      sub tmp1 svfrh tmp2
+      sub tmp2 svfrk tmp3
+      sub tmp3 svfrs tmp4
+      sub tmp4 svaut tmp5
+      sub tmp5 svrcl tmp6
+      sub tmp6 svscl cldliqbud
+      globavg cldliqbud output=dummy
+      rm tmp1 tmp2 tmp3 tmp4 tmp5 tmp6
+
+      add svdep svfrh tmp1
+      add tmp1 svfrk tmp2
+      add tmp2 svfrs tmp3
+      sub tmp3 svmli tmp4
+      sub tmp4 svagg tmp5
+      sub tmp5 svsci cldicebud
+      globavg cldicebud output=dummy
+      rm tmp1 tmp2 tmp3 tmp4 tmp5
+
+      add svaut svrcl tmp1
+      add tmp1 svmls tmp2
+      sub tmp2 svevp rainbud
+      globavg rainbud output=dummy
+      rm tmp1 tmp2
+
+      add svagg svsci tmp1
+      add tmp1 svscl tmp2
+      sub tmp2 svmls tmp3
+      sub tmp3 svsub snowbud
+      globavg snowbud output=dummy
+      rm tmp1 tmp2 tmp3
+
+      add watvapbud cldliqbud tmp1
+      add tmp1 cldicebud waterin
+      globavg waterin output=dummy
+      rm tmp1
+
+      add rainbud snowbud waterout
+      globavg waterout output=dummy
+
+      txtplot input=dummy
+      rm dummy 
+#
+.     plotid.cdk 
+.     plot.cdk
+#
+end_of_script
+#
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 PLTMIC ---------------------------------------------------------------- PLTMIC
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         VAGG
+XFIND         VAUT
+XFIND         VCND
+XFIND         VDEP
+XFIND         VEVP
+XFIND         VFRH
+XFIND         VFRK
+XFIND         VFRS
+XFIND         VMLI
+XFIND         VMLS
+XFIND         VRCL
+XFIND         VSCI
+XFIND         VSCL
+XFIND         VSUB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+2        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_AGG.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_AUT.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_CND.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_DEP.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_EVP.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_FRH.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_FRK.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_FRS.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_MLI.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_MLS.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_RCL.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_SCI.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_SCL.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    12   0        1.      -0.5       3.0    0.5E+00${b}8
+    RUN $run.  DAYS $days.    Q_SUB.  UNITS KG/M2/DAY.
+          0   7  118  120  122  124  126  128  130 
+                 0.0       0.5       1.0       1.5       2.0       2.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         (AGG)
+XFIND         (AUT)
+XFIND         (CND)
+XFIND         (DEP)
+XFIND         (EVP)
+XFIND         (FRH)
+XFIND         (FRK)
+XFIND         (FRS)
+XFIND         (MLTI)
+XFIND         (MLTS)
+XFIND         (RACL)
+XFIND         (SACI)
+XFIND         (SACL)
+XFIND         (SUB)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XLIN.      864.E+5        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_AGG).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_AUT).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_CND).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_DEP).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_EVP).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_FRH).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_FRK).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_FRS).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_MLI).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_MLS).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_RCL).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_SCI).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_SCL).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130 
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    02   0$lxp      1.E0    -10.E0     10.E0     5.E-2$kax$kin
+RUN $run.  DAYS $days.    (Q_SUB).  UNITS G/KG/DAY.
+              7  118  120  122  124  126  128  130
+                 -0.      0.05       0.1      0.15       0.2      0.25       0.3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLT ZMIC         0 NEXT    1      -0.5        2.    1   14
+   RUN $run.  DAYS $days.  CLOUD MICROPHYSICAL TERMS.  UNITS KG/M2/DAY.
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk

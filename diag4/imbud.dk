@@ -1,0 +1,164 @@
+#deck imbud
+jobname=imbud ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   remove use of condef parameter ggsave; remove use of zxlook.
+#   remove hires option.
+#                  imbud               gjb., ec. oct 3/96 - dl.
+#   ---------------------------------- integrated mass budget.
+#                                      get beta u and v.
+
+      access gpfile ${flabel}gp
+      xfind gpfile bet
+      xfind gpfile u
+      xfind gpfile v
+      mlt bet  u  bu
+      mlt bet  v  bv
+      rm gpfile u v
+#   ---------------------------------- get rot mass flux components.
+      vpint bet  ibet
+      rm bet
+      vpint bu  ibu
+      vpint bv  ibv
+      gwtqd ibu  ibv  spvort  spdiv
+      xlin spdiv  zerod
+      xlin spvort  zerox
+      cwinds spvort  zerod  spmx  spmy
+      cofagg spmx  mx
+      cofagg spmy  my
+      rm ibu ibv spmx spmy zerod
+#   ---------------------------------- mass stream function.
+      splinv spvort  a
+      xlin a  sppsi
+      cofagg sppsi  psi
+      rm a sppsi spvort
+#   ---------------------------------- get unadjusted div mass flux 100-500mb.
+      vpintv  bu  mu
+      vpintv  bv  mv
+      gwtqd  mu  mv  spmvort  spmdiv
+#   ---------------------------------- mass potential function 100-500mb
+#                                      + divergent mass flux.
+      splinv spmdiv  a
+      rm spmvort
+      xlin  a  spchiu
+      cofagg  spchiu  chiu
+      cwinds  zerox  spmdiv  spmud  spmvd
+      rm spmdiv
+      cofagg  spmud  mud
+      cofagg  spmvd  mvd
+      rm a bu bv mu mv spmud spmvd spchiu
+#   ---------------------------------- save results.
+      xsaveup new_bf ibet psi chiu
+
+      access oldbf ${flabel}bf na
+      xjoin oldbf new_bf newbf
+      save newbf ${flabel}bf
+      delete oldbf na
+      rm newbf new_bf ibet
+#   ---------------------------------- get erroneous div mass flux.
+      cwinds  zerox  spdiv  spmdx  spmdy
+      cofagg  spmdx  mdx
+      cofagg  spmdy  mdy
+      rm zerox spmdx spmdy
+#   ---------------------------------- erroneous mass potential function.
+      splinv  spdiv  a
+      xlin a spchi
+      cofagg  spchi  chi
+      rm a spdiv spchi
+#   ---------------------------------- display section.
+      ggstat  psi
+      ggstat  mx
+      ggstat  my
+      ggstat  chiu
+      ggstat  mud
+      ggstat  mvd
+      ggstat  chi
+      ggstat  mdx
+      ggstat  mdy
+      libncar plunit=$plunit
+.     plotid.cdk
+#   ---------------------------------- display mass stream function.
+      ggplot psi  mx  my
+      ggplot  chiu  mud  mvd
+      ggplot  chi  mdx  mdy
+.     plotid.cdk
+.     plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 IMBUD  ----------------------------------------------------------------- IMBUD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         $d
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+VPINT2          500.      100.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+VPINT2          500.      100.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         IBETA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         PSIM V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         CHIM V  (100-500MB)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1   -1   -1$map    1.E-10    -2.4E2     2.4E2     2.0E12${b}8
+ RUN $run  DAYS $days  INT. MASS STREAM FUNCTION. UNITS 1.E10 KG/SEC
+VECPLT        1.0E-4     0.0E0     2.0E1$ncx$ncy
+     VECTORS ARE MASS FLUX .  UNITS 1.0E4 KG/(MSEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1   -1   -1$map    1.E-08    -6.4E2     6.4E2     4.0E12${b}8
+ RUN $run  DAYS $days  POT UNADJST DIV WIND (100-500MB) UNITS 1.E8 KG/SEC
+VECPLT        1.0E-3     0.0E0        5.$ncx$ncy
+     VECTORS ARE MASS FLUX .  UNITS 1.0E3 KG/(MSEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1   -1   -1$map    1.E-08    -6.4E2     6.4E2     4.0E12${b}8
+ RUN $run  DAYS $days  ERR INT MASS POT FUNCTION. UNITS 1.E08 KG/SEC
+VECPLT        1.0E-3     0.0E0       5.0$ncx$ncy
+     VECTORS ARE MASS FLUX .  UNITS 1.0E3 KG/(MSEC)
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

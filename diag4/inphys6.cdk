@@ -1,0 +1,14 @@
+#comdeck inphys6
+#                  inphys6              E.Chan - May 4/94. --------------inphys6
+#   ----------------------------------- Preparation of grid fields for GCM6
+#                                       startup. Based on earlier Unix script.
+
+access lp $llphys
+access gp $gpinit
+icntrl6 gp lp control input=icntrl.dat
+initgg5 control lp ground 
+initcl6 control lp cldtac
+initoz5 control lp ozone
+rewind ground cldtac ozone
+joinup AN ground cldtac ozone
+rm lp ground cldtac ozone

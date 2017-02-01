@@ -1,0 +1,31 @@
+#comdeck fixdat
+if [ "$obsdat" = on ] ; then 
+if [ "$ecmwf" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS    1   99 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS  150  150 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS  250  250 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS  400  400 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS  900  950 NAME  ALL
+fi
+if [ "$ecmwf" != on ] ; then
+if [ "$cmc" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS    1   30 NAME  ALL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS  900  950 NAME  ALL 
+fi
+if [ "$cmc" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS    1    9 NAME  ALL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS  900  950 NAME  ALL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   ENLEVE STEPS         1 999999999    1 LEVS   20   20 NAME  ALL 
+fi
+fi
+fi

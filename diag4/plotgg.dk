@@ -1,0 +1,121 @@
+#deck plotgg
+jobname=plotg ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+
+#   Replace -273. by -273.16
+#                  plotgg              jdh,ec,dl. - Nov 21/00.
+#   ---------------------------------- map plots.
+
+      libncar plunit=$plunit
+.     plotid.cdk
+      access gpfile ${flabel}gp
+      xfind gpfile pmsl
+      xfind gpfile phi
+      xfind gpfile zpzp
+      xfind gpfile u
+      xfind gpfile v
+      xfind gpfile tk
+      sqroot zpzp stdzpzp
+      square u u2
+      square v v2
+      add u2 v2 av2
+      sqroot av2 av
+      newnam av tav
+      zonavg pmsl ztpmsl
+      xplot ztpmsl
+      rm ztpmsl
+      ggplot pmsl
+#   ---------------------------------- plot net energy flux at
+#                                      ground if desired.
+      if [ "$nobeg" != on ] ; then
+         xfind gpfile beg
+         subarea beg nhbeg
+         ggplot nhbeg
+         subarea beg shbeg
+         ggplot shbeg
+         ggplot beg
+         rm beg nhbeg shbeg
+      fi
+      ggplot phi
+      ggplot stdzpzp
+      ggplot tav u v
+      xlin tk tc
+      ggplot tc
+.     plotid.cdk
+.     plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 PLOTGG ---------------------------------------------------------------- PLOTGG
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         PMSL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GZ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GZ"GZ"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         T
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     AMP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XPLOT PMSL         0 NEXT    1      950.     1050.    1      950.
+    RUN $run.  DAYS $days.   MSL PRESSURE.  UNITS MB.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+PLOT               0 NEXT    1$map        1.      900.     1100.        5.0${b}8
+    RUN $run.  DAYS $days.   MSL PRESSURE PMSL.  UNITS MB.
+if [ "$nobeg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        BEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.                                                        0    1    1  0 1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  BEG    1    0        1.     -575.      575.       50.0 0+1
+ RUN $run DAYS $days  SURFACE ENERGY FLUX (W/M**2) NORTHERN HEM.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.                                                        0    2    1  0 1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  BEG    1    0        1.     -575.      575.       50.0 0+1
+ RUN $run DAYS $days  SURFACE ENERGY FLUX (W/M**2) SOUTHERN HEM.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  BEG    1    0        1.     -750.      750.      100.0 0+8
+ RUN $run DAYS $days  SURFACE ENERGY FLUX (W/M**2)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  PHI  500$map   1.02E-2      400.      600.       10.0${b}8
+    RUN $run.  DAYS $days.    500 MB HEIGHT Z.  UNITS DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 Z"Z"  500$map   1.02E-2        0.      100.        2.0${b}8
+    RUN $run.  DAYS $days.    500 MB (Z+Z+)**1/2.  UNITS  DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  AMP  200$map        1.        0.      100.       10.2${b}8
+RUN $run. DAYS $days. AMPLITUDE OF MEAN WIND AT 200 MBS. UNITS M/SEC
+                  1.        0.       50.$ncx$ncy
+                  VECPLOT OF (U,V).                  UNITS M/SEC
+GGPLOT.           -1  AMP  850$map        1.        0.       50.        5.2${b}8
+RUN $run. DAYS $days. AMPLITUDE OF MEAN WIND AT 850 MBS. UNITS M/SEC
+                  1.        0.       10.$ncx$ncy
+                  VECPLOT OF (U,V).                  UNITS M/SEC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 TEMP  200$map        1.     -100.      100.        5.0${b}8
+ RUN $run. DAYS $days.  TEMPERATURE T AT 200 MBS.  UNITS DEG. C
+GGPLOT.           -1 TEMP  850$map        1.     -100.      100.       10.0${b}8
+ RUN $run. DAYS $days.  TEMPERATURE T AT 850 MBS.  UNITS DEG. C
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

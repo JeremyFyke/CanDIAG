@@ -1,0 +1,36 @@
+#comdeck deletgps
+# Added processing of files with "gsrho" suffix.
+#                  deletgps            fm - Nov 25/09 - sk
+#   ---------------------------------- Delete temporary "gp" 
+#                                      and "gs" files.
+
+#                                      gp level and surface files
+
+      for v in gplnpm gplnpt gpmap gppmsl gpps ps gslnsp ; do
+        access $v ${flabel}_$v nocp na
+        delete $v na
+      done
+
+      if [ "$rcm" != "on" ] ; then
+       for v in gpbeta gptbeta ; do
+         access $v ${flabel}_$v nocp na
+         delete $v na
+       done
+      fi
+#                                      do not delete specified files only 
+#                                      in the case when "rcm" condef parameter
+#                                      is set to "on" and "tmpsave" is not
+ 
+      if [ "$rcm" != on -o "$tmpsave" = on ] ; then
+        for v in gpu gpv gpw gpt gpq gpz gprh gpvr gpdiv pmsl ; do
+          access $v ${flabel}_$v nocp na
+          delete $v na
+        done
+      fi
+#                                      eta level files
+
+      for v in gsq gsz gst gsu gsv gsw gspres gsrho ; do
+        access $v ${flabel}_$v nocp na
+        delete $v na
+      done
+#   ..................................................................deletgps

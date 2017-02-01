@@ -1,0 +1,74 @@
+#comdeck access_looper
+#   
+#   
+#              access_looper           LS,FM - Apr 23/08    -------access_looper
+#   -----------------------------------Either executes "access" based on 
+#                                      user's specified variables or writes
+#                                      the latter out into a file for later use.
+#
+#   * This common deck should be called with lines similar to the following:
+#   *
+#   * access_prefix='jaccess'
+#   * . access_looper.cdk
+#   *
+#   * in which case "access" will be executed based on "jaccess01,...,jaccess99"
+#   * variables setting (provided "access_cptr_fl" variable is not set)
+#   *
+#   * OR
+#   *
+#   * access_prefix='raccess'
+#   * access_cptr_fl="user_run_parameters"
+#   * . access_looper.cdk
+#   *
+#   * where in the above case, the "raccess01,...,raccess99" variable settings
+#   * will be preserved and written into "user_run_parameters" file.
+#   *
+#   * Note: The processing loop will start from the first variable with
+#   *       '01' suffix up to the last with '99' suffix, where it'll break
+#   *       as soon as it encounters an unset variable in the tagerted list.
+#   *
+
+if [ -z "$access_prefix" ]; then
+  echo "access_looper: access_prefix must be set"
+  touch haltit
+  echo "access_looper: access_prefix must be set" >> haltit
+  exit 1
+fi
+# Loop over "${access_prefix}01,...,${access_prefix}99" variables
+# and quit as soon as encountering one "unset".
+
+nn=0
+while [ $nn -lt 99 ] ; do
+
+  nn=`echo $nn| $AWK '{printf "%2.2d",$1+1}' -`
+
+  # extract "${access_prefix}${nn}" variable setting into "access_args"
+
+  eval access_args=\$${access_prefix}${nn}
+
+  [ -z "${access_args}" ] && break
+ 
+  # extract the first substring for the local filename into "locnam"
+
+  locnam=`echo ${access_args}|$AWK '{printf "%s",$1}' -`
+
+  if [ -n "${access_cptr_fl}" ] ; then
+
+   # preservation of "${access_prefix}$nn" variable setting into
+   # "${access_cptr_fl}" is requested 
+
+   touch ${access_cptr_fl}
+   eval echo "${access_prefix}${nn}=\'${access_args}\'\;" >> ${access_cptr_fl}
+
+  else
+
+   # perform "access" using "${access_prefix}${nn}" variable setting
+   # as parameters passed to it on the call (provided "${locnam}" does
+   # not already exists).
+
+   [ ! -f "./${locnam}" ] && access ${access_args}
+
+  fi
+  
+done
+#   ...............................................................access_looper

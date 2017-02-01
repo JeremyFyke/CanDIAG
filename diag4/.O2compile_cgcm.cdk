@@ -1,0 +1,71 @@
+#comdeck compile_cgcm
+# Revise in support of "module" subprograms.
+# 
+#                 compile_cgcm         DYR,FM - Jun 12/13 - FM -- compile_cgcm
+#
+#  ----------------------------------- Compile the CGCM executables.
+#
+
+# Remove the qinitauto option on AIX  for the OGCM compilation
+ if [ "$OS" = 'AIX' ] ; then
+   F77_ocn=`echo $F77 | eval sed -e 's/-qinitauto=7FF7FFFF//g' -e 's/-qinitauto=7FBFFFFF//g' -e 's/-qfloat=nans:/-qfloat=/g'` ; LOMODEL_ver_ocn=`echo $LOMODEL_ver | sed -e 's/_openmp\.a/_openmp_noxlfqinitauto.a/g'` ; LOCOMM_ocn=`echo $LOCOMM | sed -e 's/_openmp\.a/_openmp_noxlfqinitauto.a/g'`
+ else
+   F77_ocn=$F77
+ fi
+
+# Compile AGCM
+    if [ -s "CPP_I" ] ; then cat CPP_I | sed -e '/^# *include/d' > TmpCPP_I ; rm CPP_I ; mv TmpCPP_I CPP_I ; ( echo '#include "CPP_I"'  ; cat source.F ) > TmpSource.F ; rm source.F ; mv TmpSource.F source.F ; fi
+    $F77 -c $QSRC $PROF source.F $HORNEL $LOMODEL_ver $LOCOMM
+    (chmod u+rw *.mod || : )
+
+# Build and compile the OGCM source code
+     mkdir src
+     cd src
+     (cp -p ../*.mod . || : )
+     cp ${cgcm_source}/CPP_I_* . ; if [ -s "../CPP_I" ] ; then cp ../CPP_I . ; else cp ${cgcm_source}/CPP_I . ; fi
+     cp ${cgcm_source}/*.F . ; cp ${cgcm_source}/*.h . ; chmod u+rw *.F ; chmod u+rw *.h
+     # Overwrite files from "cgcm_source" with files from "user_source",(if any)
+     . cgcm_ogcm_src.cdk 
+     if [ ! -s "../CPP_I" -a -s "./CPP_I" ] ; then cp ./CPP_I ../CPP_I ; fi
+     for i in *.[F]; do
+         /usr/ccs/lib/cpp  ./$i> oc
+      sed   -e '/^$/d'  oc  > $i.f
+      rm    oc
+                                                                                                                        
+      fix77 $i.f
+
+      $F77_ocn -c $QSRC $PROF $i.f 
+     done
+     if [ -s "../ocean_sub.F" ] ; then ln -s -f  ../ocean_sub.F ocean_sub.F ; $F77_ocn -c $QSRC $PROF ocean_sub.F ; ls -ld ocean_sub* ; mv ocean_sub.o ../ocean_sub.o ; ocean_sub='../ocean_sub.o' ; fi ; if [ -s "../model_sub.F" ] ; then ln -s -f ../model_sub.F model_sub.F ; $F77_ocn -c $QSRC $PROF model_sub.F ; ls -ld model_sub* ; mv model_sub.o ../model_sub.o ; model_sub='../model_sub.o' ; fi ; $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn
+     cp OB .. 
+     cd ..
+
+# Compile the MPI_Send and MPI_Recv subroutines before linking 
+# to the AGCM source
+
+    mkdir msglib
+    cd msglib
+    (cp -p ../*.mod . || : )
+    cp ${cgcm_source}/CPP_I_* . ; if [ -s "../CPP_I" ] ; then cp ../CPP_I . ; else cp ${cgcm_source}/CPP_I . ; fi
+    cp ${cgcm_source}/taginfo.h .
+    cp ${cgcm_source}/coupling.h .
+    cp ${cgcm_source}/cpl_send_fld.F .
+    cp ${cgcm_source}/cpl_recv_fld.F .
+    # Overwrite files from "cgcm_source" with files from "user_source",(if any)
+    . cgcm_msg_src.cdk
+    cat *.[F] > msglib.c
+
+    /usr/lib/cpp -P msglib.c > msglib.i
+
+    sed  '/^$/d' msglib.i > msglib.s
+    mv msglib.s ../msglib.f
+    /bin/rm msglib.i msglib.c
+    cd ..
+
+# Compile MPI subroutines Recv_fld and Send_Fld
+    $F77 $QSRC $PROF -c msglib.f
+
+# Build AGCM executable.
+    $F77 $QSRC $PROF -o AB source.o msglib.o $HORNEL $LOMODEL_ver $LOCOMM
+
+# ========================================================================

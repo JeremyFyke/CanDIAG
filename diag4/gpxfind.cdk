@@ -1,0 +1,36 @@
+#comdeck gpxfind
+#  replace ccc.new call by copyf ...
+#                   gpxfind             slc.,ec.- oct 10/97 - fm. --------gpxfind
+#   ----------------------------------- xfind a superlabel and joinup up to 50
+#                                       files.
+#   *** next two lines are temporary: replace with commented out line after
+#   *** the new jclpnt is implemented.
+# rm Ftn_Unit_5
+# ccc.new cat > inxf
+copyf rmveor > inxf
+#
+    loopline='    xfind gg$counter x$counter input=inxf'
+.   looper.cdk
+    rm x inxf
+#   ----------------------------------- calculate file x  to be subsequently
+#                                       time-averaged. for =df pooladd  this
+#                                       involves weighting the previously
+#                                       pooled information along with the year to
+#                                       be added. otherwise  all contributing
+#                                       years to the pool are merely joined up.
+    get_switch j1 
+    if [ "$j1" = 'pooladd' ] ; then
+      mlt x1 two abc 
+      mlt abc mm1 def 
+      div def m x1t 
+      rm abc def
+      mlt x2 two def 
+      div def m x2t 
+      joinup x x1t x2t 
+      rm def x1t x2t
+    else
+.     joinfil.cdk
+      mv xall x
+    fi
+# 
+#   ......................................................................gpxfind

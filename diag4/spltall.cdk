@@ -1,0 +1,40 @@
+#comdeck spltall
+# Force an abort if problem is encountered in spltall program call.
+#                  spltall             sk - nov 19/13 - fm.
+#   ---------------------------------- Split files.
+#
+
+          if [ $join -gt 31 ] ; then
+            echo " *** Error in spltall.cdk: too many files for splitting. ***"
+            echo " ***                       Max join=31.                  ***"
+            touch haltit
+            echo " *** Error in spltall.cdk: too many files for splitting. ***" >> haltit
+            echo " ***                       Max join=31.                  ***" >> haltit
+            set -e
+            exit 1
+          fi
+
+          wrkdir=`pwd`
+          mkdir -m 755 $spltdir
+          cd    $spltdir
+#                                      create symlinks and command line for spltall
+	  j=1
+	  spltarg=""
+	  while [ $j -le $join ] ; do
+	    ln -s $wrkdir/x$j .x$j
+	    spltarg="$spltarg .x$j"
+	    j=`expr $j + 1`
+	  done
+          spltall $spltarg && SpltXit=$? || SpltXit=$? 
+          rm .x[0-9]*
+          cd $wrkdir
+          if [ "$SpltXit" -ne 0 ] ; then
+           echo " *** Error in spltall.cdk: Failure in spltall program call ***"
+           echo " ***                       Exit status = $SpltXit               ***"
+           touch haltit
+           echo " *** Error in spltall.cdk: Failure in spltall program call ***" >> haltit
+           echo " ***                       Exit status = $SpltXit               ***" >> haltit
+           set -e
+           exit 1
+          fi
+#   ....................................................................spltall

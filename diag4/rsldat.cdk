@@ -1,0 +1,11 @@
+#comdeck rsldat
+if [ "$resfix" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGACOF $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGACOF $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat
+fi

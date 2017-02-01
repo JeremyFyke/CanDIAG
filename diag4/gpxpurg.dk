@@ -1,0 +1,31 @@
+#deck gpxpurg
+jobname=gpxpurg ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#  For 'Dorval' site, set default mode to "dpalist='on'".
+#
+#                   gpxpurg            mh,dl,sk - Jun 28/11 - fm
+#   ---------------------------------- purge gpx files
+#                                      tracer names are specified in variable $trac.
+#
+if [ "$SITE_ID" = 'Dorval' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
+#   ---------------------------------- process all tracers
+      for x in $trac ; do
+	access gpx ${flabel}_gpx_${x} nocp na
+	delete gpx na
+      done
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+0 GPXPURG--------------------------------------------------------------- GPXPURG
+
+end_of_data
+
+. endjcl.cdk

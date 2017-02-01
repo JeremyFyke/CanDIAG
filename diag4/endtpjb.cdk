@@ -1,0 +1,31 @@
+#comdeck endtpjb
+#
+#                 endtpjb               f.majaess e.chan. nov 24/92. --- endtpjb
+#   ----------------------------------- handles tape job exit processing.
+#  
+#   * call "taprlse" to free up the tape drive and possibly save officially the
+#   * loaded files.
+# 
+sdfltifs                                                                      &&
+. taprlse                                                                     &&
+sdiagifs                                                                      &&
+# 
+#   * previous lines are assumed to be followed by double ampersands so that if
+#   * an abort occurs  the variable 'abort' will be set to the string 'abort'.
+#   * otherwise  'abort' will be set to ' '.
+# 
+abort=' '
+abort=${abort:=abort}
+sdiagdir
+# 
+#   * if it is an abnormal termination of the tape job  free up the tape drive.
+# 
+if test $abort = 'abort' ; then
+sdfltifs                                                                     &&
+taperr_msg=' abnormal termination of tape job'                               &&
+tapexit 9                                                                    &&
+sdiagifs
+exit 1
+fi
+# 
+#   ..................................................................... endtpjb

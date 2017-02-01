@@ -1,0 +1,169 @@
+#deck constat3
+jobname=constat3 ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+# 
+#                  constat3            S.Kharin - Apr 24/2009
+#   ---------------------------------- compute and save conservation stats
+#                                      for gcm15g+.
+#                                      Based on constat2.dk but uses tracer
+#                                      parameters as in a model string.
+#
+#  Dictionary for variables (mass in units of kg/m2 and corrections in kg/m2-s):
+#
+#   PWM : precipitable water              averaged/accumulated over month.
+#   QHM : moisture hybrid correction      averaged/accumulated over month.
+#   QFM : moisture holefill correction    averaged/accumulated over month.
+#   QTM : moisture |physics tendency|     averaged/accumulated over month.
+#   VMnn: tracer "nn" integrated mass     averaged/accumulated over month.
+#   VHnn: tracer "nn" hybrid correction   averaged/accumulated over month.
+#   VFnn: tracer "nn" holefill correction averaged/accumulated over month.
+#   VTnn: tracer "nn" |physics tendency|  averaged/accumulated over month.
+#
+
+#   ---------------------------------- determine list of tracers to process.
+
+    if [ -z "$ntrac" ] ; then
+#                                      ntrac must be defined.
+      echo "\nError: **** Number of tracer ntrac is undefined. ****\n"
+      exit 1
+    fi
+#                                      check if $trac is undefined, or trac="ALL"
+    tracs=`echo "$trac" | sed 's/^ *//g' | sed 's/ *$//g'` # remove leading/trailing spaces
+    if [ -z "$tracs" -o "$tracs" = "ALL" ] ; then
+#                                      try to diagnose all $ntrac tracers
+      trac=""
+      i2=1
+      while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo "0$i2" | tail -3c` # 2-digit tracer number
+        eval x=\${it$i2}
+        if [ -z "$x" ] ; then
+          echo "\nError: **** tracer name for it$i2 is undefined. ****\n"
+          exit 1
+        fi
+        trac="$trac $x"
+        i2=`expr $i2 + 1`
+      done
+      ntracf=$ntrac
+    else
+#                                      process only tracers specified by $trac
+      ntracf=`echo $trac | wc -w`
+    fi
+    echo "\n==>Process $ntracf tracers $trac\n"
+#
+#  ------------------------------------ access model files
+#
+.   ggfiles.cdk
+#
+#   ---------------------------------- select moisture fields.
+#
+    echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PWM  QHM  QFM  QTM" > .select_input_card
+ccc select npakgg PWM QHM QFM QTM  input=.select_input_card
+    vqn="PWM QHM QFM QTM"
+#
+#   ---------------------------------- process all requested tracers.
+#
+    vmn="" # integrated mass
+    vhn="" # hybrid correction
+    vfn="" # holefill correction
+    vtc="" # |physics tendency|
+    i=1
+    while [ $i -le $ntracf ] ; do
+#                                      determine tracer name
+      x=`echo $trac | cut -f$i -d' '`
+#                                      determine tracer number
+      i2=1
+      while [ $i2 -le $ntrac ] ; do
+        i2=`echo "0$i2" | tail -3c` # 2-digit tracer number
+        eval xn=\${it$i2}
+        if [ "$x" = "$xn" ] ; then
+          break;
+        fi
+        i2=`expr $i2 + 1`
+      done
+      if [ $i2 -gt $ntrac ] ; then
+        echo "\nError: **** tracer number for $x is not found. ****\n"
+        exit 1
+      fi
+      echo "\n==>Tracer number for $x is $i2.\n"
+
+      vmnn="VM$i2"
+      vhnn="VH$i2"
+      vfnn="VF$i2"
+      vtnn="VT$i2"
+
+      rm $vmnn $vhnn $vfnn $vtnn
+      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
+ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card
+
+      vmn="$vmn $vmnn"
+      vhn="$vhn $vhnn"
+      vfn="$vfn $vfnn"
+      vtn="$vtn $vtnn"
+
+      i=`expr $i + 1`
+    done
+
+    nvqn=`echo $vqn | wc -w`
+    echo "\n Found $nvqn moisture conservation diagnostics $nvqn"
+
+    nvmn=`echo $vin | wc -w`
+    echo "\n Found $nvmn integrated mass diagnostics $vmn"
+
+    nvhn=`echo $vin | wc -w`
+    echo "\n Found $nvhn hybrid correction diagnostics $vhn"
+
+    nvfn=`echo $vin | wc -w`
+    echo "\n Found $nvfn holefill correction diagnostics $vfn"
+
+    nvtn=`echo $vin | wc -w`
+    echo "\n Found $nvtn |physics tendency| diagnostics $vtn"
+
+    slx="$vqn $vmn $vhn $vfn $vtn"
+    nslx=`echo $vqn $vmn $vhn $vfn $vtn | wc -w`
+    echo "\n Found total $nslx diagnostics $slx"
+
+#                                      single-level statistics
+    if [ $nslx -ge 1 ] ; then
+      slx=`echo "$slx" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+      while [ -n "$slx" ] ; do
+#                                      process maximum 180 tracers at a time
+        slx1=`echo "$slx" | cut -f1-180 -d' '`
+        statsav $slx1 new_gp new_xp $stat2nd
+        slx=`echo "$slx" | cut -f181- -d' '`
+      done
+    fi
+#
+#   ---------------------------------- save results.
+#
+    access oldgp ${flabel}gp
+    xjoin oldgp new_gp newgp
+    save newgp ${flabel}gp
+    delete oldgp
+
+    if [ "$rcm" != "on" ] ; then
+    access oldxp ${flabel}xp
+    xjoin oldxp new_xp newxp
+    save newxp ${flabel}xp
+    delete oldxp
+    fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 CONSTAT3 ------------------------------------------------------------ CONSTAT3
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+end_of_data
+
+. endjcl.cdk

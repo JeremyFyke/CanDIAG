@@ -1,0 +1,59 @@
+#deck cleanall
+jobname=cleanall ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#  For 'Dorval' site, set default mode to "dpalist='on'".
+#
+#                  cleanall            sk - Jun 28/11 - fm --------------cleanall
+#   ---------------------------------- purge all temporary files from a 
+#                                      diagnostic string.
+#
+if [ "$SITE_ID" = 'Dorval' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
+#                                      remove splitted variables
+.     deletgps.cdk
+.     deletsp.cdk
+.     delsplt.cdk
+
+#                                      remove eta level files
+      if [ "$gssave" = "on" ] ; then
+	for v in gsq gsz gst gsu gsv gsw ; do
+	  access $v ${flabel}_$v nocp na
+	  if [ -f $v ] ; then
+	    delete $v na
+	  fi
+	done
+      fi
+
+#                                      remove tracers
+      if [ "$gpxsave" = "on" ] ; then
+	eval ntrac=\${ntrac:=0}
+	i=1
+	while [ $i -le $ntrac ] ; do
+	  i2=`echo "0$i" | tail -3c` # 2-digit tracer number
+	  # evaluate tracers parameters
+	  eval x=\${it$i2}
+	  access $x ${flabel}_gp$x nocp na
+	  if [ -f $x ] ; then
+	    delete $x na
+	  fi
+	  access $x ${flabel}_gs$x nocp na
+	  if [ -f $x ] ; then
+	    delete $x na
+	  fi
+	  i=`expr $i + 1`
+	done
+      fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 CLEANALL ------------------------------------------------------------ CLEANALL
+end_of_data
+
+. endjcl.cdk

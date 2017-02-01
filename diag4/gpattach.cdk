@@ -1,0 +1,15 @@
+#comdeck gpattach
+#                  gpattach             E. Chan - Sep 06/94.------------gpattach
+#   ----------------------------------- Access files. Each file name must be
+#                                       specifed by parmsub parameters file1,
+#                                       file2, etc. and the "join" condef
+#                                       parameter must specify the number of
+#                                       files to access. The accessed files
+#                                       have local file names gg1, gg2, etc. 
+#   ----------------------------------- This is a re-write eliminating nested 
+#                                       if/fi nested 50-ply deep. See the 
+#                                       comdeck "looper.cdk" for more details.
+#
+    loopline='access gg$counter \${model$counter}gp'
+.   looper.cdk
+#   ....................................................................gpattach

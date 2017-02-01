@@ -1,0 +1,82 @@
+#comdeck gcm_reorder_source
+# 
+# 
+#             gcm_reorder_source       FM - Jul 09/13 -    - gcm_reorder_source
+#
+#  ----------------------------------- Reorder source code.
+#
+
+# Reorder source code with the aid of:
+#    "f90split" - to split the large source code file and generate 
+#                 "dpds0001.mk" reference make file,
+#    "f90split_reorder" - to aid in filtering out subprogram references 
+#                         with no existing corresponding source code &
+#                         possibly generate extra useful mapping files.
+#    The "reordering" may be dependent on "f90mod=on".
+
+ #  if [ "$f90mod" = 'on' ] ; then 
+
+     ### ocean_sub.F ###
+
+     if [ -s "ocean_sub.F" ] ; then 
+      ( \rm -f dpds0001.mk .list || : ) 
+      echo ' ' ; echo ' Invoking f90split < ocean_sub.F ...' 
+      f90split < ocean_sub.F > .list 
+      RevList=`f90split_reorder clean` 
+      cat $RevList > TmpOcean_sub.F 
+      ( \rm -f $RevList || : ) 
+      \rm -f ocean_sub.F 
+      mv TmpOcean_sub.F ocean_sub.F 
+     fi 
+
+     ### model_sub.F ###
+
+     if [ -s "model_sub.F" ] ; then 
+      ( \rm -f dpds0001.mk .list || : ) 
+      echo ' ' ; echo ' Invoking f90split < model_sub.F ...' 
+      f90split < model_sub.F > .list 
+      RevList=`f90split_reorder clean` 
+      cat $RevList > TmpModel_sub.F 
+      ( \rm -f $RevList || : ) 
+      \rm -f model_sub.F 
+      mv TmpModel_sub.F model_sub.F 
+     fi 
+
+     ### ocean.F ###
+
+     if [ "$ocean" = on ] ; then 
+      ( \rm -f dpds0001.mk .list || : ) 
+      echo ' ' ; echo ' Invoking f90split < ocean.F ...' 
+      f90split < ocean.F > .list 
+      RevList=`f90split_reorder clean` 
+      cat $RevList > TmpOcean.F 
+      ( \rm -f $RevList || : ) 
+      \rm -f ocean.F 
+      mv TmpOcean.F ocean.F 
+     fi
+
+     ### source.F ###
+
+     ( \rm -f dpds0001.mk .list || : ) 
+     echo ' ' ; echo ' f90split < source.F :' 
+     ( set -x ; f90split < source.F 2>&1 ) 
+     echo ' ' ; echo " ===== dpds0001.mk :" ; echo ' ' 
+     ( cat dpd*.mk || : )
+     echo ' ===========' ; \ls -al 
+     RevList=`f90split_reorder clean list` 
+     cat $RevList > TmpSource.F 
+     ( \rm -f $RevList || : ) 
+     \rm -f source.F 
+     mv TmpSource.F source.F 
+     echo ' ' ; echo ' ====== ./f90split_reordered_subprogram_referenced_by_list :' ; echo ' ' 
+     ( cat ./f90split_reordered_subprogram_referenced_by_list && echo ' ===========' || : ) 
+     echo ' ' ; echo ' ====== ./f90split_reordered_subprogram_reference_to_list :' ; echo ' ' 
+     ( cat ./f90split_reordered_subprogram_reference_to_list && echo ' ===========' || : ) 
+     if [ -s "./f90split_reordered_modules_cleanup_sh" ] ; then 
+      echo ' ' ; echo ' ====== Deleting the following .mod files due to inlined modules:' ; echo ' ' 
+      ./f90split_reordered_modules_cleanup_sh 
+      echo ' ===========' 
+      ( \rm -f ./f90split_reordered_modules_cleanup_sh || : ) 
+     fi 
+
+ #  fi

@@ -1,0 +1,42 @@
+#comdeck getmtpj
+# rewritten to include moisture
+#                  getmtpj              E.Chan - Sep 20/94.
+#   ----------------------------------- Gets model temperature, geopotential,
+#                                       and specific humidity fields 
+#                                       on grid-pressure.
+ccc   select npaksp ssphis sslnsp sses
+      cofagg ssphis gsphis
+      cofagg sslnsp gslnsp
+      cofagg sses   gses
+      rm sslnsp
+#
+      if [ "$gcmtsav" = on ] ; then
+ccc     select npaksp sstemp
+        cofagg sstemp gstemp 
+        rm sstemp
+      fi
+#
+      if [ "$gcmtsav" != on ] ; then
+ccc     select npaksp ssbigp
+        ctemps ssphis ssbigp sstemp
+        cofagg sstemp gstemp
+        rm ssphis sstemp
+      fi
+#
+      gshumh gses gstemp gslnsp gsshum gsrhum
+      gsapl gsshum gslnsp gpq
+      rm gsrhum
+#
+      if [ "$gcmtsav" = on ] ; then
+        xlin gsshum gsrgasm
+        taphi gstemp gsphis gslnsp gsrgasm gsphi
+        gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
+        rm gsrgasm gsphi 
+      fi
+# 
+      if [ "$gcmtsav" != on ] ; then
+        cofagg ssbigp gsbigp
+        gsapzl gsbigp gsphis gslnsp gpphi gpt
+        rm ssbigp gsbigp
+      fi
+#   .................................................................... getmtpj

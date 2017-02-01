@@ -1,0 +1,53 @@
+#deck mslpr_pres
+jobname=mslpr_pres ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+# Phase out plotting. sk: add comments.
+#
+#                  mslpr_pres          rl,ec,dl,fm,rh. Oct 11/00 - sk.
+#   ---------------------------------- computes mslpr from temperature 
+#                                      and geopotential on pressure surfaces
+#                                      and saves the result in an existing 
+#                                      diagnostic gp file. 
+#                                      Note: assumes deck gpqtz.dk has already been
+#                                            run. 
+
+#                                      Get gp files
+      access gpphi ${flabel}_gpz
+      access gpt   ${flabel}_gpt
+#
+#                                      Compute msl pressure from
+#                                      time averaged quantites (?).
+      timavg gpphi tphi
+      timavg gpt   tgpt
+      mslpr  tgpt  tphi  tmslp
+      rm gpphi tphi gpt tgpt
+#
+# 				       Save in diagnostic gp files.
+#
+      access oldgp ${flabel}gp
+      xsave  oldgp tmslp newgp
+      save   newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 MSLPR_PRES  ------------------------------------------------------  MSLPR_PRES
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        PMSL
+NEWNAM.    PMSL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+end_of_data
+
+. endjcl.cdk

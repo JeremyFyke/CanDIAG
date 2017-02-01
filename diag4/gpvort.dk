@@ -1,0 +1,96 @@
+#deck gpvort
+jobname=gpvrx ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+# add rcm support.
+#                  gpvort              dl. mar 12/07 - sk --------------gpvort
+#   ---------------------------------- save vorticity on gp coordinates
+
+      if [ "$datatype" = "specpr" ] ; then
+.        spfiles.cdk
+ccc      select npaksp spvort
+	 cofagg spvort gpvort
+      else
+#   ---------------------------------- compute spectral vorticity and divergence
+#                                      on p-levels from _gpu and _gpv data.
+         if [ "$rcm" = "on" ] ; then
+#   ---------------------------------- rcm case.
+            access gpu ${flabel}_gpu
+            access gpv ${flabel}_gpv
+            access mapscale_q ${flabel}_gpmap
+
+            pswinds gpu gpv pu pv 
+            gdiv pu mapscale_q gpbu
+            gdiv pv mapscale_q gpbv
+            barx gpbv dummy bv_u
+            bary gpbu dummy bu_v
+
+            dely bu_v dummy dybu
+            delx bv_u dummy dxbv
+            sub dxbv dybu field
+            rm gpbu gpbv bu_v bv_u dxbv dybu
+
+            newnam field rot
+
+            square mapscale_q map2
+            gmlt rot map2 gpvort
+            rm field rot map2
+         else
+#   ---------------------------------- global case.
+            access gpu  ${flabel}_gpu
+            access gpv  ${flabel}_gpv
+            gwtqd  gpu gpv spvort spdiv
+            cofagg spvort gpvort
+            rm gpu gpv spdiv
+         fi
+      fi
+#   ---------------------------------- save vorticity file.
+.     tmpsave.cdk
+      save gpvort ${flabel}_gpvr
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         S3        =      $s3
+0 SPVDQT ---------------------------------------------------------------- SPVDQT
+if [ "$datatype" = "specpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS$p01$pmaxl NAME VORT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat
+else
+if [ "$rcm" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+PSWINDS   $clon$clat$d60$xaxis$khem    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARX       1 interpole 4
+BARX2     $ni
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BARY       1 interpole 4
+BARY2     $nj
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DELY       0
+DELY2     $nj$d60
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DELX       0
+DELX2     $ni$d60
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     VORT
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD.    $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat
+fi
+fi
+end_of_data
+
+. endjcl.cdk

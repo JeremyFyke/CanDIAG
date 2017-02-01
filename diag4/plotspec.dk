@@ -1,0 +1,837 @@
+#deck plotspec
+jobname=plots ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   order of curves plotted changed to total, stationary and transient;
+#      support up to 100 pressure levels.
+#   Correction, "nia" filename occurences should be "niape".
+#                  plotspec            gjb,ec - jun 12/96 - dl.
+#   ---------------------------------- spectra plots.
+#
+      libncar plunit=$plunit
+      access spfile ${flabel}sp
+.     plotid.cdk
+
+#   ************************* basic spectra ***************************
+
+#   ---------------------------------- enstrophy  vort ** 2 .
+      xfind  spfile txtx
+      xfind  spfile txp2
+      xlin   txtx   nigs
+      xlin   txp2   nigt
+      vpint  txtx   itxtx
+      vpint  txp2   itxp2
+      xlin   itxtx  igs
+      xlin   itxp2  igt
+      add    igs    igt   ig
+      spcsum igs    gs
+      spcsum igt    gt
+      spcsum ig     g
+#   ---------------------------------- kinetic energy non div. .
+      if [ "$plotvsp" = on ] ; then
+         splinv  nigs   nies
+         splinv  nigt   niet
+         add     nies   niet nie
+         spcsum  nies   nes
+         spcsum  niet   net
+         spcsum  nie    ne
+         joinup  nefile ne   nes net
+         crvplot nefile
+         spcsum  nies   loges
+         spcsum  niet   loget
+         spcsum  nie    loge
+         zxplot  loges
+         zxplot  loget
+         zxplot  loge
+      fi
+      splinv  igs   ies
+      splinv  igt   iet
+      add     ies   iet  ie
+      spcsum  ies   es
+      spcsum  iet   et
+      spcsum  ie    e
+      joinup  gfile g gs gt
+      joinup  efile e es et
+      crvplot gfile
+      crvplot efile
+      rm txtx txp2 itxtx itxp2 igs igt gs gt
+      rm g ies iet ie es et e gfile efile
+#   ---------------------------------- a.p.e.
+      xfind   spfile  txtx
+      xfind   spfile  txp2
+      xfind   spfile  gam
+      xlin    gam     afact
+      spzxmlt txtx    afact   as
+      spzxmlt txp2    afact   at
+      if [ "$plotvsp" = on ] ; then
+         xlin    as     nias
+         xlin    at     niat
+         add     nias   niat  niape
+         spcsum  nias   nas
+         spcsum  niat   nat
+         spcsum  niape  nape
+         joinup  nafile nape  nas nat
+         crvplot nafile
+         spcsum  nias   logas
+         spcsum  niat   logat
+         spcsum  niape  logape
+         zxplot  logas
+         zxplot  logat
+         zxplot  logape
+      fi
+      vpint   as  ias
+      vpint   at  iat
+      add     ias iat ia
+      spcsum  ias as1
+      spcsum  iat at1
+      spcsum  ia  a1
+      joinup  a   a1  as1  at1
+      crvplot a
+      rm txtx txp2 as at ias iat as1 at1 a1 a
+#   ---------------------------------- moisture spectrum.
+      xfind   spfile  txtx
+      xfind   spfile  txp2
+      vpint   txtx    itxtx
+      vpint   txp2    itxp2
+      xlin    itxtx   iqs
+      xlin    itxp2   iqt
+      add     iqs     iqt  iq
+      spcsum  iqs     qs
+      spcsum  iqt     qt
+      spcsum  iq      q
+      joinup  qfile   q    qs qt
+      crvplot qfile
+      rm txtx txp2 itxtx itxp2 iqs iqt qs qt qfile q
+
+#   ************************* dissipation and interaction terms *******
+
+      spldiss ig   n3f
+      xlin    n3f  lf
+      cmlt    lf   ig iju
+      splinv  iju  iiu
+      spcsum  iju  ju
+      spcsum  iiu  iu
+      spflux  iju  ihu
+      spflux  iiu  ifu
+#   ---------------------------------- also for ape.
+      cmlt    lf   ia imu
+      spcsum  imu  mu
+      spflux  imu  ipu
+      rm ig n3f lf ia mu
+#   ---------------------------------- j  nd.
+      xfind   spfile jr1
+      vpint   jr1  ijr
+      spcsum  ijr  jr
+      spflux  ijr  ihr
+      splinv  ijr  iir
+      spcsum  iir  ir
+      spflux  iir  ifr
+      add     ijr  iju  ij
+      add     iir  iiu  ii
+      spcsum  ij   j
+      spflux  ij   h
+      spcsum  ii   i
+      spflux  ii   f
+      joinup  pf1  jr   j
+      joinup  pf2  ir   i
+      joinup  pf3  ihr  h
+      joinup  pf4  ifr  f
+      crvplot pf1
+      crvplot pf2
+      crvplot pf3
+      crvplot pf4
+      rm jr1 ijr jr ihr iir ir ifr ij
+      rm ii j h i f
+      rm pf1 pf2 pf3 pf4
+#   ---------------------------------- m.
+      xfind   spfile mr1
+      vpint   mr1    imr
+      spcsum  imr    mr
+      spflux  imr    ipr
+      add     imr    imu  im
+      spcsum  im     m
+      spflux  im     p
+      joinup  pf1    mr   m
+      joinup  pf2    ipr  p
+      crvplot pf1
+      crvplot pf2
+.     plotid.cdk
+.     plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 PLOTSPEC------------------------------------------------------------- PLOTSPEC
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        PBPB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        P"P"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN       5166.6503        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN       5166.6503        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED STATIONARY ENSTROPHY. SEC-2 KG/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED TRANSIENT  ENSTROPHY. SEC-2 KG/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.             INTEGRATED ENSTROPHY. SEC-2 KG/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
+if [ "$plotvsp" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+  RUN $run  DAYS $days.  STATIONARY ROT.KE (JM-2).
+SPCSUM            -1  ALL   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+  RUN $run  DAYS $days.   TRANSIENT ROT.KE (JM-2).
+SPCSUM            -1  ALL   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+  RUN $run  DAYS $days.       TOTAL ROT.KE (JM-2).
+SPCSUM            -1  ALL   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT           -1   -1$p01      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p01 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p02      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p02 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p03      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p03 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p04      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p04 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p05      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p05 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p06      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p06 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p07      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p07 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p08      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p08 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p09      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p09 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p10      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p10 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p11      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p11 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p12      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p12 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p13      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p13 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p14      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p14 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p15      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p15 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p16      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p16 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p17      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p17 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p18      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p18 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p19      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p19 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p20      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p20 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p21      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p21 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p22      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p22 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p23      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p23 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p24      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p24 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p25      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p25 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p26      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p26 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p27      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p27 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p28      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p28 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p29      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p29 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p30      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p30 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p31      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p31 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p32      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p32 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p33      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p33 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p34      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p34 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p35      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p35 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p36      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p36 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p37      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p37 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p38      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p38 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p39      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p39 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p40      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p40 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p41      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p41 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p42      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p42 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p43      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p43 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p44      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p44 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p45      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p45 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p46      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p46 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p47      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p47 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p48      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p48 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p49      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p49 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p50      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p50 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p51      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p51 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p52      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p52 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p53      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p53 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p54      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p54 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p55      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p55 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p56      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p56 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p57      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p57 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p58      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p58 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p59      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p59 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p60      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p60 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p61      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p61 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p62      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p62 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p63      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p63 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p64      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p64 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p65      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p65 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p66      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p66 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p67      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p67 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p68      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p68 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p69      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p69 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p70      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p70 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p71      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p71 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p72      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p72 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p73      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p73 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p74      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p74 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p75      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p75 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p76      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p76 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p77      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p77 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p78      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p78 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p79      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p79 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p80      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p80 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p81      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p81 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p82      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p82 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p83      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p83 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p84      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p84 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p85      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p85 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p86      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p86 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p87      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p87 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p88      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p88 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p89      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p89 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p90      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p90 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p91      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p91 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p92      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p92 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p93      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p93 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p94      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p94 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p95      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p95 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p96      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p96 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p97      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p97 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p98      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p98 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p99      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p99 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p100      1.E2      1.E6    1  100    3    4    1    1
+ WAVE NUMBER N.     ENERGY (JM-2)      LEVEL $p100 MB   RUN $run  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+ RUN $run  DAYS $days  LOG10 STATIONARY ROT. KE (JM-2)
+SPCSUM            -1  ALL   -1    1    0    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+ RUN $run  DAYS $days  LOG10 TRANSIENT ROT. KE (JM-2)
+SPCSUM            -1  ALL   -1    1    0    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+ RUN $run  DAYS $days  LOG10 TOTAL ROT. KE (JM-2)
+SPCSUM            -1  ALL   -1    1    0    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT         0$lxp        1.        0.       10.       0.5$kax$kin
+ RUN $run DAYS $days   LOG10 ROT. KE STATIONARY (JM-2) VS WAVENUMBER N
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT         0$lxp        1.        0.       10.       0.5$kax$kin
+ RUN $run DAYS $days   LOG10 ROT. KE TRANSIENTS (JM-2) VS WAVENUMBER N
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT         0$lxp        1.        0.       10.       0.5$kax$kin
+ RUN $run DAYS $days   LOG10 ROT. KE TOTAL (JM-2) VS WAVENUMBER N
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED STATIONARY  ROT KE. UNITS J/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED TRANSIENT ROT  KE. UNITS J/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED  ROT KE.  UNITS J/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1    1.E-10     1.E-6    1  100    3    4    1    1
+  WAVE NUMBER N.     ENSTROPHY  KG/M2.S2  RUN $run  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1      1.E2      1.E6    1  100    3    4    1    1
+  WAVE NUMBER N.     ENERGY  J/M2        RUN $run  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        TBTB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"T"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GAM)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         5.02E2
+if [ "$plotvsp" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN       5166.6503        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN       5166.6503        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+  RUN $run  DAYS $days.  STATIONARY A.P.E. (JM-2)
+SPCSUM            -1  ALL   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+  RUN $run  DAYS $days.   TRANSIENT A.P.E. (JM-2)
+SPCSUM            -1  ALL   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+  RUN $run  DAYS $days.       TOTAL A.P.E. (JM-2)
+SPCSUM            -1  ALL   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT           -1   -1$p01      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p01 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p02      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p02 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p03      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p03 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p04      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p04 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p05      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p05 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p06      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p06 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p07      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p07 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p08      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p08 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p09      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p09 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p10      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p10 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p11      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p11 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p12      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p12 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p13      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p13 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p14      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p14 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p15      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p15 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p16      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p16 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p17      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p17 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p18      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p18 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p19      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p19 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p20      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p20 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p21      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p21 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p22      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p22 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p23      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p23 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p24      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p24 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p25      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p25 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p26      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p26 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p27      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p27 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p28      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p28 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p29      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p29 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p30      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p30 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p31      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p31 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p32      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p32 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p33      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p33 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p34      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p34 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p35      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p35 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p36      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p36 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p37      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p37 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p38      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p38 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p39      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p39 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p40      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p40 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p41      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p41 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p42      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p42 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p43      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p43 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p44      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p44 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p45      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p45 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p46      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p46 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p47      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p47 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p48      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p48 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p49      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p49 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p50      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p50 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p51      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p51 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p52      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p52 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p53      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p53 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p54      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p54 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p55      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p55 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p56      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p56 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p57      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p57 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p58      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p58 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p59      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p59 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p60      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p60 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p61      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p61 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p62      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p62 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p63      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p63 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p64      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p64 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p65      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p65 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p66      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p66 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p67      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p67 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p68      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p68 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p69      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p69 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p70      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p70 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p71      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p71 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p72      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p72 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p73      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p73 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p74      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p74 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p75      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p75 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p76      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p76 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p77      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p77 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p78      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p78 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p79      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p79 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p80      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p80 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p81      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p81 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p82      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p82 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p83      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p83 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p84      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p84 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p85      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p85 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p86      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p86 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p87      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p87 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p88      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p88 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p89      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p89 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p90      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p90 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p91      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p91 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p92      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p92 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p93      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p93 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p94      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p94 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p95      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p95 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p96      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p96 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p97      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p97 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p98      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p98 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p99      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p99 MB   RUN $run  DAYS $days
+CRVPLOT           -1   -1$p100      1.E2      1.E7    1  100    3    4    1    1
+ WAVE NUMBER N.        APE (JM-2)       LEVEL$p100 MB   RUN $run  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+ RUN $run  DAYS $days  LOG10 STATIONARY APE (JM-2)
+SPCSUM            -1  ALL   -1    1    0    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+ RUN $run  DAYS $days  LOG10 TRANSIENT APE (JM-2)
+SPCSUM            -1  ALL   -1    1    0    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM        N
+ RUN $run  DAYS $days  LOG10 TOTAL APE (JM-2)
+SPCSUM            -1  ALL   -1    1    0    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT         0$lxp        1.        0.       10.       0.5$kax$kin
+ RUN $run DAYS $days   LOG10 A.P.E. STATIONARY (JM-2) VS WAVENUMBER N
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT         0$lxp        1.        0.       10.       0.5$kax$kin
+ RUN $run DAYS $days   LOG10 A.P.E. TRANSIENTS (JM-2) VS WAVENUMBER N
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT         0$lxp        1.        0.       10.       0.5$kax$kin
+ RUN $run DAYS $days   LOG10 A.P.E. TOTAL (JM-2)  VS WAVENUMBER N
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED STATIONARY APE. UNITS J/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED TRANSIENT  APE. UNITS J/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED APE.  UNITS J/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1      1.E2      1.E7    1  100    3    4    1    1
+  WAVE NUMBER N.     APE  J/M2           RUN $run  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        QBQB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q"Q"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED STATIONARY MOISTURE SPECTRUM.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED TRANSIENT  MOISTURE SPECTRUM.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.             INTEGRATED MOISTURE SPECTRUM.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1    1.0E-5    1.0E-1    1  100    3    4    1    1
+  WAVE NUMBER N.     SPEC. HUM.  G/G     RUN $run  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPLDISS.  $lrt    7.3E-6
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  APPROX J UNRESOLVED VIA LEITH .     SEC-3 KG/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  APPROX I UNRESOLVED VIA LEITH .     W/M2
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  APPROX ENSTROPHY FLUX H UNRESOLVED. SEC-3 KG/M2.
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  APPROX ENERGY FLUX F UNRESOLVED.    W/M2
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  APPROX M UNRESOLVED VIA LEITH .     W/M2
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  APPROX APE FLUX P UNRESOLVED.  W/M2
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        J ND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED ENSTROPHY TRANSFER J ND. SEC-3 KG/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  INTEGRATED ENSTROPHY ND FLUX TERM.   SEC-3 KG/M2.
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED ROT. KE TRANSFER I ND.    W/M2
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  INTEGRATED ROT. KE ND FLUX TERM.     W/M2
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  NET ENSTROPHY TRANSFER JR + JU .  SEC-3 KG/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  NET ENSTROPHY FLUX TERM HR + HU .  SEC-3 KG/M2.
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  NET ENERGY TRANSFER IR + IU.  W/M2
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  NET ENERGY FLUX TERM FR + FU.  W/M2
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1   -1.E-12    1.E-12    1  100    2    1    1    1
+  WAVE NUMBER N.     ENSTROPHY TERM J.   RUN $run  DAYS $days  SEC-3 KG/M2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1      -.30        .5    1  100    2    1    1    1
+  WAVE NUMBER N.     ENERGY TERM I.      RUN $run  DAYS $days  W/M2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1   -1.E-12    6.E-12    1  100    2    1    1    1
+  WAVE NUMBER N.     ENSTR0PHY FLUX H    RUN $run  DAYS $days  SEC-3 KG/M2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1       -.6        .8    1  100    2    1    1    1
+  WAVE NUMBER N.     ENERGY FLUX F       RUN $run  DAYS $days W/M2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        M ND
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  INTEGRATED ND APE TRANSFER TERM M.  W/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  INTEGRATED ND APE FLUX.  W/M2.
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPCSUM.       N
+  RUN $run.  DAYS $days.  NET APE TRANSFER MR + MU. W/M2.
+SPCSUM.           -1 NEXT   -1    0    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPFLUX.       N
+  RUN $run.  DAYS $days.  NET APE FLUX TERM PR + PU. W/M2.
+SPFLUX.           -1 NEXT   -1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1       -3.        .5    1  100    2    1    1    1
+  WAVE NUMBER N.     APE TERM M          RUN $run  DAYS $days W/M2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CRVPLOT.          -1 NEXT   -1       -.5        3.    1  100    2    1    1    1
+  WAVE NUMBER N.     APE FLUX P          RUN $run  DAYS $days W/M2
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

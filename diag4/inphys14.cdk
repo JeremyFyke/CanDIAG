@@ -1,0 +1,57 @@
+#comdeck inphys14
+# Target calling "initoz8" if "ioztyp" set to "3" (F&K/HALOE from MRB).
+# Target calling "intchmo" instead of "initchm" for "gcm13d"/"gcm15b".
+# Target calling "initoz6/initoz7" if "ioztyp" set to "1/2",respectively.
+#                  inphys14             ML. - Feb 08/2007 - ML ----inphys14 
+#   ----------------------------------- Preparation of grid fields for GCM13+
+#                                       startup. Based on earlier Unix script
+#                                       inphys13 except calls new versions 
+#                                       of programs icntrla->icntrlb and
+#                                       initg10->initg11 to write 
+#                                       geopotential on model grid to AN
+#                                       file. This is subsequently used
+#                                       in the model to determine MSLP
+#                                       consistent with what is done in
+#                                       the diagnostics.
+
+access lp $llphys
+access chem $llchem
+access oxi $oxi
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+access sub $subfle
+icntrlb gp lp spphis control input=icntrl.dat
+initg11 control mask sub lp ground 
+if [ -n "$modver" -a \( "$modver" = 'gcm15b' -o "$modver" = 'gcm13d' \) ] ; then
+ intchmo control mask lp chem chm
+else
+ initchm control mask lp chem chm
+fi
+initoxi control gp oxi ggoxi
+if [ "$lonsl" = '  192' -a "$nlat" = '   96' ] ; then 
+    \mv ggoxi gsoxi
+else
+ccc extfil ggoxi gsoxi <<EOR
+  EXTFIL. $lonsl$nlat    3
+EOR
+fi
+if [ -n "$ioztyp" ] ; then
+ tmp_ioztyp=`echo $ioztyp | sed -e 's/ *//g'`
+ case "$tmp_ioztyp" in 
+  1) initoz6 control lp ozone ;;
+  2) initoz7 control lp ozone ;;
+  3) initoz8 control lp ozone ;;
+  *) echo "\n INPHYS14: Sorry, invalid ioztyp (=$ioztyp) setting!\n" ;
+     touch haltit ;
+     echo "\n INPHYS14: Sorry, invalid ioztyp (=$ioztyp) setting!\n" >> haltit ;
+     exit 1 ;;
+ esac
+else
+ echo "\n INPHYS14: Sorry, variable 'ioztyp' must have a valid setting!\n"
+ touch haltit
+ echo "\n INPHYS14: Sorry, variable 'ioztyp' must have a valid setting!\n"  >> haltit
+ exit 2
+fi
+joinup AN ground chm ozone gsoxi
+rm lp ground chm ozone ggoxi gsoxi

@@ -1,0 +1,43 @@
+#comdeck standev
+#                  standev             slc.  oct 28/87 - ms. ------------standev
+#   ----------------------------------- compute simple average and standard
+#                                       deviation of z.
+    timavg z  tz 
+# 
+    get_switch j1 
+    if [ "$j1" = 'pooladd' ] ; then
+    sub x2 tz x2p 
+    square x2p  x2psq 
+    xfind gg1 sd1 
+    square sd1 sd1sq 
+    mlt sd1sq mm2 fact1 
+    rm sd1 x2p sd1sq
+    add x2psq fact1 fact2 
+    div fact2 mm1 fact3 
+    rm fact1 fact2 x2psq
+    sub x1 tz x1p 
+    square x1p x1psq 
+    add fact3 x1psq sd2 
+    rm fact3 x1p x1psq
+  else
+    timdev z  tz  zp 
+    cp zp abc 
+    timcov zp  abc  tzp2 
+    mlt tzp2  ratio  sd2 
+    fi
+# 
+    sqroot sd2  sd 
+    rzonavg sd  del  rzsd 
+    zxlook rzsd 
+    rm z zp abc tzp2 sd2
+    if [ "$ggsave" = on ] ; then
+      access oldz ${flabel}gp
+      newnam tz  savez1 
+      xsave oldz  savez1  newz1 
+      newnam sd  savez2 
+      xsave newz1  savez2  newz2 
+      save newz2 ${flabel}gp
+      delete oldz
+      rm newz1 newz2 savez1 savez2 oldz sd
+    fi
+#   ......................................................................standev

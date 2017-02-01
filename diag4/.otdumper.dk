@@ -1,0 +1,163 @@
+#deck tdumper
+jobname=tdumper ; time=$stime ; memory=$memory1 ; queue='' && [ "${svvic}" = 'on' -o "${vic}" = 'on' ] && queue=ccrnftp || [ "${besc}" != 'on' ] && queue=${queue:-'cfsxfer'}
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   Use local copy for "taprsrv".
+#                                      Modified to run on unix.
+#                  tdumper             RL,FM,EC,DL - Jun 24/10 - FM.
+#   ---------------------------------- Write ccrn files to tape.
+#   ---------------------------------- The shell variable 'tape' must be defined
+#                                      in the environment.  This may be done in
+#                                      parmsub parameter section of the user's
+#                                      job. The variables 'tapback', 'listape',
+#                                      'listapb', 'unlist', and 'pwlist' may
+#                                      also need to be defined depending on
+#                                      the options described below.
+#   ---------------------------------- If desired the files can be recorded on
+#                                      the primary tape list listape by not
+#                                      specifying the condef parameter "nolist".
+#                                      Files can be backed up onto a second tape
+#                                      by specifying the condef parameter
+#                                      'backup' in which case they are recorded
+#                                      on the back-up tape list 'listapb'.
+#   ---------------------------------- The tape can be protected by specifying
+#                                      the condef parameter 'protect'.
+#   ---------------------------------- Files are dumped from server/
+#                                      back_end_&_server by specifying one of the
+#                                      condef parameters "sv"/"both"; the default
+#                                      is to dump the files from the back_end.
+#
+#
+#   ---------------------------------- set appropriate switches to signal it is
+#                                      a new tape.
+
+      if [ "$newtape" = on ] ; then
+         newtape=yes
+         repfile=no
+         unset rep
+      else
+#   ---------------------------------- reload tape content if adding data.
+         newtape=no
+#   ---------------------------------- set switch if replacing files.
+         if [ "$repfile" = on ] ; then
+            repfile=yes
+            rep='rep'
+         fi
+      fi
+      time=$stime
+#   ---------------------------------- back-up files on another tape.
+      if [ "$backup" != on ] ; then
+         unset tapback
+      fi
+#   ---------------------------------- option to generate a list or not.
+      if [ "$nolist" = on ] ; then
+         nolist=yes
+         unset listape listapb unlist pwlist
+      else
+         nolist=no
+         if [ "$backup" != on ] ; then
+            unset listapb
+         fi
+      fi
+
+#   ---------------------------------- check and set appropriate switch for
+#                                      protection against tape over writing.
+      if [ "$protect" = on ] ; then
+         protect=yes
+      else
+         protect=no
+      fi
+      mode=write
+
+#   ---------------------------------- files to be dumped are possibly residing
+#                                      on front_end, back_end, crd_server and/or
+#                                      Victoria.
+#                                      Default is to obtain files from the
+#                                      back_end. obtain files to be dumped from:
+#                                      the back_end if "besc" switch is set
+#                                          assuming the job target is to run 
+#                                          on one of the back-end clusters,
+#                                      the back_end/front_end if the "both"
+#                                          switch is set,
+#                                      the front_end if the "sv" switch is set,
+#                                      the crd_server/front_end if the "svcrd"
+#                                          switch is set,
+#                                      crd_server if the "crd" switch is set,
+#                                      the Victoria/front_end if the "svvic"
+#                                          switch is set,
+#                                      Victoria if the "vic" switch is set.
+      if [ "$both" = on ] ; then
+         mscan=both
+      else
+         mscan=cidsc03
+         if [ "$sv" = on ] ; then
+#          if [ "$OS" = 'Linux' ] ; then
+           if [ "$OS" = 'Linux' -a "$morigin" = 'dorval-ib' ] ; then
+            mscan='dorval-ib'
+           elif [ "$OS" = 'Linux' -a "$morigin" = 'alef' ] ; then
+            mscan='alef'
+           elif [ "$OS" = 'Linux' -o "$morigin" = 'pollux' ] ; then
+            mscan='pollux'
+           else
+            # mscan=${CMCFEDEST:='pollux'}
+            mscan='pollux'
+           fi
+         fi
+         if [ "$svvic" = on ] ; then
+            mscan=svvic
+         fi
+         if [ "$vic" = on ] ; then
+            mscan=vic
+         fi
+         if [ "$svcrd" = on ] ; then
+            mscan=svcrd
+         fi
+         if [ "$crd" = on ] ; then
+            mscan=crd
+         fi
+         if [ "$besc" = on ] ; then
+            mscan=besc
+         fi
+      fi
+
+      cfs=yes
+
+#   ---------------------------------- create temporary subdirectory
+#                                      load/reserve tape.
+      Cwd=`pwd`
+      if samefs "$CCRNTMP" "$Cwd" ; then  
+       \cp `which taprsrv` ${Cwd};chmod u+w taprsrv; PATH=`clnstrng ".:${Cwd}:${PATH}" ':'`;export PATH;hash -r 
+      else 
+       touch $HOME/problem_log
+       echo "TDUMPER: wrong working subdirectory on `hostname` at `date`: Cwd=$Cwd, CCRNTMP=$CCRNTMP" | tee -a $HOME/problem_log
+       abort='abort'
+       exit 1 
+      fi
+      set +e
+.     taprsrv                                                                 &&
+
+#   ---------------------------------- obtain the files to be dumped...
+
+      loopline='putfile vol=\$tape pdn=\${file$counter}'
+.     looper.cdk                                                              &&
+
+#   ---------------------------------- write data to tape s .
+.     writape                                                                 &&
+.     endtpjb.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$backup" = on ] ; then
+0 WRITE CCRN DATA TO TAPE $tape AND BACKUP $tapback
+fi
+if [ "$backup" != on ] ; then
+0 WRITE CCRN DATA TO TAPE $tape
+fi
+0TDUMPER --------------------------------------------------------------- TDUMPER
+end_of_data
+
+. endjcl.cdk

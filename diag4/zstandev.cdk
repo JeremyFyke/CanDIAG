@@ -1,0 +1,46 @@
+#comdeck zstandev
+#                  zstandev            slc.  oct 28/87 - ms. ---------- zstandev
+#   ----------------------------------- computation of simple average and
+#                                       standard deviation of zonal average y
+    get_switch j1 
+    if [ "$j1" = 'pooladd' ] ; then
+    mlt y1 zmm1 fact1 
+    add fact1 y2 fact2 
+    div fact2 zm ty 
+    rm fact1 fact2
+    sub y2 ty y2p 
+    square y2p  y2psq 
+    xfind zgg1 sd1 
+    square sd1 sd1sq 
+    mlt sd1sq zmm2 fact1 
+    rm sd1 y2p sd1sq
+    add y2psq fact1 fact2 
+    div fact2 zmm1 fact3 
+    rm fact1 fact2 y2psq
+    sub y1 ty y1p 
+    square y1p y1psq 
+    add fact3 y1psq sdy2 
+    rm fact3 x1p x1psq
+  else
+    timavg y  ty 
+    timdev y  ty  yp 
+    cp yp abc 
+    timcov yp  abc  typ2 
+    mlt typ2  zratio  sdy2 
+    fi
+# 
+    sqroot sdy2  sdy 
+    zxlook ty 
+    zxlook sdy 
+    rm y yp typ2 sdy2 abc
+    if [ "$zxsave" = on ] ; then
+      access oldy ${flabel}xp
+      newnam ty  savey1 
+      xsave oldy  savey1  newy1 
+      newnam sdy  savey2 
+      xsave newy1  savey2  newy2 
+      save newy2 ${flabel}xp
+      delete oldy
+      rm newy1 newy2 savey1 savey2 oldy sdy
+    fi
+#   .....................................................................zstandev

@@ -1,0 +1,81 @@
+#deck tstats
+jobname=tstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: re-write for new timavg/xsave, phase out xtrans.
+#
+#                  tstats              gjb,ec,dl. jan 24/00 - sk.
+#   ---------------------------------- calculate t statistics
+#                                      and covariances with u, v and w.
+#
+
+      access t ${flabel}_gpt
+      access u ${flabel}_gpu
+      access v ${flabel}_gpv
+
+      dif t dtdt
+      timavg t  tt tp  ttp2
+      timavg u  tu up
+      timavg v  tv vp
+      timcov tp up ttpup
+      timcov tp vp ttpvp
+
+      if [ "$wxstats" != on ]; then
+#   ---------------------------------- xsave
+         xsave new_gp tt dtdt ttp2 ttpup ttpvp new.
+      else
+#   ---------------------------------- do calculations for w
+         access w  ${flabel}_gpw
+         timavg w  tw wp
+         timcov tp wp ttpwp
+#   ---------------------------------- xsave
+         xsave new_gp tt dtdt ttp2 ttpup ttpvp ttpwp new.
+      fi
+      mv new. new_gp
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 TSTATS ---------------------------------------------------------------  TSTATS
+if [ "$datatype" = "specsig" ]; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF       TEMP $t1 $t2 $delt
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF       TEMP $t1 $t2 $delt       1.0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        T
+NEWNAM.
+XSAVE.        DT/DT
+NEWNAM.      T.
+XSAVE.        T"T"
+NEWNAM.    T"T"
+XSAVE.        T"U"
+NEWNAM.    T"U"
+XSAVE.        T"V"
+NEWNAM.    T"V"
+if [ "$wxstats" = on ]; then
+XSAVE.        T"W"
+NEWNAM.    T"W"
+fi
+end_of_data
+
+. endjcl.cdk

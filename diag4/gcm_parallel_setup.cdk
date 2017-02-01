@@ -1,0 +1,267 @@
+#comdeck gcm_parallel_setup
+# 
+# Set debug environment variables for "COMM TIMEOUT ERROR" problem.
+#                 gcm_parallel_setup   FM,DYR -Oct 05/10-FM --gcm_parallel_setup
+
+#  ----------------------------------- Setup the environment for running the GCM
+#                                      in OpenMP and/or MPI mode.
+
+#  Possibly setup for "modular i/o" ...
+#  Note: "$mio" = onp ; will result in adding "mio_aix.stats" produced statistics 
+#                       output to the standard job output file.
+#        "$mio" = on  ; lead to forgo adding "mio_aix.stats" produced statistics 
+#                       output to the standard job output file.
+
+if [ "$OS" = 'AIX' -a \( "$mio" = on -o "$mio" = onp \) ] ; then
+ MIO_ROOT="$RTEXTBLS/../modular_io/tools"
+ if [ -n "$LIBPATH" ] ; then
+  LIBPATH=`$CCRNSRC/scripts_aix/subproc/clnstrng "${MIO_ROOT}/BLD/AIX.64/lib:${MIO_ROOT}/BLD/AIX.64/lib/fortran:${LIBPATH}" ':' `
+ else
+  LIBPATH="${MIO_ROOT}/BLD/AIX.64/lib:${MIO_ROOT}/BLD/AIX.64/lib/fortran:${LIBPATH}"
+ fi
+ TKIO_ALTLIB="libmio.a(get_mio_ptrs_64.so)/print/abort"
+ MIO_STATS='+mio_aix.stats'
+ MIO_FILES=" * [trace/stats/global=all/mbytes ]"
+ # Other evaluated "MIO_FILES" option settings ...
+ # MIO_FILES=" * [trace/stats/mbytes | pf/stats | trace/stats/mbytes ]"
+ # MIO_FILES=" * [trace/stats/mbytes | pf/global=all/cache=1g/page=1m/pref=1/stats | async/nthread=4/naio=20/shared | trace/stats/mbytes ]"
+ export MIO_ROOT LIBPATH TKIO_ALTLIB MIO_STATS MIO_FILES
+ # MIO_DEBUG="ALL" ; export MIO_DEBUG
+fi
+
+#  Setup "nproc" based on "nproc_a" and "oproc_o",
+#    and "nnode" based on "nnode_a" and "nnode_o".
+
+nproc_a=${nproc_a:=1}
+nproc_o=${nproc_o:=1}
+nnode_a=${nnode_a:=0}
+nnode_o=${nnode_o:=0}
+if [ -n "$nprocx" ] ; then
+ nproc=${nproc:=$nprocx}
+elif [ "$nproc_o" -gt "$nproc_a" ] ; then
+ nproc=${nproc=$nproc_o}
+else
+ nproc=${nproc=$nproc_a}
+fi
+if [ -n "$nnodex" ] ; then
+ nnode=${nnode:=$nnodex}
+elif [ "$nnode_a" -gt 0 -o "$nnode_o" -gt 0 ] ; then
+ # nnode=${nnode:=`expr $nnode_a + $nnode_o`}
+ nnode=`expr $nnode_a + $nnode_o`
+else
+ nnode=${nnode:=0}
+fi
+phys_node=${phys_node:=$phys_nodex}
+geometry=${geometry:=$geometryx}
+if [ "${nnode}" -gt 1 ] ; then
+ if [ -n "${phys_node}" -a "${phys_node}" -gt "${nnode}" ] ; then
+  echo "Invalid setting of phys_node=${phys_node} and/or "
+  echo "                   nnode_a=${nnode_a}, nnode_o=${nnode_o} !"
+   touch haltit
+  echo "Invalid setting of phys_node=${phys_node} and/or "           >> haltit
+  echo "                   nnode_a=${nnode_a}, nnode_o=${nnode_o} !" >> haltit
+  exit 1
+ fi
+fi
+if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
+ if [ ! -n "$OUTGCM_List" ] ; then
+   Nnd=`expr $nnode_a - 1`
+   unset OUTGCM_List
+   unset OUTEND_List
+   unset OUTINV_List
+   set +e
+   while [ $Nnd -ge 0 ]
+   do
+    if [ $Nnd -lt 10 ] ; then
+     fnm=`echo $Nnd |$AWK '{printf "%1d",$1}'`
+    else
+     fnm=`echo $Nnd |$AWK '{printf "%2d",$1}'`
+    fi
+#   touch OUTGCM_${fnm}
+#   touch OUTEND_${fnm}
+#   touch OUTINV_${fnm}
+    OUTGCM_List="OUTGCM_${fnm} $OUTGCM_List"
+    OUTEND_List="OUTEND_${fnm} $OUTEND_List"
+    OUTINV_List="OUTINV_${fnm} $OUTINV_List"
+    Nnd=`expr $Nnd - 1`
+   done
+   set -e
+ fi
+ touch $OUTGCM_List
+ touch $OUTEND_List
+ touch $OUTINV_List
+fi
+
+if [ "$openmp" = 'on' ] ; then 
+  OMP_NUM_THREADS=$nproc 
+  export OMP_NUM_THREADS 
+  if [ "$nproc_a" -gt 1 -o "$nproc_o" -gt 1 ] ; then
+     XLSMPOPTS="stack=134217728" # 128MB
+   export XLSMPOPTS
+  fi
+# else
+#   if [ "$float1" = 'on' ] ; then
+#    OBJECT_MODE='32' ; export OBJECT_MODE
+#   fi
+fi
+if [ "$OS" = 'AIX' ] ; then 
+ HOSTIDf=`echo $HOSTID | cut -c 1-3` ; export HOSTIDf
+#MP_COREFILE_FORMAT=STDERR ; export MP_COREFILE_FORMAT ; MP_COREFILE_SIGTERM=yes ; export MP_COREFILE_SIGTERM
+if [ "$mpifdbg" = 'on' ] ; then MP_COREFILE_SIGTERM=yes ; export MP_COREFILE_SIGTERM ; fi
+ if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then : ; else MP_COREFILE_FORMAT=STDERR ; export MP_COREFILE_FORMAT ; fi
+ # if [ "$nnode" -gt 1 -a ! -f "poe.cmdfile" ] ; then
+ if [ "$nnode" -gt 1 ] ; then
+  # mppulse=${mppulse:-1800}
+  mppulse=${mppulse:-0} ; export mppulse
+  MP_PULSE=$mppulse ; export MP_PULSE
+  if [ "$mpifdbg" = 'on' ] ; then
+   #MP_S_NOCATCH=11 ; export MP_S_NOCATCH
+    MP_S_DEBUG=4 ; export MP_S_DEBUG
+  else
+    MP_S_NOCATCH=11 ; export MP_S_NOCATCH
+   #MP_S_DEBUG=4 ; export MP_S_DEBUG
+  fi
+  if [ -z "$geometry" ] ; then
+   MP_NODES=$nnode
+   export MP_NODES
+#  MP_TASKS_PER_NODE=1
+#  export MP_TASKS_PER_NODE
+   :
+  else
+   MP_PROCS=$nnode
+   export MP_PROCS
+  fi
+  MP_SHARED_MEMORY=YES
+  MP_BUFFER_MEM=256M
+  SPINLOOPTIME=5000
+# MP_STDINMODE=all
+# MP_STDINMODE=0 
+#  export MP_STDINMODE
+  LLAPIERRORMSGS=yes ; export LLAPIERRORMSGS
+  if [ "$mpifdbg" = 'on' ] ; then
+  ### ENABLE NEXT 4 LINES FOR HIGHER DEBUG LEVEL & MP_INFOLEVEL>= 4
+   LAPI_DEBUG_PERF=yes ; export LAPI_DEBUG_PERF
+   LAPI_DEBUG_TIMEOUT=yes ; export LAPI_DEBUG_TIMEOUT
+   LAPI_DEBUG_TIMEOUT_SECONDS=300 ; export LAPI_DEBUG_TIMEOUT_SECONDS
+   MP_PMDLOG=yes ; export MP_PMDLOG ; POE_LL_DEBUG_FILE=/tmp/lldebug.log ; export POE_LL_DEBUG_FILE
+  fi
+  MP_RM_TIMEOUT=45 ; export MP_RM_TIMEOUT
+  LAPI_DEBUG_STRIPE_ENABLE_PING=no ; export LAPI_DEBUG_STRIPE_ENABLE_PING
+###
+  MP_STDOUTMODE=ordered ; MP_STDOUTMODE=unordered ; MP_LABELIO=yes ; export MP_STDOUTMODE MP_LABELIO
+# MP_EUILIB=ip
+  MP_EUILIB=us
+  if [ "$HOSTIDf" = 'c8f' -o "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then MP_EUIDEVICE=sn_all ; else MP_EUIDEVICE=csss ; fi
+# MP_INFOLEVEL=1 ; export MP_INFOLEVEL
+  MP_INFOLEVEL=2 ; export MP_INFOLEVEL
+# MP_INFOLEVEL=3 ; export MP_INFOLEVEL
+# MP_INFOLEVEL=4 ; export MP_INFOLEVEL
+# MP_INFOLEVEL=6 ; export MP_INFOLEVEL
+if [ "$mpifdbg" = 'on' ] ; then MP_INFOLEVEL=4 ; export MP_INFOLEVEL ; fi
+# if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then MP_EUILIBPATH=/fs/dev/hpcs/aspgasd/pmr67302 ; export MP_EUILIBPATH ; fi
+  if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then 
+  #MP_EUILIBPATH=/opt/ibmhpc/pecurrent/ppe.pami/libtrace ; export MP_EUILIBPATH 
+  #MP_EUILIBPATH=/fs/dev/hpcs/aspgasd/pmr67302 ; export MP_EUILIBPATH
+
+   #if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' ] ; then
+   # # MP_EUILIBPATH=/fs/dev/hpcs/aspgasd/pmr67302 ; export MP_EUILIBPATH
+   ##if [ "$mpifdbg" = 'on' ] ; then MP_EUILIBPATH='' ; export MP_EUILIBPATH ; else MP_EUILIBPATH=/fs/dev/hpcs/aspgasd/pmr67302 ; export MP_EUILIBPATH ; fi
+   ##if [ "$mpifdbg" != 'on' ] ; then MP_S_FINALIZE_SEC=120 ; export MP_S_FINALIZE_SEC ; fi
+   # MP_EUILIBPATH='' ; MP_S_FINALIZE_SEC='' ; export MP_EUILIBPATH MP_S_FINALIZE_SEC
+   #elif [ "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then
+   # # MP_EUILIBPATH=/fs/dev/hpcs/aspgasd/pmr67302 ; export MP_EUILIBPATH
+   ##if [ "$mpifdbg" = 'on' ] ; then MP_EUILIBPATH='' ; export MP_EUILIBPATH ; else MP_EUILIBPATH=/fs/dev/hpcs/aspgasd/pmr67302 ; export MP_EUILIBPATH ; fi
+   ##if [ "$mpifdbg" != 'on' ] ; then MP_S_FINALIZE_SEC=120 ; export MP_S_FINALIZE_SEC ; fi
+   # MP_EUILIBPATH='' ; MP_S_FINALIZE_SEC='' ; export MP_EUILIBPATH MP_S_FINALIZE_SEC
+   #fi
+   if [ "$mpifdbg" != 'on' -a \( "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' \) ] ; then MP_S_FINALIZE_SEC=120 ; export MP_S_FINALIZE_SEC ; fi
+   if [ "$mpifdbg" = 'on' ] ; then
+    MP_INFOLEVEL=5 ; export MP_INFOLEVEL
+    LAPI_ITRC=yes ; export LAPI_ITRC
+    LAPI_ITRC_MASK=all-lock ; export LAPI_ITRC_MASK
+    LAPI_ITRC_FILE="/fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.`hostname`.$$" ; export LAPI_ITRC_FILE
+   else
+    MP_INFOLEVEL=2 ; export MP_INFOLEVEL
+   fi
+  fi
+  export MP_SHARED_MEMORY  SPINLOOPTIME MP_STDOUTMODE
+  export MP_EUILIB MP_EUIDEVICE MP_INFOLEVEL
+  export MP_BUFFER_MEM
+  # Allow enabling MCM provided not in "coupled" mode.
+  if [ "$CCCMA_MCM" = 'on' -a "$coupled" != 'on' ] ; then
+   MP_TASK_AFFINITY=MCM
+   MEMORY_AFFINITY=MCM
+    export MP_TASK_AFFINITY MEMORY_AFFINITY
+  fi
+  MP_USE_BULK_XFER=YES ; export MP_USE_BULK_XFER
+#   MP_BULK_MIN_MSG_SIZE=32K
+#   MP_BULK_XFER_CHUNK_SIZE=64K
+#   export MP_BULK_MIN_MSG_SIZE MP_BULK_XFER_CHUNK_SIZE
+  if [ "$coupled" = on ] ; then
+   MP_PGMMODEL=mpmd
+   if [ ! -f poe.cmdfile ] ; then
+#   echo '#! /usr/bin/ksh93' > poe.cmdfile
+    touch poe.cmdfile
+    if [ "$openmp" = 'on' ] ; then
+     if [ "$nproc_a" -le 0 -o "$nproc_o" -le 0 ] ; then
+      echo "Invalid setting of nproc_a=$nproc_a and/or nproc_o=$nproc_o !"
+      touch haltit
+      echo "Invalid setting of nproc_a=$nproc_a and/or nproc_o=$nproc_o !" >> haltit
+      exit 1
+     fi
+
+     Nnd=1
+     set +e
+     while [ $Nnd -le ${nnode_a} ]
+     do
+      cat >> poe.cmdfile <<end_of_data
+       env OMP_NUM_THREADS=${nproc_a}  GCM
+end_of_data
+       Nnd=`expr $Nnd + 1`
+     done
+     set -e
+
+     Nnd=1
+     set +e
+     while [ $Nnd -le ${nnode_o} ]
+     do
+      cat >> poe.cmdfile <<end_of_data
+       env OMP_NUM_THREADS=${nproc_o} OGCM
+end_of_data
+       Nnd=`expr $Nnd + 1`
+     done
+     set -e
+    else
+     cat >> poe.cmdfile <<end_of_data
+      GCM
+      OGCM
+end_of_data
+    fi
+   fi 
+  else
+   MP_PGMMODEL=spmd
+   if [ ! -f poe.cmdfile ] ; then
+    echo '#! /usr/bin/ksh93' > poe.cmdfile
+    # touch poe.cmdfile
+    if [ "$openmp" = 'on' ] ; then
+     if [ "$nproc_a" -le 0 ] ; then
+      echo "Invalid setting of nproc_a=$nproc_a !"
+      touch haltit
+      echo "Invalid setting of nproc_a=$nproc_a !" >> haltit
+      exit 1
+     fi
+     echo "env OMP_NUM_THREADS=${nproc_a} GCM < modl.dat" >> poe.cmdfile
+    else
+     echo "GCM < modl.dat" >> poe.cmdfile
+    fi
+   fi 
+    
+  fi
+  chmod u+x poe.cmdfile
+  MP_CMDFILE='poe.cmdfile'
+  export MP_PGMMODEL MP_CMDFILE
+  
+ fi
+ 
+fi
+#  ...........................................................gcm_parallel_setup

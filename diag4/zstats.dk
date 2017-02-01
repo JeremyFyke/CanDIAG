@@ -1,0 +1,81 @@
+#deck zstats
+jobname=zstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: re-write for new timavg/xsave, phase out xtrans.
+#
+#                  zstats              gjb,ec,dl. jan 24/01 - sk.
+#   ---------------------------------- calculate phi statistics
+#                                      and covariances with u, v and w.
+#
+
+      access z ${flabel}_gpz
+      access u ${flabel}_gpu
+      access v ${flabel}_gpv
+
+      dif z dzdt
+      timavg z  tz zp  tzp2
+      timavg u  tu up
+      timavg v  tv vp
+      timcov zp up tzpup
+      timcov zp vp tzpvp
+
+      if [ "$wxstats" != on ]; then
+#   ---------------------------------- xsave
+         xsave new_gp tz dzdt tzp2 tzpup tzpvp new.
+      else
+#   ---------------------------------- do calculations for w
+         access w  ${flabel}_gpw
+         timavg w  tw wp
+         timcov zp wp tzpwp
+#   ---------------------------------- xsave
+         xsave new_gp tz dzdt tzp2 tzpup tzpvp tzpwp new.
+      fi
+      mv new. new_gp
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 ZSTATS ---------------------------------------------------------------  ZSTATS
+if [ "$datatype" = "specsig" ]; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF        PHI $t1 $t2 $delt
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF        PHI $t1 $t2 $delt       1.0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        GZ
+NEWNAM.
+XSAVE.        DGZ/DT
+NEWNAM.     GZ.
+XSAVE.        GZ"GZ"
+NEWNAM.    Z"Z"
+XSAVE.        GZ"U"
+NEWNAM.    Z"U"
+XSAVE.        GZ"V"
+NEWNAM.    Z"V"
+if [ "$wxstats" = on ]; then
+XSAVE.        GZ"W"
+NEWNAM.    Z"W"
+fi
+end_of_data
+
+. endjcl.cdk

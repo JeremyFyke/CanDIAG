@@ -1,0 +1,43 @@
+#comdeck gcm_access_extra
+#
+# 
+#                                                       
+#            gcm_access_extra          FM - Jul 18/13 --------- gcm_access_extra
+
+#  ----------------------------------- Handles "access" of extra files used by
+#                                      GCM.
+
+ [ -n "$lltrans"       -a ! -s "TRANS"        ] && access TRANS        $lltrans
+ [ -n "$solvarfile"    -a ! -s "SOLVAR"       ] && access SOLVAR       $solvarfile
+ [ -n "$vtaufile"      -a ! -s "VTAU"         ] && access VTAU         $vtaufile
+ [ -n "$tropclim"      -a ! -s "TROPC"        ] && access TROPC        $tropclim
+ [ -n "$ghg_scenario"  -a ! -s "GHG_SCENARIO" ] && access GHG_SCENARIO $ghg_scenario
+ [ -n "$oz_chem_trans" -a ! -s "HISTOZ_CHEM"  ] && access HISTOZ_CHEM  $oz_chem_trans
+ [ -n "$oz_rad_trans"  -a ! -s "HISTOZ_RAD"   ] && access HISTOZ_RAD   $oz_rad_trans
+
+  albtable=${albtable:='nasa_albedo_lookup_table2'}
+  [ -n "$albtable"    -a ! -s "ALBTABLE"  ]  && access ALBTABLE  $albtable na
+
+  [ -n "$snow_rt_lut" -a ! -s "SNOWRTLUT" ]  && access SNOWRTLUT $snow_rt_lut na
+  if [ -n "$sdparam" ] ; then
+    [ ! -s COAGDAT ]  && access COAGDAT   $coagdat na
+    [ ! -s ACTDAT1 ]  && access ACTDAT1   $actdat1 na
+    [ ! -s AMDAT   ]  && access AMDAT     $amdat na
+    [ ! -s SSDAT   ]  && access SSDAT     $ssdat na
+  fi
+  if  [ "$plaforce" = on -a -n "${plafrc}_m01" -a ! -s "PLAFRC1" ] ; then
+    access PLAFRC1 ${plafrc}_m01
+    access PLAFRC2 ${plafrc}_m02
+    access PLAFRC3 ${plafrc}_m03
+    access PLAFRC4 ${plafrc}_m04
+    access PLAFRC5 ${plafrc}_m05
+    access PLAFRC6 ${plafrc}_m06
+    access PLAFRC7 ${plafrc}_m07
+    access PLAFRC8 ${plafrc}_m08
+    access PLAFRC9 ${plafrc}_m09
+    access PLAFRC10 ${plafrc}_m10
+    access PLAFRC11 ${plafrc}_m11
+    access PLAFRC12 ${plafrc}_m12
+  fi
+
+#   ............................................................ gcm_access_extra

@@ -1,0 +1,581 @@
+#deck pradstat
+jobname=prads ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   add fss section.
+#                   pradstat            slc. nov 24/87 - ms..
+#   ----------------------------------- computation of long term or pooled
+#                                       radiation statistics.
+#
+.   gpattach.cdk
+    if [ "$pooladd" = on ] ; then
+      set_switch j1='pooladd' 
+      access zgg1 ${model1}xp
+    fi
+    if [ "$pooladd" != on ] ; then
+      set_switch j1='notadd' 
+    fi
+.   calcons.cdk
+#   ----------------------------------- xfind fso and compute stats
+.   gpxfind.cdk
+    cp x fso 
+    if [ "$pooladd" = on ] ; then
+      cp x1 fso1 
+      cp x2 fso2 
+    fi
+    timavg x  tx 
+    zonavg tx  ztx 
+    xlin tx  del 
+.   calcsd.cdk
+#   ----------------------------------- xfind lpa and compute stats
+    if [ "$pooladd" = on ] ; then
+.     gppfind.cdk
+      cp x lpa 
+      timavg fso  ti 
+      mlt x1 fso1 fact1 
+      mlt fact1 mm1 fact2 
+      mlt x2 fso2 fact3 
+      rm fact1 fso1 fso2
+      add fact2 fact3 fact1 
+      div fact1 m ta 
+      rm fact1 fact2 fact3
+    fi
+    if [ "$pooladd" != on ] ; then
+.     gpxfind.cdk
+      cp x lpa 
+      timavg fso  ti 
+      mlt fso  lpa  a 
+      timavg a  ta 
+    fi
+# 
+    div ta  ti  tlpa 
+    zonavg tlpa  ztlpa 
+    zxlook ztlpa 
+    if [ "$ggsave" = on ] ; then
+#     ----------------------------------- save lpa
+      access oldx ${flabel}gp
+      newnam tlpa  savex 
+      xsave oldx  savex  newx 
+      save newx ${flabel}gp
+      delete oldx
+      rm oldx savex newx tlpa
+    fi
+    if [ "$zxsave" = on ] ; then
+#     ----------------------------------- save  lpa 
+      access oldzx ${flabel}xp
+      newnam ztlpa  savezx 
+      xsave oldzx  savezx  newzx 
+      save newzx ${flabel}xp
+      delete oldzx
+      rm oldzx savezx newzx ztlpa
+    fi
+.   calcsd.cdk
+#   ----------------------------------- xfind balg and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind balt and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind fsg and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind fss and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind salb and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind fsa and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind fdl and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind flg and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+#   ----------------------------------- xfind fla and compute stats
+.   gpxfind.cdk
+.   calcsd.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         FLABEL   = $flabel
+         YEARS    = $nyr 
+         DAYS     = $days
+         RUN      = $run 
+         MODEL1   = $model1
+0PRADSTAT---------------------------------------------------------------PRADSTAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0     $nyr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      2.E0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FSO)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FSO)    1        0.      5.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF FSO  S(FSO)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FSO)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FSO))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FSO    1        0.      500.   22   33$kax$kin
+$nyr YEAR MEAN SOLAR FLUX INCIDENT AT TOP OF ATMOS.  (FSO)  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FSO))    1      0.E0      5.E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL FSO  S((FSO))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FSO) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FSO))
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A LPA 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    LPA    1        0.        1.   22   33$kax$kin
+  $nyr YEAR MEAN (LOCAL) PLANETARY ALBEDO OF EARTH-ATMOS.SYSTEM.(LPA) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         LPA 
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (LPA) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(LPA)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(LPA)    1        0.     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF LPA  S(LPA)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(LPA)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((LPA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    LPA    1        0.        1.   22   33$kax$kin
+  $nyr YEAR AVERAGE PLANETARY ALBEDO OF EARTH-ATMOS. SYSTEM. A (LPA)  $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((LPA))    1      0.E0     1.E-1   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL LPA  S((LPA))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (LPA) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      LPA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((LPA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      BALG
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(BALG) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(BALG)    1        0.      5.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEVIATION OF BALG  S(BALG)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         BALG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(BALG) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((BALG)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   BALG    1     -100.      400.   22   33$kax$kin
+$nyr YEAR MEAN RAD.(SOLAR+IR) BALANCE AT GROUND (BALG) UNITS (WM-2)  $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((BALG))    1      0.E0      5.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEV. OF ZONAL BALG  S((BALG))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (BALG)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((BALG)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      BALT
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(BALT) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS(BALT)    1        0.      5.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF BALT S(BALT)  DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         BALT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(BALT) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((BALT)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   BALT    1     -250.      250.   22   33$kax$kin
+$nyr YEAR MEAN NET RAD.(SOLAR+IR) BALANCE AT TOP OF ATMOS. (BALT)  $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((BALT))    1      0.E0      5.E1   22   33$kax$kin
+$nyr YEAR STANDARD DEV. OF ZONAL BALT  S((BALT))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (BALT)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     BALT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((BALT)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FSG 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FSG)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FSG)    1        0.      5.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF GROUND ABSORBED SOLAR FLUX S(FSG) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FSG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FSG)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FSG))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FSG    1        0.      500.   22   33$kax$kin
+$nyr YEAR MEAN SOLAR FLUX ABSORBED AT THE GROUND (FSG) UNITS (WM-2) $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FSG))    1      0.E0      5.E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF ZONAL GROUND ABSORBED SOLAR FLUX S((FSG)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FSG) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FSG))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FSS 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FSS)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FSS)    1        0.      5.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF GROUND INCIDENT SOLAR FLUX S(FSS) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FSS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FSS)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FSS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FSS    1        0.      500.   22   33$kax$kin
+$nyr YEAR MEAN SOLAR FLUX INCIDENT AT THE GROUND (FSS) UNITS (WM-2) $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FSS))    1      0.E0      5.E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF ZONAL GROUND INCIDENT SOLAR FLUX S((FSS)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FSS) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSS 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FSS))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      SALB
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(SALB) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+        S(SALB)    1        0.     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF GROUND ALBEDO S(SALB)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SALB 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SALB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SALB 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(SALB) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((SALB)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   SALB    1        0.        1.   22   33$kax$kin
+  $nyr YEAR MEAN GROUND ALBEDO (SALB)    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOKS((SALB))    1      0.E0     1.E-1   22   33$kax$kin
+$nyr YEAR STANDARD DEV. OF ZONAL GROUND ALBEDO  S((SALB)) DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SALB 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SALB)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     SALB 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((SALB)) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FSA 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FSA)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FSA)    1        0.      5.E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF SOLAR FLUX ABSORBED BY ATM S(FSA) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FSA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FSA)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FSA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FSA    1        0.      500.   22   33$kax$kin
+$nyr YEAR MEAN SOLAR FLUX ABSORBED BY ATMOSPHERE (FSA) UNITS (WM-2) $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FSA))    1      0.E0      5.E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF ZONAL SOLAR FLUX ABSORBED BY ATM S((FSA)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FSA) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FSA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FSA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FDL 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FDL)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FDL)    1        0.     2.5E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF ATM TERR. FLUX AT GROUND   S(FDL) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FDL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FDL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FDL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FDL)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FDL))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FDL    1        0.      250.   22   33$kax$kin
+$nyr YEAR MEAN ATM TERR. FLUX AT THE GROUND (FDL) UNITS (WM-2) $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FDL))    1      0.E0     2.5E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF ZONAL ATM TERR. FLUX AT GROUND   S((FDL)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FDL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FDL) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FDL 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FDL))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FLG 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FLG)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FLG)    1        0.     2.5E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF NET TERR. FLUX AT GROUND   S(FLG) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FLG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FLG)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FLG))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FLG    1        0.      250.   22   33$kax$kin
+$nyr YEAR MEAN NET TERR. FLUX AT THE GROUND (FLG) UNITS (WM-2) $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FLG))    1      0.E0     2.5E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF ZONAL NET TERR. FLUX AT GROUND   S((FLG)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FLG) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLG 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FLG))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      FLA 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(FLA)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(FLA)    1        0.     2.5E1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF NET LW FLUX ABSORBED BY ATM  S(FLA) $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         FLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(FLA)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((FLA))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    FLA    1        0.      250.   22   33$kax$kin
+$nyr YEAR MEAN NET LW FLUX ABSORBED BY ATMOSPHERE (FLA) UNITS (WM-2) $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((FLA))    1      0.E0     2.5E1   22   33$kax$kin
+ $nyr YEAR STANDARD DEV. OF NET LW FLUX ABSORBED BY ATM      S((FLA)) $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (FLA) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      FLA 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((FLA))
+fi
+
+end_of_data
+
+. endjcl.cdk
+
+

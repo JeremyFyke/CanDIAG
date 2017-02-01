@@ -1,0 +1,61 @@
+#comdeck ibudata
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            -1.0        0. PSIM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGACOF    $lrt$lmt$typ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPVDGX    $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN                       1.0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            -1.0        0. CHIM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            -1.0        0. PSIT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            -1.0        0. CHIT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPRESOL        $tso
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPRESOL        $tso
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat

@@ -1,0 +1,35 @@
+#deck delet
+jobname=delet ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   Add 'nocp' to the access statement.
+#                   delet               E.Chan - Oct 27/95 - F.Majaess.
+#   ----------------------------------- Delete files. Each file name must
+#                                       be specifed by parmsub parameters 
+#                                       file1, file2, etc. and the "join"
+#                                       condef parameter must specify the
+#                                       number of files to delete.
+#   ----------------------------------- This is a replacement of an earlier
+#                                       version with multiple nested if/fi
+#                                       blocks. See the comdeck "looper.cdk"
+#                                       for more details.
+#
+    loopline='access fil \${file$counter} nocp na ;
+              delete fil na'
+.   looper.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+0DELETE FILES.
+0DELET ----------------------------------------------------------------- DELET
+
+end_of_data
+
+. endjcl.cdk
+
+

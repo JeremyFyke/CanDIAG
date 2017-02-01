@@ -1,0 +1,78 @@
+#comdeck joinfil
+
+# Increase number of files to join up from 10 to 60.
+# Ensure file(s) processed before removal and avoid calling joinup if possible.
+#                  joinfil             E.Chan,sk - Feb 19/02 - BD,FM ------joinfil
+#  ----------------------------------- Joins up multiple files with filenames 
+#                                      x1, x2, etc. into file xall.
+#
+#  * Command lines for the program "joinup" are automatically generated and 
+#  * executed with the proper number of files per line up to the number of
+#  * files specified by the "join" condef parameter. The filenames joined up
+#  * are x1, x2, etc. The final joined up file is xall.
+
+#  * The "join=N" condef parameter must be set in order for this comdeck
+#  * to function. This is automatcally done if looper.cdk is called earlier,
+#  * which is usually the case.
+
+#  * The "joinup" program may be replaced by another program by specifying
+#  * the "joinpgm" shell variable prior to calling "joinfil".
+
+joinpgm=${joinpgm:=joinup}
+
+#  * Initialize variables.
+ 
+counter1=1
+counter2=1
+counter3=1
+joinline="    $joinpgm xx1"
+
+#  * Loop over all files x1, x2, etc.
+
+if [ $join -le 1 ] ; then
+ mv x1 xall
+else
+ unset rmline
+ while [ "$counter1" -le "$join" ] 
+ do 
+
+  #  * Concatenate up to 60 files per joinup command line.
+
+  joinline="$joinline x$counter1"
+  rmline="$rmline x$counter1"
+
+  #  * After every 60 files, execute joinup program and begin a new
+  #  * joinup command line. Use xx1, xx2, etc. as temporary files.
+
+  if [ $counter2 -eq 60 ] ; then
+    $joinline
+    rm -f $rmline
+    counter3_old=$counter3
+    counter3=`expr "$counter3" + 1`
+    joinline="    $joinpgm xx$counter3 xx$counter3_old"
+    rmline="xx$counter3_old"
+    counter2=1
+  fi
+
+  #  * Increment counters.
+
+  counter1=`expr "$counter1" + 1`
+  counter2=`expr "$counter2" + 1`
+
+ done
+
+#  * Rename the final file, or if necessary,
+#  * execute final joinup command line, move joined up file to file "xall",
+#  * and clean up temporary files.
+
+ if [ -n "$counter3_old" -a $counter2 -eq 2 ] ; then
+  mv xx$counter3_old xall
+ else
+  $joinline
+  mv xx$counter3 xall
+  rm -f $rmline
+ fi
+ unset rmline
+fi
+
+#   ....................................................................joinfil

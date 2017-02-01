@@ -1,0 +1,127 @@
+#deck gndstat
+jobname=gndstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   sk: rewrite for new timavg/xsave. phase out meanvarz.
+#
+#                  gndstat             ll,ec,dl. oct 26/00 - sk.
+#   ---------------------------------- ground level statistics.
+#
+#
+
+.     ggfiles.cdk
+
+ccc   select npakgg ngc
+ccc   select npakgg ngt nsnow nwf nwl
+      if [ "$nosic" != on ] ; then
+ccc      select npakgg nsic
+      fi
+      rm npakgg
+
+#   ---------------------------------- ground temperature.
+      xlin ngt gt
+      timavg  gt    tgt  _  tgtp2
+      zonavg tgt   ztgt
+      zonavg tgtp2 ztgtp2
+
+#   ---------------------------------- snow, soil frozen water wf,
+#                                      soil liquid water wl, and
+#                                      ground cover.
+      for x in nsnow nwf nwl ngc
+      do
+ccc	timavg   $x  t$x
+ccc	zonavg  t$x zt$x
+	rm $x
+      done
+
+      if [ "$nosic" != on ] ; then
+#   ---------------------------------- sea ice amount sic.
+ccc	timavg  nsic tsic
+ccc	zonavg  tsic zsic
+      fi
+
+#   ---------------------------------- xsave
+      xsave   new_gp  tgt tgtp2  tnsnow  tnwf  tnwl  tngc new.
+      mv new. new_gp
+
+      xsave   new_xp ztgt       ztnsnow ztnwf ztnwl ztngc new.
+      mv new. new_xp
+
+      if [ "$nosic" != on ] ; then
+        xsave   new_gp tsic new.
+        mv new. new_gp
+        xsave   new_xp zsic new.
+        mv new. new_xp
+      fi
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+      access oldxp ${flabel}xp
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 GNDSTAT--------------------------------------------------------------- GNDSTAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME   GC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME   GT  SNO   WF   WL
+if [ "$nosic" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME  SIC
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.0E0 -2.7316E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         GT
+NEWNAM
+XSAVE         GT"2
+NEWNAM
+XSAVE         SNO
+NEWNAM
+XSAVE         WF
+NEWNAM
+XSAVE         WL
+NEWNAM
+XSAVE         GC
+NEWNAM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (GT)
+NEWNAM
+XSAVE         (SNO)
+NEWNAM
+XSAVE         (WF)
+NEWNAM
+XSAVE         (WL)
+NEWNAM
+XSAVE         (GC)
+NEWNAM
+if [ "$nosic" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         SIC
+NEWNAM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (SIC)
+NEWNAM
+fi
+end_of_data
+
+. endjcl.cdk

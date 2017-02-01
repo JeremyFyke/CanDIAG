@@ -1,0 +1,101 @@
+#deck qbud
+jobname=qbudxx ; time=$gptime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   use of '$isgg' eliminated; getmtmj.cdk replaced by gsqt.cdk
+#   modify timlag statements so that only unique file names are used.
+#                  qbud                r.l., ec. oct 3/96 - dl.
+#   ---------------------------------- compute moisture budget in model.
+
+#   ---------------------------------- 1) atmospheric water vapour.
+
+.     spfiles.cdk
+.     ggfiles.cdk
+.     gsqt.cdk
+      if [ "$gcm2plus" = on ] ; then
+         vsinth gsshum gslnsp iqog
+      fi
+      if [ "$gcm1" = on ] ; then
+         vsint gsshum iqog
+      fi
+      expone gslnsp sfprx
+      psmlt sfprx iqog iqpsog
+      dif iqpsog diqpsog
+
+#   ---------------------------------- 2) sources and sinks.
+#                                      mean pcp rate.
+ccc   select npakgg pcpxtra
+      cp pcpxtra pcpcopy
+      timlag pcpxtra pcpcopy junk x
+      rm pcpxtra junk
+      timavg x tx
+      cp tx tpcp
+      rm x tx ztx ty zty txp2
+#                                      surface moisture flux.
+ccc   select npakgg qfsxtra
+      cp qfsxtra qfscopy
+      timlag qfsxtra qfscopy junk x
+      rm qfsxtra junk
+      timavg x tx
+      cp tx tqfs
+      rm x tx ztx ty zty txp2
+#   ---------------------------------- 3) sum of terms in budget.
+      sub tpcp tqfs tpme
+      add diqpsog tpme dqppme
+      globavg tpcp    precip
+      globavg tqfs    evapor
+      globavg tpme    gavgpme
+      globavg diqpsog qchange
+      globavg dqppme  fictsrc
+      ggstat precip
+      ggstat evapor
+      ggstat gavgpme
+      ggstat qchange
+      ggstat fictsrc
+#   ---------------------------------- 4) save values in diagnostic file.
+
+      xsaveup new_gp qchange gavgpme fictsrc
+
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 QBUD   ------------------------------------------------------------------ QBUD
+. gsqtd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+VSINT/H.   HALF 10.197671$lay$coord$topsig$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIF.         -1 $t1 $t2 $delt
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME  PCP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TIMLAG.            1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME  QFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TIMLAG.            1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        QCHANGE
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        GAVGPME
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        FICTSRC
+
+end_of_data
+
+. endjcl.cdk

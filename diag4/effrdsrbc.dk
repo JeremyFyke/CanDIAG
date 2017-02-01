@@ -1,0 +1,80 @@
+#deck effrdsrbc
+jobname=effrdsrbc ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+#
+#
+#                 effrdsrbc            MN - Oct 17/2013 -------------  effrdsrbc
+#   ---------------------------------- Effective Radius of Snow, BC 
+#                                      concentration and mixing ratio. 
+# -------------------------------------------------------------------------
+#
+.   ggfiles.cdk
+#
+#  ------------------------------ select input fields
+#
+ccc select npakgg REF BCSN DEPB RHON SNO
+#
+#  ------------------------------ time-average
+#
+echo 'FMASK             -1 NEXT   GT       0.0' | ccc fmask REF mask1
+timavg mask1 tmask1
+timavg REF tref
+div tref tmask1 mref
+#
+echo 'FMASK             -1 NEXT   GT       0.0' | ccc fmask SNO smask
+div BCSN RHON RBCN
+mlt RBCN smask MRBCN
+timavg smask tsmask
+timavg MRBCN trbcn
+div trbcn tsmask RBCNT
+#
+timavg BCSN BCSNT
+timavg DEPB DEPBT
+#   
+#  ------------------------------ "xsave" the fields in "new_gp"
+#
+xsaveup new_gp mref
+xsaveup new_gp BCSNT
+xsaveup new_gp RBCNT
+xsaveup new_gp DEPBT
+#
+#  ------------------------------ save results
+#
+access oldgp ${flabel}gp
+xjoin oldgp new_gp newgp
+save newgp ${flabel}gp
+delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         CNDBEL    = $flabel
+         MODEL1    = $model1
+         R1        = $r1
+         R2        = $r2
+         R3        =      $r3
+0 EFFRDSRBC ---------------------------------------------------------- EFFRDSRBC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $r1 $r2 $r3         1    1       REF BCSN DEPB RHON
+SELECT      SNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        REF
+NEWNAM.    REF
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        BCSN
+NEWNAM.    BCSN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        RBCN
+NEWNAM.    RBCN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        DEPB
+NEWNAM.    DEPB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+end_of_data
+
+. endjcl.cdk

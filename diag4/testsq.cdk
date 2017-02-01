@@ -1,0 +1,25 @@
+#comdeck testsq
+#                  testsq              gjb. may 30/90 - ec. ------------- testsq
+#   ----------------------------------- calculate difference between experiment
+#                                       and control standard deviations.
+    xfind filex x 
+    xfind filey y 
+#                                       if the data is of different resolution
+#                                       reduce to the same.
+.   rslfix.cdk
+# 
+#   ----------------------------------- find std deviations and difference.
+# 
+    square x x4 
+    sqroot x4 x2 
+    sqroot x2 sdx 
+# 
+    square y y4 
+    sqroot y4 y2 
+    sqroot y2 sdy 
+# 
+    sub sdy sdx aa 
+    mlt beta aa dif 
+    zonavg dif zdif 
+    rm sdx sdy dif aa x4 x2 y4 y2
+#   ...................................................................... testsq

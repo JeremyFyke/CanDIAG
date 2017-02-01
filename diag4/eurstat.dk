@@ -1,0 +1,514 @@
+#deck eurstat
+jobname=eurstat ; time=$stime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   #   add extra input parameters to "gshumh" card.
+#                  eurstat             ml. jun 14/2002 - ml.
+#   ---------------------------------- europe subset statistics.
+
+.     ggfiles.cdk
+ccc   select npakgg stk stmxk stmnk sq
+ccc   select npakgg su sv swmx
+ccc   select npakgg gtk sno wf wl
+ccc   select npakgg sic al fsg fdl
+ccc   select npakgg pcp qfs hfs beg
+ccc   select npakgg pveg sveg soil gc
+#   ---------------------------------- convert temperatures to degrees c.
+      xlin stk st
+      xlin stmxk stmx
+      xlin stmnk stmn
+      xlin gtk gt
+      rm stk stmxk stmnk
+#   ---------------------------------- calculate ground water statistics.
+      hydflds pveg sveg soil gc wcap eslp smsk
+      rm pveg sveg soil gc eslp smsk
+      mlt wl wcap wl1
+      mlt wf wcap wf1
+      rm wl wf wcap
+      newnam wl1 wla
+      newnam wf1 wfa
+      rm wl1 wf1
+#   ---------------------------------- calculate balg.
+      fpow gtk gt4
+      xylin gt4 fdl flg
+      rm gtk gt4 fdl
+      add fsg flg balg
+      rm fsg flg
+#   ---------------------------------- calculate surface pressure.
+.     spfiles.cdk
+.     delhat.cdk
+      cp sfpr1 ps
+      rm sslnsp sfpr1 del1 beta1 del zdel
+#   ---------------------------------- calculate 500 mb height  m .
+ccc   select npaksp ssphi sses
+      cofagg ssphi gsphi
+      gsapzl gsphi gsphis gslnsp gpz  gpt
+      rm gsphis gsphi gpt
+ccc   select gpz phi500
+      xlin phi500 z500
+      rm gpz phi500
+#   ---------------------------------- calculate total cloud cover.
+ccc   select npakgg ltop
+      ctemps ssphis ssphi sstemp
+      cofagg sstemp t
+      cofagg sses gses
+      gshumh gses t gslnsp q gsrhum
+      rm npaksp npakgg ssphis sstemp sses ssphi gses gsrhum
+      cldprog t q gslnsp ltop cldt scld stlwc semi stac sztac rh cx tx ex
+      rm t q gslnsp ltop scld stlwc semi stac
+      rm sztac rh cx tx ex
+#   ---------------------------------- process each field.
+      if [ "$naplot" = on ] ; then
+         libncar plunit=$plunit
+.        plotid.cdk
+         timavg st tst
+         subarea tst tast
+         ggplot tast
+         rm tst tast
+      fi
+      subarea st ast
+      rm st
+
+      if [ "$naplot" = on ] ; then
+         timavg stmx tstmx
+         subarea tstmx tastmx
+         ggplot tastmx
+         rm tstmx tastmx
+      fi
+      subarea stmx astmx
+      rm stmx
+
+      if [ "$naplot" = on ] ; then
+         timavg stmn tstmn
+         subarea tstmn tastmn
+         ggplot tastmn
+         rm tstmn tastmn
+      fi
+      subarea stmn astmn
+      rm stmn
+
+      if [ "$naplot" = on ] ; then
+         timavg sq tsq
+         subarea tsq tasq
+         ggplot tasq
+         rm tsq tasq
+      fi
+      subarea sq asq
+      rm sq
+
+      if [ "$naplot" = on ] ; then
+         timavg swmx tswmx
+         subarea tswmx taswmx
+         timavg su tsu
+         subarea tsu tasu
+         timavg sv tsv
+         subarea tsv tasv
+         ggplot taswmx tasu tasv
+         rm tswmx tsu tsv taswmx tasu tasv
+      fi
+      subarea swmx aswmx
+      subarea su asu
+      subarea sv asv
+      rm swmx su sv
+
+      if [ "$naplot" = on ] ; then
+         timavg cldt tcldt
+         subarea tcldt tacldt
+         ggplot tacldt
+         rm tcldt tacldt
+      fi
+      subarea cldt acldt
+      rm cldt
+
+      if [ "$naplot" = on ] ; then
+         timavg gt tgt
+         subarea tgt tagt
+         ggplot tagt
+         rm tgt tagt
+      fi
+      subarea gt agt
+      rm gt
+
+      if [ "$naplot" = on ] ; then
+         timavg sno tsno
+         subarea tsno tasno
+         ggplot tasno
+         rm tsno tasno
+      fi
+      subarea sno asno
+      rm sno
+
+      if [ "$naplot" = on ] ; then
+         timavg wfa twfa
+         subarea twfa tawfa
+         ggplot tawfa
+         rm twfa tawfa
+      fi
+      subarea wfa awfa
+      rm wfa
+
+      if [ "$naplot" = on ] ; then
+         timavg wla twla
+         subarea twla tawla
+         ggplot tawla
+         rm twla tawla
+      fi
+      subarea wla awla
+      rm wla
+
+      if [ "$naplot" = on ] ; then
+         timavg sic tsic
+         subarea tsic tasic
+         ggplot tasic
+         rm tsic tasic
+      fi
+      subarea sic asic
+      rm sic
+
+      if [ "$naplot" = on ] ; then
+         timavg al tal
+         subarea tal taal
+         ggplot taal
+         rm tal taal
+      fi
+      subarea al aal
+      rm al
+
+      if [ "$naplot" = on ] ; then
+         timavg balg tbalg
+         subarea tbalg tabalg
+         ggplot tabalg
+         rm tbalg tabalg
+      fi
+      subarea balg abalg
+      rm balg
+
+      if [ "$naplot" = on ] ; then
+         timavg ps tps
+         subarea tps taps
+         ggplot taps
+         rm tps taps
+      fi
+      subarea ps aps
+      rm ps
+
+      if [ "$naplot" = on ] ; then
+         timavg z500 tz500
+         subarea tz500 taz500
+         ggplot taz500
+         rm tz500 taz500
+      fi
+      subarea z500 az500
+      rm z500
+
+      if [ "$naplot" = on ] ; then
+         timavg pcp tpcp
+         subarea tpcp tapcp
+         ggplot tapcp
+         rm tpcp tapcp
+      fi
+      subarea pcp apcp
+      rm pcp
+
+      if [ "$naplot" = on ] ; then
+         timavg qfs tqfs
+         subarea tqfs taqfs
+         ggplot taqfs
+         rm tqfs taqfs
+      fi
+      subarea qfs aqfs
+      rm qfs
+
+      if [ "$naplot" = on ] ; then
+         timavg hfs thfs
+         subarea thfs tahfs
+         ggplot tahfs
+         rm thfs tahfs
+      fi
+      subarea hfs ahfs
+      rm hfs
+
+      if [ "$naplot" = on ] ; then
+         timavg beg tbeg
+         subarea tbeg tabeg
+         ggplot tabeg
+         rm tbeg tabeg
+.        plotid.cdk
+.        plot.cdk
+      fi
+      subarea beg abeg
+      rm beg
+
+#   ---------------------------------- join up files.
+      joinup big1 ast astmx astmn asq asu asv aswmx acldt
+      rm ast astmx astmn asq asu asv aswmx acldt
+      joinup big2 aps az500 agt abeg aal apcp aqfs ahfs
+      rm aps az500 agt abeg aal apcp aqfs ahfs
+      joinup subbig big1 big2 abalg asno asic awfa awla
+      rm big1 big2 abalg asno asic awfa awla
+      repack subbig subbigu
+      rm subbig
+      ggstat subbigu
+      save subbigu ${model1}_eur
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 EURSTAT -------------------------------------------------------------- EURSTAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME   ST STMX STMN   SQ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME   SU   SV SWMX
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME   GT  SNO   WF   WL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME  SIC   AL  FSG  FDL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME  PCP  QFS  HFS  BEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME PVEG SVEG SOIL   GC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     WLA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     WFA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+FPOW         4.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XYLIN     -5.6734E-8  1.0     0.0
+. deldat.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI   ES
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPZL.   $plv       0.0    6.5E-3$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  500  500 NAME  PHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.        1.02E-1        0. Z500
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LTCV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSHUMH.   $coord$moist$plid$sref$spow
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+CLDPROG.  $lay$coord$plid$nbl
+     TOP  $lt1$lt2$lt3$lt4$lt5
+     BASE $lb1$lb2$lb3$lb4$lb5
+if [ "$naplot" = on ] ; then
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -100.       50.        5.0 3 8
+  RUN $run.  DAYS $days.   SCREEN TEMPERATURE.  UNITS  DEG C.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -100.       50.        5.0 3 8
+  RUN $run.  DAYS $days.   MAXIMUM SCREEN TEMPERATURE.  UNITS  DEG C.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -100.       50.        5.0 3 8
+  RUN $run.  DAYS $days.   MINIMUM SCREEN TEMPERATURE.  UNITS  DEG C.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0     1.E+3        0.       50.        5.0 3 8
+  RUN $run.  DAYS $days.   SCREEN SPECIFIC HUMIDITY.  UNITS  DEG G/KG.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT   -1    0        1.        0.       50.       2.52 3 8
+  RUN $run. DAYS $days. AMPLITUDE OF SCREEN WIND.  UNITS M/SEC.
+                  1.        0.        5.$ncx$ncy
+                      VECPLOT OF SCREEN (U,V).             UNITS M/SEC.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.        1.       0.10 3 8
+  RUN $run.  DAYS $days.   TOTAL CLOUD COVER.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -100.       50.        5.0 3 8
+  RUN $run.  DAYS $days.   GROUND TEMPERATURE.  UNITS  DEG C.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.       10.      100.       30.0 3 8
+  RUN $run.  DAYS $days.   MEAN SNOW DEPTH.  UNITS  CM.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.     1000.      100.0 3 8
+  RUN $run.  DAYS $days.   WFA.  UNITS KG/M2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.     1000.      100.0 3 8
+  RUN $run.  DAYS $days.   WLA.  UNITS KG/M2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -900.     1000.      300.0 3 8
+  RUN $run.  DAYS $days.   MEAN SEA ICE AMOUNT.  UNITS KG/M2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT  AL         0 NEXT    1    0      100.        0.      100.        5.0 3 8
+   RUN $run. DAYS $days. GROUND ALBEDO (PERCENTAGE).
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOTBALG         0 NEXT    1    0        1.     -150.      400.       25.0 3 8
+   RUN $run. DAYS $days. RADIATION BUDGET AT THE GROUND. UNITS W/M-2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT  PS         0 NEXT    1    0        1.      500.     1200.       25.0 3 8
+   RUN $run. DAYS $days. SURFACE PRESSURE.  UNITS MBS.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT             0 NEXT    1    0       0.1      400.      600.        5.0 3 8
+   RUN $run. DAYS $days. 500 MB HEIGHT.  UNITS DECAMETRES.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT PCP         0 NEXT    1    0     1.E+5       2.5      100.        5.0 3 8
+   RUN $run.  DAYS $days.  PRECIP RATE.  UNITS 10**-5 KG/(M2*S).
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT QFS         0 NEXT    1    0     1.E+5      -10.      1.E2        2.0 3 8
+  RUN $run.  DAYS $days.  SFC MOISTURE FLUX.  UNITS 1.E-5*KG/(M2*S).
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT HFS         0 NEXT    1    0        1.     -250.     1500.       25.0 3 8
+   RUN $run.  DAYS $days.  SURFACE HEAT FLUX.   UNITS W/M2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
+if [ "$naplot" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT BEG         0 NEXT    1    0        1.     -600.      600.       50.0 0+8
+  RUN $run DAYS $days  SURFACE ENERGY FLUX (W/M**2)
+. tailfram.cdk
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA          30.      -15.       90.       35.                         1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+REPACK        1
+
+end_of_data
+
+. endjcl.cdk

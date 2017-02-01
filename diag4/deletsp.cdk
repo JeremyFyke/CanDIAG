@@ -1,0 +1,16 @@
+#comdeck deletsp
+#
+#                   deletsp            fm - Dec 18/08
+#   ---------------------------------- Delete temporary "sp" files.
+
+      access spt   ${flabel}_spt   nocp na
+      delete spt  na
+      access spq   ${flabel}_spq   nocp na
+      delete spq  na
+      access spz   ${flabel}_spz   nocp na
+      delete spz  na
+      access spvr  ${flabel}_spvr  nocp na
+      delete spvr na
+      access spdiv ${flabel}_spdiv nocp na
+      delete spdiv na
+#   ...................................................................deletsp

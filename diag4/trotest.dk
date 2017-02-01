@@ -1,0 +1,245 @@
+#deck trotest
+jobname=tropt ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   modifiy xfind data cards for experiment s.d. so program doesn't abort.
+#                   trotest             m.lazare. feb 28/89 - ec.
+#   ----------------------------------- computes the standard t-test or f-test
+#                                       for significance of the deviation of a
+#                                       statistic from its pooled control
+#                                       state  and plots out the result for the
+#                                       transformed significance levels
+#                                        k-values . the ratio of hypothesis
+#                                       test rejection is also calculated.
+#                                       this test is done for statistics at
+#                                       specified pressure levels in the
+#                                       troposphere.
+# 
+#                                       model1  u1  v1  and letter x refer to
+#                                       pooled control run  while model2  u2 
+#                                       v2 and letter y refer to the experim-
+#                                       ental run.
+#
+    access file1 ${model1}gp
+    access file2 ${model2}gp
+    libncar plunit=$plunit 
+.   plotid.cdk
+#   ----------------------------------- make initial null file
+    xfind file1 del 
+    xlin del null 
+    rm del
+#   ----------------------------------- wind at 200 and 850 mbs.
+.   ht2test.cdk
+    ggplot amp du dv kvalu 
+    rm amp du dv kvalu
+#   ----------------------------------- temperature at 200 and 850 mbs.
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+#   ----------------------------------- geopotential at 500 mbs.
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+#   ----------------------------------- vertical pressure velocity at 500 mbs.
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+#   ----------------------------------- specific humidity at 850 mbs.
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+    rm file1 file2
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         MODEL1    = $model1 
+         MODEL2    = $model2 
+0 TROTEST ------------------------------------------------------- TROTEST 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.           0.E0      0.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U-U-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   U-U-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   V-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   U-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+T2TEST.      $alpha$xyr$yyr
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  AMP  200$map      1.E0      0.E0     30.E0      4.E04${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR MEAN WIND AT 200 MBS. UNITS M/SEC.
+GGPLOT.           -1    K  200$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR MEAN WIND AT 200 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+                  1.        0.       20.$ncx$ncy
+                      VECPLOT OF (U,V). 
+GGPLOT.           -1  AMP  850$map      1.E0      0.E0     30.E0      2.E04${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR MEAN WIND AT 850 MBS. UNITS M/SEC.
+GGPLOT.           -1    K  850$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR MEAN WIND AT 850 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+                  1.        0.       10.$ncx$ncy
+                      VECPLOT OF (U,V). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(T)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(T)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 MDIF  200$map      1.E0    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR T AT 200 MBS. UNITS DEGK. 
+GGPLOT.           -1    K  200$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR T AT 200 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+GGPLOT.           -1 MDIF  850$map      1.E0    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR T AT 850 MBS. UNITS DEGK. 
+GGPLOT.           -1    K  850$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR T AT 850 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GZ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(GZ) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GZ
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(GZ) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 MDIF  500$map     1.E-2    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR GZ AT 500 MBS. UNITS 100*(M/SEC)2.
+GGPLOT.           -1    K  500$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR GZ AT 500 MBS.
+              3    0   15    9
+                1.E0      2.E0      1.E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        W 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(W)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        W 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(W)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 MDIF  500$map      1.E3    -80.E0     80.E0      2.E13${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR W AT 500 MBS. UNITS .001*PA/SEC.
+GGPLOT.           -1    K  500$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR W AT 500 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(Q)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(Q)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 MDIF  850$map      1.E3    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR Q AT 850 MBS. UNITS G/KG. 
+GGPLOT.           -1    K  850$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR Q AT 850 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

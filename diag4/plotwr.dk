@@ -1,0 +1,194 @@
+#deck plotwr
+jobname=plotw ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   plotwr              jdh. march 12/85 - ml.
+#   ----------------------------------- plots of  wx r stats
+#
+    libncar plunit=$plunit 
+.   plotid.cdk
+    access zxfile ${flabel}xp
+#   ----------------------------------- means and standard deviations of w.
+    xfind zxfile zdel 
+    xfind zxfile wr 
+    xfind zxfile ws2r 
+    xfind zxfile wp2r 
+    sqroot ws2r sdws 
+    sqroot wp2r sdwp 
+    rm ws2r wp2r
+#   ------------------------------------ plot zonal mean and mass streamfunction.
+    zxplot wr 
+    mlt wr zdel dw 
+    globavg zdel gdel 
+    globavg dw gdw 
+    div gdw gdel rgw 
+    sub wr rgw wa 
+    mlt wa zdel wb 
+    newnam wb wc 
+    zxpsi wc psi 
+    zxplot psi 
+#   ------------------------------------plot standing and eddy variances.
+    zxplot sdws 
+    zxplot sdwp 
+    rm dw psi sdws sdwp gdel gdw rgw
+    rm wa wb wc
+#   ----------------------------------- vw transport terms
+    xfind zxfile vr 
+    xfind zxfile vswsr 
+    xfind zxfile vpwpr 
+    mlt wr vr vrwr 
+    add vswsr vpwpr vewer 
+    zxplot vrwr 
+    zxplot vswsr 
+    zxplot vpwpr 
+    zxplot vewer 
+    rm vr vswsr vpwpr vrwr vewer
+#   ----------------------------------- tw transport terms.
+    xfind zxfile tr 
+    xfind zxfile tswsr 
+    xfind zxfile tpwpr 
+    mlt wr tr trwr 
+    add tswsr tpwpr tewer 
+    zxplot trwr 
+    zxplot tswsr 
+    zxplot tpwpr 
+    zxplot tewer 
+    rm tr tswsr tpwpr trwr tewer
+#   ----------------------------------- qw transport terms.
+    xfind zxfile qr 
+    xfind zxfile qswsr 
+    xfind zxfile qpwpr 
+    mlt wr qr qrwr 
+    add qswsr qpwpr qewer 
+    zxplot qrwr 
+    zxplot qswsr 
+    zxplot qpwpr 
+    zxplot qewer 
+    rm qr qswsr qpwpr qrwr qewer
+#   ----------------------------------- uw transport terms.
+    xfind zxfile ur 
+    xfind zxfile uswsr 
+    xfind zxfile upwpr 
+    mlt wr ur urwr 
+    add uswsr upwpr uewer 
+    zxplot urwr 
+    zxplot uswsr 
+    zxplot upwpr 
+    zxplot uewer 
+    rm ur uswsr upwpr urwr uewer
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+0 PLOTW     --------------------------------------------------- PLOTWR
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ($d) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT     NEXT    0    0$lxp      1.E2      -20.       20.        1.$kax$kin
+ RUN $run.  DAYS $days.   VERTICAL MOTION (W)R.  UNITS 1.E-2*(PA/SEC).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ NEWNAM       W 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT      PSI    0    0$lxp    1.E-10      -20.       20.        1.$kax$kin
+ RUN $run.  DAYS $days.  MASS STREAMFUNCTION FROM W.  UNITS 1.E10*(KG/SEC). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    W*W*    0    0$lxp      1.E2        0.      100.        1.$kax$kin
+RUN $run.  DAYS $days.  STANDING EDDY SD  ((W*W*)R.)**0.5)  UNITS 1.E-2*(PA/S)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    W"W"    0    0$lxp      1.E2        0.      100.        1.$kax$kin
+RUN $run.  DAYS $days.  TRANSIENT EDDY SD  ((W+W+)R.)**0.5) UNITS 1.E-2*(PA/S)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E3     -150.      150.       10.$kax$kin
+RUN $run. DAYS $days. MEAN MOTION TRANSPORT (W)R(V)R. UNITS 1.E-3*(P*M/S2). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    V*W*    0    0$lxp      1.E2     -100.      100.        5.$kax$kin
+RUN $run. DAYS $days. STANDING EDDY TRANSPORT (W*V*)R. UNITS 1.E-2*(P*M/S2).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    V"W"    0    0$lxp      1.E2     -150.      150.       10.$kax$kin
+RUN $run. DAYS $days. TRANSIENT EDDY TRANSPORT (W+V+)R. UNITS 1.E-2*(P*M/S2). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E2     -150.      150.       10.$kax$kin
+RUN $run. DAYS $days. TOTAL EDDY TRANSPORT (WEVE)R. UNITS 1.E-2*(P*M/S2). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp        1.      -40.       40.        1.$kax$kin
+RUN $run. DAYS $days. MEAN MOTION TRANSPORT (W)R(T)R. UNITS DEG*PA/SEC. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    T*W*    0    0$lxp      1.E3     -250.      250.       20.$kax$kin
+RUN $run. DAYS $days. STANDING EDDY TRANSPORT (W*T*)R. UNITS 1.E-3*(DEG*P/S). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    T"W"    0    0$lxp      1.E3     -250.      250.       20.$kax$kin
+RUN $run. DAYS $days. TRANSIENT EDDY TRANSPORT (W+T+)R. UNITS 1.E-3*(DEG*P/S).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E3     -350.      350.       50.$kax$kin
+RUN $run. DAYS $days. TOTAL EDDY TRANSPORT (WETE)R. UNITS 1.E-3*(DEG*P/S).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E5     -100.      100.        5.$kax$kin
+RUN $run. DAYS $days. MEAN MOTION TRANSPORT (W)R(Q)R. UNITS 1.E-2*(GM/KG*P/S).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    Q*W*    0    0$lxp      1.E6     -150.      150.       10.$kax$kin
+RUN $run. DAYS $days. STANDING EDDY TRANSPORT (W*Q*)R. UNITS 1.E-3*(G/K*P/S). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    Q"W"    0    0$lxp      1.E6     -150.      150.       10.$kax$kin
+RUN $run. DAYS $days. TRANSIENT EDDY TRANSPORT (W+Q+)R. UNITS 1.E-3*(G/K*P/S).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E6     -150.      150.       25.$kax$kin
+RUN $run. DAYS $days. TOTAL EDDY TRANSPORT (WEQE)R. UNITS 1.E-3*(GM/KG*P/S).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E2     -100.      100.        5.$kax$kin
+RUN $run.  DAYS $days.  MEAN MOTION TRANSPORT (W)R(U)R.  UNITS 1.E-2*(P*M/S2).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    U*W*    0    0$lxp      1.E2     -100.      100.        5.$kax$kin
+RUN $run. DAYS $days. STANDING EDDY TRANSPORT (W*U*)R. UNITS 1.E-2*(P*M/S2).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    U"W"    0    0$lxp      1.E2     -100.      100.        5.$kax$kin
+RUN $run. DAYS $days. TRANSIENT EDDY TRANSPORT (W+U+)R. UNITS 1.E-2*(P*M/S2). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp      1.E2     -100.      100.        5.$kax$kin
+RUN $run. DAYS $days. TOTAL EDDY TRANSPORT (WEUE)R. UNITS 1.E-2*(P*M/S2). 
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

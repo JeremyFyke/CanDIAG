@@ -1,0 +1,68 @@
+#deck zoncloud
+jobname=zoncloud ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   sk: replace representative zonal means (X)R with plain zonal means (X)
+#
+#                  zoncloud            ml,sk - jun 24, 2004
+#   ---------------------------------- module to produce zonally averaged statistics
+#                                      of cloud fields from "gp" file.
+#                                      note that these are done on ** MODEL **
+#                                      levels.
+#                                      first, however, the "beta" and "del"
+#                                      fields are done, since they are
+#                                      needed by the model diagnostics.
+
+      access gpfile ${flabel}gp
+
+      vars="d b rhc scld clw cic tacn"
+#   ---------------------------------- zonal means [x] only.
+      xfind gpfile $vars
+      for x in $vars ; do
+	zonavg  $x z$x ; mv z$x $x
+      done
+      xsave old_xp $vars new_xp
+
+#   ---------------------------------- finally save the results.
+      access oldxp ${flabel}xp na
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp na
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0
+ZONCLOUD-------------------------------------------------------------- ZONCLOUD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        D
+XFIND.        B
+XFIND.        RHC
+XFIND.        SCLD
+XFIND.        CLW
+XFIND.        CIC
+XFIND.        TACN
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (D)
+NEWNAM.       D
+XSAVE.        (B)
+NEWNAM.       B
+XSAVE.        (RHC)
+NEWNAM.     RHC
+XSAVE.        (SCLD)
+NEWNAM.    SCLD
+XSAVE.        (CLW)
+NEWNAM.     CLW
+XSAVE.        (CIC)
+NEWNAM.     CIC
+XSAVE.        (TACN)
+NEWNAM.    TACN
+end_of_data
+
+. endjcl.cdk

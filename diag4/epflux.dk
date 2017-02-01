@@ -1,0 +1,1005 @@
+#deck epflux
+jobname=epflux ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   use parameter datatype;
+#     replace some 'cp's with 'mv's;
+#     remove use of condef parameter zxsave;
+#     support up to 100 pressure levels;
+#     modify input section for revised epdiag.cdk.
+#   Corrected GSAPL input card(s).
+#                  epflux              M.Lazare,E.Chan.- Nov 15/96 - dl.
+#   ---------------------------------- Computes and plots out the eliassen-
+#                                      palm flux vector and associated
+#                                      divergence  averaged over a chosen
+#                                      timestep range.
+#   ---------------------------------- The modified advection term in the
+#                                      equations for the representative zonal-
+#                                      time mean zonal wind and potential
+#                                      temperature are also displayed and
+#                                      possibly saved.
+#   ---------------------------------- If the calculations are to be done over
+#                                      a time period for which a complete
+#                                      diagnostic file exists  the default
+#                                      option   the diagnostic xp file is
+#                                      used.
+#   ---------------------------------- All vector components are converted to
+#                                      log-pressure  height  coordinates and
+#                                      scaled by an appropriate aspect ratio.
+#                                      all eliasson-palm flux vectors are
+#                                      plotted with the same length except
+#                                      when the "pscale" option is selected
+#                                      which adjusts both vector components
+#                                      by a factor that is inversely
+#                                      proportional to the pressure.
+#   ---------------------------------- A quasi-geostrophic version of the
+#                                      e-p flux may generated if the "qg" option
+#                                      is selected. this version should be
+#                                      used with observed data as omega is not
+#                                      required.
+#   ---------------------------------- The "obslevs" option generates zonal
+#                                      cross sections that have the same
+#                                      vertical axis as those produced from
+#                                      observed data.
+
+      libncar plunit=$plunit
+
+      if [ "$nodiag" = on ] ; then
+#   ************************** no diagnostic file case **************************
+
+#   ---------------------------------- calculate required diagnostics.
+
+.        epdiag.cdk
+
+      else
+#   ************************** diagnostic file case *****************************
+
+#   ****************** zonally averaged cross-section case **********************
+
+         access xpfile ${flabel}xp
+
+         xfind xpfile ztbeta
+         xfind xpfile rztt
+         xfind xpfile rztu
+         xfind xpfile rztv
+         xfind xpfile rzusvs
+         xfind xpfile rzvsts
+         xfind xpfile rzupvp
+         xfind xpfile rzvptp
+         if [ "$qg" != on ] ; then
+            xfind xpfile rztw
+            xfind xpfile rzusws
+            xfind xpfile rzwsts
+            xfind xpfile rzupwp
+            xfind xpfile rzwptp
+         fi
+         rm xpfile
+      fi
+
+#   *****************************************************************************
+#   ******************* computations generally common to all cases **************
+#
+#   ----------------------------------- calculate terms involving potential
+#                                       temperature.
+      pgen rztt p
+      xlin p p0
+      div p0 p p0op
+      fpow p0op fact
+      rm p p0
+      mlt rztt fact rztth
+      mlt rzvsts fact rzvsths
+      mlt rzvptp fact rzvpthp
+      if [ "$qg" != on ] ; then
+         mlt rzwsts fact rzwsths
+         mlt rzwptp fact rzwpthp
+      fi
+      rm rzvsts rzwsts rzvptp rzwptp
+
+#   ----------------------------------- remove model boundary layer.
+      enleve rztt     x1
+      enleve rztth    x2
+      enleve rztu     x3
+      enleve rztv     x4
+      enleve p0op      x5
+      enleve rzusvs   x6
+      enleve rzvsths  x7
+      enleve rzupvp   x8
+      enleve rzvpthp  x9
+      rm rztt rztth rztu rztv p0op
+      rm rzusvs rzvsths rzupvp rzvpthp
+      mv x1 rztt
+      mv x2 rztth
+      mv x3 rztu
+      mv x4 rztv
+      mv x5 p0op
+      mv x6 rzusvs
+      mv x7 rzvsths
+      mv x8 rzupvp
+      mv x9 rzvpthp
+      if [ "$qg" != on ] ; then
+         enleve rztw     x1
+         enleve rzusws   x2
+         enleve rzwsths  x3
+         enleve rzupwp   x4
+         enleve rzwpthp  x5
+         rm rztw rzusws rzwsths rzupwp rzwpthp
+         mv x1 rztw
+         mv x2 rzusws
+         mv x3 rzwsths
+         mv x4 rzupwp
+         mv x5 rzwpthp
+      fi
+
+      if [ "$obslevs" = on ] ; then
+#   ---------------------------------- remove upper model levels to facilitate
+#                                      comparison with observed data.
+         enleve rztt     x1
+         enleve rztth    x2
+         enleve rztu     x3
+         enleve rztv     x4
+         enleve p0op     x5
+         enleve rzusvs   x6
+         enleve rzvsths  x7
+         enleve rzupvp   x8
+         enleve rzvpthp  x9
+         rm rztt rztth rztu rztv p0op
+         rm rzusvs rzvsths rzupvp rzvpthp
+         mv x1 rztt
+         mv x2 rztth
+         mv x3 rztu
+         mv x4 rztv
+         mv x5 p0op
+         mv x6 rzusvs
+         mv x7 rzvsths
+         mv x8 rzupvp
+         mv x9 rzvpthp
+         if [ "$qg" != on ] ; then
+            enleve rztw     x1
+            enleve rzusws   x2
+            enleve rzwsths  x3
+            enleve rzupwp   x4
+            enleve rzwpthp  x5
+            rm rztw rzusws rzwsths rzupwp rzwpthp
+            mv x1 rztw
+            mv x2 rzusws
+            mv x3 rzwsths
+            mv x4 rzupwp
+            mv x5 rzwpthp
+         fi
+      fi
+
+#   ---------------------------------- calculate zonal mask for surface.
+      fmask ztbeta fmsk
+      rm ztbeta
+
+#   ---------------------------------- compute various factors.
+      zxdlatf rztth   dthdlat
+      xlin    dthdlat a
+      div     dthdlat a  dthdy
+      dxdp    rztth   dthdp
+      zxdlatf rztu    dudlat
+      div     dudlat  a  dudy
+      if [ "$qg" != on ] ; then
+         dxdp rztu dudp
+      fi
+      rm dthdlat
+
+      xlin   rztu   omega2
+      zxtrig omega2 f
+      rm omega2
+
+      xlin   f    unit
+      zxtrig unit coslat
+      mlt    a    coslat acoslat
+
+      zxtrig rztu   fact1
+      div    fact1  a    fact2
+      add    f      fact2   fact3
+      sub    fact3  dudy fhat
+      rm fact1 fact2 fact3 dudlat dudy
+
+#   ---------------------------------- calculate common term called eta used
+#                                      in residual circulation calculations.
+      div  rzvsths dthdp etas
+      div  rzvpthp dthdp etap
+      add  etap    etas  eta
+      dxdp eta     detadp
+      rm etap etas
+
+#   ---------------------------------- calculate common factors multiplying
+#                                      covariance terms in flux vectors.
+      div dthdy dthdp gpfact
+      if [ "$qg" != on ] ; then
+         div fhat dthdp fpfact
+         div dudp dthdp fyfact
+      else
+         div f dthdp fpfact
+      fi
+
+#   ---------------------------------- calculate vector components of both
+#                                      divergence vectors.
+#
+#                                      first the stationary eddy terms.
+      if [ "$qg" != on ] ; then
+         mlt fpfact rzvsths fact1
+         sub fact1  rzusws  fact2
+      else
+         mlt fpfact rzvsths fact2
+      fi
+
+      mlt fact2 coslat fpsi
+      rm fact1 fact2
+
+      if [ "$qg" != on ] ; then
+         mlt  fyfact rzvsths fact1
+         sub  fact1 rzusvs fact2
+      else
+         xlin rzusvs fact2
+      fi
+
+      mlt fact2 coslat fysi
+      rm fact1 fact2
+
+      if [ "$qg" != on ] ; then
+         mlt  gpfact rzvsths fact1
+         add  fact1  rzwsths fact2
+         xlin fact2  gps
+         rm fact1 fact2
+      fi
+#                                      now the transient eddy terms.
+      if [ "$qg" != on ] ; then
+         mlt fpfact rzvpthp fact1
+         sub fact1  rzupwp fact2
+      else
+         mlt fpfact rzvpthp fact2
+      fi
+
+      mlt fact2 coslat fppi
+      rm fact1 fact2 fpfact
+
+      if [ "$qg" != on ] ; then
+         mlt  fyfact rzvpthp fact1
+         sub  fact1  rzupvp fact2
+      else
+         xlin rzupvp fact2
+      fi
+
+      mlt fact2 coslat fypi
+      rm fact1 fact2 fyfact
+
+      if [ "$qg" != on ] ; then
+         mlt  gpfact rzvpthp fact1
+         add  fact1  rzwpthp fact2
+         xlin fact2  gpp
+         rm fact1 fact2
+      fi
+      rm rzusvs rzusws rzvsths rzwsths rzupvp rzupwp rzvpthp
+      rm rzwpthp
+
+#   ---------------------------------- calculate scaled mean advection terms.
+#
+#                                      first calculate transformed rzt v
+#                                      and rzt w  called rz vhat and rz what
+#                                      respectively.
+      sub rztv detadp rztvhat
+      rm detadp
+      if [ "$qg" != on ] ; then
+         mlt eta coslat fact1
+         zxdlatf fact1  fact2
+         div fact2 acoslat fact3
+         add rztw  fact3  rztwhat
+         rm fact1  fact2  fact3 eta
+#                                      now the resultant masked advection terms.
+         mlt fhat  rztvhat fact1
+         mlt dudp  rztwhat fact2
+         sub fact1 fact2   fact3
+      else
+         mlt f     rztvhat fact3
+      fi
+
+      xlin fact3 lu1
+      mlt  lu1   fmsk lu
+      rm fact1 fact2 fact3 lu1
+
+      if [ "$qg" != on ] ; then
+         mlt  dthdy rztvhat fact1
+         mlt  dthdp rztwhat fact2
+         add  fact1 fact2   fact3
+         xlin fact3 lth1
+         mlt  lth1  fmsk    lth
+         rm fact1 fact2 fact3 lth1
+      fi
+      rm dthdp dudp dthdy
+
+#   ---------------------------------- calculate masked scaled divergence of
+#                                      flux vectors for both zonal wind and
+#                                      potential temperature equations.
+#                                      convert to units of  m/sec /day or
+#                                      degk/day.
+
+#                                      first the stationary eddy terms.
+      mlt  fysi coslat fact1
+      zxdlatf fact1 fact2
+      div  fact2 acoslat fact3
+      dxdp fpsi  fact4
+      add  fact3 fact4  fact5
+      div  fact5 coslat fact6
+      xlin fact6 fdiv1
+      mlt  fdiv1 fmsk fdivs
+      rm fact1 fact2 fact3 fact4 fact5 fact6 fdiv1
+
+      if [ "$qg" != on ] ; then
+         dxdp gps   fact1
+         xlin fact1 gdiv1
+         mlt  gdiv1 fmsk gdivs
+         rm fact1 gdiv1
+      fi
+#                                      now the transient eddy terms.
+      mlt  fypi  coslat fact1
+      zxdlatf    fact1  fact2
+      div  fact2 acoslat fact3
+      dxdp fppi  fact4
+      add  fact3 fact4  fact5
+      div  fact5 coslat fact6
+      xlin fact6 fdiv1
+      mlt  fdiv1 fmsk fdivp
+      rm fact1 fact2 fact3 fact4 fact5 fact6 fdiv1
+
+      if [ "$qg" != on ] ; then
+         dxdp gpp   fact1
+         xlin fact1 gdiv1
+         mlt  gdiv1 fmsk gdivp
+         rm fact1 acoslat gdiv1
+      fi
+
+#   ---------------------------------- calculate scaling factors used for
+#                                      transformation to log-pressure
+#                                      coordinates.
+      xlin p0op  mhop0
+      mlt  mhop0 p0op mhop
+
+#   ---------------------------------- calculate the aspect ratio.
+      gmlt unit  p0op fact1
+      loge fact1 fact2
+      xlin fact2 ratio
+      rm unit p0op mhop0 fact1 fact2
+
+#   ---------------------------------- transform vector components to log -
+#                                      pressure coordinates  scaled by p0/p
+#                                      mask out ground effects  and scale
+#                                      horizontal components by the aspect
+#                                      ratio.
+
+#                                      first the stationary components.
+      mlt fpsi mhop  fps1
+      mlt fps1 fmsk  fps
+      mlt fysi ratio fys1
+      mlt fys1 fmsk  fys
+      rm fpsi fysi fps1 fys1
+#                                      now the transient components.
+      mlt fppi mhop  fpp1
+      mlt fpp1 fmsk  fpp
+      mlt fypi ratio fyp1
+      mlt fyp1 fmsk  fyp
+      rm fppi fpp1 fypi fyp1
+
+#   ---------------------------------- add the transient and stationary eddy
+#                                      vector components together.
+      add fys fyp fy
+      add fps fpp fp
+
+      if [ "$qg" != on ] ; then
+#   ---------------------------------- transform vertical circulation components
+#                                      to log - pressure values  mask out ground
+#                                      effects  and scale horizontal
+#                                      components by the aspect ratio.
+
+#                                      Eulerian mean circulation.
+         mlt rztw mhop  rzw1
+         mlt rzw1 fmsk  rzw
+         mlt rztv ratio rzv1
+         mlt rzv1 fmsk  rzv
+         rm rztw rzw1 rztv rzv1
+#                                      residual mean circulation.
+         mlt rztwhat mhop  rzwhat1
+         mlt rzwhat1 fmsk  rzwhat
+         mlt rztvhat ratio rzvhat1
+         mlt rzvhat1 fmsk  rzvhat
+         rm rztwhat rzwhat1 rztvhat rzvhat1 mhop ratio
+      fi
+
+      if [ "$pscale" != on ] ; then
+#   ---------------------------------- scale all vector components by vector
+#                                      magnitude.
+
+#                                      e-p flux vector for stationary waves.
+         square fys  fys2
+         square fps  fps2
+         add    fys2 fps2 mag2
+         sqroot mag2 mag
+         mv fys fysi
+         mv fps fpsi
+         div fysi mag fys
+         div fpsi mag fps
+         rm fysi fpsi mag mag2 fys2 fps2
+#                                      e-p flux vector for transient waves.
+         square fyp  fyp2
+         square fpp  fpp2
+         add fyp2 fpp2 mag2
+         sqroot mag2 mag
+         mv fyp fypi
+         mv fpp fppi
+         div fypi mag fyp
+         div fppi mag fpp
+         rm fypi fppi mag mag2 fyp2 fpp2
+#                                      e-p flux vector for total waves.
+         square fy   fy2
+         square fp   fp2
+         add fy2  fp2 mag2
+         sqroot mag2 mag
+         mv fy fyi
+         mv fp fpi
+         div fyi mag fy
+         div fpi mag fp
+         rm fyi fpi mag mag2 fy2 fp2
+         if [ "$qg" != on ] ; then
+#                                      Eulerian circulation.
+            square rzv rzv2
+            square rzw rzw2
+            add rzv2 rzw2 mag2
+            sqroot mag2 mag
+            mv rzv rzvi
+            mv rzw rzwi
+            div rzvi mag rzv
+            div rzwi mag rzw
+            rm rzvi rzwi mag mag2 rzv2 rzw2
+#                                      residual circulation.
+            square rzvhat rzvhat2
+            square rzwhat rzwhat2
+            add rzvhat2 rzwhat2 mag2
+            sqroot mag2 mag
+            mv rzvhat rzvhati
+            mv rzwhat rzwhati
+            div rzvhati mag rzvhat
+            div rzwhati mag rzwhat
+            rm rzvhati rzwhati mag mag2 rzvhat2 rzwhat2
+         fi
+      fi
+
+#   ---------------------------------- calculate the total eddy flux
+#                                      divergence terms.
+      add fdivs fdivp fdiv
+      if [ "$qg" != on ] ; then
+         add gdivs gdivp gdiv
+      fi
+
+#   ---------------------------------- calculate the total dynamical u-wind
+#                                      and theta tendencies.
+      add lu fdiv lupfdiv
+      if [ "$qg" != on ] ; then
+         add lth gdiv ltpgdiv
+#
+#   ---------------------------------- convert terms in the transformed
+#                                      thermodynamic energy equation from
+#                                      theta tendencies to temperature.
+         mv lth term1
+         mv gdivs term2
+         mv gdivp term3
+         mv gdiv term4
+         mv ltpgdiv term5
+         div term1 fact lth
+         div term2 fact gdivs
+         div term3 fact gdivp
+         div term4 fact gdiv
+         div term5 fact ltpgdiv
+         rm fact term1 term2 term3 term4 term5
+      fi
+
+#   ---------------------------------- calculate matsuno's refractive
+#                                      index **2 for planetary zonal wave-
+#                                      numbers 1-4.
+
+#                                      first create common masked factor
+#                                      for all four wavenumbers.
+      dxdp gpfact facta
+      mlt facta f factb
+      zxdlatf fhat factc
+      div factc a factd
+      add factb factd facte
+      square a a2
+      div a2 rztu factf
+      mlt facte factf factg
+      mlt factg fmsk fact
+      rm facta factb factc factd facte factf factg
+      rm gpfact f fhat a a2 fmsk
+
+#                                      now calculate terms involving zonal
+#                                      wavenumbers 1-4.
+      square coslat coslat2
+      xlin coslat2 fact1
+      div fact1 coslat2 term1
+      xlin coslat2 fact2
+      div fact2 coslat2 term2
+      xlin coslat2 fact3
+      div fact3 coslat2 term3
+      xlin coslat2 fact4
+      div fact4 coslat2 term4
+      rm coslat coslat2 fact1 fact2 fact3 fact4
+
+#                                      combine terms.
+      sub fact term1 mat1
+      sub fact term2 mat2
+      sub fact term3 mat3
+      sub fact term4 mat4
+      rm term1 term2 term3 term4 fact
+
+#   ---------------------------------- xsave the fields
+#                                      relabel for proper name and initial time.
+
+      for field in "rztt"    "rztu"  "fys"   \
+                   "fps"     "fyp"   "fpp"   \
+                   "lupfdiv" "fdivs" "fdivp"
+      do
+         relabl $field savef
+         xsaveup new_lp savef
+      done
+
+      if [ "$qg" != on ] ; then
+         for field in "gps" "gpp" "ltpgdiv" "gdivs" "gdivp"
+         do
+            relabl $field savef
+            xsaveup new_lp savef
+         done
+      fi
+
+      save new_lp ${flabel}ep
+      rm gps gpp new_lp
+
+#   ---------------------------------- plot out results.
+.     plotid.cdk
+      zxplot rztu
+      xlin rztt rzttc
+      if [ "$qg" != on ] ; then
+         zxplot rzttc rzv rzw
+         zxplot rztth rzvhat rzwhat
+      else
+         zxplot rzttc
+         zxplot rztth
+      fi
+      zxplot lu
+      zxplot fdivs fys fps
+      zxplot fdivp fyp fpp
+      zxplot fdiv fy fp
+      zxplot lupfdiv
+      zxplot mat1
+      zxplot mat2
+      zxplot mat3
+      zxplot mat4
+      if [ "$qg" != on ] ; then
+         zxplot lth
+         zxplot gdivs
+         zxplot gdivp
+         zxplot gdiv
+         zxplot ltpgdiv
+      fi
+.     plotid.cdk
+.     plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         RUN       = $run
+         MODEL1    = $model1
+         FLABEL    = $flabel
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 EPFLUX ---------------------------------------------------------------- EPFLUX
+if [ "$nodiag" = on ] ; then
+if [ "$datatype" = "specsig" ] ; then
+. getmtpd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME VORT  DIV TEMP LNSP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSOMEGA/H.$lon$lat$npg$coord$plid$lay
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM       PS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BETA.     $plv
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
+fi
+if [ "$datatype" = "specpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME TEMP  PHI VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1    1
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME OMEG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0    1
+fi
+fi
+if [ "$datatype" = "gridpr" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME TEMP  PHI    U    V
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME OMEG
+fi
+fi
+fi
+if [ "$nodiag" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (B)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*V*)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*V*)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"V")R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"V")R
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*W*)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*W*)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"W")R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"W")R
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.   1013.25
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+FPOW.          0.286
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS  851  994 NAME  ALL
+fi
+if [ "$obslevs" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE.   STEPS $t1 $t2 $t3 LEVS    1   49 NAME  ALL
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+FMASK.            -1   -1   GT       0.5
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0. 6.371E+06
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0. 1.458E-04
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXTRIG.           1.  SIN    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.        1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXTRIG.           1.  COS    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXTRIG.           1.  TAN    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         86400.        0.
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.        -86400.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         86400.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         86400.        0.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         86400.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         86400.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.    -0.064
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.       5.050E-4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.        1.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.        4.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.        9.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             0.       16.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1    T
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        RZT T
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1    U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        RZT U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1  FYS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        FYS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1  FPS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        FPS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1  FYP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        FYP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1  FPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        FPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1 DUDT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        TOTAL DYNAMICAL U-WIND TENDENCY
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1 FDVS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        E-P FLUX DIVERGENCE (STATIONARY EDDIES)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1 FDVP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        E-P FLUX DIVERGENCE (TRANSIENT EDDIES)
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1  GPS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        GPS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1  GPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        GPP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1 DTDT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        TOTAL DYNAMICAL THETA TENDENCY
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1 GDVS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        THETA FLUX DIVERGENCE (STATIONARY EDDIES)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+RELABL.    ZONL
+                $t1 GDVP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        THETA FLUX DIVERGENCE (TRANSIENT EDDIES)
+fi
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -50.      300.        5.$kax$kin
+RUN $run. DAYS $days. MEAN ZONAL VELOCITY (U)R. UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1. -2.7316E2
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT   -2    0$lxp        1.     -100.       50.        5.$kax$kin
+RUN $run. DAYS $days. MEAN TEMPERATURE (T)R. UNITS DEG C.
+if [ "$pscale" = on ] ; then
+VECPLT         1.0E3     0.0E0       5.0$ncx$ncy
+         SCALED EULERIAN MEAN ((V)R,(W)R).   UNITS 1.0E-3*M/SEC.
+fi
+if [ "$pscale" != on ] ; then
+VECPLT            1.     0.0E0       2.0$ncx$ncy
+         SCALED EULERIAN MEAN ((V)R,(W)R).   UNITS M/SEC.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT   -2    0$lxp        1.      200.     4000.       25.$kax$kin
+RUN $run. DAYS $days. MEAN POTENTIAL TEMPERATURE (TH)R. UNITS DEG K.
+if [ "$pscale" = on ] ; then
+VECPLT         1.0E3     0.0E0       5.0$ncx$ncy
+         SCALED RESIDUAL MEAN ((V)R,(W)R).   UNITS 1.0E-3*M/SEC.
+fi
+if [ "$pscale" != on ] ; then
+VECPLT            1.     0.0E0       2.0$ncx$ncy
+         SCALED RESIDUAL MEAN ((V)R,(W)R).   UNITS M/SEC.
+fi
+fi
+if [ "$qg" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.     -100.       50.        5.$kax$kin
+RUN $run. DAYS $days. MEAN TEMPERATURE (T)R. UNITS DEG C.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      200.     4000.       25.$kax$kin
+RUN $run. DAYS $days. MEAN POTENTIAL TEMPERATURE (TH)R. UNITS DEG K.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -50.       50.       1.0$kax$kin
+if [ "$qg" != on ] ; then
+RUN $run. DAYS $days. ADVECTION + CORIOLIS (TRANSFORMED). UNITS (M/SEC)/DAY.
+else
+RUN $run. DAYS $days. CORIOLIS TERM (TRANSFORMED).  UNITS (M/SEC)/DAY.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT   -2    0$lxp        1.      -50.       50.       1.0$kax$kin
+RUN $run. DAYS $days. STAT WAVES. (DIV(F))/(A*COS(LAT)). UNITS (M/SEC)/DAY.
+if [ "$pscale" = on ] ; then
+VECPLT         1.0E1     0.0E0       1.0$ncx$ncy
+               SCALED ELIASSEN-PALM FLUX VECTOR.  UNITS 1.0E-1*M2/SEC2.
+fi
+if [ "$pscale" != on ] ; then
+VECPLT            1.     0.0E0       2.0$ncx$ncy
+               SCALED ELIASSEN-PALM FLUX VECTOR.  UNITS  M2/SEC2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT   -2    0$lxp        1.      -50.       50.       1.0$kax$kin
+RUN $run. DAYS $days. TRAN WAVES. (DIV(F))/(A*COS(LAT)). UNITS (M/SEC)/DAY.
+if [ "$pscale" = on ] ; then
+VECPLT         1.0E1     0.0E0       1.0$ncx$ncy
+               SCALED ELIASSEN-PALM FLUX VECTOR.  UNITS 1.0E-1*M2/SEC2.
+fi
+if [ "$pscale" != on ] ; then
+VECPLT            1.     0.0E0       2.0$ncx$ncy
+               SCALED ELIASSEN-PALM FLUX VECTOR.  UNITS M2/SEC2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT   -2    0$lxp        1.      -50.       50.       1.0$kax$kin
+RUN $run. DAYS $days.  TOTAL WAVES. (DIV(F))/(A*COS(LAT)). UNITS (M/SEC)/DAY.
+if [ "$pscale" = on ] ; then
+VECPLT         1.0E1     0.0E0       1.0$ncx$ncy
+               SCALED ELIASSEN-PALM FLUX VECTOR.  UNITS 1.0E-1*M2/SEC2.
+fi
+if [ "$pscale" != on ] ; then
+VECPLT            1.     0.0E0       2.0$ncx$ncy
+               SCALED ELIASSEN-PALM FLUX VECTOR.  UNITS M2/SEC2.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -50.       50.       1.0$kax$kin
+RUN $run. DAYS $days. TOTAL DYNAMICAL U-WIND TENDENCY. UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.     -100.      100.       50.$kax$kin
+RUN $run. DAYS $days. MATSUNO SQUARED REFRACTIVE INDEX. (M=1).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.     -100.      100.       50.$kax$kin
+RUN $run. DAYS $days. MATSUNO SQUARED REFRACTIVE INDEX. (M=2).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.     -100.      100.       50.$kax$kin
+RUN $run. DAYS $days. MATSUNO SQUARED REFRACTIVE INDEX. (M=3).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.     -100.      100.       50.$kax$kin
+RUN $run. DAYS $days. MATSUNO SQUARED REFRACTIVE INDEX. (M=4).
+if [ "$qg" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -10.       10.       0.5$kax$kin
+RUN $run. DAYS $days. ADVECTION (TRANSFORMED ENERGY EQ). UNITS DEGK/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -10.       10.       0.5$kax$kin
+RUN $run. DAYS $days. STATIONARY WAVES. DIV(G). UNITS DEGK/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -10.       10.       0.5$kax$kin
+RUN $run. DAYS $days. TRANSIENT WAVES. DIV(G). UNITS DEGK/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -10.       10.       0.5$kax$kin
+RUN $run. DAYS $days. TOTAL WAVES. DIV(G). UNITS DEGK/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    3    0$lxp        1.      -50.       50.       0.5$kax$kin
+RUN $run. DAYS $days. ADVECTION + TOTAL FLUX DIVERGENCE (G). UNITS DEGK/DAY.
+fi
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

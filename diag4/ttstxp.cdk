@@ -1,0 +1,53 @@
+#comdeck ttstxp
+#                  ttstxp              m lazare. nov 26/85 - ml.----------ttstxp
+#   ----------------------------------- jcl common to all t-test decks using
+#                                       zonally averaged fields  zxtest .
+#                                       the percentage area of significant
+#                                       cross-section points in the t-test plot
+#                                       is also determined  using the program
+#                                       zxint.
+# 
+#   ----------------------------------- find superlabeled sets of experimental
+#                                       run for given statistic and its
+#                                       corresponding pooled control value.
+    cp null sy 
+    xfind filex x 
+    xfind filex sx 
+    xfind filey y 
+#   ----------------------------------- xfind standard deviation sy - if
+#                                       missing  for only one year of
+#                                       experimental run  null file is left.
+    xfind filey sy 
+    sub y x a 
+    newnam a num 
+    rm a
+#   ----------------------------------- calculate combined standard deviation
+#                                       of experimental and control runs.
+    square sx sx2 
+    square sy sy2 
+    mlt nx1 sx2 a1 
+    mlt ny1 sy2 a2 
+    add a1 a2 a3 
+    div a3 dof s2 
+    sqroot s2 a 
+    newnam a s 
+    rm a a1 a2 a3
+    rm sx sy sx2 sy2 s2
+#   ----------------------------------- find absolute value of t/tcrit.
+    mlt s fact denom 
+    div num denom a1 
+    square a1 a2 
+    sqroot a2 t 
+    div t tcrit a 
+    newnam a tratio 
+#   ----------------------------------- calculate the percentage area of
+#                                       significance in the t-test plot.
+    fmask tratio mask1 
+    psdiv ip mask1 mask 
+    zxint mask 
+    rm mask mask1 a a1 a2 t denom
+#   ----------------------------------- joinup the standard deviations.
+    joinup news stotal s 
+    cp news stotal 
+    rm news s
+#   .......................................................................ttstxp

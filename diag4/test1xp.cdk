@@ -1,0 +1,12 @@
+#comdeck test1xp
+#                  test1xp             m lazare. apr 01/86.--------------test1xp
+#   ----------------------------------- jcl common to all difference decks
+#                                       using zonally averaged fields  zxtst1 .
+#   ----------------------------------- calculate difference between experiment
+#                                       and control runs and rename.
+    xfind filex x 
+    xfind filey y 
+    sub y x a 
+    newnam a num 
+    rm a
+#   ......................................................................test1xp

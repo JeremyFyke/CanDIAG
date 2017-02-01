@@ -1,0 +1,26 @@
+#deck gppurg
+jobname=gppurg ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+# fm: Replace code by a call to common "deletgps.cdk".
+#   
+#                  gppurg              jdh,ml,fm,sk,ec - Dec 18/08 - fm
+#   ---------------------------------- purge gp-files.
+#
+#   ---------------------------------- purge temporary "gp"/"gs" files.
+
+.   deletgps.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+0 GPPURG ---------------------------------------------------------------- GPPURG
+end_of_data
+
+. endjcl.cdk

@@ -1,0 +1,54 @@
+#comdeck parcmp
+#
+#
+#                 parcmp               FM - Jul 17/02 --------------------parcmp
+
+#  ----------------------------------- Check the current process active setting
+#                                      vs. the critical parmsub parameters 
+#                                      recovered from "PARC" named binary record 
+#                                      contained in "PARC" and/or "modinfo" 
+#                                      local binary files. 
+#                                      An abort will occur if any conflict is
+#                                      detected for any active parameter in the
+#                                      current process vs. its corresponding 
+#                                      setting in the "PARC" named binary record.
+
+(\rm -f rcvrd.critical || : )
+
+# Check if PARC binary file not present (or empty) then attempt generating
+# it from "modinfo" file if the latter is present and not empty.
+
+if [ ! -s "PARC" -a -s "modinfo" ] ; then
+
+  rm parcmp_REST parcmp_PARM PARC
+  separmc modinfo parcmp_REST parcmp_PARM PARC
+  rm parcmp_REST parcmp_PARM
+
+fi
+
+# If PARC binary file is present and not empty.
+
+if [ -s "PARC" ] ; then
+
+  # Convert "PARC" named binary record in PARC local binary file 
+  # into character format.
+
+  bin2txt PARC rcvrd.critical
+
+  # perform an equivalency test between parameters set in the
+  # current process vs. the corresponding setting in the
+  # character format "rcvrd.critical" file. 
+
+  chkcrtcl rcvrd.critical && 
+  critical_check_ok='yes' || 
+  critical_check_ok='no'
+  
+  # abort if any discrepency is detected.
+
+  if [ -s "haltit" -o "$critical_check_ok" != 'yes' ] ; then
+   abort='yes'
+   exit 1
+  fi
+
+fi
+#  .......................................................................parcmp

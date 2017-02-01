@@ -1,0 +1,109 @@
+#deck dimbud
+jobname=dimbd ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   dimbud              gjb. oct 31/86 - gjb. --------- dimbud
+#   ----------------------------------- dif integrated mass budget.
+#
+    libncar plunit=$plunit 
+    access clim ${flabel1}bf
+    access expr ${flabel2}bf
+#   ----------------------------------- get climate values  1  and
+#                                       experimental values  2 .
+    xfind clim  psim1 
+    xfind clim  chimu1 
+    xfind expr  psim2 
+    xfind expr  chimu2 
+#   ----------------------------------- difference terms.
+    sub psim2  psim1  psi 
+    sub chimu2  chimu1  chi 
+#   ----------------------------------- get flux vectors rot part.
+    ggacof psi  sppsi 
+    spdlsq sppsi  vorta 
+    newnam vorta  vort 
+    xlin vort  zerod 
+    xlin vort  zerov 
+    cwinds vort  zerod  spfxr  spfyr 
+    cofagg spfxr  fxr 
+    cofagg spfyr  fyr 
+    rm sppsi vort vorta zerod spfxr spfyr
+#   ----------------------------------  get divergent mass flux  100-500mb 
+    ggacof chi  spchi 
+    spdlsq spchi  diva 
+    newnam diva  div 
+    cwinds zerov  div  spfxd  spfyd 
+    cofagg spfxd  fxd 
+    cofagg spfyd  fyd 
+    rm spchi div diva zerov spfxd spfyd
+#   ----------------------------------- find limits of fields.
+    ggstat psi 
+    ggstat fxr 
+    ggstat fyr 
+    ggstat chi 
+    ggstat fxd 
+    ggstat fyd 
+#   ----------------------------------- plot the results.
+.   plotid.cdk
+    ggplot psi  fxr  fyr 
+    ggplot chi  fxd  fyd 
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL1   = $flabel1
+         FLABEL2   = $flabel2
+0 DIMBUD ------------------------------------------------------ DIMBUD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIM V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM V  (100-500MB) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIM V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM V  (100-500MB) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGACOF $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   NEWNAM  VORT 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XLIN                         DIV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XLIN 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGACOF $lrt$lmt$typ 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   NEWNAM   DIV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   COFAGG $lon$lat    1 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.E-09    -2.4E2     2.4E2     2.0E12${b}8
+ RUN $run  DAYS $days  DIF INT. MASS STREAM FN.  UNITS 1.E9 KG/SEC
+   VECPLT     1.0E-3     0.0E0     5.0E1$ncx$ncy
+     VECTORS ARE MASS FLUX .  UNITS 1.0E3 KG/(MSEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1$map    1.E-08    -6.4E2     6.4E2     4.0E12${b}8
+ RUN $run  DAYS $days  DIF POT FN FROM DIV WIND (100-500MB)   1.E8 KG/SEC 
+   VECPLT     1.0E-3     0.0E0       10.$ncx$ncy
+     VECTORS ARE MASS FLUX .  UNITS 1.0E3 KG/(MSEC)
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

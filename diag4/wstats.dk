@@ -1,0 +1,62 @@
+#deck wstats
+jobname=wstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: re-write for new timavg/xsave, phase out xtrans.
+#
+#                  wstats              gjb,ec,dl. jan 24/01 - sk.
+#   ---------------------------------- calculate omega statistics.
+#
+
+      if [ "$wxstats" != "on" ]; then
+         echo "Deck gpw.dk is not executed when \\\$wxstats is not 'on'."
+         exit 0
+      fi
+
+      access w ${flabel}_gpw
+
+      dif w dwdt
+      timavg w tw wp twp2
+
+#   ---------------------------------- xsave
+      xsave new_gp tw dwdt twp2 new.
+      mv new. new_gp
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 WSTATS ---------------------------------------------------------------- WSTATS
+if [ "$datatype" = "specsig" ]; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF       OMEG $t1 $t2 $delt
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF       OMEG $t1 $t2 $delt       1.0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        W
+NEWNAM.
+XSAVE.        DW/DT
+NEWNAM.      W.
+XSAVE.        W"W"
+NEWNAM.    W"W"
+end_of_data
+
+. endjcl.cdk

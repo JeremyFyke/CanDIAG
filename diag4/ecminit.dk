@@ -1,0 +1,58 @@
+#deck ecminit
+jobname=ecminit ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   ecminit             nov 03/92 - m.lazare.
+#   ----------------------------------- get the data from the observation file.
+#
+.   spfiles.cdk
+.   delhato.cdk
+    timavg sfpr1 sfpr 
+    rm sfpr1 spphi
+ccc select npaksp sptemp spphi spshum 
+ccc select npaksp spvort spdiv 
+    cofagg sptemp gptemp 
+    cofagg spphi gpphi 
+    cofagg spshum gpshum 
+    cwinds spvort spdiv spu spv 
+    cofagg spu gpu 
+    cofagg spv gpv 
+#   ----------------------------------- join all the files together.
+    joinup gpinit sfpr gpphi gptemp gpu gpv gpshum 
+    ggstat gpinit 
+    save gpinit $gpinit
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         MODEL1    = $model1
+         GPINIT    = $gpinit
+         T1        = $t1
+         T2        = $t2
+         T3        = $t3
+0 ECMINIT  ----------------------------------------------------------- ECMINIT
+. deldato.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ SELECT         $t1 $t2 $t3     -9001 1000      TEMP  PHI SHUM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ SELECT         $t1 $t2 $t3     -9001 1000      VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ COFAGG   $lon$lat    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ COFAGG   $lon$lat    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ COFAGG   $lon$lat    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ COFAGG   $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ COFAGG   $lon$lat
+
+end_of_data
+
+. endjcl.cdk
+
+

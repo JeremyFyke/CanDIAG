@@ -1,0 +1,15 @@
+#comdeck timav
+#                  timav               E.Chan - Mar 06/96.
+#   ---------------------------------- Time average only over points with
+#                                      properly defined values over entire 
+#                                      month. For TCAN and TSNO, undefined 
+#                                      temperatures are set to zero degrees 
+#                                      Kelvin.
+    timavg x tx1
+    fmask x mask1
+    timavg mask1 tmask1
+    fmask tmask1 mask2
+    mlt tx1 mask2 tx2
+    xlin tx2 tx
+    rm x tx1 tx2 mask1 mask2 tmask1
+#   ...................................................................... timav 

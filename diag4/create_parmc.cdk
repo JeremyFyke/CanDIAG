@@ -1,0 +1,55 @@
+#comdeck create_parmc
+#
+#
+#                 create_parmc         FM - Jul 17/02 --------------create_parmc
+
+#  ----------------------------------- From local "txt2binm.in" file create 
+#                                      "PARM" named binary record, and from
+#                                      local "txt2binc.in" file, (if present), 
+#                                      create "PARC" named binary record. 
+
+(\rm -f PARM PARC PARCM || : )
+
+if [ -s "txt2binm.in" ] ; then
+
+ # Create "PARM" named binary record from the "parmsub" section in the 
+ # submission job.
+
+ txt2bin txt2binm.in PARM
+
+ if [ -s "txt2binc.in" ] ; then
+  
+  # and "PARC" named binary record from the "critical section" within 
+  # the parmsub section in the submission job.
+
+  txt2bin txt2binc.in PARC
+ 
+ fi
+
+ # Generate in "PARCM" the combined content of PARM and 
+ # (if applicable) PARC named binary records.
+
+ if [ -s PARM -a -s PARC ] ; then 
+
+   joinup PARCM PARC PARM
+
+ elif [ -s PARM ] ; then
+
+   cp PARM PARCM
+
+ fi
+
+else
+
+ # Force an abort if "txt2binm.in" local file is not present 
+ # or empty ...
+
+ ls -ld txt2binm.in 
+ touch haltit
+ echo "\n create_parmc: txt2binm.in local file should not be empty!\n" 
+ echo "\n create_parmc: txt2binm.in local file should not be empty!\n" >> haltit
+ abort='yes'
+ exit 1
+
+fi
+#  .................................................................create_parmc

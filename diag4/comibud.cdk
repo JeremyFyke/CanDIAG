@@ -1,0 +1,155 @@
+#comdeck comibud
+#   remove use of condef parameter ggsave
+#                  comibud             gjb. oct 3/96 - dl. ------------- comibud
+#   ---------------------------------- terms in vert int budgets.
+#   ---------------------------------- construct mean flux.
+#                                      first the rotational part.
+      mlt bet x bx
+      mlt bet u bu
+      mlt bet v bv
+      mlt u bx bxu
+      mlt v bx bxv
+
+      vpint bxu  ibxu
+      vpint bxv  ibxv
+      gwtqd ibxu ibxv  vortxv  divxv
+      xlin vortxv zerox
+      xlin divxv zerod
+
+      cwinds vortxv  zerod  spfxmr  spfymr
+      splinv vortxv  a
+      xlin a  sppsim
+      cofagg sppsim  psim
+      cofagg spfxmr  fxmr
+      cofagg spfymr  fymr
+      rm a bxu bxv ibxu ibxv vortxv divxv
+      rm spfxmr spfymr sppsim
+#   ---------------------------------- next the divergent part.
+#                                      vertical mean term.
+      vpint bu ibu
+      vpint bv ibv
+      vpint bx ibx
+      vpint bet ibet
+
+      div ibx ibet  xr
+      ggacof xr   spxr
+      gwtqd ibu ibv  vort  divg
+      cwinds vort  divg  spu  spv
+      spvdgx spu  spv  spxr  vgradx
+      rm spxr spu spv vort divg bu bv bx
+#   ---------------------------------- vertical deviation term.
+      div ibu ibet  ur
+      div ibv ibet  vr
+      xlin u unit
+
+      psmlt ur unit mlur
+      psmlt vr unit mlvr
+      psmlt xr unit mlxr
+
+      sub u mlur  ud
+      sub v mlvr  vd
+      sub x mlxr  xd
+      rm x u v unit ibet
+      rm ur vr mlur mlvr mlxr
+
+      mlt ud  xd  udxd
+      mlt vd  xd  vdxd
+      mlt bet  udxd  budxd
+      mlt bet  vdxd  bvdxd
+      vpint budxd  iudxd
+      vpint bvdxd  ivdxd
+      rm ud vd xd udxd vdxd budxd bvdxd
+
+      gwtqd iudxd  ivdxd   a  divxvd
+      rm iudxd ivdxd a ibu ibv ibx
+#   ---------------------------------- adjusted divergent mean flux.
+      add vgradx  divxvd  aa
+      newnam aa  adivxv
+
+      cwinds zerox  adivxv  spfxmd  spfymd
+      splinv adivxv  a
+      xlin a  spchim
+      cofagg spchim  chim
+      cofagg spfxmd  fxmd
+      cofagg spfymd  fymd
+      rm a aa divxvd spchim spfxmd spfymd vgradx
+#   ---------------------------------- transient eddy flux.
+      mlt bet  xpup  bxpup
+      mlt bet  xpvp  bxpvp
+      vpint bxpup  ixpup
+      vpint bxpvp  ixpvp
+      rm bet xpup xpvp bxpup bxpvp
+
+      gwtqd ixpup  ixpvp  vortxvp  divxvp
+      cwinds vortxvp  zerod  spfxtr  spfytr
+      cwinds zerox  divxvp  spfxtd  spfytd
+      splinv vortxvp  a
+      xlin a  sppsit
+      splinv divxvp  b
+      xlin b  spchit
+      rm a b ixpup ixpvp zerox zerod vortxvp
+
+      cofagg sppsit  psit
+      cofagg spchit  chit
+      cofagg spfxtr  fxtr
+      cofagg spfxtd  fxtd
+      cofagg spfytr  fytr
+      cofagg spfytd  fytd
+      rm sppsit spchit spfxtr spfytr spfxtd spfytd
+#   ---------------------------------- net rotational plus divergent flux.
+      add fxmr  fxtr  fxr
+      add fymr  fytr  fyr
+      add psim  psit  psi
+      add fxmd  fxtd  fxd
+      add fymd  fytd  fyd
+      add chim  chit  chi
+#   ---------------------------------- smoothed source/sink term.
+      spresol adivxv  spsorcm
+      spresol divxvp  spsorct
+      cofagg spsorcm  sorcm
+      cofagg spsorct  sorct
+      add sorcm  sorct  sorc
+      rm adivxv divxvp spsorcm spsorct
+
+#   ---------------------------------- xsave the results.
+      xsaveup new_bf psim psit chim chit xr
+
+#   ---------------------------------- find limits of fields.
+      ggstat xr
+      ggstat psi
+      ggstat fxr
+      ggstat fyr
+      ggstat psim
+      ggstat fxmr
+      ggstat fymr
+      ggstat psit
+      ggstat fxtr
+      ggstat fytr
+      ggstat chi
+      ggstat fxd
+      ggstat fyd
+      ggstat chim
+      ggstat fxmd
+      ggstat fymd
+      ggstat chit
+      ggstat fxtd
+      ggstat fytd
+      ggstat sorc
+      ggstat sorcm
+      ggstat sorct
+#   ---------------------------------- plot the results.
+      libncar plunit=$plunit
+.     plotid.cdk
+      ggplot xr
+      ggplot psi  fxr  fyr
+      ggplot psim  fxmr  fymr
+      ggplot psit  fxtr  fytr
+      ggplot chi  fxd  fyd
+      ggplot chim  fxmd  fymd
+      ggplot chit  fxtd  fytd
+      ggplot sorc
+      ggplot sorcm
+      ggplot sorct
+.     plotid.cdk
+.     plot.cdk
+#   .................................................................... comibud

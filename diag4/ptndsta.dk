@@ -1,0 +1,235 @@
+#deck ptndsta
+jobname=ptndsta ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   ptndsta             ml. dec 12/88.
+#   ----------------------------------- computation of long term or pooled
+#                                       physics tendencies.
+#
+.   gpattach.cdk
+    if [ "$pooladd" = on ] ; then
+      set_switch j1='pooladd' 
+      access zgg1 ${model1}xp
+    fi
+    if [ "$pooladd" != on ] ; then
+      set_switch j1='notadd' 
+    fi
+.   calcons.cdk
+#   ----------------------------------- xfind del.
+.   gpxfind.cdk
+    if [ "$pooladd" = on ] ; then
+      cp x2 del2 
+      rm x1 x2
+    fi
+    cp x mdel 
+    timavg x  del 
+#   ----------------------------------- xfind t-tendency and compute stats
+.   gpxfind.cdk
+.   calcsdz.cdk
+#   ----------------------------------- xfind q-tendency and compute stats
+.   gpxfind.cdk
+.   calcsdz.cdk
+#   ----------------------------------- xfind u-tendency and compute stats
+.   gpxfind.cdk
+.   calcsdz.cdk
+#   ----------------------------------- xfind v-tendency and compute stats
+.   gpxfind.cdk
+.   calcsdz.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         FLABEL   = $flabel
+         YEARS    = $nyr 
+         DAYS     = $days
+         RUN      = $run 
+         MODEL1   = $model1
+0PTNDSTA --------------------------------------------------------------- PTNDSTA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0     $nyr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      2.E0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      TTP 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(TTP)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(TTP)$plv      5.E0    8.64E5   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF TTP  S(TTP)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      TTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         TTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      TTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(TTP)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      (TTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((TTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    TTP$plv      5.E0    8.64E5   22   33$kax$kin
+DAYS $days.  $nyr YEAR MEAN PHYSICS T-TENDENCY (TTP).  UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((TTP))$plv      5.E0    8.64E5   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL TTP  S((TTP))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      TTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (TTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      TTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((TTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      QTP 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(QTP)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(QTP)$plv      1.E1    8.64E7   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF QTP  S(QTP)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         QTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(QTP)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      (QTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((QTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    QTP$plv      1.E1    8.64E7   22   33$kax$kin
+DAYS $days.  $nyr YEAR MEAN PHYSICS Q-TENDENCY (QTP).  UNITS (G/KG)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((QTP))$plv      1.E1    8.64E7   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL QTP  S((QTP))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (QTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      QTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((QTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      UTP 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(UTP)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(UTP)$plv      1.E0    8.64E4   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF UTP  S(UTP)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         UTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(UTP)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      (UTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((UTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    UTP$plv      1.E0    8.64E4   22   33$kax$kin
+DAYS $days.  $nyr YEAR MEAN PHYSICS U-TENDENCY (UTP).  UNITS (M/S)/DAY. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((UTP))$plv      1.E0    8.64E4   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL UTP  S((UTP))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (UTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      UTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((UTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      VTP 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(VTP)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK S(VTP)$plv      1.E0    8.64E4   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF VTP  S(VTP)  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         VTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(VTP)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      (VTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((VTP))
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK    VTP$plv      1.E0    8.64E4   22   33$kax$kin
+DAYS $days.  $nyr YEAR MEAN PHYSICS V-TENDENCY (VTP).  UNITS (M/S)/DAY. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ ZXLOOKS((VTP))$plv      1.E0    8.64E4   22   33$kax$kin
+ $nyr YEAR STANDARD DEVIATION OF ZONAL VTP  S((VTP))  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (VTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM      VTP 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((VTP))
+fi
+
+end_of_data
+
+. endjcl.cdk
+
+

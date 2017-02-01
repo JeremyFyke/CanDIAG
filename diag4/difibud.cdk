@@ -1,0 +1,70 @@
+#comdeck difibud
+#  remove "jump over exit".
+#                   difibud             gjb. jan 28/91 - ec. ---------- difibud
+#                                       difference in terms of vertically
+#                                       integrated budgets.
+#   ----------------------------------- get fields from bf file.
+    libncar plunit=$plunit 
+    access clim ${flabel1}bf
+    access expr ${flabel2}bf
+#   ----------------------------------- get climate values  1  and
+#                                       experimental values  2 .
+    xfind clim  psim1 
+    xfind clim  psit1 
+    xfind clim  chim1 
+    xfind clim  chit1 
+    xfind clim  ixr1 
+# 
+    xfind expr  psim2 
+    xfind expr  psit2 
+    xfind expr  chim2 
+    xfind expr  chit2 
+    xfind expr  ixr2 
+#   ----------------------------------- difference terms.
+    sub ixr2  ixr1  xr 
+    sub psim2  psim1  psim 
+    sub psit2  psit1  psit 
+    sub chim2  chim1  chim 
+    sub chit2  chit1  chit 
+    add psim  psit  psi 
+    add chim  chit  chi 
+    rm clim expr psim1 psim2 psit1 psit2 chim1 chim2
+    rm chit1 chit2 ixr1 ixr2
+#   ----------------------------------- get flux vectors rot part.
+    ggacof psi  sppsi 
+    spdlsq sppsi  vorta 
+    newnam vorta  vort 
+    xlin vort  zerov 
+    xlin vort  zerod 
+    cwinds vort  zerod  spfxr  spfyr 
+    cofagg spfxr  fxr 
+    cofagg spfyr  fyr 
+    rm sppsi vort vorta zerod spfxr spfyr
+#   ----------------------------------- get flux vectors sources - div part.
+    ggacof chi  spchi 
+    spdlsq spchi  diva 
+    newnam diva  div 
+    cwinds zerov  div  spfxd  spfyd 
+    cofagg spfxd  fxd 
+    cofagg spfyd  fyd 
+    spresol div  spsorc 
+    cofagg spsorc  sorc 
+    rm spchi div diva spfxd spfyd spsorc
+#   ----------------------------------- find limits of fields.
+    ggstat xr 
+    ggstat psi 
+    ggstat fxr 
+    ggstat fyr 
+    ggstat chi 
+    ggstat fxd 
+    ggstat fyd 
+    ggstat sorc 
+#   ----------------------------------- plot the results.
+.   plotid.cdk
+    ggplot xr 
+    ggplot psi  fxr  fyr 
+    ggplot chi  fxd  fyd 
+    ggplot sorc 
+.   plotid.cdk
+.   plot.cdk
+#   .................................................................. difibud

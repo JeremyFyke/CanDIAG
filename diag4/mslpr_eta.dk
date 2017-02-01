@@ -1,0 +1,88 @@
+#deck mslpr_eta
+jobname=mslpr_eta ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+# sk: save daily PMSL, use statsav, save PMSL"2, save xp
+#
+#                  mslpr_eta           rl,ec,dl,fm,rh - Nov 17/08 - sk
+#   ---------------------------------- compute msl pressure from temperature
+#                                      on eta surfaces and surface pressure
+#                                      and topography, and saves the result
+#                                      in an existing diagnostic gp file.
+#
+#                               NOTE:  This deck makes use of two condef
+#                                      parameters:
+#
+#                                      gcmtsav=on  : temperature is saved in model
+#                                                    input data
+#                                      gcmtsav=off : geopotential is saved in model
+#                                                    input data
+#
+#
+#                                      Also note that the converting program "gsmslph"
+#                                      assumes a hard-coded lapse rate of 0.0065
+#                                      and the reference temperature is taken at
+#                                      the lowest model level.
+.     spfiles.cdk
+#
+ccc   select npaksp ssphis sslnsp
+      cofagg ssphis gsphis
+      cofagg sslnsp gslnsp
+#                                        Get spectral temperature and convert
+#                                        to grid space
+.     sstemp.cdk
+      cofagg sstemp gstemp
+      rm sstemp ssphis sslnsp
+#
+#                                        Compute msl pressure
+#
+      gsmslph gstemp gslnsp gsphis PMSL
+      rm gstemp gslnsp gsphis
+
+      statsav PMSL new_gp new_xp $stat2nd
+
+#  ------------------------------------- save results.
+
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+      if [ "$rcm" != "on" ] ; then
+      access oldxp ${flabel}xp
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp
+      fi
+
+.     tmpsave.cdk
+      save PMSL ${flabel}_pmsl
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        = $t3
+0 MSLPR_ETA  --------------------------------------------------------  MSLPR_ETA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME PHIS LNSP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
+. sstempd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    0$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GSMSLPH     .0065    0$lay$coord$plid
+end_of_data
+
+. endjcl.cdk

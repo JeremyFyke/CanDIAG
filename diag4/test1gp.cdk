@@ -1,0 +1,14 @@
+#comdeck test1gp
+#                  test1gp             m lazare. apr 01/86.--------------test1gp
+#   ----------------------------------- jcl common to all difference decks
+#                                       using surface fields or variables on a
+#                                       constant pressure level.
+# 
+#   ----------------------------------- calculate difference between experiment
+#                                       and control runs and rename.
+    xfind filex x 
+    xfind filey y 
+    sub y x a 
+    newnam a num 
+    rm a
+#   ......................................................................test1gp

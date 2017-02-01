@@ -1,0 +1,18 @@
+#comdeck inphys12
+#                  inphys12             ML/J.Scinocca - Dec 12/98. -----inphys12 
+#   ----------------------------------- Preparation of grid fields for GCM12
+#                                       startup. Based on earlier Unix script
+#                                       inphys11 except calls program
+#                                       initoz7 for AMIP2 ozone and accesses
+#                                       "subfile" for new gwd.  
+
+access lp $llphys
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+access sub $subfle
+icntrl9 gp lp spphis control input=icntrl.dat
+initg10 control mask sub lp ground 
+initoz7 control lp ozone
+joinup AN ground ozone
+rm lp ground ozone

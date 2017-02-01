@@ -1,0 +1,66 @@
+#deck dikbud
+jobname=dikbd ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   dikbud              gjb. dec 7/84 - ml. ----------- dikbud
+#   ----------------------------------- dif integrated ke budget.
+#
+.   difibud.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL1   = $flabel1
+         FLABEL2   = $flabel2
+0 DIKBUD ------------------------------------------------------ DIKBUD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIM KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIT KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIT KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      I K R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIM KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      PSIT KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIM KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      CHIT KV 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   XFIND      I K R 
+. difdata.cdk 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1          1.E-1      -80.       80.       4.  ${b}8
+ RUN $run  DAYS $days    DIF REP VERT AVG KE   UNITS  10J/KG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1         1.E-13      -40.       40.       2. 2${b}8
+  RUN $run DAYS $days    DIF PSI FOR INT KE BUDGET   UNITS 1.E13 W
+   VECPLT     1.E-07        0.        5.$ncx$ncy
+         FLUX VECTORS IN  1.E7  W/M 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1         1.E-12     -100.      100.       5. 2${b}8
+  RUN $run DAYS $days   DIF CHI FOR INT KE BUDGET   UNITS 1.E12 W 
+   VECPLT     1.0E-6        0.       10.$ncx$ncy
+         FLUX VECTORS IN  1.E6 W/M
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+   GGPLOT         -1   -1   -1             1.      -80.       80.       4.  ${b}8
+  RUN $run DAYS $days   DIF NET SOURC FROM KE BDGT (T=$tso)  UNITS W/M2
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

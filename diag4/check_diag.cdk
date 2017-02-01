@@ -1,0 +1,44 @@
+#comdeck check_diag
+# 
+#
+#                 check_diag           fm - Mar 13/14
+#   ---------------------------------- Conditionally checks saved diagnostic 
+#                                      files whose suffixes are specified in 
+#                                      "check_diag_suffix" parameter.
+ 
+# Proceed with the check if requested via "check_diag=on" ...
+
+  if [ "$check_diag" = 'on' ] ; then
+
+   echo "" ; echo " Check_diag: ---> Proceeding with saved diagnostic dataset checks: " ; echo ""
+
+#  Ensure "check_diag_suffix" parameter has a default setting.
+#                                       
+   check_diag_suffix=${check_diag_suffix:='cc cp dcosp dd dp ds dsd dsd3d gp gp6 ie mcosp xp xp6'}
+   echo " Check_diag: Suffixes to be checked -- $check_diag_suffix --" ; echo ""
+ 
+#  For each targeted saved diagnostic dataset, verify its file size conformance.
+ 
+   xitno=0
+ 
+   for v in ${check_diag_suffix}
+    do
+      access $v ${flabel}$v na 
+      if [ -s "$v" ] ; then
+       filszck $v || xitno=3
+      fi 
+      release $v
+    done
+ 
+#  Force an abort in case of detected invalid dataset(s)
+ 
+   if [ "$xitno" -ne 0 ] ; then
+    echo "" ; echo " Check_diag: *** ABORT: Abnormality detected in the saved diagnostic dataset(s)." ; echo ""
+    touch haltit
+    echo " Check_diag: *** ABORT: Abnormality detected in the saved diagnostic dataset(s)." >> haltit
+    exit $xitno
+   else
+    echo "" ; echo " Check_diag: No abnormality was detected in the checked saved diagnostic dataset(s). <---" ; echo ""
+   fi
+  fi
+#   ................................................................check_diag

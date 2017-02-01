@@ -1,0 +1,195 @@
+#deck plotcld
+jobname=plotcld ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   remove "jump over exit".
+#                   plotcld             ml - jun 22/90 - ec.
+#                                        add shading option 
+# 
+#
+#   if [ "$shade" = on ] ; then
+#     default shading is light background and dark clouds with shading card
+#                6    0   48   51   56   64    3
+#     if dark background and white clouds are desired  change shading card to
+#                6    3   64   56   51   48    0
+#   fi
+# 
+#   ----------------------------------- cloud information plots.
+    libncar plunit=$plunit 
+.   plotid.cdk
+    access gg ${flabel}gp
+    access zx ${flabel}xp
+#   ----------------------------------- relative humidity cross-section.
+    xfind zx rhr 
+    zxplot rhr 
+    rm rhr
+#   ----------------------------------- cloud cross-sections.
+    xfind zx rcld 
+    zxplot rcld 
+    rm zx rcld
+#   ----------------------------------- cloud fields by sigma level.
+    xfind gg cld 
+    ggplot cld 
+    rm cld gg
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+0 PLOTCLD ----------------------------------------------------- PLOTCLD 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (RH)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1     1.0E2     -200.      100.     1.0E1    0$kin
+  RUN $run.  DAYS $days.  RELATIVE HUMIDITY (RH)R.  UNITS PERCENTAGE. 
+                 90.      -90.     $m01     1000.    0 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (CLD)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.        0.        1.     1.E-1    0$kin
+  RUN $run.  DAYS $days.  CLOUDINESS (CLD)R.
+                 90.      -90.     $m01     1000.    0 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      SIGMA LEVEL CLOUDINESS
+if [ "$shade" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-01. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-02. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-03. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-04. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-05. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-06. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-07. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-08. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-09. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-10. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-11. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-12. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-13. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-14. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-15. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-16. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-17. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-18. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-19. 
+GGPLOT            -1 ICLD   -1    0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-20. 
+fi
+if [ "$shade" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-01. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-02. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-03. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-04. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-05. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-06. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-07. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-08. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-09. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-10. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-11. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-12. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-13. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-14. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-15. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-16. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-17. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-18. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-19. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+GGPLOT            -1 ICLD   -14   0        1.        0.        1.     1.E-10${b}8
+    RUN $run.  DAYS $days.    CLOUDINESS IN LAYER-20. 
+              6    0   48   51   56   64    3 
+                  .1        .3        .5        .7        .9       1.0
+fi
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

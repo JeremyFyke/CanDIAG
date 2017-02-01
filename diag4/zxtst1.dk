@@ -1,0 +1,328 @@
+#deck zxtst1
+jobname=zxt1 ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   zxtst1              m lazare. apr 01/86.
+#   ----------------------------------- computes the difference between an
+#                                       experimental and a control run  each
+#                                       comprised of one independant
+#                                       simulation  and plots out the result.
+#                                       this is done for zonally averaged
+#                                       statistics.
+#                                       model1 and letter x refer to control
+#                                       run  while model2 and letter y refer
+#                                       to the experimental run.
+#
+    access filex ${model1}xp
+    access filey ${model2}xp
+    libncar plunit=$plunit 
+.   plotid.cdk
+    xfind filey del 
+#   ----------------------------------- zonally averaged zonal velocity.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged meridional velocity
+#                                       and meridional streamfunction.
+.   test1xp.cdk
+    zxplot num 
+    mlt num del dv 
+    zxpsi dv dpsi 
+    rm del dv
+    zxplot dpsi 
+    rm x y num dpsi
+#   ----------------------------------- zonally averaged temperature.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged geopotential.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged omega.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged specific humidity.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged u*u*.
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged u"u".
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged v*v*.
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged v"v".
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged t*t*.
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged t"t".
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged z*z*.
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged z"z".
+.   test1xp.cdk
+    rm num
+    sqroot y ya 
+    sqroot x xa 
+    sub ya xa num 
+    rm xa ya
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged v"t".
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged v*t*.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged u"v".
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+#   ----------------------------------- zonally averaged u*v*.
+.   test1xp.cdk
+    zxplot num 
+    rm x y num
+    rm filex filey
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         MODEL1    = $model1 
+         MODEL2    = $model2 
+0 ZXTST1 ------------------------------------------------------ ZXTST1
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ($d) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E0    -40.E0     40.E0      1.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (U)R. UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E1    -40.E0     40.E0      1.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (V)R. UNITS .1*M/SEC. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    1.E-10    -2.0E1     2.0E1      0.25$kax 
+RUN $run.  DAYS $days.  (EXPMT-CONTROL) FOR PSI.  UNITS 1.E10*KG/SEC. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E0    -40.E0     40.E0      1.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (T)R. UNITS DEGK. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GZ)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GZ)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp   1.02E-2   -200.E0    200.E0      2.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (GZ)R. UNITS DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E3    -40.E0     40.E0      2.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (W)R. UNITS .001*PA/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E4    -40.E0     40.E0      1.E0    0$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (Q)R. UNITS .1*G/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*U*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*U*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((U*U*)R)**0.5    UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"U")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"U")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((U+U+)R)**0.5    UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((V*V*)R)**0.5    UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((V+V+)R)**0.5    UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*T*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*T*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((T*T*)R)**0.5    UNITS DEGK. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"T")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"T")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((T+T+)R)**0.5    UNITS DEGK. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GZ*GZ*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GZ*GZ*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp   1.02E-2     -1.E2      1.E2      1.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((Z*Z*)R)**0.5    UNITS DMS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GZ"GZ")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (GZ"GZ")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     SUB    0    0$lxp   1.02E-2     -1.E2      1.E2      1.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR ((Z+Z+)R)**0.5    UNITS DMS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (V+T+)R. UNITS M*DEGK/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (V*T*)R. UNITS M*DEGK/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (U+V+)R. UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     NUM 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.     NUM    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR (U*V*)R. UNITS (M/SEC)2.
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

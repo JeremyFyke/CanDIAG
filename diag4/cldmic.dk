@@ -1,0 +1,69 @@
+#deck cldmic
+jobname=cldmic ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+#
+#
+#                  cldmic              KvS - Oct 3/2006
+#   ---------------------------------- Microphysical sources and sinks.
+#
+# -------------------------------------------------------------------------
+#
+.   ggfiles.cdk
+#
+#  ---------------------------------- select input fields.
+#
+ccc select npakgg AGG AUT CND DEP  \
+                  EVP FRH FRK FRS  \
+                  MLTI MLTS RACL SACI \
+                  SACL SUB RAIN SNOW
+ccc select npakgg VAGG VAUT VCND VDEP VEVP \
+                  VFRH VFRK VFRS VMLI VMLS \
+                  VRCL VSCI VSCL VSUB
+#
+#  ----------------------------------- compute and save statistics.
+#
+    statsav  AGG  AUT  CND  DEP  EVP  FRH  FRK  FRS MLTI MLTS RACL \
+            SACI SACL  SUB SNOW RAIN \
+            new_gp new_xp $stat2nd
+    statsav VAGG VAUT VCND VDEP VEVP VFRH VFRK VFRS \
+            VMLI VMLS VRCL VSCI VSCL VSUB \
+            new_gp new_xp $stat2nd
+#
+    rm       AGG  AUT  CND  DEP  EVP  FRH  FRK  FRS  MLTI MLTS RACL \
+            SACI SACL  SUB VAGG VAUT VCND VDEP VEVP VFRH VFRK VFRS \
+            VMLI VMLS VRCL VSCI VSCL VSUB RAIN SNOW
+      
+#  ----------------------------------- save results.
+    access oldgp ${flabel}gp
+    xjoin oldgp new_gp newgp
+    save newgp ${flabel}gp
+    delete oldgp
+
+    access oldxp ${flabel}xp
+    xjoin oldxp new_xp newxp
+    save newxp ${flabel}xp
+    delete oldxp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         CNDBEL    = $flabel
+         MODEL1    = $model1
+         R1        = $r1
+         R2        = $r2
+         R3        =      $r3
+0 CLDMIC ---------------------------------------------------------------- CLDMIC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $r1 $r2 $r3     -9001 1000       AGG  AUT  CND  DEP
+SELECT      EVP  FRH  FRK  FRS MLTI MLTS RACL SACI SACL  SUB RAIN SNOW
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT          $r1 $r2 $r3         1    1      VAGG VAUT VCND VDEP
+SELECT     VEVP VFRH VFRK VFRS VMLI VMLS VRCL VSCI VSCL VSUB
+end_of_data
+
+. endjcl.cdk

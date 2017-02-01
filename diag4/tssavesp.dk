@@ -1,0 +1,61 @@
+#deck tssavesp
+jobname=tssavesp ; time=$gptime ; memory=$memory1
+. comjcl.cdk
+
+#                  tssavesp            D. Liu - Nov. 26, 1995
+#   ---------------------------------- save time series of spectral fields:
+#                                      t850, vort300, div300, z300, z500, z1000.
+
+cat > Execute_Script <<end_of_script
+
+#   ---------------------------------- t850.
+      access spt ${flabel}_spt
+ccc   select spt t850
+      savets t850 ${tlabel}t85$tendlbl
+      rm spt t850
+
+#   ---------------------------------- vr300 and div300.
+      access spvr  ${flabel}_spvr
+      access spdiv ${flabel}_spdiv
+ccc   select spvr  vr300
+ccc   select spdiv div300
+      savets vr300  ${tlabel}vr3$tendlbl
+      savets div300 ${tlabel}dv3$tendlbl
+      rm spvr spdiv vr300 div300
+
+#   --------------------------------- z300, z500, and z1000.
+      access spphi ${flabel}_spz
+ccc   select spphi z300
+ccc   select spphi z500
+ccc   select spphi z1000
+      rm spphi
+      savets z300  ${tlabel}z300s$tendlbl
+      savets z500  ${tlabel}z500s$tendlbl
+      savets z1000 ${tlabel}z1000s$tendlbl
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 TSSAVESP------------------------------------------------------------- TSSAVESP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS  850  850 NAME TEMP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS  300  300 NAME VORT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $s3 LEVS  300  300 NAME  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS  300  300 VARS  PHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS  500  500 VARS  PHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS 1000 1000 VARS  PHI
+end_of_data
+
+. endjcl.cdk

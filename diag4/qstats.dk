@@ -1,0 +1,81 @@
+#deck qstats
+jobname=qstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: re-write for new timavg/xsave, phase out xtrans.
+#
+#                  qstats              gjb,ml,dl. jan 24/01 - sk.
+#   ---------------------------------- calculate q statistics
+#                                      and covariances with u, v and w.
+#
+
+      access q ${flabel}_gpq
+      access u ${flabel}_gpu
+      access v ${flabel}_gpv
+
+      dif q dqdt
+      timavg q  tq qp  tqp2
+      timavg u  tu up
+      timavg v  tv vp
+      timcov qp up tqpup
+      timcov qp vp tqpvp
+
+      if [ "$wxstats" != on ]; then
+#   ---------------------------------- xsave
+         xsave new_gp tq dqdt tqp2 tqpup tqpvp new.
+      else
+#   ---------------------------------- do calculations for w
+         access w  ${flabel}_gpw
+         timavg w  tw wp
+         timcov qp wp tqpwp
+#   ---------------------------------- xsave
+         xsave new_gp tq dqdt tqp2 tqpup tqpvp tqpwp new.
+      fi
+      mv new. new_gp
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+         DELT      = $delt
+0 QSTATS ---------------------------------------------------------------- QSTATS
+if [ "$datatype" = "specsig" ]; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF       SHUM $t1 $t2 $delt
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+DIFF       SHUM $t1 $t2 $delt       1.0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        Q
+NEWNAM.
+XSAVE.        DQ/DT
+NEWNAM.      Q.
+XSAVE.        Q"Q"
+NEWNAM.    Q"Q"
+XSAVE.        Q"U"
+NEWNAM.    Q"U"
+XSAVE.        Q"V"
+NEWNAM.    Q"V"
+if [ "$wxstats" = on ]; then
+XSAVE.        Q"W"
+NEWNAM.    Q"W"
+fi
+end_of_data
+
+. endjcl.cdk

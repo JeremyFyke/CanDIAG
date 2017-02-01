@@ -1,0 +1,63 @@
+#deck ssta
+jobname=ssta ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+#   replace lengthy if-blocks with loop;
+#      use inline input cards.
+#                  ssta                ml. apr 24/97 - dl.
+#   ---------------------------------- makes new llphys with ssta.
+
+
+cat > Execute_Script <<'end_of_script'
+
+      libncar plunit=$plunit
+
+#   ---------------------------------- make file of sst anomoly.
+      llssta ssta
+      access oldll $oldll
+
+#   ---------------------------------- add anomoly to the first $month months.
+      m=1
+      while [ $m -le "$month" ]
+      do
+         eval idaym=\$iday$m
+
+ccc      xfind oldll mgt <<EOR
+XFIND         GROUND TEMPERATURE (DAY$idaym)
+EOR
+
+         add mgt ssta mgt1
+         xsaveup new_ll mgt1 <<EOR
+XSAVE         GROUND TEMPERATURE (DAY$idaym)
+NEWNAM       GT
+EOR
+         rm mgt mgt1
+
+         m=`expr $m + 1`
+      done
+
+#   ---------------------------------- save new llphys.
+      xjoin oldll new_ll newll
+      save newll $newll
+
+#   ---------------------------------- plot out the sst anomoly.
+.     plotid.cdk
+      ggplot ssta
+.     plotid.cdk
+.     plot.cdk
+
+end_of_script
+
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+LLSSTA        $amp    $delx    $dely      $x0      $y0
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1 NEXT    1    0        1.      -10.       10.       1.0   +8
+RUN $run. SEA-SURFACE TEMPERATURE ANOMALY.
+. tailfram.cdk
+end_of_data
+
+. endjcl.cdk

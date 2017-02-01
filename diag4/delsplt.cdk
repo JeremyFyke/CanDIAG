@@ -1,0 +1,32 @@
+#comdeck delsplt
+# Added "npakgz" part.
+#                  delsplt             sk - feb 03/09 - fm.
+#   ---------------------------------- Delete all directories with
+#                                      splitted variables.
+
+#                                      delete splitted directories
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npakgg ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npakgg
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npakgg
+     fi
+
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaksp ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaksp
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaksp
+     fi
+
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktd ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktd
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktd
+     fi
+
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npakcm ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npakcm
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npakcm
+     fi
+
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npakgz ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npakgz
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npakgz
+     fi
+#   ...................................................................delsplt

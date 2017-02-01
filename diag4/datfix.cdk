@@ -1,0 +1,37 @@
+#comdeck datfix
+#  add cmc option.
+#                   datfix              gjb. aug 30/95 - ml. ------------- datfix
+#   ----------------------------------- eliminate levels in dataset outside
+#                                       of specified ranges.
+# 
+    if [ "$obsdat" = on ] ; then
+    if [ "$ecmwf" = on ] ; then
+      enleve filey b1 
+      rm filey
+      enleve b1 b2 
+      rm b1
+      enleve b2 b3 
+      rm b2
+      enleve b3 b4 
+      rm b3
+      enleve b4 filey 
+      rm b4
+    fi
+    if [ "$ecmwf" != on ] ; then
+      if [ "$cmc" != on ] ; then
+        enleve filey b1 
+        rm filey
+        enleve b1 filey 
+        rm b1
+      fi
+      if [ "$cmc" = on ] ; then 
+        enleve filey b1 
+        rm filey
+        enleve b1 filey 
+        rm b1
+        enleve filex b1 
+        mv b1 filex
+      fi
+    fi
+    fi
+#   ...................................................................... datfix

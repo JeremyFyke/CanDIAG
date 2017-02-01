@@ -1,0 +1,43 @@
+#deck specfil1
+jobname=spf1x ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   specfil1            rl. aug 06/82.
+#   ----------------------------------- convert standard grid pressure
+#                                       model u v to spectral q d.
+#
+    access gpu ${flabel}_gpu
+    access gpv ${flabel}_gpv
+ccc select gpu gpu1 
+ccc select gpv gpv1 
+    gwtqd gpu1 gpv1 spvort spdiv 
+    joinup npaktp spvort spdiv 
+    save npaktp ${flabel}_specfil1
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+         MODEL1    = $model1 
+         A1        = $a1 
+         A2        = $a2 
+         A3        =      $a3
+0 SPECFIL1  -----------------------------------------------------  SPECFIL1 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $a1 $a2 $a3 LEVS-9001 1000 NAME    U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $a1 $a2 $a3 LEVS-9001 1000 NAME    V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
+
+end_of_data
+
+. endjcl.cdk
+
+

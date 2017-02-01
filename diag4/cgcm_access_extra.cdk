@@ -1,0 +1,26 @@
+#comdeck cgcm_access_extra
+#
+# 
+#                                                       
+#           cgcm_access_extra          FM - Jul 18/13 ---------cgcm_access_extra
+
+#  ----------------------------------- Handles "access" of extra files used in
+#                                      "coupled" mode.
+
+ [ -n "$flux2"           -a ! -s FLUX2          ] && access FLUX2          $flux2           na
+ [ -n "$clim"            -a ! -s CLIM           ] && access CLIM           $clim            na
+ [ -n "$ocnmix"          -a ! -s tidal_eddy_mix ] && access tidal_eddy_mix $ocnmix
+ [ -n "$clim_bch"        -a ! -f "CLIM_BCH"     ] && access CLIM_BCH       $clim_bch
+
+ [ -n "$ironmask"        -a ! -s IRONMASK       ] && access IRONMASK       $ironmask        na
+ [ -n "$ctem_an"         -a ! -s CTEM_AN_FILE   ] && access CTEM_AN_FILE   $ctem_an         na
+ [ -n "$lndcvr"          -a ! -s LNDCVR18502100 ] && access LNDCVR18502100 $lndcvr          na
+
+ [ -n "$emis_co2_file"   -a ! -s EM_CO2         ] && access EM_CO2         $emis_co2_file   na
+ [ -n "$emis_ch4_file"   -a ! -s EM_CH4         ] && access EM_CH4         $emis_ch4_file   na
+ [ -n "$emis_n2o_file"   -a ! -s EM_N2O         ] && access EM_N2O         $emis_n2o_file   na
+ [ -n "$emis_cfc11_file" -a ! -s EM_CFC11       ] && access EM_CFC11       $emis_cfc11_file na
+ [ -n "$emis_cfc12_file" -a ! -s EM_CFC12       ] && access EM_CFC12       $emis_cfc12_file na
+
+
+#   ............................................................cgcm_access_extra

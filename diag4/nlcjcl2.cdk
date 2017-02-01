@@ -1,0 +1,478 @@
+#comdeck nlcjcl2
+# Based on "nlcjcl" with added NTLIN,NTKIN,NTWIN and 
+# 6 corresponding namelists (two for each).
+#
+#                 nlcjcl2              JOS,ML,KVS - Feb 20/14 - ML ------nlcjcl2
+
+#  ----------------------------------- Generates "tracnl.dat" namelist type 
+#                                      tracers input file (provided ntrac>0).
+
+NTIN=$ntrac; 
+NTLIN=$ntld;
+NTKIN=$ntlk;
+NTWIN=$ntwt;
+
+NAMEND="/"
+
+outfle=tracnl.dat
+
+# INGEN input card -------------------------
+
+echo " &INGEN " > $outfle
+if [ -n "$sref" ] ; then
+ echo " SREF=$sref," >> $outfle
+else
+ echo " SREF=-1.0," >> $outfle
+fi
+if [ -n "$spow" ] ; then
+ echo " SPOW=$spow," >> $outfle
+else
+ echo " SPOW=-1.0," >> $outfle
+fi
+if [ -n "$ilaun" ] ; then 
+ echo " ILAUN=$ilaun," >> $outfle 
+fi
+echo " $NAMEND " >> $outfle
+
+# NLINFOLIST input card -------------------------
+
+echo " &NLINFOLIST " >> $outfle
+if [ -n "$nlinfo" -a "$nlinfo" -gt 0 ] ; then
+    I=1
+    while [ $I -le $nlinfo  ] ; do
+        J=$I
+        if [ $I -le 9 ] ; then
+          I=0$I
+        fi
+       eval ITEM=\$nl$I
+       echo " $ITEM," >> $outfle
+       I=`expr $I + 1`
+    done
+fi
+echo " $NAMEND " >> $outfle
+
+if [ -n "$ntrac" -a "$ntrac" -gt 0 ] ; then
+
+# Set "NTIN" to the total possible number of tracers 
+# (can be made equal to actual number)
+
+# INDLIST input card -------------------------
+
+echo " &INDLIST " >> $outfle
+if [ -n "$NTIN" -a "$NTIN" -gt 0 ] ; then
+ I=1
+ NMAX=0
+ while [ $I -le $NTIN  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$it$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="IT$INDEX=$J,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+     NMAX=`expr $NMAX + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+
+# NAMLIST input card ------------------------
+
+echo " &NAMLIST " >> $outfle
+
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$it$I
+     if [ -n "$INDEX" ] ; then
+        ITEM=`echo "    $INDEX" | tail -5c`
+        ITEM="\"$ITEM\","
+ #      echo " ITRNAM($J)=$ITEM" >> $outfle
+        echo " CHMNAM($J)=$ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+
+# ADVLIST input card -------------------------
+
+echo " &ADVLIST " >> $outfle
+
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$adv$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ITRADV($J)=$INDEX,"
+         echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+
+# PHSLIST input card -------------------------
+
+echo " &PHSLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$phs$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ITRPHS($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# SRFLIST input card -------------------------
+
+echo " &SRFLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$srf$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ITRSRF($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# CONLIST input card -------------------------
+
+echo " &CONLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$con$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="CONTRAC($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# REFLIST input card -------------------------
+
+echo " &REFLIST " >> $outfle
+
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$xref$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="XREF($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# POWLIST input card -------------------------
+
+echo " &POWLIST " >> $outfle
+
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$xpow$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="XPOW($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# WETLIST input card -------------------------
+
+echo " &WETLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$wet$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ITRWET($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# CCHLIST input card -------------------------
+
+echo " &CCHLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$cch$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ITRCCH($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# DRYLIST input card -------------------------
+
+echo " &DRYLIST " >> $outfle
+
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$dry$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ITRDRY($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# ICLIST input card -------------------------
+
+echo " &ICLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$ic$I
+     if [ -n "$INDEX" ] ; then
+         ITEM="ITRIC($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# MWLIST input card -------------------------
+
+echo " &MWLIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$mw$I
+     if [ -n "$INDEX" ] ; then
+         ITEM="MW($J)=$INDEX,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# ILTLIST input card -------------------------
+
+echo " &ILTLIST " >> $outfle
+if [ -n "$NTLIN" -a "$NTLIN" -gt 0 ] ; then
+ I=1
+ NMAX=0
+ while [ $I -le $NTLIN  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$ilt$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="ILT$INDEX=$J,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+     NMAX=`expr $NMAX + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# NAMLTILIST input card -------------------------
+
+echo " &NAMLTILIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$ilt$I
+     if [ -n "$INDEX" ] ; then
+        ITEM=`echo "    $INDEX" | tail -5c`
+        ITEM="\"$ITEM\","
+        echo " LTILNAM($J)=$ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# IKTLIST input card -------------------------
+
+echo " &IKTLIST " >> $outfle
+if [ -n "$NTKIN" -a "$NTKIN" -gt 0 ] ; then
+ I=1
+ NMAX=0
+ while [ $I -le $NTKIN  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$ikt$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="IKT$INDEX=$J,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+     NMAX=`expr $NMAX + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# NAMKTILIST input card -------------------------
+
+echo " &NAMKTILIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$ikt$I
+     if [ -n "$INDEX" ] ; then
+        ITEM=`echo "    $INDEX" | tail -5c`
+        ITEM="\"$ITEM\","
+        echo " KTILNAM($J)=$ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# IWTLIST input card -------------------------
+
+echo " &IWTLIST " >> $outfle
+if [ -n "$NTWIN" -a "$NTWIN" -gt 0 ] ; then
+ I=1
+ NMAX=0
+ while [ $I -le $NTWIN  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$iwt$I
+     if [ -n "$INDEX" ] ; then
+        ITEM="IWT$INDEX=$J,"
+        echo " $ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+     NMAX=`expr $NMAX + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# NAMWTILIST input card -------------------------
+
+echo " &NAMWTILIST " >> $outfle
+if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+ I=1
+ while [ $I -le $NMAX  ] ; do
+     J=$I
+     if [ $I -le 9 ] ; then
+        I=0$I
+     fi
+     eval INDEX=\$iwt$I
+     if [ -n "$INDEX" ] ; then
+        ITEM=`echo "    $INDEX" | tail -5c`
+        ITEM="\"$ITEM\","
+        echo " WTILNAM($J)=$ITEM" >> $outfle
+     fi
+     I=`expr $I + 1`
+ done
+fi
+echo " $NAMEND " >> $outfle
+
+# SDBPAR namelist --------------------------
+
+if [ -n "$sdparam" ] ; then
+ Skip_SDBPAR_add=`egrep '&SDBPAR ' $outfle | tail -1 | sed -e 's/^ *&SDBPAR *$/yes/'`
+ if [ -z "$Skip_SDBPAR_add" -o \( -n "$Skip_SDBPAR_add" -a "$Skip_SDBPAR_add" != 'yes' \) ] ; then
+  access sdpf $sdparam
+  ( echo "&SDBPAR " ; cat sdpf ; echo "$NAMEND " ) >> $outfle
+  rm -f sdpf .sdpf_Link
+ fi
+ Skip_SDBPAR_add=''
+fi
+
+echo "Generated $outfle content:"
+cat $outfle
+
+#  ************************************************************************
+fi
+
+#   ......................................................................nlcjcl2

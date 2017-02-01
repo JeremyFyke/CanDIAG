@@ -1,0 +1,557 @@
+#deck pustats
+jobname=pusta ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#                   pustats             slc. nov 24/87.- ms.
+#   ----------------------------------- computation of long term or pooled
+#                                       eastward wind component statistics
+#
+.   gpattach.cdk
+    if [ "$pooladd" = on ] ; then
+      set_switch j1='pooladd' 
+      access zgg1 ${model1}xp
+    fi
+    if [ "$pooladd" != on ] ; then
+      set_switch j1='notadd' 
+    fi
+.   calcons.cdk
+#   ----------------------------------- xfind del
+.   gpxfind.cdk
+    if [ "$pooladd" = on ] ; then
+      cp x2 del2 
+      rm x1 x2
+    fi
+    cp x mdel 
+    timavg x  del 
+#   ----------------------------------- xfind u"u"  u and compute u stats
+    if [ "$pooladd" = on ] ; then
+.     gppfind.cdk
+      cp x1 u1p2 
+      cp x2 u2p2 
+      rm x1 x2
+      cp x mxp2 
+.     gpxfind.cdk
+      cp x1 xx1 
+      cp x2 xx2 
+.     pmeanvar.cdk
+      cp x z 
+      rzonavg xx2 del2 y2 
+      xfind zgg1 y1 
+.     zstandev.cdk
+      zondev xx2 y2 z2s 
+      square z2s abc 
+      rzonavg abc del2 y2 
+      xfind zgg1 y1 
+.     zstandev.cdk
+.     standev.cdk
+      rm x1 x2 z y1 y2 abc
+      xfind zgg1 y1 
+      rzonavg u2p2 del2 y2 
+      cp mxp2 z 
+      cp u1p2 x1 
+      cp u2p2 x2 
+      rm u1p2 u2p2 mxp2
+    fi
+    if [ "$pooladd" != on ] ; then
+.     gpxfind.cdk
+      cp x mxp2 
+.     gpxfind.cdk
+.     pmeanvar.cdk
+      cp x z 
+      rzonavg z  mdel  rzz 
+      cp rzz y 
+.     zstandev.cdk
+      zondev z  rzz  zs 
+      square zs zs2 
+      rzonavg zs2  mdel  y 
+.     zstandev.cdk
+.     standev.cdk
+      cp mxp2 z 
+      rzonavg z  mdel  y 
+      rm rzz mxp2
+    fi
+# 
+.   zstandev.cdk
+.   standev.cdk
+#   ----------------------------------- xfind v  u"v" and compute uv stats
+.   gpxfind.cdk
+    if [ "$pooladd" = on ] ; then
+      cp x1 v1 
+      cp x2 v2 
+      cp x mv 
+      rm x x1 x2
+.     gppfind.cdk
+      cp x2 mvpxp2 
+      cp x mvpxp 
+.     pmertran.cdk
+      cp mvpxp z 
+      rzonavg v2 del2 mrzv2 
+      zondev v2 mrzv2 mv2s 
+      mlt mv2s z2s mv2sz2s 
+      rzonavg mv2sz2s del2 y2 
+      rm v1 v2 mrzv2 mv2s mv2sz2s
+      xfind zgg1 y1 
+.     zstandev.cdk
+      rzonavg mvpxp2 del2 y2 
+      xfind zgg1 y1 
+      rm mvpxp2
+    fi
+    if [ "$pooladd" != on ] ; then
+      cp x mv 
+.     gpxfind.cdk
+      cp x mvpxp 
+.     pmertran.cdk
+      cp mvpxp z 
+      rzonavg mv  mdel  mrzv 
+      zondev mv  mrzv  mvs 
+      mlt mvs  zs  mvszs 
+      rzonavg mvszs  mdel  y 
+.     zstandev.cdk
+      rzonavg mvpxp  mdel  y 
+      rm mrzv mvs mvszs
+    fi
+# 
+    rm mv mvpxp
+.   zstandev.cdk
+.   standev.cdk
+#   ----------------------------------- xfind w  u"w" and compute uw stats
+.   gpxfind.cdk
+    if [ "$pooladd" = on ] ; then
+      cp x1 w1 
+      cp x2 w2 
+      cp x mw 
+      rm x x1 x2
+.     gppfind.cdk
+      cp x2 mwpxp2 
+      cp x mwpxp 
+.     pvertran.cdk
+      cp mwpxp z 
+      rzonavg w2 del2 mrzw2 
+      zondev w2 mrzw2 mw2s 
+      mlt mw2s z2s mw2sz2s 
+      rzonavg mw2sz2s del2 y2 
+      rm mrzw2 mw2s mw2sz2s w1 w2
+      xfind zgg1 y1 
+.     zstandev.cdk
+      rzonavg mwpxp2 del2 y2 
+      xfind zgg1 y1 
+      rm mwpxp2
+    fi
+    if [ "$pooladd" != on ] ; then
+      cp x mw 
+.     gpxfind.cdk
+      cp x mwpxp 
+.     pvertran.cdk
+      cp mwpxp z 
+      rzonavg mw  mdel  mrzw 
+      zondev mw  mrzw  mws 
+      mlt mws  zs  mwszs 
+      rzonavg mwszs  mdel  y 
+.     zstandev.cdk
+      rzonavg mwpxp  mdel  y 
+      rm mrzw mws mwszs
+    fi
+# 
+    rm mw mwpxp
+.   zstandev.cdk
+.   standev.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         FLABEL   = $flabel
+         YEARS    = $nyr 
+         DAYS     = $days
+         RUN      = $run 
+         MODEL1   = $model1
+0PUSTATS --------------------------------------------------------------- PUSTATS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0     $nyr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E0     -1.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            0.E0      2.E0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      $d 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A U"U"
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U"U"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U-U-
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   (U)R$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR ZONAL VELOCITY (U)R  UNITS M/SEC.    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU*U*$plv     2.5E1      1.E0   22   33$kax$kin
+  $nyr YEAR ZONAL VARIANCE OF ZONAL VELOCITY (U*U*)R  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU"U"$plv     2.5E1      1.E0   22   33$kax$kin
+  $nyr YEAR TEMPORAL VARIANCE OF ZONAL VELOCITY (U"U")R  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU-U-$plv     2.5E1      1.E0   22   33$kax$kin
+  $nyr YEAR VARIANCE OF MONTH/SEASON MEAN (U-U-)R  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"U" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U"U"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-U- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U-U-
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"U" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U"U")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*U* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U*U*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-U- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U-U-)R 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U)R) 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  A(U)R$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR AVERAGE ZONAL VELOCITY A (U)R  UNITS M/SEC.   DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOKS((U)R)$plv      2.E0      1.E0   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF U S((U)R) UNITS M/SEC.  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U)R) 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U*U*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U*U*)R)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK ARU*U*$plv     2.5E1      1.E0   22   33$kax$kin
+  $nyr YEAR AVERAGE ZONAL VAR OF ZONAL VELOCITY A (U*U*)R  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK SRU*U*$plv     2.5E1      1.E0   22   33$kax$kin
+  $nyr YEAR STANDARD DEV. OF ZON. VAR. OF ZON. VELOCITY S((U*U*)R)  $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*U* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U*U*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*U* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U*U*)R)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(U)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK   S(U)$plv      2.E0      1.E0   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF U  S(U)  UNITS M/SEC.  DAYS $days 
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(U)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U"U")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U"U")R)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK RAU"U"$plv     2.5E1      1.E0   22   33$kax$kin
+  $nyr YEAR AVERAGE TEMPORAL VAR OF ZONAL VELOCITY A (U"U")R DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK SRU"U"$plv      5.E0     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF U VARIANCE S((U"U")R)  DAYS $days 
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"U" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U"U")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"U" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U"U")R)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(U"U") 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  SU"U"$plv      5.E0     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF U VARIANCE S(U"U")    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"U" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A U"U"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"U" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(U"U") 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      V 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A U"V"
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U"V"
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U-V-
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU*V*$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR STANDING EDDY TRANSPORT OF MOMENTUM (U*V*)R    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU"V"$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR TRANSIENT EDDY TRANSPORT OF MOMENTUM (U"V")R    DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU-V-$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR COVARIANCE OF MONTH/SEASON MEANS (U-V-)R    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"V" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U-V-
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"V" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*V* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-V- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U-V-)R 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U*V*)R)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK ARU*V*$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR AVERAGE STANDING EDDY TRANS OF MOMENTUM A (U*V*)R  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK SRU*V*$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR STANDARD DEV. OF STAND. EDDY TRANS. OF MOMENTUM S((U*V*)R) $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*V* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U*V*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*V* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U*V*)R)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U"V")R)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK RAU"V"$plv      5.E0      1.E0   22   33$kax$kin
+  $nyr YEAR AVERAGE TRANSIENT EDDY TRANS OF MOMENTUM A (U"V")R  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK SRU"V"$plv      1.E0     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF UV COVARIANCE S((U"V")R)  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"V" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U"V")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"V" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U"V")R)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(U"V") 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  SU"V"$plv      1.E0     1.E-1   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF UV COVARIANCE  S(U"V")    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"V" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"V" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(U"V") 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      W 
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A U"W"
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U"W"
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      U-W-
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU*W*$plv     2.5E2      1.E4   22   33$kax$kin
+  $nyr YEAR STANDING EDDY TRANSPORT OF MOMENTUM (U*W*)R    DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU"W"$plv      5.E2      1.E4   22   33$kax$kin
+  $nyr YEAR TRANSIENT EDDY TRANSPORT OF MOMENTUM (U"W")R    DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  RU-W-$plv      5.E2      1.E4   22   33$kax$kin
+  $nyr YEAR COVARIANCE OF MONTH/SEASON MEANS (U-W-)R    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"W" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-W- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         U-W-
+fi
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"W" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*W* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U-W- 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         (U-W-)R 
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U*W*)R)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK ARU*W*$plv     2.5E2      1.E4   22   33$kax$kin
+  $nyr YEAR AVERAGE STANDING EDDY TRANS OF MOMENTUM A (U*W*)R  DAYS $days 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK SRU*W*$plv      5.E0      1.E3   22   33$kax$kin
+  $nyr YEAR STANDARD DEV. OF STAND. EDDY TRANS. OF MOMENTUM S((U*W*)R) $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*W* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U*W*)R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U*W* 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U*W*)R)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      A (U"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S((U"W")R)
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK RAU"W"$plv      5.E2      1.E4   22   33$kax$kin
+  $nyr YEAR AVERAGE TRANSIENT EDDY TRANS OF MOMENTUM A (U"W")R  DAYS $days
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK SRU"W"$plv     1.5E1      1.E3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF UW COVARIANCE S((U"W")R)  DAYS $days
+if [ "$zxsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"W" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A (U"W")R 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"W" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S((U"W")R)
+fi
+if [ "$pooladd" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+IN-XFIND      S(U"W") 
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  ZXLOOK  SU"W"$plv     1.5E1      1.E3   22   33$kax$kin
+  $nyr YEAR STANDARD DEVIATION OF UW COVARIANCE  S(U"W")    DAYS $days
+if [ "$ggsave" = on ] ; then 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"W" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         A U"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM     U"W" 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         S(U"W") 
+fi
+
+end_of_data
+
+. endjcl.cdk
+
+

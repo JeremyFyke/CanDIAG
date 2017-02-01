@@ -1,0 +1,12 @@
+#comdeck sstemp
+#                  tmpsave              dl - jul 17/ 97 ---------------- tmpsave
+#   ----------------------------------- saves RUNPATH in PATHRUN before setting
+#                                       it to be CCRNTMP.
+
+      tmpsave=${tmpsave:=$TMPSAVE}
+      if [ "$tmpsave" = on ]; then
+         PATHRUN=$RUNPATH
+         RUNPATH=$CCRNTMP
+         export RUNPATH
+      fi
+#   .................................................................... tmpsave

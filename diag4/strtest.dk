@@ -1,0 +1,166 @@
+#deck strtest
+jobname=strat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   modifiy xfind data cards for experiment s.d. so program doesn't abort.
+#                   strtest             m.lazare. feb 28/89 - ml.
+#   ----------------------------------- computes the standard t-test or f-test
+#                                       for significance of the deviation of a
+#                                       statistic from its pooled control
+#                                       state  and plots out the result for the
+#                                       transformed significance levels
+#                                        k-values . the ratio of hypothesis
+#                                       test rejection is also calculated.
+#                                       this test is done for statistics at
+#                                       specified pressure levels in the
+#                                       stratosphere.
+# 
+#                                       model1  u1  v1  and letter x refer to
+#                                       pooled control run  while model2  u2 
+#                                       v2 and letter y refer to the experim-
+#                                       ental run.
+#
+    access file1 ${model1}gp
+    access file2 ${model2}gp
+    libncar plunit=$plunit 
+.   plotid.cdk
+#   ----------------------------------- make initial null file
+    xfind file1 del 
+    xlin del null 
+    rm del
+#   ----------------------------------- wind at 10  50 and 100 mbs.
+.   ht2test.cdk
+    ggplot amp du dv kvalu 
+    rm amp du dv kvalu
+#   ----------------------------------- temperature at 10  50 and 100 mbs.
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+    rm file1 file2
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         MODEL1    = $model1 
+         MODEL2    = $model2 
+0 STRTEST ------------------------------------------------------- STRTEST 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        $d 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.           0.E0      0.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U-U-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U-U-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U-V-
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+T2TEST.      $alpha$xyr$yyr
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  AMP   10$map      1.E0      0.E0     30.E0      4.E04${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR MEAN WIND AT 10 MBS. UNITS M/SEC. 
+GGPLOT.           -1    K   10$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR MEAN WIND AT 10 MBS.
+              3    0   15    9
+                1.E0      2.E0      1.E2
+                  1.        0.       20.$ncx$ncy
+                      VECPLOT OF (U,V). 
+GGPLOT.           -1  AMP   50$map      1.E0      0.E0     30.E0      2.E04${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR MEAN WIND AT 50 MBS. UNITS M/SEC. 
+GGPLOT.           -1    K   50$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR MEAN WIND AT 50 MBS.
+              3    0   15    9
+                1.E0      2.E0      1.E2
+                  1.        0.       10.$ncx$ncy
+                      VECPLOT OF (U,V). 
+GGPLOT.           -1  AMP  100$map      1.E0      0.E0     30.E0      2.E04${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR MEAN WIND AT 100 MBS. UNITS M/SEC.
+GGPLOT.           -1    K  100$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR MEAN WIND AT 100 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+                  1.        0.       10.$ncx$ncy
+                      VECPLOT OF (U,V). 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(T)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(T)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 MDIF   10$map      1.E0    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR T AT  10 MBS. UNITS DEGK. 
+GGPLOT.           -1    K   10$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR T AT  10 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+GGPLOT.           -1 MDIF   50$map      1.E0    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR T AT  50 MBS. UNITS DEGK. 
+GGPLOT.           -1    K   50$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR T AT  50 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+GGPLOT.           -1 MDIF  100$map      1.E0    -40.E0     40.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR T AT 100 MBS. UNITS DEGK. 
+GGPLOT.           -1    K  100$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR T AT 100 MBS. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

@@ -1,0 +1,71 @@
+#deck plotend
+jobname=plotend ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   add parmsub parameter kax.
+#                   plotend             ml. apr 08/91 - ec.
+#   ----------------------------------- rep. zonal avg. cross-section plots
+#                                       of physics tendencies.
+#
+    libncar plunit=$plunit 
+.   plotid.cdk
+    access zxfile ${flabel}xp
+#   ----------------------------------- temperature tendency.
+    xfind zxfile ttp 
+    zxplot ttp 
+    rm ttp
+#   ----------------------------------- moisture tendency.
+    xfind zxfile qtp 
+    zxplot qtp 
+    rm qtp
+#   ----------------------------------- u-wind tendency.
+    xfind zxfile utp 
+    zxplot utp 
+    rm utp
+#   ----------------------------------- v-wind tendency.
+    xfind zxfile vtp 
+    zxplot vtp 
+    rm vtp
+# 
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         FLABEL    = $flabel 
+0 PLOTEND   ----------------------------------------------------- PLOTEND 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (TTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E5     -200.      200.        5.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS TEMPERATURE TENDENCY.  UNITS .1*DEG/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (QTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E7     -200.      200.       0.2$kax$kin
+ RUN $run. DAYS $days.  PHYSICS MOISTURE TENDENCY.  UNITS (G/KG)/DAY. 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (UTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4      -20.       20.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS U-WIND TENDENCY.  UNITS (M/SEC)/DAY.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+  XFIND.      (VTP)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0$lxp    8.64E4      -20.       20.        1.$kax$kin
+ RUN $run. DAYS $days.  PHYSICS V-WIND TENDENCY.  UNITS (M/SEC)/DAY.
+. tailfram.cdk
+
+end_of_data
+
+. endjcl.cdk
+
+

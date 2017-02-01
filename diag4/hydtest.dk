@@ -1,0 +1,215 @@
+#deck hydtest
+jobname=hydt ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   modifiy xfind data cards for experiment s.d. so program doesn't abort.
+#                   hydtest             m.lazare. feb 28/89 - ml.
+#   ----------------------------------- computes the standard t-test for
+#                                       significance of the deviation of a
+#                                       statistic from its pooled control
+#                                       state  and plots out the result for the
+#                                       transformed significance levels
+#                                        k-values . the ratio of hypothesis
+#                                       test rejection is also calculated.
+#                                       this test is done for hydrology fields.
+# 
+#                                       model1  u1  v1  and letter x refer to
+#                                       pooled control run  while model2  u2 
+#                                       v2 and letter y refer to the experim-
+#                                       ental run.
+#
+    access file1 ${model1}gp
+    access file2 ${model2}gp
+    libncar plunit=$plunit 
+.   plotid.cdk
+#   ----------------------------------- make initial null file
+    xfind file1 alb 
+    xlin alb null 
+    rm alb
+#   ----------------------------------- ground temperature  gt .
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+#   ----------------------------------- snow amount  sno .
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+    if [ "$nosic" != on ] ; then
+#     ----------------------------------- sea ice amount  sic .
+.     ttestgp.cdk
+      ggplot mdif _ _ kvalu 
+      rm mdif kvalu
+    fi
+#   ----------------------------------- liquid ground water  wl .
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+#   ----------------------------------- frozen ground water  wf .
+.   ttestgp.cdk
+    ggplot mdif _ _ kvalu 
+    rm mdif kvalu
+    rm file1 file2
+.   plotid.cdk
+.   plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
+
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days 
+         RUN       = $run
+         MODEL1    = $model1 
+         MODEL2    = $model2 
+0 HYDTEST ----------------------------------------------------- HYDTEST 
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SALB
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.           0.E0      0.E0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(GT) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(GT) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT    1$map      1.E0   -100.E0    100.E0      2.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR GT. UNITS DEG K.
+GGPLOT.           -1    K    1$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR GT. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(SNO)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SNO 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(SNO)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT   -1$map      1.E0     -1.E3      1.E3     50.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR SNO. UNITS KG/M2. 
+GGPLOT.           -1    K   -1$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR SNO.
+              3    0   15    9
+                1.E0      2.E0      1.E2
+if [ "$nosic" != on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(SIC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SIC 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(SIC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT   -1$map      1.E0     -1.E3      1.E3     50.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR SIC. UNITS KG/M2. 
+GGPLOT.           -1    K   -1$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR SIC.
+              3    0   15    9
+                1.E0      2.E0      1.E2
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(WL) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(WL) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT    1$map      1.E2   -100.E0    100.E0     25.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR WL. UNITS PERCENT OF FIELD CAP. 
+GGPLOT.           -1    K    1$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR WL. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WF
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        S(WF) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        WF
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.    1   S(WF) 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+TTESTE.      $alpha$xyr$yyr    0    1
+if [ "$subarea" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SUBAREA.       $ltb     $lnl     $ltt     $lnr
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+EXTRAC.   $lnl$lnr$ltb$ltt    1    0
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 NEXT    1$map      1.E2   -100.E0    100.E0     25.E03${b}8
+RUN $run. DAYS $days. (EXPMT-CONTROL) FOR WF. UNITS PERCENT OF FIELD CAP. 
+GGPLOT.           -1    K    1$map      1.E0     -4.E0      1.E2      1.E00-1+8
+                      K-VALUE           FOR WF. 
+              3    0   15    9
+                1.E0      2.E0      1.E2
+. tailfram.cdk 
+
+end_of_data
+
+. endjcl.cdk
+
+

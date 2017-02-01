@@ -1,0 +1,313 @@
+#deck cleanup
+jobname=cleanup ; time=$dtime ; memory=$memory1
+. comjcl.cdk
+if [ "$tnoprint" != 'on' ] ; then
+ tnoprint=${tnoprint:-"$noprint"}
+ noprint=off
+fi
+
+cat > Execute_Script <<end_of_script
+
+# add rcm switch
+# 
+#                  cleanup             rl,ec,ml,sk,fm - Apr 24/07 - sk.---cleanup
+#   ---------------------------------- purge splitted files and inventory d-files.
+#                                      also prints out x-sxns of primary fields.
+#
+#   --------------------- NOTE --------------------------  
+#   The return of the output and what it contains options
+#   are controlled via "noprint/tnoprint" parameter 
+#   settings in the submission job.
+#   The following table summarizes the expected output 
+#   outcome:
+#
+#         noprint   tnoprint           output  
+#                               generated  returned
+#                                    
+#
+#           on      undefined   partial     yes 
+#           on         on       partial     no
+#           on         off      full        yes
+#
+#           off     undefined   full        yes
+#           off        on       partial     yes
+#           off        off      full        yes
+#
+#   where, "partial" output refers to just the output 
+#   resulted from "delsplt.cdk" call part only.
+#
+
+#   ---------------------------------- remove splitted variables
+.     delsplt.cdk
+if [ "$tnoprint" != on -a "$rcm" != on ] ; then
+      access xpfile ${flabel}xp na
+#   ---------------------------------- print out zonal cross-section values.
+#   ---------------------------------- primary fields and eddy variances.
+      xfind xpfile q qs2 qp2 t ts2 tp2 u us2 up2 v vs2 vp2 z zs2 zp2
+
+      zxprint q
+      zxprint qs2
+      zxprint qp2
+      rm q qs2 qp2
+
+      xlin t tc
+      zxlook tc
+      zxprint ts2
+      zxprint tp2
+      rm t tc ts2 tp2
+
+      zxlook u
+      zxprint us2
+      zxprint up2
+      rm u us2 up2
+
+      zxprint v
+      zxprint vs2
+      zxprint vp2
+      rm v vs2 vp2
+
+      zxprint z
+      zxprint zs2
+      zxprint zp2
+      rm z zs2 zp2
+#   ---------------------------------- meridional transport.
+      xfind xpfile qsvs qpvp tsvs tpvp usvs upvp zsvs zpvp
+
+      zxprint qsvs
+      zxprint qpvp
+      rm qsvs qpvp
+
+      zxprint tsvs
+      zxprint tpvp
+      rm tsvs tpvp
+
+      zxprint usvs
+      zxprint upvp
+      rm usvs upvp
+
+      zxprint zsvs
+      zxprint zpvp
+      rm zsvs zpvp
+
+#   ---------------------------------- vertical transport.
+      if [ "$wxstats" = on ] ; then
+         xfind xpfile w ws2 wp2 qsws qpwp tsws tpwp usws upwp vsws vpwp zsws zpwp
+
+         zxprint w
+         zxprint ws2
+         zxprint wp2
+         rm w ws2 wp2
+
+         zxprint qsws
+         zxprint qpwp
+         rm qsws qpwp
+
+         zxprint tsws
+         zxprint tpwp
+         rm tsws tpwp
+
+         zxprint usws
+         zxprint upwp
+         rm usws upwp
+
+         zxprint vsws
+         zxprint vpwp
+         rm vsws vpwp
+
+         zxprint zsws
+         zxprint zpwp
+         rm zsws zpwp
+      fi
+#   ---------------------------------- invntry of all 3 diagnostic files.
+      invntry xpfile
+
+      access gpfile ${flabel}gp na
+      invntry gpfile
+
+      access spfile ${flabel}sp na
+      invntry spfile
+fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+end_of_data
+#   ---------------------------------- append to the first card using a loop.
+loopline='echo "\"         MODEL$counter    = \${model$counter}\"" >>Input_Cards'
+. looper.cdk
+
+                                       #now the rest of the input cards.
+cat >> Input_Cards <<end_of_data
+0 CLEANUP -------------------------------------------------------------- CLEANUP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$tnoprint" != on ] ; then
+XFIND.        (Q)R
+XFIND.        (Q*Q*)R
+XFIND.        (Q"Q")R
+XFIND.        (T)R
+XFIND.        (T*T*)R
+XFIND.        (T"T")R
+XFIND.        (U)R
+XFIND.        (U*U*)R
+XFIND.        (U"U")R
+XFIND.        (V)R
+XFIND.        (V*V*)R
+XFIND.        (V"V")R
+XFIND.        (GZ)R
+XFIND.        (GZ*GZ*)R
+XFIND.        (GZ"GZ")R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$pooled" = on ] ; then
+ZXPRINT.   SHUM
+else
+ZXPRINT.      Q
+fi
+    RUN $run.  DAYS $days.  SPECIFIC HUMIDITY  (Q)R.  UNITS GM/GM.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Q*Q*
+    RUN $run.  DAYS $days.  STANDING EDDY VARIANCE (Q*Q*)R.  UNITS (GM/GM)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Q"Q"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY VARIANCE (Q+Q+)R.  UNITS (GM/GM)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.0E0 -2.7316E2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOK     (T)R$plv      1.E1      1.E0   22   33$kax$kin
+    RUN $run.  DAYS $days.  TEMPERATURE  (T)R.  UNITS  DEG K.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   T*T*
+    RUN $run.  DAYS $days.  STANDING EDDY VARIANCE (T*T*)R.  UNITS (DEG K)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   T"T"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY VARIANCE (T+T+)R.  UNITS (DEG K)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXLOOK     (U)R$plv      5.E0      1.E0   22   33$kax$kin
+    RUN $run ZONAL VELOCITY  (U)R.  UNITS  M/SEC.   DAYS $days.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   U*U*
+    RUN $run.  DAYS $days.  STANDING EDDY VARIANCE (U*U*)R. UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   U"U"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY VARIANCE (U+U+)R. UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.      V
+    RUN $run.  DAYS $days.  MERIDIONAL VELOCITY (V)R.  UNITS  M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   V*V*
+    RUN $run.  DAYS $days.  STANDING EDDY VARIANCE (V*V*)R.  UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   V"V"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY VARIANCE (V+V+)R.  UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$pooled" = on ] ; then
+ZXPRINT.    PHI
+else
+ZXPRINT.     GZ
+fi
+    RUN $run.  DAYS $days.  GEOPOTENTIAL (GZ)R.  UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Z*Z*
+    RUN $run.  DAYS $days.  STANDING EDDY VARIANCE (GZ*GZ*)R. UNITS (M/SEC)4.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Z"Z"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY VARIANCE (GZ+GZ+)R. UNITS (M/SEC)4.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q*V*)R
+XFIND.        (Q"V")R
+XFIND.        (T*V*)R
+XFIND.        (T"V")R
+XFIND.        (U*V*)R
+XFIND.        (U"V")R
+XFIND.        (GZ*V*)R
+XFIND.        (GZ"V")R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Q*V*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (Q*V*)R.  UNITS (M/SEC).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Q"V"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (Q+V+)R.  UNITS (M/SEC).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   T*V*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (T*V*)R. UNITS (DEG*M/SEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   T"V"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (T+V+)R. UNITS(DEG*M/SEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   U*V*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (U*V*)R.  UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   U"V"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (U+V+)R.  UNITS (M/SEC)2.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Z*V*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (GZ*V*)R.  UNITS (M/SEC)3.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Z"V"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (GZ+V+)R. UNITS (M/SEC)3.
+if [ "$wxstats" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (W)R
+XFIND.        (W*W*)R
+XFIND.        (W"W")R
+XFIND.        (Q*W*)R
+XFIND.        (Q"W")R
+XFIND.        (T*W*)R
+XFIND.        (T"W")R
+XFIND.        (U*W*)R
+XFIND.        (U"W")R
+XFIND.        (V*W*)R
+XFIND.        (V"W")R
+XFIND.        (GZ*W*)R
+XFIND.        (GZ"W")R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$pooled" = on ] ; then
+ZXPRINT.   OMEG
+else
+ZXPRINT.      W
+fi
+    RUN $run.  DAYS $days.  VERTICAL PRESSURE VELOCITY (W)R.  UNITS N/M2*SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   W*W*
+    RUN $run.  DAYS $days.  STANDING EDDY VARIANCE (W*W*)R. UNITS (N/M2*SEC)2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   W"W"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY VARIANCE (W+W+)R. UNITS (N/M2*SEC)2
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Q*W*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (Q*W*)R. UNITS N/M2*SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Q"W"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (Q+W+)R. UNITS N/M2*SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   T*W*
+ RUN $run. DAYS $days.  STANDING EDDY TRANSPORT (T*W*)R. UNITS N*DEG/(M2*SEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   T"W"
+ RUN $run. DAYS $days.  TRANSIENT EDDY TRANSPORT (T+W+)R. UNITS N*DEG/(M2*SEC)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   U*W*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (U*W*)R. UNITS N/(M*SEC2).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   U"W"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (U+W+)R. UNITS N/(M*SEC2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   V*W*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (V*W*)R. UNITS N/(M*SEC2).
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   V"W"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (V+W+)R. UNITS N/(M*SEC2)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Z*W*
+    RUN $run.  DAYS $days.  STANDING EDDY TRANSPORT (GZ*W*)R.  UNITS N/SEC3.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPRINT.   Z"W"
+    RUN $run.  DAYS $days.  TRANSIENT EDDY TRANSPORT (GZ+W+)R.  UNITS N/SEC3.
+fi
+fi
+end_of_data
+
+. endjcl.cdk

@@ -1,0 +1,762 @@
+#deck amipsta
+jobname=amipsta ; time=$stime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   support up to 100 pressure levels
+#   modify to use new getmtpj.cdk.
+#                  amipsta             ML. EC. Jun 23/97 - dl.
+#   ---------------------------------- PCMDI statistics.
+#                                      First fields already diagnosed.
+#                                      These fields are not to be plotted out.
+#
+      access gp ${flabel}gp
+      xfind gp hfs
+      xfind gp qfsmks
+      xfind gp ufs
+      xfind gp vfs
+      xfind gp pcpmks
+      xlin qfsmks qfs
+      xlin pcpmks pcp
+      rm qfsmks pcpmks
+      xfind gp cldt
+      xfind gp cft
+      xfind gp fsg
+      xfind gp flg
+      xfind gp fsag
+      xfind gp flag
+      xlin flag olr
+      rm flag
+      xfind gp sno
+
+.     ggfiles.cdk
+#   ---------------------------------- Calculate ground water statistics.
+ccc   select npakgg gtk stk wf wl
+ccc   select npakgg pveg sveg soil gc
+      hydflds pveg sveg soil gc wcap eslp smsk
+      rm pveg sveg soil gc eslp smsk
+      mlt wl wcap wl1
+      mlt wf wcap wf1
+      rm wl wf wcap
+      xlin wl1 wlam
+      xlin wf1 wfam
+      timavg wlam wla
+      timavg wfam wfa
+      rm wl1 wf1 wlam wfam
+#   ---------------------------------- Convert ground temperatures to degrees c.
+#                                      Calculate monthly mean of daily variance.
+      xlin gtk gtm
+      timavg gtm gt
+      bins gtm gtmbin
+      timdev gtmbin gt gtp
+      cp gtp abc
+      timcov gtp abc def
+      newnam def gtvar
+      rm gtk gtm gtmbin gtp abc def
+#   ---------------------------------- Convert screen temperatures to degrees c.
+#                                      Calculate monthly mean of daily variance.
+      xlin stk stm
+      timavg stm st
+      bins stm stmbin
+      timdev stmbin st stp
+      cp stp abc
+      timcov stp abc def
+      newnam def stvar
+      rm stk stm stmbin stp abc def
+#   ---------------------------------- Calculate mean sea-level pressure.
+#                                      Calculate monthly mean of daily variance.
+.     spfiles.cdk
+.     getmtpj.cdk
+#
+      gsmslph gstemp gslnsp gsphis pmslm
+      rm sses gses gstemp gsphis
+      timavg pmslm pmsl
+      bins pmslm pmslbin
+      timdev pmslbin pmsl pmslp
+      cp pmslp abc
+      timcov pmslp abc def
+      newnam def pmslvar
+      rm pmslm pmslbin pmslp abc def
+#   ---------------------------------- Calculate 500 mb height  m  and
+#                                      primary variables at 200 850 mb.
+#                                      calculate monthly means of daily
+#                                      variances.
+      xlin gpphi gpz
+ccc   select gpz z200m
+ccc   select gpz z500m
+ccc   select gpz z850m
+      rm gpphi gpz
+      timavg z200m z200
+      timavg z500m z500
+      timavg z850m z850
+      bins z200m z2mbin
+      bins z500m z5mbin
+      bins z850m z8mbin
+      rm z200m z500m z850m
+      timdev z2mbin z200 z200p
+      timdev z5mbin z500 z500p
+      timdev z8mbin z850 z850p
+      rm z2mbin z5mbin z8mbin
+      cp z200p abc200
+      cp z500p abc500
+      cp z850p abc850
+      timcov z200p abc200 def200
+      timcov z500p abc500 def500
+      timcov z850p abc850 def850
+      rm z200p z500p z850p abc200 abc500 abc850
+      newnam def200 zvar200
+      newnam def500 zvar500
+      newnam def850 zvar850
+      rm def200 def500 def850
+
+      xlin gpt gptc
+ccc   select gptc t200m
+ccc   select gptc t850m
+      rm gpt gptc
+      timavg t200m t200
+      timavg t850m t850
+      bins t200m t2mbin
+      bins t850m t8mbin
+      rm t200m t850m
+      timdev t2mbin t200 t200p
+      timdev t8mbin t850 t850p
+      rm t2mbin t8mbin
+      cp t200p abc200
+      cp t850p abc850
+      timcov t200p abc200 def200
+      timcov t850p abc850 def850
+      rm t200p t850p abc200 abc850
+      newnam def200 tvar200
+      newnam def850 tvar850
+      rm def200 def850
+
+      xlin gpq gpqc
+ccc   select gpqc q200m
+ccc   select gpqc q850m
+      rm gpq gpqc
+      timavg q200m q200
+      timavg q850m q850
+      bins q200m q2mbin
+      bins q850m q8mbin
+      rm q200m q850m
+      timdev q2mbin q200 q200p
+      timdev q8mbin q850 q850p
+      rm q2mbin q8mbin
+      cp q200p abc200
+      cp q850p abc850
+      timcov q200p abc200 def200
+      timcov q850p abc850 def850
+      rm q200p q850p abc200 abc850
+      newnam def200 qvar200
+      newnam def850 qvar850
+      rm def200 def850
+
+ccc   select npaksp ssvort ssdiv
+      cwinds ssvort ssdiv ssbigu ssbigv
+      cofagg ssbigu gsu
+      cofagg ssbigv gsv
+      gsapl gsu gslnsp gpu
+      gsapl gsv gslnsp gpv
+      rm ssvort ssdiv ssbigu ssbigv gsu gsv
+ccc   select gpu u200m
+ccc   select gpu u850m
+      rm gpu
+      timavg u200m u200
+      timavg u850m u850
+      bins u200m u2mbin
+      bins u850m u8mbin
+      timdev u2mbin u200 u200p
+      timdev u8mbin u850 u850p
+      rm u2mbin u8mbin
+      cp u200p abc200
+      cp u850p abc850
+      timcov u200p abc200 def200
+      timcov u850p abc850 def850
+      rm u200p u850p abc200 abc850
+      newnam def200 uvar200
+      newnam def850 uvar850
+      rm def200 def850
+
+ccc   select gpv v200m
+ccc   select gpv v850m
+      rm gpv
+      timavg v200m v200
+      timavg v850m v850
+      bins v200m v2mbin
+      bins v850m v8mbin
+      timdev v2mbin v200 v200p
+      timdev v8mbin v850 v850p
+      rm v2mbin v8mbin
+      cp v200p abc200
+      cp v850p abc850
+      timcov v200p abc200 def200
+      timcov v850p abc850 def850
+      rm v200p v850p abc200 abc850
+      newnam def200 vvar200
+      newnam def850 vvar850
+      rm def200 def850
+#   ---------------------------------- Streamfunction and velocity potential.
+      gwtqd u200m v200m vor200 div200
+      gwtqd u850m v850m vor850 div850
+      splinv vor200 npsi200
+      splinv div200 nchi200
+      splinv vor850 npsi850
+      splinv div850 nchi850
+      rm u200m v200m u850m v850m vor200 div200 vor850 div850
+      xlin npsi200 spsi200
+      xlin nchi200 schi200
+      xlin npsi850 spsi850
+      xlin nchi850 schi850
+      rm npsi200 nchi200 npsi850 nchi850
+      cofagg spsi200 p200mu
+      cofagg schi200 c200mu
+      cofagg spsi850 p850mu
+      cofagg schi850 c850mu
+      rm spsi200 schi200 spsi850 schi850
+      xlin p200mu p200m
+      xlin c200mu c200m
+      xlin p850mu p850m
+      xlin c850mu c850m
+      rm p200mu c200mu p850mu c850mu
+
+      timavg p200m p200
+      timavg p850m p850
+      bins p200m p2mbin
+      bins p850m p8mbin
+      rm p200m p850m
+      timdev p2mbin p200 p200p
+      timdev p8mbin p850 p850p
+      rm p2mbin p8mbin
+      cp p200p abc200
+      cp p850p abc850
+      timcov p200p abc200 def200
+      timcov p850p abc850 def850
+      rm p200p p850p abc200 abc850
+      newnam def200 pvar200
+      newnam def850 pvar850
+      rm def200 def850
+
+      timavg c200m c200
+      timavg c850m c850
+      bins c200m c2mbin
+      bins c850m c8mbin
+      rm c200m c850m
+      timdev c2mbin c200 c200p
+      timdev c8mbin c850 c850p
+      rm c2mbin c8mbin
+      cp c200p abc200
+      cp c850p abc850
+      timcov c200p abc200 def200
+      timcov c850p abc850 def850
+      rm c200p c850p abc200 abc850
+      newnam def200 cvar200
+      newnam def850 cvar850
+      rm def200 def850
+#   ---------------------------------- Vertically-integrated precipitable water.
+      vsinth gsshum gslnsp iqog
+      expone gslnsp sfpr
+      psmlt sfpr iqog iqpsog
+      timavg iqpsog pcpwat1
+      newnam pcpwat1 pcpwat
+      rm gsshum gslnsp iqog sfpr iqpsog pcpwat1
+#   ---------------------------------- Zonal statistics.
+#                                       Remove 900 950 mb levels.
+      access xpfile ${flabel}xp
+      enleve xpfile xp
+      rm xpfile
+      xfind xp rzttk
+      xlin rzttk rztt
+      rm rzttk
+      xfind xp rztqu
+      xlin rztqu rztq
+      rm rztqu
+      xfind xp zdel
+      xfind xp rztu
+      xfind xp rztv
+      xfind xp rztrh
+      xfind xp rztcld
+      mlt rztv zdel dv
+      zxpsi dv rztpsiu
+      xlin rztpsiu rztpsi
+      rm zdel dv rztpsiu
+#   ---------------------------------- Plot each field if required.
+      if [ "$amiplot" = on ] ; then
+         libncar plunit=$plunit
+.        plotid.cdk
+         ggplot wla
+         ggplot wfa
+         ggplot gt
+         sqroot gtvar gtsd
+         ggplot gtsd
+         rm gtsd
+         ggplot st y
+         sqroot stvar stsd
+         ggplot stsd
+         rm stsd
+         ggplot pmsl
+         sqroot pmslvar pmslsd
+         ggplot pmslsd
+         rm pmslsd
+         ggplot pcpwat
+         ggplot z200
+         ggplot z500
+         ggplot z850
+         sqroot zvar200 zsd200
+         sqroot zvar500 zsd500
+         sqroot zvar850 zsd850
+         ggplot zsd200
+         ggplot zsd500
+         ggplot zsd850
+         rm zsd200 zsd500 zsd850
+         ggplot t200
+         ggplot t850
+         sqroot tvar200 tsd200
+         sqroot tvar850 tsd850
+         ggplot tsd200
+         ggplot tsd850
+         rm tsd200 tsd850
+         ggplot q200
+         ggplot q850
+         sqroot qvar200 qsd200
+         sqroot qvar850 qsd850
+         ggplot qsd200
+         ggplot qsd850
+         rm qsd200 qsd850
+         square u200 u2002
+         square v200 v2002
+         add u2002 v2002 w2002
+         sqroot w2002 av200
+         ggplot av200 u200 v200
+         rm u2002 v2002 w2002 av200
+         square u850 u8502
+         square v850 v8502
+         add u8502 v8502 w8502
+         sqroot w8502 av850
+         ggplot av850 u850 v850
+         rm u8502 v8502 w8502 av850
+         sqroot uvar200 usd200
+         sqroot uvar850 usd850
+         sqroot vvar200 vsd200
+         sqroot vvar850 vsd850
+         ggplot usd200
+         ggplot usd850
+         ggplot vsd200
+         ggplot vsd850
+         rm usd200 usd850 vsd200 vsd850
+         sqroot pvar200 psd200
+         sqroot pvar850 psd850
+         sqroot cvar200 csd200
+         sqroot cvar850 csd850
+         ggplot p200
+         ggplot p850
+         ggplot c200
+         ggplot c850
+         ggplot psd200
+         ggplot psd850
+         ggplot csd200
+         ggplot csd850
+         rm psd200 psd850 csd200 csd850
+
+         zxplot rztrh
+         zxplot rztcld
+         zxplot rztpsi
+.        plotid.cdk
+.        plot.cdk
+      fi
+#   ---------------------------------- Join up files.
+      joinup big1 hfs qfs ufs vfs pcp cldt cft
+      joinup big2 fsg flg fsag olr sno wla wfa
+      joinup big3 gt gtvar st stvar pmsl pmslvar pcpwat
+      joinup big4 z200 z500 z850 zvar200 zvar500 zvar850
+      joinup big5 t200 t850 tvar200 tvar850 q200 q850 qvar200 qvar850
+      joinup big6 u200 u850 uvar200 uvar850 v200 v850 vvar200 vvar850
+      joinup big7 p200 p850 pvar200 pvar850 c200 c850 cvar200 cvar850
+      joinup big8 rztt rztq rztu rztv rztrh rztcld rztpsi
+      rm hfs qfs ufs vfs pcp cldt cft
+      rm fsg flg fsag olr sno wla wfa
+      rm gt gtvar st stvar pmsl pmslvar pcpwat
+      rm z200 z500 z850 zvar200 zvar500 zvar850
+      rm t200 t850 tvar200 tvar850 q200 q850 qvar200 qvar850
+      rm u200 u850 uvar200 uvar850 v200 v850 vvar200 vvar850
+      rm p200 p850 pvar200 pvar850 c200 c850 cvar200 cvar850
+      rm rztt rztq rztu rztv rztrh rztcld rztpsi
+      joinup big big1 big2 big3 big4 big5 big6 big7 big8
+      rm big1 big2 big3 big4 big5 big6 big7 big8
+      repack big bigu
+      rm big
+      ggstat bigu
+      save bigu ${flabel}_amip
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 AMIPSTA -------------------------------------------------------------- AMIPSTA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        HFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        QFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        UFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        VFS
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        PCP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         8.64E4        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.         8.64E4        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        CLDT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        CFT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FSG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FLG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FSAG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        FLAG
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.  OLR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME   GT   ST   WF   WL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT NPAKGG   $t1 $t2 $t3 LEVS    1    1 NAME PVEG SVEG SOIL   GC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            0.1        0.  WLA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            0.1        0.  WFA
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.    GTVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.    STVR
+. getmtpd.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSMSLPH.       .0065    0$lay$coord$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.    PSVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.        1.02E-1        0.    Z
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  200  200 NAME    Z
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  500  500 NAME    Z
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  850  850 NAME    Z
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     ZVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     ZVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     ZVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  200  200 NAME TEMP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  850  850 NAME TEMP
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     TVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     TVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1000.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  200  200 NAME SHUM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  850  850 NAME SHUM
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     QVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     QVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME VORT  DIV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG.   $lon$lat    1$npg
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  200  200 NAME    U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  850  850 NAME    U
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     UVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     UVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  200  200 NAME    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT.   STEPS $t1 $t2 $t3 LEVS  850  850 NAME    V
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     VVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     VVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GWTQD     $lrt$lmt$typ    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.  PSI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.  CHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.  PSI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.            -1.        0.  CHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.E-6        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.E-6        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.E-6        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.E-6        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     PVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     PVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+BINS.         4
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     CVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.     CVR
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+VSINT/H.   HALF 10.197671$lay$coord$topsig$plid
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+NEWNAM.    PWAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ENLEVE    STEPS         1 999999999    1 LEVS  900  950 NAME  ALL
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (T)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.             1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (Q)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1000.        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ($d)
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (U)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (V)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (RH)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        (CLD)R
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN.          1.E-9        0.
+if [ "$amiplot" = on ] ; then
+. headfram.cdk
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.      100.       10.0${b}8
+  RUN $run.  DAYS $days.   WLA.  UNITS CMS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.      100.       10.0${b}8
+  RUN $run.  DAYS $days.   WFA.  UNITS CMS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -100.       50.        5.0${b}8
+  RUN $run.  DAYS $days.   GROUND TEMPERATURE.  UNITS DEGC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.       50.        1.0${b}8
+  RUN $run.  DAYS $days.   GROUND TEMPERATURE DAILY SD. UNITS DEGC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.     -100.       50.        5.0${b}8
+  RUN $run.  DAYS $days.   SCREEN TEMPERATURE.  UNITS DEGC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.       50.        1.0${b}8
+  RUN $run.  DAYS $days.   SCREEN TEMPERATURE DAILY SD. UNITS DEGC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT             0 NEXT    1    0        1.      500.     1200.        5.0${b}8
+   RUN $run. DAYS $days.   MSLP.  UNITS MBS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT             0 NEXT    1    0        1.        0.      100.        5.0${b}8
+   RUN $run. DAYS $days.   MSLP DAILY SD.  UNITS MBS.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.            0 NEXT    1    0        1.        0.       50.        5.0${b}8
+  RUN $run.  DAYS $days.   VERTICALLY-INTEGRATED PRECIPITABLE WATER. UNITS MM.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1    Z  200$map       0.1      800.     1500.       20.0${b}8
+    RUN $run.  DAYS $days.    200 MB HEIGHT Z.  UNITS DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1    Z  500$map       0.1      400.      600.       10.0${b}8
+    RUN $run.  DAYS $days.    500 MB HEIGHT Z.  UNITS DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1    Z  850$map       0.1      100.      300.       10.0${b}8
+    RUN $run.  DAYS $days.    850 MB HEIGHT Z.  UNITS DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  ZVR  200$map       0.1        0.      100.        2.0${b}8
+    RUN $run.  DAYS $days.    200 MB (Z+Z+)**1/2.  UNITS  DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  ZVR  500$map       0.1        0.      100.        2.0${b}8
+    RUN $run.  DAYS $days.    500 MB (Z+Z+)**1/2.  UNITS  DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT            -1  ZVR  850$map       0.1        0.      100.        2.0${b}8
+    RUN $run.  DAYS $days.    850 MB (Z+Z+)**1/2.  UNITS DECAMETRES.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 TEMP  200$map        1.     -100.      100.        5.0${b}8
+ RUN $run. DAYS $days.  TEMPERATURE T AT 200 MBS.  UNITS DEG. C
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 TEMP  850$map        1.     -100.      100.        5.0${b}8
+ RUN $run. DAYS $days.  TEMPERATURE T AT 850 MBS.  UNITS DEG. C
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  TVR  200$map        1.        0.      100.        1.0${b}8
+ RUN $run. DAYS $days.  TEMPERATURE SD AT 200 MBS.  UNITS DEG. C
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  TVR  850$map        1.        0.      100.        1.0${b}8
+ RUN $run. DAYS $days.  TEMPERATURE SD AT 850 MBS.  UNITS DEG. C
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 SHUM  200$map        1.        0.        1.     0.0250${b}8
+ RUN $run. DAYS $days.  SPECIFIC HUMIDITY Q AT 200 MBS.  UNITS G/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1 SHUM  850$map        1.        0.       20.        1.0${b}8
+ RUN $run. DAYS $days.  SPECIFIC HUMIDITY Q AT 850 MBS.  UNITS G/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  QVR  200$map        1.        0.        1.     0.0250${b}8
+ RUN $run. DAYS $days.  SPECIFIC HUMIDITY SD AT 200 MBS.  UNITS G/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  QVR  850$map        1.        0.       20.        1.0${b}8
+ RUN $run. DAYS $days.  SPECIFIC HUMIDITY SD AT 850 MBS.  UNITS G/KG.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1   -1  200$map        1.        0.      100.       10.2${b}8
+RUN $run. DAYS $days. AMPLITUDE OF MEAN WIND AT 200 MBS. UNITS M/SEC
+                  1.        0.       50.$ncx$ncy
+                  VECPLOT OF (U,V).                  UNITS M/SEC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1   -1  850$map        1.        0.       50.        5.2${b}8
+RUN $run. DAYS $days. AMPLITUDE OF MEAN WIND AT 850 MBS. UNITS M/SEC
+                  1.        0.       10.$ncx$ncy
+                  VECPLOT OF (U,V).                  UNITS M/SEC
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  UVR  200$map        1.        0.      100.        5.0${b}8
+ RUN $run. DAYS $days.  ZONAL WIND SD AT 200 MBS.  UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  UVR  850$map        1.        0.      100.        5.0${b}8
+ RUN $run. DAYS $days.  ZONAL WIND SD AT 850 MBS.  UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  VVR  200$map        1.        0.      100.        5.0${b}8
+ RUN $run. DAYS $days.  MERIDIONAL WIND SD AT 200 MBS.  UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  VVR  850$map        1.        0.      100.        5.0${b}8
+ RUN $run. DAYS $days.  MERIDIONAL WIND SD AT 850 MBS.  UNITS M/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  PSI  200$map        1.     -200.      200.       10.0${b}8
+ RUN $run. DAYS $days.  STREAMFUNCTION AT 200 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  PSI  850$map        1.     -200.      200.       10.0${b}8
+ RUN $run. DAYS $days.  STREAMFUNCTION AT 850 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  CHI  200$map        1.     -100.      100.        1.0${b}8
+ RUN $run. DAYS $days.  VELOCITY POTENTIAL AT 200 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  CHI  850$map        1.     -100.      100.        1.0${b}8
+ RUN $run. DAYS $days.  VELOCITY POTENTIAL AT 850 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  PVR  200$map        1.        0.      100.        5.0${b}8
+ RUN $run. DAYS $days.  STREAMFUNCTION SD AT 200 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  PVR  850$map        1.        0.      100.        5.0${b}8
+ RUN $run. DAYS $days.  STREAMFUNCTION SD AT 850 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  CVR  200$map        1.        0.      100.        1.0${b}8
+ RUN $run. DAYS $days.  VELOCITY POTENTIAL SD AT 200 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+GGPLOT.           -1  CVR  850$map        1.        0.      100.        1.0${b}8
+ RUN $run. DAYS $days.  VELOCITY POTENTIAL SD AT 850 MBS.  UNITS 1.E6*M2/SEC.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1     1.0E2     -200.      100.     1.0E1    0$kin
+  RUN $run.  DAYS $days.  RELATIVE HUMIDITY (RH)R.  UNITS PERCENTAGE.
+                 90.      -90.     $p01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.        0.        1.     1.E-1    0$kin
+  RUN $run.  DAYS $days.  CLOUDINESS (CLD)R.
+                 90.      -90.     $p01     1000.    0
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXPLOT.    NEXT    0    0   -1        1.     -200.      200.       20.    0$kin
+  RUN $run.  DAYS $days.  MASS STREAM FUNCTION PSI.  UNITS 1.E9*KG/SEC.
+                 90.      -90.     $p01     1000.    0
+. tailfram.cdk
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+REPACK.       1
+
+end_of_data
+
+. endjcl.cdk

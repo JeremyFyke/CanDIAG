@@ -1,0 +1,11 @@
+#comdeck sstemp
+#                  sstemp               ml. - dl - jun 96 --------------- sstemp
+#   ----------------------------------- gets model  spectral  temperature.
+#                                       renamed from getmtj.cdk.
+      if [ "$gcmtsav" = on ] ; then
+ccc      select npaksp sstemp
+      else
+ccc      select npaksp ssphi
+         ctemps ssphis ssphi sstemp
+      fi
+#   ..................................................................... sstemp

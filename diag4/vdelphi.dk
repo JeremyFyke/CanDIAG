@@ -1,0 +1,66 @@
+#deck vdelphi
+jobname=vdelp ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+#   sk: rewrite for new timavg.
+#                  vdelphi             D Neelin,BD.,EC. oct 3/96 - dl.
+#   ---------------------------------- Calculates timavg  v" dot grad phi"
+#                                      and saves it as v".delgz" for ape-ke
+#                                      conversions.
+
+      access oldgp ${flabel}gp
+      xfind  oldgp del
+#   ---------------------------------- access other files.
+      access spvort ${flabel}_spvr
+      access spdiv  ${flabel}_spdiv
+      access spphi  ${flabel}_spz
+
+      cwinds spvort spdiv   spbigu spbigv
+      timavg spbigu tspbigu spbigup
+      timavg spbigv tspbigv spbigvp
+      timavg spphi  tspphi  spphip
+
+#   ---------------------------------- compute spectral timavg  "v dot grad phi"
+#                                      and look at it's zonal values.
+      spvdgx  spbigup spbigvp spphip spvdz
+      timavg  spvdz   tspvdz
+      cofagg  tspvdz  vdz
+      rzonavg vdz     del     rzvdz
+      zxint   rzvdz
+      rm spbigup spbigvp spphip tspbigu tspbigv \
+         tspphi spbigu spbigv
+
+#   ---------------------------------- save grid v".gradgz".
+      xsave oldgp vdz newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS   = $days
+         RUN    = $run
+         FLABEL = $flabel
+         MODEL1 = $model1
+         T1     = $t1
+         T2     = $t2
+         T3     =      $t3
+0 VDELPHI -------------------------------------------------------------- VDELPHI
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         $d
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SPVDGX    $lat$lon
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+COFAGG    $lon$lat
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ZXINT     .101976716
+  RUN $run      V+ . DEL( GZ+ ) . DAYS $days .
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE         V".DELGZ"
+NEWNAM     VDGZ
+end_of_data
+
+. endjcl.cdk

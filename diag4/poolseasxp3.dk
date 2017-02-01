@@ -1,0 +1,137 @@
+#deck poolseasxp3
+jobname=poolseasxp3; time=$stime; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#
+#                  poolseasxp3         sk. Feb 27/03 - sk. fix DATA DESCRIPTION
+#   ---------------------------------- seasonal pooling of zonal averages.
+#                                      Pool up to 12 consecutive diagn. files.
+#                                      Input parameters ml01,...,ml12 specify
+#                                      the month length.
+#                                      The variable 'poolsubset' may contain
+#                                      a subset of variables to be pooled.
+#                                      Variable names must be separated by the
+#                                      semicolon ';'. Double quotes '"' must be
+#                                      protected by the backslash '\'. 
+#                                      If not defined, all variables are pooled.
+#                                      The variable 'poolabort' controls the
+#                                      abort behaviour of the deck. If 
+#                                      'poolabort=off', it will continue even if
+#                                      some variables are missing in some files.
+#                                      Otherwise it will abort (the default
+#                                      setting).
+#
+
+#   ---------------------------------- check the number of input files
+      if [ $join -gt 12 ] ; then
+        echo " *** ERROR in poolseasxp3.dk: number of files must be <= 12."
+        exit 1
+      fi
+#   ---------------------------------- check 'poolabort'
+#                                      (default is strict behaviour)
+      if [ "$poolabort" != "off" ] ; then
+        pool_abort="  1"
+      else
+        pool_abort="  0"
+      fi
+#   ---------------------------------- set pooling type (seasonal zonal)
+      pool_type=" 3"
+
+#   ---------------------------------- access xp files
+.     xpattach.cdk
+#   ---------------------------------- accumulate input card for 'pool'
+      pool_files=""
+      n=1
+      echo "          ${pool_abort}${pool_type}" > .pool_input_card
+      echo "              DATA DESCRIPTION" > .modinfo_input_card
+      pool_input_card="          "
+      while [ $n -le $join ] ; do
+        eval ml=\$ml$n
+#                                      check for ml0?, if ml? is undefined
+        if [ $n -le 9 -a "0$ml" = "0" ] ; then
+          eval ml=\$ml0$n
+        fi
+#                                      abort if ml is undefined
+        if [ "0$ml" = "0" ] ; then
+          echo " *** ERROR in poolseas3.dk: undefined month length."
+          echo " *** Use parameters ml01, ml02, ..., to define month length."
+          exit 1
+        fi
+        pool_input_card=${pool_input_card}`echo "     $ml" | tail -6c`
+        pool_files="$pool_files xp$n"
+	set +e
+	remnd=`expr $n % 14`
+#                                      select DATA DESCRIPTION records from xp1
+	if [ $n -eq 1 ] ; then
+	  xfind xp$n modinfo input=.modinfo_input_card
+	  if [ -s modinfo ] ; then 
+	    rm empty
+	    xsave empty modinfo xmodinfo input=.modinfo_input_card
+	  else
+	    echo " *** WARNING in poolseasxp3.dk:"
+	    echo " *** There are no DATA DESCRIPTION records."
+	  fi
+	fi
+#                                      strip off DATA DESCRIPTION records from xp?
+	xdelet xp$n .xp$n input=.modinfo_input_card
+	rm xp$n .xp${n}_Link ; mv .xp$n xp$n
+	set -e
+	if [ $remnd -eq 0 -o $n -eq $join ] ; then
+	  echo "$pool_input_card" >> .pool_input_card
+	  pool_input_card="          "
+	fi
+        n=`expr $n + 1`
+      done
+#   ---------------------------------- select subset if 'poolsubset' is defined
+      if [ "0$poolsubset" != "0" ] ; then
+#                                      determine the number of variables
+        nvar=`echo $poolsubset | tr ';' '\n' | wc -l`
+        if [ $nvar -gt 80 ] ; then
+          echo " *** ERROR in poolseasxp3.dk:"
+          echo " *** number of variables in 'poolsubset' must be <= 80."
+          exit 1
+        fi
+#                                      build input cards for xfind and xsave
+        args=""
+        rm .xfind_input_card .xsave_input_card
+        n=1
+        while [ $n -le $nvar ] ; do
+          var=`echo $poolsubset|cut -f$n -d';'|sed -e's/^ *//g' -e's/ *$//g'`
+#                                      skip empty names
+          if [ "0$var" != "0" ] ; then
+	    echo "              $var"   >> .xfind_input_card
+	    echo "              $var
+" >> .xsave_input_card
+            args="$args v$n"
+          fi
+          n=`expr $n + 1`
+        done
+#                                      select and save requested variables
+        pool_files1=""
+        rm dummy
+        for f in $pool_files ; do
+          rm $args
+          xfind $f    $args     input=.xfind_input_card
+          xsave dummy $args .$f input=.xsave_input_card
+          rm $args
+          pool_files1="$pool_files1 .$f"
+        done
+        pool_files=$pool_files1
+      fi
+#   ---------------------------------- run 'pool' on input files:
+#                                      tavg = output with time averages
+#                                      stdv = output with standard deviations
+#                                      covd = output with daily (co)variances
+#                                      covm = output with monthly (co)variances
+      cat .pool_input_card
+      pool tavg stdv covd covm $pool_files input=.pool_input_card
+
+#   ---------------------------------- save the results
+      joinup newxp xmodinfo tavg stdv covd covm
+      save   newxp ${flabel}xp
+
+end_of_script
+
+. endjcl.cdk

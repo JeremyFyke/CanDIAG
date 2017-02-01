@@ -1,0 +1,236 @@
+#deck zonstat
+jobname=zonstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#   sk: re-write for new timavg/xsave.
+#                  zonstat             gjb., dl, sk - jun 29/2001
+#   ---------------------------------- module to produce zonally averaged statistics
+#                                      from "gp" file.
+
+      access gpfile ${flabel}gp
+      xfind  gpfile beta
+
+#   ---------------------------------- representative zonal means [x]r, [dx/dt]r,
+#                                      [x"x"]r, and [x*x*]r.
+      for x in q t z u v
+      do
+         xfind gpfile x dxdt xp2
+
+         rzonavg x    beta rzx xs rzxs2
+         rzonavg dxdt beta rzdxdt
+         rzonavg xp2  beta rzxp2
+
+         xsave new_xp rzx rzdxdt rzxp2 rzxs2 new.
+         mv new. new_xp
+         mv xs ${x}s
+         rm x dxdt xp2 xs xs2 rzx rzdxdt rzxp2 rzxs2
+      done
+
+      if [ "$wxstats" = on ] ; then
+         xfind gpfile w dwdt wp2
+
+         rzonavg w    beta rzw ws rzws2
+         rzonavg dwdt beta rzdwdt
+         rzonavg wp2  beta rzwp2
+
+         xsave new_xp rzw rzdwdt rzwp2 rzws2 new.
+         mv new. new_xp
+         rm w dwdt wp2 ws2 rzw rzdwdt rzwp2 rzws2
+      fi
+
+#   ---------------------------------- [x'v']r and [x*v*]r.
+      for x in q t z u
+      do
+         xfind   gpfile   xpvp
+         rzonavg xpvp beta rzxpvp
+
+         mlt     ${x}s  vs   xsvs
+         rzonavg xsvs beta rzxsvs
+
+         xsave new_xp rzxpvp rzxsvs new.
+         mv new. new_xp
+         rm xs
+      done
+
+      if [ "$wxstats" = on ] ; then
+#   ---------------------------------- [x'w']r and [x*w*]r.
+         for x in q t z u v
+         do
+            xfind   gpfile   xpwp
+            rzonavg xpwp beta rzxpwp
+
+            mlt     ${x}s  ws   xsws
+            rzonavg xsws beta rzxsws
+
+            xsave new_xp rzxpwp rzxsws new.
+            mv new. new_xp
+            rm xs
+         done
+      fi
+
+#   ---------------------------------- finally save the results.
+      access oldxp ${flabel}xp na
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp na
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+0 ZONSTAT--------------------------------------------------------------- ZONSTAT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        B
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q
+XFIND.        DQ/DT
+XFIND.        Q"Q"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (Q)R
+NEWNAM.       Q
+XSAVE.        (DQ/DT)R
+NEWNAM.    Q/DT
+XSAVE.        (Q"Q")R
+NEWNAM.
+XSAVE.        (Q*Q*)R
+NEWNAM.    Q*Q*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T
+XFIND.        DT/DT
+XFIND.        T"T"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (T)R
+NEWNAM.       T
+XSAVE.        (DT/DT)R
+NEWNAM.    T/DT
+XSAVE.        (T"T")R
+NEWNAM.
+XSAVE.        (T*T*)R
+NEWNAM.    T*T*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GZ
+XFIND.        DGZ/DT
+XFIND.        GZ"GZ"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (GZ)R
+NEWNAM.      GZ
+XSAVE.        (DGZ/DT)R
+NEWNAM.    Z/DT
+XSAVE.        (GZ"GZ")R
+NEWNAM.
+XSAVE.        (GZ*GZ*)R
+NEWNAM.    Z*Z*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U
+XFIND.        DU/DT
+XFIND.        U"U"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (U)R
+NEWNAM.
+XSAVE.        (DU/DT)R
+NEWNAM.    U/DT
+XSAVE.        (U"U")R
+NEWNAM.
+XSAVE.        (U*U*)R
+NEWNAM.    U*U*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V
+XFIND.        DV/DT
+XFIND.        V"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (V)R
+NEWNAM.
+XSAVE.        (DV/DT)R
+NEWNAM.    V/DT
+XSAVE.        (V"V")R
+NEWNAM.
+XSAVE.        (V*V*)R
+NEWNAM.    V*V*
+if [ "$wxstats" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        W
+XFIND.        DW/DT
+XFIND.        W"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (W)R
+NEWNAM.       W
+XSAVE.        (DW/DT)R
+NEWNAM.    W/DT
+XSAVE.        (W"W")R
+NEWNAM.
+XSAVE.        (W*W*)R
+NEWNAM.    W*W*
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (Q"V")R
+NEWNAM.
+XSAVE.        (Q*V*)R
+NEWNAM.    Q*V*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (T"V")R
+NEWNAM.
+XSAVE.        (T*V*)R
+NEWNAM.    T*V*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GZ"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (GZ"V")R
+NEWNAM.
+XSAVE.        (GZ*V*)R
+NEWNAM.    Z*V*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (U"V")R
+NEWNAM.
+XSAVE.        (U*V*)R
+NEWNAM.    U*V*
+if [ "$wxstats" = on ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        Q"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (Q"W")R
+NEWNAM.
+XSAVE.        (Q*W*)R
+NEWNAM.    Q*W*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        T"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (T"W")R
+NEWNAM.
+XSAVE.        (T*W*)R
+NEWNAM.    T*W*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GZ"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (GZ"W")R
+NEWNAM.
+XSAVE.        (GZ*W*)R
+NEWNAM.    Z*W*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (U"W")R
+NEWNAM.
+XSAVE.        (U*W*)R
+NEWNAM.    U*W*
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        V"W"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XSAVE.        (V"W")R
+NEWNAM.
+XSAVE.        (V*W*)R
+NEWNAM.    V*W*
+fi
+end_of_data
+
+. endjcl.cdk
