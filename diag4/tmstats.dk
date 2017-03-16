@@ -1,0 +1,46 @@
+#deck tmstats
+jobname=tmstats ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#
+#                  tmstats             sk - Feb 20/17
+#   ---------------------------------- compute statistics on all fields 
+#                                      in tm file
+
+#  ---------------------------------- access tm files
+ 
+      splitfiles_tm="on"
+      spltdir=${splitdir:-"$CCRNTMP/tmp_${flabel}_${username}_npaktm"}
+      wrkdir=`pwd`
+.     tmfiles.cdk
+
+#  ---------------------------------- Do for each variables in splitdir
+      cd $spltdir
+      vars=`cat .VARTABLE | cut -c1-4`
+
+#  ----------------------------------- compute and save standard statistics.
+
+      rcm="on" # to avoid calculating zonal averages
+      statsav $vars $wrkdir/old_dat $wrkdir/dummy "off"
+      cd $wrkdir
+
+#   ---------------------------------- save results
+      save old_dat ${flabel}tp
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         MODEL1    = $model1
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0 TMSTATS -------------------------------------------------------------- TMSTATS
+end_of_data
+
+. endjcl.cdk
