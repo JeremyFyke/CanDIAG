@@ -44,14 +44,14 @@ if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi
 if [ "$Orig_month_counter" -gt 1 -a ! -s OLDCS0 -a -s "./NEWCS" -a -s "./OLDCS" ] ; then mv OLDCS OLDCS0 ; if [ -f .OLDCS_Link -o -L .OLDCS_Link ] ; then mv .OLDCS_Link .OLDCS0_Link ; fi ; fi
 if [ "$keeprs" != 'on' ] ; then save NEWCS ${model}cs ; else cp NEWCS KEEPCS ; save KEEPCS ${model}cs ; release KEEPCS ; fi ; delete OLDCS na ; release OLDCS
 
-release OLDRS NEWRS
-access OLDRS ${model}rs_nmf
-cp OLDRS NEWRS
+release OLDRS NEWRS ; release OLDTS NEWTS
+access OLDRS ${model}rs_nmf ; access OLDTS ${model}ts_nmf na
+cp OLDRS NEWRS ; if [ -s OLDTS ] ; then cp OLDTS NEWTS ; fi
 if [ "$keeprs" != 'on' ] ; then
- save NEWRS ${model}rs
+ save NEWRS ${model}rs ; if [ -s NEWTS ] ; then save NEWTS ${model}ts ; fi
 else
- cp OLDRS RESTART
+ cp OLDRS RESTART 
  save RESTART ${model}rs
- release RESTART 
+ release RESTART  ; if [ -s OLDTS ] ; then cp OLDTS RESTARTTS ; save RESTARTTS ${model}ts ; release RESTARTTS ; fi
 fi
-delete OLDRS
+delete OLDRS ; if [ -s OLDTS ] ; then delete OLDTS ; fi

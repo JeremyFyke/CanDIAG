@@ -274,7 +274,7 @@ if [ "$pakjob" != on ] ; then
     rm -f NEWTD .NEWTD_Link 
     delete OLDTD na 
   fi
-  rm -f OLDTD .OLDTD_Link
+  rm -f OLDTD .OLDTD_Link ; if [ -s OUTTM ] ; then filszck OUTTM || echo "failed filesize check on OUTTM!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi; rm -f fakess NEWTMP ; $pakgcm${FLTEXTNSN} OUTTM fakess NEWTMP || echo "$pakgcm OUTTM abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; rm -f OUTTM fakess ; mv NEWTMP OUTTM ; access OLDTM ${model}tm na ; murge OUTTM OLDTM NEWTM ; filszck NEWTM || echo "failed filesize check on NEWTM!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi ; save NEWTM ${model}tm ; delete OLDTM na ; release NEWTM OLDTM ; rm -f OUTTM ; fi
 
   filszck NEWSS || echo "failed filesize check on NEWSS!" >> haltit
   filszck NEWGS || echo "failed filesize check on NEWGS!" >> haltit
@@ -290,7 +290,7 @@ if [ "$pakjob" != on ] ; then
     mv NEWRS1 NEWRS
     save NEWRS ${model}rs_nmf 
     if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then mv OLDRS OLDRS0 ; if [ -f .OLDRS_Link -o -L .OLDRS_Link ] ; then mv .OLDRS_Link .OLDRS0_Link ; fi ; else delete OLDRS na ; fi
-  fi
+  fi ; if [ "$fiz" != on -a -s NEWTS ] ; then $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf ; if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then mv OLDTS OLDTS0 ; if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then mv .OLDTS_Link .OLDTS0_Link ; fi ; else delete OLDTS na ; fi ; fi
 
   #  --------------------------------- Delete old files.
 
@@ -375,7 +375,7 @@ else
      mv FIZSS $tCCRNTMP/$model.fizss_$kount 
      fizssav=on 
    fi
- fi
+ fi ; if [ "$fiz" != on -a -s NEWTS ] ; then $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf  ; if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then mv OLDTS OLDTS0 ; if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then mv .OLDTS_Link .OLDTS0_Link ; fi ; else delete OLDTS na ; fi ; fi
 
  #  ----------------------------------- Generate job to archive raw output from 
  #                                      model into standard gs, ss, and rs 

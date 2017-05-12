@@ -20,15 +20,20 @@ if [ -z "$openmp" -o -z "$float1" -o -z "$phys_node" ] ; then
 fi
 nproc_a=${nproc_a:=1}
 nproc_o=${nproc_o:=1}
+nproc_c=${nproc_c:=1}
 nnode_a=${nnode_a:=0}
 nnode_o=${nnode_o:=0}
+nnode_c=${nnode_c:=0}
 if [ "$nproc_o" -gt "$nproc_a" ] ; then
  nproc=${nproc=$nproc_o}
 else
  nproc=${nproc=$nproc_a}
 fi
 if [ "$nnode_a" -gt 0 -o "$nnode_o" -gt 0 ] ; then
- nnode=${nnode:=`expr $nnode_a + $nnode_o`}
+ nnode_def=$nnode
+ nnode=`expr $nnode_a + $nnode_o`
+ nnode=`expr $nnode + $nnode_c`
+ [ -n "$nnode_def" ] && nnode=$nnode_def
 else
  nnode=${nnode:=0}
 fi
@@ -155,6 +160,7 @@ if [ "$openmp"  = on ] ; then
   if [ "$nnode" -gt 1 ] ; then
    echo "nnode_a=$nnode_a" >> condef.in
    echo "nnode_o=$nnode_o" >> condef.in
+   echo "nnode_c=$nnode_c" >> condef.in
    echo "nnode=$nnode" >> condef.in
    if [ -n "$geometry" ] ; then
     echo "geometry='$geometry'" >> condef.in
@@ -234,9 +240,11 @@ elif [ "$nnode" -gt 1 ] ; then
   fi
   echo "nproc_a=$nproc_a" >> condef.in
   echo "nproc_o=$nproc_o" >> condef.in
+  echo "nproc_c=$nproc_c" >> condef.in
   echo "nproc=$nproc" >> condef.in
   echo "nnode_a=$nnode_a" >> condef.in
   echo "nnode_o=$nnode_o" >> condef.in
+  echo "nnode_c=$nnode_c" >> condef.in
   echo "nnode=$nnode" >> condef.in
   if [ -n "$geometry" ] ; then
    echo "geometry='$geometry'" >> condef.in
@@ -328,6 +336,17 @@ elif [ "float1" = 'on' ] ; then
 fi
 
 touch condef.in
+
+use_cancpl=${use_cancpl:=off}
+use_nemo=${use_nemo:=off}
+nemo_repo=${nemo_repo:=''}
+nemo_ver=${nemo_ver:=''}
+nemo_exec=${nemo_exec:=''}
+[ "x$use_cancpl" = "xon" ] && echo "use_cancpl=$use_cancpl" >> condef.in
+[ "x$use_nemo" = "xon" ] && echo "use_nemo=$use_nemo" >> condef.in
+[ -n "$nemo_repo" ] && echo "nemo_repo=$nemo_repo" >> condef.in
+[ -n "$nemo_ver" ]  && echo "nemo_ver=$nemo_ver" >> condef.in
+[ -n "$nemo_exec" ] && echo "nemo_exec=$nemo_exec" >> condef.in
 
 # if [ "$f90x4" = on ] ; then 
 # echo 'f90x4=on' >> condef.in

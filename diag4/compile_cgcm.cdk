@@ -1,7 +1,7 @@
 #comdeck compile_cgcm
-# Conditionally set TMPDIR to target local subdirectory during compilation.
+# Support added for Cancpl.
 # 
-#                 compile_cgcm         DYR,FM - Jun 11/15 - FM -- compile_cgcm
+#                 compile_cgcm         DYR,FM - May 19/17 - LS -- compile_cgcm
 #
 #  ----------------------------------- Compile the CGCM executables.
 #
@@ -13,11 +13,16 @@
    F77_ocn=$F77
  fi
 
+if [ -s libcplcom.a ]; then
+  cplcom=`pwd`/libcplcom.a
+  LOCOMM_ocn="$cplcom $LOCOMM_ocn"
+fi
 
 # Compile AGCM
     if [ -s "CPP_I" ] ; then cp CPP_I Hold_CPP_I ;  cat CPP_I | sed -e '/^# *include/d' > TmpCPP_I ; rm CPP_I ; mv TmpCPP_I CPP_I ; ( echo '#include "CPP_I"'  ; cat source.F ) > TmpSource.F ; rm source.F ; mv TmpSource.F source.F ; fi ; (chmod u+rw *.mod || : )
     $F77 -c $QSRC $PROF source.F $HORNEL $LOMODEL_ver $LOCOMM ; if [ -s "CPP_I" -a -s "Hold_CPP_I" ] ; then mv CPP_I TmpCPP_I ; mv Hold_CPP_I CPP_I ; mv TmpCPP_I Hold_CPP_I ; fi
     
+if [ "x$use_canom4" = "xon" ]; then
 # Build and compile the OGCM source code
      mkdir src
      cd src
@@ -67,5 +72,8 @@
 # Build AGCM executable.
     if [ -s "CPP_I" -a -s "Hold_CPP_I" ] ; then mv Hold_CPP_I CPP_I ; fi
     $F77 $QSRC $PROF -o AB source.o msglib.o $HORNEL $LOMODEL_ver $LOCOMM
+else
+    $F77 $QSRC $PROF -o AB source.o $HORNEL $LOMODEL_ver $LOCOMM
+fi
     if [ -n "$unset_TMPDIR" -a "$unset_TMPDIR" = 'yes' ] ; then unset TMPDIR ; unset unset_TMPDIR ; fi
 # ========================================================================

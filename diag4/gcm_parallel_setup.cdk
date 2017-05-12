@@ -36,6 +36,8 @@ nproc_a=${nproc_a:=1}
 nproc_o=${nproc_o:=1}
 nnode_a=${nnode_a:=0}
 nnode_o=${nnode_o:=0}
+nnode_c=${nnode_c:=0}
+nproc_c=${nproc_c:=0}
 if [ -n "$nprocx" ] ; then
  nproc=${nproc:=$nprocx}
 elif [ "$nproc_o" -gt "$nproc_a" ] ; then
@@ -48,6 +50,7 @@ if [ -n "$nnodex" ] ; then
 elif [ "$nnode_a" -gt 0 -o "$nnode_o" -gt 0 ] ; then
  # nnode=${nnode:=`expr $nnode_a + $nnode_o`}
  nnode=`expr $nnode_a + $nnode_o`
+ [ $nnode_c -gt 0 ] && nnode=`expr $nnode + $nnode_c`
 else
  nnode=${nnode:=0}
 fi
@@ -221,21 +224,51 @@ end_of_data
      done
      set -e
 
+     if [ -x nemo.exe ]; then
+       ocnexe=nemo.exe
+     else
+       ocnexe="env OMP_NUM_THREADS=${nproc_o} OGCM"
+     fi
      Nnd=1
      set +e
      while [ $Nnd -le ${nnode_o} ]
      do
       cat >> poe.cmdfile <<end_of_data
-       env OMP_NUM_THREADS=${nproc_o} OGCM
+       $ocnexe
 end_of_data
        Nnd=`expr $Nnd + 1`
      done
      set -e
+     [ $nnode_c -gt 0 ] && echo 'env OMP_NUM_THREADS=1 cpl_main' >>poe.cmdfile
     else
-     cat >> poe.cmdfile <<end_of_data
-      GCM
-      OGCM
+
+     Nnd=1
+     set +e
+     while [ $Nnd -le ${nnode_a} ]
+     do
+      cat >> poe.cmdfile <<end_of_data
+       GCM
 end_of_data
+       Nnd=`expr $Nnd + 1`
+     done
+     set -e
+
+     if [ -x nemo.exe ]; then
+       ocnexe=nemo.exe
+     else
+       ocnexe=OGCM
+     fi
+     Nnd=1
+     set +e
+     while [ $Nnd -le ${nnode_o} ]
+     do
+      cat >> poe.cmdfile <<end_of_data
+       $ocnexe
+end_of_data
+       Nnd=`expr $Nnd + 1`
+     done
+     set -e
+     [ $nnode_c -gt 0 ] && echo 'env OMP_NUM_THREADS=1 cpl_main' >>poe.cmdfile
     fi
    fi 
   else

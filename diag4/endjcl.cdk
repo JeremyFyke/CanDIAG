@@ -109,7 +109,7 @@ if [ "$abort" = 'abort' -o -f haltit ] ; then
   abort='abort'
 elif [ -f "./.force_output_return" ] ; then
  if [ "$noprint" = 'on' ] ; then echo "" ; echo " =====> NOTE: Output is forced back so that you can check it and be aware of what was done. <=====" ; echo "" ; fi
- noprint=off
+# noprint=off
  OutputForcedBack='_inspect_me'
 fi
 

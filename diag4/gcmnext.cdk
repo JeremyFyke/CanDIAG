@@ -14,7 +14,15 @@ if [ "$month_counter" -eq 1 ] ; then
 # Save necessary files to allow continued run for the next multi-month set
 # once the current upcoming month's iteration is done.
 
- Need_to_save=${Need_to_save:="GCM AN RA IA OB OGCM"}
+ if [ "x$use_cancpl" = "xon" ]; then
+   cpl_main=cpl_main
+   cpl_restart=out_cpl_restart.nc
+   cpl_restart=''
+ else
+   cpl_main=''
+   cpl_restart=''
+ fi
+ Need_to_save=${Need_to_save:="GCM AN RA IA OB OGCM $cpl_main $cpl_restart"}
  for Modul in $Need_to_save
   do
    if [ -s "$Modul" ] ; then
@@ -23,6 +31,8 @@ if [ "$month_counter" -eq 1 ] ; then
     case "$Modul" in
                         GCM) Pdn_next="${model}ab" ;;
                        OGCM) Pdn_next="${model}ob" ;;
+                   cpl_main) Pdn_next="${model}cpl.exe" ;;
+         out_cpl_restart.nc) Pdn_next="${model}cplrs.nc" ;;
                           *) Pdn_next="${model}${lModul}" ;;
     esac
     cp ${Modul} ${Modul}_next
@@ -30,7 +40,7 @@ if [ "$month_counter" -eq 1 ] ; then
     release ${Modul}_next
    fi
   done
-  [ -s OLDRS0 ] && delete OLDRS0 na && release OLDRS0 || : ; [ -s OLDOS0 ] && delete OLDOS0 na && release OLDOS0 || : ; [ -s OLDCS0 ] && delete OLDCS0 na && release OLDCS0 || :
+  [ -s OLDRS0 ] && delete OLDRS0 na && release OLDRS0 || : ; [ -s OLDOS0 ] && delete OLDOS0 na && release OLDOS0 || : ; [ -s OLDCS0 ] && delete OLDCS0 na && release OLDCS0 || : ; [ -s OLDTS0 ] && delete OLDTS0 na && release OLDTS0 || :
 else
 
   # Setup for next month and adjust if necessary the "year" field:
