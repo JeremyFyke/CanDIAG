@@ -488,10 +488,10 @@ delete oldjob na
 cat > job <<endcat
 #! $CCCSHELL
 gcmjob_runid="_gcmjob0_${model}" ; mkdir -m 755 $CCRNTMP/tmp\$\$_\${HOSTID}\${gcmjob_runid}
-cd $CCRNTMP/tmp\$\$_\${HOSTID}\${gcmjob_runid}
-set -a ; JHOME="$JHOME" ; RUNPATH="$RUNPATH" ; DATAPATH="$DATAPATH" 
+cd $CCRNTMP/tmp\$\$_\${HOSTID}\${gcmjob_runid} 
+set -a ; JHOME="$JHOME" ; RUNPATH="$RUNPATH" ; DATAPATH="$DATAPATH" ; runid="$runid" ; RUNPATH_ROOT="$RUNPATH_ROOT" ; if [ -n "$runid" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; hash -r ; fi
 access gcmjob ${model}_script
-kount=$kount ; kfinal="$kfinal" ; . suppress_compilers_setup
+kount=$kount ; kfinal="$kfinal" ; . suppress_compilers_setup || :
 . ./gcmjob
 endcat
 
@@ -607,11 +607,11 @@ access_prefix='raccess'; access_cptr_fl="user_run_parameters" ; . access_looper.
 #   F_SETBUF=40960 ; F_SETBUF13=102400 ; export F_SETBUF F_SETBUF13 
 # fi
 cat > gcmjob <<end_of_gcmjob
-oldiag=$oldiag ; modver=$modver 
+oldiag=$oldiag ; modver=$modver ; RUNPATH_ROOT="$RUNPATH_ROOT" ; runid="$runid" ; if [ -n "$RUNPATH_ROOT" -a -n "${runid}" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; fi
 . betapath2
 
 morigin=$morigin ; mdest=$mdest ; mpifdbg="$mpifdbg" ; xlf12104=$xlf12104 ; xlf13108=$xlf13108 ; xlf14103=$xlf14103
-output_dir=$output_dir ; oldiag=$oldiag ; modver=$modver  ; topdog=$topdog ; premtn=$premtn
+output_dir=$output_dir ; oldiag=$oldiag ; modver=$modver  ; topdog=$topdog ; premtn=$premtn ; runid="$runid"
 coupled=$coupled ; slab=$slab ; fiz=$fiz ; f90x4=$f90x4 ; delt="$delt" ; copy_include_files="$copy_include_files"
 multi=$multi ; openmp=$openmp ; float1=$float1 ; months=$months ; log=$log
 nproc_a=$nproc_a ; nproc_o=$nproc_o ; nnode_a=$nnode_a ; nnode_o=$nnode_o
@@ -926,7 +926,7 @@ do
       cwd=\`pwd\` ; 
       eval "modver=\${modver:=\$DEFMODL}" 
       eval "modver=\${modver:='gcm6u'} "
-      lssublib=\`find \$CCRNSRC/source\$OSbin/lssub/model/agcm/. -name \$modver -print 2>/dev/null | tail \`
+      lssublib=\`find -L \$CCRNSRC/source\$OSbin/lssub/model/agcm/. -name \$modver -print 2>/dev/null | tail \`
       if [ -d "\$lssublib" ] ; then 
        cd \$lssublib 
       else 
@@ -1060,7 +1060,7 @@ else
 #! \$CCCSHELL
 gcmjob_runid="_gcmjob0_\${model}" ; mkdir -m 755 $CCRNTMP/tmp\\\$\\\$_\\\${HOSTID}\\\${gcmjob_runid}
 cd $CCRNTMP/tmp\\\$\\\$_\\\${HOSTID}\\\${gcmjob_runid}
-set -a ; JHOME="\$JHOME" ; RUNPATH="\$RUNPATH" ; DATAPATH="\$DATAPATH"
+set -a ; JHOME="\$JHOME" ; RUNPATH="\$RUNPATH" ; DATAPATH="\$DATAPATH" ; runid="\$runid" ; RUNPATH_ROOT="\$RUNPATH_ROOT" ; if [ -n "\$runid" -a -s "\$RUNPATH_ROOT/PRODUCTION/\${runid}/generic/env_setup_file" ] ; then . \$RUNPATH_ROOT/PRODUCTION/\${runid}/generic/env_setup_file ; hash -r ; fi
 access gcmjob \${model}_script
 kount=\$kount
 . ./gcmjob

@@ -8,7 +8,8 @@
 #  * be executed in the current shell before this point is reached. 
 #  * All variables defined below are therefore automatically exported.
 #
-
+\ls -ld $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file
+if [ -n "$runid" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; skip_env_setup_file='yes' ; fi
 # Get the name of the host machine.
 
 host=${HOSTID-`hostname | cut -d'.' -f1`}
@@ -142,40 +143,41 @@ HOSTID=${HOSTID-`hostname | cut -d'.' -f1`} ; HOSTIDf=`echo $HOSTID | cut -c 1-3
 #  * low resolution, lopgm=lopgmhr: high resolution). Also, get the name
 #  * of the host machine.
 OSbin=${OSbin-`ostarget bin`}
-if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then
- if [ -d "$TSTRDIR/." ] ; then
-  USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR"
+if [ "$skip_env_setup_file" != 'yes' ] ; then
+ if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then
+  if [ -d "$TSTRDIR/." ] ; then
+   USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR"
+  else
+   abort=abort ; touch haltit
+   echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo ""
+   (echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo "") >> haltit
+   USRPRTY=".:$HOME/bin${OSbin}"
+  fi
  else
-  abort=abort ; touch haltit
-  echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo ""
-  (echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo "") >> haltit
   USRPRTY=".:$HOME/bin${OSbin}"
+ fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
+ if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
+  abort=abort ; touch haltit
+  echo "" ; echo "comgcm.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!" ; echo ""
+  (echo "" ; echo "comgcm.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!" ; echo "") >> haltit
+  # exit 1
  fi
-else
- USRPRTY=".:$HOME/bin${OSbin}"
-fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
-if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
- abort=abort ; touch haltit
- echo "" ; echo "comgcm.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!" ; echo ""
- (echo "" ; echo "comgcm.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!" ; echo "") >> haltit
- # exit 1
-fi
-
-# if [ "$SITE_ID" = Victoria -o "$SITE_ID" = York ] ; then
-    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'` 
-# else
-# # if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
-# #  if [ \( "$host" = 'asa' -o "$host" = 'hiru' \) -a "$f90x4" = 'on' ] ; then
-# #    PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}_f90x4:$PATH" ':'`
-# #  else
-# #    PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}:$PATH" ':'`
-# #  fi
-# # else
-#    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
-# # fi
-# fi
-unset USRPRTY 
-
+ 
+ # if [ "$SITE_ID" = Victoria -o "$SITE_ID" = York ] ; then
+     PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'` 
+ # else
+ # # if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
+ # #  if [ \( "$host" = 'asa' -o "$host" = 'hiru' \) -a "$f90x4" = 'on' ] ; then
+ # #    PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}_f90x4:$PATH" ':'`
+ # #  else
+ # #    PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}:$PATH" ':'`
+ # #  fi
+ # # else
+ #    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+ # # fi
+ # fi
+ unset USRPRTY  
+else PATH=`clnstrng ".:$PATH" ':'` ; skip_env_setup_file='' ; echo "Active PATH=$PATH" ; fi ; hash -r
 #  * Define various environment variables.
 
 # umask 077

@@ -106,15 +106,15 @@ lpcrev2 veg fcan lnz0 avw aiw lamax lamin cmass zroot gc licn
 # Extrapolate low-res (1x1) to high-res.
 
 echo '  BOXL2HR.   12' | ccc boxl2hr ssti_lr ssti
-rm ssti_lr
+# rm ssti_lr
 
 echo '  BOXL2HR.   12' | ccc boxl2hr lp_lr lpx
-rm lp_lr  
+# rm lp_lr  
 
 # ll initialization.
 
 cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc licn >> ground_in
-rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc licn
+# rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc licn
 #
 icntrld gp spphis control input=icntrl.dat   
 initg13 control mask sub soci_in ground_in ground 
@@ -136,4 +136,4 @@ ${INOZM} control oz ozone
 # joinup all to create final AN.
 
 joinup AN ground chm ozone gsoxi o3c
-rm lp ground chm ozone ggoxi gsoxi o3c o3
+# rm lp ground chm ozone ggoxi gsoxi o3c o3
