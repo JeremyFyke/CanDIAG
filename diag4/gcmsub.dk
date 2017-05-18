@@ -83,8 +83,7 @@ if [ "$samerun" != on ] ; then
 
   #  --------------------------------- Update main routines for the GCM.
   hidecpp update_model.in
-  EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"}
-  update def list update_model.in $modlib extra_lib=$EXTRA_LIB model_code
+  EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"} ; update def list update_model.in $modlib extra_lib=$EXTRA_LIB model_code
   hidecpp --undo model_code ; cat model_code
   echo "modver=$modver" >> parmsub.in
 
@@ -138,8 +137,7 @@ if [ "$samerun" != on ] ; then
   #                                    model, if requested.
 
   if [ -s update_ocean.in ] ; then
-    EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"}
-    hidecpp update_ocean.in ; update def list update_ocean.in $modlib extra_lib=$EXTRA_LIB ocean_code
+    EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"} ; hidecpp update_ocean.in ; update def list update_ocean.in $modlib extra_lib=$EXTRA_LIB ocean_code
     hidecpp --undo ocean_code ; cat ocean_code
     parmsub ocean_code ocean.F sizes
   fi

@@ -7,8 +7,7 @@
 #                                      the current shell before this point is 
 #                                      reached. All variables defined below until
 #                                      "set +a" are automatically exported.
-\ls -ld $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file
-if [ -n "$runid" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; skip_env_setup_file='yes' ; fi
+if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; skip_env_setup_file='yes' ; fi
 # Get the name of the host machine.
 
 host=${HOSTID-`hostname | cut -d'.' -f1`}

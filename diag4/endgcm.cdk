@@ -139,7 +139,7 @@ if [ ! -f $HOME/.queue/.crawork/$model.pak_string ] ; then
       if [ "$SITE_ID" = 'Dorval' ] ; then endgcmCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
       cat  <<......endqsub | qsub -q $Tqueue ${AnnoYance} -eo -o /dev/null -r ${nqsprfx}subwork${nqsext} && Qsub_Exit=$? || Qsub_Exit=$?
 #!/bin/sh
-       if [ -n "$runid" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; hash -r ; fi; submit3 ${crawork}_string JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
+       if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi; submit3 ${crawork}_string JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
             output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=\$? || Submit_Exit=\$?
         if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
 ......endqsub

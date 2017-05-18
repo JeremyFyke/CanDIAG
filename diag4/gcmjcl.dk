@@ -489,7 +489,7 @@ cat > job <<endcat
 #! $CCCSHELL
 gcmjob_runid="_gcmjob0_${model}" ; mkdir -m 755 $CCRNTMP/tmp\$\$_\${HOSTID}\${gcmjob_runid}
 cd $CCRNTMP/tmp\$\$_\${HOSTID}\${gcmjob_runid} 
-set -a ; JHOME="$JHOME" ; RUNPATH="$RUNPATH" ; DATAPATH="$DATAPATH" ; runid="$runid" ; RUNPATH_ROOT="$RUNPATH_ROOT" ; if [ -n "$runid" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; hash -r ; fi
+set -a ; JHOME="$JHOME" ; RUNPATH="$RUNPATH" ; DATAPATH="$DATAPATH" ; runid="$runid" ; CCRNSRC="$CCRNSRC" ; if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi
 access gcmjob ${model}_script
 kount=$kount ; kfinal="$kfinal" ; . suppress_compilers_setup || :
 . ./gcmjob
@@ -607,7 +607,7 @@ access_prefix='raccess'; access_cptr_fl="user_run_parameters" ; . access_looper.
 #   F_SETBUF=40960 ; F_SETBUF13=102400 ; export F_SETBUF F_SETBUF13 
 # fi
 cat > gcmjob <<end_of_gcmjob
-oldiag=$oldiag ; modver=$modver ; RUNPATH_ROOT="$RUNPATH_ROOT" ; runid="$runid" ; if [ -n "$RUNPATH_ROOT" -a -n "${runid}" -a -s "$RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file" ] ; then . $RUNPATH_ROOT/PRODUCTION/${runid}/generic/env_setup_file ; fi
+oldiag=$oldiag ; modver=$modver ; CCRNSRC="$CCRNSRC" ; runid="$runid" ; if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; fi
 . betapath2
 
 morigin=$morigin ; mdest=$mdest ; mpifdbg="$mpifdbg" ; xlf12104=$xlf12104 ; xlf13108=$xlf13108 ; xlf14103=$xlf14103
@@ -1060,7 +1060,7 @@ else
 #! \$CCCSHELL
 gcmjob_runid="_gcmjob0_\${model}" ; mkdir -m 755 $CCRNTMP/tmp\\\$\\\$_\\\${HOSTID}\\\${gcmjob_runid}
 cd $CCRNTMP/tmp\\\$\\\$_\\\${HOSTID}\\\${gcmjob_runid}
-set -a ; JHOME="\$JHOME" ; RUNPATH="\$RUNPATH" ; DATAPATH="\$DATAPATH" ; runid="\$runid" ; RUNPATH_ROOT="\$RUNPATH_ROOT" ; if [ -n "\$runid" -a -s "\$RUNPATH_ROOT/PRODUCTION/\${runid}/generic/env_setup_file" ] ; then . \$RUNPATH_ROOT/PRODUCTION/\${runid}/generic/env_setup_file ; hash -r ; fi
+set -a ; JHOME="\$JHOME" ; RUNPATH="\$RUNPATH" ; DATAPATH="\$DATAPATH" ; runid="\$runid" ; CCRNSRC="\$CCRNSRC" ; if [ -s "\$CCRNSRC/generic/env_setup_file" ] ; then . \$CCRNSRC/generic/env_setup_file ; hash -r ; fi
 access gcmjob \${model}_script
 kount=\$kount
 . ./gcmjob
