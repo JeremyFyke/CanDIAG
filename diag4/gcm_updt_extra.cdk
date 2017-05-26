@@ -70,7 +70,7 @@ if [ \( "$f90mod" = 'on' -o "$f90mod" = 'yes' \) -a -n "$modlib" -a -d "$modlib/
          # for identified subprogram in "lssub" 
          if [ -n "$modver" -a -d "$CCRNSRC/source$OSbin/lssub/model/agcm/${modver}/." ] ; then 
           FilChk=''
-          FilChk=`find "$CCRNSRC/source$OSbin/lssub/model/agcm/${modver}/." -name "${subprgmn}"'.f' -print 2>/dev/null | tail -1`
+          FilChk=`find -L "$CCRNSRC/source$OSbin/lssub/model/agcm/${modver}/." -name "${subprgmn}"'.f' -print 2>/dev/null | tail -1`
           if [ -n "$FilChk" -a -s "$FilChk" ] ; then
            touch lssub_ext
            echo "%c ${subprgmn}" | tr '[a-z]' '[A-Z]' >> lssub_ext
@@ -82,7 +82,7 @@ if [ \( "$f90mod" = 'on' -o "$f90mod" = 'yes' \) -a -n "$modlib" -a -d "$modlib/
          # for identified subprogram in "lsmod" 
          if [ -d "$modlib/MODULES/." ] ; then
           FilChk=''
-          FilChk=`find "$modlib/MODULES/." -name "${subprgmn}"'_mod.*dk' -print 2>/dev/null | tail -1`
+          FilChk=`find -L "$modlib/MODULES/." -name "${subprgmn}"'_mod.*dk' -print 2>/dev/null | tail -1`
           if [ -n "$FilChk" -a -s "$FilChk" ] ; then
            touch lsmod_ext
            echo "%c ${subprgmn}_mod" | tr '[a-z]' '[A-Z]' >> lsmod_ext

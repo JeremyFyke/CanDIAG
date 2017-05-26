@@ -7,7 +7,7 @@
 #                                      the current shell before this point is 
 #                                      reached. All variables defined below until
 #                                      "set +a" are automatically exported.
-
+if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; skip_env_setup_file='yes' ; fi
 # Get the name of the host machine.
 
 host=${HOSTID-`hostname | cut -d'.' -f1`}
@@ -120,48 +120,49 @@ fi
 #  * Set the path to the directory containing the "$lopgm" executables 
 
 OSbin=${OSbin-`ostarget bin`}
-if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then 
- if [ -d "$TSTRDIR/." ] ; then 
-  USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR" 
- else
-  abort=abort ; touch haltit
-  echo "\ncomjcl.cdk: ERROR; $TSTRDIR subdirectory is not accessible!\n"
-  echo "\ncomjcl.cdk: ERROR; $TSTRDIR subdirectory is not accessible!\n" >> haltit
-  USRPRTY=".:$HOME/bin${OSbin}" 
- fi
-else
- USRPRTY=".:$HOME/bin${OSbin}"
-fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
-if [ -n "$oldiag" ] ; then  
-  diaglib=$oldiag 
-else 
-  diaglib=${DEFDIAG:='newdiag2'} 
-fi
-if [ ! -d "$CCRNSRC/source${OSbin}/${diaglib}/." ] ; then
- abort=abort ; touch haltit
- echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n"
- echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n" >> haltit
-fi
-if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
- abort=abort ; touch haltit
- echo "\ncomjcl.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!\n"
- echo "\ncomjcl.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!\n" >> haltit
-fi
-if [ "$SITE_ID" = Victoria -o "$SITE_ID" = York ] ; then
-  PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
-else
-  if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
-   if [ \( "$host" = 'asa' -o "$host" = 'hiru' \) -a "$f90x4" = 'on' ] ; then
-     PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}_f90x4:$PATH" ':'`
-   else
-     PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}:$PATH" ':'`
-   fi
+if [ "$skip_env_setup_file" != 'yes' ] ; then
+ if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then 
+  if [ -d "$TSTRDIR/." ] ; then 
+   USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR" 
   else
-   PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+   abort=abort ; touch haltit
+   echo "\ncomjcl.cdk: ERROR; $TSTRDIR subdirectory is not accessible!\n"
+   echo "\ncomjcl.cdk: ERROR; $TSTRDIR subdirectory is not accessible!\n" >> haltit
+   USRPRTY=".:$HOME/bin${OSbin}" 
   fi
-fi
-unset USRPRTY 
-
+ else
+  USRPRTY=".:$HOME/bin${OSbin}"
+ fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
+ if [ -n "$oldiag" ] ; then  
+   diaglib=$oldiag 
+ else 
+   diaglib=${DEFDIAG:='newdiag2'} 
+ fi
+ if [ ! -d "$CCRNSRC/source${OSbin}/${diaglib}/." ] ; then
+  abort=abort ; touch haltit
+  echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n"
+  echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n" >> haltit
+ fi
+ if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
+  abort=abort ; touch haltit
+  echo "\ncomjcl.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!\n"
+  echo "\ncomjcl.cdk: ERROR; $RTEXTBLS/${lopgm} subdirectory is not accessible!\n" >> haltit
+ fi
+ if [ "$SITE_ID" = Victoria -o "$SITE_ID" = York ] ; then
+   PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+ else
+   if [ "$host" = 'hiru' -o "$host" = 'yata' -o "$HOSTHW" = 'SX-6' -o "$host" = 'yonaka' -o "$host" = 'asa' -o "$host" = 'kaze' ] ; then
+    if [ \( "$host" = 'asa' -o "$host" = 'hiru' \) -a "$f90x4" = 'on' ] ; then
+      PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}_f90x4:$PATH" ':'`
+    else
+      PATH=`clnstrng "$DFLTPATH:$USRPRTY:$RTEXTBLS/${lopgm}:$PATH" ':'`
+    fi
+   else
+    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
+   fi
+ fi
+ unset USRPRTY 
+else PATH=`clnstrng ".:$PATH" ':'` ; skip_env_setup_file='' ; echo "Active PATH=$PATH" ; fi ; hash -r
 #  * Define various environment variables.
 
 # umask 077

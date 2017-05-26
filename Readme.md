@@ -17,13 +17,13 @@ Git specific information
 The branching structure to maintain this group of codes is suggested as follows.
 
 1. The "master" branch will contain all codes that are deemed good enough for use in projects.  This will be frozen and tagged periodically.
-2. The "dev" branch will be the starting point for developments (new or updates).
-3. Appropriately names branches will be made from "dev" as needed to modify or add new codes.  It is suggested we use meaningful branch names to make it easier to identify them.
+2. The "develop" branch will be the starting point for developments (new or updates).
+3. Appropriately names branches will be made from "develop" as needed to modify or add new codes.  It is suggested we use meaningful branch names to make it easier to identify them.
 
-The "master" branch will only be touched by the project maintainer who will periodically merge and "freeze" the codes.  Each freeze of the codes will be provided an unique tag, e.g., diag_v1.0, which will allow us to more easily identify and extract the codes in the future.
+The "master" and "develop" branch will only be touched by the project maintainer who will periodically merge and "freeze" the codes.  Each freeze of the codes will be provided an unique tag, e.g., diag_v1.0, which will allow us to more easily identify and extract the codes in the future.
 
-NOTE: No one other than the project maintainer is allowed to modify the master branch or should create new branches directly from it.
+NOTE: No one other than the project maintainer is allowed to modify the master or develop branch or should create new branches directly from it.
 
-After each freeze of the code on the master the "dev" branch will be updated and people can create new branches from "dev" for their specific application.
+After each freeze of the code on the master the "develop" branch will be updated and people can create new branches from "develop" for their specific application.
 
-NOTE: No one other than the project maintainer should merge their branches back onto the "dev" branch.  Instead they should use gitlab, or if it is broken an email, to send a request for a branch merge to the project maintainer. They will first test the new, or updated, conversion code and if it passes perform the merge.
+NOTE: No one other than the project maintainer should merge their branches back onto the "develop" branch.  Instead they should use gitlab, or if it is broken an email, to send a request for a branch merge to the project maintainer. They will first test the new, or updated, conversion code and if it passes perform the merge.

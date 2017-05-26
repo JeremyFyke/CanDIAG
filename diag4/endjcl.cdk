@@ -150,7 +150,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
         unset AnnoYance || :
         if [ "$SITE_ID" = 'Dorval' ] ; then endjclCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
         cat <<........endqsub | qsub -q $Tqueue ${AnnoYance} -eo -o /dev/null -r subdiag && Qsub_Exit=$? || Qsub_Exit=$?
-          submit3 ${flabel}_diag JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
+       if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi ; submit3 ${flabel}_diag JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
                                  output_dir=$output_dir log=$log $Qtopdog $Qpremtn && Submit_Exit=\$? || Submit_Exit=\$?
         if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
 ........endqsub
@@ -172,7 +172,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
           unset AnnoYance || :
           if [ "$SITE_ID" = 'Dorval' ] ; then endjclCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
           cat <<..........endqsub | qsub -q $Tqueue ${AnnoYance} -eo -o /dev/null -r ${nqsprfx}subwork${nqsext} && Qsub_Exit=$? || Qsub_Exit=$?
-            submit3 ${crawork}_string JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
+            if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi ; submit3 ${crawork}_string JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
                                       output_dir=$output_dir log=$log $Qtopdog $Qpremtn && Submit_Exit=\$? || Submit_Exit=\$?
           if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
 ..........endqsub

@@ -23,7 +23,7 @@ cat > Execute_Script <<'end_of_script'
 #  ----------------------------------- compute and save standard statistics.
 
       rcm="on" # to avoid calculating zonal averages
-      statsav $vars $wrkdir/old_dat $wrkdir/dummy "off"
+      statsav $vars $wrkdir/old_dat $wrkdir/dummy "off" ; rcm="off" # set rcm back to off
       cd $wrkdir
 
 #   ---------------------------------- save results

@@ -70,7 +70,7 @@ if [ "$samerun" != on ] ; then
 
   modver=${modver:=$DEFMODL}
   modver=${modver:='gcm6u'} 
-  modlib=`find $CCRNSRC/source$OSbin/lsmod/agcm/. -name $modver -print 2>/dev/null | tail `
+  modlib=`find -L $CCRNSRC/source$OSbin/lsmod/agcm/. -name $modver -print 2>/dev/null | tail `
   . gcm_updt_extra.cdk
   if [ -n "$modlib" -a -d "$modlib/." ] ; then 
     modlib=`echo $modlib | sed 's/^.*\/source.*\/lsmod\/agcm/lsmod\/agcm/' ` 
@@ -83,7 +83,7 @@ if [ "$samerun" != on ] ; then
 
   #  --------------------------------- Update main routines for the GCM.
   hidecpp update_model.in
-  update def list update_model.in $modlib extra_lib=$HOME/bin${OSbin} model_code
+  EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"} ; update def list update_model.in $modlib extra_lib=$EXTRA_LIB model_code
   hidecpp --undo model_code ; cat model_code
   echo "modver=$modver" >> parmsub.in
 
@@ -137,7 +137,7 @@ if [ "$samerun" != on ] ; then
   #                                    model, if requested.
 
   if [ -s update_ocean.in ] ; then
-    hidecpp update_ocean.in ; update def list update_ocean.in $modlib extra_lib=$HOME/bin${OSbin} ocean_code
+    EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"} ; hidecpp update_ocean.in ; update def list update_ocean.in $modlib extra_lib=$EXTRA_LIB ocean_code
     hidecpp --undo ocean_code ; cat ocean_code
     parmsub ocean_code ocean.F sizes
   fi
@@ -146,7 +146,7 @@ if [ "$samerun" != on ] ; then
   #                                    if any.
 
   if [ -s update_model_sub.in -o \( "$fullmodsub" = 'on' -o "$fullmodsub" = 'yes' \) ] ; then
-   if [ "$fullmodsub" = 'on' -o "$fullmodsub" = 'yes' ] ; then modsublib=`find $CCRNSRC/source$OSbin/lssub/model/agcm/. -name $modver -print 2>/dev/null | tail -1 ` ; commsublib="$CCRNSRC/source$OSbin/lssub/comm" ; touch tmp_full_sub.in ; find $modsublib  -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; find $commsublib -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; if [ -s "./update_model_sub.in" ] ; then cat update_model_sub.in >> tmp_full_sub.in ; rm update_model_sub.in ; fi ; mv tmp_full_sub.in update_model_sub.in ; fi ; hidecpp update_model_sub.in ; gtupsub lnum update_model_sub.in model_sub.F $modver
+   if [ "$fullmodsub" = 'on' -o "$fullmodsub" = 'yes' ] ; then modsublib=`find -L $CCRNSRC/source$OSbin/lssub/model/agcm/. -name $modver -print 2>/dev/null | tail -1 ` ; commsublib="$CCRNSRC/source$OSbin/lssub/comm" ; touch tmp_full_sub.in ; find -L $modsublib  -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; find -L $commsublib -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; if [ -s "./update_model_sub.in" ] ; then cat update_model_sub.in >> tmp_full_sub.in ; rm update_model_sub.in ; fi ; mv tmp_full_sub.in update_model_sub.in ; fi ; hidecpp update_model_sub.in ; gtupsub lnum update_model_sub.in model_sub.F $modver
     hidecpp --undo model_sub.F ; cat model_sub.F >> model.F
   fi
 
@@ -220,8 +220,8 @@ if [ ! -d "$CCRNSRC/source${OSbin}/${diaglib}/." ] ; then
  (echo "" ; echo "gcmsub.dk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!" ; echo "") >> haltit
  exit 2
 fi
-update update_script.in $CCRNSRC/source$OSbin/$diaglib update_script.out usrlib \
-       extra_lib=$HOME/bin${OSbin}
+EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"} ; update update_script.in $CCRNSRC/source$OSbin/$diaglib update_script.out usrlib \
+       extra_lib=$EXTRA_LIB
 #  ------------------------------------ Construct model job.
 #read_data < parmsub.in > parmsub.in2
   cat parmsub.in | sed -e '/^ *## *[Cc][Pp][Pp]_[Ii]_[Ss][Tt][Aa][Rr][Tt]/,/^ *## *[Cc][Pp][Pp]_[Ii]_[Ee][Nn][Dd]/d' > gcm_script
