@@ -146,7 +146,7 @@ if [ "$samerun" != on ] ; then
   #                                    if any.
 
   if [ -s update_model_sub.in -o \( "$fullmodsub" = 'on' -o "$fullmodsub" = 'yes' \) ] ; then
-   if [ "$fullmodsub" = 'on' -o "$fullmodsub" = 'yes' ] ; then modsublib=`find -L $CCRNSRC/source$OSbin/lssub/model/agcm/. -name $modver -print 2>/dev/null | tail -1 ` ; commsublib="$CCRNSRC/source$OSbin/lssub/comm" ; touch tmp_full_sub.in ; find -L $modsublib  -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; find -L $commsublib -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; if [ -s "./update_model_sub.in" ] ; then cat update_model_sub.in >> tmp_full_sub.in ; rm update_model_sub.in ; fi ; mv tmp_full_sub.in update_model_sub.in ; fi ; hidecpp update_model_sub.in ; gtupsub lnum update_model_sub.in model_sub.F $modver
+   if [ "$fullmodsub" = 'on' -o "$fullmodsub" = 'yes' ] ; then modsublib=`find -L $CCRNSRC/source$OSbin/lssub/model/agcm/. -name $modver -print 2>/dev/null | tail -1 ` ; commsublib="$CCRNSRC/source$OSbin/lssub/comm" ; touch tmp_full_sub.in ; find -L $modsublib  -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e '/^\.[a-zA-Z0-9]*/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; find -L $commsublib -name '*.f' -exec basename {} .f \; | sed -e '/^xit$/d' -e '/^\.[a-zA-Z0-9]*/d' -e 's/^/%C /' | tr '[a-z]' '[A-Z]' >> tmp_full_sub.in ; if [ -s "./update_model_sub.in" ] ; then cat update_model_sub.in >> tmp_full_sub.in ; rm update_model_sub.in ; fi ; mv tmp_full_sub.in update_model_sub.in ; fi ; hidecpp update_model_sub.in ; gtupsub lnum update_model_sub.in model_sub.F $modver
     hidecpp --undo model_sub.F ; cat model_sub.F >> model.F
   fi
 
@@ -278,9 +278,9 @@ sed -f sed_script gcm_script > gcmjob
 if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
 if [ "$script" = on ] ; then
 
-  submit3 gcmjob JHOME="$JHOME" mdest=$mdest script $Qtopdog $Qpremtn
+  if [ "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir script $Qtopdog $Qpremtn" | ssh $mdest "bash -l"  ; else submit3 gcmjob JHOME=$JHOME mdest=$mdest script $Qtopdog $Qpremtn ; fi
 
-  if [ "$host" = "$morigin" -o "$SITE_ID" = Victoria -o \( "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' \) ] ; then
+  if [ "$host" = "$morigin" -o "$SITE_ID" = Victoria -o "$SITE_ID" = 'DrvlSC' -o \( "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' \) ] ; then
 
     (chmod g+r *.script || : ) ; mv *.script $output_dir
 
@@ -289,7 +289,7 @@ if [ "$script" = on ] ; then
 ##    ftp $morigin <<'      endftp'
 ##      cd .queue ; put *.script
 ##    endftp
-      (chmod g+r *.script || : ) ; if [ -n "$JHOME" -a -d "${JHOME}/.queue/." -a "$SITE_ID" = 'Dorval' ] ; then cp -p *.script ${JHOME}/.queue ; else cp *.script $HOME/.queue ; fi
+      (chmod g+r *.script || : ) ; if [ -n "$JHOME" -a -d "${JHOME}/.queue/." -a \( "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' \)  ] ; then cp -p *.script ${JHOME}/.queue ; else cp *.script $HOME/.queue ; fi
 
   fi
 
@@ -297,7 +297,7 @@ else
 
   unset script queue 
   # unset script queue nproc nnode geometry
-  submit3 gcmjob JHOME="$JHOME" mdest=$mdest $Qtopdog $Qpremtn || unset noprint
+  if [ "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir $Qtopdog $Qpremtn" | ssh $mdest "bash -l" || unset noprint ; else submit3 gcmjob JHOME=$JHOME mdest=$mdest $Qtopdog $Qpremtn || unset noprint ; fi
 
 fi
 

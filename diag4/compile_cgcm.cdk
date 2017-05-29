@@ -8,21 +8,16 @@
 
 # Remove the qinitauto option on AIX  for the OGCM compilation
  if [ "$OS" = 'AIX' ] ; then
-   F77_ocn=`echo $F77 | eval sed -e 's/-qinitauto=7FF7FFFF//g' -e 's/-qinitauto=7FBFFFFF//g' -e 's/-qfloat=nans:/-qfloat=/g'` ; LOMODEL_ver_ocn=`echo $LOMODEL_ver | sed -e 's/_openmp\.a/_openmp_noxlfqinitauto.a/g'` ; LOCOMM_ocn=`echo $LOCOMM | sed -e 's/_openmp\.a/_openmp_noxlfqinitauto.a/g'` ; if [ -z "$TMPDIR" ] ; then TMPDIR=`pwd` ; unset_TMPDIR='yes' ;  export TMPDIR unset_TMPDIR ; fi
+   F77_ocn=`echo $F77 | eval sed -e 's/-qinitauto=7FF7FFFF//g' -e 's/-qinitauto=7FBFFFFF//g' -e 's/-qfloat=nans:/-qfloat=/g'` ; LOMODEL_ver_ocn=`echo $LOMODEL_ver | sed -e 's/_openmp\.a/_openmp_noxlfqinitauto.a/g'` ; LOCOMM_ocn=`echo $LOCOMM | sed -e 's/_openmp\.a/_openmp_noxlfqinitauto.a/g'` ; if [ -z "$TMPDIR" -a "$SITE_ID" != 'DrvlSC' ] ; then TMPDIR=`pwd` ; unset_TMPDIR='yes' ;  export TMPDIR unset_TMPDIR ; fi
  else
-   F77_ocn=$F77
+   F77_ocn=$F77 # if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then F77_ocn=`echo $F77 | sed -e 's/-fixed//'` ; else F77_ocn=$F77 ; fi
  fi
-
-if [ -s libcplcom.a ]; then
-  cplcom=`pwd`/libcplcom.a
-  LOCOMM_ocn="$cplcom $LOCOMM_ocn"
-fi
+ if [ -s libcplcom.a ]; then cplcom=`pwd`/libcplcom.a ; LOCOMM_ocn="$cplcom $LOCOMM_ocn" ; fi
 
 # Compile AGCM
     if [ -s "CPP_I" ] ; then cp CPP_I Hold_CPP_I ;  cat CPP_I | sed -e '/^# *include/d' > TmpCPP_I ; rm CPP_I ; mv TmpCPP_I CPP_I ; ( echo '#include "CPP_I"'  ; cat source.F ) > TmpSource.F ; rm source.F ; mv TmpSource.F source.F ; fi ; (chmod u+rw *.mod || : )
-    $F77 -c $QSRC $PROF source.F $HORNEL $LOMODEL_ver $LOCOMM ; if [ -s "CPP_I" -a -s "Hold_CPP_I" ] ; then mv CPP_I TmpCPP_I ; mv Hold_CPP_I CPP_I ; mv TmpCPP_I Hold_CPP_I ; fi
-    
-if [ "x$use_canom4" = "xon" ]; then
+    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77 -c $QSRC $PROF source.F $HORNEL $LOMODEL_ver $LOCOMM" | ssh $HDNODE 'bash -l' ; else $F77 -c $QSRC $PROF source.F $HORNEL $LOMODEL_ver $LOCOMM ; fi ; if [ -s "CPP_I" -a -s "Hold_CPP_I" ] ; then mv CPP_I TmpCPP_I ; mv Hold_CPP_I CPP_I ; mv TmpCPP_I Hold_CPP_I ; fi ; if [ "$flake" = 'on' ] ; then F77_flake="$F77" ; . compile_flake.cdk ; fi
+if [ "x$use_canom4" = "xon" ]; then if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -o AB source.o $HORNEL $LOMODEL_ver $LOCOMM" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -o AB source.o $HORNEL $LOMODEL_ver $LOCOMM ; fi ; else   
 # Build and compile the OGCM source code
      mkdir src
      cd src
@@ -31,17 +26,17 @@ if [ "x$use_canom4" = "xon" ]; then
      cp ${cgcm_source}/*.F . ; cp ${cgcm_source}/*.h . ; chmod u+rw *.F ; chmod u+rw *.h
      # Overwrite files from "cgcm_source" with files from "user_source",(if any)
      . cgcm_ogcm_src.cdk 
-     if [ ! -s "../CPP_I" -a -s "./CPP_I" ] ; then cp ./CPP_I ../CPP_I ; fi
+     if [ ! -s "../CPP_I" -a -s "./CPP_I" ] ; then cp ./CPP_I ../CPP_I ; fi ; DrvlSC_lst=''
      for i in *.[F]; do
-         /usr/ccs/lib/cpp  ./$i> oc
+      if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then cat ./$i | sed -e 's/^ *#/#/' > octmp_$i ; fpp ./octmp_$i > oc ; sed -e '/^$/d' oc > $i.f ; rm oc octmp_$i ; fix77 $i.f ; DrvlSC_lst="$DrvlSC_lst $i.f" ; else /usr/bin/cpp  ./$i> oc
       sed   -e '/^$/d'  oc  > $i.f
       rm    oc
                                                                                                                         
       fix77 $i.f
 
-      $F77_ocn -c $QSRC $PROF $i.f 
-     done
-     if [ -s "../ocean_sub.F" ] ; then ln -s -f  ../ocean_sub.F ocean_sub.F ; $F77_ocn -c $QSRC $PROF ocean_sub.F ; ls -ld ocean_sub* ; mv ocean_sub.o ../ocean_sub.o ; ocean_sub='../ocean_sub.o' ; fi ; if [ -s "../model_sub.F" ] ; then ln -s -f ../model_sub.F model_sub.F ; $F77_ocn -c $QSRC $PROF model_sub.F ; ls -ld model_sub* ; mv model_sub.o ../model_sub.o ; model_sub='../model_sub.o' ; fi ; $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn
+      $F77_ocn -c $QSRC $PROF $i.f ; fi
+     done ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then set +e ; echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; set +e ; $F77_ocn -c $QSRC $PROF $DrvlSC_lst " | ssh $HDNODE 'bash -l' ; set -e  ; fi
+     if [ -s "../ocean_sub.F" ] ; then ln -s -f  ../ocean_sub.F ocean_sub.F ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_ocn -c $QSRC $PROF ocean_sub.F" | ssh $HDNODE 'bash -l' ; else $F77_ocn -c $QSRC $PROF ocean_sub.F ; fi ; ls -ld ocean_sub* ; mv ocean_sub.o ../ocean_sub.o ; ocean_sub='../ocean_sub.o' ; fi ; if [ -s "../model_sub.F" ] ; then ln -s -f ../model_sub.F model_sub.F ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_ocn -c $QSRC $PROF model_sub.F" | ssh $HDNODE 'bash -l' ; else $F77_ocn -c $QSRC $PROF model_sub.F ; fi ; ls -ld model_sub* ; mv model_sub.o ../model_sub.o ; model_sub='../model_sub.o' ; fi ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn" | ssh $HDNODE 'bash -l' ; else $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn ; fi
      cp OB .. 
      cd ..
 
@@ -58,22 +53,19 @@ if [ "x$use_canom4" = "xon" ]; then
     cp ${cgcm_source}/cpl_recv_fld.F .
     # Overwrite files from "cgcm_source" with files from "user_source",(if any)
     . cgcm_msg_src.cdk
-    cat *.[F] > msglib.c
+    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then cat *.[F] | sed -e 's/^ *#/#/' > msglib.c ; mv msglib.c msglib.F ; fpp msglib.F | sed  '/^$/d' > ../msglib.f ; mv msglib.F msglib.x ; else cat *.[F] > msglib.c
 
-    /usr/lib/cpp -P msglib.c > msglib.i
+    /usr/bin/cpp -P msglib.c > msglib.i 
 
     sed  '/^$/d' msglib.i > msglib.s
     mv msglib.s ../msglib.f
-    /bin/rm msglib.i msglib.c
+    /bin/rm msglib.i msglib.c ; fi
     cd ..
 
 # Compile MPI subroutines Recv_fld and Send_Fld
-    $F77 $QSRC $PROF -c msglib.f
+    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -c msglib.f" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -c msglib.f ; fi
 # Build AGCM executable.
     if [ -s "CPP_I" -a -s "Hold_CPP_I" ] ; then mv Hold_CPP_I CPP_I ; fi
-    $F77 $QSRC $PROF -o AB source.o msglib.o $HORNEL $LOMODEL_ver $LOCOMM
-else
-    $F77 $QSRC $PROF -o AB source.o $HORNEL $LOMODEL_ver $LOCOMM
-fi
+    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -o AB source.o msglib.o $FLAKESO $HORNEL $LOMODEL_ver $LOCOMM" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -o AB source.o msglib.o $FLAKESO $HORNEL $LOMODEL_ver $LOCOMM ; fi ; fi
     if [ -n "$unset_TMPDIR" -a "$unset_TMPDIR" = 'yes' ] ; then unset TMPDIR ; unset unset_TMPDIR ; fi
 # ========================================================================

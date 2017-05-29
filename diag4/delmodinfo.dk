@@ -11,7 +11,7 @@ cat > Execute_Script <<'end_of_script'
 #              delmodinfo              gjb,ec,sk - Jun 28/11 - fm
 #   ---------------------------------- create modinfo records and compute delhat
 #                                      and beta.
-if [ "$SITE_ID" = 'Dorval' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
+if [ \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 #   ---------------------------------- remove temporary "gp","gs","sp" files and
 #                                      splitted variables to ensure a clean start.
 .   deletgps.cdk

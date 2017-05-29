@@ -10,7 +10,7 @@
 #                                      on select parmsub defined parameters.
 #                                      Also, may add other parameters dependent
 #                                      functionalities.
-
+set +e
 gcm_inpfls_extra=`((cat gcmparm_parmsub.in ; echo 'echo "$gcm_inpfls_extra" ' ) | /bin/sh - | tail -1 )`
 gcm_inpfls_extra=${gcm_inpfls_extra:=gcm_inpfls_extra} ; export gcm_inpfls_extra 
 
@@ -31,4 +31,5 @@ lndcvrmod=`((cat gcmparm_parmsub.in ; echo 'echo "$lndcvrmod" ' ) | /bin/sh - | 
 [ -n "$lndcvrmod" ] && echo "LNDCVRMOD=$lndcvrmod," >> sizes
 lndcvr_offset=`((cat gcmparm_parmsub.in ; echo 'echo "$lndcvr_offset" ' ) | /bin/sh - | tail -1 | sed -n '/^ *[0-9][0-9]* *$/p')`
 [ -n "$lndcvr_offset" ] && echo "LNDCVR_OFFSET=$lndcvr_offset," >> sizes
+set -e
 #   ......................................................... gcmparm_sizes_extra

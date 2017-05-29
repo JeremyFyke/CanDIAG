@@ -13,7 +13,7 @@
 #                                      and (if applicable) PARC records into 
 #                                      "NEWRS" file.
 pakrs=${pakrs:='pakrs2'}
-
+HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
 
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
@@ -21,12 +21,12 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 if [ -s NEWRS ] ; then
  if [ -s PARM -a -s PARC ] ; then
 
-   joinup${FLTEXTNSN} NNEWRS NEWRS PARC PARM
+   $XCPRFX joinup${FLTEXTNSN} NNEWRS NEWRS PARC PARM
    mv NNEWRS NEWRS
 
  elif [ -s PARM ] ; then
 
-   joinup${FLTEXTNSN} NNEWRS NEWRS PARM
+   $XCPRFX joinup${FLTEXTNSN} NNEWRS NEWRS PARM
    mv NNEWRS NEWRS
 
  fi
@@ -40,7 +40,7 @@ if [ -s OUTGCM_1 ] ; then
   echo "Note: Data in OUTGCM will be overwritten"
  fi
  if [ -n "$OUTGCM_List" ] ; then
-  joinpio${FLTEXTNSN} OUTGCM $OUTGCM_List || echo "joinpio abnormal termination!" >> haltit
+  $XCPRFX joinpio${FLTEXTNSN} OUTGCM $OUTGCM_List || echo "joinpio abnormal termination!" >> haltit
   if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
   rm -f $OUTGCM_List
   touch $OUTGCM_List
@@ -59,7 +59,7 @@ if [ -s OUTEND_1 ] ; then
   echo "Note: Data in OUTEND will be overwritten"
  fi
  if [ -n "$OUTEND_List" ] ; then
-  joinpio${FLTEXTNSN} OUTEND $OUTEND_List || echo "joinpio abnormal termination!" >> haltit
+  $XCPRFX joinpio${FLTEXTNSN} OUTEND $OUTEND_List || echo "joinpio abnormal termination!" >> haltit
   if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
   rm -f $OUTEND_List
   touch $OUTEND_List
@@ -92,7 +92,7 @@ if [ "$pakjob" != on ] ; then
     #   # F_SETBUF23=4096 ; export F_SETBUF23
     # fi
 ##  $pakgcm OUTGCM SS GS EN          
-    $pakgcm${FLTEXTNSN} OUTGCM SS GS || echo "$pakgcm abnormal termination!" >> haltit
+    $XCPRFX $pakgcm${FLTEXTNSN} OUTGCM SS GS || echo "$pakgcm abnormal termination!" >> haltit
     if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   unset F_SETBUF01 F_SETBUF21 F_SETBUF22 F_SETBUF23
@@ -103,8 +103,8 @@ if [ "$pakjob" != on ] ; then
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   F_SETBUF01=102400 ; F_SETBUF02=102400 ; F_SETBUF03=102400 ; export F_SETBUF01 F_SETBUF02 F_SETBUF03
     # fi
-    murge  SS OLDSS NEWSS 
-    murge  GS OLDGS NEWGS
+    $XCPRFX murge  SS OLDSS NEWSS 
+    $XCPRFX murge  GS OLDGS NEWGS
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   unset F_SETBUF01 F_SETBUF02 F_SETBUF03
     # fi
@@ -130,7 +130,7 @@ if [ "$pakjob" != on ] ; then
     #   # F_SETBUF23=4096 ; export F_SETBUF23
     # fi
 ##  $pakgcm OUTGCM NEWSS NEWGS NEWEN
-    $pakgcm${FLTEXTNSN} OUTGCM NEWSS NEWGS || echo "$pakgcm abnormal termination!" >> haltit
+    $XCPRFX $pakgcm${FLTEXTNSN} OUTGCM NEWSS NEWGS || echo "$pakgcm abnormal termination!" >> haltit
     if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   unset F_SETBUF01 F_SETBUF21 F_SETBUF22 F_SETBUF23
@@ -145,7 +145,7 @@ if [ "$pakjob" != on ] ; then
        if [ -s OUTINV ] ; then
         echo "Note: Data in OUTINV will be overwritten"
        fi
-       joinpio${FLTEXTNSN} OUTINV $OUTINV_List || echo "joinpio abnormal termination!" >> haltit
+       $XCPRFX joinpio${FLTEXTNSN} OUTINV $OUTINV_List || echo "joinpio abnormal termination!" >> haltit
        if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
       fi
       rm -f $OUTINV_List
@@ -162,14 +162,14 @@ if [ "$pakjob" != on ] ; then
      cp -p OUTINV_prev_save OUTINV
     elif [ -s OUTINV ] ; then
       if [ "$invsav" != 'on' ] ; then
-        $pakrs${FLTEXTNSN} OUTINV OUTINVP || echo "$pakrs abnormal termination!" >> haltit
+        $XCPRFX $pakrs${FLTEXTNSN} OUTINV OUTINVP || echo "$pakrs abnormal termination!" >> haltit
         if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
         mv OUTINVP OUTINV
         if [ -s PARM -a -s PARC ] ; then
-          joinup NOUTINV PARC PARM OUTINV
+          $XCPRFX joinup NOUTINV PARC PARM OUTINV
           mv NOUTINV OUTINV
         elif [ -s PARM ] ; then
-          joinup NOUTINV PARM OUTINV
+          $XCPRFX joinup NOUTINV PARM OUTINV
           mv NOUTINV OUTINV
         fi
       fi
@@ -186,12 +186,12 @@ if [ "$pakjob" != on ] ; then
                          
 ........enddat
 
-     xsave OLDEMTY OUTINV NEWGS NEWSLGS input=xsave_input | msgxsvo
+     $XCPRFX xsave OLDEMTY OUTINV NEWGS NEWSLGS input=xsave_input | msgxsvo
      rm -f NEWGS OLDEMTY
      mv NEWSLGS NEWGS
 
      if [ -s NEWSS ] ; then
-      xsave OLDEMTY OUTINV NEWSS NEWSLSS input=xsave_input | msgxsvo
+      $XCPRFX xsave OLDEMTY OUTINV NEWSS NEWSLSS input=xsave_input | msgxsvo
       rm -f NEWSS OLDEMTY
       mv NEWSLSS NEWSS
 
@@ -217,7 +217,7 @@ if [ "$pakjob" != on ] ; then
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   F_SETBUF01=102400 ; F_SETBUF02=102400 ; F_SETBUF03=102400 ; export F_SETBUF01 F_SETBUF02 F_SETBUF03
     # fi
-    murge  FIZSS NEWSS newss
+    $XCPRFX murge  FIZSS NEWSS newss
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   unset F_SETBUF01 F_SETBUF02 F_SETBUF03
     # fi
@@ -228,8 +228,8 @@ if [ "$pakjob" != on ] ; then
      # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then
      #   F_SETBUF11=40960 ; F_SETBUF12=40960 ; F_SETBUF91=40960 ; export F_SETBUF11 F_SETBUF12 F_SETBUF91
      # fi
-     if [ "$float1" = 'on' ] ; then pakrs${FLTEXTNSN} FIZSS new_FIZSS ; mv new_FIZSS FIZSS ; fi
-     xsave OLDEMTY OUTINV FIZSS newss input=xsave_input | msgxsvo
+     if [ "$float1" = 'on' ] ; then $XCPRFX pakrs${FLTEXTNSN} FIZSS new_FIZSS ; mv new_FIZSS FIZSS ; fi
+     $XCPRFX xsave OLDEMTY OUTINV FIZSS newss input=xsave_input | msgxsvo
      rm -f OLDEMTY
      # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then
      #   unset F_SETBUF11 F_SETBUF12 F_SETBUF91
@@ -237,7 +237,7 @@ if [ "$pakjob" != on ] ; then
      rm -f FIZSS
      mv newss NEWSS
     else
-     if [ "$float1" = 'on' ] ; then pakrs${FLTEXTNSN} FIZSS NEWSS ; rm -f FIZSS ; else mv FIZSS NEWSS ; fi
+     if [ "$float1" = 'on' ] ; then $XCPRFX pakrs${FLTEXTNSN} FIZSS NEWSS ; rm -f FIZSS ; else mv FIZSS NEWSS ; fi
     fi
    fi
   fi
@@ -259,11 +259,11 @@ if [ "$pakjob" != on ] ; then
 ## ........enddat
 ##     rm -f OUTEND 
 ## #   joinup NEWTD OLDTD OUTENDP 
-    paktnd${FLTEXTNSN} OUTEND OUTENDP || echo "paktnd abnormal termination!" >> haltit
+    $XCPRFX paktnd${FLTEXTNSN} OUTEND OUTENDP || echo "paktnd abnormal termination!" >> haltit
     filszck OUTENDP || echo "failed filesize check on OUTENDP!" >> haltit
     if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi
     rm -f OUTEND 
-    murge  OUTENDP OLDTD NEWTD
+    $XCPRFX murge  OUTENDP OLDTD NEWTD
     rm -f OUTENDP
     # if [ "$SITE_ID" = 'Dorval' -a \( "$HOSTID" = 'yonaka' -o "$HOSTHW" = 'SX-6' -o "$HOSTID" = 'kaze' \) ] ; then 
     #   unset F_SETBUF01 F_SETBUF02 F_SETBUF03
@@ -274,7 +274,7 @@ if [ "$pakjob" != on ] ; then
     rm -f NEWTD .NEWTD_Link 
     delete OLDTD na 
   fi
-  rm -f OLDTD .OLDTD_Link ; if [ -s OUTTM ] ; then filszck OUTTM || echo "failed filesize check on OUTTM!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi; rm -f fakess NEWTMP ; $pakgcm${FLTEXTNSN} OUTTM fakess NEWTMP || echo "$pakgcm OUTTM abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; rm -f OUTTM fakess ; mv NEWTMP OUTTM ; access OLDTM ${model}tm na ; murge OUTTM OLDTM NEWTM ; filszck NEWTM || echo "failed filesize check on NEWTM!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi ; save NEWTM ${model}tm ; delete OLDTM na ; release NEWTM OLDTM ; rm -f OUTTM ; fi
+  rm -f OLDTD .OLDTD_Link ; if [ -s OUTTM ] ; then filszck OUTTM || echo "failed filesize check on OUTTM!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi; rm -f fakess NEWTMP ; $XCPRFX $pakgcm${FLTEXTNSN} OUTTM fakess NEWTMP || echo "$pakgcm OUTTM abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; rm -f OUTTM fakess ; mv NEWTMP OUTTM ; access OLDTM ${model}tm na ; $XCPRFX murge OUTTM OLDTM NEWTM ; filszck NEWTM || echo "failed filesize check on NEWTM!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi ; save NEWTM ${model}tm ; delete OLDTM na ; release NEWTM OLDTM ; rm -f OUTTM ; fi
 
   filszck NEWSS || echo "failed filesize check on NEWSS!" >> haltit
   filszck NEWGS || echo "failed filesize check on NEWGS!" >> haltit
@@ -284,13 +284,13 @@ if [ "$pakjob" != on ] ; then
 # save NEWEN ${model}en   
 
   if [ "$fiz" != on -a -s NEWRS ] ; then
-    $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
+    $XCPRFX $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
     if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
     release NEWRS
     mv NEWRS1 NEWRS
     save NEWRS ${model}rs_nmf 
     if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then mv OLDRS OLDRS0 ; if [ -f .OLDRS_Link -o -L .OLDRS_Link ] ; then mv .OLDRS_Link .OLDRS0_Link ; fi ; else delete OLDRS na ; fi
-  fi ; if [ "$fiz" != on -a -s NEWTS ] ; then $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf ; if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then mv OLDTS OLDTS0 ; if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then mv .OLDTS_Link .OLDTS0_Link ; fi ; else delete OLDTS na ; fi ; fi
+  fi ; if [ "$fiz" != on -a -s NEWTS ] ; then $XCPRFX $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf ; if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then mv OLDTS OLDTS0 ; if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then mv .OLDTS_Link .OLDTS0_Link ; fi ; else delete OLDTS na ; fi ; fi
 
   #  --------------------------------- Delete old files.
 
@@ -317,7 +317,7 @@ else
      if [ -s OUTINV ] ; then
       echo "Note: Data in OUTINV will be overwritten"
      fi
-     joinpio${FLTEXTNSN} OUTINV $OUTINV_List || echo "joinpio abnormal termination!" >> haltit
+     $XCPRFX joinpio${FLTEXTNSN} OUTINV $OUTINV_List || echo "joinpio abnormal termination!" >> haltit
      if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
     fi
    rm -f $OUTINV_List
@@ -335,14 +335,14 @@ else
    invsav=off
  elif [ -s OUTINV ] ; then
    if [ "$invsav" != 'on' ] ; then
-     $pakrs${FLTEXTNSN} OUTINV OUTINVP || echo "$pakrs abnormal termination!" >> haltit
+     $XCPRFX $pakrs${FLTEXTNSN} OUTINV OUTINVP || echo "$pakrs abnormal termination!" >> haltit
      if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
      mv OUTINVP OUTINV
      if [ -s PARM -a -s PARC ] ; then
-       joinup NOUTINV PARC PARM OUTINV
+       $XCPRFX joinup NOUTINV PARC PARM OUTINV
        mv NOUTINV OUTINV
      elif [ -s PARM ] ; then
-       joinup NOUTINV PARM OUTINV
+       $XCPRFX joinup NOUTINV PARM OUTINV
        mv NOUTINV OUTINV
      fi
      cp -p OUTINV OUTINV_prev_save
@@ -364,7 +364,7 @@ else
 
  fizssav=off
  if [ "$fiz" != on -a -s NEWRS ] ; then
-   $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
+   $XCPRFX $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
    if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi
    release NEWRS
    mv NEWRS1 NEWRS
@@ -375,7 +375,7 @@ else
      mv FIZSS $tCCRNTMP/$model.fizss_$kount 
      fizssav=on 
    fi
- fi ; if [ "$fiz" != on -a -s NEWTS ] ; then $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf  ; if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then mv OLDTS OLDTS0 ; if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then mv .OLDTS_Link .OLDTS0_Link ; fi ; else delete OLDTS na ; fi ; fi
+ fi ; if [ "$fiz" != on -a -s NEWTS ] ; then $XCPRFX $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit ; if [ -f "./haltit" ] ; then abort='abort' ; cat haltit ; exit 1 ; fi ; release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf  ; if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then mv OLDTS OLDTS0 ; if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then mv .OLDTS_Link .OLDTS0_Link ; fi ; else delete OLDTS na ; fi ; fi
 
  #  ----------------------------------- Generate job to archive raw output from 
  #                                      model into standard gs, ss, and rs 
@@ -403,7 +403,7 @@ else
    TToutfl="$morigin:/dev/null"
   fi
   unset AnnoYance || :
-  if [ "$SITE_ID" = 'Dorval' ] ; then gcmpakCwd=`pwd` ; cd $HOME/tmp ; fi
+  if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then gcmpakCwd=`pwd` ; cd $HOME/tmp ; fi
   if [ "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' ] ; then 
     HOSTIDf=`echo $HOSTID | cut -c 1-3`
     case $HOSTIDf in
@@ -417,11 +417,13 @@ else
     esac
   elif [ "$SITE_ID" = 'Dorval' -a "$OS" = 'Linux' ] ; then
     HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'ib3' ] ; then datahost='pollux' ; elif [ "$HOSTIDf" = 'ib8' ] ; then datahost='mez' ; elif [ "$HOSTIDf" = 'ib4' ] ; then datahost='castor' ; else datahost='dorval-ib' ; fi
+  elif [ "$SITE_ID" = 'DrvlSC' -a "$OS" = 'Linux' ] ; then
+    HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' ] ; then datahost='hare' ; elif [ "$HOSTIDf" = 'xc2' ] ; then datahost='brooks' ; elif [ "$HOSTIDf" = 'cs1' ] ; then datahost='ppp1' ; elif [ "$HOSTIDf" = 'cs2' ] ; then datahost='ppp2' ; else datahost='dorval-ib' ; fi
   else 
     datahost=$host 
   fi
-  if [ \( "$datadest" = 'mez' -o "$datadest" = 'castor' -o "$datadest" = 'pollux' \) ] ; then datadest_shell='/bin/sh' ; else datadest_shell='/bin/bsh' ; fi ; export topdog premtn
-  cat <<end_of_pakjob | qsub -q $datadest ${AnnoYance} -r subpakjob -eo -o $morigin:/dev/null && Qsub_Exit=$? || Qsub_Exit=$?
+  if [ \( "$datadest" = 'mez' -o "$datadest" = 'castor' -o "$datadest" = 'pollux' \) ] ; then datadest_shell='/bin/sh' ; elif [ "$SITE_ID" = 'DrvlSC' ] ; then datadest_shell='/bin/bash' ; else datadest_shell='/bin/bsh' ; fi ; export topdog premtn
+  cat <<end_of_pakjob | $CCCQSUB -q $datadest ${AnnoYance} -r subpakjob -eo -o $morigin:/dev/null && Qsub_Exit=$? || Qsub_Exit=$?
 #! $datadest_shell
  
  if [ ! -f \$HOME/.queue/.crawork/$model.pak_string ] ; then
@@ -458,7 +460,7 @@ end_of_script
 #end_of_job
 end_of_string
   if [ "\$init_string" = on ] ; then
-   cat <<..endqsub | qsub -q $TTqueue -r pakjob -eo -o $TToutfl && Qsub_Exit=\$? || Qsub_Exit=\$?
+   cat <<..endqsub | $CCCQSUB -q $TTqueue -r pakjob -eo -o $TToutfl && Qsub_Exit=\$? || Qsub_Exit=\$?
      cd ; cd .queue/.crawork
      chmod u+x $model.pak_string
      $model.pak_string
@@ -468,7 +470,7 @@ end_of_string
 end_of_pakjob
   if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit TTqueue TTsetln TToutfl ; fi
   unset AnnoYance || :
-  if [ "$SITE_ID" = 'Dorval' ] ; then cd $gcmpakCwd ; fi
+  if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then cd $gcmpakCwd ; fi
  else
 
   # "pakjob" to be run on the same platform ...
@@ -526,7 +528,7 @@ end_of_string
 
   if [ "$init_string" = on ] ; then
    Tqueue=$mdest # ; if [ "$mdest" = 'sx' -a "$SITE_ID" = Dorval ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi ; export topdog premtn
-   cat <<..endqsub | qsub -q $Tqueue -r pakjob -lT 600 -lM ${mempak} -eo -o /dev/null && Qsub_Exit=$? || Qsub_Exit=$?
+   cat <<..endqsub | $CCCQSUB -q $Tqueue -r pakjob -lT 600 -lM ${mempak} -eo -o /dev/null && Qsub_Exit=$? || Qsub_Exit=$?
      cd ; cd .queue/.crawork
      chmod u+x $model.pak_string
      $model.pak_string

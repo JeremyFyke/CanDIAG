@@ -118,9 +118,9 @@ output_dir=${output_dir:=`pwd`}
 #   cd $xmutmp/tmp$$_$stamp
 # else
 
-  if [ "$OS" = 'Linux' -a "$SITE_ID" = 'Dorval' -a ! -d "$CCRNTMP/." ] ; then (df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp
+  if [ "$OS" = 'Linux' -a \( "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' \) -a ! -d "$CCRNTMP/." ] ; then (df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp
   cd $CCRNTMP/tmp$$_$stamp
-  if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a "$SITE_ID" = 'Dorval' ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; (chmod go+rx-w ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
+  if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; (chmod go+rx-w ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
 
 # fi
 
@@ -175,7 +175,7 @@ if [ "$skip_env_setup_file" != 'yes' ] ; then
  #    PATH=`clnstrng "$USRPRTY:$RTEXTBLS/$lopgm:$PATH" ':'`
  # # fi
  # fi
- unset USRPRTY  
+ unset USRPRTY 
 else PATH=`clnstrng ".:$PATH" ':'` ; skip_env_setup_file='' ; echo "Active PATH=$PATH" ; fi ; hash -r
 #  * Define various environment variables.
 
@@ -259,6 +259,7 @@ cat <<'endcat' > setupdk
                  fi || (exit $poe_xt_st) ;
              }
             else
+             if [ "$SITE_ID" != 'DrvlSC' ] ; then
              poe () {
                 set -x
               # poe_xt_st=255
@@ -307,6 +308,7 @@ cat <<'endcat' > setupdk
                   :
                  fi || (exit $poe_xt_st) ;
              }
+             fi
             fi
            fi
 endcat

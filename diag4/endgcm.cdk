@@ -121,29 +121,33 @@ fi
 #  * Continuation of job strings. This section is skipped if the 
 #  * "bg" option is used.
 
-if [ "$bg" != on -a ! -f NOSTRING ] ; then
+if [ "$bg" != on -a ! -f NOSTRING -a "$nextjob" = 'on' ] ; then
 
 if [ ! -f $HOME/.queue/.crawork/$model.pak_string ] ; then
   #  * Continue with job string only if "nextjob" is and a diagnostic
   #  * string is not being run or has finished.
   Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi
 # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
-  if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' ] ; then
-    if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' ] ; then
+  if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
+    if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
       if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; Qgeometry="${geometry}" ; Qnnode="${nnode}" ; Qphys_node="${phys_node}" ; export Qgeometry Qnnode Qphys_node
-      submit3 ${crawork}_string JHOME="$JHOME" continue log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$?
+      if [ "$SITE_ID" = 'DrvlSC' ] ; then
+       echo "submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$?
+      else
+       submit3 ${crawork}_string JHOME=$JHOME continue log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$?
+      fi
       if [ "$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
       unset Qgeometry Qnnode Qtopdog Qpremtn
     else
       unset AnnoYance || :
-      if [ "$SITE_ID" = 'Dorval' ] ; then endgcmCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
-      cat  <<......endqsub | qsub -q $Tqueue ${AnnoYance} -eo -o /dev/null -r ${nqsprfx}subwork${nqsext} && Qsub_Exit=$? || Qsub_Exit=$?
+      if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then endgcmCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
+      cat  <<......endqsub | $CCCQSUB -q $Tqueue ${AnnoYance} -eo -o /dev/null -r ${nqsprfx}subwork${nqsext} && Qsub_Exit=$? || Qsub_Exit=$?
 #!/bin/sh
        if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi; submit3 ${crawork}_string JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
             output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=\$? || Submit_Exit=\$?
         if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
 ......endqsub
-      if [ "$SITE_ID" = 'Dorval' ] ; then cd $endgcmCwd ; fi
+      if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then cd $endgcmCwd ; fi
       if [ "$Qsub_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit ; unset AnnoYance || : ; fi
     fi
   fi
@@ -182,24 +186,24 @@ fi
 
 #  * Route printout to set directory on the originating machine.
 
-if [ "$mdest" = pollux ] ; then
+if [ "$mdest" = hare ] ; then
+  id='.hr'
+elif [ "$mdest" = brooks ] ; then
+  id='.br'
+elif [ "$mdest" = ppp1 ] ; then
+  id='.p1'
+elif [ "$mdest" = 'ppp2' ] ; then
+  id='.p2'
+elif [ "$mdest" = gpsc ] ; then
+    id='.gc'
+elif [ "$mdest" = pollux ] ; then
   id='.po'
 elif [ "$mdest" = 'castor' ] ; then
   id='.ca'
 elif [ "$mdest" = 'mez' ] ; then
   id='.mz'
-elif [ "$mdest" = maia ] ; then
-  id='.ma'
-elif [ "$mdest" = zeta ] ; then
-  id='.za'
-elif [ "$mdest" = saiph ] ; then
-  id='.sa'
-elif [ "$mdest" = 'dorval-ib' ] ; then
-  id='.ib'
 # elif [ "$mdest" = sx -o "$mdest" = hiru ] ; then 
 #   id=".${mdest}"
-elif [ "$mdest" = algol ] ; then
-    id='.al'
 elif [ "$mdest" = hadar ] ; then
     id='.ha'
 elif [ "$mdest" = spica ] ; then

@@ -10,7 +10,7 @@ cat > Execute_Script <<'end_of_script'
 #   ---------------------------------- purge gp-files.
 #
 #   ---------------------------------- purge temporary "gp"/"gs" files.
-if [ "$SITE_ID" = 'Dorval' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
+if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 .   deletgps.cdk
 
 end_of_script

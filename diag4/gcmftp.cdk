@@ -96,13 +96,13 @@ if [ "$pakjob" != on ] ; then
   #                                    transferred ss and gs files as 
   #                                    standard CCRN files.
   unset AnnoYance || :
-  if [ "$SITE_ID" = 'Dorval' ] ; then gcmftpCwd=`pwd` ; cd $HOME/tmp ; fi
+  if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then gcmftpCwd=`pwd` ; cd $HOME/tmp ; fi
   if [ "$noprint" = 'on' -a "$debug" != 'on' ] ; then
    OutErrfl="$datadest:"'/dev/null'
   else
    OutErrfl="$morigin:$output_dir/gcmsave.$model.$stamp"
   fi
-  cat <<..endqsub | qsub -q $datadest -eo -o ${OutErrfl} \
+  cat <<..endqsub | $CCCQSUB -q $datadest -eo -o ${OutErrfl} \
                                   ${AnnoYance} -r gcmsave && Qsub_Exit=$? || Qsub_Exit=$?
     RUNPATH="$datadir" ; export RUNPATH ; cd $datadir/tmp.$model.$$
     save ss ${model}ss 
@@ -121,7 +121,7 @@ if [ "$pakjob" != on ] ; then
 ..endqsub
   if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit ; unset AnnoYance || : ; fi
   unset OutErrfl || :
-  if [ "$SITE_ID" = 'Dorval' ] ; then cd $gcmftpCwd ; fi
+  if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then cd $gcmftpCwd ; fi
   access en ${model}en na
   delete en na
   release en

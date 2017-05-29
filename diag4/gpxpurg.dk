@@ -10,7 +10,7 @@ cat > Execute_Script <<'end_of_script'
 #   ---------------------------------- purge gpx files
 #                                      tracer names are specified in variable $trac.
 #
-if [ "$SITE_ID" = 'Dorval' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
+if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 #   ---------------------------------- process all tracers
       for x in $trac ; do
 	access gpx ${flabel}_gpx_${x} nocp na

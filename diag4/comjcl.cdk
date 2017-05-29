@@ -97,11 +97,11 @@ fi
 
 #  * Make temporary directory and move into it for the duration of the job.
 output_dir=${output_dir:=`pwd`}
-if [ "$OS" = 'Linux' -a "$SITE_ID" = 'Dorval' -a ! -d "$DATAPATH/." ] ; then (ls -ld $DATAPATH/. || df $DATAPATH/. || : ) ; if [ ! -d "$DATAPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $DATAPATH/. on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
-if [ ! -d "$RUNPATH/." ] ; then (ls -ld $RUNPATH/. || df $RUNPATH/. || : ) ; if [ ! -d "$RUNPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $RUNPATH/. on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
-if [ "$OS" = 'Linux' -a "$SITE_ID" = 'Dorval' -a ! -d "$CCRNTMP/." ] ; then (ls -ld $CCRNTMP/. || df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp 
-if [ -d "$CCRNTMP/tmp$$_$stamp/." ] ; then cd $CCRNTMP/tmp$$_$stamp ; else abort='abort' ; touch $HOME/problem_log ; echo " *** Failed to create $CCRNTMP/tmp$$_$stamp on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi
-if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a "$SITE_ID" = 'Dorval' ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; (chmod go+rx-w ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
+if [ "$OS" = 'Linux' -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \)  -a ! -d "$DATAPATH/." ] ; then (ls -ld $DATAPATH/. || df $DATAPATH/. || : ) ; if [ ! -d "$DATAPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $DATAPATH/. for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
+if [ ! -d "$RUNPATH/." ] ; then (ls -ld $RUNPATH/. || df $RUNPATH/. || : ) ; if [ ! -d "$RUNPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $RUNPATH/. for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
+if [ "$OS" = 'Linux' -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \)  -a ! -d "$CCRNTMP/." ] ; then (ls -ld $CCRNTMP/. || df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp 
+if [ -d "$CCRNTMP/tmp$$_$stamp/." ] ; then cd $CCRNTMP/tmp$$_$stamp ; else abort='abort' ; touch $HOME/problem_log ; echo " *** Failed to create $CCRNTMP/tmp$$_$stamp for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi
+if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; (chmod go+rx-w ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
 #  * Setup the standard output/error if the variable "log" has not been defined
 #  * via the log option in the script "submit3".
 

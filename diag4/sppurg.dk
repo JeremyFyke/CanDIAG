@@ -9,7 +9,7 @@ cat > Execute_Script <<end_of_script
 #   ---------------------------------- purge sp-files.
 
 #   ---------------------------------- purge temporary "sp" files.
-if [ "\$SITE_ID" = 'Dorval' ] ; then dpalist=\${dpalist:='on'} ; export dpalist ; fi
+if [ "\$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=\${dpalist:='on'} ; export dpalist ; fi
 .   deletsp.cdk
 
 end_of_script

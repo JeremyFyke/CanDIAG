@@ -9,7 +9,7 @@ cat > Execute_Script <<'end_of_script'
 #                  cleanall            sk - Mar 19/14 - fm --------------cleanall
 #   ---------------------------------- purge all temporary files from a 
 #                                      diagnostic string.
-if [ "$SITE_ID" = 'Dorval' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
+if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 .     check_diag.cdk
 #                                      remove splitted variables
 .     deletgps.cdk

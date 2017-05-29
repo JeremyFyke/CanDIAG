@@ -34,7 +34,7 @@ echo " $NAMEND " >> $outfle
 # NLINFOLIST input card -------------------------
 
 echo " &NLINFOLIST " >> $outfle
-if [ -n "$nlinfo" -a "$nlinfo" -gt 0 ] ; then
+nlinfo=${nlinfo:=0} ; if [ $nlinfo -gt 0 ] ; then
     I=1
     while [ $I -le $nlinfo  ] ; do
         J=$I
@@ -48,7 +48,7 @@ if [ -n "$nlinfo" -a "$nlinfo" -gt 0 ] ; then
 fi
 echo " $NAMEND " >> $outfle
 
-if [ -n "$ntrac" -a "$ntrac" -gt 0 ] ; then
+ntrac=${ntrac:=0} ; if [ -n "$ntrac" -a $ntrac -gt 0 ] ; then
 
 # Set "NTIN" to the total possible number of tracers 
 # (can be made equal to actual number)
@@ -56,7 +56,7 @@ if [ -n "$ntrac" -a "$ntrac" -gt 0 ] ; then
 # INDLIST input card -------------------------
 
 echo " &INDLIST " >> $outfle
-if [ -n "$NTIN" -a "$NTIN" -gt 0 ] ; then
+if [ -n "$NTIN" -a  $NTIN -gt 0 ] ; then
  I=1
  NMAX=0
  while [ $I -le $NTIN  ] ; do
@@ -80,7 +80,7 @@ echo " $NAMEND " >> $outfle
 
 echo " &NAMLIST " >> $outfle
 
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -104,7 +104,7 @@ echo " $NAMEND " >> $outfle
 
 echo " &ADVLIST " >> $outfle
 
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -125,7 +125,7 @@ echo " $NAMEND " >> $outfle
 # PHSLIST input card -------------------------
 
 echo " &PHSLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -145,7 +145,7 @@ echo " $NAMEND " >> $outfle
 # SRFLIST input card -------------------------
 
 echo " &SRFLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -165,7 +165,7 @@ echo " $NAMEND " >> $outfle
 # CONLIST input card -------------------------
 
 echo " &CONLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -186,7 +186,7 @@ echo " $NAMEND " >> $outfle
 
 echo " &REFLIST " >> $outfle
 
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -207,7 +207,7 @@ echo " $NAMEND " >> $outfle
 
 echo " &POWLIST " >> $outfle
 
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -227,7 +227,7 @@ echo " $NAMEND " >> $outfle
 # WETLIST input card -------------------------
 
 echo " &WETLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -247,7 +247,7 @@ echo " $NAMEND " >> $outfle
 # CCHLIST input card -------------------------
 
 echo " &CCHLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -268,7 +268,7 @@ echo " $NAMEND " >> $outfle
 
 echo " &DRYLIST " >> $outfle
 
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -288,7 +288,7 @@ echo " $NAMEND " >> $outfle
 # ICLIST input card -------------------------
 
 echo " &ICLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
@@ -308,7 +308,7 @@ echo " $NAMEND " >> $outfle
 # MWLIST input card -------------------------
 
 echo " &MWLIST " >> $outfle
-if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
+if [ -n "$NMAX" -a $NMAX -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
      J=$I
