@@ -122,7 +122,7 @@ fi
 #  * Ensure the removal of the associated LoadLeveler's "executable"
 #  * once the job starts executing...
 
-( rmllfls || : ) 
+# ( rmllfls || : ) 
 ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
 #  * Generate accounting information if requested (available only 
 #  * on the SX's.
@@ -144,7 +144,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
       Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi 
       # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
       if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'castor' -o "$mdest" = 'mez' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-        if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; if [ "$SITE_ID" = 'DrvlSC' ] ; then echo "submit3 ${flabel}_diag JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; else submit3 ${flabel}_diag JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn && Submit_Exit=$? || Submit_Exit=$? ; fi
+        if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; if [ "$SITE_ID" = 'DrvlSC' ] ; then if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo ". $CCRNSRC/generic/env_setup_file ; submit3 ${flabel}_diag JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; else echo "submit3 ${flabel}_diag JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; fi ; else submit3 ${flabel}_diag JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn && Submit_Exit=$? || Submit_Exit=$? ; fi
         if [ $Submit_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
       else
         unset AnnoYance || :
@@ -152,7 +152,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
         cat <<........endqsub | $CCCQSUB -q $Tqueue ${AnnoYance} -eo -o /dev/null -r subdiag && Qsub_Exit=$? || Qsub_Exit=$?
        if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi ; submit3 ${flabel}_diag JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
                                  output_dir=$output_dir log=$log $Qtopdog $Qpremtn && Submit_Exit=\$? || Submit_Exit=\$?
-        if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
+        if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; fi
 ........endqsub
        if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit ; unset AnnoYance || : ; fi
        if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then cd $endjclCwd ; fi
@@ -166,7 +166,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
       Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi 
       # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
       if [ "$host" = "$mdest" -o \( "$SITE_ID" = 'Dorval' -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-          if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; if [ "$SITE_ID" = 'DrvlSC' ] ; then echo "submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest 'bash -l' && Submit_Exit=$? || Submit_Exit=$? ; else submit3 ${crawork}_string JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$? ; fi
+          if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; if [ "$SITE_ID" = 'DrvlSC' ] ; then if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo " . $CCRNSRC/generic/env_setup_file ; submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest 'bash -l' && Submit_Exit=$? || Submit_Exit=$? ; else echo "submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest 'bash -l' && Submit_Exit=$? || Submit_Exit=$? ; fi ; else submit3 ${crawork}_string JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$? ; fi
           if [ $Submit_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
         else
           unset AnnoYance || :
@@ -174,7 +174,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
           cat <<..........endqsub | $CCCQSUB -q $Tqueue ${AnnoYance} -eo -o /dev/null -r ${nqsprfx}subwork${nqsext} && Qsub_Exit=$? || Qsub_Exit=$?
             if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then . $CCRNSRC/generic/env_setup_file ; hash -r ; fi ; submit3 ${crawork}_string JHOME="$JHOME" continue mdest=$mdest morigin=$morigin\
                                       output_dir=$output_dir log=$log $Qtopdog $Qpremtn && Submit_Exit=\$? || Submit_Exit=\$?
-          if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; (rmllfls || : ) ; fi
+          if [ "\$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; exit \$Submit_Exit ; else unset Submit_Exit ; fi
 ..........endqsub
           if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit ; unset AnnoYance || : ; fi
           if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then cd $endjclCwd ; fi

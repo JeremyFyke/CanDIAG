@@ -33,6 +33,7 @@ trap 'Cptr_Signal=$? ;
       if [ $Cptr_Signal -eq 0 ] ; then
        ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
        rm -f /tmp/$$* || ls -ld /tmp/$$* ; 
+       (rmllfls || : ) ;
        exit $Cptr_Signal
       else
        ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )

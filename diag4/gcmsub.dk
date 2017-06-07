@@ -278,7 +278,7 @@ sed -f sed_script gcm_script > gcmjob
 if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
 if [ "$script" = on ] ; then
 
-  if [ "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir script $Qtopdog $Qpremtn" | ssh $mdest "bash -l"  ; else submit3 gcmjob JHOME=$JHOME mdest=$mdest script $Qtopdog $Qpremtn ; fi
+  if [ "$SITE_ID" = 'DrvlSC' ] ; then if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir script log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l"  ; else echo "cd `pwd` ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir script log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l"  ; fi ; else submit3 gcmjob JHOME=$JHOME mdest=$mdest script log=$log oldiag=$oldiag $Qtopdog $Qpremtn ; fi
 
   if [ "$host" = "$morigin" -o "$SITE_ID" = Victoria -o "$SITE_ID" = 'DrvlSC' -o \( "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' \) ] ; then
 
@@ -297,7 +297,7 @@ else
 
   unset script queue 
   # unset script queue nproc nnode geometry
-  if [ "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir $Qtopdog $Qpremtn" | ssh $mdest "bash -l" || unset noprint ; else submit3 gcmjob JHOME=$JHOME mdest=$mdest $Qtopdog $Qpremtn || unset noprint ; fi
+  if [ "$SITE_ID" = 'DrvlSC' ] ; then if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l" || unset noprint ; else echo "cd `pwd` ; submit3 gcmjob JHOME=$JHOME mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l" || unset noprint ; fi ; else submit3 gcmjob JHOME=$JHOME mdest=$mdest log=$log oldiag=$oldiag $Qtopdog $Qpremtn || unset noprint ; fi
 
 fi
 
