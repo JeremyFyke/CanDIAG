@@ -361,7 +361,10 @@ elif [ "$SITE_ID" = 'DrvlSC' -a \( "$HOSTIDf" = 'xc1' -o  "$HOSTIDf" = 'xc2' \) 
     cmd_runx="/usr/bin/time aprun -j $jnod -n $nnodex -N $npnodx -S $npnumx -d $nprocx env OMP_NUM_THREADS=$nprocx PBIN"
    fi
    ( rm -f prunsc || : )
-   echo "$cmd_runx" > prunsc
+   # echo "$cmd_runx" > prunsc
+   echo 'APRUN=${APRUN:=`which aprun 2>> /dev/null`} ; export APRUN' > prunsc
+   msgd_cmd_runx=`echo $cmd_runx | sed -e 's/ aprun / \$APRUN /'`
+   echo 'PATH=".:/bin:/usr/bin" LD_LIBRARY_PATH=""'" $msgd_cmd_runx" >> prunsc 
   fi
 #!!!!!!
  elif [ "$nnode" -gt 1 ] ; then
@@ -401,14 +404,16 @@ elif [ "$SITE_ID" = 'DrvlSC' -a \( "$HOSTIDf" = 'xc1' -o  "$HOSTIDf" = 'xc2' \) 
       cmd_runx="/usr/bin/time aprun -j $jnod_a -n $nnode_a -N $npnod_a -S $npnum_a -d $nproc_a -cc depth env OMP_NUM_THREADS=$nproc_a GCM : -j $jnod_o -n $nnode_o -N $npnod_o -d $nproc_o -cc none env OMP_NUM_THREADS=$nproc_o env OMP_STACKSIZE=1G OGCM"
       set -e
      fi
-     (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     # (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     (rm -f prunsc || : ) && echo 'APRUN=${APRUN:=`which aprun 2>> /dev/null`} ; export APRUN' > prunsc && msgd_cmd_runx=`echo $cmd_runx | sed -e 's/ aprun / \$APRUN /'` && echo 'PATH=".:/bin:/usr/bin" LD_LIBRARY_PATH=""'" $msgd_cmd_runx" >> prunsc  || :
     else
      if [ -z "$cmd_runx" ] ; then
       [ "$nnode_a" -gt 0 ] && nnode_a_t="$nnode_a" || nnode_a_t=1
       [ "$nnode_o" -gt 0 ] && nnode_o_t="$nnode_o" || nnode_o_t=1
       cmd_runx="/usr/bin/time aprun -j 1 -n $nnode_a_t -N $nnode_a_t -d $nproc_a env OMP_NUM_THREADS=$nproc_a GCM : -j 1 $-n $nnode_o_t -N $npnod_o_t -d $nproc_o env OMP_NUM_THREADS=$nproc_o OGCM"
      fi
-     (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     # (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     (rm -f prunsc || : ) && echo 'APRUN=${APRUN:=`which aprun 2>> /dev/null`} ; export APRUN' > prunsc && msgd_cmd_runx=`echo $cmd_runx | sed -e 's/ aprun / \$APRUN /'` && echo 'PATH=".:/bin:/usr/bin" LD_LIBRARY_PATH=""'" $msgd_cmd_runx" >> prunsc  || :
     fi
    fi 
   else
@@ -433,7 +438,8 @@ elif [ "$SITE_ID" = 'DrvlSC' -a \( "$HOSTIDf" = 'xc1' -o  "$HOSTIDf" = 'xc2' \) 
       # cmd_runx="/usr/bin/time aprun -j $jnod_a -n $nnode_a -N $npnod_a -S $npnum_a -d $nproc_a env OMP_NUM_THREADS=$nproc_a env OMP_STACKSIZE=1G GCM < modl.dat"
         cmd_runx="/usr/bin/time aprun -j $jnod_a -n $nnode_a -N $npnod_a -S $npnum_a -d $nproc_a -cc depth env OMP_NUM_THREADS=$nproc_a env OMP_STACKSIZE=1G GCM < modl.dat"
      fi
-     (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     # (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     (rm -f prunsc || : ) && echo 'APRUN=${APRUN:=`which aprun 2>> /dev/null`} ; export APRUN' > prunsc && msgd_cmd_runx=`echo $cmd_runx | sed -e 's/ aprun / \$APRUN /'` && echo 'PATH=".:/bin:/usr/bin" LD_LIBRARY_PATH=""'" $msgd_cmd_runx" >> prunsc  || :
     else
      if [ -z "$cmd_runx" ] ; then
       [ "$nnode_a" -gt 0 ] && nnode_a_t="$nnode_a" || nnode_a_t=1
@@ -444,7 +450,8 @@ elif [ "$SITE_ID" = 'DrvlSC' -a \( "$HOSTIDf" = 'xc1' -o  "$HOSTIDf" = 'xc2' \) 
       # nthrdnod=`expr $npnod_a \* $nproc_a` ; [ "$nthrdnod" -gt 16 ] && jnod_a=2 || :
       cmd_runx="/usr/bin/time aprun -j $jnod_a -n $nnode_a_t -N $npnod_a -S $npnum_a -d $nproc_a env OMP_NUM_THREADS=$nproc_a GCM < modl.dat"
      fi
-     (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     # (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+     (rm -f prunsc || : ) && echo 'APRUN=${APRUN:=`which aprun 2>> /dev/null`} ; export APRUN' > prunsc && msgd_cmd_runx=`echo $cmd_runx | sed -e 's/ aprun / \$APRUN /'` && echo 'PATH=".:/bin:/usr/bin" LD_LIBRARY_PATH=""'" $msgd_cmd_runx" >> prunsc  || :
     fi
    fi 
     
@@ -461,7 +468,8 @@ elif [ "$SITE_ID" = 'DrvlSC' -a \( "$HOSTIDf" = 'xc1' -o  "$HOSTIDf" = 'xc2' \) 
     # nthrdnod=`expr $npnod_a \* $nproc_a` ; [ "$nthrdnod" -gt 16 ] && jnod_a=2 || :
     cmd_runx="/usr/bin/time aprun -j $jnod_a -n $nnode_a_t -N $npnod_a -S $npnum_a -d $nproc_a env OMP_NUM_THREADS=$nproc_a GCM < modl.dat"
    fi
-   (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+   # (rm -f prunsc || : ) && echo "$cmd_runx" > prunsc || :
+   (rm -f prunsc || : ) && echo 'APRUN=${APRUN:=`which aprun 2>> /dev/null`} ; export APRUN' > prunsc && msgd_cmd_runx=`echo $cmd_runx | sed -e 's/ aprun / \$APRUN /'` && echo 'PATH=".:/bin:/usr/bin" LD_LIBRARY_PATH=""'" $msgd_cmd_runx" >> prunsc  || :
   fi 
 
  fi

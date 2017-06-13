@@ -238,7 +238,7 @@ if [ \( "$noprint" != on -o "$abort" = abort \) -a "$log" != yes ] ; then
   sed -e 's/^/ /' ${Orig_model}_${Orig_kount} >> ${Orig_model}.${Orig_kount}
   exec >> /dev/null 2>>/dev/null
 #   if [ "$morigin" = "$host" -o "$SITE_ID" = Victoria -o \( "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' \) ] ; then
-      (chmod g+r ${Orig_model}.${Orig_kount} || : ) ; mv ${Orig_model}.${Orig_kount} $output_dir/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} 
+      (chmod g+r ${Orig_model}.${Orig_kount} || : ) ; cp ${Orig_model}.${Orig_kount} $output_dir/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} 
 #   else
 # ##     ftp $morigin <<....endftp
 # ##       cd $output_dir ; put ${Orig_model}.${Orig_kount} ${Orig_model}$id.${Orig_kount}
