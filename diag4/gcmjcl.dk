@@ -785,9 +785,10 @@ if [ "$myrssti" = on -a ! -s NUGC ] ; then
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files.
 
-  access ${myrfile}_sicn.nc ${myrfile}_sicn.nc
-  access ${myrfile}_gt.nc ${myrfile}_gt.nc
-  access ${myrfile}_sic.nc ${myrfile}_sic.nc
+  access NUGC ${myrfile}_sicn
+  access NUGT ${myrfile}_gt
+  access NUSIC ${myrfile}_sic
+
 fi
 
 #  ----------------------------------- Since the FORTRAN analyser uses source
