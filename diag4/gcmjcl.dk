@@ -780,6 +780,9 @@ fi
   access LAKEFILE uva_lake_frac_t63_from_jos_aug_2016 na
 # ##############################################################################
 
+# Note that the two following if-statements will potentially merged at some point
+# to make a consistent method to ingest boundary conditions.
+
 if [ "$myrssti" = on -a ! -s NUGC ] ; then
 
 #  ----------------------------------- Access multi-year boundary condition
@@ -788,6 +791,17 @@ if [ "$myrssti" = on -a ! -s NUGC ] ; then
   access NUGC ${myrfile}_sicn
   access NUGT ${myrfile}_gt
   access NUSIC ${myrfile}_sic
+
+fi
+
+if [ ! -z "${coupler_specified_bc_file}" ] ; then
+
+#  ----------------------------------- Access multi-year boundary condition
+#                                      files through the coupler.
+
+  access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
+  access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
+  access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
 
 fi
 
