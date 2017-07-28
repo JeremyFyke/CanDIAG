@@ -794,7 +794,7 @@ if [ "$myrssti" = on -a ! -s NUGC ] ; then
 
 fi
 
-if [ ! -z "${coupler_specified_bc_file}" ] ; then
+if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_sicn.nc ] ; then
 
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
