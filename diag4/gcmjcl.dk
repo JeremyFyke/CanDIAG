@@ -708,6 +708,8 @@ geometry="$geometry" ; phys_node="$phys_node" ; keeprs="$keeprs" ; mio="$mio"; p
   nemo_runoff_core_monthly="$nemo_runoff_core_monthly"
   cpl_zero_runoff="$cpl_zero_runoff"
   nemo_ln_tsd_init="$nemo_ln_tsd_init"
+  nemo_hist_file_suffix_list="$nemo_hist_file_suffix_list"
+  nemo_hist_file_freq_list="$nemo_hist_file_freq_list"
   nemo_1y_suffix_list="$nemo_1y_suffix_list"
   nemo_1m_suffix_list="$nemo_1m_suffix_list"
   nemo_1d_suffix_list="$nemo_1d_suffix_list"
@@ -897,6 +899,8 @@ fi
 #  ----------------------------------- Setup to run in parallel mode.
 
 : ; . gcm_parallel_setup.cdk
+[ -z "$cmd_runx" ] || echo $cmd_runx > prunsc
+
 # if [ "$OS" = 'IRIX64' ] ; then TRAP_FPE='DEBUG; ALL=COUNT; UNDERFL=ZERO; OVERFL=ABORT; DIVZERO=ABORT; INT_OVERFL=ABORT;' ; export TRAP_FPE ; fi
 if [ "\$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 #  ----------------------------------- Loop over number of sets of ksteps for
