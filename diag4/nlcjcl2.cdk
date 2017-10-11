@@ -35,7 +35,7 @@ fi
 echo " $NAMEND " >> $outfle
 
 # NLINFOLIST input card -------------------------
-
+nlinfo=${nlinfo:-'0'}
 echo " &NLINFOLIST " >> $outfle
 if [ -n "$nlinfo" -a "$nlinfo" -gt 0 ] ; then
     I=1
@@ -50,14 +50,14 @@ if [ -n "$nlinfo" -a "$nlinfo" -gt 0 ] ; then
     done
 fi
 echo " $NAMEND " >> $outfle
-
+ntrac=${ntrac:-'0'}
 if [ -n "$ntrac" -a "$ntrac" -gt 0 ] ; then
 
 # Set "NTIN" to the total possible number of tracers 
 # (can be made equal to actual number)
 
 # INDLIST input card -------------------------
-
+NTIN=${NTIN:-'0'}
 echo " &INDLIST " >> $outfle
 if [ -n "$NTIN" -a "$NTIN" -gt 0 ] ; then
  I=1
@@ -82,7 +82,7 @@ echo " $NAMEND " >> $outfle
 # NAMLIST input card ------------------------
 
 echo " &NAMLIST " >> $outfle
-
+NMAX=${NMAX:-'0'}
 if [ -n "$NMAX" -a "$NMAX" -gt 0 ] ; then
  I=1
  while [ $I -le $NMAX  ] ; do
@@ -329,7 +329,7 @@ fi
 echo " $NAMEND " >> $outfle
 
 # ILTLIST input card -------------------------
-
+NTLIN=${NTLIN:-'0'}
 echo " &ILTLIST " >> $outfle
 if [ -n "$NTLIN" -a "$NTLIN" -gt 0 ] ; then
  I=1
@@ -372,7 +372,7 @@ fi
 echo " $NAMEND " >> $outfle
 
 # IKTLIST input card -------------------------
-
+NTKIN=${NTKIN:-'0'}
 echo " &IKTLIST " >> $outfle
 if [ -n "$NTKIN" -a "$NTKIN" -gt 0 ] ; then
  I=1
@@ -415,7 +415,7 @@ fi
 echo " $NAMEND " >> $outfle
 
 # IWTLIST input card -------------------------
-
+NTWIN=${NTWIN:-'0'}
 echo " &IWTLIST " >> $outfle
 if [ -n "$NTWIN" -a "$NTWIN" -gt 0 ] ; then
  I=1

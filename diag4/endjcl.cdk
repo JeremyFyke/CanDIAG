@@ -25,7 +25,7 @@ if [ -s Input_Cards ] ; then
   fi
   rm -f atmpfile$$
 fi
-
+  HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ \( "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' \) -a `echo $HOSTID | sed -e 's/^xc.gpfs.*$/gpfs/'` != 'gpfs' -a "$noxaprun" != 'on' -a "$debug" != 'on' ] ; then XCPRFXD='aprun -n 1 -cc none ' ; if [ -n "$CCRNTMP_APRUN" -a "$CCRNTMP_APRUN" = '/tmp' ] ; then  CCRNTMP_APRUN_DIR="/tmp/tmp$$_$stamp" ; $XCPRFXD mkdir $CCRNTMP_APRUN_DIR ; fi ; else XCPRFXD='' ; fi 
 #  * Add the first two lines needed to each job script stored in filenames 
 #  * that begin with "Execute_Script" and run it. Note that the end_of_cat
 #  * is quoted in order to prevent shell variable expansion if this comdeck
@@ -33,10 +33,19 @@ fi
 cat > Begin <<end_of_cat
 #! $CCCSHELL
 end_of_cat
+if [ -n "$XCPRFXD" -a -n "$CCRNTMP_APRUN_DIR" ] ; then
+cat >> Begin <<end_of_cat
+ [ -d "${CCRNTMP_APRUN_DIR}/." ] && cd $CCRNTMP_APRUN_DIR || abort 
+end_of_cat
+fi
 cat >> Begin <<'end_of_cat'
 . setupdk
 . id.cdk
+( set -x ; hostname ; pwd ; ls -al || : )
 end_of_cat
+if [ -n "$XCPRFXD" -a -n "$CCRNTMP_APRUN_DIR" ] ; then
+ $XCPRFXD cp -p Begin Execute_Script* read_data.sedfil setupdk $CCRNTMP_APRUN_DIR || :
+fi
 if [ "$abort" != 'abort' -a ! -s haltit ] ; then
  for executable in Execute_Script*
  do 
@@ -45,7 +54,7 @@ if [ "$abort" != 'abort' -a ! -s haltit ] ; then
    mv $executable atmpfile$$
    cat Begin atmpfile$$ > $executable
    chmod u+x $executable ; rm -f atmpfile$$
-   $executable && Endjcl_Exit_Status=$? || Endjcl_Exit_Status=$?
+   $XCPRFXD $executable && Endjcl_Exit_Status=$? || Endjcl_Exit_Status=$?
    if [ "$Endjcl_Exit_Status" -ne 0 ] ; then
     abort='abort' ; export Endjcl_Exit_Status
     (exit $Endjcl_Exit_Status) 
@@ -55,6 +64,9 @@ if [ "$abort" != 'abort' -a ! -s haltit ] ; then
 else
  (exit 1)
 fi && Endjcl_Exit_Status=${Endjcl_Exit_Status:="$?"} || Endjcl_Exit_Status=${Endjcl_Exit_Status:="$?"}
+if [ -n "$XCPRFXD" -a -n "$CCRNTMP_APRUN_DIR" ] ; then
+  $XCPRFXD rm -rf $CCRNTMP_APRUN_DIR/. || :
+fi
 #  * Store info on whether or not the script completed successfully.
 #  * Also ensure that plot.cdk is executed even if the job failed.
 # Endjcl_Exit_Status=${Endjcl_Exit_Status:="$?"}
@@ -144,7 +156,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
       Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi 
       # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
       if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'castor' -o "$mdest" = 'mez' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-        if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; if [ "$SITE_ID" = 'DrvlSC' ] ; then if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo ". $CCRNSRC/generic/env_setup_file ; submit3 ${flabel}_diag JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; else echo "submit3 ${flabel}_diag JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; fi ; else submit3 ${flabel}_diag JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn && Submit_Exit=$? || Submit_Exit=$? ; fi
+        if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; submit3 ${flabel}_diag JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn && Submit_Exit=$? || Submit_Exit=$? 
         if [ $Submit_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
       else
         unset AnnoYance || :
@@ -166,7 +178,7 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
       Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi 
       # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
       if [ "$host" = "$mdest" -o \( "$SITE_ID" = 'Dorval' -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-          if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; if [ "$SITE_ID" = 'DrvlSC' ] ; then if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo " . $CCRNSRC/generic/env_setup_file ; submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest 'bash -l' && Submit_Exit=$? || Submit_Exit=$? ; else echo "submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log $Qtopdog $Qpremtn" | ssh $mdest 'bash -l' && Submit_Exit=$? || Submit_Exit=$? ; fi ; else submit3 ${crawork}_string JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$? ; fi
+          if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; submit3 ${crawork}_string JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$? 
           if [ $Submit_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
         else
           unset AnnoYance || :

@@ -131,11 +131,7 @@ if [ ! -f $HOME/.queue/.crawork/$model.pak_string ] ; then
   if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
     if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
       if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; Qgeometry="${geometry}" ; Qnnode="${nnode}" ; Qphys_node="${phys_node}" ; export Qgeometry Qnnode Qphys_node
-      if [ "$SITE_ID" = 'DrvlSC' ] ; then
-       if [ -s "$CCRNSRC/generic/env_setup_file" ] ; then echo " . $CCRNSRC/generic/env_setup_file ; submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; else echo "submit3 ${crawork}_string JHOME=$JHOME continue mdest=$mdest morigin=$morigin output_dir=$output_dir log=$log oldiag=$oldiag $Qtopdog $Qpremtn" | ssh $mdest "bash -l" && Submit_Exit=$? || Submit_Exit=$? ; fi ;
-      else
-       submit3 ${crawork}_string JHOME=$JHOME continue log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$?
-      fi
+      submit3 ${crawork}_string JHOME=$JHOME continue log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$?
       if [ "$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
       unset Qgeometry Qnnode Qtopdog Qpremtn
     else
