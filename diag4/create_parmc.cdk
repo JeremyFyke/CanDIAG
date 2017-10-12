@@ -7,7 +7,7 @@
 #                                      "PARM" named binary record, and from
 #                                      local "txt2binc.in" file, (if present), 
 #                                      create "PARC" named binary record. 
-
+HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 (\rm -f PARM PARC PARCM || : )
 
 if [ -s "txt2binm.in" ] ; then
@@ -15,14 +15,14 @@ if [ -s "txt2binm.in" ] ; then
  # Create "PARM" named binary record from the "parmsub" section in the 
  # submission job.
 
- txt2bin txt2binm.in PARM
+ $XCPRFX txt2bin txt2binm.in PARM
 
  if [ -s "txt2binc.in" ] ; then
   
   # and "PARC" named binary record from the "critical section" within 
   # the parmsub section in the submission job.
 
-  txt2bin txt2binc.in PARC
+  $XCPRFX txt2bin txt2binc.in PARC
  
  fi
 
@@ -31,7 +31,7 @@ if [ -s "txt2binm.in" ] ; then
 
  if [ -s PARM -a -s PARC ] ; then 
 
-   joinup PARCM PARC PARM
+   $XCPRFX joinup PARCM PARC PARM
 
  elif [ -s PARM ] ; then
 

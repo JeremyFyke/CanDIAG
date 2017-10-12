@@ -13,7 +13,7 @@
 #                                      and (if applicable) PARC records into 
 #                                      "NEWRS" file.
 pakrs=${pakrs:='pakrs2'}
-HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
 
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
@@ -405,7 +405,7 @@ else
   unset AnnoYance || :
   if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then gcmpakCwd=`pwd` ; cd $HOME/tmp ; fi
   if [ "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' ] ; then 
-    HOSTIDf=`echo $HOSTID | cut -c 1-3`
+    HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3`
     case $HOSTIDf in
      c1f*|c1h*|c1r*|c1s* ) datahost='spica'  ;;
      c2f*|c2h*|c2r*|c2s* ) datahost='hadar'  ;;
@@ -416,9 +416,9 @@ else
       * )  datahost='azur'  ;;
     esac
   elif [ "$SITE_ID" = 'Dorval' -a "$OS" = 'Linux' ] ; then
-    HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'ib3' ] ; then datahost='pollux' ; elif [ "$HOSTIDf" = 'ib8' ] ; then datahost='mez' ; elif [ "$HOSTIDf" = 'ib4' ] ; then datahost='castor' ; else datahost='dorval-ib' ; fi
+    HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ "$HOSTIDf" = 'ib3' ] ; then datahost='pollux' ; elif [ "$HOSTIDf" = 'ib8' ] ; then datahost='mez' ; elif [ "$HOSTIDf" = 'ib4' ] ; then datahost='castor' ; else datahost='dorval-ib' ; fi
   elif [ "$SITE_ID" = 'DrvlSC' -a "$OS" = 'Linux' ] ; then
-    HOSTIDf=`echo $HOSTID | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' ] ; then datahost='hare' ; elif [ "$HOSTIDf" = 'xc2' ] ; then datahost='brooks' ; elif [ "$HOSTIDf" = 'cs1' ] ; then datahost='ppp1' ; elif [ "$HOSTIDf" = 'cs2' ] ; then datahost='ppp2' ; else datahost='dorval-ib' ; fi
+    HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' ] ; then datahost='hare' ; elif [ "$HOSTIDf" = 'xc2' ] ; then datahost='brooks' ; elif [ "$HOSTIDf" = 'cs1' ] ; then datahost='ppp1' ; elif [ "$HOSTIDf" = 'cs2' ] ; then datahost='ppp2' ; else datahost='dorval-ib' ; fi
   else 
     datahost=$host 
   fi
