@@ -122,6 +122,11 @@ fi
 #  * Set the path to the directory containing the "$lopgm" executables 
 
 OSbin=${OSbin-`ostarget bin`}
+if [ -n "$oldiag" ] ; then  
+  diaglib=$oldiag 
+else 
+  diaglib=${DEFDIAG:='newdiag2'} 
+fi
 if [ "$skip_env_setup_file" != 'yes' ] ; then
  if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then 
   if [ -d "$TSTRDIR/." ] ; then 
@@ -135,11 +140,6 @@ if [ "$skip_env_setup_file" != 'yes' ] ; then
  else
   USRPRTY=".:$HOME/bin:$HOME/bin${XcLsTr}${OSbin}"
  fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
- if [ -n "$oldiag" ] ; then  
-   diaglib=$oldiag 
- else 
-   diaglib=${DEFDIAG:='newdiag2'} 
- fi
  if [ ! -d "$CCRNSRC/source${OSbin}/${diaglib}/." ] ; then
   abort=abort ; touch haltit
   echo "\ncomjcl.cdk: ERROR; $CCRNSRC/source${OSbin}/${diaglib} subdirectory is not accessible!\n"
