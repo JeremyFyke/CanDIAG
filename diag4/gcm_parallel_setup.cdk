@@ -378,6 +378,14 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
   ##   MP_PROCS=$nnode
   ##   export MP_PROCS
   ##  fi
+  if [ ! -s ./gcmcpl_script ] ; then
+   echo '#!/bin/bash' > ./gcmcpl_script
+   echo "if [ \$ALPS_APP_PE -eq $nnode_a ] ; then" >> ./gcmcpl_script
+   echo ' exec ./cpl_main
+ else
+  exec ./GCM
+fi' >> ./gcmcpl_script
+  fi
   if [ "$coupled" = on ] ; then
    ## MP_PGMMODEL=mpmd
    if [ ! -s ./prunsc ] ; then

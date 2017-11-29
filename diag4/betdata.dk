@@ -22,10 +22,10 @@ cat > Execute_Script <<'end_of_script'
 
 #   ---------------------------------- Allow deletion of transfered files
 
-    if [ "$delet_files" = on ] ; then
-       delet_files='yes'
+    if [ "$delete_files" = on ] ; then
+       delete_files='yes'
     else
-       unset delet_files
+       unset delete_files
     fi
     
 #   ---------------------------------- setup for data transfer from target
