@@ -368,6 +368,9 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
   fi
 #!!!!!!
  elif [ "$nnode" -gt 1 ] ; then
+  if [ -z "$cmd_runx" -a -n "$cmd_runp1" ] ; then
+   cmd_runx="$cmd_runp1 $cmd_runp2 $cmd_runp3"
+  fi
   ##  if [ -z "$geometry" ] ; then
   ##   MP_NODES=$nnode
   ##   export MP_NODES
@@ -385,6 +388,7 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
  else
   exec ./GCM
 fi' >> ./gcmcpl_script
+  chmod a+rx ./gcmcpl_script
   fi
   if [ "$coupled" = on ] ; then
    ## MP_PGMMODEL=mpmd
