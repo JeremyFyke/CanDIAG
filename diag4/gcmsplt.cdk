@@ -1,7 +1,8 @@
 #comdeck gcmsplt
 #
 #                  gcmsplt             SK - NOV 27/17 - SK ------------gcmsplt
-#  ----------------------------------- Split gcm file into gs and ss files
+#  ----------------------------------- Split gcm files into gs and ss files
+pakgcm=${pakgcm:='pakgcm9'}
 pakrs=${pakrs:='pakrs2'}
 
 HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3`
@@ -16,78 +17,61 @@ else
   FLTEXTNSN=' '
 fi
 
-# acccess OUTGCM files
-release OUTGCM
-access  OUTGCM ${model}gcm
+mon=${mon:=01}
+months=${months:=12}
 
-# split OUTGCM
-touch haltit
-$XCPRFX $pakgcm${FLTEXTNSN} OUTGCM NEWSS NEWGS || echo "$pakgcm abnormal termination!" >> haltit
-if [ -f "./haltit" ] ; then
-  abort='abort' ; debug=on ; cat haltit ; exit 1
-fi
-rm -f OUTGCM
+mons=`seq $mon 1 $months`
+for m in $mons ; do
+  m=`echo $m | awk '{printf "%02d", $1}'`
+  # try to access gcm file
+  release gcm$m
+  access  gcm$m ${uxxx}_${runid}_${year}_m${m}_gcm na
+  if [ -s gcm$m ] ; then
+    # access other model files
+    release inv$m
+    access  inv$m ${uxxx}_${runid}_${year}_m${m}_inv
+    release par$m
+    access  par$m ${uxxx}_${runid}_${year}_m${m}_par
+    release fiz$m
+    access  fiz$m ${uxxx}_${runid}_${year}_m${m}_fiz na
+    release tnd$m
+    access  tnd$m ${uxxx}_${runid}_${year}_m${m}_tnd na
 
-# check for invariant variables file
-if [ ! -s OUTINV ] ; then
-  touch haltit
-  echo "Data expected in OUTINV file!"
-  echo "Data expected in OUTINV file!" >> haltit
-  ( set -x ; \ls -ld *OUTINV* || : )
-  abort='abort'
-  exit 1
-fi
+    # split and repack GCM
+    release gs$m ss$m
+    $XCPRFX $pakgcm${FLTEXTNSN} gcm$m ss$m gs$m
+    # merge INV and PAR records
+    $XCPRFX joinup gs$m.1 par$m inv$m gs$m ; mv gs$m.1 gs$m
+    $XCPRFX joinup ss$m.1 par$m inv$m ss$m ; mv ss$m.1 ss$m
+    # merge with FIZ if exists
+    if [ -s fiz$m ] ; then
+      $XCPRFX murge fiz$m ss$m ; mv ss$m.1 ss$m
+    fi
 
-# append "fiz"
-if [ "$fiz" = on ] ; then
-  release FIZSS
-  access  FIZSS ${model}fiz
-  $XCPRFX murge  FIZSS NEWSS newss
-  rm -f FIZSS
-  mv newss NEWSS
-fi
+    # assign the same date to GS and SS files as GCM files
+    touch -r gcm$m gs$m ss$m
 
-# check size
-filszck NEWSS || echo "failed filesize check on NEWSS!" >> haltit
-filszck NEWGS || echo "failed filesize check on NEWGS!" >> haltit
-if [ -f "./haltit" ] ; then
-  abort='abort' ; debug=on ; cat haltit ; exit 1
-fi
+    # save gs/ss
+    save    gs$m ${uxxx}_${runid}_${year}_m${m}_gs
+    save    ss$m ${uxxx}_${runid}_${year}_m${m}_ss
+    release gs$m ss$m
 
-# save ss/gs
-save NEWSS ${model}ss
-save NEWGS ${model}gs
+    # repack and save TND file
+    if [ -s tnd$m ] ; then
+      release OUTENDP
+      $XCPRFX paktnd${FLTEXTNSN} tnd$m td$m
+      # save td 
+      save td$m ${model}td
+      release td$m
+    fi
 
-# save tendency file
-release OUTEND
-access  OUTEND ${model}tnd
-if [ -s OUTEND ] ; then
-  release OUTENDP
-  $XCPRFX paktnd${FLTEXTNSN} OUTEND NEWTND || echo "paktnd abnormal termination!" >> haltit
-  
-  filszck NEWTND || echo "failed filesize check on NEWTND!" >> haltit
-  if [ -f "./haltit" ] ; then
-    abort='abort' ; debug=on ; cat haltit ; exit 1
+    # delete model files files
+    delete gcm$m 
+    delete inv$m 
+    delete par$m
+    delete fiz$m na
+    delete tnd$m na
   fi
+done # mons
 
-  save NEWTND ${model}td
-
-  release NEWTND OUTEND
-fi
-
-# save ctem file
-release OUTTM
-access  OUTTM ${model}tm
-if [ -s OUTTM ] ; then
-  release fakess NEWTMP
-  $XCPRFX $pakgcm${FLTEXTNSN} OUTTM fakess NEWTMP || echo "$pakgcm OUTTM abnormal termination!" >> haltit
-  if [ -f "./haltit" ] ; then
-    abort='abort' ; debug=on ; cat haltit ; exit 1
-  fi
-
-  save NEWTM ${model}tm
-
-  release NEWTM OUTTM fakess
-fi
-
-#   .......................................................................gcmpak
+#   .......................................................................gcmsplt

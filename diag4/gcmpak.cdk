@@ -5,88 +5,66 @@
 
 pakrs=${pakrs:='pakrs2'}
 
-# append PARM/PARC records to NEWRS file
+# save OUTGCM file (gs and ss)
+save    OUTGCM ${model}gcm
+release OUTGCM
+
+# save OUTINV file (time invariant fields)
+save    OUTINV ${model}inv
+release OUTINV
+
+# save PARM/PARC records
+release PARCM
+joinup  PARCM PARC PARM
+save    PARCM ${model}par
+
+# save "tnd" file
+if [ -s OUTEND ] ; then
+  save    OUTEND ${model}tnd
+  release OUTEND
+fi
+
+# save "fiz" file
+if [ -s FIZSS ] ; then
+  save    FIZSS ${model}fiz
+  release FIZSS
+fi
+
+# save "tm" file
+if [ -s OUTTM ] ; then
+  save    OUTTM ${model}tm
+  release OUTTM
+fi
+
+# repack and save rs file
 if [ -s NEWRS ] ; then
-  if [ -s PARM -a -s PARC ] ; then
-    $XCPRFX joinup${FLTEXTNSN} NNEWRS NEWRS PARC PARM
-    mv NNEWRS NEWRS
-  elif [ -s PARM ] ; then
-    $XCPRFX joinup${FLTEXTNSN} NNEWRS NEWRS PARM
-    mv NNEWRS NEWRS
+  # append PARM/PARC records to NEWRS
+  cat PARCM >> NEWRS
+  release PARCM
+  $XCPRFX $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
+  if [ -f "./haltit" ] ; then
+    abort='abort' ; cat haltit ; exit 1
+  fi
+  release NEWRS ; mv NEWRS1 NEWRS ; save NEWRS ${model}rs_nmf
+  if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then
+    mv OLDRS OLDRS0
+  else
+    delete OLDRS na
   fi
 fi
 
-if [ -s OUTGCM ] ; then
-  # save GCM file
-  save OUTGCM ${model}gcm
-  release OUTGCM
-  
-#   # save time-invariant file (including PARM/PARC records)
-#   if [ -s PARM -a -s PARC ] ; then
-#     $XCPRFX joinup NOUTINV PARC PARM OUTINV
-#     mv NOUTINV OUTINV
-#   elif [ -s PARM ] ; then
-#     $XCPRFX joinup NOUTINV PARM OUTINV
-#     mv NOUTINV OUTINV
-#   fi
-#   save OUTINV ${model}inv
-#   release OUTINV
-  
-  # save "tnd" file
-  if [ -s OUTEND ] ; then
-    save OUTEND ${model}tnd
-    release OUTEND
+# repack and save ts file
+if [ -s NEWTS ] ; then
+  $XCPRFX $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit
+  if [ -f "./haltit" ] ; then
+    abort='abort' ; cat haltit ; exit 1
   fi
-  
-  # save "fiz" file
-  if [ "$fiz" = on ] ; then 
-    save FIZSS ${model}fiz
-    release FIZSS
+  release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf
+  if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then
+    mv OLDTS OLDTS0
+  else
+    delete OLDTS na
   fi
-  
-  # save "tm" file
-  if [ -s OUTTM ] ; then
-    save OUTTM ${model}tm
-    release OUTTM
-  fi
-
-  # repack and save rs file
-  if [ "$fiz" != on -a -s NEWRS ] ; then
-    $XCPRFX $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
-    if [ -f "./haltit" ] ; then
-      abort='abort' ; cat haltit ; exit 1
-    fi
-    release NEWRS
-    mv NEWRS1 NEWRS
-    save NEWRS ${model}rs_nmf
-
-    if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then
-      mv OLDRS OLDRS0
-      if [ -f .OLDRS_Link -o -L .OLDRS_Link ] ; then
-	mv .OLDRS_Link .OLDRS0_Link
-      fi
-    else
-      delete OLDRS na
-    fi
-  fi
-
-  # save ts file
-  if [ "$fiz" != on -a -s NEWTS ] ; then
-    $XCPRFX $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit
-    if [ -f "./haltit" ] ; then
-      abort='abort' ; cat haltit ; exit 1
-    fi
-    release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf
-    if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then
-      mv OLDTS OLDTS0
-      if [ -f .OLDTS_Link -o -L .OLDTS_Link ] ; then
-	mv .OLDTS_Link .OLDTS0_Link
-      fi
-    else
-      delete OLDTS na
-    fi
-  fi
-
-fi # -s OUTGVM
+fi
 
 #   .......................................................................gcmpak
