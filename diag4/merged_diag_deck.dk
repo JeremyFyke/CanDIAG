@@ -28,15 +28,15 @@ if [ \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then dpalist=${dp
 
     if [ "$datatype" = "specsig" ] ; then
       access  npaksp ${model1}ss nocp
-      xfind   npaksp modinfo
+ccc   select  npaksp modinfo
       release npaksp
     elif [ "$datatype" = "gridsig" ] ; then
       access  npakgg ${model1}gs nocp
-      xfind   npakgg modinfo
+ccc   select  npakgg modinfo
       release npakgg
     elif [ "$datatype" = "gridpr" ] ; then
       access  npakgg ${model1}gp nocp
-      xfind   npakgg modinfo
+ccc   select  npakgg modinfo
       release npakgg
     else
       echo " *** Error in delmodinfo.dk: invalid value for datatype. ***"
@@ -1900,7 +1900,7 @@ cat > Input_Cards <<end_of_data
          DELT      = $delt
 0 MERGEDIAG ---------------------------------------------------------- MERGEDIAG
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-XFIND.        DATA DESCRIPTION
+SELECT    STEPS         0         0    1 LEVS-9001 1000 NAME  ALL
 if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME PHIS LNSP
