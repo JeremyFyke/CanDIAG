@@ -327,7 +327,7 @@ if [ "$samerun" != on -o "$start" != "$model" ] ; then
   fi
   
 fi
-HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 #  ----------------------------------- Prepare initial conditions.
 #                                      Note that these are if-then-else
 #                                      statements and as such the first true
@@ -654,7 +654,7 @@ oldiag=$oldiag ; modver=$modver ; CCRNSRC="$CCRNSRC" ; runid="$runid" ; if [ -s 
 morigin=$morigin ; mdest=$mdest ; mpifdbg="$mpifdbg" ; xlf12104=$xlf12104 ; xlf13108=$xlf13108 ; xlf14103=$xlf14103
 output_dir=$output_dir ; oldiag=$oldiag ; modver=$modver  ; topdog=$topdog ; premtn=$premtn ; runid="$runid"
 coupled=$coupled ; slab=$slab ; fiz=$fiz ; f90x4=$f90x4 ; delt="$delt" ; copy_include_files="$copy_include_files"
-multi=$multi ; openmp=$openmp ; float1=$float1 ; months=$months ; log=$log ; cmd_runx="$cmd_runx"
+multi=$multi ; openmp=$openmp ; float1=$float1 ; months=$months ; log=$log 
 nproc_a=$nproc_a ; nproc_o=$nproc_o ; nproc_c=$nproc_c
 nnode_a=$nnode_a ; nnode_o=$nnode_o ; nnode_c=$nnode_c
 start=$start ; uxxx=$uxxx ; runid=$runid ; use_cancpl=$use_cancpl ; use_nemo=$use_nemo ; use_canom4=$use_canom4
@@ -666,6 +666,10 @@ F_PROGINF=$F_PROGINF ; F_FILEINF=$F_FILEINF ; F_SETBUF=$F_SETBUF ; prof="$prof" 
 F_SETBUF13=$F_SETBUF13 ; mppulse=$mppulse ; nqsprfx="$nqsprfx";nqsext="$nqsext" ; JHOME="$JHOME"
 RUNPATH=$RUNPATH ; DATAPATH=$DATAPATH ; CCRNTMP=$CCRNTMP ; USRXBIN="$USRXBIN"
 geometry="$geometry" ; phys_node="$phys_node" ; keeprs="$keeprs" ; mio="$mio"; pakgcm="$pakgcm" ; phys_node_a="$phys_node_a" ; phys_node_o="$phys_node_o"
+cmd_runx="$cmd_runx"
+cmd_runp1="$cmd_runp1"
+cmd_runp2="$cmd_runp2"
+cmd_runp3="$cmd_runp3"
   cancpl_repo="$cancpl_repo"
   cancpl_ver="$cancpl_ver"
   cpl_rtd=$cpl_rtd
@@ -895,7 +899,7 @@ if [ "$inphys" = inphys6u -o "$inphys" = inphys6 ] ; then
 else
   pakgcm=\${pakgcm:='pakgcm8'} ; pakrs=pakrs2
 fi
-HOSTIDf=\`echo \$HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3\` ; if [ "\$HOSTIDf" = 'xc1' -o "\$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf6=\`echo \$HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6\` ; if [ "\$HOSTIDf6" = 'xc1mom' -o "\$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 #  ----------------------------------- Setup to run in parallel mode.
 
 : ; . gcm_parallel_setup.cdk
