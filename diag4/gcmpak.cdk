@@ -4,6 +4,9 @@
 #  ----------------------------------- Save model files (without repacking)
 
 pakrs=${pakrs:='pakrs2'}
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+# Possibly, setup to use "float1" executables...
+if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 # save OUTGCM file (gs and ss)
 save    OUTGCM ${model}gcm
