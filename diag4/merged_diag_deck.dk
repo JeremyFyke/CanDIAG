@@ -1910,7 +1910,7 @@ rm -rf $pwd/tmp.lakestats.dk ; mkdir -p $pwd/tmp.lakestats.dk ; cd $pwd/tmp.lake
 #  LUIN : unresolved lake ice fraction
 #  LZIC : ice depth (m)
 #
-#if defined (cslm)
+#Cif defined (cslm)
 #
 #  Prognostic (sampled) CSLM Input/Output variables:
 #
@@ -1935,8 +1935,8 @@ rm -rf $pwd/tmp.lakestats.dk ; mkdir -p $pwd/tmp.lakestats.dk ; cd $pwd/tmp.lake
 #  HMFL : aggregate energy associated with phase change (W/m2)
 #  PIL  : aggregate incident precipitation (Kg/m2-s)
 #  QFL  : aggregate water vapour flux from ground (Kg/m2-s)
-#endif
-#if defined (flake)
+#Cendif
+#Cif defined (flake)
 #
 #  Prognostic (sampled) FLake Input/Output variables:
 #
@@ -1947,7 +1947,7 @@ rm -rf $pwd/tmp.lakestats.dk ; mkdir -p $pwd/tmp.lakestats.dk ; cd $pwd/tmp.lake
 #  LTSN : surface snow temperature (deg K)
 #  LTWB : temperature at water/bottom interface (deg K)
 #  LZSN : snow depth (m)
-#endif
+#Cendif
 
 #  ---------------------------------- access gs files
  
@@ -1968,7 +1968,7 @@ rm -rf $pwd/tmp.lakestats.dk ; mkdir -p $pwd/tmp.lakestats.dk ; cd $pwd/tmp.lake
     statsav LDMX LZIC LRIM LRIN LUIM LUIN \
             new_gp new_xp $stat2nd
 
-    if [ "$cslm" = 'on' ] ; then
+#   if [ "$cslm" = 'on' ] ; then
 
     gsvars="DELU DTMP EXPW GRED RHOM T0LK TKEL TLAK \
             FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL"
@@ -1981,19 +1981,19 @@ rm -rf $pwd/tmp.lakestats.dk ; mkdir -p $pwd/tmp.lakestats.dk ; cd $pwd/tmp.lake
             FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL \
             new_gp new_xp $stat2nd
 
-    fi
-    if [ "$flake" = 'on' ] ; then
+#   fi
+#   if [ "$flake" = 'on' ] ; then
 
-    gsvars="LSHP LTAV LTIC LTMX LTSN LTWB LZSN"
-    GSVARS=`fmtselname $gsvars`
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+#   gsvars="LSHP LTAV LTIC LTMX LTSN LTWB LZSN"
+#   GSVARS=`fmtselname $gsvars`
+#   echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #  ----------------------------------- compute and save statistics.
 
-    statsav LSHP LTAV LTIC LTMX LTSN LTWB LZSN \
-            new_gp new_xp $stat2nd
+#    statsav LSHP LTAV LTIC LTMX LTSN LTWB LZSN \
+#            new_gp new_xp $stat2nd
 
-    fi
+#    fi
 
 #   ---------------------------------- save results.
 
