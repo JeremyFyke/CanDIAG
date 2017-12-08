@@ -199,4 +199,12 @@ cat > COSP_NL << end_COSP_NL0
   /
 end_COSP_NL0
 fi
+#
+if [ ! -s "PHYS_PARM" ] ; then
+cat > PHYS_PARM << end_PHYS_PARM
+  &phys_parm
+     pp_solar_const = ${pp_solar_const:=1361.0}
+  /
+end_PHYS_PARM
+fi
 #   ........................................................... gcm_inpfls_extra2
