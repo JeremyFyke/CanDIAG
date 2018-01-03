@@ -23,9 +23,10 @@ for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
     # split and repack
     release gs$m ss$m
     pakgcm9 gcm$m ss$m gs$m
+    pakrs2  inv$m inv$m.1
     # merge inv and par records
-    joinup gs$m.1 par$m inv$m gs$m ; mv gs$m.1 gs$m
-    joinup ss$m.1 par$m inv$m ss$m ; mv ss$m.1 ss$m
+    joinup gs$m.1 par$m inv$m.1 gs$m ; mv gs$m.1 gs$m
+    joinup ss$m.1 par$m inv$m.1 ss$m ; mv ss$m.1 ss$m
     # assign the same date to gs and ss files
     touch -r gcm$m gs$m ss$m
     save   gs$m ${uxxx}_${runid}_${year}_m${m}_gs
@@ -35,7 +36,7 @@ for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
     delete inv$m 
     delete par$m
     # clean up
-    release gs$m ss$m
+    release gs$m ss$m inv$m.1
   fi
 done
 stopsplit=`date +%s`
