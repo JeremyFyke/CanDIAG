@@ -66,7 +66,7 @@ C
 CCRN  DATA MAXINT/47/ 
       DATA MAXINT/32/
 CCRN  DATA SMALL,VLARGE/1.D-13,1.D+38/
-      DATA SMALL,VLARGE/1.2E-38,1.E+38/
+      DATA SMALL,VLARGE/1.E-38,1.E+38/
 C ------------------------------------------------------------------- 
 
 C     * ARITHMETIC IS NOT GUARANTEED IF NBITS IS TOO LARGE. 
