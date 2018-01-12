@@ -23,7 +23,6 @@ cat > GHG_CONFIG << end_GHG_CONFIG
      f12_scn_mode = ${ghg_cfc12:=0}
     f113_scn_mode = ${ghg_cfc113:=0}
     f114_scn_mode = ${ghg_cfc114:=0}
-    ghg_internal_init = ${ghg_internal_init:=2}
   /
 end_GHG_CONFIG
 fi
