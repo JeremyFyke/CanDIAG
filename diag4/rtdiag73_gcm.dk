@@ -20,6 +20,7 @@ fi
 
 startsplit=`date +%s`
 for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
+  startsplitmon=`date +%s`
   # try to access gs and ss files
   release gs$m ss$m
   access  gs$m ${uxxx}_${runid}_${year}_m${m}_gs na
@@ -39,6 +40,7 @@ for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
     joinup ss$m.1 par$m inv$m.1 ss$m ; mv ss$m.1 ss$m
     # assign the same date to gs and ss files
     touch -r gcm$m gs$m ss$m
+    # save
     save   gs$m ${uxxx}_${runid}_${year}_m${m}_gs
     save   ss$m ${uxxx}_${runid}_${year}_m${m}_ss
     # delete
@@ -48,6 +50,8 @@ for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
     # clean up
     release gs$m ss$m inv$m.1
   fi
+  stopsplitmon=`date +%s`
+  echo gcmsplitmon rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $startsplitmon $stopsplitmon `expr $stopsplitmon - $startsplitmon` `hostname` `pwd`
 done
 stopsplit=`date +%s`
 echo gcmsplit rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $startsplit $stopsplit `expr $stopsplit - $startsplit` `hostname`
