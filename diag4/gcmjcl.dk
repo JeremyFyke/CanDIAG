@@ -960,7 +960,7 @@ do
 
   if [ "\$counter" -le 1 -a ! -s OLDRS -a ! -s NEWRS ] ; then
 
-    access OLDRS \${model}rs_nmf ed=1 na ; if [ ! -f OLDRS ] ; then  access OLDRS \${model}rs_nmf ; fi ; access OLDTS \${model}ts_nmf ed=1 na ; if [ ! -f OLDTS ] ; then  access OLDTS \${model}ts_nmf na ; fi
+    access OLDRS \${model}rs_nmf na ; if [ ! -f OLDRS ] ; then  access OLDRS \${model}rs_nmf ; fi ; access OLDTS \${model}ts_nmf na ; if [ ! -f OLDTS ] ; then  access OLDTS \${model}ts_nmf na ; fi
     if [ ! -s PARM ] ; then 
      \$XCPRFX separmc\${FLTEXTNSN} OLDRS REST PARM PARC 
      rm REST 
@@ -997,7 +997,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
   if [ "$coupled" = on ] ; then
   #  --------------------------------- Access coupler restart file.
    if [ "\$counter" -le 1 -a ! -s OLDCS -a ! -s NEWCS ] ; then
-    access OLDCS \${model}cs ed=1 na ; if [ ! -f OLDCS ] ; then access OLDCS \${model}cs  ; fi
+    access OLDCS \${model}cs na ; if [ ! -f OLDCS ] ; then access OLDCS \${model}cs  ; fi
    else
     if [ -s NEWCS ] ; then
      if [ "$Orig_month_counter" -gt 1 -a ! -s OLDCS0 ] ; then mv OLDCS OLDCS0 ; if [ -f .OLDCS_Link -o -L .OLDCS_Link ] ; then mv .OLDCS_Link .OLDCS0_Link ; fi ; else release OLDCS ; fi ; mv NEWCS OLDCS
@@ -1016,7 +1016,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
     #  ------------------------------ Access ogcm restart file.
 
     if [ "\$counter" -le 1 -a ! -s OLDOS -a ! -s NEWOS ] ; then
-     access OLDOS \${model}OS ed=1 na ; if [ ! -f OLDOS ] ; then access OLDOS \${model}OS na ; fi
+     access OLDOS \${model}OS na ; if [ ! -f OLDOS ] ; then access OLDOS \${model}OS na ; fi
     else
      if [ -s NEWOS ] ; then
       if [ "$Orig_month_counter" -gt 1 -a ! -s OLDOS0 ] ; then mv OLDOS OLDOS0 ; if [ -f .OLDOS_Link -o -L .OLDOS_Link ] ; then mv .OLDOS_Link .OLDOS0_Link ; fi ; else release OLDOS ; fi ; mv NEWOS OLDOS
