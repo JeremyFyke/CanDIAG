@@ -320,8 +320,8 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
  
  #### === DESIRABLE
  # -- Recipe to separate output by task_id:
- # export PMI_NO_FORK=1
- # export ALPS_STDOUTERR_SPEC=`pwd`
+   export PMI_NO_FORK=1
+   export ALPS_STDOUTERR_SPEC=`pwd`
  # -- abort with core dump upon internal MPI-related error encounter
  # export MPICH_ABORT_ON_ERROR=1 
 

@@ -552,11 +552,11 @@ if [ ! -f haltit ] ; then
      NQSnproc="-c $nproc -lu $nproc" 
     fi
     Qgeometry="${geometry}" 
-    Qnnode="${nnode}"  ; Qphys_node="${phys_node}"
-    export Qgeometry Qnnode Qphys_node ; if [ "$log" = 'yes' ] ; then LogFile=${OUTPUTQ}/${nqsprfx}${model}${nqsext}.out.${kount}.$$ ; else LogFile=/dev/null ; fi
+    Qnnode="${nnode}"  ; Qphys_node="${phys_node}" ; bexfer='off'
+    export Qgeometry Qnnode Qphys_node bexfer ; if [ "$log" = 'yes' ] ; then LogFile=${OUTPUTQ}/${nqsprfx}${model}${nqsext}.out.${kount}.$$ ; else LogFile=/dev/null ; fi
     $CCCQSUB job -q $Tqueue ${NQSTlmt} $gcmtime -lM $gcmmem -r ${nqs_jobname} \
              ${NQSnproc} -eo -o ${LogFile} && Qsub_Exit=$? || Qsub_Exit=$?
-    if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node ; fi
+    if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node bexfer ; fi
 
   else
 
@@ -960,7 +960,7 @@ do
 
   if [ "\$counter" -le 1 -a ! -s OLDRS -a ! -s NEWRS ] ; then
 
-    access OLDRS \${model}rs_nmf ed=1 na ; if [ ! -f OLDRS ] ; then  access OLDRS \${model}rs_nmf ; fi ; access OLDTS \${model}ts_nmf ed=1 na ; if [ ! -f OLDTS ] ; then  access OLDTS \${model}ts_nmf na ; fi
+    access OLDRS \${model}rs_nmf ; access OLDTS \${model}ts_nmf na 
     if [ ! -s PARM ] ; then 
      \$XCPRFX separmc\${FLTEXTNSN} OLDRS REST PARM PARC 
      rm REST 
@@ -997,7 +997,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
   if [ "$coupled" = on ] ; then
   #  --------------------------------- Access coupler restart file.
    if [ "\$counter" -le 1 -a ! -s OLDCS -a ! -s NEWCS ] ; then
-    access OLDCS \${model}cs ed=1 na ; if [ ! -f OLDCS ] ; then access OLDCS \${model}cs  ; fi
+    access OLDCS \${model}cs 
    else
     if [ -s NEWCS ] ; then
      if [ "$Orig_month_counter" -gt 1 -a ! -s OLDCS0 ] ; then mv OLDCS OLDCS0 ; if [ -f .OLDCS_Link -o -L .OLDCS_Link ] ; then mv .OLDCS_Link .OLDCS0_Link ; fi ; else release OLDCS ; fi ; mv NEWCS OLDCS
@@ -1016,7 +1016,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
     #  ------------------------------ Access ogcm restart file.
 
     if [ "\$counter" -le 1 -a ! -s OLDOS -a ! -s NEWOS ] ; then
-     access OLDOS \${model}OS ed=1 na ; if [ ! -f OLDOS ] ; then access OLDOS \${model}OS na ; fi
+     access OLDOS \${model}OS na
     else
      if [ -s NEWOS ] ; then
       if [ "$Orig_month_counter" -gt 1 -a ! -s OLDOS0 ] ; then mv OLDOS OLDOS0 ; if [ -f .OLDOS_Link -o -L .OLDOS_Link ] ; then mv .OLDOS_Link .OLDOS0_Link ; fi ; else release OLDOS ; fi ; mv NEWOS OLDOS
@@ -1327,11 +1327,11 @@ endcat
    NQSnproc="-c \$nproc -lu \$nproc"
   fi
   Qgeometry="\${geometry}" 
-  Qnnode="\${nnode}"  ; Qphys_node="\${phys_node}"
-  export Qgeometry Qnnode Qphys_node topdog premtn ; if [ "\$log" = 'yes' ] ; then LogFile=\${OUTPUTQ}\/\${nqsprfx}\${model}\${nqsext}.out.\${kount}.\$\$ ; else LogFile=/dev/null ; fi
+  Qnnode="\${nnode}"  ; Qphys_node="\${phys_node}" ; bexfer='off'
+  export Qgeometry Qnnode Qphys_node topdog premtn bexfer ; if [ "\$log" = 'yes' ] ; then LogFile=\${OUTPUTQ}\/\${nqsprfx}\${model}\${nqsext}.out.\${kount}.\$\$ ; else LogFile=/dev/null ; fi
   \$CCCQSUB job -r \${nqs_jobname} -q \$Tqueue \${NQSTlmt} $gcmtime -lM $gcmmem \\
            \${NQSnproc} -eo -o \${LogFile} && Qsub_Exit=\$? || Qsub_Exit=\$?
-  if [ \$Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit \$Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node ; fi
+  if [ \$Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit \$Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node bexfer ; fi
  fi
  cat > NOSTRING <<endcat
   File used to suppress string continuation in endgcm.cdk
