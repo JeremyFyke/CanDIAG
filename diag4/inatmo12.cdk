@@ -10,7 +10,7 @@
 #                                       to determine analysis grid size
 #                                       from this result, rather than
 #                                       control file.
-HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 $XCPRFX initgs9 control gp gstemp 
 # interpolate "gs" if necessary to achieve model grid size.
 if [ "$lonsl" -le 192 -a "$nlat" -le 96 ] ; then 
