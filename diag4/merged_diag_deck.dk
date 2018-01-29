@@ -1834,184 +1834,37 @@ ccc    xjoin oldxp new_xp newxp
 cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.aodpth_volc1.dk
 #========= aodpth_volc1.dk end =====================================
 
-#========= sfctile.dk start ===================================
-rm -rf $pwd/tmp.sfctile.dk ; mkdir -p $pwd/tmp.sfctile.dk ; cd $pwd/tmp.sfctile.dk ; cp $pwd/Input_Cards .
+#========= tmstats.dk start ===================================
+rm -rf $pwd/tmp.tmstats.dk ; mkdir -p $pwd/tmp.tmstats.dk ; cd $pwd/tmp.tmstats.dk ; cp $pwd/Input_Cards .
 
 #
-#                  sfctile            ml - may 24/17 ----------------- sfctile
-#
-#   ---------------------------------- compute statistics on tiled fields 
-#                                      in gs file post gcm18.
-#                                      NOTE: ONLY RUN IF CPP DIRECTIVE
-#                                            "define save_tiled_fields" is 
-#                                            activated.
-#
-#  Output variables:
-#
-#   GTT : tiled skin temperature (degK)
-#  SNOT : tiled snow mass (Kg/m2)
-#   ANT : tiled snow albedo (dimensionless)
-#   FNT : tiled snow fraction (dimensionless)
-#   TNT : tiled snow temperature (degK)
-#  RHNT : tile snow density (Kg/m3)
-#  BCNT : tiled snow BC
-#  REFT : tiles snow grain radius (mm)
+#                  tmstats             sk - Feb 20/17
+#   ---------------------------------- compute statistics on all fields 
+#                                      in tm file
 
-#  ---------------------------------- access gs files
+#  ---------------------------------- access tm files
  
-.   ggfiles.cdk
+      splitfiles_tm="on"
+      spltdir=${splitdir:-"$CCRNTMP/tmp_${flabel}_${username}_npaktm"}
+      wrkdir=`pwd`
+.     tmfiles.cdk
 
-#  ---------------------------------- Select variables
-#                                     (the number of variables for one select call 
-#                                      must not exceed 86)
+#  ---------------------------------- Do for each variables in splitdir
+      cd $spltdir
+      vars=`cat .VARTABLE | cut -c1-4`
 
-    gsvars="GTT SNOT ANT FNT TNT RHNT BCNT REFT"
-    GSVARS=`fmtselname $gsvars`
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+#  ----------------------------------- compute and save standard statistics.
 
-#  ----------------------------------- compute and save statistics.
+      rcm="on" # to avoid calculating zonal averages
+      statsav $vars $wrkdir/old_dat $wrkdir/dummy "off" ; rcm="off" # set rcm back to off
+      cd $wrkdir
 
-    statsav GTT SNOT ANT FNT TNT RHNT BCNT REFT\
-            new_gp new_xp $stat2nd
-
-#   ---------------------------------- save results.
-
-      access oldgp ${flabel}gp
-      xjoin oldgp new_gp newgp
-      save newgp ${flabel}gp
-      delete oldgp
-
-      if [ "$rcm" != "on" ] ; then
-        access oldxp ${flabel}xp
-        xjoin oldxp new_xp newxp
-        save newxp ${flabel}xp
-        delete oldxp
-      fi
+#   ---------------------------------- save results
+      save old_dat ${flabel}tp
 
 
-cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.sfctile.dk
-#========= sfctile.dk end =====================================
-
-#========= lakestats.dk start ===================================
-rm -rf $pwd/tmp.lakestats.dk ; mkdir -p $pwd/tmp.lakestats.dk ; cd $pwd/tmp.lakestats.dk ; cp $pwd/Input_Cards .
-
-#
-#                  lakestats            ml - nov 20/16 ----------------- lakestats
-#
-#   ---------------------------------- compute statistics on inland lake fields 
-#                                      in gs file.
-#
-#  Common Sampled Input/Output variables:
-#
-#  LDMX : mixed-layer depth (m)
-#  LRIM : resolved   lake ice mass (Kg/m2)
-#  LRIN : resolved   lake ice fraction
-#  LUIM : unresolved lake ice mass (Kg/m2)
-#  LUIN : unresolved lake ice fraction
-#  LZIC : ice depth (m)
-#
-#Cif defined (cslm)
-#
-#  Prognostic (sampled) CSLM Input/Output variables:
-#
-#  DELU : current jump across bottom of mixed layer [m s-1]
-#  DTMP : temperature jump across bottom of mixed layer [K]
-#  EXPW : volume expansivity of water [K-1]
-#  GRED : reduced gravity across bottom of mixed layer [m s-2]
-#  RHOM : mean density of mixed layer [kg m-3]
-#  T0LK : lake surface temperature [K]
-#  TKEL : mean mixed layer TKE per unit mass [m2 s-2]
-#  TLAK : lake level temperatures (1,NLAKMAX) (deg K)
-#
-#  Accumulated CSLM variables:
-#
-#  FLGL : aggregate net l/w flux down (W/m2)
-#  FNL  : snow fraction (dimensionless)
-#  FSGL : aggregate net s/w flux down (W/m2)
-#  HFCL : aggregate internal energy change associated with conduction
-#         or phase change (W/m2) 
-#  HFLL : aggregate latent surface flux up (W/m2)
-#  HFSL : aggregate sensible surface flux up (W/m2)
-#  HMFL : aggregate energy associated with phase change (W/m2)
-#  PIL  : aggregate incident precipitation (Kg/m2-s)
-#  QFL  : aggregate water vapour flux from ground (Kg/m2-s)
-#Cendif
-#Cif defined (flake)
-#
-#  Prognostic (sampled) FLake Input/Output variables:
-#
-#  LSHP : shape facator (dimensionless)
-#  LTAV : average lake temperature (deg K)
-#  LTIC : surface ice temperature (deg K)
-#  LTMX : mixed-layer temperature (deg K)
-#  LTSN : surface snow temperature (deg K)
-#  LTWB : temperature at water/bottom interface (deg K)
-#  LZSN : snow depth (m)
-#Cendif
-
-#  ---------------------------------- access gs files
- 
-.   ggfiles.cdk
-
-#  ---------------------------------- Select variables
-#                                     (the number of variables for one select call 
-#                                      must not exceed 86)
-
-# First, common variables:
-#
-    gsvars="LDMX LZIC LRIM LRIN LUIM LUIN"
-    GSVARS=`fmtselname $gsvars`
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
-
-#  ----------------------------------- compute and save statistics.
-
-    statsav LDMX LZIC LRIM LRIN LUIM LUIN \
-            new_gp new_xp $stat2nd
-
-#   if [ "$cslm" = 'on' ] ; then
-
-    gsvars="DELU DTMP EXPW GRED RHOM T0LK TKEL TLAK \
-            FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL"
-    GSVARS=`fmtselname $gsvars`
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
-
-#  ----------------------------------- compute and save statistics.
-
-    statsav DELU DTMP EXPW GRED RHOM T0LK TKEL TLAK \
-            FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL \
-            new_gp new_xp $stat2nd
-
-#   fi
-#   if [ "$flake" = 'on' ] ; then
-
-#   gsvars="LSHP LTAV LTIC LTMX LTSN LTWB LZSN"
-#   GSVARS=`fmtselname $gsvars`
-#   echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
-
-#  ----------------------------------- compute and save statistics.
-
-#    statsav LSHP LTAV LTIC LTMX LTSN LTWB LZSN \
-#            new_gp new_xp $stat2nd
-
-#    fi
-
-#   ---------------------------------- save results.
-
-      access oldgp ${flabel}gp
-      xjoin oldgp new_gp newgp
-      save newgp ${flabel}gp
-      delete oldgp
-
-      if [ "$rcm" != "on" ] ; then
-        access oldxp ${flabel}xp
-        xjoin oldxp new_xp newxp
-        save newxp ${flabel}xp
-        delete oldxp
-      fi
-
-
-cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.lakestats.dk
-#========= lakestats.dk end =====================================
+cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.tmstats.dk
+#========= tmstats.dk end =====================================
 
 #========= cleanall.dk start ===================================
 rm -rf $pwd/tmp.cleanall.dk ; mkdir -p $pwd/tmp.cleanall.dk ; cd $pwd/tmp.cleanall.dk ; cp $pwd/Input_Cards .
