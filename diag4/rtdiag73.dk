@@ -471,8 +471,7 @@ NEWNAM     YEAR" >> ic.xsave
       if [ -n "$gsvars" ] ; then
 select3=`date +%s`
         release gs${m}
-        access  gs${m}_Link ${uxxx}_${runid}_${year}_m${m}_gs
-        cp -Lp  gs${m}_Link gs${m}
+        access  gs${m} ${uxxx}_${runid}_${year}_m${m}_gs
         if [ ${m} -eq 1 ] ; then
 #                                      add additional time-invariant variables for m01
 # FARE (3-level) 1=land, 2=ocean sea water, 3=ocean sea ice
@@ -501,7 +500,6 @@ select3=`date +%s`
             mv $x gs${x}${m}
           fi
         done
-  	release gs${m}
 select4=`date +%s`
 selecta=`echo $selecta $select4 $select3 | awk '{printf "%d", $1+$2-$3}'`
 echo select3 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select3 $select4 `expr $select4 - $select3` `hostname`
@@ -672,8 +670,7 @@ echo select3 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select3 $select4 `expr $s
       if [ -n "$ssvars" ] ; then
 select5=`date +%s`
         release ss${m}
-        access  ss${m}_Link ${uxxx}_${runid}_${year}_m${m}_ss
-        cp -Lp  ss${m}_Link ss${m}
+        access  ss${m} ${uxxx}_${runid}_${year}_m${m}_ss
         SSVARS=`fmtselname $ssvars`
         set +e
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars
@@ -687,7 +684,6 @@ select6=`date +%s`
 selecta=`echo $selecta $select6 $select5 | awk '{printf "%d", $1+$2-$3}'`
 echo select5 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select5 $select6 `expr $select6 - $select5` `hostname`
       fi # ssvars
-      release ss${m}
 #                                      cm file
       if [ -n "$cmvars" ] ; then
         release cm${m}
@@ -848,7 +844,7 @@ echo select5 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select5 $select6 `expr $s
 # ------------------------------------ monthly time stamps
 
         x="SECS"
-        gsfile=`readlink gs${m}_Link`
+        gsfile=`readlink gs${m}`
         datesec=`stat -c %Y $gsfile`
         echo " TIME      1001 SECS         0         1         1    100101        -1
 $datesec.E00" > datesec.txt
