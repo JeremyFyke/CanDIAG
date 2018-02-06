@@ -7259,7 +7259,8 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ make copy to common location
 
     rtd_dest_dir=${rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
-    rm -f $RUNPATH_ROOT/../rtdfiles/$rtdfile ; cp -p newrtd $RUNPATH_ROOT/../rtdfiles/$rtdfile
+    rm -f        $rtd_dest_dir/$rtdfile
+    cp -p newrtd $rtd_dest_dir/$rtdfile
 
 end_of_script
 
