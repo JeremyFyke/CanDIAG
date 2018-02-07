@@ -20,7 +20,7 @@ cat > Execute_Script <<end_of_script
 .   spfiles.cdk
 
 #   ---------------------------------- select "DATA DESCRIPTION" records
-ccc select npaksp modinfo
+    xfind npaksp modinfo
 
 #   ---------------------------------- verify consistency of active parameters 
 #                                      versus those specified in the "PARC"
@@ -54,7 +54,7 @@ cat > Input_Cards <<end_of_data
          DELT      = $delt
 0 MODINFO -------------------------------------------------------------- MODINFO
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS         0         0    1 LEVS-9001 1000 NAME  ALL
+XFIND.        DATA DESCRIPTION
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XSAVE.        DATA DESCRIPTION
 XSAVE.

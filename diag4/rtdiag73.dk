@@ -1,13 +1,8 @@
 #deck rtdiag73
 jobname=rtdiag73; time=$stime ; memory=$memory1
-# ; queue=bexfer ;
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
-startdate=`date +%s`
-pwd
-df . -h
-
 #                  rtdiag73            M.Lazare/S.Kharin/V.Arora - Dec 22/2015
 #   ---------------------------------- Model run-time diagnostics
 #
@@ -137,8 +132,6 @@ pardef(){
 
 # ------------------------------------ access PARM section to obtain values of some parameters
     PhysA="on"  # gs file must exist
-selecta=0
-select1=`date +%s`
     release gs01
     access  gs01 ${uxxx}_${runid}_${year}_m01_gs na
     if [ ! -s gs01 ] ; then
@@ -149,9 +142,6 @@ select1=`date +%s`
     echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" |\
      ccc select gs01 parm ||\
      bail "Unable to extract PARM record from ${uxxx}_${runid}_${year}_m01_gs"
-select2=`date +%s`
-selecta=`echo $selecta $select2 $select1 | awk '{printf "%d", $1+$2-$3}'`
-echo select1 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select1 $select2 `expr $select2 - $select1` `hostname`
     release gs01
     bin2txt parm parm.txt >/dev/null
     [ ! -s parm.txt ] && bail "parm.txt is missing or empty"
@@ -469,7 +459,6 @@ NEWNAM     YEAR" >> ic.xsave
 #                                      access model files and select variables
 #                                      gs file
       if [ -n "$gsvars" ] ; then
-select3=`date +%s`
         release gs${m}
         access  gs${m} ${uxxx}_${runid}_${year}_m${m}_gs
         if [ ${m} -eq 1 ] ; then
@@ -500,9 +489,6 @@ select3=`date +%s`
             mv $x gs${x}${m}
           fi
         done
-select4=`date +%s`
-selecta=`echo $selecta $select4 $select3 | awk '{printf "%d", $1+$2-$3}'`
-echo select3 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select3 $select4 `expr $select4 - $select3` `hostname`
 
 #       # eliminate first step from SICN and FARE to make it consistent with coupler RTDs
 #       x="SICN"
@@ -668,7 +654,6 @@ echo select3 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select3 $select4 `expr $s
 
 #                                      ss file
       if [ -n "$ssvars" ] ; then
-select5=`date +%s`
         release ss${m}
         access  ss${m} ${uxxx}_${runid}_${year}_m${m}_ss
         SSVARS=`fmtselname $ssvars`
@@ -680,9 +665,6 @@ select5=`date +%s`
             mv $x ss${x}${m}
           fi
         done
-select6=`date +%s`
-selecta=`echo $selecta $select6 $select5 | awk '{printf "%d", $1+$2-$3}'`
-echo select5 rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $select5 $select6 `expr $select6 - $select5` `hostname`
       fi # ssvars
 #                                      cm file
       if [ -n "$cmvars" ] ; then
@@ -7277,11 +7259,9 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ make copy to common location
 
     rtd_dest_dir=${rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
-    rm -f $RUNPATH_ROOT/../rtdfiles/$rtdfile ; cp -p newrtd $RUNPATH_ROOT/../rtdfiles/$rtdfile
+    rm -f        $rtd_dest_dir/$rtdfile
+    cp -p newrtd $rtd_dest_dir/$rtdfile
 
-stopdate=`date +%s`
-echo runtime rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $startdate $stopdate `expr $stopdate - $startdate` `hostname`
-echo selecta rtdiag73.dk ${uxxx_rtd}_${runid}_${year} $selecta `hostname`
 end_of_script
 
 . endjcl.cdk

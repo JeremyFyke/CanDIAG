@@ -835,9 +835,9 @@ if [ "x$use_cancpl" = "xon" ]; then
       echo "cancpl_repo and cancpl_ver must be defined when using cpl_prelude"
       exit 2
     fi
-    gitrip \$cancpl_ver cpl_prelude repo=\$cancpl_repo
+#    gitrip \$cancpl_ver cpl_prelude repo=\$cancpl_repo
   fi
-  : ; . ./cpl_prelude
+  : ; . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
 fi
 if [ "x$use_canom4" != "xon" ]; then
   [ -s LAKES ]  || access LAKES $lakes na
@@ -857,9 +857,9 @@ if [ "x$use_canom4" != "xon" ]; then
         echo "nemo_repo and nemo_ver must be defined when using NEMO"
         exit 2
       fi
-      gitrip \$nemo_ver nemo_prelude repo=\$nemo_repo
+#      gitrip \$nemo_ver nemo_prelude repo=\$nemo_repo
     fi
-    : ; . ./nemo_prelude
+    : ; . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
   fi
 else
 if [ "$coupled" = on -a ! -s OGCM ] ; then
@@ -1057,9 +1057,9 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
            echo "cancpl_repo and cancpl_ver must be defined when using cpl_postlude"
            exit 2
          fi
-         gitrip \$cancpl_ver cpl_postlude repo=\$cancpl_repo
+#         gitrip \$cancpl_ver cpl_postlude repo=\$cancpl_repo
        fi
-       : ; . ./cpl_postlude
+       : ; . $CCRNSRC/CanESM/CanCPL/lib/cpl_postlude
      fi
      if [ "x\$use_nemo" = "xon" ]; then
        : ; . gcmpak.cdk
@@ -1080,9 +1080,9 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
            echo "nemo_repo and nemo_ver must be defined when using NEMO"
            exit 2
          fi
-         gitrip \$nemo_ver nemo_postlude repo=\$nemo_repo
+#         gitrip \$nemo_ver nemo_postlude repo=\$nemo_repo
        fi
-       : ; . ./nemo_postlude
+       : ; . $CCRNSRC/CanESM/CanNEMO/lib/nemo_postlude
 
        exit 1
      else
