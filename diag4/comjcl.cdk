@@ -169,7 +169,7 @@ else PATH=`clnstrng ".:$PATH" ':'` ; skip_env_setup_file='' ; echo "Active PATH=
 
 # umask 077
 SHELL=${CCCSHELL:='/bin/sh'} 
-
+if [ "$SITE_ID" = 'DrvlSC' ] ; then ulimit -s unlimited || : ; echo '-----' ; ulimit -a || : ; fi
 if [ "$SITE_ID" = Victoria ] ; then
   morigin=$host
 else
