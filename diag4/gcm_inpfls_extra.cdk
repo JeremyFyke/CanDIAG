@@ -82,6 +82,15 @@ cat > OZONE_CONFIG << end_OZONE_CONFIG
 end_OZONE_CONFIG
 fi
 #
+if [ ! -s "VTAU_CONFIG" ] ; then
+cat > VTAU_CONFIG << end_VTAU_CONFIG
+  &vtau_config
+     vtau_scn_mode = ${vtau_scn_mode:=-1}
+     vtaufile_type = ${vtaufile_type:=2}
+  /
+end_VTAU_CONFIG
+fi
+#
 if [ ! -s "COSP_NL" ] ; then
 cat > COSP_NL << end_COSP_NL0
   &cosp_nl
