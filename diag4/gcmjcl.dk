@@ -795,9 +795,21 @@ if [ "$myrssti" = on -a ! -s NUGC ] ; then
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files.
 
-  access NUGC ${myrfile}_sicn
-  access NUGT ${myrfile}_gt
-  access NUSIC ${myrfile}_sic
+  if [ "${myrfile_sicn}" = "" ] ; then
+    access NUGC  ${myrfile}_sicn
+  else
+    access NUGC  ${myrfile_sicn}
+  fi
+  if [ "${myrfile_gt}" = "" ] ; then
+    access NUGT  ${myrfile}_gt
+  else
+    access NUGT  ${myrfile_gt}
+  fi
+  if [ "${myrfile_gt}" = "" ] ; then
+    access NUSIC ${myrfile}_sic
+  else
+    access NUSIC ${myrfile_sic}
+  fi
 
 fi
 
@@ -806,9 +818,21 @@ if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_si
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
 
-  access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
-  access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
-  access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
+  if [ "${coupler_specified_bc_file_sicn}" = "" ] ; then
+    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
+  else
+    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file_sicn}.nc
+  fi
+  if [ "${coupler_specified_bc_file_gt}" = "" ] ; then
+    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
+  else
+    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file_gt}.nc
+  fi
+  if [ "${coupler_specified_bc_file_sic}" = "" ] ; then
+    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
+  else
+    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file_sic}.nc
+  fi
 
 fi
 
@@ -835,9 +859,9 @@ if [ "x$use_cancpl" = "xon" ]; then
       echo "cancpl_repo and cancpl_ver must be defined when using cpl_prelude"
       exit 2
     fi
-    gitrip \$cancpl_ver cpl_prelude repo=\$cancpl_repo
+#    gitrip \$cancpl_ver cpl_prelude repo=\$cancpl_repo
   fi
-  : ; . ./cpl_prelude
+  : ; . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
 fi
 if [ "x$use_canom4" != "xon" ]; then
   [ -s LAKES ]  || access LAKES $lakes na
@@ -857,9 +881,9 @@ if [ "x$use_canom4" != "xon" ]; then
         echo "nemo_repo and nemo_ver must be defined when using NEMO"
         exit 2
       fi
-      gitrip \$nemo_ver nemo_prelude repo=\$nemo_repo
+#      gitrip \$nemo_ver nemo_prelude repo=\$nemo_repo
     fi
-    : ; . ./nemo_prelude
+    : ; . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
   fi
 else
 if [ "$coupled" = on -a ! -s OGCM ] ; then
@@ -960,7 +984,7 @@ do
 
   if [ "\$counter" -le 1 -a ! -s OLDRS -a ! -s NEWRS ] ; then
 
-    access OLDRS \${model}rs_nmf ed=1 na ; if [ ! -f OLDRS ] ; then  access OLDRS \${model}rs_nmf ; fi ; access OLDTS \${model}ts_nmf ed=1 na ; if [ ! -f OLDTS ] ; then  access OLDTS \${model}ts_nmf na ; fi
+    access OLDRS \${model}rs_nmf na ; if [ ! -f OLDRS ] ; then  access OLDRS \${model}rs_nmf ; fi ; access OLDTS \${model}ts_nmf na ; if [ ! -f OLDTS ] ; then  access OLDTS \${model}ts_nmf na ; fi
     if [ ! -s PARM ] ; then 
      \$XCPRFX separmc\${FLTEXTNSN} OLDRS REST PARM PARC 
      rm REST 
@@ -997,7 +1021,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
   if [ "$coupled" = on ] ; then
   #  --------------------------------- Access coupler restart file.
    if [ "\$counter" -le 1 -a ! -s OLDCS -a ! -s NEWCS ] ; then
-    access OLDCS \${model}cs ed=1 na ; if [ ! -f OLDCS ] ; then access OLDCS \${model}cs  ; fi
+    access OLDCS \${model}cs na ; if [ ! -f OLDCS ] ; then access OLDCS \${model}cs  ; fi
    else
     if [ -s NEWCS ] ; then
      if [ "$Orig_month_counter" -gt 1 -a ! -s OLDCS0 ] ; then mv OLDCS OLDCS0 ; if [ -f .OLDCS_Link -o -L .OLDCS_Link ] ; then mv .OLDCS_Link .OLDCS0_Link ; fi ; else release OLDCS ; fi ; mv NEWCS OLDCS
@@ -1016,7 +1040,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
     #  ------------------------------ Access ogcm restart file.
 
     if [ "\$counter" -le 1 -a ! -s OLDOS -a ! -s NEWOS ] ; then
-     access OLDOS \${model}OS ed=1 na ; if [ ! -f OLDOS ] ; then access OLDOS \${model}OS na ; fi
+     access OLDOS \${model}OS na ; if [ ! -f OLDOS ] ; then access OLDOS \${model}OS na ; fi
     else
      if [ -s NEWOS ] ; then
       if [ "$Orig_month_counter" -gt 1 -a ! -s OLDOS0 ] ; then mv OLDOS OLDOS0 ; if [ -f .OLDOS_Link -o -L .OLDOS_Link ] ; then mv .OLDOS_Link .OLDOS0_Link ; fi ; else release OLDOS ; fi ; mv NEWOS OLDOS
@@ -1057,9 +1081,9 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
            echo "cancpl_repo and cancpl_ver must be defined when using cpl_postlude"
            exit 2
          fi
-         gitrip \$cancpl_ver cpl_postlude repo=\$cancpl_repo
+#         gitrip \$cancpl_ver cpl_postlude repo=\$cancpl_repo
        fi
-       : ; . ./cpl_postlude
+       : ; . $CCRNSRC/CanESM/CanCPL/lib/cpl_postlude
      fi
      if [ "x\$use_nemo" = "xon" ]; then
        : ; . gcmpak.cdk
@@ -1080,9 +1104,9 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
            echo "nemo_repo and nemo_ver must be defined when using NEMO"
            exit 2
          fi
-         gitrip \$nemo_ver nemo_postlude repo=\$nemo_repo
+#         gitrip \$nemo_ver nemo_postlude repo=\$nemo_repo
        fi
-       : ; . ./nemo_postlude
+       : ; . $CCRNSRC/CanESM/CanNEMO/lib/nemo_postlude
 
        exit 1
      else
