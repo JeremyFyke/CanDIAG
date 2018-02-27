@@ -1,3 +1,4 @@
 # Ignore anything related to RCS
 RCS/
 *,v
+*~
