@@ -20,6 +20,7 @@ else
   FLTEXTNSN=' '
 fi
 
+#######################
 # access model files
 release GCM INV PAR
 access  GCM ${model1}gcm
@@ -28,8 +29,8 @@ access  PAR ${model1}par
 
 # split and repack GCM
 release gs ss
-pakgcm9${FLTEXTNSN} GCM ss gs
-pakrs2${FLTEXTNSN}  INV inv
+${pakgcm}${FLTEXTNSN} GCM ss gs
+${pakrs}${FLTEXTNSN}  INV inv
 
 # merge INV and PAR records 
 joinup datadesc PAR inv
@@ -59,13 +60,28 @@ touch -r GCM NEWGS NEWSS
 save   NEWGS ${model1}gs
 save   NEWSS ${model1}ss
 
+#######################
+# access OTM model files
+release OTM
+access  OTM ${model1}otm na
+
+if [ -s OTM ] ; then
+  release fakess NEWTM
+  ${pakgcm}${FLTEXTNSN} OTM fakess NEWTM
+
+  # save tm files
+  save   NEWTM ${model1}tm
+fi
+
+#######################
+# clean up
+release datadesc NEWGS NEWSS NEWTM
+
 # delete GCM,INV,PAR files
 delete GCM 
 delete INV 
 delete PAR
-
-# clean up
-release datadesc NEWGS NEWSS
+delete OTM na
 
 end_of_script
 
