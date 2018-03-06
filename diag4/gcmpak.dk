@@ -69,6 +69,9 @@ if [ -s OTM ] ; then
   release fakess NEWTM
   ${pakgcm}${FLTEXTNSN} OTM fakess NEWTM
 
+  # assign the same date to gs and ss files
+  touch -r OTM NEWTM
+
   # save tm files
   save   NEWTM ${model1}tm
 fi
