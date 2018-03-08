@@ -3572,7 +3572,7 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (ANN ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave_ann
 
-# ------------------------------------ monthly snowfall PCPN over tiles
+# ------------------------------------ annual snowfall PCPN over tiles
 
         x="PCPN"
 #                                      time average
