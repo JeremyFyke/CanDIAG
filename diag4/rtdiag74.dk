@@ -447,6 +447,11 @@ NEWNAM     YEAR" >> ic.xsave
 
 # ------------------------------------ maximum number of variables that can be selected/xsaved
 
+    nselmax=80
+    nselmaxp1=`expr $nselmax + 1`
+    nselmax2=`expr $nselmax + $nselmax`
+    nselmax2p1=`expr $nselmax2 + 1`
+
     nvarmax=70
     nvarmaxp1=`expr $nvarmax + 1`
     nvarmax2=`expr $nvarmax + $nvarmax`
@@ -486,12 +491,12 @@ NEWNAM     YEAR" >> ic.xsave
         varlist=`echo $gsvars1 | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         varlist0="$varlist"
         while [ -n "$varlist0" ] ; do
-          varlist1=`echo "$varlist0" | cut -f1-$nvarmax -d' '`
+          varlist1=`echo "$varlist0" | cut -f1-$nselmax -d' '`
           GSVARS=`fmtselname $varlist1`
           set +e
           echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1
           set -e
-          varlist0=`echo "$varlist0" | cut -f$nvarmaxp1- -d' '`
+          varlist0=`echo "$varlist0" | cut -f$nselmaxp1- -d' '`
         done
 #                                      rename variables
         for x in $gsvars1 ; do
@@ -1432,6 +1437,42 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
 
+# ------------------------------------ monthly snowfall PCPN over tiles
+
+        x="PCPN"
+        y="FARE"
+#                                      spread over grid cell
+        mlt gs${x}${m} gs${y}l${m} gs${x}lg${m}
+        mlt gs${x}${m} gs${y}w${m} gs${x}wg${m}
+        mlt gs${x}${m} gs${y}i${m} gs${x}ig${m}
+#                                      global mean
+        globavg gs${x}lg${m} _ ggs${x}lg${m}
+        globavg gs${x}wg${m} _ ggs${x}wg${m}
+        globavg gs${x}ig${m} _ ggs${x}ig${m}
+#                                      time average
+        timavg ggs${x}lg${m} tggs${x}lg${m}
+        timavg ggs${x}wg${m} tggs${x}wg${m}
+        timavg ggs${x}ig${m} tggs${x}ig${m}
+        add tggs${x}wg${m} tggs${x}ig${m} tggs${x}og${m}
+        add tggs${x}lg${m} tggs${x}og${m} tggs${x}gg${m}
+
+        rtdlist="$rtdlist tggs${x}lg${m} tggs${x}wg${m} tggs${x}ig${m} tggs${x}og${m} tggs${x}gg${m}"
+        echo "C*XFIND       GLOBAL SNOWFALL RATE LAND (KG/M2/S)          (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE WATER (KG/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE SEAICE (KG/M2/S)        (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE OCEAN (KG/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       GLOBAL SNOWFALL RATE LAND (KG/M2/S)          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE WATER (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE SEAICE (KG/M2/S)        (${days} ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE OCEAN (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     PCPN" >> ic.xsave
+
 # -----------------------------------  derive evaporation over land/ocean QFSL/QFSO if it does not exist
 
         if [ ! -s gsQFSL${m} -a -s gsPCP${m} -a -s gsQFS${m} -a -s gsBWGO${m} -a -s gsBWGI${m} ] ; then
@@ -1588,7 +1629,7 @@ NEWNAM     PMER" >> ic.xsave
 
         x="SIC"
         timavg gs${x}${m} tgs${x}${m}
-
+#                                      ocean
         globavg tgs${x}${m} _ gtgs${x}${m}o ocean_frac
 #                                      convert kg/m2 to kg
         gmlt gtgs${x}${m}o ocean_area gtgs${x}m${m}o
@@ -3803,6 +3844,33 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (ANN ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave_ann
 
+# ------------------------------------ annual snowfall PCPN over tiles
+
+        x="PCPN"
+#                                      time average
+        timavg ggs${x}lg01 tggs${x}lg _ _ ggs${x}lg02 ggs${x}lg03 ggs${x}lg04 ggs${x}lg05 ggs${x}lg06 ggs${x}lg07 ggs${x}lg08 ggs${x}lg09 ggs${x}lg10 ggs${x}lg11 ggs${x}lg12
+        timavg ggs${x}wg01 tggs${x}wg _ _ ggs${x}wg02 ggs${x}wg03 ggs${x}wg04 ggs${x}wg05 ggs${x}wg06 ggs${x}wg07 ggs${x}wg08 ggs${x}wg09 ggs${x}wg10 ggs${x}wg11 ggs${x}wg12
+        timavg ggs${x}ig01 tggs${x}ig _ _ ggs${x}ig02 ggs${x}ig03 ggs${x}ig04 ggs${x}ig05 ggs${x}ig06 ggs${x}ig07 ggs${x}ig08 ggs${x}ig09 ggs${x}ig10 ggs${x}ig11 ggs${x}ig12
+        add tggs${x}wg tggs${x}ig tggs${x}og
+        add tggs${x}lg tggs${x}og tggs${x}gg
+
+        rtdlist_ann="$rtdlist_ann tggs${x}lg tggs${x}wg tggs${x}ig tggs${x}og tggs${x}gg"
+        echo "C*XFIND       GLOBAL SNOWFALL RATE LAND (KG/M2/S)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE WATER (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE SEAICE (KG/M2/S)        (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE OCEAN (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       GLOBAL SNOWFALL RATE LAND (KG/M2/S)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE WATER (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE SEAICE (KG/M2/S)        (ANN ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE OCEAN (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     PCPN
+C*XSAVE       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     PCPN" >> ic.xsave_ann
+
 # ------------------------------------ annual evaporation QFS
 
         x="QFS"
@@ -3936,7 +4004,7 @@ NEWNAM     PMER" >> ic.xsave_ann
 
         x="SIC"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-
+#                                      ocean
         globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      convert kg/m2 to kg
         gmlt gtgs${x}o ocean_area gtgs${x}mo
@@ -7522,7 +7590,8 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ make copy to common location
 
     rtd_dest_dir=${rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
-    rm -f $RUNPATH_ROOT/../rtdfiles/$rtdfile ; cp -p newrtd $RUNPATH_ROOT/../rtdfiles/$rtdfile
+    rm -f        $rtd_dest_dir/$rtdfile
+    cp -p newrtd $rtd_dest_dir/$rtdfile
 
 end_of_script
 
