@@ -5,6 +5,7 @@ jobname=lakestats ; time=$gptime ; memory=$memory3
 cat > Execute_Script <<'end_of_script'
 
 #
+#                                       ml - dec 06/17. ML. Only CSLM.
 #                  lakestats            ml - nov 20/16 ----------------- lakestats
 #
 #   ---------------------------------- compute statistics on inland lake fields 
@@ -19,7 +20,7 @@ cat > Execute_Script <<'end_of_script'
 #  LUIN : unresolved lake ice fraction
 #  LZIC : ice depth (m)
 #
-#if defined (cslm)
+#C if defined (cslm)
 #
 #  Prognostic (sampled) CSLM Input/Output variables:
 #
@@ -44,8 +45,8 @@ cat > Execute_Script <<'end_of_script'
 #  HMFL : aggregate energy associated with phase change (W/m2)
 #  PIL  : aggregate incident precipitation (Kg/m2-s)
 #  QFL  : aggregate water vapour flux from ground (Kg/m2-s)
-#endif
-#if defined (flake)
+#C endif
+#C if defined (flake)
 #
 #  Prognostic (sampled) FLake Input/Output variables:
 #
@@ -56,7 +57,7 @@ cat > Execute_Script <<'end_of_script'
 #  LTSN : surface snow temperature (deg K)
 #  LTWB : temperature at water/bottom interface (deg K)
 #  LZSN : snow depth (m)
-#endif
+#C endif
 
 #  ---------------------------------- access gs files
  
@@ -77,7 +78,7 @@ cat > Execute_Script <<'end_of_script'
     statsav LDMX LZIC LRIM LRIN LUIM LUIN \
             new_gp new_xp $stat2nd
 
-    if [ "$cslm" = 'on' ] ; then
+#    if [ "$cslm" = 'on' ] ; then
 
     gsvars="DELU DTMP EXPW GRED RHOM T0LK TKEL TLAK \
             FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL"
@@ -90,19 +91,19 @@ cat > Execute_Script <<'end_of_script'
             FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL \
             new_gp new_xp $stat2nd
 
-    fi
-    if [ "$flake" = 'on' ] ; then
+#    fi
+#    if [ "$flake" = 'on' ] ; then
 
-    gsvars="LSHP LTAV LTIC LTMX LTSN LTWB LZSN"
-    GSVARS=`fmtselname $gsvars`
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+#    gsvars="LSHP LTAV LTIC LTMX LTSN LTWB LZSN"
+#    GSVARS=`fmtselname $gsvars`
+#    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #  ----------------------------------- compute and save statistics.
 
-    statsav LSHP LTAV LTIC LTMX LTSN LTWB LZSN \
-            new_gp new_xp $stat2nd
+#    statsav LSHP LTAV LTIC LTMX LTSN LTWB LZSN \
+#            new_gp new_xp $stat2nd
 
-    fi
+#    fi
 
 #   ---------------------------------- save results.
 

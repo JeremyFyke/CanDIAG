@@ -35,7 +35,7 @@ fi
 
 # save "tm" file
 if [ -s OUTTM ] ; then
-  save    OUTTM ${model}tm
+  save    OUTTM ${model}otm
   release OUTTM
 fi
 

@@ -795,9 +795,21 @@ if [ "$myrssti" = on -a ! -s NUGC ] ; then
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files.
 
-  access NUGC ${myrfile}_sicn
-  access NUGT ${myrfile}_gt
-  access NUSIC ${myrfile}_sic
+  if [ "${myrfile_sicn}" = "" ] ; then
+    access NUGC  ${myrfile}_sicn
+  else
+    access NUGC  ${myrfile_sicn}
+  fi
+  if [ "${myrfile_gt}" = "" ] ; then
+    access NUGT  ${myrfile}_gt
+  else
+    access NUGT  ${myrfile_gt}
+  fi
+  if [ "${myrfile_gt}" = "" ] ; then
+    access NUSIC ${myrfile}_sic
+  else
+    access NUSIC ${myrfile_sic}
+  fi
 
 fi
 
@@ -806,9 +818,21 @@ if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_si
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
 
-  access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
-  access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
-  access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
+  if [ "${coupler_specified_bc_file_sicn}" = "" ] ; then
+    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
+  else
+    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file_sicn}.nc
+  fi
+  if [ "${coupler_specified_bc_file_gt}" = "" ] ; then
+    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
+  else
+    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file_gt}.nc
+  fi
+  if [ "${coupler_specified_bc_file_sic}" = "" ] ; then
+    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
+  else
+    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file_sic}.nc
+  fi
 
 fi
 
