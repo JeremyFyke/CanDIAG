@@ -2,10 +2,12 @@
 C     PROGRAM GCMPARM (PARAMS,       INPUT,       OUTPUT,               )       I2                                                  
 C    1           TAPE1=PARAMS, TAPE5=INPUT, TAPE6=OUTPUT)                                                                           
 C     ---------------------------------------------------                       I2                                                  
-C                                                                                                                                   
-C     MAY 13/11 - M. LAZARE.    - UPWARDLY-COMPATIBLE UPGRADE TO SUPPORT        I2                                                  
-C                                 IOZTYP=5 (RANDEL/CMAM DATASET WITH            I2                                                  
-C                                 LEVOZ=45)                                     I2                                                  
+C
+C     FEB 20/18 - M. LAZARE.    - UPWARDLY-COMPATIBLE UPGRADE TO SUPPORT        I2
+C                                 IOZTYP=6 (CMIP6).                             I2
+C     MAY 13/11 - M. LAZARE.    - UPWARDLY-COMPATIBLE UPGRADE TO SUPPORT   
+C                                 IOZTYP=5 (RANDEL/CMAM DATASET WITH       
+C                                 LEVOZ=45)                                
 C     OCT 14/09 - M. LAZARE.    - UPWARDLY-COMPATIBLE UPGRADE TO SUPPORT                                                          
 C                                 IOZTYP=4 (DAVE RANDEL DATASET WITH                                                              
 C                                 LEVOZ=24)                                                                                       
@@ -107,6 +109,7 @@ C                IOZTYP=2 => NEW AMIP2    DATASET WITH LEVOZ=59)                
 C                IOZTYP=3 => F&K/HALOE    DATASET WITH LEVOZ=28)                I5                                                  
 C                IOZTYP=4 => RANDEL       DATASET WITH LEVOZ=24)                I5                                                  
 C                IOZTYP=5 => RANDEL/CMAM  DATASET WITH LEVOZ=45)                I5                                                  
+C                IOZTYP=6 => CMIP6        DATASET WITH LEVOZ=49)                I5                                                  
 C    NNODE_A = NUMBER OF SMP NODES USED TO RUN ATM (MPI FOR NNODE_A>1).         I5                                                  
 C      LOND  = NUMBER OF GRID POINTS PER SLICE FOR DYNAMICS CALCULATION.        I5                                                  
 C      LONSL = NUMBER OF LONGITUDES         ON THE PHYSICS GRID                 I5                                                  
@@ -162,7 +165,7 @@ C======================================================================
 C     * OZONE LEVELS.                                                                                                               
 C     * FIRST CONSISTENCY CHECK.                                                                                                    
 C                                                                                                                                   
-      IF(IOZTYP.LT.1.OR.IOZTYP.GT.5) CALL          XIT('GCMPARM',-1)                                                                
+      IF(IOZTYP.LT.1.OR.IOZTYP.GT.6) CALL          XIT('GCMPARM',-1)                                                                
 C                                                                                                                                   
       IF(IOZTYP.EQ.1)          THEN                                                                                                 
          LEVOZ=37                                                                                                                   
@@ -174,6 +177,8 @@ C
          LEVOZ=24                                                                                                                   
       ELSE IF(IOZTYP.EQ.5)     THEN                                                                                                 
          LEVOZ=45                                                                                                                
+      ELSE IF(IOZTYP.EQ.6)     THEN                                                                                                 
+         LEVOZ=49                  
       ELSE                                                                                                                          
          CALL                                      XIT('GCMPARM',-2)                                                                
       ENDIF                                                                                                                         
