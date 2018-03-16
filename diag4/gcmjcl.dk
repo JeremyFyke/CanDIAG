@@ -1199,7 +1199,7 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
 	     save NEWTS \${model}ts
 	   else
 	     cp OLDTS RESTARTTS
-	     save RESTART \${model}ts
+	     save RESTARTTS \${model}ts
 	     release RESTARTTS
 	   fi
 	   delete OLDTS
