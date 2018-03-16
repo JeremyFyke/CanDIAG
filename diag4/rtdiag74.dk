@@ -447,14 +447,11 @@ NEWNAM     YEAR" >> ic.xsave
 
 # ------------------------------------ maximum number of variables that can be selected/xsaved
 
-<<<<<<< HEAD
     nselmax=80
     nselmaxp1=`expr $nselmax + 1`
     nselmax2=`expr $nselmax + $nselmax`
     nselmax2p1=`expr $nselmax2 + 1`
 
-=======
->>>>>>> remotes/origin/canam5_tuning
     nvarmax=70
     nvarmaxp1=`expr $nvarmax + 1`
     nvarmax2=`expr $nvarmax + $nvarmax`
@@ -494,20 +491,12 @@ NEWNAM     YEAR" >> ic.xsave
         varlist=`echo $gsvars1 | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         varlist0="$varlist"
         while [ -n "$varlist0" ] ; do
-<<<<<<< HEAD
           varlist1=`echo "$varlist0" | cut -f1-$nselmax -d' '`
-=======
-          varlist1=`echo "$varlist0" | cut -f1-$nvarmax -d' '`
->>>>>>> remotes/origin/canam5_tuning
           GSVARS=`fmtselname $varlist1`
           set +e
           echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1
           set -e
-<<<<<<< HEAD
           varlist0=`echo "$varlist0" | cut -f$nselmaxp1- -d' '`
-=======
-          varlist0=`echo "$varlist0" | cut -f$nvarmaxp1- -d' '`
->>>>>>> remotes/origin/canam5_tuning
         done
 #                                      rename variables
         for x in $gsvars1 ; do
@@ -1448,7 +1437,6 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
 
-<<<<<<< HEAD
 # ------------------------------------ monthly snowfall PCPN over tiles
 
         x="PCPN"
@@ -1485,8 +1473,6 @@ NEWNAM     PCPN
 C*XSAVE       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
 
-=======
->>>>>>> remotes/origin/canam5_tuning
 # -----------------------------------  derive evaporation over land/ocean QFSL/QFSO if it does not exist
 
         if [ ! -s gsQFSL${m} -a -s gsPCP${m} -a -s gsQFS${m} -a -s gsBWGO${m} -a -s gsBWGI${m} ] ; then
@@ -1643,11 +1629,7 @@ NEWNAM     PMER" >> ic.xsave
 
         x="SIC"
         timavg gs${x}${m} tgs${x}${m}
-<<<<<<< HEAD
 #                                      ocean
-=======
-
->>>>>>> remotes/origin/canam5_tuning
         globavg tgs${x}${m} _ gtgs${x}${m}o ocean_frac
 #                                      convert kg/m2 to kg
         gmlt gtgs${x}${m}o ocean_area gtgs${x}m${m}o
@@ -3862,7 +3844,6 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (ANN ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave_ann
 
-<<<<<<< HEAD
 # ------------------------------------ annual snowfall PCPN over tiles
 
         x="PCPN"
@@ -3890,8 +3871,6 @@ NEWNAM     PCPN
 C*XSAVE       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave_ann
 
-=======
->>>>>>> remotes/origin/canam5_tuning
 # ------------------------------------ annual evaporation QFS
 
         x="QFS"
@@ -4025,11 +4004,7 @@ NEWNAM     PMER" >> ic.xsave_ann
 
         x="SIC"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-<<<<<<< HEAD
 #                                      ocean
-=======
-
->>>>>>> remotes/origin/canam5_tuning
         globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      convert kg/m2 to kg
         gmlt gtgs${x}o ocean_area gtgs${x}mo
@@ -7615,12 +7590,8 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ make copy to common location
 
     rtd_dest_dir=${rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
-<<<<<<< HEAD
     rm -f        $rtd_dest_dir/$rtdfile
     cp -p newrtd $rtd_dest_dir/$rtdfile
-=======
-    rm -f $RUNPATH_ROOT/../rtdfiles/$rtdfile ; cp -p newrtd $RUNPATH_ROOT/../rtdfiles/$rtdfile
->>>>>>> remotes/origin/canam5_tuning
 
 end_of_script
 
