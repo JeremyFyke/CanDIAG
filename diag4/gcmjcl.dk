@@ -402,7 +402,8 @@ else
   #  --------------------------------- Use restart file saved in "native
   #                                    machine format", if it exists.
 
-  access ST_nmf ${start}rs_nmf na ; access TS_nmf ${start}ts_nmf na
+  access ST_nmf ${start}rs_nmf na
+  access TS_nmf ${start}ts_nmf na
 
   if [ ! -f ST_nmf ] ; then
 
@@ -413,28 +414,75 @@ else
     access ST ${start}rs
     $XCPRFX unpakrs${FLTEXTNSN} ST ST_nmf
     rsnmf=yes
-
-  fi ; if [ ! -f TS_nmf ] ; then access TS ${start}ts na ; if [ -s TS ] ; then $XCPRFX unpakrs${FLTEXTNSN} TS TS_nmf ; tsnmf=yes ; fi ; fi
+  fi
+  if [ ! -f TS_nmf ] ; then
+    access TS ${start}ts na
+    if [ -s TS ] ; then
+      $XCPRFX unpakrs${FLTEXTNSN} TS TS_nmf
+      tsnmf=yes
+    fi
+  fi
   if [ "$start" != "$model" -a ! -f ST ] ; then 
-   cp ST_nmf ST 
-  fi ; if [ "$start" != "$model" -a ! -f TS -a -s TS_nmf ] ; then cp TS_nmf TS ; fi ; if [ -s TS_nmf ] ; then release new_TS_nmf ; cp TS_nmf new_TS_nmf ; fi
+    cp ST_nmf ST 
+  fi
+  if [ "$start" != "$model" -a ! -f TS -a -s TS_nmf ] ; then
+    cp TS_nmf TS
+  fi
+  if [ -s TS_nmf ] ; then
+    release new_TS_nmf
+    cp TS_nmf new_TS_nmf
+  fi
 
   . check_st_nmf_parc.cdk
 
   if [ "$start" = "$model" ] ; then 
-   save new_ST_nmf ${model}rs_nmf ; delete ST_nmf na ; release ST_nmf ; mv new_ST_nmf ST_nmf ; if [ -s new_TS_nmf ] ; then save new_TS_nmf ${model}ts_nmf ; delete TS_nmf na ; release TS_nmf ; mv new_TS_nmf TS_nmf ; fi
-   if [ "$SITE_ID" = 'Victoria' -o "$OS" = 'AIX' ] ; then
-      if [ -f .new_ST_nmf_Link -o -L .new_ST_nmf_Link ] ; then mv .new_ST_nmf_Link .ST_nmf_Link ; fi ; if [ -f .new_TS_nmf_Link -o -L .new_TS_nmf_Link ] ; then mv .new_TS_nmf_Link .TS_nmf_Link ; fi
-   else if [ -f .new_ST_nmf_Link ] ; then mv .new_ST_nmf_Link .ST_nmf_Link ; fi ; if [ -f .new_TS_nmf_Link ] ; then mv .new_TS_nmf_Link .TS_nmf_Link ; fi ; fi
-   rsnmf=no ; tsnmf=no
+    save new_ST_nmf ${model}rs_nmf
+    delete ST_nmf na
+    release ST_nmf
+    mv new_ST_nmf ST_nmf
+
+    if [ -s new_TS_nmf ] ; then
+      save new_TS_nmf ${model}ts_nmf
+      delete TS_nmf na
+      release TS_nmf
+      mv new_TS_nmf TS_nmf
+    fi
+
+    if [ "$SITE_ID" = 'Victoria' -o "$OS" = 'AIX' ] ; then
+      if [ -f .new_ST_nmf_Link -o -L .new_ST_nmf_Link ] ; then
+	mv .new_ST_nmf_Link .ST_nmf_Link
+      fi
+      if [ -f .new_TS_nmf_Link -o -L .new_TS_nmf_Link ] ; then
+	mv .new_TS_nmf_Link .TS_nmf_Link
+      fi
+    else
+      if [ -f .new_ST_nmf_Link ] ; then
+	mv .new_ST_nmf_Link .ST_nmf_Link
+      fi
+      if [ -f .new_TS_nmf_Link ] ; then
+	mv .new_TS_nmf_Link .TS_nmf_Link
+      fi
+    fi
+    rsnmf=no
+    tsnmf=no
   else 
-   rm ST_nmf .ST_nmf_Link  ; mv new_ST_nmf ST_nmf ; rsnmf=yes ; if [ -s new_TS_nmf ] ; then rm TS_nmf .TS_nmf_Link ; mv new_TS_nmf TS_nmf ; tsnmf=yes ; fi
+    rm ST_nmf .ST_nmf_Link
+    mv new_ST_nmf ST_nmf
+    rsnmf=yes
+
+    if [ -s new_TS_nmf ] ; then
+      rm TS_nmf .TS_nmf_Link
+      mv new_TS_nmf TS_nmf
+      tsnmf=yes
+    fi
   fi
   #  --------------------------------- Ensure previous restart file is
   #                                    stored in "portable" format if
   #                                    running with a new model name.
 
-  if [ "$start" != "$model" -a ! -f ST ] ; then save ST ${start}rs ; fi
+  if [ "$start" != "$model" -a ! -f ST ] ; then
+    save ST ${start}rs
+  fi
 
   #  --------------------------------- In order to clearly distinguish model
   #                                    output, job execution names and
@@ -500,7 +548,10 @@ fi
 
 if [ "$rsnmf" = yes ] ; then
   save ST_nmf ${model}rs_nmf
-fi ; if [ -s TS_nmf -a "$tsnmf" = yes ] ; then save TS_nmf ${model}ts_nmf ; fi
+fi
+if [ -s TS_nmf -a "$tsnmf" = yes ] ; then
+  save TS_nmf ${model}ts_nmf
+fi
 
 #  ----------------------------------- Remove old script, if it exists. Then
 #                                      save the new script used to run the
@@ -552,11 +603,11 @@ if [ ! -f haltit ] ; then
      NQSnproc="-c $nproc -lu $nproc" 
     fi
     Qgeometry="${geometry}" 
-    Qnnode="${nnode}"  ; Qphys_node="${phys_node}"
-    export Qgeometry Qnnode Qphys_node ; if [ "$log" = 'yes' ] ; then LogFile=${OUTPUTQ}/${nqsprfx}${model}${nqsext}.out.${kount}.$$ ; else LogFile=/dev/null ; fi
+    Qnnode="${nnode}"  ; Qphys_node="${phys_node}" ; bexfer='off'
+    export Qgeometry Qnnode Qphys_node bexfer ; if [ "$log" = 'yes' ] ; then LogFile=${OUTPUTQ}/${nqsprfx}${model}${nqsext}.out.${kount}.$$ ; else LogFile=/dev/null ; fi
     $CCCQSUB job -q $Tqueue ${NQSTlmt} $gcmtime -lM $gcmmem -r ${nqs_jobname} \
              ${NQSnproc} -eo -o ${LogFile} && Qsub_Exit=$? || Qsub_Exit=$?
-    if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node ; fi
+    if [ $Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit $Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node bexfer ; fi
 
   else
 
@@ -984,7 +1035,8 @@ do
 
   if [ "\$counter" -le 1 -a ! -s OLDRS -a ! -s NEWRS ] ; then
 
-    access OLDRS \${model}rs_nmf na ; if [ ! -f OLDRS ] ; then  access OLDRS \${model}rs_nmf ; fi ; access OLDTS \${model}ts_nmf na ; if [ ! -f OLDTS ] ; then  access OLDTS \${model}ts_nmf na ; fi
+    access OLDRS \${model}rs_nmf
+    access OLDTS \${model}ts_nmf na 
     if [ ! -s PARM ] ; then 
      \$XCPRFX separmc\${FLTEXTNSN} OLDRS REST PARM PARC 
      rm REST 
@@ -1021,7 +1073,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
   if [ "$coupled" = on ] ; then
   #  --------------------------------- Access coupler restart file.
    if [ "\$counter" -le 1 -a ! -s OLDCS -a ! -s NEWCS ] ; then
-    access OLDCS \${model}cs na ; if [ ! -f OLDCS ] ; then access OLDCS \${model}cs  ; fi
+    access OLDCS \${model}cs 
    else
     if [ -s NEWCS ] ; then
      if [ "$Orig_month_counter" -gt 1 -a ! -s OLDCS0 ] ; then mv OLDCS OLDCS0 ; if [ -f .OLDCS_Link -o -L .OLDCS_Link ] ; then mv .OLDCS_Link .OLDCS0_Link ; fi ; else release OLDCS ; fi ; mv NEWCS OLDCS
@@ -1040,7 +1092,7 @@ if [ "x\$use_cancpl" != "xon" ]; then
     #  ------------------------------ Access ogcm restart file.
 
     if [ "\$counter" -le 1 -a ! -s OLDOS -a ! -s NEWOS ] ; then
-     access OLDOS \${model}OS na ; if [ ! -f OLDOS ] ; then access OLDOS \${model}OS na ; fi
+     access OLDOS \${model}OS na
     else
      if [ -s NEWOS ] ; then
       if [ "$Orig_month_counter" -gt 1 -a ! -s OLDOS0 ] ; then mv OLDOS OLDOS0 ; if [ -f .OLDOS_Link -o -L .OLDOS_Link ] ; then mv .OLDOS_Link .OLDOS0_Link ; fi ; else release OLDOS ; fi ; mv NEWOS OLDOS
@@ -1088,7 +1140,7 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
      if [ "x\$use_nemo" = "xon" ]; then
        : ; . gcmpak.cdk
        release OLDRS NEWRS
-       access OLDRS \${model}rs_nmf
+       access  OLDRS \${model}rs_nmf
        cp OLDRS NEWRS
        if [ "\$keeprs" != 'on' ] ; then
          save NEWRS \${model}rs
@@ -1098,6 +1150,20 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
          release RESTART
        fi
        delete OLDRS
+
+       release OLDTS NEWTS
+       access  OLDTS \${model}ts_nmf na
+       if [ -s OLDTS ] ; then
+	 cp OLDTS NEWTS
+	 if [ "\$keeprs" != 'on' ] ; then
+	   save NEWTS \${model}ts
+	 else
+	   cp OLDTS RESTARTTS
+	   save RESTARTTS \${model}ts
+	   release RESTARTTS
+	 fi
+	 delete OLDTS
+       fi
 
        if [ ! -s nemo_postlude ]; then
          if [ -z "\$nemo_repo" -o -z "\$nemo_ver" ]; then
@@ -1112,8 +1178,9 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
      else
        if [ "x\$use_cancpl" = "xon" ]; then
          : ; . gcmpak.cdk
+
          release OLDRS NEWRS
-         access OLDRS \${model}rs_nmf
+         access  OLDRS \${model}rs_nmf
          cp OLDRS NEWRS
          if [ "\$keeprs" != 'on' ] ; then
            save NEWRS \${model}rs
@@ -1123,6 +1190,21 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
            release RESTART
          fi
          delete OLDRS
+
+         release OLDTS NEWTS
+         access  OLDTS \${model}ts_nmf na
+	 if [ -s OLDTS ] ; then
+	   cp OLDTS NEWTS
+	   if [ "\$keeprs" != 'on' ] ; then
+	     save NEWTS \${model}ts
+	   else
+	     cp OLDTS RESTARTTS
+	     save RESTARTTS \${model}ts
+	     release RESTARTTS
+	   fi
+	   delete OLDTS
+	 fi
+
          exit 1
        else
          : ; . cgcmpak.cdk
@@ -1273,35 +1355,6 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
 
   fi
 
-  # if [ "$coupled" = on ] ; then
-
-  #   #  ------------------------------- Save CGCM files.
-
-  #   access OLDIV \${model}iv na
-  #   joinup NEWIV OLDIV IV
-  #   save NEWIV \${model}iv
-  #   delete OLDIV na
-  #   release NEWIV
-  #   rm -f IV
-
-  #   access OLDCM \${model}cm na
-  #   joinup NEWCM OLDCM OUTCM
-  #   save NEWCM \${model}cm
-  #   delete OLDCM na
-  #   release NEWCM
-  #   rm -f OUTCM
-
-  #   save NEWGZ \${model}gz
-  #   release NEWGZ
-
-  #   save NEWOS \${model}os
-  #   delete OLDOS 
-
-  #   save NEWCS \${model}cs
-  #   delete OLDCS
-
-  # fi
-
   #  --------------------------------- End of loop.
 
 done
@@ -1351,11 +1404,11 @@ endcat
    NQSnproc="-c \$nproc -lu \$nproc"
   fi
   Qgeometry="\${geometry}" 
-  Qnnode="\${nnode}"  ; Qphys_node="\${phys_node}"
-  export Qgeometry Qnnode Qphys_node topdog premtn ; if [ "\$log" = 'yes' ] ; then LogFile=\${OUTPUTQ}\/\${nqsprfx}\${model}\${nqsext}.out.\${kount}.\$\$ ; else LogFile=/dev/null ; fi
+  Qnnode="\${nnode}"  ; Qphys_node="\${phys_node}" ; bexfer='off'
+  export Qgeometry Qnnode Qphys_node topdog premtn bexfer ; if [ "\$log" = 'yes' ] ; then LogFile=\${OUTPUTQ}\/\${nqsprfx}\${model}\${nqsext}.out.\${kount}.\$\$ ; else LogFile=/dev/null ; fi
   \$CCCQSUB job -r \${nqs_jobname} -q \$Tqueue \${NQSTlmt} $gcmtime -lM $gcmmem \\
            \${NQSnproc} -eo -o \${LogFile} && Qsub_Exit=\$? || Qsub_Exit=\$?
-  if [ \$Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit \$Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node ; fi
+  if [ \$Qsub_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via qsub' >> haltit ; exit \$Qsub_Exit ; else unset Qsub_Exit Qgeometry Qnnode Qphys_node bexfer ; fi
  fi
  cat > NOSTRING <<endcat
   File used to suppress string continuation in endgcm.cdk
@@ -1392,9 +1445,21 @@ if [ -n "\$g0" -a "\$g0" -eq 0 -a ! -f "./haltit" ] ; then
 
   #  --------------------------------- Convert the restart file to pure
   #                                    IEEE (portable) format.
-    release NEWRS ; cp OLDRS NEWRS ; cp OLDRS RESTART 
+    release NEWRS
+    cp OLDRS NEWRS
+    cp OLDRS RESTART 
     save RESTART \${model}rs
-    delete OLDRS ; release OLDRS RESTART ; release NEWTS ; if [ -s OLDTS ] ; then cp OLDTS NEWTS ; cp OLDTS RESTARTTS ; save RESTARTTS \${model}ts ; delete OLDTS ; release OLDTS RESTARTTS ; fi
+    delete OLDRS
+    release OLDRS RESTART
+
+    release NEWTS
+    if [ -s OLDTS ] ; then
+      cp OLDTS NEWTS
+      cp OLDTS RESTARTTS
+      save RESTARTTS \${model}ts
+      delete OLDTS
+      release OLDTS RESTARTTS
+    fi
 ##  access EN_fil \${model}en na 
 ##  if [ -s EN_fil ] ; then joinup EN EN_fil ; fi
   fi

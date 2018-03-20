@@ -259,6 +259,7 @@ pardef(){
 #   check if CarbA and CarbO need to be set to on or off
 
     if [ -s cm01 ] ; then
+      cm_file_exists="yes"
       set +e
       echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME ECO2 FCOO" | ccc select cm01 eco2 fcoo
       set -e
@@ -278,6 +279,7 @@ pardef(){
       fi
     else
       # if cm file does not exist, there is no ocean and atmos carbon cycle
+      cm_file_exists="no"
       CarbA="off"
       CarbO="off"
       cmvars=""
@@ -288,26 +290,6 @@ pardef(){
     release tm01
     access  tm01 ${uxxx}_${runid}_${year}_m01_tm na
 
-    if [ -s cm01 -o -s tm01 ] ; then
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select cm01 cveg_cm
-      set -e
-
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm
-      set -e
-      # CVEG must exist for CarbL=on
-      if [ -s cveg_cm -o -s cveg_tm ] ; then
-        CarbL="on"
-        release cveg_cm
-        release cveg_tm
-      else
-        CarbL="off"
-      fi
-    else
-      CarbL="off"
-    fi
-
 #   is CTEM output thrown to tm or cm file. If tm file exists make a note of that
 
     if [ -s tm01 ] ; then
@@ -316,8 +298,33 @@ pardef(){
       tm_file_exists="no"
     fi
 
-    release cm01
-    release tm01
+    if [ -s cm01 ] ; then
+      set +e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select cm01 cveg_cm
+      set -e
+      # CVEG must exist for CarbL=on
+      if [ -s cveg_cm ] ; then
+	CarbL="on"
+	release cveg_cm
+      else
+        CarbL="off"
+      fi
+      release cm01
+    elif [ -s tm01 ] ; then
+      set +e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm
+      set -e
+      # CVEG must exist for CarbL=on
+      if [ -s cveg_tm ] ; then
+        CarbL="on"
+        release cveg_tm
+      else
+        CarbL="off"
+      fi
+      release tm01
+    else
+      CarbL="off"
+    fi
 
     echo PhysA=$PhysA PhysO=$PhysO CarbA=$CarbA CarbO=$CarbO CarbL=$CarbL
 
@@ -706,7 +713,7 @@ NEWNAM     YEAR" >> ic.xsave
         set -e
         for x in $tmvars ; do
           if [ -s $x ] ; then
-            mv $x cm${x}${m} # not changing CTEM variable names to tm here so that we don't need to
+            mv $x cm${x}${m} # keep CTEM variable as cm* here so that we don't need to
                              # modify code further down
           fi
         done

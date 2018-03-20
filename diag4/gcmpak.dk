@@ -20,7 +20,6 @@ else
   FLTEXTNSN=' '
 fi
 
-#######################
 # access model files
 release GCM INV PAR
 access  GCM ${model1}gcm
