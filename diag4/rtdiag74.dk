@@ -150,6 +150,9 @@ pardef(){
     # First determine the value of ntrac to be used below
     # to create a list of tracer variable names (itNN)
     # Also get the grid size (nlat, lonsl)
+    # isbeg = coupling frequency and saving frequency of variables sent to coupler (usually isbeg=12 (3hr), or isbeg=96 (24hr)). ksteps=isbeg
+    # israd = saving frequency of accumulated variables (usually israd=96, 24 hrs)
+    # isgg = saving frequency of sampled variables (usually isgg=24, 6hrs)
     pardef parm.txt ntrac nlat lonsl ilev levs delt isgg isbeg israd ksteps ntld ntlk ntwt
     [ -z "$ntrac" ] && ntrac=0
     [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
@@ -165,6 +168,50 @@ pardef(){
     [ -z "$ntlk" ] && bail "ntlk (number of lake tiles) is not defined in parm.txt"
     [ -z "$ntwt" ] && bail "ntwt (number of ocean tiles) is not defined in parm.txt"
     echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg israd=$israd ksteps=$ksteps ntld=$ntld ntlk=$ntlk ntwt=$ntwt
+
+    if [ $isbeg -lt $isgg ] ; then
+      # FARE is saved less frequently than other prognostic variables (ISBEG<ISGG).
+      # Bin variables to match FARE frequency.
+      nbing=`expr $isgg / $isbeg`
+      nsplg=1
+    elif [ $isbeg -gt $isgg ] ; then
+      # FARE is saved more frequently than other tiled prognostic variables (ISBEG>ISGG).
+      # Select subset of FARE to match variables frequency.
+      nbing=1
+      nsplg=`expr $isbeg / $isgg`
+    else
+      # FARE is saved with the sam frequently as other tiled prognostic variables (ISBEG=ISGG).
+      # No binning or splitting is needed.
+      nbing=1
+      nsplg=1
+    fi
+    spltg=""
+    for n in `seq 1 1 $nsplg` ; od
+      spltg="$spltg dumg$n"
+    done
+    echo isgg=$isgg isbeg=$isbeg nbing=$nbing nsplg=$nsplg spltg=$spltg
+
+    if [ $isbeg -lt $israd ] ; then
+      # FARE is saved less frequently than other accumulated variables (ISBEG<ISRAD).
+      # Bin variables to match FARE frequency.
+      nbinr=`expr $israd / $isbeg`
+      nsplr=1
+    elif [ $isbeg -gt $israd ] ; then
+      # FARE is saved more frequently than other accumulated variables  (ISBEG>ISRAD).
+      # Select a subset of FARE to match variables frequency.
+      nbinr=1
+      nsplr=`expr $isbeg / $israd`
+    else
+      # FARE is saved with the same frequency as other accumulated variables (ISBEG=ISRAD).
+      # No binning or splitting is needed.
+      nbinr=1
+      nsplr=1
+    fi
+    spltr=""
+    for n in `seq 1 1 $nsplg` ; od
+      spltr="$spltr dumr$n"
+    done
+    echo israd=$israd isbeg=$isbeg nbinr=$nbinr nsplr=$nsplr spltg=$spltg
 
     if [ $ntrac -gt 0 ]; then
       # Create a list of parmsub variable names whose value
@@ -485,11 +532,6 @@ NEWNAM     YEAR" >> ic.xsave
         access  gs${m} ${uxxx}_${runid}_${year}_m${m}_gs
         if [ ${m} -eq 1 ] ; then
 #                                      add additional time-invariant variables for m01
-# FARE (3-level) 1=land, 2=ocean sea water, 3=ocean sea ice
-# FARE (6-level) 1=land, 2=unresolved lakes, 3=resolved lakes water, 4=resolved lakes ice, 5=ocean sea water, 6=ocean sea ice
-# FARE(ice) = SICN*(1-FLND)
-# FARE(wat) = (1-SICN)*(1-FLND)
-# FARE(ice)+FARE(wat)=1-FARE(lnd)
           gsvars1="$gsvars DPTH DZG FLND FLKR FLKU"
         else
           gsvars1="$gsvars"
@@ -654,7 +696,7 @@ NEWNAM     YEAR" >> ic.xsave
         fi # m=1
       fi # gsvars
 
-#                                      select area tiles (these are AGCM grid-cell fractions)
+#                                      select area tiles (these are AGCM grid-cell fractions) (isbeg)
       x="FARE"
       echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # fraction of dry land
       echo "C*SELLEV      1$iwat" | ccc sellev gs${x}${m} gs${x}w${m} # fraction of ocean sea water
@@ -674,6 +716,12 @@ NEWNAM     YEAR" >> ic.xsave
       mlt globe_area gs${x}l${m}_favg gs${x}l${m}_area
       mlt globe_area gs${x}w${m}_favg gs${x}w${m}_area
       mlt globe_area gs${x}i${m}_favg gs${x}i${m}_area
+
+#                                      select subset of FARE to match isgg and israd frequencies
+      for s in l w i ul rw ri ; do
+	rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
+	rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}r${s}${m}
+      done
 
 #                                      ss file
       if [ -n "$ssvars" ] ; then
@@ -1137,7 +1185,7 @@ NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE OCEAN (K)                   (${days} ${year_rtdiag_start}-${year})
 NEWNAM       GT" >> ic.xsave
 
-# ------------------------------------ monthly GTT (land/sea water/sea ice tiles)
+# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) (isgg)
 
         x="GTT"
         y="FARE"
@@ -1147,18 +1195,23 @@ NEWNAM       GT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # GT over unresolved lakes
         echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # GT over resolved lakes water
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # GT over resolved lakes ice
+	if [ $nbing -ne 1 ] ; then
+	  for s in l w i ul rw ri ; do
+	    echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
+	  done
+	fi
 #                                      spread over grid cell
-        mlt gs${x}l${m} gs${y}l${m} gs${x}lg${m}
-        mlt gs${x}w${m} gs${y}w${m} gs${x}wg${m}
-        mlt gs${x}i${m} gs${y}i${m} gs${x}ig${m}
-        mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
-        mlt gs${x}rw${m} gs${y}rw${m} gs${x}rwg${m}
-        mlt gs${x}ri${m} gs${y}ri${m} gs${x}rig${m}
+        mlt gs${x}l${m}  gs${y}gl${m}  gs${x}lg${m}
+        mlt gs${x}w${m}  gs${y}gw${m}  gs${x}wg${m}
+        mlt gs${x}i${m}  gs${y}gi${m}  gs${x}ig${m}
+        mlt gs${x}ul${m} gs${y}gul${m} gs${x}ulg${m}
+        mlt gs${x}rw${m} gs${y}grw${m} gs${x}rwg${m}
+        mlt gs${x}ri${m} gs${y}gri${m} gs${x}rig${m}
 #                                      add sea water and sea ice tiles = ocean tiles
-        add gs${y}i${m}  gs${y}w${m}  gs${y}o${m}
-        add gs${x}wg${m} gs${x}ig${m} gs${x}og${m}
+        add gs${y}gi${m} gs${y}gw${m}  gs${y}go${m}
+        add gs${x}wg${m} gs${x}ig${m}  gs${x}og${m}
 #                                      add resolved lakes water and lakes ice tiles = lakes tiles
-        add gs${y}ri${m}  gs${y}rw${m}  gs${y}rl${m}
+        add gs${y}gri${m} gs${y}grw${m} gs${y}grl${m}
         add gs${x}rwg${m} gs${x}rig${m} gs${x}rlg${m}
 #                                      global mean
         globavg gs${x}lg${m} _ ggs${x}lg${m}
@@ -1170,23 +1223,23 @@ NEWNAM       GT" >> ic.xsave
         globavg gs${x}rig${m} _ ggs${x}rig${m}
         globavg gs${x}rlg${m} _ ggs${x}rlg${m}
 
-        globavg gs${y}l${m} _ ggs${y}l${m}
-        globavg gs${y}w${m} _ ggs${y}w${m}
-        globavg gs${y}i${m} _ ggs${y}i${m}
-        globavg gs${y}o${m} _ ggs${y}o${m}
-        globavg gs${y}ul${m} _ ggs${y}ul${m}
-        globavg gs${y}rw${m} _ ggs${y}rw${m}
-        globavg gs${y}ri${m} _ ggs${y}ri${m}
-        globavg gs${y}rl${m} _ ggs${y}rl${m}
+        globavg gs${y}gl${m} _ ggs${y}gl${m}
+        globavg gs${y}gw${m} _ ggs${y}gw${m}
+        globavg gs${y}gi${m} _ ggs${y}gi${m}
+        globavg gs${y}go${m} _ ggs${y}go${m}
+        globavg gs${y}gul${m} _ ggs${y}gul${m}
+        globavg gs${y}grw${m} _ ggs${y}grw${m}
+        globavg gs${y}gri${m} _ ggs${y}gri${m}
+        globavg gs${y}grl${m} _ ggs${y}grl${m}
 
-        div ggs${x}lg${m} ggs${y}l${m} ggs${x}l${m}
-        div ggs${x}wg${m} ggs${y}w${m} ggs${x}w${m}
-        div ggs${x}ig${m} ggs${y}i${m} ggs${x}i${m}
-        div ggs${x}og${m} ggs${y}o${m} ggs${x}o${m}
-        div ggs${x}ulg${m} ggs${y}ul${m} ggs${x}ul${m}
-        div ggs${x}rwg${m} ggs${y}rw${m} ggs${x}rw${m}
-        div ggs${x}rig${m} ggs${y}ri${m} ggs${x}ri${m}
-        div ggs${x}rlg${m} ggs${y}rl${m} ggs${x}rl${m}
+        div ggs${x}lg${m} ggs${y}gl${m} ggs${x}l${m}
+        div ggs${x}wg${m} ggs${y}gw${m} ggs${x}w${m}
+        div ggs${x}ig${m} ggs${y}gi${m} ggs${x}i${m}
+        div ggs${x}og${m} ggs${y}go${m} ggs${x}o${m}
+        div ggs${x}ulg${m} ggs${y}gul${m} ggs${x}ul${m}
+        div ggs${x}rwg${m} ggs${y}grw${m} ggs${x}rw${m}
+        div ggs${x}rig${m} ggs${y}gri${m} ggs${x}ri${m}
+        div ggs${x}rlg${m} ggs${y}grl${m} ggs${x}rl${m}
 #                                      time average
         timavg ggs${x}l${m} tggs${x}l${m}
         timavg ggs${x}w${m} tggs${x}w${m}
@@ -1444,14 +1497,18 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
 
-# ------------------------------------ monthly snowfall PCPN over tiles
+# ------------------------------------ monthly snowfall PCPN over tiles (israd)
 
         x="PCPN"
         y="FARE"
+
+	if [ $nbinr -ne 1 ] ; then
+	  echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
+	fi
 #                                      spread over grid cell
-        mlt gs${x}${m} gs${y}l${m} gs${x}lg${m}
-        mlt gs${x}${m} gs${y}w${m} gs${x}wg${m}
-        mlt gs${x}${m} gs${y}i${m} gs${x}ig${m}
+        mlt gs${x}${m} gs${y}rl${m} gs${x}lg${m}
+        mlt gs${x}${m} gs${y}rw${m} gs${x}wg${m}
+        mlt gs${x}${m} gs${y}ri${m} gs${x}ig${m}
 #                                      global mean
         globavg gs${x}lg${m} _ ggs${x}lg${m}
         globavg gs${x}wg${m} _ ggs${x}wg${m}
@@ -2497,19 +2554,24 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNO over sea ice
+# ------------------------------------ monthly snow mass SNO over sea ice (isgg)
 
         x="SNOT"
         y="FARE"
         echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
+	if [ $nbing -ne 1 ] ; then
+	  for s in i ul ri ; do
+	    echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
+	  done
+	fi
 #                                      spread over grid cell
-        mlt gs${x}i${m} gs${y}i${m} gs${x}ig${m}
-        mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
-        mlt gs${x}ri${m} gs${y}ri${m} gs${x}rig${m}
+        mlt gs${x}i${m}  gs${y}gi${m}  gs${x}ig${m}
+        mlt gs${x}ul${m} gs${y}gul${m} gs${x}ulg${m}
+        mlt gs${x}ri${m} gs${y}gri${m} gs${x}rig${m}
 
-        timavg gs${x}ig${m} tgs${x}ig${m}
+        timavg gs${x}ig${m}  tgs${x}ig${m}
         timavg gs${x}ulg${m} tgs${x}ulg${m}
         timavg gs${x}rig${m} tgs${x}rig${m}
 #                                      global mean
@@ -2623,7 +2685,7 @@ NEWNAM     SNOT" >> ic.xsave
         echo "C* RCOPY           1         1" | ccc rcopy gs${x}ri${m} tgs${x}1ri${m}
         x="SNOT1"
 #                                      spread over grid cell
-        gmlt tgs${x}i${m} gs${y}i${m} tgs${x}ig${m}
+        gmlt tgs${x}i${m}  gs${y}i${m}  tgs${x}ig${m}
         gmlt tgs${x}ul${m} gs${y}ul${m} tgs${x}ulg${m}
         gmlt tgs${x}ri${m} gs${y}ri${m} tgs${x}rig${m}
 
@@ -2910,16 +2972,20 @@ C*XSAVE       NET SFC SOLAR FLUX OPEN WATER FSGO (W/M2)    (${days} ${year_rtdia
 NEWNAM     FSGO" >> ic.xsave
         fi
 
-# ------------------------------------ monthly PCP over sea water and sea ice (PCPO/PCPI)
+# ------------------------------------ monthly PCP over sea water and sea ice (PCPO/PCPI) (israd)
 
         x="PCP" # precipitation flux over sea ice
         y="PCP" # precipitation flux over sea water
         z="FARE" # fractional areas
         if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
 
+	if [ $nbinr -ne 1 ] ; then
+	  echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
+	fi
+
         # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
-        mlt gs${y}${m} gs${z}wo${m} gs${y}${m}w
+        mlt gs${x}${m} gs${z}rio${m} gs${x}${m}i
+        mlt gs${y}${m} gs${z}rwo${m} gs${y}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
         timavg gs${y}${m}w tgs${y}${m}w
@@ -2939,10 +3005,10 @@ C*XSAVE       PRECIPITATION OVER OPEN WATER (MM/DAY)       (${days} ${year_rtdia
 NEWNAM      PCP" >> ic.xsave
         fi
 
-# ------------------------------------ monthly QFS over sea water and sea ice (QFSO/QFSI)
+# ------------------------------------ monthly QFS over sea water and sea ice (QFSO/QFSI) (israd)
 
-        x="QFSI" # precipitation flux over sea ice
-        y="QFSO" # precipitation flux over sea water
+        x="QFSI" # evaporation flux over sea ice
+        y="QFSO" # evaporation flux over sea water
         z="FARE" # fractional areas
         if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
 
@@ -2968,7 +3034,7 @@ C*XSAVE       EVAPORATION OVER OPEN WATER (MM/DAY)         (${days} ${year_rtdia
 NEWNAM      QFS" >> ic.xsave
         fi
 
-# ------------------------------------ monthly HFLI
+# ------------------------------------ monthly HFLI (isbeg)
 
         x="HFLI" # heat flux over sea ice
         z="FARE" # fractional areas
@@ -2987,7 +3053,7 @@ NEWNAM      QFS" >> ic.xsave
 NEWNAM     HFLI" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BWGI
+# ------------------------------------ monthly BWGI (isbeg)
 
         x="BWGI" # freshwater flux P-E over sea ice
         z="FARE" # fractional areas
@@ -3008,7 +3074,7 @@ NEWNAM     HFLI" >> ic.xsave
 NEWNAM     BWGI" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BWGO
+# ------------------------------------ monthly BWGO (isbeg)
 
         y="BWGO" # freshwater flux P-E over ocean
         z="FARE" # fractional areas
