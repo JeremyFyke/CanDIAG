@@ -169,38 +169,38 @@ pardef(){
     [ -z "$ntwt" ] && bail "ntwt (number of ocean tiles) is not defined in parm.txt"
     echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg israd=$israd ksteps=$ksteps ntld=$ntld ntlk=$ntlk ntwt=$ntwt
 
-    if [ $isbeg -lt $isgg ] ; then
-      # FARE is saved less frequently than other prognostic variables (ISBEG<ISGG).
+    if [ $isbeg -gt $isgg ] ; then
+      # FARE is saved less frequently than other sampled variables (ISBEG<ISGG).
       # Bin variables to match FARE frequency.
-      nbing=`expr $isgg / $isbeg`
+      nbing=`expr $isbeg / $isgg`
       nsplg=1
-    elif [ $isbeg -gt $isgg ] ; then
-      # FARE is saved more frequently than other tiled prognostic variables (ISBEG>ISGG).
+    elif [ $isbeg -lt $isgg ] ; then
+      # FARE is saved more frequently than other sampled variables (ISBEG>ISGG).
       # Select subset of FARE to match variables frequency.
       nbing=1
-      nsplg=`expr $isbeg / $isgg`
+      nsplg=`expr $isgg / $isbeg`
     else
-      # FARE is saved with the sam frequently as other tiled prognostic variables (ISBEG=ISGG).
+      # FARE is saved with the same frequency as other sampled variables (ISBEG=ISGG).
       # No binning or splitting is needed.
       nbing=1
       nsplg=1
     fi
     spltg=""
-    for n in `seq 1 1 $nsplg` ; od
+    for n in `seq 1 1 $nsplg` ; do
       spltg="$spltg dumg$n"
     done
     echo isgg=$isgg isbeg=$isbeg nbing=$nbing nsplg=$nsplg spltg=$spltg
 
-    if [ $isbeg -lt $israd ] ; then
+    if [ $isbeg -gt $israd ] ; then
       # FARE is saved less frequently than other accumulated variables (ISBEG<ISRAD).
       # Bin variables to match FARE frequency.
-      nbinr=`expr $israd / $isbeg`
+      nbinr=`expr $isbeg / $israd`
       nsplr=1
-    elif [ $isbeg -gt $israd ] ; then
+    elif [ $isbeg -lt $israd ] ; then
       # FARE is saved more frequently than other accumulated variables  (ISBEG>ISRAD).
       # Select a subset of FARE to match variables frequency.
       nbinr=1
-      nsplr=`expr $isbeg / $israd`
+      nsplr=`expr $israd / $isbeg`
     else
       # FARE is saved with the same frequency as other accumulated variables (ISBEG=ISRAD).
       # No binning or splitting is needed.
@@ -208,7 +208,7 @@ pardef(){
       nsplr=1
     fi
     spltr=""
-    for n in `seq 1 1 $nsplg` ; od
+    for n in `seq 1 1 $nsplg` ; do
       spltr="$spltr dumr$n"
     done
     echo israd=$israd isbeg=$isbeg nbinr=$nbinr nsplr=$nsplr spltg=$spltg
@@ -718,7 +718,7 @@ NEWNAM     YEAR" >> ic.xsave
       mlt globe_area gs${x}i${m}_favg gs${x}i${m}_area
 
 #                                      select subset of FARE to match isgg and israd frequencies
-      for s in l w i ul rw ri ; do
+      for s in l w i ul rw ri wo io ; do
 	rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
 	rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}r${s}${m}
       done
