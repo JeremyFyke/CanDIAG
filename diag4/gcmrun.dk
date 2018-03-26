@@ -1,0 +1,260 @@
+#deck gcmjob
+jobname=${model} ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+pakrs=${pakrs:='pakrs2'}
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+# Possibly, setup to use "float1" executables...
+if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
+
+#  --------------------------------- Access executables,etc
+
+access AN   ${start}an
+access GCM  ${start}ab
+access PAR  ${start}par
+
+#  --------------------------------- Access restart files
+
+access OLDRS ${start}rs
+access OLDTS ${start}ts na
+
+#  ----------------------------------- create namlist input cards for tracers
+#                                      in tracnl.dat file
+if [ -n "$nlcjcl" ] ; then
+  . $nlcjcl.cdk
+else
+  . nlcjcl.cdk
+fi
+
+#  ----------------------------------- AGCM parameter file
+
+cat > modl0.dat <<endcat
+  gcm     $ksteps\$kfinal    0$levs$incd
+          $issp$isgg$israd$isen$iepr$icsw$iclw$isbeg$jlatpr$istr$ishf
+          $iocean$icemod$itrvar
+ $delt$ifdiff$coord$moist$iyear
+endcat
+if [ -s tracnl.dat ] ; then
+  cat tracnl.dat >> modl0.dat
+fi
+
+if [ -n "$RF_SCENARIO" ] ; then
+  # write radiative forcing run time parameters to a file
+  cat > RF_RTP <<endcat
+    &rf_rtp
+    rf_scenario = "$RF_SCENARIO"
+    trop_idx = ${trop_idx:=-1}
+    start_year_r = ${start_year_r:=1850}
+    /
+endcat
+fi
+
+#  ----------------------------------- Access multi-year boundary condition
+#                                      files through the coupler.
+
+if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_sicn.nc ] ; then
+  if [ "${coupler_specified_bc_file_sicn}" = "" ] ; then
+    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
+  else
+    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file_sicn}.nc
+  fi
+  if [ "${coupler_specified_bc_file_gt}" = "" ] ; then
+    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
+  else
+    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file_gt}.nc
+  fi
+  if [ "${coupler_specified_bc_file_sic}" = "" ] ; then
+    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
+  else
+    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file_sic}.nc
+  fi
+fi
+
+[ -s LAKES  ] || access LAKES  $lakes  na
+[ -s TARGET ] || access TARGET $target na
+
+# ONLY temporary for NEMO/LIM2 testing until have lakes included, at which point
+# FLAK is obtained from FLAKROW in code!
+access LAKEFILE uva_lake_frac_t63_from_jos_aug_2016 na
+
+#  ----------------------------------- Access extra GCM input files.
+
+. $gcm_inpfls_extra.cdk
+. cgcm_access_extra.cdk
+. gcm_access_extra.cdk
+
+if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
+  access SPFILT $spfilt
+fi
+
+if [ "$nudging" = "on" ] ; then
+  . reanal_sp2ss_protected.cdk
+fi
+
+#  ----------------------------------- CanCPL setup
+
+if [ "$use_cancpl" = "on" ]; then
+  . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
+fi
+
+#  ----------------------------------- NEMO setup
+
+if [ "$use_nemo" = "on" ]; then
+  # These values are used in nemo_prelude
+  eval previous_year=$year
+  eval previous_month=$mon
+  eval current_year=$year
+  eval current_month=$mon
+
+  . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
+fi
+
+#  ----------------------------------- Setup to run in parallel mode.
+
+. gcm_parallel_setup.cdk
+[ -z "$cmd_runx" ] || echo $cmd_runx > prunsc
+
+#  ----------------------------------- Loop over number of months.
+
+for nmon in `seq 1 1 $months` ; do
+
+  crnt_year=`echo $year | awk '{printf "%d",$1}'`
+  crnt_monthd=`echo $mon $nmon | awk '{printf "%02d",$1+$2-1}'`
+  if [ $crnt_monthd -gt 12 ] ; then
+    crnt_monthd=`echo $crnt_monthd | awk '{printf "%02d",$1-12}'`
+    crnt_year=`echo $crnt_year | awk '{printf "%d",$1+1}'`
+  fi
+  model=${prefix}_${crnt_year}_m${crnt_monthd}_
+  echo model=$model
+
+  # replace kfinal value in model parameter file modl0.dat
+  rm -f modl.dat
+  sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
+
+  #  ------------------------------- Run the model.
+
+  . ./prunsc
+  status=$?
+  echo status=$status
+
+  # collect output
+  oelist=`echo oe0*`
+  if [ "$oelist" != 'oe0*' ] ; then
+    for oefil in $oelist ; do
+      cat $oefil | sed -e "s/^/$oefil - /"
+    done
+    rm $oelist
+  fi
+
+  #  ------------------------------- Save model files
+
+  # save OUTGCM file (unpacked gs and ss)
+  save    OUTGCM ${model}gcm
+  release OUTGCM
+
+  # save OUTINV file (time invariant fields)
+  save    OUTINV ${model}inv
+  release OUTINV
+
+  # save PARM/PARC parameter records
+  cp PAR OUTPAR
+  save    OUTPAR ${model}par
+  release OUTPAR
+
+  # save "tm" CTEM model file
+  if [ -s OUTTM ] ; then
+    save    OUTTM ${model}otm
+    release OUTTM
+  fi
+
+  # pack/rename restart files (NEWRS -> OLDRS)
+
+  release  OLDRS
+  $XCPRFX $pakrs${FLTEXTNSN} NEWRS OLDRS
+  release  NEWRS
+  if [ -s NEWTS ] ; then
+    release  OLDTS
+    $XCPRFX $pakrs${FLTEXTNSN} NEWTS OLDTS
+    release  OLDTS
+  fi
+
+  # save restart files
+
+  if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
+    ln OLDRS NEWRS
+    save    NEWRS ${model}rs
+    release NEWRS
+    if [ -s NEWTS ] ; then
+      ln OLDTS NEWTS
+      save    NEWTS ${model}ts
+      release NEWTS
+    fi
+  fi
+
+  # CanCPL postlude
+
+  if [ "$use_cancpl" = "on" ]; then
+    . $CCRNSRC/CanESM/CanCPL/lib/cpl_postlude
+  fi
+
+  # NEMO postlude
+
+  if [ "$use_nemo" = "on" ]; then
+    . $CCRNSRC/CanESM/CanNEMO/lib/nemo_postlude
+  fi
+
+  # adjust kfinal value for the next month
+  crnt_monthd1=`expr $crnt_monthd + 1`
+  ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd1 -d' '`
+  kfinal=`echo $kfinal $ndays_mon $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+
+  #  --------------------------------- End of loop.
+done
+
+# save some static files for the next chunk
+
+touch AN
+save  AN   ${model}an
+touch GCM
+save  GCM  ${model}ab
+
+#  --------------------------------- Create and submit diagnostic string at the of a year
+
+if [ "$rundiag" = "on" -a $crnt_monthd -eq 12 ] ; then
+
+  # input directory with model and diangostic base/makejob files
+  inpdir=${homedir:-$HOME/PRODUCTION/$runid}
+  cd $inpdir
+
+  finp=make_diag_job_${runid}
+  fout=make_diag_job_${runid}_${year}
+
+  # modify some parameters in make_diag_job_${runid}
+  cat $finp | sed \
+   -e "s/^start=[0-9]\+/start=$year/" \
+   -e "s/^stop=[0-9]\+/stop=$year/" \
+   -e "s/chunk_size=[0-9]\+/chunk_size=12/" \
+  > $fout
+
+  # create diagnostic string to be run on front end
+  chmod +x $fout
+  ./$fout
+
+  # the resulting diag job is saved in
+  fdiag="${runid}_${year}m01_${year}m12_diag_job"
+
+  # submit diagnostic job to PPP
+  dest=`echo $CMCFEDEST | cut -f2 -d'-'`
+  rsub mdest=$dest $fdiag
+
+  # move jobs to post_jobs subdirectory for posterity
+  postdir=$inpdir/post_jobs
+  mkdir -p $postdir
+  mv $fout $fdiag $postdir/.
+fi
+
+end_of_script
+
+. endjcl.cdk
