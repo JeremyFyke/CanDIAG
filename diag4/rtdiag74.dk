@@ -5,39 +5,16 @@ jobname=rtdiag74; time=$stime ; memory=$memory1
 cat > Execute_Script <<'end_of_script'
 
 #                  rtdiag74            M.Lazare/S.Kharin/V.Arora - Dec 22/2015
-#   ---------------------------------- Model run-time diagnostics
+#   ---------------------------------- Model run-time diagnostics for CanESM5 with lakes
 #
 #   Runtime diagnostics is run once a year assuming that model
-#   files (gs,cm,tm,gz,etc.) are available on disk for all 12 months.
+#   files (gs,tm,etc.) are available on disk for all 12 months.
 #
-#   Changes vs. v68:
-#   - add tm (terrestrial carbon) file
-#   - minor fixes here and there and a few new variables.
-#   - remove diagnosed annual global CO2 emissions (can be done in plot_rtdiag)
-#   - remove CO2 burden change (can be done in plot_rtdiag)
-#   - simplify merging (now using a binary joinrtd)
-#   Changes vs. v67:
-#   - switches PhysA,PhysO,CarbA,CarbO,CarbL are determined automatically based on variable availability
-#   - new parameter to control the number of rtd files kept on disk (keep_old_rtdiag_number). Default is keep_old_rtdiag_number=3.
-#   - new variable leaf area index (CLAI)
-#   - add monthly ST over land, ocean
-#   - add monthly GT over global, land, ocean and global under sea ice
-#   - add monthly PCP over global, land, ocean
-#   - add monthly CO2 PPMV (when CO2 is a tracer)
-#   - new STMX and STMN over globe, land, ocean
-#   - compute ice cover separately for ocean and lakes
-#   - add sea-ice area (SICN>0) as compared to sea-ice extent (SICN>15%)
-#   - add global ocean nitrate
-#   - fix a bug in global vertical integral for global ocean alkalinity (it was global mean instead of integral)
-#   - change names for land areas and fractions
-#   - add OBEI from cm files
 #
 #   Switches: (determined automatically)
 #
 #   PhysA=on/off            physical atmosphere variables
-#   PhysO=on/off            physical ocean variables
 #   CarbA=on/off            atmosphere carbon variables
-#   CarbO=on/off            ocean carbon variables
 #   CarbL=on/off            land carbon variables
 #
 #   keep_old_rtdiag=on/off  keep older rtd files for all years
@@ -55,12 +32,7 @@ cat > Execute_Script <<'end_of_script'
 #                                      extracted from model files
     gsvars=""   # from gs files each month
     ssvars=""   # from ss files
-    cmvars=""   # from cm files
     tmvars=""   # from tm files
-    gzvars=""   # from gz files
-
-    gzlevd=5  # ocean level increment to be extracted
-    upper_ocean_depths="220 500 800 1000 2000 3000" # integrate to these depths
 
 # ---------------------------------- Local function defs
 
@@ -255,6 +227,21 @@ pardef(){
       else
         ssvars="TEMP ES TMPN ESN TMPR ESR"
       fi
+
+      #   check if CO2 (scalar CO2 concentrations) exists in gs file
+      release gs01
+      access  gs01 ${uxxx}_${runid}_${year}_m01_gs na
+
+      set +e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  CO2" | ccc select gs01 co2_gs
+      set -e
+      if [ -s co2_gs ] ; then
+        CarbA="off"
+        release co2_gs
+      else
+        CarbA="on"
+      fi
+
 #                                      find AGCM tracers
       if [ -z "$ntrac" ] ; then
         echo "Error: **** PhysA: The number of tracer parameter ntrac is undefined. ****"
@@ -271,10 +258,11 @@ pardef(){
           echo "Error: **** tracer name for it$i2 is undefined. ****"
           exit 1
         fi
-        if [ "$x" != "CO2" ] ; then
+
+        if [ "$x" != "CO2" -o "$CarbA" != "on" ] ; then
 #                                      skip CO2 tracer (which is processed in CarbA section)
-          gsvars="$gsvars VI$i2"
-        fi
+	  gsvars="$gsvars VI$i2"
+	fi
 #                                      check for A01 name: if found then assume PLA-scheme for tracers
         if [ "$x" = "A01" ] ; then
           PLAtracers="on"
@@ -283,81 +271,15 @@ pardef(){
       done
     fi # PhysA
 
-# ------------------------------------ Physical ocean variables
 
-    release gz01
-    access  gz01 ${uxxx}_${runid}_${year}_m01_gz na
-    if [ -s gz01 ] ; then
-      PhysO="on"
-    else
-      PhysO="off"
-    fi
-    release gz01
-    if [ "$PhysO" = "on" ] ; then
-      gzvars="$gzvars TEMP SALT PSIB V VISO"
-      cmvars="$cmvars OBET OBWA OBEI OBEX"
-    fi
-
-# ------------------------------------ Determine carbon switches (based on availibity of variables in cm files)
-
-    release cm01
-    access  cm01 ${uxxx}_${runid}_${year}_m01_cm na
-
-#   check if CarbA and CarbO need to be set to on or off
-
-    if [ -s cm01 ] ; then
-      cm_file_exists="yes"
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME ECO2 FCOO" | ccc select cm01 eco2 fcoo
-      set -e
-      # ECO2 must exist for CarbA=on
-      if [ -s eco2 ] ; then
-        CarbA="on"
-        release eco2
-      else
-        CarbA="off"
-      fi
-      # FCOO must exist for CarbO=on
-      if [ -s fcoo -a "$PhysO" = "on" ] ; then
-        CarbO="on"
-        release fcoo
-      else
-        CarbO="off"
-      fi
-    else
-      # if cm file does not exist, there is no ocean and atmos carbon cycle
-      cm_file_exists="no"
-      CarbA="off"
-      CarbO="off"
-      cmvars=""
-    fi
+# ------------------------------------ Determine carbon switches
 
 #   check if CarbL need to be set to on or off
 
     release tm01
     access  tm01 ${uxxx}_${runid}_${year}_m01_tm na
 
-#   is CTEM output thrown to tm or cm file. If tm file exists make a note of that
-
     if [ -s tm01 ] ; then
-      tm_file_exists="yes"
-    else
-      tm_file_exists="no"
-    fi
-
-    if [ -s cm01 ] ; then
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select cm01 cveg_cm
-      set -e
-      # CVEG must exist for CarbL=on
-      if [ -s cveg_cm ] ; then
-	CarbL="on"
-	release cveg_cm
-      else
-        CarbL="off"
-      fi
-      release cm01
-    elif [ -s tm01 ] ; then
       set +e
       echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm
       set -e
@@ -373,11 +295,10 @@ pardef(){
       CarbL="off"
     fi
 
-    echo PhysA=$PhysA PhysO=$PhysO CarbA=$CarbA CarbO=$CarbO CarbL=$CarbL
+    echo PhysA=$PhysA CarbA=$CarbA CarbL=$CarbL
 
 # ------------------------------------ Atmospheric carbon variables
     if [ "$CarbA" = "on" ] ; then
-      cmvars="$cmvars ECO2"
 #                                      find CO2 tracer
       if [ -z "$ntrac" ] ; then
         echo "Error: **** CarbA: The number of tracer parameter ntrac is undefined. ****"
@@ -404,35 +325,20 @@ pardef(){
       fi
     fi
 
-# ------------------------------------ Ocean carbon variables
-
-    if [ "$CarbO" = "on" ] ; then
-#                                      Ocean carbon variables
-      cmvars="$cmvars FCOO SWMX OFSG PMSL"
-      gzvars="$gzvars OPCO ODPC OVIC OFNP OFXO OFXI OFNF OFSO OFSI OPH ONIT ODIC OALK OPHY OZOO ODET ALK DIC BNI"
-#                                      ODIC(new)=DIC(old), ONIT(new)=BNI(old), OALK(new)=ALK(old)
-    fi
     if [ "$CarbL" = "on" ] ; then
 #                                      Land carbon variables
-      if [ "$tm_file_exists" = "yes" ] ; then
-        # CTEM output is in tm file
-        tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
-      else
-        # CTEM output is in cm file
-        cmvars="$cmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
-      fi
+      # CTEM output is in tm file
+      tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
     fi
 
-    if [ -z "$gsvars" -a -z "$ssvars" -a -z "$gzvars" -a -z "$cmvars" -a -z "$tmvars" ] ; then
+    if [ -z "$gsvars" -a -z "$ssvars" -a -z "$tmvars" ] ; then
       echo "*** There is nothing to process ***"
       exit 0
     fi
 
     echo "gsvars=$gsvars"
     echo "ssvars=$ssvars"
-    echo "cmvars=$cmvars"
     echo "tmvars=$tmvars"
-    echo "gzvars=$gzvars"
 
 # ----------------------------------------------------------------------
 
@@ -737,20 +643,7 @@ NEWNAM     YEAR" >> ic.xsave
           fi
         done
       fi # ssvars
-#                                      cm file
-      if [ -n "$cmvars" ] ; then
-        release cm${m}
-        access  cm${m} ${uxxx}_${runid}_${year}_m${m}_cm
-        CMVARS=`fmtselname $cmvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$CMVARS" | ccc select cm${m} $cmvars
-        set -e
-        for x in $cmvars ; do
-          if [ -s $x ] ; then
-            mv $x cm${x}${m}
-          fi
-        done
-      fi # cmvars
+
 #                                      tm file
       if [ -n "$tmvars" ] ; then
         release tm${m}
@@ -761,134 +654,10 @@ NEWNAM     YEAR" >> ic.xsave
         set -e
         for x in $tmvars ; do
           if [ -s $x ] ; then
-            mv $x cm${x}${m} # keep CTEM variable as cm* here so that we don't need to
-                             # modify code further down
+            mv $x tm${x}${m}
           fi
         done
       fi # tmvars
-#                                      gz file
-      if [ -n "$gzvars" ] ; then
-        release gz${m}
-        access  gz${m} ${uxxx}_${runid}_${year}_m${m}_gz
-        GZVARS=`fmtselname $gzvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars
-        set -e
-        for x in $gzvars ; do
-          if [ -s $x ] ; then
-            mv $x gz${x}${m}
-          fi
-        done
-#                                      try to select left-shifted OPH, if OPH does not exist
-        if [ "$CarbO" = "on" ] ; then
-          if [ ! -s gzOPH${m} ] ; then
-            echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME OPH " | ccc select gz${m} gzOPH${m}
-          fi
-        fi
-
-#                                      get ocean grid geometry
-        if [ ${m} -eq 1 ] ; then
-          grido gz${m} betao da dx dy dz
-          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  LAT  LON" | ccc select gz${m} lato lono
-#                                      area weights of the upper layer
-          echo "C*RCOPY            1         1" | ccc rcopy betao betao1
-          mlt betao1 da bda1
-#                                      tropics, northern and southern extratropics masks
-          echo "C* FMSKPLT        -1 NEXT   GT      30.0    1        0.    1" | ccc fmskplt bda1 bdanhe1 lato
-          echo "C* FMSKPLT        -1 NEXT   LT     -30.0    1        0.    1" | ccc fmskplt bda1 bdashe1 lato
-          echo "C* FMSKPLT        -1 NEXT   LT      30.0    1        0.    1" | ccc fmskplt bda1 bda2    lato
-          echo "C* FMSKPLT        -1 NEXT   GT     -30.0    1        0.    1" | ccc fmskplt bda2 bdatro1 lato
-          release bda2
-#                                      relabel level to 0
-          echo "
-                                  0" | ccc relabl bda1 bda0
-#                                      relabel level to 1
-          echo "
-                                  1" | ccc relabl da da1
-#                                      ocean depth
-          vzint betao dz betaovi
-#                                      global mean depth
-          globavw betaovi da1 _ _ gbetaovi gbetaovol
-#         ggstat gbetaovi
-#         ggstat gbetaovol
-#                                      global mean depth at various levels
-          for depth in $upper_ocean_depths ; do
-            depth10=${depth}0
-            echo "C*  VZINTV         0${depth10}" | ccc vzintv betao dz betaovi${depth}
-            globavw betaovi${depth} da1 _ _ gbetaovi${depth}
-          done
-#                                      extract data description records
-          echo "C*XFIND.      DATA DESCRIPTION" | ccc xfind gz${m} gz_data_description
-          gznlev=`ggstat gz_data_description | grep 'GRID         0     Z' | cut -c'42-46'`
-          gznlat=`ggstat gz_data_description | grep 'GRID         0   LAT' | cut -c'50-54'`
-#                                      define nino regions masks
-          echo "C*SELECT.  STEP         0         0    1         0    0 NAME  LAT  LON" | ccc select gz_data_description lat lon
-          zonavg lat zlat
-          # NINO3:  5N-5S,  90W-150W
-          # NINO4:  5N-5S, 150W-160E
-          # NINO34: 5N-5S, 120W-170W
-          # NINO12: 0-10S,  80W-90W
-
-          echo "C*FMASK           -1 NEXT   GE       -5.                   1" | ccc fmask lat latm5
-          echo "C*FMASK           -1 NEXT   LE        5.                   1" | ccc fmask lat latp5
-          mlt latm5 latp5 latm5p5
-
-          # nino3: 90°W-150°W and 5°S-5°N.
-          echo "C*FMASK           -1 NEXT   GE      210.                   1" | ccc fmask lon lon210
-          echo "C*FMASK           -1 NEXT   LE      270.                   1" | ccc fmask lon lon270
-          mlt lon210 lon270 lon210to270
-          mlt latm5p5 lon210to270 nino3
-          mlt bda1 nino3 bda_nino3
-
-          # nino4: 150°W-160°E and 5°S-5°N.
-          echo "C*FMASK           -1 NEXT   GE      160.                   1" | ccc fmask lon lon160
-          echo "C*FMASK           -1 NEXT   LE      210.                   1" | ccc fmask lon lon210
-          mlt lon160 lon210 lon160to210
-          mlt latm5p5 lon160to210 nino4
-          mlt bda1 nino4 bda_nino4
-
-          # nino3.4: 120°W-170°W and 5°S-5°N.
-          echo "C*FMASK           -1 NEXT   GE      190.                   1" | ccc fmask lon lon190
-          echo "C*FMASK           -1 NEXT   LE      240.                   1" | ccc fmask lon lon240
-          mlt lon190 lon240 lon190to240
-          mlt latm5p5 lon190to240 nino34
-          mlt bda1 nino34 bda_nino34
-
-          # nino1.2: 80°W-90°W and 10°S-0°N.
-          echo "C*FMASK           -1 NEXT   GE      -10.                   1" | ccc fmask lat latm10
-          echo "C*FMASK           -1 NEXT   LE        0.                   1" | ccc fmask lat latp10
-          mlt latm10 latp10 latm10p10
-          echo "C*FMASK           -1 NEXT   GE      270.                   1" | ccc fmask lon lon270
-          echo "C*FMASK           -1 NEXT   LE      280.                   1" | ccc fmask lon lon280
-          mlt lon270 lon280 lon270to280
-          mlt latm10p10 lon270to280 nino12
-          mlt bda1 nino12 bda_nino12
-
-          # mask latitudes selecting nearest grid location to 26N and 48N
-          if [ $gznlat -eq 192 ] ; then
-            echo "C*FMASK           -1 NEXT   GE      25.5                   1" | ccc fmask zlat zlat25
-            echo "C*FMASK           -1 NEXT   LE      26.5                   1" | ccc fmask zlat zlat26
-            mlt zlat25 zlat26 zlat25to26
-
-            echo "C*FMASK           -1 NEXT   GE      47.5                   1" | ccc fmask zlat zlat47
-            echo "C*FMASK           -1 NEXT   LE      48.5                   1" | ccc fmask zlat zlat48
-            mlt zlat47 zlat48 zlat47to48
-          elif [ $gznlat -eq 96 ] ; then
-            echo "C*FMASK           -1 NEXT   GE      25.0                   1" | ccc fmask zlat zlat25
-            echo "C*FMASK           -1 NEXT   LE      26.8                   1" | ccc fmask zlat zlat26
-            mlt zlat25 zlat26 zlat25to26
-
-            echo "C*FMASK           -1 NEXT   GE      47.1                   1" | ccc fmask zlat zlat47
-            echo "C*FMASK           -1 NEXT   LE      48.8                   1" | ccc fmask zlat zlat48
-            mlt zlat47 zlat48 zlat47to48
-          else
-            echo "ERROR: invalid gznlat=$gznlat"
-            exit 1
-          fi
-#                                      define Atlantic basin
-          echo "                 ATL" | ccc masko gz_data_description atlreg
-        fi # m=1
-      fi # gzvars
 
 # #################################### Physical Atmosphere section
 
@@ -6022,946 +5791,43 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
 
         fi # $iCO2
 
-# ------------------------------------ annual global ECO2
+# # ------------------------------------ annual global ECO2
 
-        x="ECO2"
-#                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavg tavg${x} _ gtavg
-#                                      convert ECO2 from Kg CO2 m-2 sec-1 to Pg C/year
-#                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482.
-        echo "C*XLIN    4390152482" | ccc xlin gtavg gtcm$x
+#         x="ECO2"
+#         if [ -s gs${x}01 ] ; then
+# #                                      find annual mean and global average
+#         timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#         globavg tavg${x} _ gtavg
+# #                                      convert ECO2 from Kg CO2 m-2 sec-1 to Pg C/year
+# #                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482.
+#         echo "C*XLIN    4390152482" | ccc xlin gtavg gtgs$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
-        echo "C*XFIND       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ECO2" >> ic.xsave_ann
+#         rtdlist_ann="$rtdlist_ann gtgs$x"
+#         echo "C*XFIND       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+#         echo "C*XSAVE       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
+# NEWNAM     ECO2" >> ic.xsave_ann
+# 	fi 
+
+# # ------------------------------------ annual global FCOO
+
+#         x="FCOO"
+#         if [ -s gs${x}01 ] ; then
+# #                                      find annual mean and global integral
+#         timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#         globavw tavg${x} bda0 _ _ _ gtint
+# #                                      convert mol C sec-1 to Pg C/year
+# #                                      x 365 day * 86400 sec x 12.011 / 10^15 = 3.7878E-7
+# #                                      x -1 to make it +ve downward
+#         echo "C*XLIN    -3.7878E-7" | ccc xlin gtint gtgs$x
+
+#         rtdlist_ann="$rtdlist_ann gtgs$x"
+#         echo "C*XFIND       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+#         echo "C*XSAVE       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${year})
+# NEWNAM     FCOO" >> ic.xsave_ann
+#         fi
+
         fi # $m=12
       fi # CarbA=on
-
-# #################################### Physical Ocean section
-
-      if [ "$PhysO" = "on" ] ; then
-
-# ------------------------------------ monthly global upper layer TEMP
-
-        x="TEMP"
-        echo "  RCOPY            1         1" | ccc rcopy gz${x}${m} gz${x}1${m}
-        globavw gz${x}1${m} bda1    _ _ ggz${x}1${m}
-        globavw gz${x}1${m} bdatro1 _ _ ggz${x}tro1${m}
-        globavw gz${x}1${m} bdanhe1 _ _ ggz${x}nhe1${m}
-        globavw gz${x}1${m} bdashe1 _ _ ggz${x}she1${m}
-
-        rtdlist="$rtdlist ggz${x}1${m} ggz${x}tro1${m} ggz${x}nhe1${m} ggz${x}she1${m}"
-        echo "C*XFIND       OCEAN SFC TEMPERATURE (K)                    (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE 30S-30N (K)            (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE 30N-90N (K)            (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE 30S-90S (K)            (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       OCEAN SFC TEMPERATURE (K)                    (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE 30S-30N (K)            (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE 30N-90N (K)            (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE 30S-90S (K)            (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave
-
-# ------------------------------------ NINO indices
-        globavw gz${x}1${m} bda_nino3  _ _ ggz${x}nino3${m}
-        globavw gz${x}1${m} bda_nino4  _ _ ggz${x}nino4${m}
-        globavw gz${x}1${m} bda_nino34 _ _ ggz${x}nino34${m}
-        globavw gz${x}1${m} bda_nino12 _ _ ggz${x}nino12${m}
-
-        rtdlist="$rtdlist ggz${x}nino3${m} ggz${x}nino4${m} ggz${x}nino34${m} ggz${x}nino12${m}"
-        echo "C*XFIND       OCEAN SFC TEMPERATURE NINO3 (K)              (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE NINO4 (K)              (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE NINO34 (K)             (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE NINO12 (K)             (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       OCEAN SFC TEMPERATURE NINO3 (K)              (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE NINO4 (K)              (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE NINO34 (K)             (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE NINO12 (K)             (${days} ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave
-
-# ------------------------------------ monthly global upper layer SALT
-
-        x="SALT"
-        echo "  RCOPY            1         1" | ccc rcopy gz${x}${m} gz${x}1${m}
-        globavw gz${x}1${m} bda1 _ _ ggz${x}1${m}
-#                                      convert to psu
-        echo "C*XLIN         1000." | ccc xlin ggz${x}1${m} ggz${x}1${m}.1 ; mv ggz${x}1${m}.1 ggz${x}1${m}
-
-        rtdlist="$rtdlist ggz${x}1${m}"
-        echo "C*XFIND       OCEAN SFC SALINITY (PSU)                     (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       OCEAN SFC SALINITY (PSU)                     (${days} ${year_rtdiag_start}-${year})
-NEWNAM     SALT" >> ic.xsave
-
-# ************************************ Physical Ocean annual section
-
-        if [ ${m} -eq 12 ] ; then
-
-# ------------------------------------ annual global top layer TEMP
-
-        x="TEMP"
-        avemongztoann gz${x}101 gz${x}102 gz${x}103 gz${x}104 gz${x}105 gz${x}106 gz${x}107 gz${x}108 gz${x}109 gz${x}110 gz${x}111 gz${x}112 gzann
-        globavw gzann bda1    _ _ gtgz${x}1
-        globavw gzann bdatro1 _ _ gtgz${x}tro1
-        globavw gzann bdanhe1 _ _ gtgz${x}nhe1
-        globavw gzann bdashe1 _ _ gtgz${x}she1
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}1 gtgz${x}tro1 gtgz${x}nhe1 gtgz${x}she1"
-        echo "C*XFIND       OCEAN SFC TEMPERATURE (K)                    (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE 30S-30N (K)            (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE 30N-90N (K)            (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE 30S-90S (K)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN SFC TEMPERATURE (K)                    (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE 30S-30N (K)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE 30N-90N (K)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE 30S-90S (K)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave_ann
-
-# ------------------------------------ NINO indices
-
-        globavw gzann bda_nino3  _ _ ggz${x}nino3
-        globavw gzann bda_nino4  _ _ ggz${x}nino4
-        globavw gzann bda_nino34 _ _ ggz${x}nino34
-        globavw gzann bda_nino12 _ _ ggz${x}nino12
-
-        rtdlist_ann="$rtdlist_ann ggz${x}nino3 ggz${x}nino4 ggz${x}nino34 ggz${x}nino12"
-        echo "C*XFIND       OCEAN SFC TEMPERATURE NINO3 (K)              (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE NINO4 (K)              (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE NINO34 (K)             (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SFC TEMPERATURE NINO12 (K)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN SFC TEMPERATURE NINO3 (K)              (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE NINO4 (K)              (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE NINO34 (K)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP
-C*XSAVE       OCEAN SFC TEMPERATURE NINO12 (K)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave_ann
-
-# ------------------------------------ annual vertically integrated mean temperature
-
-        x="TEMP"
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*T
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      vertically integrated global mean temperature
-        globavw gzvi da1 _ _ ggzvi
-        div ggzvi gbetaovi gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       OCEAN TEMPERATURE GLOBAL (K)                 (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN TEMPERATURE GLOBAL (K)                 (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave_ann
-
-# ------------------------------------ annual upper ocean vertically integrated mean temperature
-
-        x="TEMP"
-        for depth in $upper_ocean_depths ; do
-        depth10=${depth}0
-        depth4=`echo $depth | awk '{printf "%4i", $1}'`
-        echo "C*  VZINTV         0${depth10}" | ccc vzintv gzb dz gzvi${depth}
-#                                      vertically integrated global mean ocean upper layers temperature
-        globavw gzvi${depth} da1 _ _ ggzvi${depth}
-        div ggzvi${depth} gbetaovi${depth} gtgz${x}vi${depth}
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi${depth}"
-        echo "C*XFIND       UPPER ${depth4}M OCEAN TEMPERATURE (K)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       UPPER ${depth4}M OCEAN TEMPERATURE (K)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave_ann
-        done
-
-# ------------------------------------ annual global mean ocean temperature at various depths (every 5th level)
-
-        x="TEMP"
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy betao betao$lev
-        mlt betao$lev da bda$lev
-        rm betao$lev
-#                                      global mean ocean temperature
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       OCEAN TEMPERATURE${LEV5}M (K)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN TEMPERATURE${LEV5}M (K)                  (ANN ${year_rtdiag_start}-${year})
-NEWNAM     TEMP" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-
-# ------------------------------------ annual global top layer SALT
-
-        x="SALT"
-        avemongztoann gz${x}101 gz${x}102 gz${x}103 gz${x}104 gz${x}105 gz${x}106 gz${x}107 gz${x}108 gz${x}109 gz${x}110 gz${x}111 gz${x}112 gzann
-        globavw gzann bda1 _ _ gtgz${x}1
-#                                      convert to psu
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}1 gtgz${x}1.1 ; mv gtgz${x}1.1 gtgz${x}1
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}1"
-        echo "C*XFIND       OCEAN SFC SALINITY (PSU)                     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN SFC SALINITY (PSU)                     (ANN ${year_rtdiag_start}-${year})
-NEWNAM     SALT" >> ic.xsave_ann
-
-# ------------------------------------ annual vertically integrated mean salinity
-
-        x="SALT"
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*S
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      vertically integrated global mean salinity
-        globavw gzvi da1 _ _ ggzvi
-        div ggzvi gbetaovi gtgz${x}vi
-#                                      convert to psu
-        echo "C*XLIN         1000.      0.E0 SALT" | ccc xlin gtgz${x}vi gtgz${x}vi.1 ; mv gtgz${x}vi.1 gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       OCEAN SALINITY GLOBAL (PSU)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN SALINITY GLOBAL (PSU)                  (ANN ${year_rtdiag_start}-${year})
-NEWNAM     SALT" >> ic.xsave_ann
-
-# ------------------------------------ annual upper ocean vertically integrated mean salinity
-
-        x="SALT"
-        for depth in $upper_ocean_depths ; do
-        depth10=${depth}0
-        depth4=`echo $depth | awk '{printf "%4i", $1}'`
-        echo "C*  VZINTV         0${depth10}" | ccc vzintv gzb dz gzvi${depth}
-#                                      vertically integrated global mean salinity upper layers
-        globavw gzvi${depth} da1 _ _ ggzvi${depth}
-        div ggzvi${depth} gbetaovi${depth} gtgz${x}vi${depth}
-#                                      convert to psu
-        echo "C*XLIN         1000.      0.E0 SALT" | ccc xlin gtgz${x}vi${depth} gtgz${x}vi${depth}.1 ; mv gtgz${x}vi${depth}.1 gtgz${x}vi${depth}
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi${depth}"
-        echo "C*XFIND       UPPER ${depth4}M OCEAN SALINITY (PSU)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       UPPER ${depth4}M OCEAN SALINITY (PSU)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     SALT" >> ic.xsave_ann
-        done
-
-# ------------------------------------ annual global mean salinity at various depths
-
-        x="SALT"
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-#                                      global mean salinity
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert to psu
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       OCEAN SALINITY${LEV5}M (PSU)                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN SALINITY${LEV5}M (PSU)                   (ANN ${year_rtdiag_start}-${year})
-NEWNAM     SALT" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-
-# ------------------------------------ annual global ocean OBWA (unit: kg/m2/day or mm/day)
-#                                      averaged over ocean grid points
-
-        x="OBWA"
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavw tavg${x} bda0 _ _ gcm${x}
-#                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gcm${x} gcm${x}.1 ; mv gcm${x}.1 gcm${x}
-#
-        rtdlist_ann="$rtdlist_ann gcm${x}"
-        echo "C*XFIND       FRESHWATER INTO OCEAN (MM/DAY)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       FRESHWATER INTO OCEAN (MM/DAY)               (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OBWA" >> ic.xsave_ann
-
-# ------------------------------------ annual global ocean OBET
-
-        x="OBET"
-        if [ -s cm${x}01 ] ; then
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavw tavg${x} bda0 _ _ gcm${x}
-
-        rtdlist_ann="$rtdlist_ann gcm${x}"
-        echo "C*XFIND       NET SFC ENERGY OCEAN OBET (W/M2)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       NET SFC ENERGY OCEAN OBET (W/M2)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OBET" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global ocean OBEI
-
-        x="OBEI"
-        if [ -s cm${x}01 ] ; then
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavw tavg${x} bda0 _ _ gcm${x}
-
-        rtdlist_ann="$rtdlist_ann gcm${x}"
-        echo "C*XFIND       NET SFC ENERGY OCEAN OBEI (W/M2)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       NET SFC ENERGY OCEAN OBEI (W/M2)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OBEI" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global ocean OBEX=OBET+OBEI
-
-        x="OBEX"
-        if [ -s cm${x}01 ] ; then
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavw tavg${x} bda0 _ _ gcm${x}
-
-        rtdlist_ann="$rtdlist_ann gcm${x}"
-        echo "C*XFIND       NET SFC ENERGY OCEAN OBEX CM (W/M2)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       NET SFC ENERGY OCEAN OBEX CM (W/M2)          (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OBEX" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ Streamfunction calculation
-
-        for x in "PSIB" "V" "VISO" ; do
-          avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gz${x}ann
-        done
-        joinup gzann gz_data_description gzPSIBann gzVann gzVISOann
-        otransp gzann gzstat psiouta psioutg
-
-# MXAO: north atlantic maximum streamfunction psi
-# PSDP: Drake Passage transport (in Sverdrups)
-# PSIN: Indonesian passage transport (in Sverdrups)
-# PSBS: Bering Strait transport (in Sverdrups)
-# PSGH: Cape of Good Hope transport (in Sverdrups)
-
-        gzvars_sf="MXAO PSDP PSIN PSBS PSGH"
-        GZVARS_SF=`fmtselname $gzvars_sf`
-        echo "C*SELECT   STEP         0 999999999    1         099999 NAME$GZVARS_SF" | ccc select gzstat $gzvars_sf
-
-        for x in $gzvars_sf ; do
-          mv $x gz${x}
-          rtdlist_ann="$rtdlist_ann gz$x"
-        done
-        echo "C*XFIND       MAX MERIDIONAL PSI NATL (SV)                 (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       DRAKE PASSAGE TRANSPORT (SV)                 (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       INDONESIAN PASSAGE TRANSPORT(SV)             (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       BERING STRAIT TRANSPORT (SV)                 (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       CAPE OF GOOD HOPE TRANSPORT (SV)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       MAX MERIDIONAL PSI NATL (SV)                 (ANN ${year_rtdiag_start}-${year})
-NEWNAM     MXAO
-C*XSAVE       DRAKE PASSAGE TRANSPORT (SV)                 (ANN ${year_rtdiag_start}-${year})
-NEWNAM     PSDP
-C*XSAVE       INDONESIAN PASSAGE TRANSPORT(SV)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     PSIN
-C*XSAVE       BERING STRAIT TRANSPORT (SV)                 (ANN ${year_rtdiag_start}-${year})
-NEWNAM     PSBS
-C*XSAVE       CAPE OF GOOD HOPE TRANSPORT (SV)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     PSGH" >> ic.xsave_ann
-
-# ------------------------------------ North Atlantic overturning circulation indices
-
-#                                      colocate meridional velocity
-        colocat gzVann gz_data_description betao vvelcol
-
-#                                      determine Atlantic overturning streamfunction
-        gmlt betao atlreg abetao
-        echo "  MERPSI      1   -65.0     -35.0" | ccc merpsi vvelcol abetao dx dz lat psio psiplt
-
-        gmlt psio zlat25to26 psio25to26
-        gmlt psio zlat47to48 psio47to48
-
-        echo "C*RMAXN   $gznlev" | ccc rmaxn psio       maxpsio
-        echo "C*RMAXN   $gznlev" | ccc rmaxn psio25to26 maxpsio25to26
-        echo "C*RMAXN   $gznlev" | ccc rmaxn psio47to48 maxpsio47to48
-        ggatim maxpsio       gzMAXV   input=ic.ggatim
-        ggatim maxpsio25to26 gzMAXV26 input=ic.ggatim
-        ggatim maxpsio47to48 gzMAXV48 input=ic.ggatim
-        echo "               1.E-6" | ccc xlin gzMAXV   gzMAXVsv
-        echo "               1.E-6" | ccc xlin gzMAXV26 gzMAXV26sv
-        echo "               1.E-6" | ccc xlin gzMAXV48 gzMAXV48sv
-
-        rtdlist_ann="$rtdlist_ann gzMAXVsv gzMAXV26sv gzMAXV48sv"
-        echo "C*XFIND       MAX MERIDIONAL V PSI NATL (SV)               (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       MAX MERIDIONAL V PSI NATL 26N(SV)            (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       MAX MERIDIONAL V PSI NATL 48N(SV)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       MAX MERIDIONAL V PSI NATL (SV)               (ANN ${year_rtdiag_start}-${year})
-NEWNAM     MXAV
-C*XSAVE       MAX MERIDIONAL V PSI NATL 26N(SV)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     AV26
-C*XSAVE       MAX MERIDIONAL V PSI NATL 48N(SV)            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     AV48" >> ic.xsave_ann
-        fi # $m=12
-      fi # PhysO=on
-
-# #################################### Ocean Carbon section
-
-      if [ "$CarbO" = "on" ] ; then
-
-# ------------------------------------ monthly SWMX
-
-        x="SWMX"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg${x}
-#                                      global
-        globavg tavg${x} _ gtcm${x}${m}g
-#                                      ocean
-        globavg tavg${x} _ gtcm${x}${m}o ocean_frac
-
-        rtdlist="$rtdlist gtcm${x}${m}g gtcm${x}${m}o"
-        echo "C*XFIND       SURFACE WIND SPEED GLOBAL (M/S)              (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SURFACE WIND SPEED OCEAN (M/S)               (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SURFACE WIND SPEED GLOBAL (M/S)              (${days} ${year_rtdiag_start}-${year})
-NEWNAM     SWMX
-C*XSAVE       SURFACE WIND SPEED OCEAN (M/S)               (${days} ${year_rtdiag_start}-${year})
-NEWNAM     SWMX" >> ic.xsave
-        fi
-
-# ------------------------------------ monthly OFSG
-
-        x="OFSG"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg${x}
-#                                      ocean
-        globavg tavg${x} _ gtcm${x}${m}o ocean_frac
-
-        rtdlist="$rtdlist gtcm${x}${m}o"
-        echo "C*XFIND       INSOLATION OCEAN (W/M2)                      (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       INSOLATION OCEAN (W/M2)                      (${days} ${year_rtdiag_start}-${year})
-NEWNAM     OFSG" >> ic.xsave
-        fi
-
-# ------------------------------------ monthly global PMSL
-
-        x="PMSL"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg${x}
-#                                      global
-        globavg tavg${x} _ gtcm${x}${m}g
-#                                      ocean
-        globavg tavg${x} _ gtcm${x}${m}o ocean_frac
-
-        rtdlist="$rtdlist gtcm${x}${m}g gtcm${x}${m}o"
-        echo "C*XFIND       SEA-LEVEL PRESSURE GLOBAL (MB)               (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SEA-LEVEL PRESSURE OCEAN (MB)                (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SEA-LEVEL PRESSURE GLOBAL (MB)               (${days} ${year_rtdiag_start}-${year})
-NEWNAM     PMSL
-C*XSAVE       SEA-LEVEL PRESSURE OCEAN (MB)                (${days} ${year_rtdiag_start}-${year})
-NEWNAM     PMSL" >> ic.xsave
-        fi
-
-# ************************************ Ocean Carbon annual section
-
-        if [ ${m} -eq 12 ] ; then
-
-# ------------------------------------ annual SWMX
-
-        x="SWMX"
-        if [ -s cm${x}01 ] ; then
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-#                                      global
-        globavg tavg${x} _ gtcm${x}g
-#                                      ocean
-        globavg tavg${x} _ gtcm${x}o ocean_frac
-
-        rtdlist_ann="$rtdlist_ann gtcm${x}g gtcm${x}o"
-        echo "C*XFIND       SURFACE WIND SPEED GLOBAL (M/S)              (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       SURFACE WIND SPEED OCEAN (M/S)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       SURFACE WIND SPEED GLOBAL (M/S)              (ANN ${year_rtdiag_start}-${year})
-NEWNAM     SWMX
-C*XSAVE       SURFACE WIND SPEED OCEAN (M/S)               (ANN ${year_rtdiag_start}-${year})
-NEWNAM     SWMX" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual OFSG
-
-        x="OFSG"
-        if [ -s cm${x}01 ] ; then
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-#                                      ocean
-        globavg tavg${x} _ gtcm${x}o ocean_frac
-
-        rtdlist_ann="$rtdlist_ann gtcm${x}o"
-        echo "C*XFIND       INSOLATION OCEAN (W/M2)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       INSOLATION OCEAN (W/M2)                      (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFSG" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual PMSL
-
-        x="PMSL"
-        if [ -s cm${x}01 ] ; then
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-#                                      global
-        globavg tavg${x} _ gtcm${x}g
-#                                      ocean
-        globavg tavg${x} _ gtcm${x}o ocean_frac
-
-        rtdlist_ann="$rtdlist_ann gtcm${x}g gtcm${x}o"
-        echo "C*XFIND       SEA-LEVEL PRESSURE GLOBAL (MB)               (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       SEA-LEVEL PRESSURE OCEAN (MB)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       SEA-LEVEL PRESSURE GLOBAL (MB)               (ANN ${year_rtdiag_start}-${year})
-NEWNAM     PMSL
-C*XSAVE       SEA-LEVEL PRESSURE OCEAN (MB)                (ANN ${year_rtdiag_start}-${year})
-NEWNAM     PMSL" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global FCOO
-
-        x="FCOO"
-        if [ -s cm${x}01 ] ; then
-#                                      find annual mean and global integral
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavw tavg${x} bda0 _ _ _ gtint
-#                                      convert mol C sec-1 to Pg C/year
-#                                      x 365 day * 86400 sec x 12.011 / 10^15 = 3.7878E-7
-#                                      x -1 to make it +ve downward
-        echo "C*XLIN    -3.7878E-7" | ccc xlin gtint gtcm$x
-
-        rtdlist_ann="$rtdlist_ann gtcm$x"
-        echo "C*XFIND       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${year})
-NEWNAM     FCOO" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OPCO
-
-        x="OPCO"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       SURFACE OCEAN PCO2 (PPMV)                    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       SURFACE OCEAN PCO2 (PPMV)                    (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OPCO" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global ODPC
-
-        x="ODPC"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       OCEAN-ATMOS DELTA-PCO2 (PPMV)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OCEAN-ATMOS DELTA-PCO2 (PPMV)                (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ODPC" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OVIC
-
-        x="OVIC"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol C sec-1 to Pg C/year
-#                                      x 365 day * 86400 sec x 12.011 / 10^15 = 3.7878E-07
-#                                      x -1 to make it +ve downward
-        echo "C*XLIN    -3.7878E-7" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       DIC VIRTUAL FLUX (PG C/YR)                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       DIC VIRTUAL FLUX (PG C/YR)                   (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OVIC" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OFNP
-
-        x="OFNP"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol N yr-1 to Pg C/year
-#                                      6.625 (C/N ratio in CMOC) x 12.011 / 10^15 = 7.9573E-14
-        echo "C*XLIN    7.9573E-14" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       PRIMARY PRODUCTION (PG C/YR)                 (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       PRIMARY PRODUCTION (PG C/YR)                 (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFNP" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OFXO
-
-        x="OFXO"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol N yr-1 to Pg C/year
-#                                      6.625 (C/N ratio in CMOC) x 12.011 / 10^15 = 7.9573E-14
-        echo "C*XLIN    7.9573E-14" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       EXPORT FLUX ORGANIC (PG C/YR)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       EXPORT FLUX ORGANIC (PG C/YR)                (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFXO" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OFXI
-
-        x="OFXI"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol C yr-1 to Pg C/year
-#                                      12.011 / 10^15 = 12.E-15
-        echo "C*XLIN    12.011E-15" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       EXPORT FLUX INORGANIC (PG C/YR)              (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       EXPORT FLUX INORGANIC (PG C/YR)              (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFXI" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OFNF
-
-        x="OFNF"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol N yr-1 to Tg N/year
-#                                      14.0065 / 10^12 = 14.0065E-12
-        echo "C*XLIN    14.007E-12" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       N2 FIXATION (TG N/YR)                        (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       N2 FIXATION (TG N/YR)                        (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFNF" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OFSO
-
-        x="OFSO"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol N yr-1 to Pg C/year
-#                                      6.625 (C/N ratio in CMOC) x 12.011 / 10^15 = 7.9573E-14
-        echo "C*XLIN    7.9573E-14" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       ORGANIC FLUX TO SEDS (PG C/YR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ORGANIC FLUX TO SEDS (PG C/YR)               (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFSO" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global OFSI
-
-        x="OFSI"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ _ gtint
-#                                      convert mol C yr-1 to Pg C/year
-#                                      12.011 / 10^15 = 12.011E-15
-        echo "C*XLIN    12.011E-15" | ccc xlin gtint gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       INORGANIC FLUX TO SEDS (PG C/YR)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       INORGANIC FLUX TO SEDS (PG C/YR)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OFSI" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global average OPH
-
-        x="OPH"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-        globavw gzann bda0 _ _ gtgz$x
-
-        rtdlist_ann="$rtdlist_ann gtgz$x"
-        echo "C*XFIND       SURFACE OCEAN PH                             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       SURFACE OCEAN PH                             (ANN ${year_rtdiag_start}-${year})
-NEWNAM      OPH" >> ic.xsave_ann
-        fi
-
-# ------------------------------------ annual global ONIT at various levels
-
-        x="ONIT"
-        if [ ! -s gz${x}01 ] ; then
-#                                      try an older name
-          x="BNI"
-        fi
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*X
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      global vertical integral
-        globavw gzvi da1 _ _ _ gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       NITRATE GLOBAL (MOL)                         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       NITRATE GLOBAL (MOL)                         (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ONIT" >> ic.xsave_ann
-#                                      various levels
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-#                                      global mean
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert MOL/M3 to MMOL/M3
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       NITRATE${LEV5}M (MMOL/M3)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       NITRATE${LEV5}M (MMOL/M3)                      (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ONIT" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-        fi
-
-# ------------------------------------ annual global ODIC at various levels
-
-        x="ODIC"
-        if [ ! -s gz${x}01 ] ; then
-#                                      try an older name
-          x="DIC"
-        fi
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*X
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      global vertical integral
-        globavw gzvi da1 _ _ _ gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       DISS.INORGANIC CARBON GLOBAL (MOL)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       DISS.INORGANIC CARBON GLOBAL (MOL)           (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ODIC" >> ic.xsave_ann
-#                                      various levels
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-#                                      global mean
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert MOL/M3 to MMOL/M3
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       DISS.INORGANIC CARBON${LEV5}M (MMOL/M3)        (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       DISS.INORGANIC CARBON${LEV5}M (MMOL/M3)        (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ODIC" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-        fi
-
-# ------------------------------------ annual global OALK at various levels
-
-        x="OALK"
-        if [ ! -s gz${x}01 ] ; then
-#                                      try an older name
-          x="ALK"
-        fi
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*X
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      global vertical integral
-        globavw gzvi da1 _ _ _ gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       ALKALINITY GLOBAL (MOL)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ALKALINITY GLOBAL (MOL)                      (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OALK" >> ic.xsave_ann
-#                                      various levels
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-#                                      global mean
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert MOL/M3 to MMOL/M3
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       ALKALINITY${LEV5}M (MMOL/M3)                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ALKALINITY${LEV5}M (MMOL/M3)                   (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OALK" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-        fi
-
-# ------------------------------------ annual global OPHY at various levels
-
-        x="OPHY"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*X
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      global vertical integral
-        globavw gzvi da1 _ _ _ gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       OPHY CARBON GLOBAL (MOL)                     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OPHY CARBON GLOBAL (MOL)                     (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OPHY" >> ic.xsave_ann
-#                                      various levels
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        set +e
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-        set -e
-        if [ ! -s gzann$lev ] ; then
-          break
-        fi
-#                                      global mean
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert MOL/M3 to MMOL/M3
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       OPHY CARBON${LEV5}M (MMOL/M3)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OPHY CARBON${LEV5}M (MMOL/M3)                  (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OPHY" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-        fi
-
-# ------------------------------------ annual global OZOO at various levels
-
-        x="OZOO"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*X
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      global vertical integral
-        globavw gzvi da1 _ _ _ gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       OZOO CARBON GLOBAL (MOL)                     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OZOO CARBON GLOBAL (MOL)                     (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OZOO" >> ic.xsave_ann
-#                                      various levels
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        set +e
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-        set -e
-        if [ ! -s gzann$lev ] ; then
-          break
-        fi
-#                                      global mean
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert MOL/M3 to MMOL/M3
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       OZOO CARBON${LEV5}M (MMOL/M3)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       OZOO CARBON${LEV5}M (MMOL/M3)                  (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OZOO" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-        fi
-
-# ------------------------------------ annual global ODET at various levels
-
-        x="ODET"
-        if [ -s gz${x}01 ] ; then
-#                                      find annual mean and global average
-        avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
-#                                      vertical integral of beta*X
-        mlt gzann betao gzb
-        vzint gzb dz gzvi
-#                                      global vertical integral
-        globavw gzvi da1 _ _ _ gtgz${x}vi
-
-        rtdlist_ann="$rtdlist_ann gtgz${x}vi"
-        echo "C*XFIND       ODET CARBON GLOBAL (MOL)                     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ODET CARBON GLOBAL (MOL)                     (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ODET" >> ic.xsave_ann
-#                                      various levels
-        lev=1
-        while [ $lev -le $gznlev ] ; do
-        lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-#                                      global mean
-        globavw gzann$lev bda$lev _ _ gtgz${x}l${lev}
-        rm gzann$lev
-#                                      convert MOL/M3 to MMOL/M3
-        echo "C*XLIN         1000." | ccc xlin gtgz${x}l${lev} gtgz${x}l${lev}.1 ; mv gtgz${x}l${lev}.1 gtgz${x}l${lev}
-
-        LEV5=`ggstat bda$lev | grep GRID | cut -c34-38 | awk '{printf "%5i", $0/10}'`
-        rtdlist_ann="$rtdlist_ann gtgz${x}l${lev}"
-        echo "C*XFIND       ODET CARBON${LEV5}M (MMOL/M3)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ODET CARBON${LEV5}M (MMOL/M3)                  (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ODET" >> ic.xsave_ann
-        if [ $lev -eq 1 ] ; then
-          lev=`expr $lev + $gzlevd - 1`
-        else
-          lev=`expr $lev + $gzlevd`
-        fi
-        done
-        fi
-        fi # $m=12
-      fi # CarbO=on
 
 # #################################### Land Carbon section
 
@@ -6972,14 +5838,14 @@ NEWNAM     ODET" >> ic.xsave_ann
 # ------------------------------------ monthly averaged global wetland area calculated from wetland fraction
 
         x="WFRA"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg
+        if [ -s tm${x}${m} ] ; then
+        timavg tm${x}${m} tavg
         globavg tavg _ gtavg
 
 #                                      convert to km2
-        gmlt gtavg globe_area_km2 gtcm${x}${m}
+        gmlt gtavg globe_area_km2 gttm${x}${m}
 
-        rtdlist="$rtdlist gtcm${x}${m}"
+        rtdlist="$rtdlist gttm${x}${m}"
         echo "C*XFIND       DYNAMIC WETLAND AREA (KM2)                   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       DYNAMIC WETLAND AREA (KM2)                   (${days} ${year_rtdiag_start}-${year})
 NEWNAM     WFRA" >> ic.xsave
@@ -6988,9 +5854,9 @@ NEWNAM     WFRA" >> ic.xsave
 # ------------------------------------ monthly averaged global wetland emissions 1 - CH4H
 
         x="CH4H"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg
-        globavg tavg _ gtcm${x}${m}
+        if [ -s tm${x}${m} ] ; then
+        timavg tm${x}${m} tavg
+        globavg tavg _ gttm${x}${m}
 
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg CH4/month
 #                                      1.0377504 x $lmon x $globe_area_km2 x 10^6 x (16/12) / 10^12
@@ -7000,9 +5866,9 @@ NEWNAM     WFRA" >> ic.xsave
 #                                      16/12 converts C to CH4
 
         factor_ch4_mon=`echo $lmon ${globe_area_km2} | awk '{printf "%10.4f",12.011*86400*$1*$2*(16/12)/10^12}'`
-        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gtcm${x}${m} ggtcm${x}${m}
+        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gttm${x}${m} ggttm${x}${m}
 
-        rtdlist="$rtdlist ggtcm${x}${m}"
+        rtdlist="$rtdlist ggttm${x}${m}"
         echo "C*XFIND       HETRES WETLND EMIS SPEC WTLND AREA(TG CH4/M) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       HETRES WETLND EMIS SPEC WTLND AREA(TG CH4/M) (${days} ${year_rtdiag_start}-${year})
 NEWNAM     CH4H" >> ic.xsave
@@ -7011,14 +5877,14 @@ NEWNAM     CH4H" >> ic.xsave
 # ------------------------------------ monthly averaged global wetland emissions 2 - CH4N
 
         x="CH4N"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg
-        globavg tavg _ gtcm${x}${m}
+        if [ -s tm${x}${m} ] ; then
+        timavg tm${x}${m} tavg
+        globavg tavg _ gttm${x}${m}
 
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg CH4/month
-        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gtcm${x}${m} ggtcm${x}${m}
+        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gttm${x}${m} ggttm${x}${m}
 
-        rtdlist="$rtdlist ggtcm${x}${m}"
+        rtdlist="$rtdlist ggttm${x}${m}"
         echo "C*XFIND       NPP WETLAND EMIS SPEC WETLND AREA (TG CH4/M) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       NPP WETLAND EMIS SPEC WETLND AREA (TG CH4/M) (${days} ${year_rtdiag_start}-${year})
 NEWNAM     CH4N" >> ic.xsave
@@ -7027,14 +5893,14 @@ NEWNAM     CH4N" >> ic.xsave
 # ------------------------------------ monthly averaged dynamic global wetland emissions 1 - CW1D
 
         x="CW1D"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg
-        globavg tavg _ gtcm${x}${m}
+        if [ -s tm${x}${m} ] ; then
+        timavg tm${x}${m} tavg
+        globavg tavg _ gttm${x}${m}
 
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg C/month
-        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gtcm${x}${m} ggtcm${x}${m}
+        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gttm${x}${m} ggttm${x}${m}
 
-        rtdlist="$rtdlist ggtcm${x}${m}"
+        rtdlist="$rtdlist ggttm${x}${m}"
         echo "C*XFIND       HETRES WETLND EMIS DYN WTLND AREA (TG CH4/M) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       HETRES WETLND EMIS DYN WTLND AREA (TG CH4/M) (${days} ${year_rtdiag_start}-${year})
 NEWNAM     CW1D" >> ic.xsave
@@ -7043,14 +5909,14 @@ NEWNAM     CW1D" >> ic.xsave
 # ------------------------------------ monthly averaged dynamic global wetland emissions 2 - CW2D
 
         x="CW2D"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg
-        globavg tavg _ gtcm${x}${m}
+        if [ -s tm${x}${m} ] ; then
+        timavg tm${x}${m} tavg
+        globavg tavg _ gttm${x}${m}
 
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg C/month
-        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gtcm${x}${m} ggtcm${x}${m}
+        echo "C*XLIN    ${factor_ch4_mon}" | ccc xlin gttm${x}${m} ggttm${x}${m}
 
-        rtdlist="$rtdlist ggtcm${x}${m}"
+        rtdlist="$rtdlist ggttm${x}${m}"
         echo "C*XFIND       NPP WETLAND EMIS DYN WETLAND AREA (TG CH4/M) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       NPP WETLAND EMIS DYN WETLAND AREA (TG CH4/M) (${days} ${year_rtdiag_start}-${year})
 NEWNAM     CW2D" >> ic.xsave
@@ -7059,14 +5925,14 @@ NEWNAM     CW2D" >> ic.xsave
 # ------------------------------------ monthly averaged leaf area index CLAI
 
         x="CLAI"
-        if [ -s cm${x}${m} ] ; then
-        timavg cm${x}${m} tavg
-        globavg tavg _ gtcm${x}${m}    tland_frac
-        globavg tavg _ gtcm${x}nhe${m} tland_frac_nhe
-        globavg tavg _ gtcm${x}she${m} tland_frac_she
-        globavg tavg _ gtcm${x}tro${m} tland_frac_tro
+        if [ -s tm${x}${m} ] ; then
+        timavg tm${x}${m} tavg
+        globavg tavg _ gttm${x}${m}    tland_frac
+        globavg tavg _ gttm${x}nhe${m} tland_frac_nhe
+        globavg tavg _ gttm${x}she${m} tland_frac_she
+        globavg tavg _ gttm${x}tro${m} tland_frac_tro
 
-        rtdlist="$rtdlist gtcm${x}${m} gtcm${x}nhe${m} gtcm${x}she${m} gtcm${x}tro${m}"
+        rtdlist="$rtdlist gttm${x}${m} gttm${x}nhe${m} gttm${x}she${m} gttm${x}tro${m}"
         echo "C*XFIND       LEAF AREA INDEX                              (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       LEAF AREA INDEX NORTH OF 30N                 (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       LEAF AREA INDEX SOUTH OF 30S                 (${days} ${year_rtdiag_start}-${yearm1})
@@ -7088,14 +5954,14 @@ NEWNAM     CLAI" >> ic.xsave
 # ------------------------------------ CVEG year end vegetation
 
         x="CVEG"
-        echo "C*RCOPY           31        31" | ccc rcopy cm${x}${m} tavg${x}
+        echo "C*RCOPY           31        31" | ccc rcopy tm${x}${m} tavg${x}
         globavg tavg${x} _ gtavg
 #                                      convert Kg to Pg C.
 #                                      x area of Earth 510099699km2 x 10^6(km2->m2) / 10^12=510.099699
         factor_kg2pgc=`echo ${globe_area_km2} | awk '{printf "%10.6f",$1/10^6}'`
-        echo "C*XLIN    ${factor_kg2pgc}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_kg2pgc}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       VEGETATION BIOMASS (PG C)                    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       VEGETATION BIOMASS (PG C)                    (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CVEG" >> ic.xsave_ann
@@ -7103,13 +5969,13 @@ NEWNAM     CVEG" >> ic.xsave_ann
 # ------------------------------------ CDEB year end litter
 
         x="CDEB"
-        echo "C*RCOPY           31        31" | ccc rcopy cm${x}${m} tavg${x}
+        echo "C*RCOPY           31        31" | ccc rcopy tm${x}${m} tavg${x}
         globavg tavg${x} _ gtavg
 #                                      convert Kg to Pg C.
 #                                      x area of Earth 510099699km2 x 10^6 (km2->m2) / 10^12
-        echo "C*XLIN    ${factor_kg2pgc}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_kg2pgc}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LITTER MASS (PG C)                           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LITTER MASS (PG C)                           (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CDEB" >> ic.xsave_ann
@@ -7117,13 +5983,13 @@ NEWNAM     CDEB" >> ic.xsave_ann
 # ------------------------------------ CHUM year end soil C
 
         x="CHUM"
-        echo "C*RCOPY           31        31" | ccc rcopy cm${x}${m} tavg${x}
+        echo "C*RCOPY           31        31" | ccc rcopy tm${x}${m} tavg${x}
         globavg tavg${x} _ gtavg
 #                                      convert Kg to Pg C.
 #                                      x area of Earth 510099699km2 x 10^6 (km2->m2) / 10^12
-        echo "C*XLIN    ${factor_kg2pgc}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_kg2pgc}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       SOIL CARBON MASS (PG C)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SOIL CARBON MASS (PG C)                      (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CHUM" >> ic.xsave_ann
@@ -7132,7 +5998,7 @@ NEWNAM     CHUM" >> ic.xsave_ann
 
         x="CBRN"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
 #       treat CBRN differently. I need to find global burned area.
 #       multiply average annual area by 365 to get annual area burned
         echo "C*XLIN         365.0" | ccc xlin tavg${x} annual_burn_area
@@ -7145,9 +6011,9 @@ NEWNAM     CHUM" >> ic.xsave_ann
         echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    0" | ccc mkwght grid_cell_area_fraction
 
         div annual_burn_area grid_cell_area_fraction fractional_area_burned
-        globavg fractional_area_burned _ gtcm$x
+        globavg fractional_area_burned _ gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       GLOBAL BURNED AREA (KM2/YEAR)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       GLOBAL BURNED AREA (KM2/YEAR)                (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CBRN" >> ic.xsave_ann
@@ -7156,16 +6022,16 @@ NEWNAM     CBRN" >> ic.xsave_ann
 
         x="CFNP"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
 #                                      x 12.011 / 10^6 to convert u-mol CO2-C to g C
 #                                      x 365 x 86400  for 1/sec to 1/year,
 #                                      x 510099699km2 x 10^6 (km2->m2) for global total in g C
 #                                    / 10^15 to convert g to Pg C = 193.215001
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       NET PRIMARY PRODUCTIVITY (PG C/YR)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       NET PRIMARY PRODUCTIVITY (PG C/YR)           (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFNP" >> ic.xsave_ann
@@ -7174,12 +6040,12 @@ NEWNAM     CFNP" >> ic.xsave_ann
 
         x="CFNE"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       NET ECOSYSTEM PRODUCTIVITY (PG C/YR)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       NET ECOSYSTEM PRODUCTIVITY (PG C/YR)         (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFNE" >> ic.xsave_ann
@@ -7188,12 +6054,12 @@ NEWNAM     CFNE" >> ic.xsave_ann
 
         x="CFRV"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       AUTOTROPHIC RESPIRATION (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       AUTOTROPHIC RESPIRATION (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFRV" >> ic.xsave_ann
@@ -7202,12 +6068,12 @@ NEWNAM     CFRV" >> ic.xsave_ann
 
         x="CFGP"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       GROSS PRIMARY PRODUCTIVITY (PG C/YR)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       GROSS PRIMARY PRODUCTIVITY (PG C/YR)         (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFGP" >> ic.xsave_ann
@@ -7216,12 +6082,12 @@ NEWNAM     CFGP" >> ic.xsave_ann
 
         x="CFNB"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       NET BIOME PRODUCTIVITY (PG C/YR)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       NET BIOME PRODUCTIVITY (PG C/YR)             (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFNB" >> ic.xsave_ann
@@ -7230,12 +6096,12 @@ NEWNAM     CFNB" >> ic.xsave_ann
 
         x="CFLV"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LUC VEG. COMBUST. EMISSION (PG C/YR)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LUC VEG. COMBUST. EMISSION (PG C/YR)         (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFLV" >> ic.xsave_ann
@@ -7244,12 +6110,12 @@ NEWNAM     CFLV" >> ic.xsave_ann
 
         x="CFLD"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LUC LITTER INPUTS (PG C/YR)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LUC LITTER INPUTS (PG C/YR)                  (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFLD" >> ic.xsave_ann
@@ -7258,12 +6124,12 @@ NEWNAM     CFLD" >> ic.xsave_ann
 
         x="CFLH"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LUC SOIL CARBON INPUTS (PG C/YR)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LUC SOIL CARBON INPUTS (PG C/YR)             (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFLH" >> ic.xsave_ann
@@ -7272,12 +6138,12 @@ NEWNAM     CFLH" >> ic.xsave_ann
 
         x="CFRH"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       SOIL CARBON RESPIRATION (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SOIL CARBON RESPIRATION (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFRH" >> ic.xsave_ann
@@ -7286,12 +6152,12 @@ NEWNAM     CFRH" >> ic.xsave_ann
 
         x="CFHT"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LITTER TO SOIL C TRANSFER (PG C/YR)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LITTER TO SOIL C TRANSFER (PG C/YR)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFHT" >> ic.xsave_ann
@@ -7300,12 +6166,12 @@ NEWNAM     CFHT" >> ic.xsave_ann
 
         x="CFLF"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LITTER FALL (PG C/YR)                        (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LITTER FALL (PG C/YR)                        (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFLF" >> ic.xsave_ann
@@ -7314,12 +6180,12 @@ NEWNAM     CFLF" >> ic.xsave_ann
 
         x="CFRD"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       LITTER RESPIRATION (PG C/YR)                 (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       LITTER RESPIRATION (PG C/YR)                 (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFRD" >> ic.xsave_ann
@@ -7328,12 +6194,12 @@ NEWNAM     CFRD" >> ic.xsave_ann
 
         x="CFFD"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       FIRE EMISSION FROM LITTER (PG C/YR)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       FIRE EMISSION FROM LITTER (PG C/YR)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFFD" >> ic.xsave_ann
@@ -7342,12 +6208,12 @@ NEWNAM     CFFD" >> ic.xsave_ann
 
         x="CFFV"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg${x} _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Pg C/year
-        echo "C*XLIN    193.215001" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    193.215001" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       FIRE EMISSION FROM VEGETATION (PG C/YR)      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       FIRE EMISSION FROM VEGETATION (PG C/YR)      (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CFFV" >> ic.xsave_ann
@@ -7355,15 +6221,15 @@ NEWNAM     CFFV" >> ic.xsave_ann
 # ------------------------------------ annual averaged global wetland area calculated from wetland fraction
 
         x="WFRA"
-        if [ -s cm${x}01 ] ; then
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg _ gtavg
 
 #                                      convert to km2
-        gmlt gtavg globe_area_km2 gtcm$x
+        gmlt gtavg globe_area_km2 gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       DYNAMIC WETLAND AREA (KM2)                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       DYNAMIC WETLAND AREA (KM2)                   (ANN ${year_rtdiag_start}-${year})
 NEWNAM     WFRA" >> ic.xsave_ann
@@ -7372,9 +6238,9 @@ NEWNAM     WFRA" >> ic.xsave_ann
 # ------------------------------------ annual global CH4H
 
         x="CH4H"
-        if [ -s cm${x}01 ] ; then
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg CH4/year
 #                                      1.0377504 x 365 x $globe_area_km2 x 10^6 x (16/12) / 10^12 = 257620.001
@@ -7382,9 +6248,9 @@ NEWNAM     WFRA" >> ic.xsave_ann
 #                                      16/12 converts C to CH4
 
         factor_ch4_ann=`echo 365 ${globe_area_km2} | awk '{printf "%10.3f",12.011*86400*$1*$2*(16/12)/10^12}'`
-        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       HETRES WETLND EMIS SPEC WTLND AREA(TG CH4/Y) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       HETRES WETLND EMIS SPEC WTLND AREA(TG CH4/Y) (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CH4H" >> ic.xsave_ann
@@ -7393,14 +6259,14 @@ NEWNAM     CH4H" >> ic.xsave_ann
 # ------------------------------------ annual global CH4N
 
         x="CH4N"
-        if [ -s cm${x}01 ] ; then
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg CH4/year
-        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       NPP WETLND EMIS SPEC WETLAND AREA (TG CH4/Y) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       NPP WETLND EMIS SPEC WETLAND AREA (TG CH4/Y) (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CH4N" >> ic.xsave_ann
@@ -7409,14 +6275,14 @@ NEWNAM     CH4N" >> ic.xsave_ann
 # ------------------------------------ annual global CW1D
 
         x="CW1D"
-        if [ -s cm${x}01 ] ; then
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg CH4/year
-        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       HETRES WETLND EMIS DYN WTLND AREA (TG CH4/Y) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       HETRES WETLND EMIS DYN WTLND AREA (TG CH4/Y) (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CW1D" >> ic.xsave_ann
@@ -7425,14 +6291,14 @@ NEWNAM     CW1D" >> ic.xsave_ann
 # ------------------------------------ annual global CW2D
 
         x="CW2D"
-        if [ -s cm${x}01 ] ; then
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        timavg tm${x}01 tavg _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         globavg tavg _ gtavg
 #                                      convert u-mol CO2-C m-2 sec-1 to Tg CH4/year
-        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gtcm$x
+        echo "C*XLIN    ${factor_ch4_ann}" | ccc xlin gtavg gttm$x
 
-        rtdlist_ann="$rtdlist_ann gtcm$x"
+        rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       NPP WETLND EMIS DYN WETLAND AREA (TG CH4/Y)  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       NPP WETLND EMIS DYN WETLAND AREA (TG CH4/Y)  (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CW2D" >> ic.xsave_ann
@@ -7441,15 +6307,15 @@ NEWNAM     CW2D" >> ic.xsave_ann
 # ------------------------------------ annual global CLAI
 
         x="CLAI"
-        if [ -s cm${x}01 ] ; then
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavg tavg _ gtcm${x}    tland_frac
-        globavg tavg _ gtcm${x}nhe tland_frac_nhe
-        globavg tavg _ gtcm${x}she tland_frac_she
-        globavg tavg _ gtcm${x}tro tland_frac_tro
+        timavg tm${x}01 tavg _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
+        globavg tavg _ gttm${x}    tland_frac
+        globavg tavg _ gttm${x}nhe tland_frac_nhe
+        globavg tavg _ gttm${x}she tland_frac_she
+        globavg tavg _ gttm${x}tro tland_frac_tro
 
-        rtdlist_ann="$rtdlist_ann gtcm$x gtcm${x}nhe gtcm${x}she gtcm${x}tro"
+        rtdlist_ann="$rtdlist_ann gttm$x gttm${x}nhe gttm${x}she gttm${x}tro"
         echo "C*XFIND       LEAF AREA INDEX                              (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       LEAF AREA INDEX NORTH OF 30N                 (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       LEAF AREA INDEX SOUTH OF 30S                 (ANN ${year_rtdiag_start}-${yearm1})
@@ -7590,16 +6456,6 @@ C*XSAVE       GLACIERS AREA FRACTION                       (ANN ${year_rtdiag_st
 NEWNAM     FRAC
 C*XSAVE       BEDROCK AREA FRACTION                        (ANN ${year_rtdiag_start}-${year})
 NEWNAM     FRAC" >> ic.xsave_ann
-
-      if [ "$PhysO" = "on" ] ; then
-      rtdlist_ann="$rtdlist_ann gbetaovi gbetaovol"
-      echo "C*XFIND       OCEAN MEAN DEPTH (M)                         (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN VOLUME (M3)                            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-      echo "C*XSAVE       OCEAN MEAN DEPTH (M)                         (ANN ${year_rtdiag_start}-${year})
-NEWNAM     ODPT
-C*XSAVE       OCEAN VOLUME (M3)                            (ANN ${year_rtdiag_start}-${year})
-NEWNAM     OVOL" >> ic.xsave_ann
-      fi # PhysO = on
 
       fi # $m=12
 
