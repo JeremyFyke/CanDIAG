@@ -180,10 +180,10 @@ pardef(){
       nsplr=1
     fi
     spltr=""
-    for n in `seq 1 1 $nsplg` ; do
+    for n in `seq 1 1 $nsplr` ; do
       spltr="$spltr dumr$n"
     done
-    echo israd=$israd isbeg=$isbeg nbinr=$nbinr nsplr=$nsplr spltg=$spltg
+    echo israd=$israd isbeg=$isbeg nbinr=$nbinr nsplr=$nsplr spltr=$spltr
 
     if [ $ntrac -gt 0 ]; then
       # Create a list of parmsub variable names whose value
@@ -626,7 +626,7 @@ NEWNAM     YEAR" >> ic.xsave
 #                                      select subset of FARE to match isgg and israd frequencies
       for s in l w i ul rw ri wo io ; do
 	rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
-	rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}r${s}${m}
+	rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}d${s}${m}
       done
 
 #                                      ss file
@@ -1275,9 +1275,9 @@ NEWNAM     PCPN" >> ic.xsave
 	  echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
 	fi
 #                                      spread over grid cell
-        mlt gs${x}${m} gs${y}rl${m} gs${x}lg${m}
-        mlt gs${x}${m} gs${y}rw${m} gs${x}wg${m}
-        mlt gs${x}${m} gs${y}ri${m} gs${x}ig${m}
+        mlt gs${x}${m} gs${y}dl${m} gs${x}lg${m}
+        mlt gs${x}${m} gs${y}dw${m} gs${x}wg${m}
+        mlt gs${x}${m} gs${y}di${m} gs${x}ig${m}
 #                                      global mean
         globavg gs${x}lg${m} _ ggs${x}lg${m}
         globavg gs${x}wg${m} _ ggs${x}wg${m}
@@ -2753,8 +2753,8 @@ NEWNAM     FSGO" >> ic.xsave
 	fi
 
         # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}rio${m} gs${x}${m}i
-        mlt gs${y}${m} gs${z}rwo${m} gs${y}${m}w
+        mlt gs${x}${m} gs${z}dio${m} gs${x}${m}i
+        mlt gs${y}${m} gs${z}dwo${m} gs${y}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
         timavg gs${y}${m}w tgs${y}${m}w
