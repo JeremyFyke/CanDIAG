@@ -261,8 +261,8 @@ pardef(){
 
         if [ "$x" != "CO2" -o "$CarbA" != "on" ] ; then
 #                                      skip CO2 tracer (which is processed in CarbA section)
-	  gsvars="$gsvars VI$i2"
-	fi
+          gsvars="$gsvars VI$i2"
+        fi
 #                                      check for A01 name: if found then assume PLA-scheme for tracers
         if [ "$x" = "A01" ] ; then
           PLAtracers="on"
@@ -625,8 +625,8 @@ NEWNAM     YEAR" >> ic.xsave
 
 #                                      select subset of FARE to match isgg and israd frequencies
       for s in l w i ul rw ri wo io ; do
-	rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
-	rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}d${s}${m}
+        rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
+        rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}d${s}${m}
       done
 
 #                                      ss file
@@ -964,11 +964,11 @@ NEWNAM       GT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # GT over unresolved lakes
         echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # GT over resolved lakes water
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # GT over resolved lakes ice
-	if [ $nbing -ne 1 ] ; then
-	  for s in l w i ul rw ri ; do
-	    echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
-	  done
-	fi
+        if [ $nbing -ne 1 ] ; then
+          for s in l w i ul rw ri ; do
+            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
+          done
+        fi
 #                                      spread over grid cell
         mlt gs${x}l${m}  gs${y}gl${m}  gs${x}lg${m}
         mlt gs${x}w${m}  gs${y}gw${m}  gs${x}wg${m}
@@ -1271,9 +1271,9 @@ NEWNAM     PCPN" >> ic.xsave
         x="PCPN"
         y="FARE"
 
-	if [ $nbinr -ne 1 ] ; then
-	  echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
-	fi
+        if [ $nbinr -ne 1 ] ; then
+          echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
+        fi
 #                                      spread over grid cell
         mlt gs${x}${m} gs${y}dl${m} gs${x}lg${m}
         mlt gs${x}${m} gs${y}dw${m} gs${x}wg${m}
@@ -1472,11 +1472,15 @@ NEWNAM     PMER" >> ic.xsave
         echo "C*XFIND       OCEAN SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${yearm1})
 NEWNAM      SIC" >> ic.xsave
 
-# ------------------------------------ unresolved lake monthly ice mass (LUIM)
+# ------------------------------------ unresolved lake monthly ice mass (LUIM = kg/ice covered area)
 
         x="LUIM"
-        if [ -s gs${x}${m} ] ; then
-        timavg gs${x}${m} tgs${x}${m}
+        y="LRIN"
+        if [ -s gs${x}${m} -a  -s gs${y}${m} ] ; then
+#                                      spread over lake area
+        mlt gs${x}${m} gs${y}${m} gs${x}u${m}
+
+        timavg gs${x}u${m} tgs${x}${m}
 
         globavg tgs${x}${m} _ gtgs${x}${m}u ulake_frac
 #                                      convert kg/m2 to kg
@@ -1615,8 +1619,6 @@ NEWNAM     LRIN" >> ic.xsave
         x="SIC"
 #                                      convert to thickness (m) by dividing by ice density
         echo "C*XLIN    ${denio}      0.E0         1" | ccc xlin tgs${x}${m} tgs${x}h${m}
-#                                       areas with non-zero sea ice
-        echo "C*FMASK           -1 NEXT   GT      0.00" | ccc fmask tgs${x}h${m} mgs${x}h${m}
 
         globavg tgs${x}h${m} _ gtgs${x}h${m}on ocean_frac_nh
         globavg tgs${x}h${m} _ gtgs${x}h${m}os ocean_frac_sh
@@ -1632,14 +1634,12 @@ NEWNAM      SIC
 C*XSAVE       OCEAN SEAICE VOLUME SH (M3)                  (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SIC" >> ic.xsave
 
-# ------------------------------------ lake monthly LUIM volume
+# ------------------------------------ unresolved lake monthly LUIM volume
 
         x="LUIM"
-        if [ -s gs${x}${m} ] ; then
+        if [ -s gs${x}u${m} ] ; then
 #                                      convert to thickness (m) by dividing by ice density
-        echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin tgs${x}${m} tgs${x}h${m}
-#                                       areas with non-zero sea ice
-        echo "C*FMASK           -1 NEXT   GT      0.00" | ccc fmask tgs${x}h${m} mgs${x}h${m}
+        echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin tgs${x}u${m} tgs${x}h${m}
 
         globavg tgs${x}h${m} _ gtgs${x}h${m}ul ulake_frac
 #                                      convert to volume (m3)
@@ -1651,14 +1651,12 @@ NEWNAM      SIC" >> ic.xsave
 NEWNAM     LUIM" >> ic.xsave
         fi
 
-# ------------------------------------ lake monthly LRIM volume
+# ------------------------------------ resolved lake monthly LRIM volume
 
         x="LRIM"
         if [ -s gs${x}${m} ] ; then
 #                                      convert to thickness (m) by dividing by ice density
         echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin tgs${x}${m} tgs${x}h${m}
-#                                       areas with non-zero sea ice
-        echo "C*FMASK           -1 NEXT   GT      0.00" | ccc fmask tgs${x}h${m} mgs${x}h${m}
 
         globavg tgs${x}h${m} _ gtgs${x}h${m}rl rlake_frac
 #                                      convert to volume (m3)
@@ -1696,12 +1694,15 @@ NEWNAM      SIC
 C*XSAVE       OCEAN SEAICE THICKNESS SH (M)                (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SIC" >> ic.xsave
 
-# ------------------------------------ lake monthly SIC thickness
+# ------------------------------------ unresolved lake monthly SIC thickness
 
         x="LUIM"
         y="LUIN"
         if [ -s gs${x}${m} -a -s gs${y}${m} ] ; then
-        timavg gs${x}${m} tgs${x}${m}
+#                                      spread over lake area
+        mlt gs${x}${m} gs${y}${m} gs${x}u${m}
+
+        timavg gs${x}u${m} tgs${x}${m}
 #                                      convert to thickness (m) by dividing by ice denisty
         echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin gs${x}${m} gs${x}h${m}
         div gs${x}h${m} gs${y}${m} gs${x}H${m}
@@ -1718,7 +1719,7 @@ NEWNAM      SIC" >> ic.xsave
 NEWNAM     LUIM" >> ic.xsave
         fi
 
-# ------------------------------------ lake monthly SIC thickness
+# ------------------------------------ resolved lake monthly SIC thickness
 
         x="LRIM"
         y="LRIN"
@@ -1766,7 +1767,7 @@ NEWNAM      SIC" >> ic.xsave
 # ------------------------------------ unresolved monthly maximum SIC thickness (derived from monthly values)
 
         x="LUIM"
-        if [ -s gs${x}${m} ] ; then
+        if [ -s gs${x}H${m} ] ; then
         timavg gs${x}H${m} tgs${x}H${m}
 
         gmlt tgs${x}H${m} ulake_mask    tgs${x}h${m}ul
@@ -2330,11 +2331,11 @@ NEWNAM     SNOT" >> ic.xsave
         echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
-	if [ $nbing -ne 1 ] ; then
-	  for s in i ul ri ; do
-	    echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
-	  done
-	fi
+        if [ $nbing -ne 1 ] ; then
+          for s in i ul ri ; do
+            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
+          done
+        fi
 #                                      spread over grid cell
         mlt gs${x}i${m}  gs${y}gi${m}  gs${x}ig${m}
         mlt gs${x}ul${m} gs${y}gul${m} gs${x}ulg${m}
@@ -2748,9 +2749,9 @@ NEWNAM     FSGO" >> ic.xsave
         z="FARE" # fractional areas
         if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
 
-	if [ $nbinr -ne 1 ] ; then
-	  echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
-	fi
+        if [ $nbinr -ne 1 ] ; then
+          echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
+        fi
 
         # spread fluxes over ocean portion of a grid cell
         mlt gs${x}${m} gs${z}dio${m} gs${x}${m}i
@@ -3859,7 +3860,8 @@ NEWNAM      SIC" >> ic.xsave_ann
 # ------------------------------------ unresolved lakes annual ice mass (LUIM = kg)
 
         x="LUIM"
-        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        if [ -s gs${x}u01 ] ; then
+        timavg gs${x}u01 tgs${x}u _ _ gs${x}u02 gs${x}u03 gs${x}u04 gs${x}u05 gs${x}u06 gs${x}u07 gs${x}u08 gs${x}u09 gs${x}u10 gs${x}u11 gs${x}u12
 
         globavg tgs${x} _ gtgs${x}u ulake_frac
 #                                      convert kg/m2 to kg
@@ -5711,12 +5713,12 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
 # ------------------------------------ monthly global surface CO2 MMR
 
         x="XL${iCO2}"
-        timavg gs${x}${m} mgs${x}${m}
-        globavg mgs${x}${m} _ gmgs${x}${m}
+        timavg gs${x}${m} tgs${x}${m}
+        globavg tgs${x}${m} _ gtgs${x}${m}
 #                                      convert  surface CO2 MMR to PPMV
 #                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
 #                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
-        echo "C*XLIN    658409.076" | ccc xlin gmgs${x}${m} gtgs${x}${m}
+        echo "C*XLIN    658409.076" | ccc xlin gtgs${x}${m} gtgs${x}${m}
 
         rtdlist="$rtdlist gtgs${x}${m}"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
@@ -5773,8 +5775,8 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
 # ------------------------------------ annual max/min global surface CO2 MMR (for monthly means)
 
         x="XL${iCO2}"
-        timmax gmgs${x}01 gtmax gmgs${x}02 gmgs${x}03 gmgs${x}04 gmgs${x}05 gmgs${x}06 gmgs${x}07 gmgs${x}08 gmgs${x}09 gmgs${x}10 gmgs${x}11 gmgs${x}12
-        timmin gmgs${x}01 gtmin gmgs${x}02 gmgs${x}03 gmgs${x}04 gmgs${x}05 gmgs${x}06 gmgs${x}07 gmgs${x}08 gmgs${x}09 gmgs${x}10 gmgs${x}11 gmgs${x}12
+        timmax gtgs${x}01 gtmax gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
+        timmin gtgs${x}01 gtmin gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
 #                                      convert  surface CO2 MMR to PPMV
 #                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
 #                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
@@ -5806,7 +5808,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
 #         echo "C*XFIND       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
 #         echo "C*XSAVE       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
 # NEWNAM     ECO2" >> ic.xsave_ann
-# 	fi 
+#       fi
 
 # # ------------------------------------ annual global FCOO
 
