@@ -26,10 +26,34 @@ access  GCM ${model1}gcm
 access  INV ${model1}inv
 access  PAR ${model1}par
 
-# split and repack GCM
+pwd=`pwd`
+
+# split and repack GCM file
 release gs ss
-${pakgcm}${FLTEXTNSN} GCM ss gs
-${pakrs}${FLTEXTNSN}  INV inv
+if [ -d GCM ] ; then
+  # GCM is a directory. Join tiles.
+  cd GCM
+  joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
+  cd $pwd
+  touch -r GCM/OUTGCM_1 GCM
+  ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
+  rm OUTGCM
+else
+  ${pakgcm}${FLTEXTNSN} GCM ss gs
+fi
+
+# INV (time invariant) file
+if [ -d INV ] ; then
+  # INV is a directory. Join tiles.
+  cd INV
+  joinpio${FLTEXTNSN} $pwd/OUTINV `cat OUTINV_List`
+  cd $pwd
+  touch -r INV/OUTINV_1 INV
+  ${pakrs}${FLTEXTNSN}  OUTINV inv
+  rm OUTINV
+else
+  ${pakrs}${FLTEXTNSN}  INV inv
+fi
 
 # merge INV and PAR records 
 joinup datadesc PAR inv
@@ -65,10 +89,21 @@ release OTM
 access  OTM ${model1}otm na
 
 if [ -s OTM ] ; then
-  release fakess NEWTM
-  ${pakgcm}${FLTEXTNSN} OTM fakess NEWTM
+  if [ -d OTM ] ; then
+    # OTM is a directory. Join tiles.
+    cd OTM
+    joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
+    cd $pwd
+    touch -r OTM/OUTTM_1 OTM
+    release dummyss NEWTM
+    ${pakgcm}${FLTEXTNSN} OUTTM dummyss NEWTM
+    rm OUTTM
+  else
+    release dummyss NEWTM
+    ${pakgcm}${FLTEXTNSN} OTM dummyss NEWTM
+  fi
 
-  # assign the same date to gs and ss files
+  # assign the date to tm files
   touch -r OTM NEWTM
 
   # save tm files
