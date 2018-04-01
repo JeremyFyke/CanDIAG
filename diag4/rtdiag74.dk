@@ -1480,11 +1480,11 @@ NEWNAM      SIC" >> ic.xsave
 #                                      spread over lake area
         mlt gs${x}${m} gs${y}${m} gs${x}u${m}
 
-        timavg gs${x}u${m} tgs${x}${m}
+        timavg gs${x}u${m} tgs${x}u${m}
 
-        globavg tgs${x}${m} _ gtgs${x}${m}u ulake_frac
+        globavg tgs${x}u${m} _ gtgs${x}u${m}u ulake_frac
 #                                      convert kg/m2 to kg
-        gmlt gtgs${x}${m}u ulake_area gtgs${x}m${m}u
+        gmlt gtgs${x}u${m}u ulake_area gtgs${x}m${m}u
 
         rtdlist="$rtdlist gtgs${x}m${m}u"
         echo "C*XFIND       UNRESOLVED LAKES SEAICE MASS (KG)            (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
@@ -1637,7 +1637,7 @@ NEWNAM      SIC" >> ic.xsave
 # ------------------------------------ unresolved lake monthly LUIM volume
 
         x="LUIM"
-        if [ -s gs${x}u${m} ] ; then
+        if [ -s tgs${x}u${m} ] ; then
 #                                      convert to thickness (m) by dividing by ice density
         echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin tgs${x}u${m} tgs${x}h${m}
 
@@ -1698,13 +1698,10 @@ NEWNAM      SIC" >> ic.xsave
 
         x="LUIM"
         y="LUIN"
-        if [ -s gs${x}${m} -a -s gs${y}${m} ] ; then
-#                                      spread over lake area
-        mlt gs${x}${m} gs${y}${m} gs${x}u${m}
-
-        timavg gs${x}u${m} tgs${x}${m}
-#                                      convert to thickness (m) by dividing by ice denisty
-        echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin gs${x}${m} gs${x}h${m}
+        if [ -s gs${x}u${m} -a -s gs${y}${m} ] ; then
+#                                      convert mass to lake thickness (m) by dividing by ice density
+        echo "C*XLIN    ${denil}      0.E0         1" | ccc xlin gs${x}u${m} gs${x}h${m}
+#                                      thickness where ice
         div gs${x}h${m} gs${y}${m} gs${x}H${m}
 
         gmlt gs${y}${m} ulake_frac    mask_ulake_frac
@@ -3863,7 +3860,7 @@ NEWNAM      SIC" >> ic.xsave_ann
         if [ -s gs${x}u01 ] ; then
         timavg gs${x}u01 tgs${x}u _ _ gs${x}u02 gs${x}u03 gs${x}u04 gs${x}u05 gs${x}u06 gs${x}u07 gs${x}u08 gs${x}u09 gs${x}u10 gs${x}u11 gs${x}u12
 
-        globavg tgs${x} _ gtgs${x}u ulake_frac
+        globavg tgs${x}u _ gtgs${x}u ulake_frac
 #                                      convert kg/m2 to kg
         gmlt gtgs${x}u ulake_area gtgs${x}mu
 
@@ -3871,10 +3868,12 @@ NEWNAM      SIC" >> ic.xsave_ann
         echo "C*XFIND       UNRESOLVED LAKES SEAICE MASS (KG)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       UNRESOLVED LAKES SEAICE MASS (KG)            (ANN ${year_rtdiag_start}-${year})
 NEWNAM     LUIM" >> ic.xsave_ann
+	fi
 
 # ------------------------------------ resolved lakes annual ice mass (LRIM = kg)
 
         x="LRIM"
+        if [ -s gs${x}01 ] ; then
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 
         globavg tgs${x} _ gtgs${x}r rlake_frac
@@ -3885,6 +3884,7 @@ NEWNAM     LUIM" >> ic.xsave_ann
         echo "C*XFIND       RESOLVED LAKES SEAICE MASS (KG)              (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       RESOLVED LAKES SEAICE MASS (KG)              (ANN ${year_rtdiag_start}-${year})
 NEWNAM     LRIM" >> ic.xsave_ann
+	fi
 
 # ------------------------------------ ocean sea ice area SICN
 
@@ -5718,7 +5718,7 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
 #                                      convert  surface CO2 MMR to PPMV
 #                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
 #                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
-        echo "C*XLIN    658409.076" | ccc xlin gtgs${x}${m} gtgs${x}${m}
+        echo "C*XLIN    658409.076" | ccc xlin gtgs${x}${m} gtgs${x}${m}.ppmv ; mv gtgs${x}${m}.ppmv gtgs${x}${m}
 
         rtdlist="$rtdlist gtgs${x}${m}"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
