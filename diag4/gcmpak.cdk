@@ -8,13 +8,33 @@ HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTI
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
-# save OUTGCM file (gs and ss)
-save    OUTGCM ${model}gcm
-release OUTGCM
+if [ -s OUTGCM_1 ] ; then
+  # If OUTGCM_1 exists, parallel option is activated
+  mkdir OUTGCM
+  mv $OUTGCM_List OUTGCM/.
+  echo "$OUTGCM_List" > OUTGCM/OUTGCM_List
+  touch -r OUTGCM/OUTGCM_1 OUTGCM
+  save    OUTGCM ${model}gcm
+  rm -rf  OUTGCM
+else
+  # save OUTGCM file (gs and ss)
+  save    OUTGCM ${model}gcm
+  release OUTGCM
+fi
 
 # save OUTINV file (time invariant fields)
-save    OUTINV ${model}inv
-release OUTINV
+if [ -s OUTINV_1 ] ; then
+  # If OUTINV_1 exists, parallel option is activated
+  mkdir OUTINV
+  mv $OUTINV_List OUTINV/.
+  echo "$OUTINV_List" > OUTINV/OUTINV_List
+  touch -r OUTINV/OUTINV_1 OUTINV
+  save    OUTINV ${model}inv
+  rm -rf  OUTINV
+else
+  save    OUTINV ${model}inv
+  release OUTINV
+fi
 
 # save PARM/PARC records
 release PARCM
@@ -22,7 +42,15 @@ joinup  PARCM PARC PARM
 save    PARCM ${model}par
 
 # save "tnd" file
-if [ -s OUTEND ] ; then
+if [ -s OUTEND_1 ] ; then
+  # If OUTEND_1 exists, parallel option is activated
+  mkdir OUTEND
+  mv $OUTEND_List OUTEND/.
+  echo "$OUTEND_List" > OUTEND/OUTEND_List
+  touch -r OUTEND/OUTEND_1 OUTEND
+  save    OUTEND ${model}tnd
+  rm -rf  OUTEND
+elif [ -s OUTEND ] ; then
   save    OUTEND ${model}tnd
   release OUTEND
 fi
@@ -34,7 +62,15 @@ if [ -s FIZSS ] ; then
 fi
 
 # save "tm" file
-if [ -s OUTTM ] ; then
+if [ -s OUTTM_1 ] ; then
+  # If OUTTM_1 exists, parallel option is activated
+  mkdir OUTTM
+  mv $OUTTM_List OUTTM/.
+  echo "$OUTTM_List" > OUTTM/OUTTM_List
+  touch -r OUTTM/OUTTM_1 OUTTM
+  save    OUTTM ${model}otm
+  rm -rf  OUTTM
+elif [ -s OUTTM ] ; then
   save    OUTTM ${model}otm
   release OUTTM
 fi
