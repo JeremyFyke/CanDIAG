@@ -93,10 +93,10 @@ if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
    done
    set -e
  fi
- touch $OUTGCM_List
- touch $OUTEND_List
- touch $OUTINV_List
- touch $OUTTM_List
+#  touch $OUTGCM_List
+#  touch $OUTEND_List
+#  touch $OUTINV_List
+#  touch $OUTTM_List
 fi
 
 if [ "$openmp" = 'on' ] ; then 
