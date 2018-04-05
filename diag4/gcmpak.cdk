@@ -8,7 +8,7 @@ HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTI
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
-if [ -s OUTGCM_1 -a ! -z "$OUTGCM_List" ] ; then
+if [ -s OUTGCM_1 ] ; then
   # If OUTGCM_1 exists, parallel option is activated
   mkdir OUTGCM
   mv $OUTGCM_List OUTGCM/.
@@ -23,7 +23,7 @@ else
 fi
 
 # save OUTINV file (time invariant fields)
-if [ -s OUTINV_1 -a ! -z "$OUTINV_List" ] ; then
+if [ -s OUTINV_1 ] ; then
   # If OUTINV_1 exists, parallel option is activated
   mkdir OUTINV
   mv $OUTINV_List OUTINV/.
@@ -42,7 +42,7 @@ joinup  PARCM PARC PARM
 save    PARCM ${model}par
 
 # save "tnd" file
-if [ -s OUTEND_1 -a ! -z "$OUTEND_List" ] ; then
+if [ -s OUTEND_1 ] ; then
   # If OUTEND_1 exists, parallel option is activated
   mkdir OUTEND
   mv $OUTEND_List OUTEND/.
@@ -62,7 +62,7 @@ if [ -s FIZSS ] ; then
 fi
 
 # save "tm" file
-if [ -s OUTTM_1 -a ! -z "$OUTTM_List" ] ; then
+if [ -s OUTTM_1 ] ; then
   # If OUTTM_1 exists, parallel option is activated
   mkdir OUTTM
   mv $OUTTM_List OUTTM/.

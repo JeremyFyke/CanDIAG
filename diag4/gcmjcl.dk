@@ -706,6 +706,7 @@ morigin=$morigin ; mdest=$mdest ; mpifdbg="$mpifdbg" ; xlf12104=$xlf12104 ; xlf1
 output_dir=$output_dir ; oldiag=$oldiag ; modver=$modver  ; topdog=$topdog ; premtn=$premtn ; runid="$runid"
 coupled=$coupled ; slab=$slab ; fiz=$fiz ; f90x4=$f90x4 ; delt="$delt" ; copy_include_files="$copy_include_files"
 multi=$multi ; openmp=$openmp ; float1=$float1 ; months=$months ; log=$log 
+parallel_io=$parallel_io
 nproc_a=$nproc_a ; nproc_o=$nproc_o ; nproc_c=$nproc_c
 nnode_a=$nnode_a ; nnode_o=$nnode_o ; nnode_c=$nnode_c
 start=$start ; uxxx=$uxxx ; runid=$runid ; use_cancpl=$use_cancpl ; use_nemo=$use_nemo ; use_canom4=$use_canom4
