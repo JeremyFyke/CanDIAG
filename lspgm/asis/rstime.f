@@ -39,6 +39,7 @@ c.....data record parameters that are (possibly) modified
       integer :: old_nsecs, nsecs = -1   ! number of seconds elapsed in the current day
       integer :: old_iyear, iyear = -1   ! current year
       integer :: old_iymdh, iymdh = -1   ! current date encoded as yyyymmddhh
+      integer :: old_imdh,  imdh  = -1   ! current date encoded as mmddhh
       real    ::  old_delt,  delt = -1.0 ! model time step in seconds
 
 c.....IO buffer
@@ -379,6 +380,7 @@ c.....Process command line arguments
         dom=1
         hour=0
         iymdh=iyear*1000000+mon*10000+dom*100+hour
+        imdh =              mon*10000+dom*100+hour
       endif
 
       !--- special treatment for kount
@@ -404,7 +406,7 @@ c.....Process command line arguments
       data2(9)  = ndays
       data2(10) = nsecs
       data3(1)  = iyear
-      data3(2)  = iymdh
+      data3(2)  = imdh
 
       if (verbose.gt.0) then
         write(6,*)'kount: old=',old_kount

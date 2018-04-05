@@ -8,11 +8,6 @@ HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTI
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
-if [ "$ramdisk_io" ] ; then
-  # move files from /tmp to local temp directory
-  aprun aprun -n 3 -N 1 -j 1 -cc none 'mv /tmp/OUT* .'
-fi
-
 if [ -s OUTGCM_1 ] ; then
   # If OUTGCM_1 exists, parallel option is activated
   mkdir OUTGCM
