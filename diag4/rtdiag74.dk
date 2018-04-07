@@ -2518,26 +2518,26 @@ NEWNAM       FN" >> ic.xsave
 NEWNAM     RHON" >> ic.xsave
         fi
 
-# ------------------------------------ monthly tiled snow density (RHNT)
+# # ------------------------------------ monthly tiled snow density (RHNT)
 
-        x="RHNT"
-        if [ -s gs${x}${m} ] ; then
-#                                      masked time mean (only for RHON>0)
-        y="${x}msk"
-        echo "C*FMASK           -1 NEXT   GT        0.                   1" | ccc fmask gs${x}${m} gs${y}${m} # 1=RHON>0, 0=otherwise
-        timavg gs${x}${m} tgs${x}${m}
-        timavg gs${y}${m} tgs${y}${m}
+#         x="RHNT"
+#         if [ -s gs${x}${m} ] ; then
+# #                                      masked time mean (only for RHON>0)
+#         y="${x}msk"
+#         echo "C*FMASK           -1 NEXT   GT        0.                   1" | ccc fmask gs${x}${m} gs${y}${m} # 1=RHON>0, 0=otherwise
+#         timavg gs${x}${m} tgs${x}${m}
+#         timavg gs${y}${m} tgs${y}${m}
 
-#                                      masked spatial mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
-        globavg tgs${y}${m} _ gtgs${y}${m}
-        div gtgs${x}${m} gtgs${y}${m} gtgs${x}${m}.1 ; mv gtgs${x}${m}.1 gtgs${x}${m}
+# #                                      masked spatial mean
+#         globavg tgs${x}${m} _ gtgs${x}${m}
+#         globavg tgs${y}${m} _ gtgs${y}${m}
+#         div gtgs${x}${m} gtgs${y}${m} gtgs${x}${m}.1 ; mv gtgs${x}${m}.1 gtgs${x}${m}
 
-        rtdlist="$rtdlist gtgs${x}${m}"
-        echo "C*XFIND       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${year})
-NEWNAM     RHON" >> ic.xsave
-        fi
+#         rtdlist="$rtdlist gtgs${x}${m}"
+#         echo "C*XFIND       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+#         echo "C*XSAVE       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${year})
+# NEWNAM     RHON" >> ic.xsave
+#         fi
 
 # ------------------------------------ monthly effective snow grain radius (REF)
 
