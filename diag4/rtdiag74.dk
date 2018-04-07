@@ -2363,7 +2363,7 @@ NEWNAM      SNO" >> ic.xsave
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
         x="SNOTl"
 #                                      select first time step
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}l1${m}
+        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
         x="SNOTl1"
 
 #                                      land
