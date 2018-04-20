@@ -222,10 +222,10 @@ pardef(){
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
       gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES FARE GTT SNOT AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1"
-      if [ "$rtdssvars" = "off" ] ; then
-        ssvars=""
-      else
+      if [ "$rtdssvars" = "on" ] ; then
         ssvars="TEMP ES TMPN ESN TMPR ESR"
+      else
+        ssvars=""
       fi
 
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
