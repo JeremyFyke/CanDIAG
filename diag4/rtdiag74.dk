@@ -221,7 +221,7 @@ pardef(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ANT FNT TNT RHNT"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT"
       if [ "$rtdssvars" = "on" ] ; then
         ssvars="TEMP ES TMPN ESN TMPR ESR"
       else
@@ -2517,27 +2517,6 @@ NEWNAM       FN" >> ic.xsave
         echo "C*XSAVE       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${year})
 NEWNAM     RHON" >> ic.xsave
         fi
-
-# # ------------------------------------ monthly tiled snow density (RHNT)
-
-#         x="RHNT"
-#         if [ -s gs${x}${m} ] ; then
-# #                                      masked time mean (only for RHON>0)
-#         y="${x}msk"
-#         echo "C*FMASK           -1 NEXT   GT        0.                   1" | ccc fmask gs${x}${m} gs${y}${m} # 1=RHON>0, 0=otherwise
-#         timavg gs${x}${m} tgs${x}${m}
-#         timavg gs${y}${m} tgs${y}${m}
-
-# #                                      masked spatial mean
-#         globavg tgs${x}${m} _ gtgs${x}${m}
-#         globavg tgs${y}${m} _ gtgs${y}${m}
-#         div gtgs${x}${m} gtgs${y}${m} gtgs${x}${m}.1 ; mv gtgs${x}${m}.1 gtgs${x}${m}
-
-#         rtdlist="$rtdlist gtgs${x}${m}"
-#         echo "C*XFIND       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-#         echo "C*XSAVE       SNOW DENSITY (KG/M3)                         (${days} ${year_rtdiag_start}-${year})
-# NEWNAM     RHON" >> ic.xsave
-#         fi
 
 # ------------------------------------ monthly effective snow grain radius (REF)
 
