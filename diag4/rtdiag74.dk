@@ -221,11 +221,11 @@ pardef(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES FARE GTT SNOT AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1"
-      if [ "$rtdssvars" = "off" ] ; then
-        ssvars=""
-      else
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT"
+      if [ "$rtdssvars" = "on" ] ; then
         ssvars="TEMP ES TMPN ESN TMPR ESR"
+      else
+        ssvars=""
       fi
 
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
@@ -459,31 +459,6 @@ NEWNAM     YEAR" >> ic.xsave
             mv $x gs${x}${m}
           fi
         done
-
-#       # eliminate first step from SICN and FARE to make it consistent with coupler RTDs
-#       x="SICN"
-#       if [ -s gs${x}${m} ] ; then
-#         echo "C* RCOPY           2 999999999" | ccc rcopy gs${x}${m} gs${x}${m}2 ; mv gs${x}${m}2 gs${x}${m}
-#       fi
-#       x="FARE"
-#       if [ -s gs${x}${m} ] ; then
-#         echo "C* RCOPY           4 999999999" | ccc rcopy gs${x}${m} gs${x}${m}2 ; mv gs${x}${m}2 gs${x}${m}
-#       fi
-#       # eliminate last time step
-#       nsteplast=`echo $lmon $delt $ksteps | awk '{printf "%10d",$1*86400/$2/$3-1}'`
-#       echo nsteplast=$nsteplast
-#       for x in PCP QFS BEGI BEGO FSGI FSGO HFLI BWGO BWGI ; do
-#         if [ -s gs${x}${m} ] ; then
-#           echo "C* RCOPY           1$nsteplast" | ccc rcopy gs${x}${m} gs${x}${m}2 ; mv gs${x}${m}2 gs${x}${m}
-#         fi
-#       done
-#       nsteplast3=`echo $nsteplast | awk '{printf "%10d",$1*3}'`
-#       echo nsteplast3=$nsteplast3
-#       for x in SNOT GTT ; do
-#         if [ -s gs${x}${m} ] ; then
-#           echo "C* RCOPY           1$nsteplast3" | ccc rcopy gs${x}${m} gs${x}${m}2 ; mv gs${x}${m}2 gs${x}${m}
-#         fi
-#       done
 
 #                                      select fractional mask etc. from gs file
         if [ ${m} -eq 1 ]; then
@@ -2265,39 +2240,40 @@ NEWNAM     ZPND" >> ic.xsave
         echo "C*XSAVE       SNOW MASS GLOBAL (KG)                        (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SNO" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNO over land
+# ------------------------------------ monthly snow mass SNOT over land (isgg)
 
         x="SNOT"
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
-        timavg gs${x}l${m} tgs${x}l${m}
+        x="SNOTl"
+        timavg gs${x}${m} tgs${x}${m}
 
 #                                      land
-        globavg tgs${x}l${m} _ gtavg dland_frac
+        globavg tgs${x}${m} _ gtavg dland_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg dland_area gtgs${x}${m}l
 
 #                                      land only
-        globavg tgs${x}l${m} _ gtavg lland_frac
+        globavg tgs${x}${m} _ gtavg lland_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg lland_area gtgs${x}${m}ll
 
 #                                      land excluding glaciers
-        globavg tgs${x}l${m} _ gtavg nogla_frac
+        globavg tgs${x}${m} _ gtavg nogla_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg nogla_area gtgs${x}${m}n
 
 #                                      land excluding glaciers/bedrock
-        globavg tgs${x}l${m} _ gtavg noglb_frac
+        globavg tgs${x}${m} _ gtavg noglb_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg nogla_area gtgs${x}${m}d
 
 #                                      glaciers
-        globavg tgs${x}l${m} _ gtavg glaci_frac
+        globavg tgs${x}${m} _ gtavg glaci_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg glaci_area gtgs${x}${m}i
 
 #                                      bedrock
-        globavg tgs${x}l${m} _ gtavg bedro_frac
+        globavg tgs${x}${m} _ gtavg bedro_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg bedro_area gtgs${x}${m}b
 
@@ -2321,7 +2297,7 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNO over sea ice (isgg)
+# ------------------------------------ monthly snow mass SNOT over sea ice (isgg)
 
         x="SNOT"
         y="FARE"
@@ -2385,37 +2361,38 @@ NEWNAM      SNO" >> ic.xsave
 
         x="SNOT"
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
+        x="SNOTl"
 #                                      select first time step
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}l${m} tgs${x}1l${m}
-        x="SNOT1"
+        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
+        x="SNOTl1"
 
 #                                      land
-        globavg tgs${x}l${m} _ gtavg dland_frac
+        globavg tgs${x}${m} _ gtavg dland_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg dland_area gtgs${x}${m}l
 
 #                                      land only
-        globavg tgs${x}l${m} _ gtavg lland_frac
+        globavg tgs${x}${m} _ gtavg lland_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg lland_area gtgs${x}${m}ll
 
 #                                      land excluding glaciers
-        globavg tgs${x}l${m} _ gtavg nogla_frac
+        globavg tgs${x}${m} _ gtavg nogla_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg nogla_area gtgs${x}${m}n
 
 #                                      land excluding glaciers/bedrock
-        globavg tgs${x}l${m} _ gtavg noglb_frac
+        globavg tgs${x}${m} _ gtavg noglb_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg nogla_area gtgs${x}${m}d
 
 #                                      glaciers
-        globavg tgs${x}l${m} _ gtavg glaci_frac
+        globavg tgs${x}${m} _ gtavg glaci_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg glaci_area gtgs${x}${m}i
 
 #                                      bedrock
-        globavg tgs${x}l${m} _ gtavg bedro_frac
+        globavg tgs${x}${m} _ gtavg bedro_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg bedro_area gtgs${x}${m}b
 
@@ -2520,7 +2497,7 @@ NEWNAM       FN
 C*XSAVE       SNOW COVER SH OCEAN (M2)                     (${days} ${year_rtdiag_start}-${year})
 NEWNAM       FN" >> ic.xsave
 
-# ------------------------------------ monthly snow density (RHON)
+# ------------------------------------ monthly aggregated snow density (RHON)
 
         x="RHON"
         if [ -s gs${x}${m} ] ; then
@@ -4270,7 +4247,7 @@ NEWNAM     ZPND" >> ic.xsave_ann
         echo "C*XSAVE       SNOW MASS GLOBAL (KG)                        (ANN ${year_rtdiag_start}-${year})
 NEWNAM      SNO" >> ic.xsave_ann
 
-# ------------------------------------ annual snow mass SNO over land
+# ------------------------------------ annual snow mass SNOT over land
 
         x="SNOTl"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
@@ -4330,14 +4307,30 @@ NEWNAM     SNOT" >> ic.xsave_ann
         x="SNOT"
 #                                      time average
         timavg gs${x}ig01 tgs${x}ig _ _ gs${x}ig02 gs${x}ig03 gs${x}ig04 gs${x}ig05 gs${x}ig06 gs${x}ig07 gs${x}ig08 gs${x}ig09 gs${x}ig10 gs${x}ig11 gs${x}ig12
+        timavg gs${x}ulg01 tgs${x}ulg _ _ gs${x}ulg02 gs${x}ulg03 gs${x}ulg04 gs${x}ulg05 gs${x}ulg06 gs${x}ulg07 gs${x}ulg08 gs${x}ulg09 gs${x}ulg10 gs${x}ulg11 gs${x}ulg12
+        timavg gs${x}rig01 tgs${x}rig _ _ gs${x}rig02 gs${x}rig03 gs${x}rig04 gs${x}rig05 gs${x}rig06 gs${x}rig07 gs${x}rig08 gs${x}rig09 gs${x}rig10 gs${x}rig11 gs${x}rig12
 #                                      global mean
-        globavg tgs${x}ig _ gtavg
+        globavg tgs${x}ig  _ gtavg
 #                                      convert kg/m2 to kg
         gmlt gtavg globe_area gtgs${x}ig
+#                                      global mean
+        globavg tgs${x}ulg _ gtavg
+#                                      convert kg/m2 to kg
+        gmlt gtavg globe_area gtgs${x}ulg
+#                                      global mean
+        globavg tgs${x}rig _ gtavg
+#                                      convert kg/m2 to kg
+        gmlt gtavg globe_area gtgs${x}rig
 
-        rtdlist_ann="$rtdlist_ann gtgs${x}ig"
-        echo "C*XFIND       SNOW MASS OCEAN (KG)                         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        rtdlist_ann="$rtdlist_ann gtgs${x}ig gtgs${x}ulg gtgs${x}rig"
+        echo "C*XFIND       SNOW MASS OCEAN (KG)                         (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS UNRESOLVED LAKES (KG)              (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS RESOLVED LAKES (KG)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SNOW MASS OCEAN (KG)                         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     SNOT
+C*XSAVE       SNOW MASS UNRESOLVED LAKES (KG)              (ANN ${year_rtdiag_start}-${year})
+NEWNAM     SNOT
+C*XSAVE       SNOW MASS RESOLVED LAKES (KG)                (ANN ${year_rtdiag_start}-${year})
 NEWNAM     SNOT" >> ic.xsave_ann
 
 # ------------------------------------ annual snow density (RHON)
