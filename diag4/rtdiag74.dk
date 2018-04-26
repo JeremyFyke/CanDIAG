@@ -261,8 +261,8 @@ pardef(){
 
         if [ "$x" != "CO2" -o "$CarbA" != "on" ] ; then
 #                                      skip CO2 tracer (which is processed in CarbA section)
-          gsvars="$gsvars VI$i2"
-        fi
+	  gsvars="$gsvars VI$i2"
+	fi
 #                                      check for A01 name: if found then assume PLA-scheme for tracers
         if [ "$x" = "A01" ] ; then
           PLAtracers="on"
