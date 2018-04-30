@@ -1,5 +1,6 @@
 #comdeck gcm_inpfls_extra2
 #
+# Add "em_config" for surface anthropogenic emissions.
 # Based on original "gcm_inpfls_extra" with different entries in COSP_NL.
 #                                                       
 #            gcm_inpfls_extra2         FM,JCL,ML - Feb 25/15 - gcm_inpfls_extra2
@@ -88,6 +89,14 @@ cat > VTAU_CONFIG << end_VTAU_CONFIG
      vtaufile_type = ${vtaufile_type:=2}
   /
 end_VTAU_CONFIG
+fi
+#
+if [ ! -s "EM_CONFIG" ] ; then
+cat > EM_CONFIG << end_EM_CONFIG
+  &em_config
+     em_scn_mode = ${em_scn_mode:=-1}
+  /
+end_EM_CONFIG
 fi
 #
 if [ ! -s "COSP_NL" ] ; then
