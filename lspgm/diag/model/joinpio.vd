@@ -3,9 +3,9 @@ C     PROGRAM JOINPIO(JOIN,        IN11, ...        IN70,        OUTPUT,)       
 C    1         TAPE10=JOIN, TAPE21=IN11, ...,TAPE50=IN70, TAPE6 =OUTPUT)
 C     -----------------------------------------------------------------         J2
 C                                                                               J2
-C     DEC 12/03 - F.MAJAESS                                                     J2
+C     MAR 29/18 - S.KHARIN (WRITE OUT SCALAR AND FULL FIELDS FROM IN11 ONLY)    J2
 C                                                                               J2
-CJOINPIO - JOINS UP TO 60 PARALLEL I/O OUTPUT FILES.                   60  1    J1
+CJOINPIO - JOINS UP TO 64 PARALLEL I/O OUTPUT FILES.                   64  1    J1
 C                                                                               J3
 CAUTHOR  - F.MAJAESS                                                            J3
 C                                                                               J3
@@ -38,13 +38,14 @@ C
       COMMON/JCOM/JBUF(8),JDAT(MAXX)
 C
 C--------------------------------------------------------------------
-      NF=62
+      NF=66
       CALL JCLPNT(NF,10,11,12,13,14,15,16,17,18,19,20,
      1                  21,22,23,24,25,26,27,28,29,30,
      2                  31,32,33,34,35,36,37,38,39,40,
      3                  41,42,43,44,45,46,47,48,49,50,
      4                  51,52,53,54,55,56,57,58,59,60,
-     5                  61,62,63,64,65,66,67,68,69,70,6)
+     5                  61,62,63,64,65,66,67,68,69,70,
+     6                  71,72,73,74,6)
       NF=NF-2
       WRITE(6,6000) NF
 C
@@ -88,6 +89,13 @@ C     * ABORT ON OTHER THAN "GRID" AND "SPEC" DATA RECORDS.
       SPEC=(IBUF(1).EQ.NC4TO8("SPEC"))
       NWDS=IBUF(5)*IBUF(6)
       IF(SPEC) NWDS=NWDS*2
+C
+C     * SKIP SCALAR AND FULL GRIDS.
+C
+      IF(IBUF(1).EQ.NC4TO8("GRID").AND.
+     1     (NWDS.EQ.1.OR.NWDS.EQ.IBUF(5)*(IBUF(5)-1)/2)) THEN
+        GO TO 150
+      ENDIF
 C
 C     * ABORT IF EXPECTED OUTPUT ARRAY SIZE IS NOT LARGE ENOUGH.
 C

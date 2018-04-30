@@ -1,5 +1,5 @@
 #comdeck delsplt
-# Added "npakgz" part.
+# Remove old coupler "cm" and "gz" files, and add "tm" for CTEM.
 #                  delsplt             sk - feb 03/09 - fm.
 #   ---------------------------------- Delete all directories with
 #                                      splitted variables.
@@ -15,18 +15,13 @@
        rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaksp
      fi
 
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktm ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktm
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktm
+     fi
+
      if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktd ] ; then
        chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktd
        rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktd
-     fi
-
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npakcm ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npakcm
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npakcm
-     fi
-
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npakgz ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npakgz
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npakgz
      fi
 #   ...................................................................delsplt

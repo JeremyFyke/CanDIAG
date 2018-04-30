@@ -61,7 +61,6 @@ cat > GHG_CONFIG << end_GHG_CONFIG
      f12_scn_mode = ${ghg_cfc12:=0}
     f113_scn_mode = ${ghg_cfc113:=0}
     f114_scn_mode = ${ghg_cfc114:=0}
-    ghg_internal_init = ${ghg_internal_init:=2}
   /
 end_GHG_CONFIG
 fi
@@ -80,6 +79,15 @@ cat > OZONE_CONFIG << end_OZONE_CONFIG
      ozone_scn_mode = ${conc_ozone:=0}
   /
 end_OZONE_CONFIG
+fi
+#
+if [ ! -s "VTAU_CONFIG" ] ; then
+cat > VTAU_CONFIG << end_VTAU_CONFIG
+  &vtau_config
+     vtau_scn_mode = ${vtau_scn_mode:=-1}
+     vtaufile_type = ${vtaufile_type:=2}
+  /
+end_VTAU_CONFIG
 fi
 #
 if [ ! -s "COSP_NL" ] ; then
@@ -198,5 +206,13 @@ cat > COSP_NL << end_COSP_NL0
      Linstant = ${Linstat=.false.}
   /
 end_COSP_NL0
+fi
+#
+if [ ! -s "PHYS_PARM" ] ; then
+cat > PHYS_PARM << end_PHYS_PARM
+  &phys_parm
+     pp_solar_const = ${pp_solar_const:=1361.0}
+  /
+end_PHYS_PARM
 fi
 #   ........................................................... gcm_inpfls_extra2

@@ -147,15 +147,15 @@ OSbin=${OSbin-`ostarget bin`}
 if [ "$skip_env_setup_file" != 'yes' ] ; then
  if [ "$USRTSTR" = 'true' -a -n "$TSTRDIR" ] ; then
   if [ -d "$TSTRDIR/." ] ; then
-   USRPRTY=".:$HOME/bin${OSbin}:$TSTRDIR"
+   USRPRTY=".:$HOME/bin:$HOME/bin${OSbin}:$TSTRDIR"
   else
    abort=abort ; touch haltit
    echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo ""
    (echo "" ; echo "comgcm.cdk: ERROR; $TSTRDIR subdirectory is not accessible!" ; echo "") >> haltit
-   USRPRTY=".:$HOME/bin${OSbin}"
+   USRPRTY=".:$HOME/bin:$HOME/bin${OSbin}"
   fi
  else
-  USRPRTY=".:$HOME/bin${OSbin}"
+  USRPRTY=".:$HOME/bin:$HOME/bin${OSbin}"
  fi ; if [ -n "$USRXBIN" ] ; then USRPRTY="$USRPRTY:$USRXBIN" ; fi
  if [ ! -d "$RTEXTBLS/${lopgm}/." ] ; then
   abort=abort ; touch haltit
@@ -183,7 +183,7 @@ else PATH=`clnstrng ".:$PATH" ':'` ; skip_env_setup_file='' ; echo "Active PATH=
 
 # umask 077
 SHELL=${CCCSHELL:='/bin/sh'} 
-
+if [ "$SITE_ID" = 'DrvlSC' ] ; then ulimit -s unlimited || : ; echo '-----' ; ulimit -a || : ; fi
 if [ "$SITE_ID" = Victoria ] ; then
   morigin=$host
 else
