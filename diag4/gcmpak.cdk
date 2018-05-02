@@ -3,11 +3,6 @@
 #                  gcmpak              SK - NOV 27/17 - FM ------------gcmpak
 #  ----------------------------------- Save model files (without repacking)
 
-pakrs=${pakrs:='pakrs2'}
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
-# Possibly, setup to use "float1" executables...
-if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
-
 if [ -s OUTGCM_1 ] ; then
   # If OUTGCM_1 exists, parallel option is activated
   mkdir OUTGCM
@@ -75,16 +70,11 @@ elif [ -s OUTTM ] ; then
   release OUTTM
 fi
 
-# repack and save rs file
+# save rs file
 if [ -s NEWRS ] ; then
   # append PARM/PARC records to NEWRS
   cat PARCM >> NEWRS
-  release PARCM
-  $XCPRFX $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
-  if [ -f "./haltit" ] ; then
-    abort='abort' ; cat haltit ; exit 1
-  fi
-  release NEWRS ; mv NEWRS1 NEWRS ; save NEWRS ${model}rs_nmf
+  save NEWRS ${model}rs_nmf
   if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then
     mv OLDRS OLDRS0
   else
@@ -94,11 +84,7 @@ fi
 
 # repack and save ts file
 if [ -s NEWTS ] ; then
-  $XCPRFX $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit
-  if [ -f "./haltit" ] ; then
-    abort='abort' ; cat haltit ; exit 1
-  fi
-  release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf
+  save NEWTS ${model}ts_nmf
   if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then
     mv OLDTS OLDTS0
   else
