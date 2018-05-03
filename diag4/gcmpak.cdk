@@ -31,11 +31,6 @@ else
   release OUTINV
 fi
 
-# save PARM/PARC records
-release PARCM
-joinup  PARCM PARC PARM
-save    PARCM ${model}par
-
 # save "tnd" file
 if [ -s OUTEND_1 ] ; then
   # If OUTEND_1 exists, parallel option is activated
@@ -68,28 +63,6 @@ if [ -s OUTTM_1 ] ; then
 elif [ -s OUTTM ] ; then
   save    OUTTM ${model}otm
   release OUTTM
-fi
-
-# save rs file
-if [ -s NEWRS ] ; then
-  # append PARM/PARC records to NEWRS
-  cat PARCM >> NEWRS
-  save NEWRS ${model}rs_nmf
-  if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then
-    mv OLDRS OLDRS0
-  else
-    delete OLDRS na
-  fi
-fi
-
-# repack and save ts file
-if [ -s NEWTS ] ; then
-  save NEWTS ${model}ts_nmf
-  if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then
-    mv OLDTS OLDTS0
-  else
-    delete OLDTS na
-  fi
 fi
 
 #   .......................................................................gcmpak
