@@ -43,11 +43,6 @@ if [ \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then dpalist=${dp
       echo " *** Use specsig, gridsig or gridpr.                     ***"
     fi
 
-#   ---------------------------------- verify consistency of active parameters 
-#                                      vs. those specified in the "PARC" record
-
-.   parcmp.cdk
-
 #   ---------------------------------- compute beta and PS
 
     if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then

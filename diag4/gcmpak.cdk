@@ -3,26 +3,44 @@
 #                  gcmpak              SK - NOV 27/17 - FM ------------gcmpak
 #  ----------------------------------- Save model files (without repacking)
 
-pakrs=${pakrs:='pakrs2'}
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
-# Possibly, setup to use "float1" executables...
-if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
-
-# save OUTGCM file (gs and ss)
-save    OUTGCM ${model}gcm
-release OUTGCM
+if [ -s OUTGCM_1 ] ; then
+  # If OUTGCM_1 exists, parallel option is activated
+  mkdir OUTGCM
+  mv $OUTGCM_List OUTGCM/.
+  echo "$OUTGCM_List" > OUTGCM/OUTGCM_List
+  touch -r OUTGCM/OUTGCM_1 OUTGCM
+  save    OUTGCM ${model}gcm
+  rm -rf  OUTGCM
+else
+  # save OUTGCM file (gs and ss)
+  save    OUTGCM ${model}gcm
+  release OUTGCM
+fi
 
 # save OUTINV file (time invariant fields)
-save    OUTINV ${model}inv
-release OUTINV
-
-# save PARM/PARC records
-release PARCM
-joinup  PARCM PARC PARM
-save    PARCM ${model}par
+if [ -s OUTINV_1 ] ; then
+  # If OUTINV_1 exists, parallel option is activated
+  mkdir OUTINV
+  mv $OUTINV_List OUTINV/.
+  echo "$OUTINV_List" > OUTINV/OUTINV_List
+  touch -r OUTINV/OUTINV_1 OUTINV
+  save    OUTINV ${model}inv
+  rm -rf  OUTINV
+else
+  save    OUTINV ${model}inv
+  release OUTINV
+fi
 
 # save "tnd" file
-if [ -s OUTEND ] ; then
+if [ -s OUTEND_1 ] ; then
+  # If OUTEND_1 exists, parallel option is activated
+  mkdir OUTEND
+  mv $OUTEND_List OUTEND/.
+  echo "$OUTEND_List" > OUTEND/OUTEND_List
+  touch -r OUTEND/OUTEND_1 OUTEND
+  save    OUTEND ${model}tnd
+  rm -rf  OUTEND
+elif [ -s OUTEND ] ; then
   save    OUTEND ${model}tnd
   release OUTEND
 fi
@@ -34,40 +52,17 @@ if [ -s FIZSS ] ; then
 fi
 
 # save "tm" file
-if [ -s OUTTM ] ; then
+if [ -s OUTTM_1 ] ; then
+  # If OUTTM_1 exists, parallel option is activated
+  mkdir OUTTM
+  mv $OUTTM_List OUTTM/.
+  echo "$OUTTM_List" > OUTTM/OUTTM_List
+  touch -r OUTTM/OUTTM_1 OUTTM
+  save    OUTTM ${model}otm
+  rm -rf  OUTTM
+elif [ -s OUTTM ] ; then
   save    OUTTM ${model}otm
   release OUTTM
-fi
-
-# repack and save rs file
-if [ -s NEWRS ] ; then
-  # append PARM/PARC records to NEWRS
-  cat PARCM >> NEWRS
-  release PARCM
-  $XCPRFX $pakrs${FLTEXTNSN} NEWRS NEWRS1 || echo "$pakrs abnormal termination!" >> haltit
-  if [ -f "./haltit" ] ; then
-    abort='abort' ; cat haltit ; exit 1
-  fi
-  release NEWRS ; mv NEWRS1 NEWRS ; save NEWRS ${model}rs_nmf
-  if [ "$Orig_month_counter" -gt 1 -a ! -s OLDRS0 ] ; then
-    mv OLDRS OLDRS0
-  else
-    delete OLDRS na
-  fi
-fi
-
-# repack and save ts file
-if [ -s NEWTS ] ; then
-  $XCPRFX $pakrs${FLTEXTNSN} NEWTS NEWTS1 || echo "$pakrs abnormal termination!" >> haltit
-  if [ -f "./haltit" ] ; then
-    abort='abort' ; cat haltit ; exit 1
-  fi
-  release NEWTS ; mv NEWTS1 NEWTS ; save NEWTS ${model}ts_nmf
-  if [ "$Orig_month_counter" -gt 1 -a ! -s OLDTS0 ] ; then
-    mv OLDTS OLDTS0
-  else
-    delete OLDTS na
-  fi
 fi
 
 #   .......................................................................gcmpak

@@ -4,7 +4,6 @@ jobname=spmodinfo ; time=$stime ; memory=$memory1
 
 cat > Execute_Script <<end_of_script
 
-#  Incorporate "parcmp.cdk" call to verify critical parameters consistency.
 #                  spmodinfo           sk - Sep 27/02 - fm.
 #   ---------------------------------- add "DATA DESCRIPTION" set to sp diagnostic files
 #
@@ -21,11 +20,6 @@ cat > Execute_Script <<end_of_script
 
 #   ---------------------------------- select "DATA DESCRIPTION" records
     xfind npaksp modinfo
-
-#   ---------------------------------- verify consistency of active parameters 
-#                                      versus those specified in the "PARC"
-#                                      record.
-.   parcmp.cdk
 
 #   ---------------------------------- prepare "DATA DESCRIPTION" superlabeled set
 #                                      in ".modinfo" file.
