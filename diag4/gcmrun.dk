@@ -13,7 +13,6 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 access AN   ${start}an
 access GCM  ${start}ab
-access PAR  ${start}par
 
 #  --------------------------------- Access restart files
 
@@ -74,10 +73,6 @@ fi
 
 [ -s LAKES  ] || access LAKES  $lakes  na
 [ -s TARGET ] || access TARGET $target na
-
-# ONLY temporary for NEMO/LIM2 testing until have lakes included, at which point
-# FLAK is obtained from FLAKROW in code!
-access LAKEFILE uva_lake_frac_t63_from_jos_aug_2016 na
 
 #  ----------------------------------- Access extra GCM input files.
 
@@ -158,11 +153,6 @@ for nmon in `seq 1 1 $months` ; do
   save    OUTINV ${model}inv
   release OUTINV
 
-  # save PARM/PARC parameter records
-  cp PAR OUTPAR
-  save    OUTPAR ${model}par
-  release OUTPAR
-
   # save "tm" CTEM model file
   if [ -s OUTTM ] ; then
     save    OUTTM ${model}otm
@@ -219,41 +209,6 @@ touch AN
 save  AN   ${model}an
 touch GCM
 save  GCM  ${model}ab
-
-#  --------------------------------- Create and submit diagnostic string at the of a year
-
-if [ "$rundiag" = "on" -a $crnt_monthd -eq 12 ] ; then
-
-  # input directory with model and diangostic base/makejob files
-  inpdir=${homedir:-$HOME/PRODUCTION/$runid}
-  cd $inpdir
-
-  finp=make_diag_job_${runid}
-  fout=make_diag_job_${runid}_${year}
-
-  # modify some parameters in make_diag_job_${runid}
-  cat $finp | sed \
-   -e "s/^start=[0-9]\+/start=$year/" \
-   -e "s/^stop=[0-9]\+/stop=$year/" \
-   -e "s/chunk_size=[0-9]\+/chunk_size=12/" \
-  > $fout
-
-  # create diagnostic string to be run on front end
-  chmod +x $fout
-  ./$fout
-
-  # the resulting diag job is saved in
-  fdiag="${runid}_${year}m01_${year}m12_diag_job"
-
-  # submit diagnostic job to PPP
-  dest=`echo $CMCFEDEST | cut -f2 -d'-'`
-  rsub mdest=$dest $fdiag
-
-  # move jobs to post_jobs subdirectory for posterity
-  postdir=$inpdir/post_jobs
-  mkdir -p $postdir
-  mv $fout $fdiag $postdir/.
-fi
 
 end_of_script
 
