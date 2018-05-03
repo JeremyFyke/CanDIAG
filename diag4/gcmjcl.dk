@@ -338,6 +338,11 @@ fi
 if [ ! -s AN ] ; then
   access AN \${start}an
 fi
+# ------------------------------------ Access PAR file.
+
+if [ ! -s PAR ] ; then
+  access PAR \${start}par
+fi
 
 #  ----------------------------------- Try to access RS restart file saved in "native
 #                                      machine format", if it exists.
@@ -523,6 +528,9 @@ touch GCM
 
 save  AN  \${model}an
 touch AN
+
+save  PAR \${model}par
+touch PAR
 
 if [ "\$use_cancpl" = "on" ]; then
   : ; . $CCRNSRC/CanESM/CanCPL/lib/cpl_postlude

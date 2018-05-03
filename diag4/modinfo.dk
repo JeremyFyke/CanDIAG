@@ -23,6 +23,11 @@ cat > Execute_Script <<end_of_script
 #   ---------------------------------- select "DATA DESCRIPTION" records
     xfind npakgg modinfo
 
+#   ---------------------------------- verify consistency of active parameters 
+#                                      versus those specified in the "PARC"
+#                                      record.
+.   parcmp.cdk
+
 #   ---------------------------------- prepare "DATA DESCRIPTION" superlabeled set
 #                                      in ".modinfo" file.
     xsave empty  modinfo .modinfo
