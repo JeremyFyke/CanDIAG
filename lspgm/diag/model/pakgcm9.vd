@@ -5,6 +5,7 @@ C    2           TAPE1=OUTGCM,TAPE21=NPAKSS,TAPE22=NPAKGS,TAPE23=NPAKEN,
 C    3                                                     TAPE6=OUTPUT)                                                            
 C     ------------------------------------------------------------------        J2                                                  
 C                                                                               J2                                                  
+C     MAY 03/18 - S.KHARIN (DO NOT REORDER SPECTRAL FIELDS)                     J2
 C     JUL 24/13 - K.VONSALZEN (USE NPACK=1 FOR "PLA" VARIABLES, AND CHANGE      J2
 C                              DEFAULT NPACK=4 TO NPACK=2)                      J2
 C     JUL 24/13 - K.VONSALZEN PREVIOUS VERSION PAKGCM8.
@@ -160,15 +161,16 @@ C       * CALCULATE SPECTRAL TRIANGLE INFORMATION (INVARIANT
 C       * SO ONLY NEED TO DO THIS ONCE).                                                                                            
 C                                                                                                                                   
         NPACK=2                                                                                                                     
-        IF(NSP.EQ.0) CALL DIMGT(LSR,LA,LR,LM,KTR,IBUF(7))                                                                           
-        NSP=1                                                                                                                       
+        CALL RECUP2(F,IBUF)                                                                                                         
+        IBUF(8)=NPACK                                                                                                               
+C        IF(NSP.EQ.0) CALL DIMGT(LSR,LA,LR,LM,KTR,IBUF(7))                                                                           
+C        NSP=1                                                                                                                       
 C                                                                                                                                   
 C       * CONVERT ORDERED LOW-HIGH ZONAL WAVENUMBER PAIRS TO USUAL                                                                  
 C       * SPECTRAL TRIANGLE ORDER, IE (1,LM,2,LM-1...) -> (1,2,...LM-1,LM).                                                         
 C                                                                                                                                   
-        CALL RECUP2(G,IBUF)                                                                                                         
-        IBUF(8)=NPACK                                                                                                               
-        CALL REC2TRI (F,G,LA,LSR,LM)                                                                                                
+C        CALL RECUP2(G,IBUF)                                                                                                         
+C        CALL REC2TRI (F,G,LA,LSR,LM)                                                                                                
 C                                                                                                                                   
         IF(IBUF(3).EQ.NC4TO8("LNSP")) THEN                                                                                          
 C                                                                                                                                   
