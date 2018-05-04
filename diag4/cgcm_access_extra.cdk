@@ -1,26 +1,26 @@
 #comdeck cgcm_access_extra
 #
-# 
-#                                                       
+#
+#
 #           cgcm_access_extra          FM - Jul 18/13 ---------cgcm_access_extra
 
 #  ----------------------------------- Handles "access" of extra files used in
 #                                      "coupled" mode.
 
- [ -n "$flux2"           -a ! -s FLUX2          ] && access FLUX2          $flux2           na
- [ -n "$clim"            -a ! -s CLIM           ] && access CLIM           $clim            na
- [ -n "$ocnmix"          -a ! -s tidal_eddy_mix ] && access tidal_eddy_mix $ocnmix
- [ -n "$clim_bch"        -a ! -f "CLIM_BCH"     ] && access CLIM_BCH       $clim_bch
+if [ -n "$flux2"           -a ! -s FLUX2          ] ; then access FLUX2          $flux2           na ; fi
+if [ -n "$clim"            -a ! -s CLIM           ] ; then access CLIM           $clim            na ; fi
+if [ -n "$ocnmix"          -a ! -s tidal_eddy_mix ] ; then access tidal_eddy_mix $ocnmix             ; fi
+if [ -n "$clim_bch"        -a ! -f "CLIM_BCH"     ] ; then access CLIM_BCH       $clim_bch           ; fi
 
- [ -n "$ironmask"        -a ! -s IRONMASK       ] && access IRONMASK       $ironmask        na
- [ -n "$ctem_an"         -a ! -s CTEM_AN_FILE   ] && access CTEM_AN_FILE   $ctem_an         na
- [ -n "$lndcvr"          -a ! -s LNDCVR18502100 ] && access LNDCVR18502100 $lndcvr          na
+if [ -n "$ironmask"        -a ! -s IRONMASK       ] ; then access IRONMASK       $ironmask        na ; fi
+if [ -n "$ctem_an"         -a ! -s CTEM_AN_FILE   ] ; then access CTEM_AN_FILE   $ctem_an         na ; fi
+if [ -n "$lndcvr"          -a ! -s LNDCVR18502100 ] ; then access LNDCVR18502100 $lndcvr          na ; fi
 
- [ -n "$emis_co2_file"   -a ! -s EM_CO2         ] && access EM_CO2         $emis_co2_file   na
- [ -n "$emis_ch4_file"   -a ! -s EM_CH4         ] && access EM_CH4         $emis_ch4_file   na
- [ -n "$emis_n2o_file"   -a ! -s EM_N2O         ] && access EM_N2O         $emis_n2o_file   na
- [ -n "$emis_cfc11_file" -a ! -s EM_CFC11       ] && access EM_CFC11       $emis_cfc11_file na
- [ -n "$emis_cfc12_file" -a ! -s EM_CFC12       ] && access EM_CFC12       $emis_cfc12_file na
+if [ -n "$emis_co2_file"   -a ! -s EM_CO2         ] ; then access EM_CO2         $emis_co2_file   na ; fi
+if [ -n "$emis_ch4_file"   -a ! -s EM_CH4         ] ; then access EM_CH4         $emis_ch4_file   na ; fi
+if [ -n "$emis_n2o_file"   -a ! -s EM_N2O         ] ; then access EM_N2O         $emis_n2o_file   na ; fi
+if [ -n "$emis_cfc11_file" -a ! -s EM_CFC11       ] ; then access EM_CFC11       $emis_cfc11_file na ; fi
+if [ -n "$emis_cfc12_file" -a ! -s EM_CFC12       ] ; then access EM_CFC12       $emis_cfc12_file na ; fi
 
 
 #   ............................................................cgcm_access_extra
