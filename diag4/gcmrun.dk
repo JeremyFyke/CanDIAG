@@ -17,7 +17,7 @@ access PAR  ${start}par
 
 #  --------------------------------- Access restart files
 
-access OLDRS ${start}rs_nmf
+access OLDRS ${start}rs_nmf na
 if [ ! -s OLDRS ] ; then
   #  ------------------------------- unpack, if needed
   access RS ${start}rs
@@ -85,10 +85,10 @@ if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_si
   fi
 fi
 
-if [ -s LAKES  ] ; then 
+if [ ! -s LAKES  ] ; then 
   access LAKES  $lakes  na
 fi
-if [ -s TARGET ] ; then
+if [ ! -s TARGET ] ; then
   access TARGET $target na
 fi
 
@@ -127,7 +127,9 @@ fi
 #  ----------------------------------- Setup to run in parallel mode.
 
 . gcm_parallel_setup.cdk
-[ -z "$cmd_runx" ] || echo $cmd_runx > prunsc
+if [ -z "$cmd_runx" ] ; then
+  echo $cmd_runx > prunsc
+fi
 
 #  ----------------------------------- Loop over number of months.
 
@@ -148,9 +150,11 @@ for nmon in `seq 1 1 $months` ; do
 
   #  ------------------------------- Run the model.
 
+  set +e
   . ./prunsc
   status=$?
   echo status=$status
+  set -e
 
   # collect output
   oelist=`echo oe0*`
@@ -160,10 +164,18 @@ for nmon in `seq 1 1 $months` ; do
     done
     rm $oelist
   fi
+  
+  if [ $status -ne 0 ] ; then
+    exit 1
+  fi
 
   #  ------------------------------- Save model files
   
   . gcmpak.cdk
+
+  #  ------------------------------- Save PAR file
+
+    save PAR ${model}par
 
   #  ------------------------------- Rename and save rs files
 
@@ -177,8 +189,9 @@ for nmon in `seq 1 1 $months` ; do
     release  OLDTS
     mv NEWTS OLDTS
     if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
-      save OLDNEWTS ${model}ts_nmf
+      save OLDTS ${model}ts_nmf
     fi
+  fi
 
   # CanCPL postlude
 
@@ -202,12 +215,8 @@ done
 
 # save some static files for the next chunk
 
-touch AN
 save  AN   ${model}an
-touch GCM
 save  GCM  ${model}ab
-touch PAR
-save  PAR  ${model}par
 
 end_of_script
 
