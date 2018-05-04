@@ -246,7 +246,11 @@ fi
 #                                       insert the contents of the above
 #                                       files into model job.
 
-sed -f sed_script gcm_script > gcmjob
+if [ -f sed_scrip ] ; then
+  sed -f sed_script gcm_script > gcmjob
+else
+  mv gcm_script gcmjob
+fi
 
 #  ------------------------------------- Submit the job via NQS and 
 #                                        clean up temporary directory.
