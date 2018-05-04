@@ -13,11 +13,25 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 access AN   ${start}an
 access GCM  ${start}ab
+access PAR  ${start}par
 
 #  --------------------------------- Access restart files
 
-access OLDRS ${start}rs
-access OLDTS ${start}ts na
+access OLDRS ${start}rs_nmf
+if [ ! -s OLDRS ] ; then
+  #  ------------------------------- unpack, if needed
+  access RS ${start}rs
+  $XCPRFX unpakrs${FLTEXTNSN} RS OLDRS
+fi
+
+access OLDTS ${start}ts_nmf na
+if [ ! -s OLDTS ] ; then
+  #  ------------------------------- unpack, if needed
+  access TS ${start}ts na
+  if [ -s TS ] ; then
+    $XCPRFX unpakrs${FLTEXTNSN} TS OLDTS
+  fi
+fi
 
 #  ----------------------------------- create namlist input cards for tracers
 #                                      in tracnl.dat file
@@ -71,8 +85,12 @@ if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_si
   fi
 fi
 
-[ -s LAKES  ] || access LAKES  $lakes  na
-[ -s TARGET ] || access TARGET $target na
+if [ -s LAKES  ] ; then 
+  access LAKES  $lakes  na
+fi
+if [ -s TARGET ] ; then
+  access TARGET $target na
+fi
 
 #  ----------------------------------- Access extra GCM input files.
 
@@ -144,44 +162,23 @@ for nmon in `seq 1 1 $months` ; do
   fi
 
   #  ------------------------------- Save model files
+  
+  . gcmpak.cdk
 
-  # save OUTGCM file (unpacked gs and ss)
-  save    OUTGCM ${model}gcm
-  release OUTGCM
-
-  # save OUTINV file (time invariant fields)
-  save    OUTINV ${model}inv
-  release OUTINV
-
-  # save "tm" CTEM model file
-  if [ -s OUTTM ] ; then
-    save    OUTTM ${model}otm
-    release OUTTM
-  fi
-
-  # pack/rename restart files (NEWRS -> OLDRS)
+  #  ------------------------------- Rename and save rs files
 
   release  OLDRS
-  $XCPRFX $pakrs${FLTEXTNSN} NEWRS OLDRS
-  release  NEWRS
+  mv NEWRS OLDRS
+  if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
+    save OLDRS ${model}rs_nmf
+  fi
+
   if [ -s NEWTS ] ; then
     release  OLDTS
-    $XCPRFX $pakrs${FLTEXTNSN} NEWTS OLDTS
-    release  OLDTS
-  fi
-
-  # save restart files
-
-  if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
-    ln OLDRS NEWRS
-    save    NEWRS ${model}rs
-    release NEWRS
-    if [ -s NEWTS ] ; then
-      ln OLDTS NEWTS
-      save    NEWTS ${model}ts
-      release NEWTS
+    mv NEWTS OLDTS
+    if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
+      save OLDNEWTS ${model}ts_nmf
     fi
-  fi
 
   # CanCPL postlude
 
@@ -209,6 +206,8 @@ touch AN
 save  AN   ${model}an
 touch GCM
 save  GCM  ${model}ab
+touch PAR
+save  PAR  ${model}par
 
 end_of_script
 
