@@ -52,6 +52,14 @@ sed -n '
 
 . multisub.cdk
 
+# ------------------------------------ Setup for propagating PARM/PARC 
+#                                      records information in 
+#                                      "txt2binm.in"/"txt2binc.in" 
+#                                      files. 
+#                                      Also, extract "CPP_I" file.
+
+. parmxtrct.cdk
+
 if [ "$samerun" != on ] ; then
 
   # ---------------------------------- Verify consistency of "itrac" 
