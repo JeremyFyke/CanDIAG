@@ -220,7 +220,7 @@ done
 save  AN   ${model}an
 save  GCM  ${model}ab
 if [ "$use_cancpl" = "on" ]; then
-  save main_cpl ${model}cpl.exe
+  save cpl_main ${model}cpl.exe
 fi
 if [ "$use_nemo" = "on" ]; then
   save nemo.exe ${model}nemo.exe
