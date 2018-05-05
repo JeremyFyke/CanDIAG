@@ -157,20 +157,21 @@ C     ************************
         NREC(N)=NREC(N)+1                                                                                                           
 C                                                                                                                                   
 C       * SET DEFAULT PACKING DENSITY FOR MATCHING RECORDS.                                                                         
+C       * CALCULATE SPECTRAL TRIANGLE INFORMATION (INVARIANT                                                                        
+C       * SO ONLY NEED TO DO THIS ONCE).                                                                                            
 C                                                                                                                                   
         NPACK=2                                                                                                                     
         CALL RECUP2(F,IBUF)                                                                                                         
         IBUF(8)=NPACK                                                                                                               
 
-C       * CALCULATE SPECTRAL TRIANGLE INFORMATION (INVARIANT                                                                        
-C       * SO ONLY NEED TO DO THIS ONCE).                                                                                            
 C        IF(NSP.EQ.0) CALL DIMGT(LSR,LA,LR,LM,KTR,IBUF(7))                                                                           
 C        NSP=1                                                                                                                       
-C                                                                                                                                   
-C       * CONVERT ORDERED LOW-HIGH ZONAL WAVENUMBER PAIRS TO USUAL                                                                  
-C       * SPECTRAL TRIANGLE ORDER, IE (1,LM,2,LM-1...) -> (1,2,...LM-1,LM).                                                         
-C                                                                                                                                   
+CC                                                                                                                                   
+CC       * CONVERT ORDERED LOW-HIGH ZONAL WAVENUMBER PAIRS TO USUAL                                                                  
+CC       * SPECTRAL TRIANGLE ORDER, IE (1,LM,2,LM-1...) -> (1,2,...LM-1,LM).                                                         
+CC                                                                                                                                   
 C        CALL RECUP2(G,IBUF)                                                                                                         
+C        IBUF(8)=NPACK                                                                                                               
 C        CALL REC2TRI (F,G,LA,LSR,LM)                                                                                                
 C                                                                                                                                   
         IF(IBUF(3).EQ.NC4TO8("LNSP")) THEN                                                                                          
