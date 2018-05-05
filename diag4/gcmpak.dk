@@ -41,10 +41,6 @@ if [ -d GCM ] ; then
 else
   ${pakgcm}${FLTEXTNSN} GCM ss gs
 fi
-if [ "$parallel_io" = 'on' ] ; then
-  # if parallel_io is on, spectral fields need to be re-ordered
-  ${pakrs} ss ss1 ; mv ss1 ss
-fi
 
 # INV (time invariant) file
 if [ -d INV ] ; then
