@@ -11,9 +11,9 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 #  --------------------------------- Access executables,etc
 
-access AN   ${start}an
-access GCM  ${start}ab
-access PAR  ${start}par
+access AN   ${start}an  nocp=off
+access GCM  ${start}ab  nocp=off
+access PAR  ${start}par nocp=off
 
 #  --------------------------------- Access restart files
 
@@ -175,7 +175,9 @@ for nmon in `seq 1 1 $months` ; do
 
   #  ------------------------------- Save PAR file
 
-    save PAR ${model}par
+  cp PAR  PARSAVE
+  save    PARSAVE ${model}par
+  release PARSAVE
 
   #  ------------------------------- Rename and save rs files
 
@@ -217,6 +219,12 @@ done
 
 save  AN   ${model}an
 save  GCM  ${model}ab
+if [ "$use_cancpl" = "on" ]; then
+  save main_cpl ${model}cpl.exe
+fi
+if [ "$use_nemo" = "on" ]; then
+  save nemo.exe ${model}nemo.exe
+fi
 
 end_of_script
 
