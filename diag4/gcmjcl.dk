@@ -524,13 +524,13 @@ if [ -s NEWTS ] ; then
 fi
 
 save  GCM \${model}ab
-touch GCM
+#touch GCM
 
 save  AN  \${model}an
-touch AN
+#touch AN
 
 save  PAR \${model}par
-touch PAR
+#touch PAR
 
 if [ "\$use_cancpl" = "on" ]; then
   : ; . $CCRNSRC/CanESM/CanCPL/lib/cpl_postlude
