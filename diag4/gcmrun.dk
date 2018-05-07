@@ -209,7 +209,7 @@ for month_counter in `seq $nrun -1 1` ; do
     . $CCRNSRC/CanESM/CanNEMO/lib/nemo_postlude
   fi
 
-  # Setup for next month and adjust if necessary the "year" field:
+  # setup for next month and adjust if necessary the "year" field:
    
   if [ "$crnt_monthd" -le 11 ] ; then
    crnt_monthd=`expr $crnt_monthd + 1`
@@ -223,6 +223,9 @@ for month_counter in `seq $nrun -1 1` ; do
   # adjust kfinal value for the next month
   ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd -d' '`
   kfinal=`echo $kfinal $ndays_mon $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+
+  # adjust model
+  model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
 
   #  --------------------------------- End of loop.
 done
