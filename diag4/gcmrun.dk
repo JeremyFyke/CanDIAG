@@ -119,6 +119,7 @@ if [ $crnt_monthd -gt 12 ] ; then
   crnt_monthd=`echo $crnt_monthd | awk '{printf "%02d",$1-12}'`
   crnt_year=`echo $crnt_year | awk '{printf "%d",$1+1}'`
 fi
+run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
 
 #  ----------------------------------- Loop over number of months.
 
@@ -226,6 +227,7 @@ for month_counter in `seq $nrun -1 1` ; do
 
   # adjust model
   model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
+  run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
 
   #  --------------------------------- End of loop.
 done
