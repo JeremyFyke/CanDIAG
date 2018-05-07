@@ -120,23 +120,23 @@ if [ $crnt_monthd -gt 12 ] ; then
   crnt_year=`echo $crnt_year | awk '{printf "%d",$1+1}'`
 fi
 
-  #  ----------------------------------- CanCPL setup
-
-  if [ "$use_cancpl" = "on" ]; then
-    . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
-  fi
-
 #  ----------------------------------- Loop over number of months.
 
 months_run=${months_run:-1}
 nrun=`expr $months / $months_run`
-for month_counter in `seq 1 1 $nrun` ; do
+for month_counter in `seq $nrun -1 1` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
   echo "kfinal=$kfinal"
   sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
   cat modl.dat
+
+  #  ----------------------------------- CanCPL setup
+
+  if [ "$use_cancpl" = "on" ]; then
+    . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
+  fi
 
   #  ----------------------------------- NEMO setup
 
@@ -185,14 +185,14 @@ for month_counter in `seq 1 1 $nrun` ; do
 
   release  OLDRS
   mv NEWRS OLDRS
-  if [ $month_counter -eq $months -o "$keeprs" = 'on' ] ; then
+  if [ $month_counter -eq 1 -o "$keeprs" = 'on' ] ; then
     save OLDRS ${model}rs_nmf
   fi
 
   if [ -s NEWTS ] ; then
     release  OLDTS
     mv NEWTS OLDTS
-    if [ $month_counter -eq $months -o "$keeprs" = 'on' ] ; then
+    if [ $month_counter -eq 1 -o "$keeprs" = 'on' ] ; then
       save OLDTS ${model}ts_nmf
     fi
   fi
