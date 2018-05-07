@@ -106,55 +106,57 @@ if [ "$nudging" = "on" ] ; then
   . reanal_sp2ss_protected.cdk
 fi
 
-#  ----------------------------------- CanCPL setup
-
-if [ "$use_cancpl" = "on" ]; then
-  . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
-fi
-
-#  ----------------------------------- NEMO setup
-
-if [ "$use_nemo" = "on" ]; then
-  # These values are used in nemo_prelude
-  eval previous_year=$year
-  eval previous_month=$mon
-  eval current_year=$year
-  eval current_month=$mon
-
-  . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
-fi
-
 #  ----------------------------------- Setup to run in parallel mode.
 
 . gcm_parallel_setup.cdk
 if [ -z "$cmd_runx" ] ; then
   echo $cmd_runx > prunsc
+fi 
+
+crnt_year=`echo $year | awk '{printf "%d",$1}'`
+crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
+if [ $crnt_monthd -gt 12 ] ; then
+  crnt_monthd=`echo $crnt_monthd | awk '{printf "%02d",$1-12}'`
+  crnt_year=`echo $crnt_year | awk '{printf "%d",$1+1}'`
 fi
+
+  #  ----------------------------------- CanCPL setup
+
+  if [ "$use_cancpl" = "on" ]; then
+    . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
+  fi
 
 #  ----------------------------------- Loop over number of months.
 
-for nmon in `seq 1 1 $months` ; do
-
-  crnt_year=`echo $year | awk '{printf "%d",$1}'`
-  crnt_monthd=`echo $mon $nmon | awk '{printf "%02d",$1+$2-1}'`
-  if [ $crnt_monthd -gt 12 ] ; then
-    crnt_monthd=`echo $crnt_monthd | awk '{printf "%02d",$1-12}'`
-    crnt_year=`echo $crnt_year | awk '{printf "%d",$1+1}'`
-  fi
-  model=${prefix}_${crnt_year}_m${crnt_monthd}_
-  echo model=$model
+months_run=${months_run:-1}
+nrun=`expr $months / $months_run`
+for month_counter in `seq 1 1 $nrun` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
+  echo "kfinal=$kfinal"
   sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
+  cat modl.dat
+
+  #  ----------------------------------- NEMO setup
+
+  if [ "$use_nemo" = "on" ]; then
+    # These values are used in nemo_prelude
+    previous_year=$crnt_year
+    previous_month=$crnt_monthd
+    current_year=$crnt_year
+    current_month=$crnt_monthd
+
+    . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
+  fi
 
   #  ------------------------------- Run the model.
 
-  set +e
+#   set +e
   . ./prunsc
   status=$?
   echo status=$status
-  set -e
+#   set -e
 
   # collect output
   oelist=`echo oe0*`
@@ -183,14 +185,14 @@ for nmon in `seq 1 1 $months` ; do
 
   release  OLDRS
   mv NEWRS OLDRS
-  if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
+  if [ $month_counter -eq $months -o "$keeprs" = 'on' ] ; then
     save OLDRS ${model}rs_nmf
   fi
 
   if [ -s NEWTS ] ; then
     release  OLDTS
     mv NEWTS OLDTS
-    if [ $nmon -eq $months -o "$keeprs" = 'on' ] ; then
+    if [ $month_counter -eq $months -o "$keeprs" = 'on' ] ; then
       save OLDTS ${model}ts_nmf
     fi
   fi
@@ -207,9 +209,19 @@ for nmon in `seq 1 1 $months` ; do
     . $CCRNSRC/CanESM/CanNEMO/lib/nemo_postlude
   fi
 
+  # Setup for next month and adjust if necessary the "year" field:
+   
+  if [ "$crnt_monthd" -le 11 ] ; then
+   crnt_monthd=`expr $crnt_monthd + 1`
+  else
+   crnt_year=`expr $crnt_year + 1`
+   crnt_monthd='1'
+  fi
+  crnt_monthd=` printf '%02d' $crnt_monthd`
+  crnt_year=` printf "%04d" $crnt_year`
+
   # adjust kfinal value for the next month
-  crnt_monthd1=`expr $crnt_monthd + 1`
-  ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd1 -d' '`
+  ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd -d' '`
   kfinal=`echo $kfinal $ndays_mon $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
 
   #  --------------------------------- End of loop.
