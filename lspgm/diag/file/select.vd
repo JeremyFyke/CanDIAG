@@ -7,7 +7,7 @@ C     -----------------------------------------------------------               
 C                                                                               B2
 C     NOV 23/09 - S.KHARIN (OUTPUT "NAME" OF FIELDS WITH NO MATCHING REQUESTED  B2
 C                           FOUND RECORDS)                                      B2
-C     NOV 03/09 - S.KHARIN (ADJUST 6040 FORMAT)                                 
+C     NOV 03/09 - S.KHARIN (ADJUST 6040 FORMAT)
 C     JUL 06/09 - F.MAJAESS (CHECK PROPER HANDLING AND POSSIBLY MASSAGE NT1/NT2
 C                            ENTERED VALUES.
 C                            SWITCH "JCLPNT1" REFERENCES TO "JCLPNT")
