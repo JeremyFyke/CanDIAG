@@ -28,12 +28,24 @@ access  PAR mc_${runid}_${year}_m${mon}_par
 
 # access CTEM model files
 release OTM
-access  OTM mc_${runid}_${year}_m${m}_otm na
+access  OTM mc_${runid}_${year}_m${mon}_otm na
 
 pwd=`pwd`
 
-# split and repack GCM file
+# last month saved in model files
 mon_last=`expr $mon + $months_run`
+
+# start and end days for each month
+days_month="31 28 31 30 31 30 31 31 30 31 30 31 31"
+days_start="0 31 59 90 120 151 181 212 243 273 304 334"
+days_end="31 59 90 120 151 181 212 243 273 304 334 365"
+
+# determine number of days saved in model files
+day_start=`echo $days_start | cut -f$mon -d' '`
+day_end=`echo $days_start | cut -f$mon_last -d' '`
+ndays=`expr $day_end - $day_start`
+
+# split and repack GCM file
 for m in `seq $mon 1 $mon_last` ; do
   m=`echo $m | awk '{printf "%02d",$1}'`
 
@@ -47,16 +59,19 @@ for m in `seq $mon 1 $mon_last` ; do
       # determine the first and last time step
       getstep OUTGCM_00 kount_file
       kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
-      day1=`echo "0 31 59 90 120 151 181 212 243 273 304 334" | cut -f$m -d' '`
-      day2=`echo "31 59 90 120 151 181 212 243 273 304 334 365" | cut -f$m -d' '`
-      kount_start=`echo $kount $day1 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
-      kount_stop=`echo $kount $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+      day1=`echo $days_start | cut -f$m -d' '`
+      day2=`echo $days_end | cut -f$m -d' '`
       OUTGCM_List_m=""
       for f in `cat OUTGCM_List` ; do
-	echo "" | ccc select $f $f.$m
-	OUTGCM_List_m="$OUTGCM_List_m $f.$m"
+	# get file size
+	size=`stat --printf="%s" $f`
+	size_per_day=`echo $size $ndays | awk '{printf "%d",($1-2)/$2}'`
+	skip=`echo $day1 size_per_day | awk '{printf "%d",$1*$2}'`
+	count=`echo $day2 size_per_day | awk '{printf "%d",$1*$2}'`
+	dd skip=$skip count=$count if=$f of=${f}_$m bs=1
+	OUTGCM_List_m="$OUTGCM_List_m ${f}_$m"
       done
-      joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List_m`
+      joinpio${FLTEXTNSN} $pwd/OUTGCM $OUTGCM_List_m
     fi
     cd $pwd
     touch -r GCM/OUTGCM_1 GCM
@@ -148,10 +163,6 @@ CARD
   save   NEWTM mc_${runid}_${year}_m${m}_tm
   fi
 done
-
-#######################
-# clean up
-release datadesc NEWGS NEWSS NEWTM
 
 # delete GCM,INV,PAR files
 delete GCM 
