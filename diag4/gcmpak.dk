@@ -20,55 +20,84 @@ else
   FLTEXTNSN=' '
 fi
 
-# access model files
+# access GCM model files
 release GCM INV PAR
-access  GCM ${model1}gcm
-access  INV ${model1}inv
-access  PAR ${model1}par
+access  GCM mc_${runid}_${year}_m${mon}_gcm
+access  INV mc_${runid}_${year}_m${mon}_inv
+access  PAR mc_${runid}_${year}_m${mon}_par
+
+# access CTEM model files
+release OTM
+access  OTM mc_${runid}_${year}_m${m}_otm na
 
 pwd=`pwd`
 
 # split and repack GCM file
-release gs ss
-if [ -d GCM ] ; then
-  # GCM is a directory. Join tiles.
-  cd GCM
-  joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
-  cd $pwd
-  touch -r GCM/OUTGCM_1 GCM
-  ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
-  rm OUTGCM
-else
-  ${pakgcm}${FLTEXTNSN} GCM ss gs
-fi
+mon_last=`expr $mon + $months_run`
+for m in `seq $mon 1 $mon_last` ; do
+  m=`echo $m | awk '{printf "%02d",$1}'`
 
-# INV (time invariant) file
-if [ -d INV ] ; then
-  # INV is a directory. Join tiles.
-  cd INV
-  joinpio${FLTEXTNSN} $pwd/OUTINV `cat OUTINV_List`
-  cd $pwd
-  touch -r INV/OUTINV_1 INV
-  ${pakrs}${FLTEXTNSN}  OUTINV inv
-  rm OUTINV
-else
-  ${pakrs}${FLTEXTNSN}  INV inv
-fi
+  release gs ss
+  if [ -d GCM ] ; then
+    # GCM is a directory. Join tiles.
+    cd GCM
+    if [ $months -eq 1 ] ; then
+      joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
+    else
+      # determine the first and last time step
+      getstep OUTGCM_00 kount_file
+      kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
+      day1=`echo "0 31 59 90 120 151 181 212 243 273 304 334" | cut -f$m -d' '`
+      day2=`echo "31 59 90 120 151 181 212 243 273 304 334 365" | cut -f$m -d' '`
+      kount_start=`echo $kount $day1 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+      kount_stop=`echo $kount $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+      OUTGCM_List_m=""
+      for f in `cat OUTGCM_List` ; do
+	echo "" | ccc select $f $f.$m
+	OUTGCM_List_m="$OUTGCM_List_m $f.$m"
+      done
+      joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List_m`
+    fi
+    cd $pwd
+    touch -r GCM/OUTGCM_1 GCM
+    ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
+    rm OUTGCM
+  else
+    if [ $months -eq 1 ] ; then
+      ${pakgcm}${FLTEXTNSN} GCM ss gs
+    else
+      echo "" | ccc select GCM GCM.$m
+      ${pakgcm}${FLTEXTNSN} GCM.$m ss gs
+    fi
+  fi
+  
+  # INV (time invariant) file
+  if [ -d INV ] ; then
+    # INV is a directory. Join tiles.
+    cd INV
+    joinpio${FLTEXTNSN} $pwd/OUTINV `cat OUTINV_List`
+    cd $pwd
+    touch -r INV/OUTINV_1 INV
+    ${pakrs}${FLTEXTNSN}  OUTINV inv
+    rm OUTINV
+  else
+    ${pakrs}${FLTEXTNSN}  INV inv
+  fi
+  
+  # merge INV and PAR records 
+  joinup datadesc PAR inv
+  release inv
 
-# merge INV and PAR records 
-joinup datadesc PAR inv
-release inv
-
-# merge data description and model output records
-release NEWGS
-ccc xsave dummy datadesc gs NEWGS << CARD
+  # merge data description and model output records
+  release NEWGS
+  ccc xsave dummy datadesc gs NEWGS << CARD
 C*XSAVE       DATA DESCRIPTION
 C
 C*XSAVE       MODEL OUTPUT
 C
 CARD
 
-release NEWSS
+  release NEWSS
 ccc xsave dummy datadesc ss NEWSS << CARD
 C*XSAVE       DATA DESCRIPTION
 C
@@ -76,23 +105,27 @@ C*XSAVE       MODEL OUTPUT
 C
 CARD
 
-# assign the same date to gs and ss files
-touch -r GCM NEWGS NEWSS
+  # assign the same date to gs and ss files
+  touch -r GCM NEWGS NEWSS
 
-# save gs and ss files
-save   NEWGS ${model1}gs
-save   NEWSS ${model1}ss
+  # save gs and ss files
+  save   NEWGS mc_${runid}_${year}_m${m}_gs
+  save   NEWSS mc_${runid}_${year}_m${m}_ss
 
-#######################
-# access OTM model files
-release OTM
-access  OTM ${model1}otm na
-
-if [ -s OTM ] ; then
+  if [ -s OTM ] ; then
   if [ -d OTM ] ; then
     # OTM is a directory. Join tiles.
     cd OTM
-    joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
+    if [ $months -eq 1 ] ; then
+      joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
+    else
+      OUTTM_List_m=""
+      for f in `cat OUTTM_List` ; do
+	echo "" | ccc select $f $f.$m
+	OUTTM_List_m="$OUTTM_List_m $f.$m"
+      done
+      joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List_m`
+    fi
     cd $pwd
     touch -r OTM/OUTTM_1 OTM
     release dummyss NEWTM
@@ -100,15 +133,21 @@ if [ -s OTM ] ; then
     rm OUTTM
   else
     release dummyss NEWTM
-    ${pakgcm}${FLTEXTNSN} OTM dummyss NEWTM
+    if [ $months -eq 1 ] ; then
+      ${pakgcm}${FLTEXTNSN} OTM dummyss NEWTM
+    else
+      echo "" | ccc select OTM OTM.$m
+      ${pakgcm}${FLTEXTNSN} OTM.$m dummyss NEWTM
+    fi
   fi
 
   # assign the date to tm files
   touch -r OTM NEWTM
 
   # save tm files
-  save   NEWTM ${model1}tm
-fi
+  save   NEWTM mc_${runid}_${year}_m${m}_tm
+  fi
+done
 
 #######################
 # clean up

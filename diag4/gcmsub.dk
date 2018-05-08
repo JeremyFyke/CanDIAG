@@ -246,7 +246,7 @@ fi
 #                                       insert the contents of the above
 #                                       files into model job.
 
-if [ -f sed_scrip ] ; then
+if [ -f sed_script ] ; then
   sed -f sed_script gcm_script > gcmjob
 else
   mv gcm_script gcmjob

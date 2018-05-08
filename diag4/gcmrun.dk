@@ -1,5 +1,5 @@
 #deck gcmjob
-jobname=${model} ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
+jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
@@ -154,6 +154,7 @@ for month_counter in `seq $nrun -1 1` ; do
 
   #  ------------------------------- Run the model.
 
+  cat prunsc
   ./prunsc && model_status=$? || model_status=$?
   echo model_status=$model_status
 
@@ -213,35 +214,40 @@ for month_counter in `seq $nrun -1 1` ; do
 
   # setup for next month and adjust if necessary the "year" field:
    
-  if [ "$crnt_monthd" -le 11 ] ; then
-   crnt_monthd=`expr $crnt_monthd + 1`
-  else
-   crnt_year=`expr $crnt_year + 1`
-   crnt_monthd='1'
+  if [ $month_counter -gt 1 ] ; then
+    if [ "$crnt_monthd" -le 11 ] ; then
+      crnt_monthd=`expr $crnt_monthd + 1`
+    else
+      crnt_year=`expr $crnt_year + 1`
+      crnt_monthd='1'
+    fi
+    crnt_monthd=` printf '%02d' $crnt_monthd`
+    crnt_year=` printf "%04d" $crnt_year`
+
+    # adjust kfinal value for the next month
+    ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd -d' '`
+    kfinal=`echo $kfinal $ndays_mon $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+
+    # adjust model name
+    model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
   fi
-  crnt_monthd=` printf '%02d' $crnt_monthd`
-  crnt_year=` printf "%04d" $crnt_year`
-
-  # adjust kfinal value for the next month
-  ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd -d' '`
-  kfinal=`echo $kfinal $ndays_mon $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
-
-  # adjust model name
-  model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
 
   #  --------------------------------- End of loop.
 done
 
 # save some static files for the next chunk
 
+touch AN
 save  AN   ${model}an
+touch GCM
 save  GCM  ${model}ab
 if [ "$use_cancpl" = "on" ]; then
-  save cpl_main ${model}cpl.exe
+  touch cpl_main
+  save  cpl_main ${model}cpl.exe
 fi
-if [ "$use_nemo" = "on" ]; then
-  save nemo.exe ${model}nemo.exe
-fi
+# if [ "$use_nemo" = "on" ]; then
+#   save nemo.exe ${model}nemo.exe
+# fi
 
 end_of_script
 
