@@ -68,7 +68,11 @@ for m in `seq $mon 1 $mon_last` ; do
 
   if [ $months_run_gcm -gt 1 ] ; then
     # determine the first and last kount of the month $m
-    getstep OUTGCM_0 kount_file
+    if [ -d GCM ] ; then
+      getstep GCM/OUTGCM_0 kount_file
+    else
+      getstep GCM kount_file
+    fi
     kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
     day1=`echo $days_start | cut -f$m -d' '`
     day2=`echo $days_end | cut -f$m -d' '`
