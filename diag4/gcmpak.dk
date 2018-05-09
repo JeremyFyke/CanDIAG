@@ -56,12 +56,11 @@ days_start="0 31 59 90 120 151 181 212 243 273 304 334"
 days_end="31 59 90 120 151 181 212 243 273 304 334 365"
 
 # last month saved in model files
-mon_last=`expr $mon + $months_run - 1`
+mon_last=`expr $mon + $months_run_gcm - 1`
 
 # determine number of days saved in model files
 day_start=`echo $days_start | cut -f$mon -d' '`
-day_end=`echo $days_start | cut -f$mon_last -d' '`
-ndays=`expr $day_end - $day_start`
+day_end=`echo $days_end | cut -f$mon_last -d' '`
 
 # split and repack GCM file
 for m in `seq $mon 1 $mon_last` ; do
@@ -72,7 +71,7 @@ for m in `seq $mon 1 $mon_last` ; do
     # GCM is a directory. Join tiles.
     cd GCM
     chmod u+w .
-    if [ $months_run -eq 1 ] ; then
+    if [ $months_run_gcm -eq 1 ] ; then
       joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
     else
       # determine the first and last time step
@@ -96,7 +95,7 @@ for m in `seq $mon 1 $mon_last` ; do
     ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
     rm OUTGCM
   else
-    if [ $months_run -eq 1 ] ; then
+    if [ $months_run_gcm -eq 1 ] ; then
       ${pakgcm}${FLTEXTNSN} GCM ss gs
     else
       getstep OUTGCM_0 kount_file
@@ -139,7 +138,7 @@ CARD
     # OTM is a directory. Join tiles.
     cd OTM
     chmod u+w .
-    if [ $months_run -eq 1 ] ; then
+    if [ $months_run_gcm -eq 1 ] ; then
       joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
     else
       OUTTM_List_m=""
@@ -157,7 +156,7 @@ CARD
     rm OUTTM
   else
     release dummyss NEWTM
-    if [ $months_run -eq 1 ] ; then
+    if [ $months_run_gcm -eq 1 ] ; then
       ${pakgcm}${FLTEXTNSN} OTM dummyss NEWTM
     else
       echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" | ccc select${FLTEXTNSN} OTM OTM$m
