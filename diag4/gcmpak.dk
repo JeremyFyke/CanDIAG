@@ -66,6 +66,16 @@ day_end=`echo $days_end | cut -f$mon_last -d' '`
 for m in `seq $mon 1 $mon_last` ; do
   m=`echo $m | awk '{printf "%02d",$1}'`
 
+  if [ $months_run_gcm -gt 1 ] ; then
+    # determine the first and last kount of the month $m
+    getstep OUTGCM_0 kount_file
+    kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
+    day1=`echo $days_start | cut -f$m -d' '`
+    day2=`echo $days_end | cut -f$m -d' '`
+    kount1=`echo $kount0 $day1 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+    kount2=`echo $kount0 $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+  fi
+
   release gs ss
   if [ -d GCM ] ; then
     # GCM is a directory. Join tiles.
@@ -74,13 +84,7 @@ for m in `seq $mon 1 $mon_last` ; do
     if [ $months_run_gcm -eq 1 ] ; then
       joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
     else
-      # determine the first and last time step
-      getstep OUTGCM_0 kount_file
-      kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
-      day1=`echo $days_start | cut -f$m -d' '`
-      day2=`echo $days_end | cut -f$m -d' '`
-      kount1=`echo $kount0 $day1 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
-      kount2=`echo $kount0 $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+      # select 1 month from each GCM tile (do it in parallel)
       OUTGCM_List_m=""
       for f in `cat OUTGCM_List` ; do
 	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > .ccc_cards_$f
@@ -99,12 +103,7 @@ for m in `seq $mon 1 $mon_last` ; do
     if [ $months_run_gcm -eq 1 ] ; then
       ${pakgcm}${FLTEXTNSN} GCM ss gs
     else
-      getstep OUTGCM_0 kount_file
-      kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
-      day1=`echo $days_start | cut -f$m -d' '`
-      day2=`echo $days_end | cut -f$m -d' '`
-      kount1=`echo $kount0 $day1 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
-      kount2=`echo $kount0 $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+      # select 1 month from GCM file
       echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" | ccc gcmrcpy${FLTEXTNSN} GCM GCM$m
       ${pakgcm}${FLTEXTNSN} GCM$m ss gs
     fi
@@ -127,7 +126,7 @@ C*XSAVE       MODEL OUTPUT
 C
 CARD
 
-  # assign the same date to gs and ss files
+  # assign the same date to gs and ss files from the source GCM file
   touch -r GCM NEWGS NEWSS
 
   # save gs and ss files
@@ -142,6 +141,7 @@ CARD
     if [ $months_run_gcm -eq 1 ] ; then
       joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
     else
+      # select 1 month from each TM tile (do it in parallel)
       OUTTM_List_m=""
       for f in `cat OUTTM_List` ; do
 	echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > .ccc_cards_$f
@@ -162,13 +162,14 @@ CARD
     if [ $months_run_gcm -eq 1 ] ; then
       ${pakgcm}${FLTEXTNSN} OTM dummyss NEWTM
     else
+      # select 1 month from GCM file
       echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" | ccc select${FLTEXTNSN} OTM OTM$m
       ${pakgcm}${FLTEXTNSN} OTM$m dummyss NEWTM
       rm OTM$m
     fi
   fi
 
-  # assign the date to tm files
+  # assign the date to tm files from the source OTM file
   touch -r OTM NEWTM
 
   # save tm files
