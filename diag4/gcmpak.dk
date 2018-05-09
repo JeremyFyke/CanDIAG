@@ -49,14 +49,14 @@ fi
 joinup datadesc PAR inv
 release inv
 
-  
-# last month saved in model files
-mon_last=`expr $mon + $months_run - 1`
-
+ 
 # start and end days for each month
 days_month="31 28 31 30 31 30 31 31 30 31 30 31 31"
 days_start="0 31 59 90 120 151 181 212 243 273 304 334"
 days_end="31 59 90 120 151 181 212 243 273 304 334 365"
+
+# last month saved in model files
+mon_last=`expr $mon + $months_run - 1`
 
 # determine number of days saved in model files
 day_start=`echo $days_start | cut -f$mon -d' '`
