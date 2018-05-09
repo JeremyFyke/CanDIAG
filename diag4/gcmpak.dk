@@ -83,10 +83,11 @@ for m in `seq $mon 1 $mon_last` ; do
       kount2=`echo $kount0 $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
       OUTGCM_List_m=""
       for f in `cat OUTGCM_List` ; do
-	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" | ccc gcmrcpy${FLTEXTNSN} $f $f$m
-	touch -r $f $f$m
+	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > .ccc_cards_$f
+	gcmrcpy${FLTEXTNSN} $f $f$m input=.ccc_cards_$f &
 	OUTGCM_List_m="$OUTGCM_List_m $f$m"
       done
+      wait
       joinpio${FLTEXTNSN} $pwd/OUTGCM $OUTGCM_List_m
       rm $OUTGCM_List_m
     fi
@@ -143,9 +144,11 @@ CARD
     else
       OUTTM_List_m=""
       for f in `cat OUTTM_List` ; do
-	echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" | ccc select${FLTEXTNSN} $f $f$m
+	echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > .ccc_cards_$f
+	ccc select${FLTEXTNSN} $f $f$m input=.ccc_cards_$f &
 	OUTTM_List_m="$OUTTM_List_m $f$m"
       done
+      wait
       joinpio${FLTEXTNSN} $pwd/OUTTM $OUTTM_List_m
       rm $OUTTM_List_m
     fi

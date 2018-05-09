@@ -115,10 +115,6 @@ fi
 
 crnt_year=`echo $year | awk '{printf "%d",$1}'`
 crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
-if [ $crnt_monthd -gt 12 ] ; then
-  crnt_monthd=`echo $crnt_monthd | awk '{printf "%02d",$1-12}'`
-  crnt_year=`echo $crnt_year | awk '{printf "%d",$1+1}'`
-fi
 run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
 tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
 
@@ -147,7 +143,7 @@ for month_counter in `seq $nrun -1 1` ; do
     previous_year=$crnt_year
     previous_month=$crnt_monthd
     current_year=$crnt_year
-    current_month=$crnt_monthd
+    current_month=`expr $crnt_monthd + $months_run - 1`
 
     . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
   fi

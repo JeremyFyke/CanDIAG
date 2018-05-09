@@ -69,7 +69,7 @@ pardef(){
   # Remove any CPP_I definition that may appear in the parmsub section
   addr1='/^ *## *[Cc][Pp][Pp]_[Ii]_[Ss][Tt][Aa][Rr][Tt]/'
   addr2='/^ *## *[Cc][Pp][Pp]_[Ii]_[Ee][Nn][Dd]/'
-  eval sed \'${addr1},${addr2}d\' $loc_PARM_txt > parmsub.x
+  eval sed \'${addr1},${addr2}d\' $loc_PARM_txt | grep -v end_of_cpp_i > parmsub.x
 
   # Remove comments and blank lines
   # Remove any lines that source an external script via ". extscript"
