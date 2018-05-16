@@ -226,6 +226,31 @@ EXTRA_LIB=${EXTRA_LIB:-"$HOME/bin${OSbin}"} ; EXTRA_LIB2=${EXTRA_LIB2:-"$HOME/bi
 #read_data < parmsub.in > parmsub.in2
   cat parmsub.in | sed -e '/^ *## *[Cc][Pp][Pp]_[Ii]_[Ss][Tt][Aa][Rr][Tt]/,/^ *## *[Cc][Pp][Pp]_[Ii]_[Ee][Nn][Dd]/d' > gcm_script
   cat condef.in update_script.out >> gcm_script
+#  ------------------------------------ Setup for propagating "txt2binm.in"
+#                                       and (if applicable) "txt2binc.in"
+#                                       files into model job.
+
+cat > sed_script <<'endcat'
+
+  / *#.*Insert txt2bin PARM input file content/{
+  r txt2binm.in
+  d
+  }
+
+endcat
+
+if [ -s "txt2binc.in" ] ; then
+
+  cat >> sed_script <<'  endcat'
+
+  / *#.*Insert txt2bin PARC input file content/{
+  r txt2binc.in
+  d
+  }
+
+  endcat
+
+fi
 
 if [ "$samerun" != on ] ; then
 
@@ -246,11 +271,7 @@ fi
 #                                       insert the contents of the above
 #                                       files into model job.
 
-if [ -f sed_script ] ; then
-  sed -f sed_script gcm_script > gcmjob
-else
-  mv gcm_script gcmjob
-fi
+sed -f sed_script gcm_script > gcmjob
 
 #  ------------------------------------- Submit the job via NQS and 
 #                                        clean up temporary directory.

@@ -1,4 +1,4 @@
-#deck gcmjob
+#deck gcmrun
 jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 . comjcl.cdk
 
