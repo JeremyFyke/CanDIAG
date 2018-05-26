@@ -261,7 +261,7 @@ pardef(){
 
         if [ "$x" != "CO2" -o "$CarbA" != "on" ] ; then
 #                                      skip CO2 tracer (which is processed in CarbA section)
-	  gsvars="$gsvars VI$i2"
+	  gsvars="$gsvars VI$i2 VM$i2 VF$i2 VH$i2 VT$i2"
 	fi
 #                                      check for A01 name: if found then assume PLA-scheme for tracers
         if [ "$x" = "A01" ] ; then
@@ -316,7 +316,7 @@ pardef(){
         fi
         if [ "$x" = "CO2" ] ; then
           iCO2="$i2"
-          gsvars="$gsvars XF$i2 XL$i2 VI$i2"
+          gsvars="$gsvars XF$i2 XL$i2 VI$i2 VM$i2 VH$i2"
         fi
         i2=`expr $i2 + 1`
       done
@@ -366,7 +366,7 @@ pardef(){
     rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd074"
 
 #                                      rtd file for the previous years
-    keep_old_rtdiag_number=${keep_old_rtdiag_number:=1}
+    keep_old_rtdiag_number=${keep_old_rtdiag_number:=3}
     echo keep_old_rtdiag_number=$keep_old_rtdiag_number
 
     yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`;
@@ -5273,6 +5273,123 @@ NEWNAM     VI${i2}" >> ic.xsave_ann
           echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG)                    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
           echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG)                    (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VI${i2}" >> ic.xsave_ann
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ annual global mass of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VM${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac MASS GLOBAL (KG-S/M2)                    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac MASS GLOBAL (KG-S/M2)                    (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VM${i2}" >> ic.xsave_ann
+        else
+          echo "C*XFIND       $trac MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VM${i2}" >> ic.xsave_ann
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ annual global holefilling tendency of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VF${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac HOLEFILL TEND GLOBAL (KG-S/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac HOLEFILL TEND GLOBAL (KG-S/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VF${i2}" >> ic.xsave_ann
+        else
+          echo "C*XFIND       $trac HOLEFILL TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac HOLEFILL TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VF${i2}" >> ic.xsave_ann
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ annual global mass fixer tendency of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VH${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac MASS FIXER TEND GLOBAL (KG-S/M2/S)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac MASS FIXER TEND GLOBAL (KG-S/M2/S)       (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VH${i2}" >> ic.xsave_ann
+        else
+          echo "C*XFIND       $trac MASS FIXER TEND GLOBAL (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac MASS FIXER TEND GLOBAL (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VH${i2}" >> ic.xsave_ann
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+
+# ------------------------------------ annual global absolute physics tendency of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VT${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac ABS PHYS TEND GLOBAL (KG-S/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac ABS PHYS TEND GLOBAL (KG-S/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VT${i2}" >> ic.xsave_ann
+        else
+          echo "C*XFIND       $trac ABS PHYS TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac ABS PHYS TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM     VT${i2}" >> ic.xsave_ann
         fi
         fi
         i2=`expr $i2 + 1`
