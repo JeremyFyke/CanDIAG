@@ -58,10 +58,6 @@ days_end="31 59 90 120 151 181 212 243 273 304 334 365"
 # last month saved in model files
 mon_last=`expr $mon + $months_run_gcm - 1`
 
-# determine number of days saved in model files
-day_start=`echo $days_start | cut -f$mon -d' '`
-day_end=`echo $days_end | cut -f$mon_last -d' '`
-
 # split and repack GCM file
 for m in `seq $mon 1 $mon_last` ; do
   m=`echo $m | awk '{printf "%02d",$1}'`
@@ -74,10 +70,11 @@ for m in `seq $mon 1 $mon_last` ; do
       getstep GCM kount_file
     fi
     kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
-    day1=`echo $days_start | cut -f$m -d' '`
-    day2=`echo $days_end | cut -f$m -d' '`
-    kount1=`echo $kount0 $day1 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
-    kount2=`echo $kount0 $day2 $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+    day0=`echo $days_start | cut -f$mon -d' '`
+    day1=`echo $days_start | cut -f$m   -d' '`
+    day2=`echo $days_end   | cut -f$m   -d' '`
+    kount1=`echo $kount0 $day1 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
+    kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
   fi
 
   release gs ss
