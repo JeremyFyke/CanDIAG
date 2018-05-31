@@ -38,7 +38,6 @@ c.....data record parameters that are (possibly) modified
       integer :: old_ndays, ndays = -1   ! number of days since kount=0
       integer :: old_nsecs, nsecs = -1   ! number of seconds elapsed in the current day
       integer :: old_iyear, iyear = -1   ! current year
-      integer :: old_iymdh, iymdh = -1   ! current date encoded as yyyymmddhh
       integer :: old_imdh,  imdh  = -1   ! current date encoded as mmddhh
       real    ::  old_delt,  delt = -1.0 ! model time step in seconds
 
@@ -293,7 +292,7 @@ c.....Process command line arguments
       if (ok) then
         ndata3=ibuf(5)
         old_iyear = data3(1)
-        old_iymdh = data3(2)
+        old_imdh  = data3(2)
         if (verbose.gt.1) then
           write(6,'(a,1x,a4,1x,i10,1x,a4,1x,5i8)')" READ: ",ibuf(1:8)
         endif
@@ -302,7 +301,7 @@ c.....Process command line arguments
         ndata3=0
         !--- Set iyear to a default value
         old_iyear = 2000
-        old_iymdh = 2000010100
+        old_imdh  = 010100
       endif
 
       !--- store old parameter values
@@ -368,10 +367,10 @@ c.....Process command line arguments
         !--- use the value found in the old restart file or
         !--- the default values, if not found in old restart
         iyear=old_iyear
-        iymdh=old_iymdh
+        imdh=old_imdh
       else
         !--- if iyear is set on the command line then use this value
-        !--- to determine iymdh
+        !--- to determine imdh
         if(restart_month.eq.12) then
           mon=1
         else
@@ -379,8 +378,7 @@ c.....Process command line arguments
         endif
         dom=1
         hour=0
-        iymdh=iyear*1000000+mon*10000+dom*100+hour
-        imdh =              mon*10000+dom*100+hour
+        imdh=mon*10000+dom*100+hour
       endif
 
       !--- special treatment for kount
@@ -396,7 +394,7 @@ c.....Process command line arguments
       endif
 
       !--- Reassign data record values with (possibly) modified
-      !--- kount,delt,iday,lday,mday,mdayt,ndays,nsecs,iyear,iymdh
+      !--- kount,delt,iday,lday,mday,mdayt,ndays,nsecs,iyear,imdh
       data1(1)  = kount
       data2(4)  = delt
       data2(5)  = iday
@@ -425,8 +423,8 @@ c.....Process command line arguments
         write(6,*)'       new=',nsecs
         write(6,*)'iyear: old=',old_iyear
         write(6,*)'       new=',iyear
-        write(6,*)'iymdh: old=',old_iymdh
-        write(6,*)'       new=',iymdh
+        write(6,*)' imdh: old=',old_imdh
+        write(6,*)'       new=',imdh
         write(6,*)' delt: old=',old_delt
         write(6,*)'       new=',delt
       endif
@@ -465,7 +463,7 @@ c.....Process command line arguments
           !--- Otherwise copy the record verbatim
           call putfld2(iuout,wrk,ibuf,maxx)
         endif
- 
+
       enddo
 
       close(iuin)

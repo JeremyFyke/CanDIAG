@@ -85,7 +85,7 @@ if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_si
   fi
 fi
 
-if [ ! -s LAKES  ] ; then 
+if [ ! -s LAKES  ] ; then
   access LAKES  $lakes  na
 fi
 if [ ! -s TARGET ] ; then
@@ -111,7 +111,7 @@ fi
 . gcm_parallel_setup.cdk
 if [ -z "$cmd_runx" ] ; then
   echo $cmd_runx > prunsc
-fi 
+fi
 
 crnt_year=`echo $year | awk '{printf "%d",$1}'`
 crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
@@ -155,7 +155,7 @@ for month_counter in `seq $nrun -1 1` ; do
   echo model_status=$model_status
 
   #  ------------------------------- Collect output
-  # 
+  #
   oelist=`echo oe0*`
   if [ "$oelist" != 'oe0*' ] ; then
     for oefil in $oelist ; do
@@ -163,7 +163,7 @@ for month_counter in `seq $nrun -1 1` ; do
     done
     rm $oelist
   fi
-  
+
   #  ------------------------------- Exit if model is aborted.
 
   if [ $model_status -ne 0 ] ; then
@@ -171,7 +171,7 @@ for month_counter in `seq $nrun -1 1` ; do
   fi
 
   #  ------------------------------- Save model files
-  
+
   . gcmpak.cdk
 
   #  ------------------------------- Save PAR file
@@ -209,7 +209,7 @@ for month_counter in `seq $nrun -1 1` ; do
   fi
 
   # setup for next month and adjust if necessary the "year" field:
-   
+
   if [ $month_counter -gt 1 ] ; then
     if [ "$crnt_monthd" -le 11 ] ; then
       crnt_monthd=`expr $crnt_monthd + 1`
