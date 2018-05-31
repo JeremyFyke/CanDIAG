@@ -94,7 +94,7 @@ fi
 if [ ! -s "EM_CONFIG" ] ; then
 cat > EM_CONFIG << end_EM_CONFIG
   &em_config
-     em_scn_mode = ${em_scn_mode:=-1}
+     em_scn_mode = ${em_co2:=-1}
   /
 end_EM_CONFIG
 fi
