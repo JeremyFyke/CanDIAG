@@ -8,6 +8,9 @@ cat > Execute_Script <<'end_of_script'
 #                  gcmpak              SK - FEB 01/18 ----- ------------ gcmpak
 #  ----------------------------------- Repack gcm,inv/par to gs and ss files
 
+echo phys_nodex=$phys_nodex
+echo nnodex=$nnodex
+echo nprocx=$nprocx
 
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
@@ -19,6 +22,12 @@ if [ "$float1" = 'on' ] ; then
 else
   FLTEXTNSN=' '
 fi
+
+# input card for xsave
+echo "C*XSAVE       DATA DESCRIPTION
+C
+C*XSAVE       MODEL OUTPUT
+C" > ic.xsave
 
 # access GCM model files
 release GCM INV PAR
@@ -32,155 +41,244 @@ access  OTM mc_${runid}_${year}_m${mon}_otm na
 
 pwd=`pwd`
 
+# determine if parallel i/o is on
+if [ -d GCM ] ; then
+  parallel_io=on
+else
+  parallel_io=off
+fi
+
 # INV (time invariant) file
-if [ -d INV ] ; then
-  # INV is a directory. Join tiles.
-  cd INV
+if [ "$parallel_io" = "on" ] ; then
+  # Join INV tiles.
+  cd $pwd/INV
   joinpio${FLTEXTNSN} $pwd/OUTINV `cat OUTINV_List`
   cd $pwd
-  touch -r INV/OUTINV_0 INV
   ${pakrs}${FLTEXTNSN}  OUTINV inv
   release OUTINV
 else
   ${pakrs}${FLTEXTNSN}  INV inv
 fi
 
-# merge INV and PAR records 
+# merge INV and PAR records
 joinup datadesc PAR inv
 release inv
 
- 
-# start and end days for each month
-days_month="31 28 31 30 31 30 31 31 30 31 30 31 31"
-days_start="0 31 59 90 120 151 181 212 243 273 304 334"
-days_end="31 59 90 120 151 181 212 243 273 304 334 365"
+if [ $months_run_gcm -eq 1 ] ; then
+  #########################
+  # monthly model files
+  #########################
 
-# last month saved in model files
-mon_last=`expr $mon + $months_run_gcm - 1`
+  release gs ss
+  if [ "$parallel_io" = "on" ] ; then
+    # join GCM tiles
+    cd $pwd/GCM
+    chmod u+w .
 
-# split and repack GCM file
-for m in `seq $mon 1 $mon_last` ; do
-  m=`echo $m | awk '{printf "%02d",$1}'`
+    joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
 
-  if [ $months_run_gcm -gt 1 ] ; then
-    # determine the first and last kount of the month $m
-    if [ -d GCM ] ; then
-      getstep GCM/OUTGCM_0 kount_file
+    cd $pwd
+    ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
+    rm OUTGCM
+  else
+    ${pakgcm}${FLTEXTNSN} GCM ss gs
+  fi
+
+  # merge data description and model output records
+  release newgs newss
+  xsave dummy datadesc gs newgs input=ic.xsave output=xsave.output &
+  xsave dummy datadesc ss newss input=ic.xsave output=xsave.output &
+  wait
+
+  # reset date and save
+  if [ "$parallel_io" = "on" ] ; then
+    touch -r GCM/OUTGCM_0 newgs newss
+  else
+    touch -r GCM  newgs newss
+  fi
+  # save gs and ss files
+  save   newgs mc_${runid}_${year}_m${mon}_gs
+  save   newss mc_${runid}_${year}_m${mon}_ss
+
+  # CTEM files (if exist)
+  if [ -s $pwd/OTM ] ; then
+    if [ "$parallel_io" = "on" ] ; then
+      # join OTM tiles
+      cd $pwd/OTM
+      chmod u+w .
+      joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
+      cd $pwd
+      release dummyss newtm
+      ${pakgcm}${FLTEXTNSN} OUTTM dummyss newtm
+      rm OUTTM
     else
-      getstep GCM kount_file
+      release dummyss newtm
+      ${pakgcm}${FLTEXTNSN} OTM dummyss newtm
     fi
-    kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
+
+    # reset date and save
+    if [ "$parallel_io" = "on" ] ; then
+      touch -r OTM/OUTTM_0 newtm
+    else
+      touch -r OTM newtm
+    fi
+    # save tm files
+    save   newtm mc_${runid}_${year}_m${mon}_tm
+  fi # ! -s OTM
+
+else
+
+  #########################
+  # multi-month model files
+  #########################
+
+  # start and end days for each month
+  days_month="31 28 31 30 31 30 31 31 30 31 30 31 31"
+  days_start="0 31 59 90 120 151 181 212 243 273 304 334"
+  days_end="31 59 90 120 151 181 212 243 273 304 334 365"
+
+  # last month saved in model files
+  mon_last=`expr $mon + $months_run_gcm - 1`
+
+  # determine the first kount of the GCM file
+  if [ "$parallel_io" = "on" ] ; then
+    getstep GCM/OUTGCM_0 kount_file
+  else
+    getstep GCM kount_file
+  fi
+  kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
+
+  # split multi-month files into monthly files (do it in parallel)
+  for m in `seq $mon 1 $mon_last` ; do
+    m=`echo $m | awk '{printf "%02d",$1}'`
+
+    # determine the first and last kount of the month $m
     day0=`echo $days_start | cut -f$mon -d' '`
     day1=`echo $days_start | cut -f$m   -d' '`
     day2=`echo $days_end   | cut -f$m   -d' '`
     kount1=`echo $kount0 $day1 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
     kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
-  fi
 
-  release gs ss
-  if [ -d GCM ] ; then
-    # GCM is a directory. Join tiles.
-    cd GCM
-    chmod u+w .
-    if [ $months_run_gcm -eq 1 ] ; then
-      joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
-    else
-      # select 1 month from each GCM tile (do it in parallel)
-      OUTGCM_List_m=""
+    if [ "$parallel_io" = "on" ] ; then
+      cd $pwd/GCM
+      chmod u+w .
+      mkdir -p $pwd/GCM/$m
+      # select 1 month from each GCM tile
       for f in `cat OUTGCM_List` ; do
-	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > .ccc_cards_$f
-	gcmrcpy${FLTEXTNSN} $f $f$m input=.ccc_cards_$f &
-	OUTGCM_List_m="$OUTGCM_List_m $f$m"
+	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}${f}
+	gcmrcpy${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} &
       done
-      wait
-      joinpio${FLTEXTNSN} $pwd/OUTGCM $OUTGCM_List_m
-      rm $OUTGCM_List_m
-    fi
-    cd $pwd
-    touch -r GCM/OUTGCM_0 GCM
-    ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
-    rm OUTGCM
-  else
-    if [ $months_run_gcm -eq 1 ] ; then
-      ${pakgcm}${FLTEXTNSN} GCM ss gs
     else
       # select 1 month from GCM file
-      echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" | ccc gcmrcpy${FLTEXTNSN} GCM GCM$m
-      ${pakgcm}${FLTEXTNSN} GCM$m ss gs
+      echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}
+      gcmrcpy${FLTEXTNSN} GCM GCM$m input=ic.gcmrcpy${m} &
     fi
+  done
+  wait
+  cd $pwd
+
+  # join GCM tiles
+  if [ "$parallel_io" = "on" ] ; then
+    for m in `seq $mon 1 $mon_last` ; do
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      cd $pwd/GCM/$m
+      joinpio${FLTEXTNSN} $pwd/GCM$m `cat $pwd/GCM/OUTGCM_List` &
+    done
+    wait
   fi
-  
+  cd $pwd
+
+  # repack
+  for m in `seq $mon 1 $mon_last` ; do
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    release gs$m ss$m
+    ${pakgcm}${FLTEXTNSN} GCM$m ss$m gs$m &
+  done
+  wait
+
   # merge data description and model output records
-  release NEWGS
-  ccc xsave dummy datadesc gs NEWGS << CARD
-C*XSAVE       DATA DESCRIPTION
-C
-C*XSAVE       MODEL OUTPUT
-C
-CARD
+  for m in `seq $mon 1 $mon_last` ; do
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    release newgs$m newss$m
+    xsave dummy datadesc gs$m newgs$m input=ic.xsave output=xsave.output &
+    xsave dummy datadesc ss$m newss$m input=ic.xsave output=xsave.output &
+  done # months
+  wait
 
-  release NEWSS
-ccc xsave dummy datadesc ss NEWSS << CARD
-C*XSAVE       DATA DESCRIPTION
-C
-C*XSAVE       MODEL OUTPUT
-C
-CARD
-
-  # assign the same date to gs and ss files from the source GCM file
-  touch -r GCM NEWGS NEWSS
-
-  # save gs and ss files
-  save   NEWGS mc_${runid}_${year}_m${m}_gs
-  save   NEWSS mc_${runid}_${year}_m${m}_ss
-
-  if [ -s OTM ] ; then
-  if [ -d OTM ] ; then
-    # OTM is a directory. Join tiles.
-    cd OTM
-    chmod u+w .
-    if [ $months_run_gcm -eq 1 ] ; then
-      joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
+  # reset date and save
+  for m in `seq $mon 1 $mon_last` ; do
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    if [ "$parallel_io" = "on" ] ; then
+      touch -r GCM/OUTGCM_0 newgs$m newss$m
     else
-      # select 1 month from each TM tile (do it in parallel)
-      OUTTM_List_m=""
-      for f in `cat OUTTM_List` ; do
-	echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > .ccc_cards_$f
-	ccc select${FLTEXTNSN} $f $f$m input=.ccc_cards_$f &
-	OUTTM_List_m="$OUTTM_List_m $f$m"
+      touch -r GCM newgs$m newss$m
+    fi
+    # save gs and ss files
+    save   newgs$m mc_${runid}_${year}_m${m}_gs
+    save   newss$m mc_${runid}_${year}_m${m}_ss
+  done
+
+  # CTEM files (if exist)
+  if [ -s $pwd/OTM ] ; then
+
+    # split multi-month files into monthly files (do it in parallel)
+    for m in `seq $mon 1 $mon_last` ; do
+      m=`echo $m | awk '{printf "%02d",$1}'`
+
+      if [ "$parallel_io" = "on" ] ; then
+	cd $pwd/OTM
+	chmod u+w .
+	mkdir -p $pwd/OTM/$m
+	# select 1 month from each TM tile
+	for f in `cat OUTTM_List` ; do
+	  echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m}${f}
+	  ccc select${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} &
+	done
+      else
+	# select 1 month from OTM file
+	echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m}
+	ccc select${FLTEXTNSN} OTM input=ic.gcmrcpy${m}${f} OTM$m &
+      fi
+    done
+    wait
+    cd $pwd
+
+    # join OTM tiles
+    if [ "$parallel_io" = "on" ] ; then
+      for m in `seq $mon 1 $mon_last` ; do
+	m=`echo $m | awk '{printf "%02d",$1}'`
+	cd $pwd/OTM/$m
+	joinpio${FLTEXTNSN} $pwd/OTM$m `cat $pwd/OTM/OUTTM_List` &
       done
       wait
-      joinpio${FLTEXTNSN} $pwd/OUTTM $OUTTM_List_m
-      rm $OUTTM_List_m
     fi
     cd $pwd
-    touch -r OTM/OUTTM_0 OTM
-    release dummyss NEWTM
-    ${pakgcm}${FLTEXTNSN} OUTTM dummyss NEWTM
-    rm OUTTM
-  else
-    release dummyss NEWTM
-    if [ $months_run_gcm -eq 1 ] ; then
-      ${pakgcm}${FLTEXTNSN} OTM dummyss NEWTM
-    else
-      # select 1 month from GCM file
-      echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" | ccc select${FLTEXTNSN} OTM OTM$m
-      ${pakgcm}${FLTEXTNSN} OTM$m dummyss NEWTM
-      rm OTM$m
-    fi
-  fi
+    
+    # repack
+    for m in `seq $mon 1 $mon_last` ; do
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      release dummyss$m newtm$m
+      ${pakgcm}${FLTEXTNSN} OTM$m dummyss$m newtm$m &
+    done
+    wait
 
-  # assign the date to tm files from the source OTM file
-  touch -r OTM NEWTM
-
-  # save tm files
-  save   NEWTM mc_${runid}_${year}_m${m}_tm
-  fi
-done
+    # reset date and save
+    for m in `seq $mon 1 $mon_last` ; do
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      if [ "$parallel_io" = "on" ] ; then
+	touch -r OTM/OUTTM_0 newtm$m
+      else
+	touch -r OTM newtm$m
+      fi
+      # save tm files
+      save   newtm$m mc_${runid}_${year}_m${m}_tm
+    done
+  fi # ! -s OTM
+fi # multi-month if
 
 # delete GCM,INV,PAR files
-delete GCM 
-delete INV 
+delete GCM
+delete INV
 delete PAR
 delete OTM na
 
