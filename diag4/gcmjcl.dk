@@ -832,13 +832,13 @@ access_prefix='raccess'; . access_looper.cdk # Access "raccess01,...,raccess99" 
 if [ ! -s AN ] ; then 
   access AN \${model}an 
 fi
-# ##############################################################################
-# ONLY temporary for NEMO/LIM2 testing until have lakes included, at which point
-# FLAK is obtained from FLAKROW in code!
-if [ ! -s LAKEFILE ] ; then 
-  access LAKEFILE uva_lake_frac_t63_from_jos_aug_2016 na
-fi
-# ##############################################################################
+# # ##############################################################################
+# # ONLY temporary for NEMO/LIM2 testing until have lakes included, at which point
+# # FLAK is obtained from FLAKROW in code!
+# if [ ! -s LAKEFILE ] ; then 
+#   access LAKEFILE uva_lake_frac_t63_from_jos_aug_2016 na
+# fi
+# # ##############################################################################
 
 # Note that the two following if-statements will potentially merged at some point
 # to make a consistent method to ingest boundary conditions.
