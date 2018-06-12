@@ -221,7 +221,7 @@ pardef(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEG OBEX HFS HFL BWG OBWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO"
       if [ "$rtdssvars" = "on" ] ; then
         ssvars="TEMP ES TMPN ESN TMPR ESR"
       else
@@ -5903,40 +5903,41 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
 
         fi # $iCO2
 
-# # ------------------------------------ annual global ECO2
+# ------------------------------------ annual global ECO2
 
-#         x="ECO2"
-#         if [ -s gs${x}01 ] ; then
-# #                                      find annual mean and global average
-#         timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-#         globavg tavg${x} _ gtavg
-# #                                      convert ECO2 from Kg CO2 m-2 sec-1 to Pg C/year
-# #                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482.
-#         echo "C*XLIN    4390152482" | ccc xlin gtavg gtgs$x
+        x="ECO2"
+        if [ -s gs${x}01 ] ; then
+#                                      find annual mean and global average
+        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        globavg tavg${x} _ gtavg
+#                                      convert ECO2 from Kg CO2 m-2 sec-1 to Pg C/year
+#                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482.
+        echo "C*XLIN    4390152482" | ccc xlin gtavg gtgs$x
 
-#         rtdlist_ann="$rtdlist_ann gtgs$x"
-#         echo "C*XFIND       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-#         echo "C*XSAVE       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
-# NEWNAM     ECO2" >> ic.xsave_ann
-#       fi
+        rtdlist_ann="$rtdlist_ann gtgs$x"
+        echo "C*XFIND       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       ANTHROPOGENIC EMISSIONS (PG C/YR)            (ANN ${year_rtdiag_start}-${year})
+NEWNAM     ECO2" >> ic.xsave_ann
+	fi 
 
-# # ------------------------------------ annual global FCOO
+# ------------------------------------ annual global FCOO
 
-#         x="FCOO"
-#         if [ -s gs${x}01 ] ; then
-# #                                      find annual mean and global integral
-#         timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-#         globavw tavg${x} bda0 _ _ _ gtint
-# #                                      convert mol C sec-1 to Pg C/year
-# #                                      x 365 day * 86400 sec x 12.011 / 10^15 = 3.7878E-7
-# #                                      x -1 to make it +ve downward
-#         echo "C*XLIN    -3.7878E-7" | ccc xlin gtint gtgs$x
+        x="FCOO"
+        if [ -s gs${x}01 ] ; then
+#                                      find annual mean and global integral
+        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        globavg tavg${x} _ gtavg ocean_frac
+#                                      convert CO2 FLUX from Kg CO2 m-2 sec-1 to Pg C/year
+#                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482
+        echo "C*XLIN    4390152482" | ccc xlin gtavg gtgs${x}
+#                                      scale to the ocean area
+	gmlt gtgs${x} ocean_favg gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
-#         rtdlist_ann="$rtdlist_ann gtgs$x"
-#         echo "C*XFIND       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-#         echo "C*XSAVE       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${year})
-# NEWNAM     FCOO" >> ic.xsave_ann
-#         fi
+        rtdlist_ann="$rtdlist_ann gtgs$x"
+        echo "C*XFIND       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       OCEAN-ATMOS CO2 FLUX (PG C/YR)               (ANN ${year_rtdiag_start}-${year})
+NEWNAM     FCOO" >> ic.xsave_ann
+        fi
 
         fi # $m=12
       fi # CarbA=on
