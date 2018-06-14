@@ -5875,18 +5875,18 @@ NEWNAM     $x" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total sulfate dry deposition (kg/m2/sec): DD6
+# ------------------------------------ Total sulfate dry deposition (kg S/m2/sec): DD6
         x="DD6"
         if [ -s gs${x}01 ] ; then
           timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
           globavg tgs${x} _ gtgs${x}
           rtdlist_ann="$rtdlist_ann gtgs${x}"
-          echo "C*XFIND       TOTAL SULFATE DRY DEPOSITION (KG/M2/S)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-          echo "C*XSAVE       TOTAL SULFATE DRY DEPOSITION (KG/M2/S)       (ANN ${year_rtdiag_start}-${year})
+          echo "C*XFIND       TOTAL SULFATE DRY DEPOSITION (KG S/M2/S)     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE DRY DEPOSITION (KG S/M2/S)     (ANN ${year_rtdiag_start}-${year})
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total sulfate in-cloud oxidation (kg/m2/sec): TSCO = SLO3+SLHP+SDO3+SDHP+SSO3+SSHP
+# ------------------------------------ Total sulfate in-cloud oxidation (kg S/m2/sec): TSCO = SLO3+SLHP+SDO3+SDHP+SSO3+SSHP
         x="TSCO"
 	xs="SLO3 SLHP SDO3 SDHP SSO3 SSHP"
 	x1=`echo $xs | cut -f1 -d' '`
@@ -5901,19 +5901,19 @@ NEWNAM     $x" >> ic.xsave_ann
 	    fi
 	  done
           rtdlist_ann="$rtdlist_ann gtgs${x}"
-          echo "C*XFIND       TOTAL SULFATE IN-CLOUD OXIDATION (KG/M2/S)   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-          echo "C*XSAVE       TOTAL SULFATE IN-CLOUD OXIDATION (KG/M2/S)   (ANN ${year_rtdiag_start}-${year})
+          echo "C*XFIND       TOTAL SULFATE IN-CLOUD OXIDATION (KG S/M2/S) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE IN-CLOUD OXIDATION (KG S/M2/S) (ANN ${year_rtdiag_start}-${year})
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total sulfate clear-sky oxidation (kg/m2/sec): DOX4
+# ------------------------------------ Total sulfate clear-sky oxidation (kg S/m2/sec): DOX4
         x="DOX4"
         if [ -s gs${x}01 ] ; then
           timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
           globavg tgs${x} _ gtgs${x}
           rtdlist_ann="$rtdlist_ann gtgs${x}"
-          echo "C*XFIND       TOTAL SULFATE CLEAR-SKY OXIDATION (KG/M2/S)  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-          echo "C*XSAVE       TOTAL SULFATE CLEAR-SKY OXIDATION (KG/M2/S)  (ANN ${year_rtdiag_start}-${year})
+          echo "C*XFIND       TOTAL SULFATE CLEAR-SKY OXIDATION (KG S/M2/S)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE CLEAR-SKY OXIDATION (KG S/M2/S)(ANN ${year_rtdiag_start}-${year})
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
