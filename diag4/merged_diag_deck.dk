@@ -2014,6 +2014,49 @@ rm -rf $pwd/tmp.sfctile.dk ; mkdir -p $pwd/tmp.sfctile.dk ; cd $pwd/tmp.sfctile.
 cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.sfctile.dk
 #========= sfctile.dk end =====================================
 
+#========= xtradust_bulk.dk start ===================================
+rm -rf $pwd/tmp.xtradust_bulk.dk ; mkdir -p $pwd/tmp.xtradust_bulk.dk ; cd $pwd/tmp.xtradust_bulk.dk ; cp $pwd/Input_Cards .
+
+#                  xtradust_bulk       Y.PENG - Apr 30/12
+#   ---------------------------------- DUST RELATED ARRAY
+#                                      surface properties
+#                                      dust wind speed
+#                                      dust emission fluxes
+#
+
+.     ggfiles.cdk
+#   ----------------------------------
+#                                      surface properties
+ccc   select npakgg GUST VGFR SMFR ZSPD 
+#                                      dust wind speed 
+ccc   select npakgg DUWD DUST DUTH USMK
+#                                      dust emission fluxes
+ccc   select npakgg FALL FA10  FA2  FA1
+#
+      rm -f npakgg .npakgg_Link
+
+#  ---------------------------------- Compute and save statistics.
+      statsav GUST VGFR SMFR ZSPD DUWD DUST DUTH USMK \
+              FALL FA10 FA2  FA1  \
+              new_gp new_xp $stat2nd
+
+#   ---------------------------------- save results.
+      access oldgp ${flabel}gp
+      xjoin oldgp new_gp newgp
+      save newgp ${flabel}gp
+      delete oldgp
+
+      if [ "$rcm" != "on" ] ; then
+      access oldxp ${flabel}xp
+      xjoin oldxp new_xp newxp
+      save newxp ${flabel}xp
+      delete oldxp
+      fi
+
+
+cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.xtradust_bulk.dk
+#========= xtradust_bulk.dk end =====================================
+
 #========= tmstats.dk start ===================================
 rm -rf $pwd/tmp.tmstats.dk ; mkdir -p $pwd/tmp.tmstats.dk ; cd $pwd/tmp.tmstats.dk ; cp $pwd/Input_Cards .
 
@@ -2581,6 +2624,12 @@ SELECT     ABB1 ABB2 ABB3 ABB4 ABB5 ABBT ODBV
 SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME EXS1 EXS2 EXS3 EXS4
 SELECT     EXS5 EXST ODS1 ODS2 ODS3 ODS4 ODS5 ODST OFS1 OFS2 OFS3 OFS4 OFS5 OFST
 SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST ODSV
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME GUST VGFR SMFR ZSPD
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME DUWD DUST DUTH USMK
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME FALL FA10  FA2  FA1
 end_of_data
 
 . endjcl.cdk
