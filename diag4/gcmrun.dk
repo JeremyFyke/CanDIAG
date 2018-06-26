@@ -177,23 +177,19 @@ for month_counter in `seq $nrun -1 1` ; do
   #  ------------------------------- Save PAR file
 
   cp PAR  PARSAVE
-  save    PARSAVE ${model}par
+  save    PARSAVE ${model_rs}par
   release PARSAVE
 
   #  ------------------------------- Rename and save rs files
 
   release  OLDRS
   mv NEWRS OLDRS
-  if [ $month_counter -eq 1 -o "$keeprs" = 'on' ] ; then
-    save OLDRS ${model}rs_nmf
-  fi
+  save OLDRS ${model}rs_nmf
 
   if [ -s NEWTS ] ; then
     release  OLDTS
     mv NEWTS OLDTS
-    if [ $month_counter -eq 1 -o "$keeprs" = 'on' ] ; then
-      save OLDTS ${model}ts_nmf
-    fi
+    save OLDTS ${model}ts_nmf
   fi
 
   #  ----------------------------------- CanCPL postlude
