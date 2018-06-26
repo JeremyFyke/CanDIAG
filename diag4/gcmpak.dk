@@ -160,21 +160,29 @@ else
     kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
 
     if [ "$parallel_io" = "on" ] ; then
+      # GCM is a directory
       cd $pwd/GCM
       chmod u+w .
       mkdir -p $pwd/GCM/$m
       # select 1 month from each GCM tile
       for f in `cat OUTGCM_List` ; do
 	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}${f}
-	gcmrcpy${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} &
+	{ gcmrcpy${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m}${f} ; } &
       done
     else
       # select 1 month from GCM file
       echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}
-      gcmrcpy${FLTEXTNSN} GCM GCM$m input=ic.gcmrcpy${m} &
+      { gcmrcpy${FLTEXTNSN} GCM GCM$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m} ; } &
     fi
   done
   wait
+  # check that the exit status is 0 for all processes
+  for f in exit_status_gcmrcpy_GCM_* ; do
+    if [ `cat $f` != "0" ] ; then
+      echo "ERROR in gcmpak.dk: $f = `cat $f`"
+      exit 1
+    fi
+  done
   cd $pwd
 
   # join GCM tiles
@@ -182,9 +190,16 @@ else
     for m in `seq $mon 1 $mon_last` ; do
       m=`echo $m | awk '{printf "%02d",$1}'`
       cd $pwd/GCM/$m
-      joinpio${FLTEXTNSN} $pwd/GCM$m `cat $pwd/GCM/OUTGCM_List` &
+      { joinpio${FLTEXTNSN} $pwd/GCM$m `cat $pwd/GCM/OUTGCM_List` && status=$? || status=$? ; echo $status > exit_status_joinpio_GCM_${m} ; } &
     done
     wait
+    # check that the exit status is 0 for all processes
+    for f in exit_status_joinpio_GCM_* ; do
+      if [ `cat $f` != "0" ] ; then
+	echo "ERROR in gcmpak.dk: $f = `cat $f`"
+	exit 1
+      fi
+    done
   fi
   cd $pwd
 
@@ -192,9 +207,16 @@ else
   for m in `seq $mon 1 $mon_last` ; do
     m=`echo $m | awk '{printf "%02d",$1}'`
     release gs$m ss$m
-    ${pakgcm}${FLTEXTNSN} GCM$m ss$m gs$m &
+    { ${pakgcm}${FLTEXTNSN} GCM$m ss$m gs$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_GCM_${m} ; } &
   done
   wait
+  # check that the exit status is 0 for all processes
+  for f in exit_status_pakgcm_GCM_* ; do
+    if [ `cat $f` != "0" ] ; then
+      echo "ERROR in gcmpak.dk: $f = `cat $f`"
+      exit 1
+    fi
+  done
 
   # merge data description and model output records
   for m in `seq $mon 1 $mon_last` ; do
@@ -231,16 +253,21 @@ else
 	mkdir -p $pwd/OTM/$m
 	# select 1 month from each TM tile
 	for f in `cat OUTTM_List` ; do
-	  echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m}${f}
-	  ccc select${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} &
+	  { echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m}${f} ; ccc select${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_OTM_${m}${f} ; } &
 	done
       else
 	# select 1 month from OTM file
-	echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m}
-	ccc select${FLTEXTNSN} OTM input=ic.gcmrcpy${m}${f} OTM$m &
+	{ echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m} ; ccc select${FLTEXTNSN} OTM input=ic.gcmrcpy${m}${f} OTM$m && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_OTM_${m} ; } &
       fi
     done
     wait
+    # check that the exit status is 0 for all processes
+    for f in exit_status_gcmrcpy_OTM_* ; do
+      if [ `cat $f` != "0" ] ; then
+	echo "ERROR in gcmpak.dk: $f = `cat $f`"
+	exit 1
+      fi
+    done
     cd $pwd
 
     # join OTM tiles
@@ -248,7 +275,14 @@ else
       for m in `seq $mon 1 $mon_last` ; do
 	m=`echo $m | awk '{printf "%02d",$1}'`
 	cd $pwd/OTM/$m
-	joinpio${FLTEXTNSN} $pwd/OTM$m `cat $pwd/OTM/OUTTM_List` &
+	{ joinpio${FLTEXTNSN} $pwd/OTM$m `cat $pwd/OTM/OUTTM_List` && status=$? || status=$? ; echo $status > exit_status_joinpio_OTM_${m} ; } &
+      done
+      # check that the exit status is 0 for all processes
+      for f in exit_status_joinpio_OTM_* ; do
+	if [ `cat $f` != "0" ] ; then
+	  echo "ERROR in gcmpak.dk: $f = `cat $f`"
+	  exit 1
+	fi
       done
       wait
     fi
@@ -258,9 +292,16 @@ else
     for m in `seq $mon 1 $mon_last` ; do
       m=`echo $m | awk '{printf "%02d",$1}'`
       release dummyss$m newtm$m
-      ${pakgcm}${FLTEXTNSN} OTM$m dummyss$m newtm$m &
+      { ${pakgcm}${FLTEXTNSN} OTM$m dummyss$m newtm$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_OTM_${m} ; } &
     done
     wait
+    # check that the exit status is 0 for all processes
+    for f in exit_status_pakgcm_OTM_* ; do
+      if [ `cat $f` != "0" ] ; then
+	echo "ERROR in gcmpak.dk: $f = `cat $f`"
+	exit 1
+      fi
+    done
 
     # reset date and save
     for m in `seq $mon 1 $mon_last` ; do
