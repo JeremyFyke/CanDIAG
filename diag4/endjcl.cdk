@@ -25,7 +25,7 @@ if [ -s Input_Cards ] ; then
   fi
   rm -f atmpfile$$
 fi
-  HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; if [ \( "$HOSTIDf" = 'xc1' -o "$HOSTIDf" = 'xc2' \) -a `echo $HOSTID | sed -e 's/^xc.gpfs.*$/gpfs/'` != 'gpfs' -a "$noxaprun" != 'on' -a "$debug" != 'on' ] ; then XCPRFXD='aprun -n 1 -cc none ' ; if [ -n "$CCRNTMP_APRUN" -a "$CCRNTMP_APRUN" = '/tmp' ] ; then  CCRNTMP_APRUN_DIR="/tmp/tmp$$_$stamp" ; $XCPRFXD mkdir $CCRNTMP_APRUN_DIR ; fi ; else XCPRFXD='' ; fi 
+  HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ \( "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' \) -a "$noxaprun" != 'on' -a "$debug" != 'on' ] ; then XCPRFXD='aprun -n 1 -cc none ' ; if [ -n "$CCRNTMP_APRUN" -a "$CCRNTMP_APRUN" = '/tmp' ] ; then  CCRNTMP_APRUN_DIR="/tmp/tmp$$_$stamp" ; $XCPRFXD mkdir $CCRNTMP_APRUN_DIR ; fi ; else XCPRFXD='' ; fi 
 #  * Add the first two lines needed to each job script stored in filenames 
 #  * that begin with "Execute_Script" and run it. Note that the end_of_cat
 #  * is quoted in order to prevent shell variable expansion if this comdeck
