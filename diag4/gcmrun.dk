@@ -121,12 +121,12 @@ tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
 #  ----------------------------------- Loop over number of months.
 
 months_run=${months_run:-1}
-nrun=`expr $months / $months_run`
-if [ `expr $nrun * $months_run -lt $months ] ; then
-  nrun=`expr $nrun + 1`
+nruns=`expr $months / $months_run`
+if [ `expr $nruns * $months_run` -lt $months ] ; then
+  nruns=`expr $nruns + 1`
 fi
 months_sofar=$months_run
-for month_counter in `seq $nrun -1 1` ; do
+for month_counter in `seq $nruns -1 1` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
