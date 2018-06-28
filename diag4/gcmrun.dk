@@ -121,8 +121,12 @@ tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
 #  ----------------------------------- Loop over number of months.
 
 months_run=${months_run:-1}
-nrun=`expr $months / $months_run`
-for month_counter in `seq $nrun -1 1` ; do
+nruns=`expr $months / $months_run`
+if [ `expr $nruns * $months_run` -lt $months ] ; then
+  nruns=`expr $nruns + 1`
+fi
+months_sofar=$months_run
+for month_counter in `seq $nruns -1 1` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
@@ -207,18 +211,34 @@ for month_counter in `seq $nrun -1 1` ; do
   # setup for next month and adjust if necessary the "year" field:
 
   if [ $month_counter -gt 1 ] ; then
-    if [ "$crnt_monthd" -le 11 ] ; then
-      crnt_monthd=`expr $crnt_monthd + 1`
-    else
+    crnt_monthd=`expr $crnt_monthd + $months_run`
+    if [ "$crnt_monthd" -gt 12 ] ; then
+      crnt_monthd=`expr $crnt_monthd - 12` 
       crnt_year=`expr $crnt_year + 1`
-      crnt_monthd='1'
     fi
     crnt_monthd=` printf '%02d' $crnt_monthd`
     crnt_year=` printf "%04d" $crnt_year`
 
-    # adjust kfinal value for the next month
-    ndays_mon=`echo "31 28 31 30 31 30 31 31 30 31 30 31 31" | cut -f$crnt_monthd -d' '`
-    kfinal=`echo $kfinal $ndays_mon $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+    # adjust kfinal value for the next period. Do not exceed $months in total
+    months_sofar=`expr $months_sofar + $months_run`
+    echo months_sofar=$months_sofar
+    if [ $months_sofar -le $months ] ; then
+      crnt_monthe=`expr $crnt_monthd + $months_run`
+      echo crnt_monthe=$crnt_monthe
+    else
+      crnt_monthe=`expr $crnt_monthd + $months_sofar - $months`
+      echo crnt_monthe=$crnt_monthe
+      crnt_monthe=`expr $mon + $months`
+      echo crnt_monthe=$crnt_monthe
+    fi
+    cday1=`echo "0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730" | cut -f$crnt_monthd -d' '`
+    cday2=`echo "0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730" | cut -f$crnt_monthe -d' '`
+    echo cday1=$cday1
+    echo cday2=$cday2
+    ndays_run=`expr $cday2 - $cday1`
+    echo ndays_run=$ndays_run
+    kfinal=`echo $kfinal $ndays_run $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
+    echo kfinal=$kfinal
 
     # adjust model name
     model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
