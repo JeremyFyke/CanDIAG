@@ -2,7 +2,7 @@
 jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 . comjcl.cdk
 
-#cat > Execute_Script <<'end_of_script'
+cat > Execute_Script <<'end_of_script'
 
 pakrs=${pakrs:='pakrs2'}
 HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
