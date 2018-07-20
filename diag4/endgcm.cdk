@@ -98,8 +98,8 @@ Endgcm_Exit_Status=${Endgcm_Exit_Status=0} # set -e
 if [ "$coupled" = 'on' ] ; then (cat unit6_\* || : ) ; if [ "$debug" != 'on' ] ; then (\rm -f unit6_\* || : ) ; fi ; fi
 if [ "$OS" = 'AIX' -a "$mio" = onp -a -s "./mio_aix.stats"  ] ; then (echo "mio_aix.stats:" && echo "" && cat mio_aix.stats || : ) ; (\rm -f mio_aix.stats || : ) ; fi
 #  * Print out date and time.
-if [ -n "$LOADL_STEP_ID" ] ; then
- echo ; echo "                    End of $host job $LOADL_STEP_ID:" `date` ; echo
+if [ -n "$PBS_JOBID" ] ; then
+ echo ; echo "                    End of $host job $PBS_JOBID:" `date` ; echo
 else
  echo ; echo "                    End of $host job $job_id:" `date` ; echo
 fi
@@ -130,7 +130,7 @@ if [ ! -f $HOME/.queue/.crawork/$model.pak_string ] ; then
 # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
   if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
     if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-      if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; Qgeometry="${geometry}" ; Qnnode="${nnode}" ; Qphys_node="${phys_node}" ; export Qgeometry Qnnode Qphys_node
+      if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; Qgeometry="${geometry}" ; Qnnode="${nnode}" ; Qphys_node="${phys_node}" ; unset Qgeometry Qnnode Qphys_node ; #  export Qgeometry Qnnode Qphys_node
       submit3 ${crawork}_string JHOME=$JHOME continue log=$log oldiag=$oldiag $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$?
       if [ "$Submit_Exit" -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
       unset Qgeometry Qnnode Qtopdog Qpremtn
