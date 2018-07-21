@@ -87,6 +87,7 @@ printglb(){
 ccc   xfind filex subset << eor
 XFIND.      1 PMSL
 XFIND.      1 ST
+XFIND.      1 GT
 XFIND.      1 SRAD
 XFIND.      1 LRAD
 XFIND.      1 SH
@@ -389,6 +390,16 @@ ccg ggplot dif
     rm y x dif
 #
 #                                       screen temperature.
+    xfind filey y
+    xfind filex x
+    if [ "$obsdat" = "on" ] ; then
+      xlin x z
+    mv z x
+    fi
+    sub y x dif
+ccg ggplot dif
+    rm y x dif
+#                                       skin temperature.
     xfind filey y
     xfind filex x
     if [ "$obsdat" = "on" ] ; then
@@ -1059,12 +1070,34 @@ fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 if [ "$colourplots" != "on" ] ; then
 GGPLOT  ST         0 NEXT    1    0        1.      -50.       50.        1.0${b}8
-$run $days SCREEN TEMPERATURE ANOMALY [K]
+$run $days SCREEN TEMP. ANOMALY [K]
 else
 GGPLOT  ST         0 NEXT    13   0        1.      -50.       50.        1.0${b}8
-$run $days SCREEN TEMPERATURE ANOMALY [K]
-              7  187  184  181  140  151  154  157
-                 -5.       -3.       -1.        1.        3.        5.
+$run $days SCREEN TEMP. ANOMALY [K]
+              9  187  184  181  180  140  150  151
+                 154  157
+                 -5.       -3.       -1.      -0.5       0.5        1.        3.
+                  5.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        GT
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+ XLIN.            1.   -273.16
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT  GT         0 NEXT    1    0        1.      -50.       50.        1.0${b}8
+$run $days SKIN TEMP. ANOMALY [K]
+else
+GGPLOT  GT         0 NEXT    13   0        1.      -50.       50.        1.0${b}8
+$run $days SKIN TEMP. ANOMALY [K]
+              9  187  184  181  180  140  150  151
+                 154  157
+                 -5.       -3.       -1.      -0.5       0.5        1.        3.
+                  5.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND         PWAT

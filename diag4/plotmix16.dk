@@ -110,6 +110,7 @@ printglb(){
 # select subset of ERA fields to accelerate interpolation
 echo 'XFIND       1 PMSL
 XFIND       1 ST
+XFIND       1 GT
 XFIND       1 SRAD
 XFIND       1 LRAD
 XFIND       1 SH
@@ -211,6 +212,21 @@ ccg ggplot tcmap
     joinup plts ztst ztost
     xmplot plts
     rm tst ztst tost ztost plts
+#                                      skin temperature.
+    xfind gp tgt
+    zonavg tgt ztgt
+    printglb tgt dummy
+    rm tgt
+#                                       observed skin temperature
+    xfind era togtx
+    xlin togtx togt
+    zonavg togt ztogt
+    printglb togt dummy
+    rm togt togtx
+#                                      plot out skin temps.
+    joinup plts ztgt ztogt
+    xmplot plts
+    rm tgt ztgt togt ztogt plts
 #
 #   ---------------------------------- cloud and energy budget plots.
 #
@@ -765,6 +781,16 @@ XLIN              1.   -273.16
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XMPLOT  ST         0 NEXT    1      -50.       50.    1    2                   8
 $run $days MODEL,ERA(R) SCREEN TEMP.
+              2   99  100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN              1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT  GT         0 NEXT    1      -50.       50.    1    2                   8
+$run $days MODEL,ERA(R) SKIN TEMP.
               2   99  100
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND         RHC
