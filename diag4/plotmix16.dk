@@ -110,7 +110,7 @@ printglb(){
     nlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", $1}'`
 
 # select subset of ERA fields to accelerate interpolation
-echo 'XFIND       1 PMSL
+    echo 'XFIND       1 PMSL
 XFIND       1 ST
 XFIND       1 GT
 XFIND       1 DSNO
@@ -156,7 +156,7 @@ ccc select data_description flnd
     fpow zmil izmil
     globavg mo gmo
     globavg mil gmil
-    rm mi ml flnd sicn data_description
+    rm sicn data_description
 #
 #   ---------------------------------- pmsl.
 #
@@ -238,27 +238,29 @@ ccg ggplot tcmap
 #   ---------------------------------- snow mass
 
     xfind gp tsno
-    zonavg tsno ztsno
 ccg ggplot tsno
     printglb tsno dummy
-    rm tsno
-#                                      observed snow mass
+#                                      Blended obs snow mass
     xfind snow tosno
-    zonavg tosno ztosno
+#                                      replace missing with 0.
+    echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" | ccc fmskplt tosno tosno0 ; mv tosno0 tosno
 ccg ggplot tosno
     printglb tosno dummy
-    rm tosno
 #                                      ERA snow mass
     xfind era tedsno
     xlin tedsno tesno
-    zonavg tesno ztesno
 ccg ggplot tesno
     printglb tesno dummy
-    rm tesno
-#                                      plot out snow masses
-    joinup plts ztsno ztosno # ztesno
+#                                      plot out zonal snow masses over land
+    mlt tsno  flnd tsnol
+    mlt tosno flnd tosnol
+    mlt tesno flnd tesnol
+    zonavg tsnol  ztsno
+    zonavg tosnol ztosno
+    zonavg tesnol ztesno
+    joinup plts ztsno ztosno ztesno
     xmplot plts
-    rm tsno ztsno tosno ztosno ztesno plts
+    rm tsno tsnol ztsno tosno tosnol ztosno tesno tesnol ztesno plts
 #
 #   ---------------------------------- cloud and energy budget plots.
 #
@@ -831,10 +833,14 @@ if [ "$colourplots" != on ] ; then
 GGPLOT SNO         0 NEXT    1    0        1.        0.      500.       50.0${b}8
 $run $days SNOW MASS [KG/M2]
 else
-GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       50.0${b}8
+GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       -9.0${b}8
 $run $days SNOW MASS [KG/M2]
-              7  140  180  185  187  189  153  159
-                 20.       50.      100.      150.      300.      500.    99999.
+              8  140  180  185  187  189  153  157
+                 159
+                 10.       20.       50.      100.      150.      300.      500.
+             999999.
+                 10.       20.       50.      100.      150.      300.      500.
+               1000.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND  OBS    SNO
@@ -843,10 +849,14 @@ if [ "$colourplots" != on ] ; then
 GGPLOT SNO         0 NEXT    1    0        1.        0.      500.       50.0${b}8
 $run $days SNOW MASS OBS. [KG/M2]
 else
-GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       50.0${b}8
+GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       -9.0${b}8
 $run $days SNOW MASS OBS. [KG/M2]
-              7  140  180  185  187  189  153  159
-                 20.       50.      100.      150.      300.      500.    99999.
+              8  140  180  185  187  189  153  157
+                 159
+                 10.       20.       50.      100.      150.      300.      500.
+             999999.
+                 10.       20.       50.      100.      150.      300.      500.
+               1000.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND  ERA    DSNO
@@ -857,15 +867,19 @@ if [ "$colourplots" != on ] ; then
 GGPLOT SNO         0 NEXT    1    0        1.        0.      500.       50.0${b}8
 $run $days SNOW MASS ERA [KG/M2]
 else
-GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       50.0${b}8
+GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       -9.0${b}8
 $run $days SNOW MASS ERA [KG/M2]
-              7  140  180  185  187  189  153  159
-                 20.       50.      100.      150.      300.      500.    99999.
+              8  140  180  185  187  189  153  157
+                 159
+                 10.       20.       50.      100.      150.      300.      500.
+             999999.
+                 10.       20.       50.      100.      150.      300.      500.
+               1000.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-XMPLOT SNO         0 NEXT    1        0.      300.    1    2                   8
+XMPLOT SNO         0 NEXT    1        0.      300.    1    3                   8
 $run $days MODEL,OBS.(R),ERA(B) SNO MASS
-              2   99  100  120
+              3   99  100  120
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND         RHC
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
