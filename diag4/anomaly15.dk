@@ -82,6 +82,7 @@ printglb(){
       access cerescld  $ceres_cld        # Ceres climatology cloud
       access uwisc     $obsuwisc         # UWISC cloud liquid water path
       access uwiscm    $obsuwisc_msk     # UWISC mask
+      access snow      $obssnow          # SNOW mass data
 
 # select subset of ERA fields to accelerate interpolation
 ccc   xfind filex subset << eor
@@ -115,7 +116,7 @@ eor
       done
 
 # interpolate 1x1 degree datasets on shifted LAT/LON grid to the target resolution
-      for v in ceres ceresm cerescld uwisc uwiscm ; do
+      for v in ceres ceresm cerescld uwisc uwiscm snow ; do
       echo "LLAGG     $nlon$nlat   -5    0     1.E38       0.5       0.5    1" | ccc llagg $v $v.1 ; mv $v.1 $v
       done
 
@@ -167,12 +168,17 @@ ccg ggplot dif
     fi
 #
     sub y x dif
-ccg ggplot dif
+    div dif x rdif
+ccg ggplot  dif
+ccg ggplot rdif
 
     zonavg dif zdif
-    xmplot zdif
+    zonavg   y zy
+    div zdif zy rzdif
+    xmplot  zdif
+    xmplot rzdif
 
-    rm y x dif
+    rm y x dif zdif rzdif
 #
 #                                       total cloudiness.
     xfind filey y
@@ -782,7 +788,7 @@ if [ "$obsdat" = "on" ] ; then
 if [ "$gpcp" != "on" ] ; then
   XFIND.      PCP1
 else
-  XFIND.      PCPN
+  XFIND.      PCP
 fi
 else
 XFIND.        PCP
@@ -800,8 +806,21 @@ $run $days PRECIP ANOMALY [MM/DAY]
                 -10.       -6.       -2.        2.        6.       10.      100.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT PCP         0 NEXT    1 1  0      100.     -225.      225.       50.0${b}8
+$run $days PCP REL. ANOM. [%]
+else
+  GGPLOT.          0 NEXT    131  0      100.     -225.      225.       50.0${b}8
+$run $days PCP REL. ANOM. [%]
+              7  187  184  180  140  150  154  157
+               -175.      -75.      -25.       25.       75.      175.     9999.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XMPLOT PCP         0 NEXT    1       -5.        5.    1    1
 $run $days PRECIP ANOMALY [MM/DAY]
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT PCP         0 NEXT    1       -1.        1.    1    1
+$run $days PCP REL. ANOM. [FRAC]
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 if [ "$nocldo" = "off" ] ; then
   XFIND.      CLDO
