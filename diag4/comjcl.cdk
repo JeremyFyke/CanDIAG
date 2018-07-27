@@ -37,7 +37,7 @@ trap 'Cptr_Signal=$? ;
        exit $Cptr_Signal
       else
        ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
-       Job_Id_Cptr="$LOADL_STEP_ID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
+       Job_Id_Cptr="$PBS_JOBID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
        if [ -n "$LOADL_STEP_OUT" -a -f "$LOADL_STEP_OUT" -a "$LOADL_STEP_OUT" != "/dev/null" ] ; then
        #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$LOADL_STEP_OUT " | tee -a $HOME/problem_log | cat ;
         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " ; 
@@ -113,8 +113,8 @@ fi
  
 #  * Print out date and time.
 
-if [ -n "$LOADL_STEP_ID" ] ; then
- echo ; echo "                  Beginning of $host job $LOADL_STEP_ID:" `date` ; echo
+if [ -n "$PBS_JOBID" ] ; then
+ echo ; echo "                  Beginning of $host job $PBS_JOBID:" `date` ; echo
 else
  echo ; echo "                  Beginning of $host job $JOB_ID:" `date` ; echo
 fi

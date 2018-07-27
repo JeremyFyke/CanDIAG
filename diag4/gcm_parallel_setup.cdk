@@ -329,6 +329,12 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
  # -- abort with core dump upon internal MPI-related error encounter
  # export MPICH_ABORT_ON_ERROR=1 
 
+ # -- Potential workaround for hang in MPI_Init
+ export PMI_MMAP_SYNC_WAIT_TIME=180
+ export PMI_CONNECT_RETRIES=100
+
+ # export PMI_DEBUG=1
+
  #### === USEFUL
  # -- MPI Info 
  export MPICH_VERSION_DISPLAY=1
