@@ -126,8 +126,8 @@ elif [ -f "./.force_output_return" ] ; then
 fi
 
 #  * Print out date and time.
-if [ -n "$LOADL_STEP_ID" ] ; then
- echo ; echo "                    End of $host job $LOADL_STEP_ID:" `date` ; echo
+if [ -n "$PBS_JOBID" ] ; then
+ echo ; echo "                    End of $host job $PBS_JOBID:" `date` ; echo
 else
  echo ; echo "                    End of $host job $job_id:" `date` ; echo
 fi

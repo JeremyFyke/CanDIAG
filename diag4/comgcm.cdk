@@ -42,7 +42,7 @@ trap 'Cptr_Signal=$? ;
       #if [ -n "${LOADL_STEP_ID}" -a -d /fs/dev/crb/LAPI_TRACE_DIR/. ] ; then
       # ls -ld /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.*  || :
       #fi ;
-       Job_Id_Cptr="$LOADL_STEP_ID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
+       Job_Id_Cptr="$PBS_JOBID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
        if [ -n "$LOADL_STEP_OUT" -a -f "$LOADL_STEP_OUT" -a "$LOADL_STEP_OUT" != "/dev/null" ] ; then
         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$LOADL_STEP_OUT " | tee -a $HOME/problem_log | cat ;
         Output_Cptr="$LOADL_STEP_OUT" ;
@@ -134,8 +134,8 @@ fi
  
 #  * Print out date and time.
 
-if [ -n "$LOADL_STEP_ID" ] ; then
- echo ; echo "                  Beginning of $host job $LOADL_STEP_ID:" `date` ; echo
+if [ -n "$PBS_JOBID" ] ; then
+ echo ; echo "                  Beginning of $host job $PBS_JOBID:" `date` ; echo
 else
  echo ; echo "                  Beginning of $host job $JOB_ID:" `date` ; echo
 fi
@@ -286,12 +286,12 @@ cat <<'endcat' > setupdk
                     echo "poe function:  poe_xt_st=$poe_xt_st, date/time - `date`"
                     if [ -s '/users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log' ] ; then
                      if [ -s "./OUTINV" ] ; then
-                      echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${LOADL_STEP_ID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT ; attempting to continue job execution ..." | tee -a /users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log | tee -a $HOME/.queue/${model}_${host}_${stamp}_mpi_finalize_task0_hang_warning_note | cat
+                      echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${PBS_JOBID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT ; attempting to continue job execution ..." | tee -a /users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log | tee -a $HOME/.queue/${model}_${host}_${stamp}_mpi_finalize_task0_hang_warning_note | cat
                      else
-                      echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${LOADL_STEP_ID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT ; no data in OUTINV! ; attempting to continue job execution ..." | tee -a /users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log | tee -a $HOME/.queue/${model}_${host}_${stamp}_mpi_finalize_task0_hang_warning_note | cat
+                      echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${PBS_JOBID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT ; no data in OUTINV! ; attempting to continue job execution ..." | tee -a /users/tor/acrn/src/tmp/hadar_spica_related_problems/.problem_log | tee -a $HOME/.queue/${model}_${host}_${stamp}_mpi_finalize_task0_hang_warning_note | cat
                      fi
                     else
-                     echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${LOADL_STEP_ID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT " 
+                     echo "poe function: Likely MPI_FINALIZE task0 hang occurred for `whoami` on `hostname` at `date` ; JID=${PBS_JOBID} ; poe_xt_st=$poe_xt_st ; model=${model} ; pwd=`pwd` ; file=$LOADL_STEP_OUT " 
                     fi
                     if [ -s "./Switches" ] ; then
                      CpTr=`cat ./Switches | sed -n -e '/^g0 0/p'`
