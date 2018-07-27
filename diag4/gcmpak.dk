@@ -29,11 +29,20 @@ C
 C*XSAVE       MODEL OUTPUT
 C" > ic.xsave
 
+# last month saved in model files
+mon_last=`echo $mon $months_run_gcm | awk '{printf "%02d",$1+$2-1}'`
+if [ $mon_last -gt 12 ] ; then
+  year_last=`echo $year | awk '{printf "%04d",$1+1}'`
+  mon_last=`echo $mon_last | awk '{printf "%02d",$1-12}'`
+else
+  year_last=$year
+fi
+
 # access GCM model files
 release GCM INV PAR
-access  INV mc_${runid}_${year}_m${mon}_inv
-access  PAR mc_${runid}_${year}_m${mon}_par
 access  GCM mc_${runid}_${year}_m${mon}_gcm
+access  INV mc_${runid}_${year}_m${mon}_inv
+access  PAR mc_${runid}_${year_last}_m${mon_last}_par
 
 # access CTEM model files
 release OTM
@@ -136,9 +145,6 @@ else
   days_month="31 28 31 30 31 30 31 31 30 31 30 31 31"
   days_start="0 31 59 90 120 151 181 212 243 273 304 334"
   days_end="31 59 90 120 151 181 212 243 273 304 334 365"
-
-  # last month saved in model files
-  mon_last=`expr $mon + $months_run_gcm - 1`
 
   # determine the first kount of the GCM file
   if [ "$parallel_io" = "on" ] ; then
