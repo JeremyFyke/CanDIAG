@@ -1,12 +1,16 @@
 #comdeck gcm_access_extra
 #
 # 
-#                                                       
+#                                      ML - Jun 13/18. Add "OXI" and "CHEM"
+#                                           so that data read from these files
+#                                           and not the AN file.                 
 #            gcm_access_extra          FM - Jul 18/13 --------- gcm_access_extra
 
 #  ----------------------------------- Handles "access" of extra files used by
 #                                      GCM.
 
+ [ -n "$oxi"           -a ! -s "OXI"          ] && access OXI          $oxi
+ [ -n "$llchem"        -a ! -s "CHEM"         ] && access CHEM         $llchem
  [ -n "$lltrans"       -a ! -s "TRANS"        ] && access TRANS        $lltrans
  [ -n "$solvarfile"    -a ! -s "SOLVAR"       ] && access SOLVAR       $solvarfile
  [ -n "$vtaufile"      -a ! -s "VTAU"         ] && access VTAU         $vtaufile

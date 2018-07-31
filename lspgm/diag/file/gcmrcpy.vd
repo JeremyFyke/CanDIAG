@@ -1,0 +1,93 @@
+      PROGRAM GCMRCPY
+C     PROGRAM GCMRCPY(XIN,       XOUT,       INPUT,       OUTPUT,        )      B2
+C    1          TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
+C     ---------------------------------------------------------                 B2
+C                                                                               B2
+C     MAY 7 2018  - S.KHARIN                                                    B2
+C                                                                               B2
+CGCMRCPY - COPY RECORDS FOR A GIVEN RANGE AND NAMES.                    1  1 C  B1
+C                                                                               B3
+CAUTHOR  - S.KHARIN                                                             B3
+C                                                                               B3
+CPURPOSE - COPY RECORDS FOR A GIVEN TIME RANGE AND START AND END NAMES.         B3
+C                                                                               B3
+CINPUT FILE...                                                                  B3
+C                                                                               B3
+C      XIN  = INPUT FILE.                                                       B3
+C                                                                               B3
+COUTPUT FILE...                                                                 B3
+C                                                                               B3
+C      XOUT = SELECTED RECORDS.                                                 B3
+C
+CINPUT PARAMETERS...
+C                                                                               B5
+C      N1     = FIRST TIME STEP TO BE COPIED                                    B5
+C      N2     = LAST TIME STEP TO BE COPIED                                     B5
+C      NAME1  = NAME TO START. IGNORED IF BLANK.                                B5
+C      NAME2  = NAME TO QUIT. IGNORED IF BLANK.                                 B5
+C                                                                               B5
+CEXAMPLE OF INPUT CARD...                                                       B5
+C                                                                               B5
+C* GCMRCPY         1    232723 PHIS PHIS                                        B5
+C-----------------------------------------------------------------------------
+C
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+      COMMON/ICOM/IBUF($BIJP10V$)
+      DATA MAXX/$BIJP10V$/
+C---------------------------------------------------------------------
+      NFF=4
+      CALL JCLPNT(NFF,1,2,5,6)
+      REWIND 1
+      REWIND 2
+C
+C     * READ N1,N2 AND NEWNAM FROM CARD.
+C
+      READ(5,5000,END=900) N1,N2,NAME1,NAME2                                    B4
+      WRITE(6,6000) N1,N2,NAME1,NAME2
+C
+C     * READ THE NEXT RECORD FROM FILE XIN.
+C
+      NRIN=0
+      NROUT=0
+      LCHECK1=1
+      IF(NAME1.EQ.NC4TO8("    "))LCHECK1=0
+      LCHECK2=1
+      IF(NAME2.EQ.NC4TO8("    "))LCHECK2=0
+ 150  CALL FBUFFIN(1,IBUF,MAXX,K,LEN)
+      IF(K.GE.0) GO TO 200
+      IF(NRIN.EQ.0) CALL PRTLAB(IBUF)
+      NRIN=NRIN+1
+
+      IF(IBUF(2).LT.N1)GOTO 150
+      IF(IBUF(2).GT.N2)GOTO 200
+
+      IF(IBUF(2).EQ.N1.AND.LCHECK1.EQ.1.AND.IBUF(3).NE.NAME1)THEN
+        GOTO 150
+      ELSE
+        LCHECK1=0
+      ENDIF
+      IF(IBUF(2).EQ.N2.AND.LCHECK2.EQ.1.AND.IBUF(3).EQ.NAME2)THEN
+        GOTO 200
+      ENDIF
+
+      CALL FBUFOUT(2,IBUF,LEN,K)
+      NROUT=NROUT+1
+      GOTO 150
+
+ 200  CONTINUE
+
+      IF(NRIN.EQ.0.OR.NROUT.EQ.0) CALL             XIT('GCMRCPY',-1)
+      CALL PRTLAB(IBUF)
+      WRITE(6,6010)NRIN,NROUT
+      CALL                                         XIT('GCMRCPY',0)
+C
+C     * E.O.F. ON INPUT.
+C
+  900 CALL                                         XIT('GCMRCPY',-2)
+C---------------------------------------------------------------------
+ 5000 FORMAT(10X,2I10,2(1X,A4))                                                 B4
+ 6000 FORMAT('0 GCMRCPY RECORDS FROM N1 =',I10, ' TO N2 =',I10,
+     +       ', NAME1 = ',A4,', NAME2 = ',A4)
+ 6010 FORMAT('0 GCMRCPY READ ',I10,' AND COPIED ',I10,' RECORDS.')
+      END

@@ -1,0 +1,104 @@
+#comdeck inphys19
+#
+#
+#                  inphys19             ML. - Jun 11/18 - ML ------ inphys19
+#                                       - Remove copying "llchem" into AN
+#                                         since now read from in directly from model.
+#                                       - Similarly, remove code related to "oxi"
+#                                         since now also read in directly from model.
+#   ----------------------------------- Preparation of grid fields for GCM19
+#                                       startup. Based on earlier Unix script
+#                                       inphys18 except:
+#                                       - Reads in new inland lake files
+#                                         "flakr" and "flaku" and passes
+#                                         them into revised initg114.
+#                                       - Calls new initg14 which now
+#                                         reads in some parameters.
+#                                       - "licn" -> "gicn".
+
+# Restrict use of "inphys19" to  GCM15H+ or later model versions.
+
+if [ -n "$modver" ] ; then
+ tmp_modver=`echo $modver | sed -e 's/ *//g'`
+ case "$tmp_modver" in
+   gcm6u|gcm15[bcdefg]|gcm13[de]) touch haltit ;
+     echo "" ; echo " INPHYS19: Invalid modver (=$modver) setting!" ; echo "" ;
+    (echo "" ; echo " INPHYS19: Invalid modver (=$modver) setting!" ; echo "") >> haltit ;
+    exit 1 ;;
+                              *) : ;;
+ esac
+else
+  echo "" ; echo " INPHYS19: Sorry, 'modver' must have a valid setting!" ; echo ""
+  touch haltit
+ (echo "" ; echo " INPHYS19: Sorry, 'modver' must have a valid setting!" ; echo "") >> haltit
+ exit 2
+fi
+
+# Ensure proper "ioztyp" setting and setup accordingly in "INOZM" 
+# the proper program name to call further down.
+
+if [ -n "$ioztyp" ] ; then
+ tmp_ioztyp=`echo $ioztyp | sed -e 's/ *//g'`
+ case "$tmp_ioztyp" in 
+  1) INOZM='inoz6m' ;;
+  2) INOZM='inoz7m' ;;
+  3) INOZM='inoz8m' ;;
+  4) INOZM='inoz9m' ;;
+  5) INOZM='inozam' ;;
+  *) echo "" ; echo " INPHYS19: Sorry, invalid ioztyp (=$ioztyp) setting!" ; echo "" ;
+     touch haltit ;
+     (echo "" ; echo " INPHYS19: Sorry, invalid ioztyp (=$ioztyp) setting!" ; echo "") >> haltit ;
+     exit 3 ;;
+ esac
+else
+ echo "" ; echo " INPHYS19: Sorry, 'ioztyp' must have a valid setting!" ; echo ""
+ touch haltit
+ (echo "" ; echo " INPHYS19: Sorry, 'ioztyp' must have a valid setting!" ; echo "")  >> haltit
+ exit 4
+fi
+
+access veg $veg
+access lp_lr $llphys
+access ssti_lr $ssti
+access oz $oz
+access llo3 $oz_chem
+#
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+access sub $subfle
+access soci_in $soci
+access flakr $flakr
+access flaku $flaku
+
+# Run look-up table program on high-res veg data.
+
+lpcrev2 veg fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn
+
+# Extrapolate low-res (1x1) to high-res.
+
+echo '  BOXL2HR.   12' | ccc boxl2hr ssti_lr ssti
+rm ssti_lr
+
+echo '  BOXL2HR.   12' | ccc boxl2hr lp_lr lpx
+rm lp_lr  
+
+# ll initialization.
+
+cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn >> ground_in
+rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn
+#
+icntrld gp spphis control input=icntrl.dat   
+echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr ground_in ground 
+
+echo "  LLAGG.  $lonsl$nlat    1    1" | ccc llagg llo3 o3 
+echo "  NEWNAM.   O3C" | ccc newnam o3 o3c 
+
+# ozone.
+
+${INOZM} control oz ozone
+
+# joinup all to create final AN.
+
+joinup AN ground ozone o3c
+rm lp ground ozone o3c o3
