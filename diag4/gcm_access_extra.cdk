@@ -1,6 +1,6 @@
 #comdeck gcm_access_extra
 #
-# 
+# Add emis_co2_file accessed as "EMCO2S". April 28/2018 - M.Lazare. 
 #                                                       
 #            gcm_access_extra          FM - Jul 18/13 --------- gcm_access_extra
 
@@ -11,6 +11,7 @@
  [ -n "$solvarfile"    -a ! -s "SOLVAR"       ] && access SOLVAR       $solvarfile
  [ -n "$vtaufile"      -a ! -s "VTAU"         ] && access VTAU         $vtaufile
  [ -n "$tropclim"      -a ! -s "TROPC"        ] && access TROPC        $tropclim
+ [ -n "$emis_co2_file" -a ! -s "EMCO2S"       ] && access EMCO2S       $emis_co2_file
  [ -n "$ghg_scenario"  -a ! -s "GHG_SCENARIO" ] && access GHG_SCENARIO $ghg_scenario
  [ -n "$oz_chem_trans" -a ! -s "HISTOZ_CHEM"  ] && access HISTOZ_CHEM  $oz_chem_trans
  [ -n "$oz_rad_trans"  -a ! -s "HISTOZ_RAD"   ] && access HISTOZ_RAD   $oz_rad_trans

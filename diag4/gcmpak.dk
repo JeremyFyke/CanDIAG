@@ -1,0 +1,90 @@
+#deck gcmpak
+jobname=gcmpak ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#
+#                  gcmpak              SK - FEB 01/18 ----- ------------ gcmpak
+#  ----------------------------------- Repack gcm,inv/par to gs and ss files
+
+
+# Packer executables
+pakrs=${pakrs:='pakrs2'}
+pakgcm=${pakgcm:='pakgcm9'}
+
+# Possibly, setup to use "float1" executables...
+if [ "$float1" = 'on' ] ; then
+  FLTEXTNSN='_float1'
+else
+  FLTEXTNSN=' '
+fi
+
+# access model files
+release GCM INV PAR
+access  GCM ${model1}gcm
+access  INV ${model1}inv
+access  PAR ${model1}par
+
+# split and repack GCM
+release gs ss
+${pakgcm}${FLTEXTNSN} GCM ss gs
+${pakrs}${FLTEXTNSN}  INV inv
+
+# merge INV and PAR records 
+joinup datadesc PAR inv
+release inv
+
+# merge data description and model output records
+release NEWGS
+ccc xsave dummy datadesc gs NEWGS << CARD
+C*XSAVE       DATA DESCRIPTION
+C
+C*XSAVE       MODEL OUTPUT
+C
+CARD
+
+release NEWSS
+ccc xsave dummy datadesc ss NEWSS << CARD
+C*XSAVE       DATA DESCRIPTION
+C
+C*XSAVE       MODEL OUTPUT
+C
+CARD
+
+# assign the same date to gs and ss files
+touch -r GCM NEWGS NEWSS
+
+# save gs and ss files
+save   NEWGS ${model1}gs
+save   NEWSS ${model1}ss
+
+#######################
+# access OTM model files
+release OTM
+access  OTM ${model1}otm na
+
+if [ -s OTM ] ; then
+  release fakess NEWTM
+  ${pakgcm}${FLTEXTNSN} OTM fakess NEWTM
+
+  # assign the same date to gs and ss files
+  touch -r OTM NEWTM
+
+  # save tm files
+  save   NEWTM ${model1}tm
+fi
+
+#######################
+# clean up
+release datadesc NEWGS NEWSS NEWTM
+
+# delete GCM,INV,PAR files
+delete GCM 
+delete INV 
+delete PAR
+delete OTM na
+
+end_of_script
+
+. endjcl.cdk

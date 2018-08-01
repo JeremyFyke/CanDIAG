@@ -1,6 +1,5 @@
 #comdeck delsplt
 # Remove old coupler "cm" and "gz" files, and add "tm" for CTEM.
-# Added "npakgz" part.
 #                  delsplt             sk - feb 03/09 - fm.
 #   ---------------------------------- Delete all directories with
 #                                      splitted variables.
@@ -16,13 +15,21 @@
        rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaksp
      fi
 
+     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktm ] ; then
+       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktm
+       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktm
+     fi
+
      if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktd ] ; then
        chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktd
        rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktd
      fi
+<<<<<<< HEAD
 
      if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktm ] ; then
        chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktm
        rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktm
      fi
+=======
+>>>>>>> origin/Surface_anthropogenic_emissions_in_AGCM
 #   ...................................................................delsplt
