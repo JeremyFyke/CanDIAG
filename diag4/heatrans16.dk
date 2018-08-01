@@ -6,6 +6,7 @@ cat > Execute_Script <<'end_of_script'
 #
 #
 #                  heatrans16          ml.
+#                             Jul 30/18- Remove OBEG for CMIP6.
 #                             Nov 14/17- Remove RES for CMIP6.
 #                             Jun 24/12- Include additional calculation
 #                                        of BEGA (xfind: FSG,FLG,HFS,PCP,PCPN).  
@@ -73,11 +74,6 @@ printglb(){
     txtplot input=dummy
     rm dummy
 
-#
-    xfind ggw obegw
-    xfind ggp obegp
-    xfind ggs obegs
-    xfind ggf obegf
 #
     xfind ggw begw
     xfind ggp begp
@@ -156,7 +152,7 @@ printglb(){
 #  ----------------------------- compute annual means
 #
     echo "ANNUAL MEANS" >> dummy
-    for v in baltx obeg beg balt obs_beg obs_balt ; do
+    for v in baltx beg balt obs_beg obs_balt ; do
       joinup ${v} ${v}w ${v}p ${v}s ${v}f
       echo "C* BINSML     4              4
 C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
@@ -182,11 +178,6 @@ C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
     rm fsga flga hfsa pcpa pcpna pcpra lata x1 x2 x3 x4 x5
     printglb abeg dummy
 
-#
-#  ------------------------------------ from now on, want to use obeg,
-#                                       rename obeg->beg for upward
-#                                       compatibility with old deck.
-    mv obega bega
 #
 #  ------------------------------------ make sea-land masks
 #                                       land and ocean separately

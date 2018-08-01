@@ -4,6 +4,7 @@ jobname=gsstats7 ; time=$gptime ; memory=$memory3
 
 cat > Execute_Script <<'end_of_script'
 
+# ml:                      - remove: FMI, OBEG and OBWG.
 # ml: based on gsstats6.dk - remove: CBGO and RES.
 # ml: based on gsstats5.dk - remove: GC.
 #                          - add: HSEA.
@@ -58,12 +59,10 @@ cat > Execute_Script <<'end_of_script'
 #  PWAT : precipitable water
 #   QFS : moisture flux
 #   BWG : fresh water flux (at ice-atmosphere interface above sea-ice)
-#  OBWG : fresh water flux (at ice-ocean interface below sea-ice)
 #    SQ : screen specific humidity
 #   SRH : screen relative humidity
 #  SRHN : screen daily-minimum relative humidity
 #  SRHX : screen daily-maximum relative humidity
-#   FMI : melt/freeze under sea-ice (in coupled models only)
 #
 #
 #  These are on model levels:
@@ -215,7 +214,6 @@ cat > Execute_Script <<'end_of_script'
 #  OLR : outgoing l/w radiation
 # OLRC : clear-sky outgoing l/w radiation
 #  BEG : net surface energy flux (at ice-atmosphere interface above sea-ice)
-# OBEG : net surface energy flux (at ice-ocean interface below sea-ice)
 #
 #   3) Near-surface quantities
 #
@@ -262,7 +260,7 @@ cat > Execute_Script <<'end_of_script'
 #                                     (the number of variables for one select call 
 #                                      must not exceed 86)
 
-    gsvars="UFS OUFS VFS OVFS BWG OBWG \
+    gsvars="UFS OUFS VFS OVFS BWG \
      PCP PCPC PCPN PWAT QFS SQ SU SV \
      CLD TACN CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
      FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
@@ -278,7 +276,7 @@ cat > Execute_Script <<'end_of_script'
 #                                      select another set of variables (do not exceed 86 vars!)
     gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
-     BEG OBEG ST STMX STMN SRH SRHN SRHX FMI SWA SWX SWXU SWXV FSSC CLDO FSLO \
+     BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
      WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
     GSVARS=`fmtselname $gsvars`
@@ -374,7 +372,7 @@ cat > Execute_Script <<'end_of_script'
 #  ----------------------------------- compute and save statistics.
 
     statsav UFS  OUFS VFS  OVFS TAUA OTAUA SU SV \
-            PCP  PCPC PCPN PWAT QFS  BWG  OBWG SQ \
+            PCP  PCPC PCPN PWAT QFS  BWG  SQ \
             SCLD RHC  TACN CLW  CIC  CLDT CLWT CICT \
             PBLH TCV  DR \
             FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN \
@@ -387,10 +385,10 @@ cat > Execute_Script <<'end_of_script'
             ZN   SMLT MV   TT   SIC  SICN \
             WTRN WTRG WTRV GTA  PSA \
             FSO  FSA  FLA  FSS  FSG  FLG  FDL  FSV  FSD  HFS  HFL \
-            BALT BALG BEG  OBEG \
+            BALT BALG BEG  \
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
-            SRH  SRHN SRHX FMI  SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
+            SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
