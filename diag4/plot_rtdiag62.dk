@@ -1,0 +1,3031 @@
+#deck plot_rtdiag62
+jobname=plot_rtdiag62; time=$stime ; memory=$memory1 ; 
+USRXBIN=/home/scrd101/bin_linux64_ar5 ;
+.  comjcl.cdk
+
+#  Cleaned by Slava on 26 Nov 2009
+#  now also includes moving averages
+#  add option for overlay/append 2 other experiments.
+
+cat > Execute_Script <<'end_of_script'
+
+    libncar plunit=$plunit
+
+    echo " RUN TIME DIAGNOSTICS V62:" > front_text
+
+    ##########################################
+    # check if variables are defined for RUN1
+    # runid
+    if [ -z "$run1" ] ; then
+      echo " *** Error in plot_rtdiag62.dk: run1 is undefined. ***"
+      exit 1
+    fi
+    # first year of run1
+    if [ -z "$yearf1" ] ; then
+      if [ -z "$year1" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearf1 is undefined. ***"
+        exit 1
+      else
+        yearf1="$year1"
+      fi
+    fi
+    # last year of run1
+    if [ -z "$yearl1" ] ; then
+      if [ -z "$year2" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearl1 is undefined. ***"
+        exit 1
+      else
+        yearl1="$year2"
+      fi
+    fi
+    # default iyear1, if not defined
+    if [ -z "$iyear1" ] ; then
+      if [ -z "$iyear" ] ; then
+        iyear1=$yearf1
+      else
+        iyear1=$iyear
+      fi
+    fi
+    # default prefix, if not defined
+    if [ -z "${uxxx_rtd}" ] ; then
+      if [ -z "${uxxx}" ] ; then
+        uxxx_rtd="sc"
+      else
+        uxxx_rtd=`echo "$uxxx" | sed -e 's/^m/s/'`
+      fi
+    fi
+    rtdfile1="${uxxx_rtd}_${run1}_${yearf1}_${yearl1}_rtd"
+    # default skip1 (number of years to skip at the beginning of run1)
+    if [ -z "$skip1" ] ; then
+      skip1=0
+    fi
+    iyear1=`expr $iyear1 + $skip1`
+    if [ -z "$cutend1" ] ; then
+      cutend1=0
+    fi
+
+    yearf1o=$iyear1 # yearf1 with offset
+    yearl1o=`expr $iyear1 + $yearl1 - $yearf1 - $skip1 - $cutend1` # yearl1 with offset
+    yearbo=$yearf1o # first year on the graphs
+    yeareo=$yearl1o # last year on the graphs
+
+    # headers
+    RUN1=`echo "${run1}" | tr '[a-z]' '[A-Z]'`
+    echo " ${RUN1} RUN (YEARS ${yearf1}-${yearl1})" >> front_text
+    echo "${yearl1}" > front_text2
+    so_far=`expr ${yearl1} - ${yearf1} + 1`
+    echo " ${RUN1} RUN (YEARS ${yearf1}-${yearl1}), ${so_far} YEARS." > front_text3
+    RUNS=$RUN1
+
+    # access 1st runtime diagnostics file
+    access expt1 $rtdfile1
+    if [ ! -s expt1 ] ; then
+      echo "Error: **** $rtdfile1 is empty! ****"
+      exit 1
+    fi
+
+    expts="1"
+    nyrs1=`expr $yearl1o - $yearf1o + 1`
+    nyrsmin=$nyrs1
+    nyrsmax=$nyrs1
+    firstyear1=`echo 1 | $AWK '{printf "%05d",$1}'`
+
+    echo "          1" | ccc repack expt1 expt11 ; mv expt11 expt1
+    yr1=`expr $skip1 + 1 | $AWK '{printf "%05d",$1}'`
+    yr2=`expr $yr1 + $nyrs1 - 1 | $AWK '{printf "%05d",$1}'`
+    echo "          ${yr1}${yr2}    1    1                        1" | ccc window expt1 expt11 ; mv expt11 expt1
+
+    #==================================================
+    # access 2nd runtime diagnostics file
+    if [ "$run2" ] ; then
+      # check if variables are defined for RUN2
+      # first year of run2
+      if [ -z "$yearf2" ] ; then
+        if [ -z "$year3" ] ; then
+          echo " *** Error in plot_rtdiag62.dk: yearf2 is undefined. ***"
+          exit 1
+        else
+          yearf2="$year3"
+        fi
+      fi
+      # last year of run2
+      if [ -z "$yearl2" ] ; then
+        if [ -z "$year4" ] ; then
+          echo " *** Error in plot_rtdiag62.dk: yearl2 is undefined. ***"
+          exit 1
+        else
+          yearl2="$year4"
+        fi
+      fi
+      # default iyear2, if not defined
+      if [ -z "$iyear2" ] ; then
+        iyear2=$yearf2
+      fi
+      # default prefix, if not defined
+      if [ -z "${uxxx_rtd2}" ] ; then
+        if [ -z "${uxxx2}" ] ; then
+          uxxx_rtd2=${uxxx_rtd}
+        else
+          uxxx_rtd2=`echo "$uxxx2" | sed -e 's/^m/s/'`
+        fi
+      fi
+      rtdfile2="${uxxx_rtd2}_${run2}_${yearf2}_${yearl2}_rtd"
+      # default skip2 (number of years to skip at the beginning of run2)
+      if [ -z "$skip2" ] ; then
+        skip2=0
+      fi
+      skip2p=`expr $skip2 + 1 | $AWK '{printf "%05d",$1}'`
+      iyear2=`expr $iyear2 + $skip2`
+      if [ -z "$cutend2" ] ; then
+        cutend2=0
+      fi
+
+      yearf2o=$iyear2 # yearf2 with offset
+      yearl2o=`expr $iyear2 + $yearl2 - $yearf2 - $skip2 - $cutend2` # yearl2 with offset
+      nyrs2=`expr $yearl2o - $yearf2o + 1`
+      firstyear2=`echo 1 | $AWK '{printf "%05d",$1}'`
+      if [ $yearf2o -lt $yearbo ] ; then
+        yearbo=$yearf2o
+      fi
+      if [ $yearl2o -gt $yeareo ] ; then
+        yeareo=$yearl2o
+      fi
+
+      # headers
+      RUN2=`echo "${run2}"|tr '[a-z]' '[A-Z]'`
+      echo " ${RUN2} RUN (YEARS ${yearf2}-${yearl2})" >> front_text
+      echo "${yearl2}" >> front_text2
+      so_far=`expr ${yearl2} - ${yearf2} + 1`
+      echo " ${RUN2} RUN (YEARS ${yearf2}-${yearl2}), ${so_far} YEARS." >> front_text3
+      RUNS="$RUNS $RUN2"
+
+      # access 2nd runtime diagnostics file
+      access expt2 $rtdfile2
+      if [ ! -s expt2 ] ; then
+        echo "Error: **** $rtdfile2 is empty! ****"
+        exit 1
+      fi
+      echo "          1" | ccc repack expt2 expt21 ; mv expt21 expt2
+      yr1=`expr $skip2 + 1 | $AWK '{printf "%05d",$1}'`
+      yr2=`expr $yr1 + $nyrs2 - 1 | $AWK '{printf "%05d",$1}'`
+      echo "          ${yr1}${yr2}    1    1                        1" | ccc window expt2 expt21 ; mv expt21 expt2
+
+      # select common superlabeled sets
+      ggstat expt1 | grep LABL | cut -c74-118 | sort > labels.expt1
+      ggstat expt2 | grep LABL | cut -c74-118 | sort > labels.expt2
+      comm -1 -2 labels.expt1 labels.expt2 > comm.expt12
+      cat comm.expt12 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf1}-${yearl1})/" > ic.xfind.expt1
+      cat comm.expt12 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf2}-${yearl2})/" > ic.xfind.expt2
+      xfind expt1 expt1.1 input=ic.xfind.expt1 ; mv expt1.1 expt1
+      xfind expt2 expt2.1 input=ic.xfind.expt2 ; mv expt2.1 expt2
+    fi
+
+    #==================================================
+    # access 3rd runtime diagnostics file
+    if [ "$run3" ] ; then
+      # check if variables are defined for RUN3
+      # first year run3
+      if [ -z "$yearf3" ] ; then
+        if [ -z "$year5" ] ; then
+          echo " *** Error in plot_rtdiag62.dk: yearf3 is undefined. ***"
+          exit 1
+        else
+          yearf3="$year5"
+        fi
+      fi
+      # last year run3
+      if [ -z "$yearl3" ] ; then
+        if [ -z "$year6" ] ; then
+          echo " *** Error in plot_rtdiag62.dk: yearl3 is undefined. ***"
+          exit 1
+        else
+          yearl3="$year6"
+        fi
+      fi
+      # default iyear3, if not defiend
+      if [ -z "$iyear3" ] ; then
+        iyear3=$yearf3
+      fi
+      # default prefix, if not defined
+      if [ -z "${uxxx_rtd3}" ] ; then
+        if [ -z "${uxxx3}" ] ; then
+          uxxx_rtd3=${uxxx_rtd}
+        else
+          uxxx_rtd3=`echo "$uxxx3" | sed -e 's/^m/s/'`
+        fi
+      fi
+      rtdfile3="${uxxx_rtd3}_${run3}_${yearf3}_${yearl3}_rtd"
+      # default skip3 (number of years to skip at the beginning of run3)
+      if [ -z "$skip3" ] ; then
+        skip3=0
+      fi
+      skip3p=`expr $skip3 + 1 | $AWK '{printf "%05d",$1}'`
+      iyear3=`expr $iyear3 + $skip3`
+      if [ -z "$cutend3" ] ; then
+        cutend3=0
+      fi
+
+      yearf3o=$iyear3 # yearf3 with offset
+      yearl3o=`expr $iyear3 + $yearl3 - $yearf3 - $skip3 - $cutend3` # yearl3 with offset
+      nyrs3=`expr $yearl3o - $yearf3o + 1`
+      firstyear3=`echo 1 | $AWK '{printf "%05d",$1}'`
+      if [ $yearf3o -lt $yearbo ] ; then
+        yearbo=$yearf3o
+      fi
+      if [ $yearl3o -gt $yeareo ] ; then
+        yeareo=$yearl3o
+      fi
+
+      # headers
+      RUN3=`echo "${run3}"|tr '[a-z]' '[A-Z]'`
+      echo " ${RUN3} RUN (YEARS ${yearf3}-${yearl3})" >> front_text
+      echo "${yearl3}" >> front_text2
+      so_far=`expr ${yearl3} - ${yearf3} + 1`
+      echo " ${RUN3} RUN (YEARS ${yearf3}-${yearl3}), ${so_far} YEARS." >> front_text3
+      RUNS="$RUNS $RUN3"
+
+      # access 3rd runtime diagnostics file
+      access expt3 $rtdfile3
+      if [ ! -s expt3 ] ; then
+        echo "Error: **** $rtdfile3 is empty! ****"
+        exit 1
+      fi
+      echo "          1" | ccc repack expt3 expt31 ; mv expt31 expt3
+      yr1=`expr $skip3 + 1 | $AWK '{printf "%05d",$1}'`
+      yr2=`expr $yr1 + $nyrs3 - 1 | $AWK '{printf "%05d",$1}'`
+      echo "          ${yr1}${yr2}    1    1                        1" | ccc window expt3 expt31 ; mv expt31 expt3
+
+      # select common superlabeled sets
+      ggstat expt1 | grep LABL | cut -c74-118 | sort > labels.expt1
+      ggstat expt3 | grep LABL | cut -c74-118 | sort > labels.expt3
+      comm -1 -2 labels.expt1 labels.expt3 > comm.expt13
+      cat comm.expt13 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf1}-${yearl1})/" > ic.xfind.expt1
+      cat comm.expt13 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf2}-${yearl2})/" > ic.xfind.expt2
+      cat comm.expt13 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf3}-${yearl3})/" > ic.xfind.expt3
+      xfind expt1 expt1.1 input=ic.xfind.expt1 ; mv expt1.1 expt1
+      xfind expt2 expt2.1 input=ic.xfind.expt2 ; mv expt2.1 expt2
+      xfind expt3 expt3.1 input=ic.xfind.expt3 ; mv expt3.1 expt3
+    fi
+
+    #==================================================
+    # access 4th runtime diagnostics file
+    if [ "$run4" ] ; then
+      # check if variables are defined for RUN4
+      # first year run4
+      if [ -z "$yearf4" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearf4 is undefined. ***"
+        exit 1
+      fi
+      # last year run4
+      if [ -z "$yearl4" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearl4 is undefined. ***"
+        exit 1
+      fi
+      # default iyear4, if not defiend
+      if [ -z "$iyear4" ] ; then
+        iyear4=$yearf4
+      fi
+      # default prefix, if not defined
+      if [ -z "${uxxx_rtd4}" ] ; then
+        if [ -z "${uxxx4}" ] ; then
+          uxxx_rtd4=${uxxx_rtd}
+        else
+          uxxx_rtd4=`echo "$uxxx4" | sed -e 's/^m/s/'`
+        fi
+      fi
+      rtdfile4="${uxxx_rtd4}_${run4}_${yearf4}_${yearl4}_rtd"
+      # default skip4 (number of years to skip at the beginning of run4)
+      if [ -z "$skip4" ] ; then
+        skip4=0
+      fi
+      skip4p=`expr $skip4 + 1 | $AWK '{printf "%05d",$1}'`
+      iyear4=`expr $iyear4 + $skip4`
+      if [ -z "$cutend4" ] ; then
+        cutend4=0
+      fi
+
+      yearf4o=$iyear4 # yearf4 with offset
+      yearl4o=`expr $iyear4 + $yearl4 - $yearf4 - $skip4 - $cutend4` # yearl4 with offset
+      nyrs4=`expr $yearl4o - $yearf4o + 1`
+      firstyear4=`echo 1 | $AWK '{printf "%05d",$1}'`
+      if [ $yearf4o -lt $yearbo ] ; then
+        yearbo=$yearf4o
+      fi
+      if [ $yearl4o -gt $yeareo ] ; then
+        yeareo=$yearl4o
+      fi
+
+      # headers
+      RUN4=`echo "${run4}"|tr '[a-z]' '[A-Z]'`
+      echo " ${RUN4} RUN (YEARS ${yearf4}-${yearl4})" >> front_text
+      echo "${yearl4}" >> front_text2
+      so_far=`expr ${yearl4} - ${yearf4} + 1`
+      echo " ${RUN4} RUN (YEARS ${yearf4}-${yearl4}), ${so_far} YEARS." >> front_text3
+      RUNS="$RUNS $RUN4"
+
+      # access 4rd runtime diagnostics file
+      access expt4 $rtdfile4
+      if [ ! -s expt4 ] ; then
+        echo "Error: **** $rtdfile4 is empty! ****"
+        exit 1
+      fi
+      echo "          1" | ccc repack expt4 expt41 ; mv expt41 expt4
+      yr1=`expr $skip4 + 1 | $AWK '{printf "%05d",$1}'`
+      yr2=`expr $yr1 + $nyrs4 - 1 | $AWK '{printf "%05d",$1}'`
+      echo "          ${yr1}${yr2}    1    1                        1" | ccc window expt4 expt41 ; mv expt41 expt4
+
+      # select common superlabeled sets
+      ggstat expt1 | grep LABL | cut -c74-118 | sort > labels.expt1
+      ggstat expt4 | grep LABL | cut -c74-118 | sort > labels.expt4
+      comm -1 -2 labels.expt1 labels.expt4 > comm.expt14
+      cat comm.expt14 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf1}-${yearl1})/" > ic.xfind.expt1
+      cat comm.expt14 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf2}-${yearl2})/" > ic.xfind.expt2
+      cat comm.expt14 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf3}-${yearl3})/" > ic.xfind.expt3
+      cat comm.expt14 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf4}-${yearl4})/" > ic.xfind.expt4
+      xfind expt1 expt1.1 input=ic.xfind.expt1 ; mv expt1.1 expt1
+      xfind expt2 expt2.1 input=ic.xfind.expt2 ; mv expt2.1 expt2
+      xfind expt3 expt3.1 input=ic.xfind.expt3 ; mv expt3.1 expt3
+      xfind expt4 expt4.1 input=ic.xfind.expt4 ; mv expt4.1 expt4
+    fi
+
+    #==================================================
+    # access 5th runtime diagnostics file
+    if [ "$run5" ] ; then
+      # check if variables are defined for RUN5
+      # first year run5
+      if [ -z "$yearf5" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearf5 is undefined. ***"
+        exit 1
+      fi
+      # last year run5
+      if [ -z "$yearl5" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearl5 is undefined. ***"
+        exit 1
+      fi
+      # default iyear5, if not defiend
+      if [ -z "$iyear5" ] ; then
+        iyear5=$yearf5
+      fi
+      # default prefix, if not defined
+      if [ -z "${uxxx_rtd5}" ] ; then
+        if [ -z "${uxxx5}" ] ; then
+          uxxx_rtd5=${uxxx_rtd}
+        else
+          uxxx_rtd5=`echo "$uxxx5" | sed -e 's/^m/s/'`
+        fi
+      fi
+      rtdfile5="${uxxx_rtd5}_${run5}_${yearf5}_${yearl5}_rtd"
+      # default skip5 (number of years to skip at the beginning of run5)
+      if [ -z "$skip5" ] ; then
+        skip5=0
+      fi
+      skip5p=`expr $skip5 + 1 | $AWK '{printf "%05d",$1}'`
+      iyear5=`expr $iyear5 + $skip5`
+      if [ -z "$cutend5" ] ; then
+        cutend5=0
+      fi
+
+      yearf5o=$iyear5 # yearf5 with offset
+      yearl5o=`expr $iyear5 + $yearl5 - $yearf5 - $skip5 - $cutend5` # yearl5 with offset
+      nyrs5=`expr $yearl5o - $yearf5o + 1`
+      firstyear5=`echo 1 | $AWK '{printf "%05d",$1}'`
+      if [ $yearf5o -lt $yearbo ] ; then
+        yearbo=$yearf5o
+      fi
+      if [ $yearl5o -gt $yeareo ] ; then
+        yeareo=$yearl5o
+      fi
+
+      # headers
+      RUN5=`echo "${run5}"|tr '[a-z]' '[A-Z]'`
+      echo " ${RUN5} RUN (YEARS ${yearf5}-${yearl5})" >> front_text
+      echo "${yearl5}" >> front_text2
+      so_far=`expr ${yearl5} - ${yearf5} + 1`
+      echo " ${RUN5} RUN (YEARS ${yearf5}-${yearl5}), ${so_far} YEARS." >> front_text3
+      RUNS="$RUNS $RUN5"
+
+      # access 5rd runtime diagnostics file
+      access expt5 $rtdfile5
+      if [ ! -s expt5 ] ; then
+        echo "Error: **** $rtdfile5 is empty! ****"
+        exit 1
+      fi
+      echo "          1" | ccc repack expt5 expt51 ; mv expt51 expt5
+      yr1=`expr $skip5 + 1 | $AWK '{printf "%05d",$1}'`
+      yr2=`expr $yr1 + $nyrs5 - 1 | $AWK '{printf "%05d",$1}'`
+      echo "          ${yr1}${yr2}    1    1                        1" | ccc window expt5 expt51 ; mv expt51 expt5
+
+      # select common superlabeled sets
+      ggstat expt1 | grep LABL | cut -c74-118 | sort > labels.expt1
+      ggstat expt5 | grep LABL | cut -c74-118 | sort > labels.expt5
+      comm -1 -2 labels.expt1 labels.expt5 > comm.expt15
+      cat comm.expt15 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf1}-${yearl1})/" > ic.xfind.expt1
+      cat comm.expt15 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf2}-${yearl2})/" > ic.xfind.expt2
+      cat comm.expt15 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf3}-${yearl3})/" > ic.xfind.expt3
+      cat comm.expt15 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf4}-${yearl4})/" > ic.xfind.expt4
+      cat comm.expt15 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf5}-${yearl5})/" > ic.xfind.expt5
+      xfind expt1 expt1.1 input=ic.xfind.expt1 ; mv expt1.1 expt1
+      xfind expt2 expt2.1 input=ic.xfind.expt2 ; mv expt2.1 expt2
+      xfind expt3 expt3.1 input=ic.xfind.expt3 ; mv expt3.1 expt3
+      xfind expt4 expt4.1 input=ic.xfind.expt4 ; mv expt4.1 expt4
+      xfind expt5 expt5.1 input=ic.xfind.expt5 ; mv expt5.1 expt5
+    fi
+
+    #==================================================
+    # access 6th runtime diagnostics file
+    if [ "$run6" ] ; then
+      # check if variables are defined for RUN6
+      # first year run6
+      if [ -z "$yearf6" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearf6 is undefined. ***"
+        exit 1
+      fi
+      # last year run6
+      if [ -z "$yearl6" ] ; then
+        echo " *** Error in plot_rtdiag62.dk: yearl6 is undefined. ***"
+        exit 1
+      fi
+      # default iyear6, if not defiend
+      if [ -z "$iyear6" ] ; then
+        iyear6=$yearf6
+      fi
+      # default prefix, if not defined
+      if [ -z "${uxxx_rtd6}" ] ; then
+        if [ -z "${uxxx6}" ] ; then
+          uxxx_rtd6=${uxxx_rtd}
+        else
+          uxxx_rtd6=`echo "$uxxx6" | sed -e 's/^m/s/'`
+        fi
+      fi
+      rtdfile6="${uxxx_rtd6}_${run6}_${yearf6}_${yearl6}_rtd"
+      # default skip6 (number of years to skip at the beginning of run6)
+      if [ -z "$skip6" ] ; then
+        skip6=0
+      fi
+      skip6p=`expr $skip6 + 1 | $AWK '{printf "%05d",$1}'`
+      iyear6=`expr $iyear6 + $skip6`
+      if [ -z "$cutend6" ] ; then
+        cutend6=0
+      fi
+
+      yearf6o=$iyear6 # yearf6 with offset
+      yearl6o=`expr $iyear6 + $yearl6 - $yearf6 - $skip6 - $cutend6` # yearl6 with offset
+      nyrs6=`expr $yearl6o - $yearf6o + 1`
+      firstyear6=`echo 1 | $AWK '{printf "%05d",$1}'`
+      if [ $yearf6o -lt $yearbo ] ; then
+        yearbo=$yearf6o
+      fi
+      if [ $yearl6o -gt $yeareo ] ; then
+        yeareo=$yearl6o
+      fi
+
+      # headers
+      RUN6=`echo "${run6}"|tr '[a-z]' '[A-Z]'`
+      echo " ${RUN6} RUN (YEARS ${yearf6}-${yearl6})" >> front_text
+      echo "${yearl6}" >> front_text2
+      so_far=`expr ${yearl6} - ${yearf6} + 1`
+      echo " ${RUN6} RUN (YEARS ${yearf6}-${yearl6}), ${so_far} YEARS." >> front_text3
+      RUNS="$RUNS $RUN6"
+
+      # access 6rd runtime diagnostics file
+      access expt6 $rtdfile6
+      if [ ! -s expt6 ] ; then
+        echo "Error: **** $rtdfile6 is empty! ****"
+        exit 1
+      fi
+      echo "          1" | ccc repack expt6 expt61 ; mv expt61 expt6
+      yr1=`expr $skip6 + 1 | $AWK '{printf "%05d",$1}'`
+      yr2=`expr $yr1 + $nyrs6 - 1 | $AWK '{printf "%05d",$1}'`
+      echo "          ${yr1}${yr2}    1    1                        1" | ccc window expt6 expt61 ; mv expt61 expt6
+
+      # select common superlabeled sets
+      ggstat expt1 | grep LABL | cut -c74-118 | sort > labels.expt1
+      ggstat expt6 | grep LABL | cut -c74-118 | sort > labels.expt6
+      comm -1 -2 labels.expt1 labels.expt6 > comm.expt16
+      cat comm.expt16 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf1}-${yearl1})/" > ic.xfind.expt1
+      cat comm.expt16 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf2}-${yearl2})/" > ic.xfind.expt2
+      cat comm.expt16 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf3}-${yearl3})/" > ic.xfind.expt3
+      cat comm.expt16 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf4}-${yearl4})/" > ic.xfind.expt4
+      cat comm.expt16 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf5}-${yearl5})/" > ic.xfind.expt5
+      cat comm.expt16 | sed -e "s/^/XFIND        1/" -e "s/$/${yearf6}-${yearl6})/" > ic.xfind.expt6
+      xfind expt1 expt1.1 input=ic.xfind.expt1 ; mv expt1.1 expt1
+      xfind expt2 expt2.1 input=ic.xfind.expt2 ; mv expt2.1 expt2
+      xfind expt3 expt3.1 input=ic.xfind.expt3 ; mv expt3.1 expt3
+      xfind expt4 expt4.1 input=ic.xfind.expt4 ; mv expt4.1 expt4
+      xfind expt5 expt5.1 input=ic.xfind.expt5 ; mv expt5.1 expt5
+      xfind expt6 expt6.1 input=ic.xfind.expt6 ; mv expt6.1 expt6
+    fi
+
+    yearfplt=`echo $yearbo | $AWK '{printf "%10.1f", $1}'`
+    yearlplt=`echo $yeareo | $AWK '{printf "%10.1f", $1}'`
+
+    #==================================================
+    # append/merge 2nd runtime diagnostics file
+    if [ "$run2" ] ; then
+      if [ "$run2append" = "on" ] ; then
+        # 2nd rtd file is appended at the end of the 1st rtd file
+        # superlabels in expt1 and expt2 must be in the same order! Otherwise, abort.
+        ggstat expt1 | grep LABL | cut -c74-118 > labels.expt1
+        ggstat expt2 | grep LABL | cut -c74-118 > labels.expt2
+        if ! diff labels.expt1 labels.expt2 >/dev/null ; then
+          echo "Error: **** The order of superlabels in expt1 and expt2 rtd files is different! ****"
+          exit 1
+        fi
+        joints newexpt expt1 expt2
+        mv newexpt expt1
+        yearfplt=`echo $yearf1o | $AWK '{printf "%10.1f", $1}'`
+        yearlplt=`echo $yearl1o $yearf2o $yearl2o | $AWK '{printf "%10.1f", $1+($3-$2+1)}'`
+        yearf1=$yearf2
+        yearl1=$yearl2
+        expts="1"
+        nyrs1=`expr $nyrs1 + $nyrs2`
+        nyrsmin=$nyrs1
+        nyrsmax=$nyrs1
+      else
+        # 2nd rtd file is overlayed over the 1st rtd file.
+        # make all time series of the same length
+        expts="1 2"
+        # prepend at the beginning of expt1
+        if [ $yearf1o -gt $yearbo  ] ; then
+          nyrsex=`echo $yearf1o $yearbo | $AWK '{printf "%05d",$1-$2}'`
+          firstyear1=`echo $nyrsex | $AWK '{printf "%05d",$1+1}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt1 expt11
+          cp expt11 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt11 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew extra expt1 ; mv exptnew expt1
+        fi
+        # append at the end of expt1
+        if [ $yearl1o -lt $yeareo ] ; then
+          nyrsex=`echo $yeareo $yearl1o | $AWK '{printf "%05d",$1-$2}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt1 expt11
+          cp expt11 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt11
+            mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew expt1 extra ; mv exptnew expt1
+        fi
+        # prepend at the beginning of expt2
+        if [ $yearf2o -gt $yearbo  ] ; then
+          nyrsex=`echo $yearf2o $yearbo | $AWK '{printf "%05d",$1-$2}'`
+          firstyear2=`echo $nyrsex | $AWK '{printf "%05d",$1+1}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt2 expt21
+          cp expt21 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt21 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew extra expt2 ; mv exptnew expt2
+        fi
+        # append at the end of expt2
+        if [ $yearl2o -lt $yeareo ] ; then
+          nyrsex=`echo $yeareo $yearl2o | $AWK '{printf "%05d",$1-$2}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt2 expt21
+          cp expt21 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt21 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew expt2 extra ; mv exptnew expt2
+        fi
+        if [ $nyrs2 -lt $nyrs1 ] ; then
+          nyrsmin=$nyrs2
+        else
+          nyrsmax=$nyrs2
+        fi
+      fi
+    fi
+
+    #==================================================
+    # append/merge 3rd runtime diagnostics file
+    if [ "$run3" ] ; then
+      if [ "$run3append" = "on" ] ; then
+        # 3rd rtd file is appended at the end of the 1st rtd file
+        # superlabels in expt1 and expt3 must be in the same order! Otherwise, abort.
+        ggstat expt1 | grep LABL | cut -c74-118 > labels.expt1
+        ggstat expt3 | grep LABL | cut -c74-118 > labels.expt3
+        if ! diff labels.expt1 labels.expt3 >/dev/null ; then
+          echo "Error: **** The order of superlabels in expt1 and expt3 rtd files is different! ****"
+          exit 1
+        fi
+        joints newexpt expt1 expt3
+        mv newexpt expt1
+        yearfplt=`echo $yearf1o | $AWK '{printf "%10.1f", $1}'`
+        yearlplt=`echo $yearl1o $yearf2o $yearl2o $yearf3o $yearl3o | $AWK '{printf "%10.1f", $1+($3-$2+1)+($5-$4+1)}'`
+        yearf1=$yearf3
+        yearl1=$yearl3
+        expts="1"
+        nyrs1=`expr $nyrs1 + $nyrs3`
+        nyrsmin=$nyrs1
+        nyrsmax=$nyrs1
+      else
+        # 3rd rtd file is overlayed over the 1st rtd file.
+        # make all time series of the same length
+        expts="1 2 3"
+        # prepend at the beginning of expt3
+        if [ $yearf3o -gt $yearbo  ] ; then
+          nyrsex=`echo $yearf3o $yearbo | $AWK '{printf "%05d",$1-$2}'`
+          firstyear3=`echo $nyrsex | $AWK '{printf "%05d",$1+1}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt3 expt31
+          cp expt31 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt31 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew extra expt3 ; mv exptnew expt3
+        fi
+        # append at the end of expt3
+        if [ $yearl3o -lt $yeareo ] ; then
+          nyrsex=`echo $yeareo $yearl3o | $AWK '{printf "%05d",$1-$2}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt3 expt31
+          cp expt31 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt31 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew expt3 extra ; mv exptnew expt3
+        fi
+        if [ $nyrs3 -lt $nyrs1 ] ; then
+          nyrsmin=$nyrs3
+        else
+          nyrsmax=$nyrs3
+        fi
+      fi
+    fi
+
+
+    #==================================================
+    # append/merge 4th runtime diagnostics file
+    if [ "$run4" ] ; then
+      if [ "$run4append" = "on" ] ; then
+        # 4th rtd file is appended at the end of the 1st rtd file
+        # superlabels in expt1 and expt4 must be in the same order! Otherwise, abort.
+        ggstat expt1 | grep LABL | cut -c74-118 > labels.expt1
+        ggstat expt4 | grep LABL | cut -c74-118 > labels.expt4
+        if ! diff labels.expt1 labels.expt4 >/dev/null ; then
+          echo "Error: **** The order of superlabels in expt1 and expt4 rtd files is different! ****"
+          exit 1
+        fi
+        joints newexpt expt1 expt4
+        mv newexpt expt1
+        yearfplt=`echo $yearf1o | $AWK '{printf "%10.1f", $1}'`
+        yearlplt=`echo $yearl1o $yearf2o $yearl2o $yearf3o $yearl3o $yearf4o $yearl4o | $AWK '{printf "%10.1f", $1+($3-$2+1)+($5-$4+1)+($7-$6+1)}'`
+        yearf1=$yearf4
+        yearl1=$yearl4
+        expts="1"
+        nyrs1=`expr $nyrs1 + $nyrs4`
+        nyrsmin=$nyrs1
+        nyrsmax=$nyrs1
+      else
+        # 4rd rtd file is overlayed over the 1st rtd file.
+        # make all time series of the same length
+        expts="1 2 3 4"
+        # prepend at the beginning of expt4
+        if [ $yearf4o -gt $yearbo  ] ; then
+          nyrsex=`echo $yearf4o $yearbo | $AWK '{printf "%05d",$1-$2}'`
+          firstyear4=`echo $nyrsex | $AWK '{printf "%05d",$1+1}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt4 expt41
+          cp expt41 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt41 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew extra expt4 ; mv exptnew expt4
+        fi
+        # append at the end of expt4
+        if [ $yearl4o -lt $yeareo ] ; then
+          nyrsex=`echo $yeareo $yearl4o | $AWK '{printf "%05d",$1-$2}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt4 expt41
+          cp expt41 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt41 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew expt4 extra ; mv exptnew expt4
+        fi
+        if [ $nyrs4 -lt $nyrs1 ] ; then
+          nyrsmin=$nyrs4
+        else
+          nyrsmax=$nyrs4
+        fi
+      fi
+    fi
+
+    #==================================================
+    # append/merge 5th runtime diagnostics file
+    if [ "$run5" ] ; then
+      if [ "$run5append" = "on" ] ; then
+        # 5th rtd file is appended at the end of the 1st rtd file
+        # superlabels in expt1 and expt5 must be in the same order! Otherwise, abort.
+        ggstat expt1 | grep LABL | cut -c74-118 > labels.expt1
+        ggstat expt5 | grep LABL | cut -c74-118 > labels.expt5
+        if ! diff labels.expt1 labels.expt5 >/dev/null ; then
+          echo "Error: **** The order of superlabels in expt1 and expt5 rtd files is different! ****"
+          exit 1
+        fi
+        joints newexpt expt1 expt5
+        mv newexpt expt1
+        yearfplt=`echo $yearf1o | $AWK '{printf "%10.1f", $1}'`
+        yearlplt=`echo $yearl1o $yearf2o $yearl2o $yearf3o $yearl3o $yearf4o $yearl4o $yearf5o $yearl5o | $AWK '{printf "%10.1f", $1+($3-$2+1)+($5-$4+1)+($7-$6+1)+($9-$8+1)}'`
+        yearf1=$yearf5
+        yearl1=$yearl5
+        expts="1"
+        nyrs1=`expr $nyrs1 + $nyrs5`
+        nyrsmin=$nyrs1
+        nyrsmax=$nyrs1
+      else
+        # 5th rtd file is overlayed over the 1st rtd file.
+        # make all time series of the same length
+        expts="1 2 3 4 5"
+        # prepend at the beginning of expt5
+        if [ $yearf5o -gt $yearbo  ] ; then
+          nyrsex=`echo $yearf5o $yearbo | $AWK '{printf "%05d",$1-$2}'`
+          firstyear5=`echo $nyrsex | $AWK '{printf "%05d",$1+1}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt5 expt51
+          cp expt51 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt51 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew extra expt5 ; mv exptnew expt5
+        fi
+        # append at the end of expt5
+        if [ $yearl5o -lt $yeareo ] ; then
+          nyrsex=`echo $yeareo $yearl5o | $AWK '{printf "%05d",$1-$2}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt5 expt51
+          cp expt51 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt51 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew expt5 extra ; mv exptnew expt5
+        fi
+        if [ $nyrs5 -lt $nyrs1 ] ; then
+          nyrsmin=$nyrs5
+        else
+          nyrsmax=$nyrs5
+        fi
+      fi
+    fi
+
+    #==================================================
+    # append/merge 6th runtime diagnostics file
+    if [ "$run6" ] ; then
+      if [ "$run6append" = "on" ] ; then
+        # 6th rtd file is appended at the end of the 1st rtd file
+        # superlabels in expt1 and expt6 must be in the same order! Otherwise, abort.
+        ggstat expt1 | grep LABL | cut -c74-118 > labels.expt1
+        ggstat expt6 | grep LABL | cut -c74-118 > labels.expt6
+        if ! diff labels.expt1 labels.expt6 >/dev/null ; then
+          echo "Error: **** The order of superlabels in expt1 and expt6 rtd files is different! ****"
+          exit 1
+        fi
+        joints newexpt expt1 expt6
+        mv newexpt expt1
+        yearfplt=`echo $yearf1o | $AWK '{printf "%10.1f", $1}'`
+        yearlplt=`echo $yearl1o $yearf2o $yearl2o $yearf3o $yearl3o $yearf4o $yearl4o $yearf5o $yearl5o $yearf6o $yearl6o | $AWK '{printf "%10.1f", $1+($3-$2+1)+($5-$4+1)+($7-$6+1)+($9-$8+1)+($11-$10+1)}'`
+        yearf1=$yearf6
+        yearl1=$yearl6
+        expts="1"
+        nyrs1=`expr $nyrs1 + $nyrs6`
+        nyrsmin=$nyrs1
+        nyrsmax=$nyrs1
+      else
+        # 6th rtd file is overlayed over the 1st rtd file.
+        # make all time series of the same length
+        expts="1 2 3 4 5 6"
+        # prepend at the beginning of expt6
+        if [ $yearf6o -gt $yearbo  ] ; then
+          nyrsex=`echo $yearf6o $yearbo | $AWK '{printf "%05d",$1-$2}'`
+          firstyear6=`echo $nyrsex | $AWK '{printf "%05d",$1+1}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt6 expt61
+          cp expt61 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt61 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew extra expt6 ; mv exptnew expt6
+        fi
+        # append at the end of expt6
+        if [ $yearl6o -lt $yeareo ] ; then
+          nyrsex=`echo $yeareo $yearl6o | $AWK '{printf "%05d",$1-$2}'`
+          echo "C*WINDOW      1    1    1    1                        1" | ccc window expt6 expt61
+          cp expt61 extra
+          nadd=2
+          while [ $nadd -le $nyrsex ] ; do
+            joints extranew extra expt61 ; mv extranew extra
+            nadd=`expr $nadd + 1`
+          done
+          echo "C* FMSKPLT        -1 NEXT   LT   -1.E+38                   1" | ccc fmskplt extra extra1 ; mv extra1 extra
+          joints exptnew expt6 extra ; mv exptnew expt6
+        fi
+        if [ $nyrs6 -lt $nyrs1 ] ; then
+          nyrsmin=$nyrs6
+        else
+          nyrsmax=$nyrs6
+        fi
+      fi
+    fi
+
+    yearfpltmon=`echo $yearfplt | $AWK '{printf "%10.1f", $1+1/24}'`
+    yearlpltmon=`echo $yearlplt | $AWK '{printf "%10.1f", $1+1-1/24}'`
+
+    nexpt=`echo $expts | wc -w`
+
+    echo "      " >> front_text
+    echo " PLOT DATE = `date -u +%d/%h/%Y`" >> front_text
+
+    # exit if too short 
+    if [ $nyrsmax -lt  2 ] ; then
+      echo "Warning: *** time series are too short to plot! ****"
+      exit
+    fi
+
+    # line colors
+    cl1="  149" # for single line plots, 1st run
+    cl2="  178" # for single line plots, 2nd run
+    cl3="  169" # for single line plots, 3rd run
+    cl4="  159" # for single line plots, 4th run
+    cl5="  199" # for single line plots, 5th run
+    cl6="  189" # for single line plots, 6th run
+
+    cl12=" 2142" # for single line plots, 1st run (2nd curve)
+    cl22=" 2172" # for single line plots, 2nd run (2nd curve)
+    cl32=" 2162" # for single line plots, 3rd run (2nd curve)
+    cl42=" 2152" # for single line plots, 4th run (2nd curve)
+    cl52=" 2192" # for single line plots, 5th run (2nd curve)
+    cl62=" 2182" # for single line plots, 6th run (2nd curve)
+
+    cl1r="  102" # for running means, 1st run
+    cl2r="  130" # for running means, 2nd run
+    cl3r="  105" # for running means, 3rd run
+    cl4r="  118" # for running means, 4th run
+    cl5r="  135" # for running means, 5th run
+    cl6r="  165" # for running means, 6th run
+
+    cl1r2=" 2103" # for running means, 1st run (2nd curve)
+    cl2r2=" 2131" # for running means, 2nd run (2nd curve)
+    cl3r2=" 2106" # for running means, 3rd run (2nd curve)
+    cl4r2=" 2118" # for running means, 4th run (2nd curve)
+    cl5r2=" 2135" # for running means, 5th run (2nd curve)
+    cl6r2=" 2165" # for running means, 6th run (2nd curve)
+
+    # set running mean length (default is 9, if long enough)
+    lmovavg=${rtd_movavg:=9}
+    if   [ $nyrsmin -lt 11 -a $nyrsmin -ge 9 -a $lmovavg -ge 9 ] ; then
+      lmovavg=7
+    elif [ $nyrsmin -lt  9 -a $nyrsmin -ge 7 -a $lmovavg -ge 7 ] ; then
+      lmovavg=5
+    elif [ $nyrsmin -lt  7 -a $nyrsmin -ge 5 -a $lmovavg -ge 5 ] ; then
+      lmovavg=3
+    elif [ $nyrsmin -lt  5 -a $lmovavg -ge 3 ] ; then
+      lmovavg=3
+    elif [ $nyrsmin -lt  3 ] ; then
+      lmovavg=1
+    fi
+    lmovavg=`echo $lmovavg | $AWK '{printf "%5i", $1}'`
+
+# cccra crvplot = crvplot with running means
+# (running mean are appended at the end of input time series)
+cccra(){
+  sed -e '/^+   .    /d' > .ccc_cards_crvplot
+  echo "C*MOVAVG  $lmovavg         1" | ccc movavg $2 .ts_rm
+  cat $2 .ts_rm > .ts_join
+  crvplot .ts_join input=.ccc_cards_crvplot
+}
+# cccrm crvplot = crvplot with running means
+# (running mean are merged with original time series)
+cccrm(){
+  sed -e '/^+   .    /d' > .ccc_cards_crvplot
+  echo "C*MOVAVG  $lmovavg         1" | ccc movavg $2 .ts_rm
+  rmerge .ts_join $2 .ts_rm
+  crvplot .ts_join input=.ccc_cards_crvplot
+}
+# cccrmc crvplot = crvplot with cumulative running means
+# (running mean are merged with original time series)
+cccrmc(){
+  sed -e '/^+   .    /d' > .ccc_cards_crvplot
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38    1        0.    1" | ccc fmskplt ${2} .ts_${2}
+  echo "C* FMSKPLT        -1 NEXT   GT.99999E+38    1        1.    1" | ccc fmskplt ${2} .ts_${2}_one
+  tssum .ts_${2}     .ts_${2}_sum
+  tssum .ts_${2}_one .ts_${2}_onesum
+  div .ts_${2}_sum .ts_${2}_onesum .ts_${2}_avg
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt .ts_${2}_avg .ts_${2}_avg.1 ${2} ; mv .ts_${2}_avg.1 .ts_${2}_avg
+  rmerge  .ts_join $2 .ts_${2}_avg
+  rm .ts_${2}*
+  crvplot .ts_join input=.ccc_cards_crvplot
+}
+# cccrmci crvplot = crvplot inverse with cumulative running means 
+# (running mean are merged with original time series)
+cccrmci(){
+  sed -e '/^+   .    /d' > .ccc_cards_crvplot
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38    1        0.    1" | ccc fmskplt ${2} .ts_${2}
+  echo "C* FMSKPLT        -1 NEXT   GT.99999E+38    1        1.    1" | ccc fmskplt ${2} .ts_${2}_one
+  div .ts_${2}_one ${2} .ts_${2}_inv
+  tssum .ts_${2}     .ts_${2}_sum
+  tssum .ts_${2}_one .ts_${2}_onesum
+  div .ts_${2}_onesum .ts_${2}_sum .ts_${2}_avg
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt .ts_${2}_inv .ts_${2}_inv.1 ${2} ; mv .ts_${2}_inv.1 .ts_${2}_inv
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt .ts_${2}_avg .ts_${2}_avg.1 ${2} ; mv .ts_${2}_avg.1 .ts_${2}_avg
+  rmerge  .ts_join .ts_${2}_inv .ts_${2}_avg
+  rm .ts_${2}*
+  crvplot .ts_join input=.ccc_cards_crvplot
+}
+
+# ------------------------------------------------------
+# accumulate xfind cards
+
+    CarbL_fields="";
+    CarbA_fields="";
+    CarbO_fields="";
+    PhysA_fields="";
+    rm ic.xfind
+    if [ "$CarbL"  = "on" ]; then
+      CarbL_fields="CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN";
+      echo "XFIND         VEGETATION BIOMASS (PG C)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LITTER MASS (PG C)               (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SOIL CARBON MASS (PG C)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET PRIM. PRODUCTIVITY (PG C/YR) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET ECOS. PRODUCTIVITY (PG C/YR) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         AUTOTROPHIC RESPIRATION (PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GROSS PRIM.PRODUCTIVITY (PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET BIOME PRODUCTIVITY (PG C/YR) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LUC VEG. COMBUST. EMISS.(PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LUC LITTER INPUTS (PG C/YR)      (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LUC SOIL CARBON INPUTS (PG C/YR) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SOIL CARBON RESPIRATION (PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LITTER TO SOIL C TRANSF.(PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LITTER FALL (PG C/YR)            (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LITTER RESPIRATION (PG C/YR)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         FIRE EMISS. FROM LITTER (PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         FIRE EMISS. FROM VEGET.(PG C/YR) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL BURNED AREA (KM2/YEAR)    (ANN  YEARS ${yearf1}-${yearl1})" >> ic.xfind
+    fi
+
+    if [ "$CarbA" = "on" ]; then
+      CarbA_fields="ECO2 ECO2D ECO2JAN1 VI01 VI01DEC31 VI01JAN1 XF01 XF01D XF01DEC31 XF01JAN1 XK01 XK01V"
+      echo "XFIND         ANTHROPOGENIC EMISSIONS (PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DIAGN CO2 EMISSIONS DAY1(PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DIAGN CO2 EMISSIONS JAN 1(PGC/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ATMOSPHERIC CO2 BURDEN (PG C)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ATMOSPHERIC CO2 BURDEN DEC31(PGC)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ATMOSPHERIC CO2 BURDEN JAN 1(PGC)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         CO2 FLUX ENTERING ATMOS.(PG C/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ATM CO2 BURDEN CHANGE (PG C/YR)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ATM CO2 BURDEN CHNG DEC31(PGC/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ATM CO2 BURDEN CHNG JAN 1(PGC/YR)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE CO2 CONCENTRATION (PPM)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE CO2 CONCENTRATION (PPMV) (ANN  YEARS ${yearf1}-${yearl1})" >> ic.xfind
+    fi
+
+    if [ "$CarbO" = "on" ]; then
+      CarbO_fields="FCOO SWMX OFSG PMSL OVIC OFNP OFXO OFXI OFNF OFSO OFSI OPH OPCO ODPC OPCOV ODPCV NITRATE45 NITRATE100 NITRATE172 NITRATE317 NITRATE726 NITRATE1728 NITRATE3338 NITRATE5233 DIC45 DIC100 DIC172 DIC317 DIC726 DIC1728 DIC3338 DIC5233 ALK45 ALK100 ALK172 ALK317 ALK726 ALK1728 ALK3338 ALK5233 NITRATE25 NITRATE230 NITRATE665 NITRATE1452 NITRATE2615 NITRATE4085 DIC25 DIC230 DIC665 DIC1452 DIC2615 DIC4085 ALK25 ALK230 ALK665 ALK1452 ALK2615 ALK4085"
+      echo "XFIND         OCEAN-ATMOS CO2 FLUX (PG C/YR)   (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE WIND SPEED OCEAN (M*S-1) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         INSOLATION OVER OCEAN (W*M-2)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SEA-LEVEL PRESSURE OCEAN (MB)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DIC VIRTUAL FLUX (PG C/YR)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         PRIMARY PRODUCTION (PG C/YR)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         EXPORT FLUX ORGANIC (PG C/YR)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         EXPORT FLUX INORGANIC (PG C/YR)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         N2 FIXATION (TG N/YR)            (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ORGANIC FLUX TO SEDS (PG C/YR)   (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         INORGANIC FLUX TO SEDS (PG C/YR) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE OCEAN PH                 (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE OCEAN PCO2               (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN-ATMOS DELTA-PCO2           (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE OCEAN PCO2 (PPMV)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN-ATMOS DELTA-PCO2 (PPMV)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE   45M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE  100M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE  172M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE  317M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE  726M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE 1728M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE 3338M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE 5233M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON   45M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON  100M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON  172M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON  317M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON  726M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON 1728M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON 3338M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON 5233M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY   45M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY  100M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY  172M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY  317M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY  726M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY 1728M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY 3338M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY 5233M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE   25M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE  230M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE  665M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE 1452M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE 2615M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NITRATE 4085M (MMOL/M3)          (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON   25M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON  230M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON  665M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON 1452M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON 2615M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DISS.INORG.CARBON 4085M (MMOL/M3)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY   25M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY  230M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY  665M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY 1452M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY 2615M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         ALKALINITY 4085M (MMOL/M3)       (ANN  YEARS ${yearf1}-${yearl1})" >> ic.xfind
+    fi
+
+    if [ "$PhysA" = "on" ]; then
+#  1 and 2 are for NH and SH respectively
+#  M and S for March and September
+#  SIC_?V? = sea ice volume
+#  SIC_?C? = sea ice cover
+#  FN is snow cover
+
+      PhysA_fields="ST SIC_MV_NH SIC_MV_SH SIC_MC_NH SIC_MC_SH SIC_SV_NH SIC_SV_SH SIC_SC_NH SIC_SC_SH SICN_Mar_NH SICN_Mar_SH SICN_Sep_NH SICN_Sep_SH FN_Jan_NH FN_Aug_NH FN_Jan_SH FN_Aug_SH PCP_Global PCP_Land PCP_Ocean PCP_Land_excl_GA PCP_Lakes EVAP_Global EVAP_Land EVAP_Ocean EVAP_Land_excl_GA EVAP_Lakes ROF_Land ROF_Land_excl_GA PMER_Ocean OBWG OBWG_Ocean ST_Land ST_Ocean ST_Land_excl_GA BALT BEG BEG_Ocean OBEG OBEG_Ocean LWC_Burden IWC_Burden BCO_Burden BCY_Burden OCO_Burden OCY_Burden SSA_Burden SSC_Burden DUA_Burden DUC_Burden DMS_Burden SO2_Burden SO4_Burden HPO_Burden H2O_Burden FSO CLDT FSS FSSC FSD FSDC PWAT XK01 XK01V"
+      echo "XFIND         SCREEN TEMPERATURE GLOBAL (K)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE VOLUME NH (M**3)         (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE VOLUME SH (M**3)         (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER NH (M**2)          (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER SH (M**2)          (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE VOLUME NH (M**3)         (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE VOLUME SH (M**3)         (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER NH (M**2)          (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER SH (M**2)          (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER NH (M**2) SICN     (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER SH (M**2) SICN     (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER NH (M**2) SICN     (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         SEA ICE COVER SH (M**2) SICN     (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         SNOW COVER NH (M**2)             (JAN  YEARS ${yearf1}-${yearl1})
+XFIND         SNOW COVER NH (M**2)             (AUG  YEARS ${yearf1}-${yearl1})
+XFIND         SNOW COVER SH (M**2)             (JAN  YEARS ${yearf1}-${yearl1})
+XFIND         SNOW COVER SH (M**2)             (AUG  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL PRECIPITATION (MM/DAY)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL LAND PRECIP. (MM/DAY)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL OCEAN PRECIP. (MM/DAY)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOB LAND PREC EXCL G&A  (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL LAKES PRECIP. (MM/DAY)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL EVAPORATION   (MM/DAY)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL LAND EVAPORATION  (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL OCEAN EVAPORATION (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOB LAND EVAP EXCL G&A  (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL LAKES EVAPORATION (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL LAND RUNOFF       (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOB LAND RNOF EXCL G&A  (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLOBAL OCEAN P-E+RUNOFF  (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         GLB FRESHWATER FLUX OBWG (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCN FRESHWATER FLUX OBWG (MM/DAY)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SCREEN TEMPERATURE OVER LAND (K) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SCREEN TEMPERATURE OVER OCEAN (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SCREEN TEMP OVR LAND EXCL G&A (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET TOA ENERGY GLOBAL BALT (W/M2)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET SFC ENERGY GLOBAL BEG (W/M2) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET SFC ENERGY OCEAN BEG (W/M2)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET SFC ENERGY GLOBAL OBEG (W/M2)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         NET SFC ENERGY OCEAN OBEG (W/M2) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         LWC BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         IWC BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         BCO BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         BCY BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCO BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCY BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SSA BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SSC BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DUA BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DUC BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DMS BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SO2 BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SO4 BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         HPO BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         H2O BURDEN GLOBAL (1E6KG)        (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         TOA INC S/W GLOBAL FSO (W/M2)    (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         TOTAL CLOUD FRACTION GLOBAL CLDT (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SFC INCIDENT S/W FSS (W/M2)      (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SFC INC S/W CLEAR SKY FSSC (W/M2)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SFC DIFFUSE S/W FLUX FSD (W/M2)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SFC DIF S/W C.SKY FLUX FSDC(W/M2)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         PRECIPITABLE WATER PWAT (KG/M2)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE CO2 CONCENTRATION (PPM)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         SURFACE CO2 CONCENTRATION (PPMV) (ANN  YEARS ${yearf1}-${yearl1})" >> ic.xfind
+    fi
+
+    if [ "$PhysO" = "on" ]; then
+      PhysO_fields="TEMP_SFC TEMP_GLB SALT_SFC SALT_GLB OBWA MOC MOCV MOCV26 MOCV48 DRAKE GOODHOPE INDOPASS BERING TEMP_L45 TEMP100 TEMP_L172 TEMP_L317 TEMP_L726 TEMP_L1728 TEMP_L3338 TEMP_L5233 SALT_L45 SALT_L100 SALT_L172 SALT_L317 SALT_L726 SALT_L1728 SALT_L3338 SALT_L5233 TEMP_U220 TEMP_U500 TEMP_U800 TEMP_U1000 TEMP_U2000 SALT_U220 SALT_U500 SALT_U800 SALT_U1000 SALT_U2000 TEMP_L25 TEMP_L230 TEMP_L665 TEMP_L1452 TEMP_L2615 TEMP_L4085 SALT_L25 SALT_L230 SALT_L665 SALT_L1452 SALT_L2615 SALT_L4085 TEMP_NINO3_JAN TEMP_NINO4_JAN TEMP_NINO34_JAN TEMP_NINO12_JAN TEMP_NINO3_FEB TEMP_NINO4_FEB TEMP_NINO34_FEB TEMP_NINO12_FEB TEMP_NINO3_MAR TEMP_NINO4_MAR TEMP_NINO34_MAR TEMP_NINO12_MAR TEMP_NINO3_APR TEMP_NINO4_APR TEMP_NINO34_APR TEMP_NINO12_APR TEMP_NINO3_MAY TEMP_NINO4_MAY TEMP_NINO34_MAY TEMP_NINO12_MAY TEMP_NINO3_JUN TEMP_NINO4_JUN TEMP_NINO34_JUN TEMP_NINO12_JUN TEMP_NINO3_JUL TEMP_NINO4_JUL TEMP_NINO34_JUL TEMP_NINO12_JUL TEMP_NINO3_AUG TEMP_NINO4_AUG TEMP_NINO34_AUG TEMP_NINO12_AUG TEMP_NINO3_SEP TEMP_NINO4_SEP TEMP_NINO34_SEP TEMP_NINO12_SEP TEMP_NINO3_OCT TEMP_NINO4_OCT TEMP_NINO34_OCT TEMP_NINO12_OCT TEMP_NINO3_NOV TEMP_NINO4_NOV TEMP_NINO34_NOV TEMP_NINO12_NOV TEMP_NINO3_DEC TEMP_NINO4_DEC TEMP_NINO34_DEC TEMP_NINO12_DEC TEMP_NINO3_ANN TEMP_NINO4_ANN TEMP_NINO34_ANN TEMP_NINO12_ANN"
+      echo "XFIND         OCEAN SFC TEMPERATURE GLOBAL (K) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE GLOBAL (K)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC SALINITY GLOBAL (PSU)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY GLOBAL (PSU)      (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         FRESHWATER INTO OCEAN (MM/DAY)   (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         MAX MERIDIONAL PSI NATL (SV)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         MAX MERIDIONAL V PSI NATL (SV)   (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         MAX MERIDIONAL V PSI NATL 26N(SV)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         MAX MERIDIONAL V PSI NATL 48N(SV)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         DRAKE PASSAGE TRANSPORT (SV)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         CAPE OF GOOD HOPE TRANSPORT (SV) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         INDONESIAN PASSAGE TRANSPORT(SV) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         BERING STRAIT TRANSPORT (SV)     (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE   45M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE  100M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE  172M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE  317M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE  726M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE 1728M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE 3338M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE 5233M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY   45M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY  100M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY  172M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY  317M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY  726M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY 1728M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY 3338M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY 5233M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER  220M OCEAN TEMPERATURE (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER  500M OCEAN TEMPERATURE (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER  800M OCEAN TEMPERATURE (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER 1000M OCEAN TEMPERATURE (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER 2000M OCEAN TEMPERATURE (K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER  220M OCEAN SALINITY (PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER  500M OCEAN SALINITY (PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER  800M OCEAN SALINITY (PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER 1000M OCEAN SALINITY (PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         UPPER 2000M OCEAN SALINITY (PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE   25M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE  230M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE  665M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE 1452M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE 2615M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN TEMPERATURE 4085M GLOBAL(K)(ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY   25M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY  230M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY  665M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY 1452M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY 2615M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SALINITY 4085M GLOBAL(PSU) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (JAN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (JAN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (JAN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (JAN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (FEB  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (FEB  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (FEB  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (FEB  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (MAR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (APR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (APR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (APR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (APR  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (MAY  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (MAY  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (MAY  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (MAY  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (JUN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (JUN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (JUN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (JUN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (JUL  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (JUL  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (JUL  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (JUL  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (AUG  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (AUG  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (AUG  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (AUG  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (SEP  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (OCT  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (OCT  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (OCT  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (OCT  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (NOV  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (NOV  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (NOV  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (NOV  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (DEC  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (DEC  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (DEC  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (DEC  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO3 (K)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO4 (K)  (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO34 (K) (ANN  YEARS ${yearf1}-${yearl1})
+XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (ANN  YEARS ${yearf1}-${yearl1})" >> ic.xfind
+    fi
+    Model_fields="DATESEC"
+    echo "C*XFIND       DATE IN SECONDS SINCE 1970       (ANN  YEARS ${yearf1}-${yearl1})" >> ic.xfind
+
+    fields="$CarbL_fields $CarbA_fields $CarbO_fields $PhysA_fields $PhysO_fields $Model_fields"
+
+    echo $text3 >> front_text
+
+    echo "------------------" ${fields}
+
+# ------------------------------------------------------
+
+    echo "GGATIM        1    1    1    1" > ic.ggatim
+
+    # xfind all variables, 80 per xfind call, in each expt
+    for expt in $expts ; do
+      if [ $expt -eq 1 ] ; then
+        cp ic.xfind ic.xfind0
+      elif [ $expt -eq 2 ] ; then
+        cat ic.xfind | sed -e "s/${yearf1}-${yearl1})/${yearf2}-${yearl2})/" > ic.xfind0
+      elif [ $expt -eq 3 ] ; then
+        cat ic.xfind | sed -e "s/${yearf1}-${yearl1})/${yearf3}-${yearl3})/" > ic.xfind0
+      elif [ $expt -eq 4 ] ; then
+        cat ic.xfind | sed -e "s/${yearf1}-${yearl1})/${yearf4}-${yearl4})/" > ic.xfind0
+      elif [ $expt -eq 5 ] ; then
+        cat ic.xfind | sed -e "s/${yearf1}-${yearl1})/${yearf5}-${yearl5})/" > ic.xfind0
+      elif [ $expt -eq 6 ] ; then
+        cat ic.xfind | sed -e "s/${yearf1}-${yearl1})/${yearf6}-${yearl6})/" > ic.xfind0
+      fi
+
+      fields0=`echo "$fields" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+      while [ -n "$fields0" ] ; do
+        fields1=`echo "$fields0" | cut -f1-80 -d' '`
+        head -80 ic.xfind0 > ic.xfind1
+        set +e
+        xfind expt$expt $fields1 input=ic.xfind1
+        set -e
+        fields0=`echo "$fields0" | cut -f81- -d' '`
+        tail -n +81 ic.xfind0 > ic.xfind1 ; mv ic.xfind1 ic.xfind0
+      done
+      for x in $fields ; do
+        if [ -s ${x} ] ; then
+          mv ${x} ts${expt}_${x}
+        fi
+      done
+
+# reconstruct XF01 from FCOO, CFNB, and ECO2 (to test calculations)
+      if [ -s ts${expt}_FCOO -a -s ts${expt}_CFNB -a -s ts${expt}_ECO2 ] ; then
+        sub ts${expt}_ECO2 ts${expt}_CFNB sub1
+        sub sub1 ts${expt}_FCOO ts${expt}_XF01R
+        x="XF01R"
+        echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_${x} ts${expt}_${x}.1 ts${expt}_ECO2 ; mv ts${expt}_${x}.1 ts${expt}_${x}
+      fi
+
+# # construct PME over lakes
+#       if [ -s ts${expt}_PCP_Lakes -a -s ts${expt}_EVAP_Lakes ] ; then
+#       sub ts${expt}_PCP_Lakes ts${expt}_EVAP_Lakes ts${expt}_PME_Lakes
+#       fi
+
+# rename some old names
+      if [ -s ts${expt}_ECO2D ] ; then
+        mv ts${expt}_ECO2D ts${expt}_ECO2JAN1
+      fi
+      if [ -s ts${expt}_VI01 ] ; then
+        mv ts${expt}_VI01 ts${expt}_VI01DEC31
+      fi
+      if [ -s ts${expt}_XF01D ] ; then
+        mv ts${expt}_XF01D ts${expt}_XF01DEC31
+      fi
+      if [ -s ts${expt}_XK01 ] ; then
+        mv ts${expt}_XK01 ts${expt}_XK01V
+      fi
+
+# find cumulative fluxes
+      for x in CFNB FCOO XF01 XF01DEC31 XF01JAN1 ECO2 ECO2JAN1; do
+        if [ -s ts${expt}_${x} ]; then
+#           timagg ts${expt}_${x}          ts${expt}_${x}_g
+#           timsum ts${expt}_${x}_g        ts${expt}_${x}_g_timsum
+#           ggstat ts${expt}_${x}
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38    1        0.    1" | ccc fmskplt ts${expt}_${x} ts${expt}_${x}.1
+#           ggstat ts${expt}_${x}.1
+          tssum ts${expt}_${x}.1 ts${expt}_${x}_timsum
+#           ggstat ts${expt}_${x}_timsum
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_${x}_timsum ts${expt}_${x}_timsum.1 ts${expt}_${x} ; mv ts${expt}_${x}_timsum.1 ts${expt}_${x}_timsum
+#           ggstat ts${expt}_${x}_timsum
+#           ggatim ts${expt}_${x}_g_timsum ts${expt}_${x}_timsum input=ic.ggatim
+#           rm ts${expt}_${x}_g ts${expt}_${x}_g_timsum
+        fi
+      done
+
+#   convert area burned to million of km2
+      for x in ts${expt}_CBRN ; do
+        if [ -s ${x} ]; then
+          echo "      XLIN   1.0E-06       0.0" | ccc xlin ${x} ${x}.1
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ${x}.1 ${x}.2 ${x} ; mv ${x}.2 ${x} ; rm ${x}.1
+        fi
+      done
+
+#   convert screen temperature from K to C
+      for x in ts${expt}_ST ts${expt}_ST_* ts${expt}_TEMP_*; do
+        if [ -s ${x} ] ; then
+          echo "      XLIN       1.0   -273.16" | ccc xlin ${x} ${x}.1
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ${x}.1 ${x}.2 ${x} ; mv ${x}.2 ${x} ; rm ${x}.1
+        fi
+      done
+
+      if [ "$CarbL" = "on" ]; then
+        # add FIRE emissions from vegetation and litter to get total emissions
+        if [ -s ts${expt}_CFFV -a -s ts${expt}_CFFD ] ; then
+          add ts${expt}_CFFV ts${expt}_CFFD ts${expt}_total_fire_emis
+          x="ts${expt}_total_fire_emis"
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ${x} ${x}.1 ts${expt}_CFFV ; mv ${x}.1 ${x}
+
+          # get LUC choppings and their cumulative values as well
+
+          add ts${expt}_CFLV ts${expt}_CFLD temp1
+          add temp1 ts${expt}_CFLH ts${expt}_total_LUC_chops
+          x="total_LUC_chops"
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_${x} ts${expt}_${x}.1 ; mv ts${expt}_${x}.1 ts${expt}_${x}
+#           timagg ts${expt}_${x}   ts${expt}_${x}_g
+#           timsum ts${expt}_${x}_g ts${expt}_${x}_g_timsum
+#           ggstat ts${expt}_${x}
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38    1        0.    1" | ccc fmskplt ts${expt}_${x} ts${expt}_${x}.1
+#           ggstat ts${expt}_${x}.1
+          tssum ts${expt}_${x}.1 ts${expt}_${x}_timsum
+#           ggstat ts${expt}_${x}_timsum
+          echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_${x}_timsum ts${expt}_${x}_timsum.1 ts${expt}_${x} ; mv ts${expt}_${x}_timsum.1 ts${expt}_${x}_timsum 
+#           ggstat ts${expt}_${x}_timsum
+#           ggatim ts${expt}_${x}_g_timsum ts${expt}_${x}_timsum input=ic.ggatim
+#           rm ts${expt}_${x}_g ts${expt}_${x}_g_timsum
+        fi
+      fi
+    done # expts
+
+# ------------------------------------------------------
+
+    # plot all variables
+
+    txtplot input=front_text
+    txtplot input=front_text2
+    txtplot input=front_text3
+
+if [ $nexpt -eq 1 ] ; then
+  ncrvall="    2"
+  ncrval3="    3"
+  ncrval4="    4"
+  colsall="    2$cl1$cl1r"
+elif [ $nexpt -eq 2 ] ; then
+  ncrvall="    4"
+  ncrval3="    6"
+  ncrval4="    8"
+  colsall="    4$cl1$cl1r$cl2$cl2r"
+elif [ $nexpt -eq 3 ] ; then
+  ncrvall="    6"
+  ncrval3="    9"
+  ncrval4="   12"
+  colsall="    6$cl1$cl1r$cl2$cl2r$cl3$cl3r"
+elif [ $nexpt -eq 4 ] ; then
+  ncrvall="    8"
+  ncrval3="   12"
+  ncrval4="   16"
+  colsall="    8$cl1$cl1r$cl2$cl2r$cl3$cl3r$cl4
+               $cl4r"
+elif [ $nexpt -eq 5 ] ; then
+  ncrvall="   10"
+  ncrval3="   15"
+  ncrval4="   20"
+  colsall="   10$cl1$cl1r$cl2$cl2r$cl3$cl3r$cl4
+               $cl4r$cl5$cl5r"
+elif [ $nexpt -eq 6 ] ; then
+  ncrvall="   12"
+  ncrval3="   18"
+  ncrval4="   24"
+  colsall="   12$cl1$cl1r$cl2$cl2r$cl3$cl3r$cl4
+               $cl4r$cl5$cl5r$cl6$cl6r"
+fi
+# ------------------------------------------------------
+
+if [ "$CarbL" = "on" ]; then
+if [ -s ts1_CVEG ] ; then
+  rmerge tsall ts[1-9]_CVEG
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       VEG. BIOMASS (PG C) ${RUNS} VEGETATION BIOMASS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CDEB ] ; then
+  rmerge tsall ts[1-9]_CDEB
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       LITTER MASS  (PG C) ${RUNS} LITTER MASS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CHUM ] ; then
+  rmerge tsall ts[1-9]_CHUM
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SOIL C MASS  (PG C) ${RUNS} SOIL C MASS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFNP ] ; then
+  rmerge tsall ts[1-9]_CFNP
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       NPP (PG C/YEAR)     ${RUNS} NET PRIMARY PRODUCTIVITY
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFNE ] ; then
+  rmerge tsall ts[1-9]_CFNE
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       NEP (PG C/YEAR)     ${RUNS} NET ECOSYSTEM PRODUCTIVITY
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFRV ] ; then
+  rmerge tsall ts[1-9]_CFRV
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       AUTO.RESP. (PG C/YR)${RUNS} AUTOTROPHIC RESPIRATION
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFGP ] ; then
+  rmerge tsall ts[1-9]_CFGP
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       GPP (PG C/YEAR)     ${RUNS} GROSS PRIMARY PRODUCTIVITY
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFNB ] ; then
+  rmerge tsall ts[1-9]_CFNB
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       NBP (PG C/YEAR)     ${RUNS} NET BIOME PRODUCTIVITY
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFLV ] ; then
+  rmerge tsall ts[1-9]_CFLV
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFLV (PG C/YEAR)    ${RUNS} LUC VEG. COMBUSTION EMISSIONS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFLD ] ; then
+  rmerge tsall ts[1-9]_CFLD
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFLD (PG C/YEAR)    ${RUNS} LUC LITTER INPUTS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFLH ] ; then
+  rmerge tsall ts[1-9]_CFLH
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFLH (PG C/YEAR)    ${RUNS} LUC SOIL C INPUTS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFRH ] ; then
+  rmerge tsall ts[1-9]_CFRH
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SOILC RESP.,PG C/YR ${RUNS} SOIL CARBON RESPIRATION
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFHT ] ; then
+  rmerge tsall ts[1-9]_CFHT
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFHT (PG C/YEAR)    ${RUNS} LITTER TO SOIL C TRANSFER
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFLF ] ; then
+  rmerge tsall ts[1-9]_CFLF
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       LITTER FALL, PG C/YR${RUNS} LITTER FALL RATE
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFRD ] ; then
+  rmerge tsall ts[1-9]_CFRD
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       LITTER RESP, PG C/YR${RUNS} LITTER RESPIRATION
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFFD ] ; then
+  rmerge tsall ts[1-9]_CFFD
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFFD (Pg C/YR)      ${RUNS} LITTER FIRE EMISSIONS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFFV ] ; then
+  rmerge tsall ts[1-9]_CFFV
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFFV (Pg C/YR)      ${RUNS} VEG. FIRE EMISSIONS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+
+# plot total fire emissions
+if [ -s ts1_total_fire_emis ] ; then
+  rmerge tsall ts[1-9]_total_fire_emis
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CFFD+CFFV (PG C/YR) ${RUNS} TOTAL FIRE EMISSIONS
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CBRN ] ; then
+  rmerge tsall ts[1-9]_CBRN
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CBRN (1E06 KM2/YR)  ${RUNS} GLOBAL BURN AREA(1E6 KM2/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_total_LUC_chops ] ; then
+  rmerge tsall ts[1-9]_total_LUC_chops
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       TOT LUC E (Pg C/YR) ${RUNS} TOT. LUC RELATED DEFORESTATION
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_total_LUC_chops_timsum ] ; then
+  rmerge tsall ts[1-9]_total_LUC_chops_timsum
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM. LUC EMIS.(Pg C)${RUNS} CUM. LUC RELATED DEFORESTATION
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_CFNB_timsum ] ; then
+  rmerge tsall ts[1-9]_CFNB_timsum
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM. L-A FLUX (Pg C)${RUNS} CUM. ATMOS-LAND FLUX(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+fi # CarbL=on
+
+# ------------------------------------------------------
+
+if [ "$CarbA" = "on" ]; then
+# plot CO2 emissions
+if [ -s ts1_ECO2 ] ; then
+    rmerge tsall ts[1-9]_ECO2
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       EMISSIONS, PG C/YR  ${RUNS} ANTHROP.CO2 EMISSIONS(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot diagnosed CO2 emissions
+if [ -s ts1_ECO2JAN1 ] ; then
+  rmerge tsall ts[1-9]_ECO2JAN1
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       DIAGN.EMISS. PG C/YR${RUNS} DIAGN.CO2 EMISSIONS(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot cumulative CO2 emissions
+if [ -s ts1_ECO2_timsum ] ; then
+    rmerge tsall ts[1-9]_ECO2_timsum
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM.EMISS.,PG C     ${RUNS} CUM.ANTROP.CO2 EMISSIONS(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot cumulative diagnosed CO2 emissions
+if [ -s ts1_ECO2JAN1_timsum ] ; then
+    rmerge tsall ts[1-9]_ECO2JAN1_timsum
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM.DIAG.EMISS.,PG C${RUNS} CUM.DIAGN.CO2 EMISSIONS(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot C burden
+if [ -s ts1_VI01DEC31 ] ; then
+  rmerge tsall ts[1-9]_VI01DEC31
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       ATMOS. BURDEN, PG C ${RUNS} ATMOSPHERE C BURDEN(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot CO2 flux into atmosphere
+if [ -s ts1_XF01 ] ; then
+  rmerge tsallXF01 ts[1-9]_XF01
+cccrm crvplot tsallXF01 <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CO2 FLUX, PG C/YR   ${RUNS} CO2 FLUX INTO ATMOS.(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot reconstructed CO2 flux into atmosphere (ECO2-CFNB-FCOO)
+if [ -s ts1_XF01R ] ; then
+  rmerge tsallXF01R ts[1-9]_XF01R
+cccrm crvplot tsallXF01R <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       ECO2-CFNB-FCOO,PGC/Y${RUNS} ECO2-CFNB-FCOO(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot diagnosed CO2 flux into atmosphere (computed as burden change)
+if [ -s ts1_XF01DEC31 ] ; then
+  rmerge tsallXF01DEC31 ts[1-9]_XF01DEC31
+cccrm crvplot tsallXF01DEC31 <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       ATM CO2 B.CHNG,PGC/Y${RUNS} ATM CO2 BURDEN CHANGE(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot difference between FX(CO2) and (ECO2-CFNB-FCOO)
+if [ -s ts1_XF01 -a -s ts1_XF01R ] ; then
+  ymin=`ggstat ts1_XF01 | grep TIME | cut -c73-85 | $AWK '{if($1>0){printf "%10.3e", 0}{printf "%10.3e", $1}}'`
+  ymax=`ggstat ts1_XF01 | grep TIME | cut -c87-99 | $AWK '{if($1<0){printf "%10.3e", 0}{printf "%10.3e", $1}}'`
+  ymax1=`echo $ymax $ymin | $AWK '{printf "%10.3e", 1.01*$1-0.01*$2}'`
+  ymin1=`echo $ymin $ymax | $AWK '{printf "%10.3e", 1.01*$1-0.01*$2}'`
+#   ymin1="        0."
+#   ymax1="        0."
+  sub tsallXF01 tsallXF01R tsallXF01d
+cccrm crvplot tsallXF01d <<eor
+   CRVPLOT        -1 NEXT   -1${ymin1}${ymax1}    019999$ncrvall  0 1    011108
+TIME IN YEARS       CO2 FLX DIF., PGC/Y ${RUNS} CO2 ATM.FLX-(ECO2-CFNB-FCOO)(PGC/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot difference between actual and diagnosed CO2 flux into atmosphere
+if [ -s ts1_XF01 -a -s ts1_XF01DEC31 ] ; then
+  ymin=`ggstat ts1_XF01 | grep TIME | cut -c73-85 | $AWK '{if($1>0){printf "%10.3e", 0}{printf "%10.3e", $1}}'`
+  ymax=`ggstat ts1_XF01 | grep TIME | cut -c87-99 | $AWK '{if($1<0){printf "%10.3e", 0}{printf "%10.3e", $1}}'`
+  ymax1=`echo $ymax $ymin | $AWK '{printf "%10.3e", 1.01*$1-0.01*$2}'`
+  ymin1=`echo $ymin $ymax | $AWK '{printf "%10.3e", 1.01*$1-0.01*$2}'`
+#   ymin1="        0."
+#   ymax1="        0."
+  sub tsallXF01 tsallXF01DEC31 tsallXF01dif
+cccrm crvplot tsallXF01dif <<eor
+   CRVPLOT        -1 NEXT   -1${ymin1}${ymax1}    019999$ncrvall  0 1    011108
+TIME IN YEARS       CO2 FLX-BURDEN CHNG.${RUNS} CO2 ATM.FLX-CO2 BURDEN CHNG(PGC/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot cumulative CO2 flux into atmosphere
+if [ -s ts1_XF01_timsum ] ; then
+  rmerge tsall ts[1-9]_XF01_timsum
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM.FLUX TO ATM(PGC)${RUNS} CUM. FLUX INTO ATMOS.(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot cumulative diagnosed CO2 flux into atmosphere
+if [ -s ts1_XF01DEC31_timsum ] ; then
+  rmerge tsall ts[1-9]_XF01DEC31_timsum
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM.CO2 BURD.CHANGE ${RUNS} CUM.CO2 BURDEN CHANGE(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# # plot difference between actual and diagnosed cumulative CO2 flux into atmosphere
+# if [ -s ts1_XF01_timsum -a -s ts1_XF01DEC31_timsum ] ; then
+#   ymin=`ggstat ts1_XF01 | grep TIME | cut -c73-85 | $AWK '{if($1>0){printf "%10.3e", 0}{printf "%10.3e", $1}}'`
+#   ymax=`ggstat ts1_XF01 | grep TIME | cut -c87-99 | $AWK '{if($1<0){printf "%10.3e", 0}{printf "%10.3e", $1}}'`
+#   ymax1=`echo $ymax $ymin | $AWK '{printf "%10.3e", 1.01*$1-0.01*$2}'`
+#   ymin1=`echo $ymin $ymax | $AWK '{printf "%10.3e", 1.01*$1-0.01*$2}'`
+# #   ymin1="        0."
+# #   ymax1="        0."
+#   sub tsallXF01_timsum tsallXF01DEC31_timsum tsallXF01dif
+# cccrm crvplot tsallXF01dif <<eor
+#    CRVPLOT        -1 NEXT   -1${ymin1}${ymax1}    019999$ncrvall  0 1    011108
+# TIME IN YEARS       CUM CO2 FLX-BURD.CHN${RUNS} CUM.CO2 ATM.FLX-CUM.BURD.CHNG(PGC/YR)
+#                               $yearfplt$yearlplt
+#           $colsall
+# eor
+# fi
+# plot surface CO2 concentrations
+if [ -s ts1_XK01V ] ; then
+  rmerge tsall ts[1-9]_XK01V
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SURFACE CO2, PPMV   ${RUNS} SFC CO2 CONCENTRATION(PPMV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+rm ts1_XK01V # remove it here so it's not plotted in PhysA section second time.
+fi
+fi # CarbA=on
+
+# ------------------------------------------------------
+
+if [ "$CarbO" = "on" ] ; then
+if [ -s ts1_FCOO ] ; then
+  rmerge tsall ts[1-9]_FCOO
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       FCOO (PG C/YEAR)    ${RUNS} ATMOS-OCEAN CO2 EXCHANGE
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_SWMX ] ; then
+  rmerge tsall ts[1-9]_SWMX
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SWMX (M/S)          ${RUNS} ANN OCEAN SURF. WIND SPEED
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFSG ] ; then
+  rmerge tsall ts[1-9]_OFSG
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFSG (W/M2)         ${RUNS} ANN OCEAN INSOLATION
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_PMSL ] ; then
+  rmerge tsall ts[1-9]_PMSL
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       PMSL (MB)           ${RUNS} ANN OCEAN SEA LEVEL PRESSURE
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OVIC ] ; then
+  rmerge tsall ts[1-9]_OVIC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OVIC (PG C/YR)      ${RUNS} DIC VIRTUAL FLUX(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFNP ] ; then
+  rmerge tsall ts[1-9]_OFNP
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFNP (PG C/YR)      ${RUNS} OCEAN PRIM. PROD.(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFXO ] ; then
+  rmerge tsall ts[1-9]_OFXO
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFXO (PG C/YR)      ${RUNS} EXPORT FLUX ORG.(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFXI ] ; then
+  rmerge tsall ts[1-9]_OFXI
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFXI (PG C/YR)      ${RUNS} EXPORT FLUX INORG.(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFNF ] ; then
+  rmerge tsall ts[1-9]_OFNF
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFNF (TG C/YR)      ${RUNS} N2 FIXATION(TG N/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFSO ] ; then
+  rmerge tsall ts[1-9]_OFSO
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFSO (PG C/YR)      ${RUNS} ORG FLUX TO SEDIMENTS(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OFSI ] ; then
+  rmerge tsall ts[1-9]_OFSI
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OFSI (PG C/YR)      ${RUNS} INORG FLUX TO SEDIMENTS(PG C/YR)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OPH ] ; then
+  rmerge tsall ts[1-9]_OPH
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OPH                 ${RUNS} ANN SURFACE OCEAN PH
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OPCO ] ; then
+  rmerge tsall ts[1-9]_OPCO
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OPCO (PPMV)         ${RUNS} ANN SURFACE OCEAN PCO2(PPMV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OPCOV ] ; then
+  rmerge tsall ts[1-9]_OPCOV
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       OPCO (PPMV)         ${RUNS} ANN SURFACE OCEAN PCO2(PPMV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_ODPC ] ; then
+  rmerge tsall ts[1-9]_ODPC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       ODPC (PPMV)         ${RUNS} ANN OCEAN-ATMOS DELTA-PCO2(PPMV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_ODPCV ] ; then
+  rmerge tsall ts[1-9]_ODPCV
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       ODPC (PPMV)         ${RUNS} ANN OCEAN-ATMOS DELTA-PCO2(PPMV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot cumulative ocean-atmos flux
+if [ -s ts1_FCOO_timsum ] ; then
+  rmerge tsall ts[1-9]_FCOO_timsum
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CUM. O-A FLUX (Pg C) ${RUNS} CUM. ATM-OCN CO2 FLUX(PG C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+
+# nitrate
+
+nitrate_string="NITRATE45 NITRATE172 NITRATE317 NITRATE726 NITRATE1728 NITRATE3338 \
+ NITRATE25 NITRATE230 NITRATE665 NITRATE1452 NITRATE2615 NITRATE4085"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $nitrate_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_ocean_nitrate_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_ocean_nitrate_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_ocean_nitrate_at_layers ] ; then
+  cat ts[1-9]_ocean_nitrate_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN NITRATE(MMOL/M3)${RUNS} OCEAN NITRATE(MMOL/M3)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_ocean_nitrate_anom_at_depths ] ; then
+  cat ts[1-9]_ocean_nitrate_anom_at_depths > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN NO3 ANOM        ${RUNS} OCEAN NITRATE ANOM.(MMOL/M3)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+
+# DIC
+
+dic_string="DIC45 DIC172 DIC317 DIC726 DIC1728 DIC3338 \
+  DIC25 DIC230 DIC665 DIC1452 DIC2615 DIC4085"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $dic_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_ocean_dic_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_ocean_dic_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_ocean_dic_at_layers ] ; then
+  cat ts[1-9]_ocean_dic_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN DIC (MMOL/M3)   ${RUNS} OCEAN DISS.INORG.CARBON(MMOL/M3)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_ocean_dic_anom_at_depths ] ; then
+  cat ts[1-9]_ocean_dic_anom_at_depths > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN DIC ANOM.       ${RUNS} OCEAN DIC ANOM.(MMOL/M3)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+
+# Alkalinity
+
+alk_string="ALK45 ALK172 ALK317 ALK726 ALK1728 ALK3338 \
+ ALK25 ALK230 ALK665 ALK1452 ALK2615 ALK4085"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $alk_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_ocean_alk_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_ocean_alk_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_ocean_alk_at_layers ] ; then
+  cat ts[1-9]_ocean_alk_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       ALKALINITY (MMOL/M3)${RUNS} OCEAN ALKALINITY(MMOL/M3)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_ocean_alk_anom_at_depths ] ; then
+  cat ts[1-9]_ocean_alk_anom_at_depths > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN ALKALINITY ANOM ${RUNS} OCEAN ALK ANOMALIES(MMOL/M3)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+fi # CarbO
+
+# -------------------------------------------------
+
+if [ "$PhysO" = "on" ]; then
+  if [ -s ts1_TEMP_SFC ] ; then
+    rmerge tsall ts[1-9]_TEMP_SFC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} OCEAN SFC TEMP.(C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_TEMP_GLB ] ; then
+  rmerge tsall ts[1-9]_TEMP_GLB
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} OCEAN 3D TEMP.(C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_SALT_SFC ] ; then
+  rmerge tsall ts[1-9]_SALT_SFC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SALINITY (PSU)      ${RUNS} OCEAN SFC SALINITY
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_SALT_GLB ] ; then
+  rmerge tsall ts[1-9]_SALT_GLB
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SALINITY (PSU)      ${RUNS} OCEAN 3D SALINITY
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OBWA ] ; then
+  rmerge tsall ts[1-9]_OBWA
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       FRESHWATER (MM/DAY) ${RUNS} FRESHWATER TO OCEAN(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+
+for expt in $expts ; do
+# MOC NATL
+  if [ -s ts${expt}_MOC -a -s ts${expt}_MOCV -a -s ts${expt}_MOCV26 -a -s ts${expt}_MOCV48 ] ; then
+    cat ts${expt}_MOC ts${expt}_MOCV ts${expt}_MOCV26 ts${expt}_MOCV48 > ts${expt}_MOCS
+  fi
+done
+
+if [ -s ts${expt}_MOCS ] ; then
+# plot all 4 MOCS on one frame
+  rmerge tsall ts[1-9]_MOCS
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} MAX MERID.PSI NATL(SV)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} MAX MERID.V PSI NATL(SV)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} MAX MERID.V PSI NATL 26N(SV)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} MAX MERID.V PSI NATL 48N(SV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+elif [ -s ts1_MOC ] ; then
+# plot all 1 MOC on one frame
+  rmerge tsall ts[1-9]_MOC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} MAX MERID.PSI NATL(SV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+
+# Other transports
+for expt in $expts ; do
+  if [ -s ts${expt}_DRAKE -a -s ts${expt}_GOODHOPE -a -s ts${expt}_INDOPASS -a -s ts${expt}_BERING ] ; then
+    cat ts${expt}_DRAKE ts${expt}_GOODHOPE ts${expt}_INDOPASS ts${expt}_BERING > ts${expt}_TRANS
+  fi
+done
+if [ -s ts${expt}_TRANS ] ; then
+# plot all 4 TRANSPORTS on one frame
+  rmerge tsall ts[1-9]_TRANS
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} DRAKE PASSAGE(SV)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} CAPE OF GOOD HOPE(SV)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} INDONESIAN PASSAGE.(SV)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       VOLUME TRANSPORT(SV)${RUNS} BERING STRAIT(SV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+
+# temperature levels
+
+temp_string="TEMP_L45 TEMP_L172 TEMP_L317 TEMP_L726 TEMP_L1728 TEMP_L3338 \
+ TEMP_L25 TEMP_L230 TEMP_L665 TEMP_L1452 TEMP_L2615 TEMP_L4085"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $temp_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_ocean_temp_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_ocean_temp_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_ocean_temp_at_layers ] ; then
+  cat ts[1-9]_ocean_temp_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN TEMP (C)        ${RUNS} OCEAN LAYER TEMP.(C)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_ocean_temp_anom_at_depths ] ; then
+  cat ts[1-9]_ocean_temp_anom_at_depths > tsall
+ccc crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN TEMP ANOM.(C)   ${RUNS} OCEAN LAYER TEMP. ANOM.(C)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+
+# salinity levels
+
+salt_string="SALT_L45 SALT_L172 SALT_L317 SALT_L726 SALT_L1728 SALT_L3338 \
+ SALT_L25 SALT_L230 SALT_L665 SALT_L1452 SALT_L2615 SALT_L4085"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $salt_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_ocean_salt_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_ocean_salt_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_ocean_salt_at_layers ] ; then
+  cat ts[1-9]_ocean_salt_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN SALINITY (PSU)  ${RUNS} OCEAN LAYER SALINITY(PSU)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_ocean_salt_anom_at_depths ] ; then
+  cat ts[1-9]_ocean_salt_anom_at_depths > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN SALT ANOM.(PSU) ${RUNS} OCEAN LAYER SALT ANOM.
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+
+# Integrated ocean temperature to selected depths
+
+upper_ocean_temp_string="TEMP_U220 TEMP_U500 TEMP_U800 TEMP_U1000 TEMP_U2000"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $upper_ocean_temp_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_upper_ocean_temp_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_upper_ocean_temp_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_upper_ocean_temp_at_layers ] ; then
+  cat ts[1-9]_upper_ocean_temp_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN INTG TEMP (C)   ${RUNS} OCN TEMP INTG TO DEPTHS(C)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_upper_ocean_temp_anom_at_depths ] ; then
+  cat ts[1-9]_upper_ocean_temp_anom_at_depths > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN INTG TEMP ANOM  ${RUNS} OCN TEMP INTG ANOMALIES
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+
+# Integrated ocean salinity to selected depths
+
+upper_ocean_salt_string="SALT_U220 SALT_U500 SALT_U800 SALT_U1000 SALT_U2000"
+
+# merge all levels
+for expt in $expts; do
+  ncrv=0
+  eval nyear1=\$firstyear$expt
+  nyear1=`echo $nyear1 | $AWK '{printf "%05i", $1}'`
+  for y in $upper_ocean_salt_string ; do
+    if [ -s ts${expt}_$y ] ; then
+      ncrv=`expr $ncrv + 1`
+      cat ts${expt}_$y >> ts${expt}_upper_ocean_salt_at_layers
+      # compute anomalies from the first year
+      timagg ts${expt}_$y ts${expt}_g_$y
+      echo "   RCOPY       $nyear1     $nyear1" | ccc rcopy ts${expt}_g_$y first_g_$y
+      gsub ts${expt}_g_$y first_g_$y anomalies_g_$y
+      ggatim anomalies_g_$y anomalies_$y input=ic.ggatim
+      cat anomalies_$y >> ts${expt}_upper_ocean_salt_anom_at_depths
+    fi
+  done
+done
+ncrv=`echo $ncrv | $AWK '{printf "%05i", $1}'`
+
+# absolute values
+if [ -s ts1_upper_ocean_salt_at_layers ] ; then
+  cat ts[1-9]_upper_ocean_salt_at_layers > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN INTG SALT (PSU) ${RUNS} SALT INTG TO DEPTHS(PSU)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+# anomalies
+if [ -s ts1_upper_ocean_salt_anom_at_depths ] ; then
+  cat ts[1-9]_upper_ocean_salt_anom_at_depths > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999   40  0 1    011108
+TIME IN YEARS       OCN INTG SALT ANOM  ${RUNS} SALT INTG ANOMALIES(PSU)
+                              $yearfplt$yearlplt
+          $ncrv  130  100  112  118  120  124  128
+                 129
+eor
+fi
+
+for expt in $expts ; do
+  # NINO indices
+  if [ -s ts${expt}_TEMP_NINO3_JAN ] ; then
+    for ind in NINO3 NINO4 NINO34 NINO12 ; do
+      IND=`echo $ind | $AWK '{printf "%6s", $1}'`
+      for mon in JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC ANN ; do
+        timagg ts${expt}_TEMP_${ind}_${mon} g${mon}
+        echo "C*FMASK           -1 NEXT   LT.99999E+38                   1" | ccc fmask g${mon} msk
+        mlt g${mon} msk gm${mon}
+        timavg gm${mon} tgm${mon}
+        timavg msk tmsk
+        div tgm${mon} tmsk tg${mon}
+        timdev gm${mon} tg${mon} agm${mon}
+        echo "C* FMSKPLT        -1 NEXT   LT.99999E+38" | ccc fmskplt agm${mon} ag${mon} g${mon}
+      done
+      rmerge agMON agJAN agFEB agMAR agAPR agMAY agJUN agJUL agAUG agSEP agOCT agNOV agDEC
+      ggatim agMON ts${expt}_TEMP_${ind}_mon_ano input=ic.ggatim
+      ggatim agANN ts${expt}_TEMP_${ind}_ann_ano input=ic.ggatim
+    done
+    cat ts${expt}_TEMP_NINO4_mon_ano ts${expt}_TEMP_NINO34_mon_ano ts${expt}_TEMP_NINO3_mon_ano ts${expt}_TEMP_NINO12_mon_ano > ts${expt}_TEMP_NINOS_mon_ano
+    cat ts${expt}_TEMP_NINO4_ann_ano ts${expt}_TEMP_NINO34_ann_ano ts${expt}_TEMP_NINO3_ann_ano ts${expt}_TEMP_NINO12_ann_ano > ts${expt}_TEMP_NINOS_ann_ano
+  fi
+done
+if [ -s ts1_TEMP_NINOS_mon_ano ] ; then
+  rmerge tsall ts[1-9]_TEMP_NINOS_mon_ano
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO4 TEMP (C)      ${RUNS} MONTHLY NINO4 TEMP (C)
+                              $yearfpltmon$yearlpltmon
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO34 TEMP (C)     ${RUNS} MONTHLY NINO34 TEMP (C)
+                              $yearfpltmon$yearlpltmon
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO3 TEMP (C)      ${RUNS} MONTHLY NINO3 TEMP (C)
+                              $yearfpltmon$yearlpltmon
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO12 TEMP (C)     ${RUNS} MONTHLY NINO12 TEMP (C)
+                              $yearfpltmon$yearlpltmon
+          $colsall
+eor
+fi
+if [ -s ts1_TEMP_NINOS_ann_ano ] ; then
+  rmerge tsall ts[1-9]_TEMP_NINOS_ann_ano
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO4 TEMP (C)      ${RUNS} ANNUAL NINO4 TEMP (C)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO34 TEMP (C)     ${RUNS} ANNUAL NINO34 TEMP (C)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO3 TEMP (C)      ${RUNS} ANNUAL NINO3 TEMP (C)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       NINO12 TEMP (C)     ${RUNS} ANNUAL NINO12 TEMP (C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+fi # PhysO
+
+# ---------------------------------------
+
+if [ "$PhysA" = "on" ]; then
+# combine some quantities, 2 or 4 quantities on 1 plot
+for expt in $expts ; do
+  if [ -s ts${expt}_SIC_MV_NH -a -s ts${expt}_SIC_SV_NH -a -s ts${expt}_SIC_MV_SH -a -s ts${expt}_SIC_SV_SH ] ; then
+    cat ts${expt}_SIC_MV_NH     ts${expt}_SIC_SV_NH    ts${expt}_SIC_MV_SH    ts${expt}_SIC_SV_SH           > ts${expt}_ice_volume_both_seasons_both_hemis
+  fi
+  if [ -s ts${expt}_SIC_MC_NH -a -s ts${expt}_SIC_SC_NH -a -s ts${expt}_SIC_MC_SH -a -s ts${expt}_SIC_SC_SH ] ; then
+    cat ts${expt}_SIC_MC_NH     ts${expt}_SIC_SC_NH    ts${expt}_SIC_MC_SH    ts${expt}_SIC_SC_SH           > ts${expt}_ice_cover_both_seasons_both_hemis
+  fi
+  if [ -s ts${expt}_SICN_Mar_NH -a -s ts${expt}_SICN_Sep_NH -a -s ts${expt}_SICN_Mar_SH -a -s ts${expt}_SICN_Sep_SH ] ; then
+    cat ts${expt}_SICN_Mar_NH     ts${expt}_SICN_Sep_NH    ts${expt}_SICN_Mar_SH    ts${expt}_SICN_Sep_SH           > ts${expt}_SICN_both_seasons_both_hemis
+  fi
+  if [ -s ts${expt}_ice_cover_both_seasons_both_hemis -a -s ts${expt}_SICN_both_seasons_both_hemis ] ; then
+    rmerge ts${expt}_ice_cover_SICN_both_seasons_both_hemis ts${expt}_ice_cover_both_seasons_both_hemis ts${expt}_SICN_both_seasons_both_hemis
+  fi
+  if [ -s ts${expt}_FN_Jan_NH -a -s ts${expt}_FN_Aug_NH -a -s ts${expt}_FN_Jan_SH -a -s ts${expt}_FN_Aug_SH ] ; then
+    cat ts${expt}_FN_Jan_NH   ts${expt}_FN_Aug_NH  ts${expt}_FN_Jan_SH  ts${expt}_FN_Aug_SH         > ts${expt}_snow_cover_both_seasons_both_hemis
+  fi
+  if [ -s ts${expt}_PCP_Global -a -s ts${expt}_PCP_Land -a -s ts${expt}_PCP_Ocean -a -s ts${expt}_PCP_Land_excl_GA ] ; then
+    cat ts${expt}_PCP_Global  ts${expt}_PCP_Land   ts${expt}_PCP_Ocean  ts${expt}_PCP_Land_excl_GA  > ts${expt}_four_PCPs
+    cat ts${expt}_PCP_Global                       ts${expt}_PCP_Ocean                              > ts${expt}_both_PCPs
+  fi
+  if [ -s ts${expt}_EVAP_Global -a -s ts${expt}_EVAP_Land -a -s ts${expt}_EVAP_Ocean -a -s ts${expt}_EVAP_Land_excl_GA ] ; then
+    cat ts${expt}_EVAP_Global ts${expt}_EVAP_Land  ts${expt}_EVAP_Ocean ts${expt}_EVAP_Land_excl_GA  > ts${expt}_four_EVAPs
+    cat ts${expt}_EVAP_Global                      ts${expt}_EVAP_Ocean                              > ts${expt}_both_EVAPs
+  fi
+  if [ -s ts${expt}_four_PCPs -a -s ts${expt}_four_EVAPs ] ; then
+    sub ts${expt}_four_PCPs ts${expt}_four_EVAPs ts${expt}_four_PMEs
+    sub ts${expt}_both_PCPs ts${expt}_both_EVAPs ts${expt}_both_PMEs
+    echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_four_PMEs ts${expt}_four_PMEs.1 ts${expt}_four_PCPs ; mv ts${expt}_four_PMEs.1 ts${expt}_four_PMEs
+    echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_both_PMEs ts${expt}_both_PMEs.1 ts${expt}_both_PCPs ; mv ts${expt}_both_PMEs.1 ts${expt}_both_PMEs
+  fi
+  if [ -s ts${expt}_ST -a -s ts${expt}_ST_Land -a -s ts${expt}_ST_Ocean -a -s ts${expt}_ST_Land_excl_GA ] ; then
+    cat ts${expt}_ST          ts${expt}_ST_Land    ts${expt}_ST_Ocean   ts${expt}_ST_Land_excl_GA   > ts${expt}_four_STs
+  fi
+  if [ -s ts${expt}_ROF_Land -a -s ts${expt}_ROF_Land_excl_GA ] ; then
+    cat ts${expt}_ROF_Land    ts${expt}_ROF_Land_excl_GA                              > ts${expt}_both_ROFs
+  fi
+  if [ -s ts${expt}_OBWG -a -s ts${expt}_OBWG_Ocean ] ; then
+    cat ts${expt}_OBWG        ts${expt}_OBWG_Ocean                                    > ts${expt}_both_OBWGs
+  fi
+  if [ -s ts${expt}_both_OBWGs -a -s ts${expt}_both_PMEs ] ; then
+    cat  ts${expt}_both_OBWGs        ts${expt}_both_PMEs                              > ts${expt}_both_OBWGs_PMEs
+  fi
+  if [ -s ts${expt}_LWC_Burden -a -s ts${expt}_IWC_Burden ] ; then
+    cat ts${expt}_LWC_Burden  ts${expt}_IWC_Burden                                    > ts${expt}_LWC_IWC_Burden
+  fi
+  if [ -s ts${expt}_BCO_Burden -a -s ts${expt}_BCY_Burden ] ; then
+    cat ts${expt}_BCO_Burden  ts${expt}_BCY_Burden                                    > ts${expt}_BCO_BCY_Burden
+  fi
+  if [ -s ts${expt}_OCO_Burden -a -s ts${expt}_OCY_Burden ] ; then
+    cat ts${expt}_OCO_Burden  ts${expt}_OCY_Burden                                    > ts${expt}_OCO_OCY_Burden
+  fi
+  if [ -s ts${expt}_SSA_Burden -a -s ts${expt}_SSC_Burden ] ; then
+    cat ts${expt}_SSA_Burden  ts${expt}_SSC_Burden                                    > ts${expt}_SSA_SSC_Burden
+  fi
+  if [ -s ts${expt}_DUA_Burden -a -s ts${expt}_DUC_Burden ] ; then
+    cat ts${expt}_DUA_Burden  ts${expt}_DUC_Burden                                    > ts${expt}_DUA_DUC_Burden
+  fi
+  if [ -s ts${expt}_DMS_Burden -a -s ts${expt}_SO2_Burden ] ; then
+    cat ts${expt}_DMS_Burden  ts${expt}_SO2_Burden                                    > ts${expt}_DMS_SO2_Burden
+  fi
+  if [ -s ts${expt}_HPO_Burden -a -s ts${expt}_H2O_Burden ] ; then
+    cat ts${expt}_HPO_Burden  ts${expt}_H2O_Burden                                    > ts${expt}_HPO_H2O_Burden
+  fi
+  if [ -s ts${expt}_BEG -a -s ts${expt}_OBEG ] ; then
+    cat ts${expt}_BEG         ts${expt}_OBEG                                          > ts${expt}_BEG_OBEG
+  fi
+  if [ -s ts${expt}_BEG_Ocean -a -s ts${expt}_OBEG_Ocean ] ; then
+    cat ts${expt}_BEG_Ocean   ts${expt}_OBEG_Ocean                                    > ts${expt}_BEG_OBEG_Ocean
+  fi
+
+  if [ -s ts${expt}_BEG -a -s ts${expt}_OBEG ] ; then
+    sub ts${expt}_BEG ts${expt}_OBEG ts${expt}_BEG_minus_OBEG
+    echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_BEG_minus_OBEG ts${expt}_BEG_minus_OBEG1 ts${expt}_BEG
+    mv ts${expt}_BEG_minus_OBEG1  ts${expt}_BEG_minus_OBEG
+  fi
+  if [ -s ts${expt}_BEG_Ocean -a -s ts${expt}_OBEG_Ocean ] ; then
+    sub ts${expt}_BEG_Ocean ts${expt}_OBEG_Ocean ts${expt}_BEG_minus_OBEG_Ocean
+    echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_BEG_minus_OBEG_Ocean ts${expt}_BEG_minus_OBEG_Ocean1 ts${expt}_BEG
+    mv ts${expt}_BEG_minus_OBEG_Ocean1  ts${expt}_BEG_minus_OBEG_Ocean
+  fi
+  if [ -s ts${expt}_BALT -a -s ts${expt}_BEG ] ; then
+    sub ts${expt}_BALT ts${expt}_BEG ts${expt}_BALT_minus_BEG
+    echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt ts${expt}_BALT_minus_BEG ts${expt}_BALT_minus_BEG1 ts${expt}_BALT
+    mv ts${expt}_BALT_minus_BEG1 ts${expt}_BALT_minus_BEG
+  fi
+  if [ -s ts${expt}_BEG -a -s ts${expt}_OBEG -a -s ts${expt}_BEG_minus_OBEG ] ; then
+    cat ts${expt}_BEG         ts${expt}_OBEG       ts${expt}_BEG_minus_OBEG                   > ts${expt}_BEG_OBEG_2
+  fi
+  if [ -s ts${expt}_BEG_Ocean -a -s ts${expt}_OBEG_Ocean -a -s ts${expt}_BEG_minus_OBEG_Ocean ] ; then
+    cat ts${expt}_BEG_Ocean   ts${expt}_OBEG_Ocean ts${expt}_BEG_minus_OBEG_Ocean             > ts${expt}_BEG_OBEG_Ocean_2
+  fi
+done
+
+if [ -s ts1_ST ] ; then
+  rmerge tsall ts[1-9]_ST
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} SCREEN TEMPERATURE(C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_FSO ] ; then
+  rmerge tsall ts[1-9]_FSO
+ccc crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999    3  0 1    011108
+TIME IN YEARS       FSO (W/M2)          ${RUNS} GLB TOA INC. S/W(W/M2)
+                              $yearfplt$yearlplt
+              3$cl1$cl2$cl3
+eor
+fi
+if [ -s ts1_CLDT ] ; then
+  rmerge tsall ts[1-9]_CLDT
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       CLDT (FRACTION)     ${RUNS} GLB TOTAL CLOUD FRAC.
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_FSS ] ; then
+  rmerge tsall ts[1-9]_FSS
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       FSS (W/M2)          ${RUNS} GLB SFC INC. S/W(W/M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_FSSC ] ; then
+  rmerge tsall ts[1-9]_FSSC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       FSSC (W/M2)         ${RUNS} GLB SFC INC CL-SKY SW(W/M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_FSD ] ; then
+  rmerge tsall ts[1-9]_FSD
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       FSD (W/M2)          ${RUNS} GLB SFC DIFF.S/W(W/M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_FSDC ] ; then
+  rmerge tsall ts[1-9]_FSDC
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       FSDC (W/M2)         ${RUNS} GLB SFC DIFF.CL-SKY S/W(W/M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_PWAT ] ; then
+  rmerge tsall ts[1-9]_PWAT
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       PWAT (KG/M2)        ${RUNS} PRECIPITABLE WATER(KG/M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_BALT ] ; then
+  rmerge tsall ts[1-9]_BALT
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       BALT (W/M2)         ${RUNS} ANN NET TOA ENERGY BALANCE
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_BALT_minus_BEG ] ; then
+  rmerge tsall ts[1-9]_BALT_minus_BEG
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       BALT-BEG (W/M2)     ${RUNS} ANN GLB BALT MINUS BEG
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_BEG_OBEG_2 ] ; then
+  cat ts[1-9]_BEG_OBEG_2 > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrval3  0 1    011108
+TIME IN YEARS       BEG / OBEG (W/M2)   ${RUNS} ANN GLB SFC ENERGY BALANCE
+                              $yearfplt$yearlplt
+             15  175  155  195 1174 1154 1194 2173
+                2153 2193 3172 3152 3192 4171 4151
+                4191
+eor
+fi
+if [ -s ts1_BEG_OBEG_Ocean_2 ] ; then
+  cat ts[1-9]_BEG_OBEG_Ocean_2 > tsall
+ccc crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrval3  0 1    011108
+TIME IN YEARS       BEG / OBEG (W/M2)   ${RUNS} ANN OCN SFC ENERGY BALANCE
+                              $yearfplt$yearlplt
+             15  175  155  195 1174 1154 1194 2173
+                2153 2193 3172 3152 3192 4171 4151
+                4191
+eor
+fi
+
+# multiple frame plots
+if [ -s ts1_ice_volume_both_seasons_both_hemis ] ; then
+  rmerge tsall ts[1-9]_ice_volume_both_seasons_both_hemis
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEA ICE VOL. (M3)   ${RUNS} NH MAR SEAICE VOL.(M3)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEA ICE VOL. (M3)   ${RUNS} NH SEP SEAICE VOL.(M3)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEA ICE VOL. (M3)   ${RUNS} SH MAR SEAICE VOL.(M3)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEA ICE VOL. (M3)   ${RUNS} SH SEP SEAICE VOL.(M3)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_ice_cover_SICN_both_seasons_both_hemis ] ; then
+  rmerge tsall ts[1-9]_ice_cover_SICN_both_seasons_both_hemis
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrval4  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} NH MAR ICE COVER/SICN(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrval4  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} NH SEP ICE COVER/SICN(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrval4  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} SH MAR ICE COVER/SICN(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrval4  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} SH SEP ICE COVER/SICN(M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+else
+  if [ -s ts1_ice_cover_both_seasons_both_hemis ] ; then
+  rmerge tsall ts[1-9]_ice_cover_both_seasons_both_hemis
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} NH MAR SEAICE COV.(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} NH SEP SEAICE COV.(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} SH MAR SEAICE COV.(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SEAICE COVER (M2)   ${RUNS} SH SEP SEAICE COV.(M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+  fi
+fi
+if [ -s ts1_snow_cover_both_seasons_both_hemis ] ; then
+  rmerge tsall ts[1-9]_snow_cover_both_seasons_both_hemis
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SNOW COVER (M2)     ${RUNS} NH JAN SNOW COVER(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SNOW COVER (M2)     ${RUNS} NH AUG SNOW COVER(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SNOW COVER (M2)     ${RUNS} SH JAN SNOW COVER(M2)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SNOW COVER (M2)     ${RUNS} SH AUG SNOW COVER(M2)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_four_PCPs ] ; then
+  rmerge tsallp ts[1-9]_four_PCPs
+cccrm crvplot tsallp<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       PRECIP. (MM/DAY)    ${RUNS} GLOBAL PRECIP.(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       PRECIP. (MM/DAY)    ${RUNS} GLOBAL LAND PCP(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       PRECIP. (MM/DAY)    ${RUNS} GLOBAL OCEAN PCP(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       PRECIP. (MM/DAY)    ${RUNS} GLB LAND-G&A PCP(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_four_EVAPs ] ; then
+  rmerge tsalle ts[1-9]_four_EVAPs
+cccrm crvplot tsalle<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       EVAPORATION (MM/DAY)${RUNS} GLOBAL EVAPORATION(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       EVAPORATION (MM/DAY)${RUNS} GLOBAL LAND EVAP.(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       EVAPORATION (MM/DAY)${RUNS} GLOBAL OCEAN EVAP.(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       EVAPORATION (MM/DAY)${RUNS} GLB LAND-G&A EVAP.(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_four_PMEs ] ; then
+  rmerge tsallpme ts[1-9]_four_PMEs
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt tsallpme tsallpme1 tsallp ; mv tsallpme1 tsallpme
+cccrm crvplot tsallpme<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       P-E (MM/DAY)        ${RUNS} GLOBAL P-E(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       P-E (MM/DAY)        ${RUNS} GLOBAL LAND P-E(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       P-E (MM/DAY)        ${RUNS} GLOBAL OCEAN P-E(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       P-E (MM/DAY)        ${RUNS} GLB LAND-G&A P-E(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_both_ROFs ] ; then
+  rmerge tsallr ts[1-9]_both_ROFs
+cccrm crvplot tsallr<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       RUNOFF (MM/DAY)     ${RUNS} GLOBAL LAND RUNOFF(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       RUNOFF (MM/DAY)     ${RUNS} GLB LAND-G&A RUNOFF(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_both_OBWGs_PMEs ] ; then
+  rmerge tsall ts[1-9]_both_OBWGs_PMEs
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       GLB OBWG (MM/DAY)   ${RUNS} GLB WATER FLUX OBWG(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       OCN OBWG (MM/DAY)   ${RUNS} OCN WATER FLUX OBWG(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       P-E (MM/DAY)        ${RUNS} GLOBAL P-E(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       P-E (MM/DAY)        ${RUNS} GLOBAL OCEAN P-E(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_PMER_Ocean ] ; then
+  rmerge tsallPMERo ts[1-9]_PMER_Ocean
+cccrm crvplot tsallPMERo<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       P-E+R (MM/DAY)      ${RUNS} GLOBAL OCEAN P-E+R(MM/DAY)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_four_STs ] ; then
+  rmerge tsall ts[1-9]_four_STs
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} GLOBAL SCREEN TEMP(C)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} GLB LAND SCREEN TEMP(C)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} GLB OCEAN SCREEN TEMP(C)
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       TEMPERATURE (C)     ${RUNS} GLB LAND-G&A SCR TEMP(C)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_LWC_IWC_Burden ] ; then
+  rmerge tsall ts[1-9]_LWC_IWC_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       LWC (1E+06 KG)      ${RUNS} GLB LIQ WATER CONTENT BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       IWC (1E+06 KG)      ${RUNS} GLB ICE WATER CONTENT BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_BCO_BCY_Burden ] ; then
+  rmerge tsall ts[1-9]_BCO_BCY_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       BCO (1E+06 KG)      ${RUNS} GLB HYDROPHOB BLK C BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       BCY (1E+06 KG)      ${RUNS} GLB HYDROPHYL BLK C BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_OCO_OCY_Burden ] ; then
+  rmerge tsall ts[1-9]_OCO_OCY_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       OCO (1E+06 KG)      ${RUNS} GLB HYDROPHOB ORG C BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       OCY (1E+06 KG)      ${RUNS} GLB HYDROPHYL ORG C BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_SSA_SSC_Burden ] ; then
+  rmerge tsall ts[1-9]_SSA_SSC_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SSA (1E+06 KG)      ${RUNS} GLB FINE SEA SALT BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SSC (1E+06 KG)      ${RUNS} GLB COARSE SEA SALT BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_DUA_DUC_Burden ] ; then
+  rmerge tsall ts[1-9]_DUA_DUC_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       DUA (1E+06 KG)      ${RUNS} GLB FINE MIN. DUST BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       DUC (1E+06 KG)      ${RUNS} GLB COARSE MIN. DUST BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_DMS_SO2_Burden ] ; then
+  rmerge tsall ts[1-9]_DMS_SO2_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       DMS (1E+06 KG)      ${RUNS} GLB DIMETHYL SULPH. BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    041108
+TIME IN YEARS       SO2 (1E+06 KG)      ${RUNS} GLB SO2 BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+if [ -s ts1_SO4_Burden ] ; then
+  rmerge tsall ts[1-9]_SO4_Burden
+cccrm crvplot tsall<<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SO4 (1E+06 KG)      ${RUNS} GLB SULPHATE BURDEN
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+# plot surface CO2 concentrations
+if [ -s ts1_XK01V ] ; then
+  rmerge tsall ts[1-9]_XK01V
+cccrm crvplot tsall <<eor
+   CRVPLOT        -1 NEXT   -1     -0.00      0.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       SURFACE CO2, PPMV   ${RUNS} SFC CO2 CONCENTRATION(PPMV)
+                              $yearfplt$yearlplt
+          $colsall
+eor
+fi
+fi # PhysA
+
+# plot Time/per year
+if [ -s ts1_DATESEC -a $nyrsmax -gt 2 ] ; then
+  rmerge tsall ts[1-9]_DATESEC
+  length0=`echo $yeareo $yearbo | $AWK '{printf "%5i", $1-$2+1}'`
+  length1=`echo $yeareo $yearbo | $AWK '{printf "%5i", $1-$2}'`
+  echo "              1$length1    1    1" | ccc window tsall tsall1
+  echo "              2$length0    1    1" | ccc window tsall tsall2
+  sub tsall2 tsall1 tsalld
+# convert secs/yr to days/yr
+  echo "C*XLIN       86400.0      0.E0         1" | ccc xlin tsalld tsalld1
+  echo "C* FMSKPLT        -1 NEXT   LT.99999E+38                   1" | ccc fmskplt tsalld1 tsally tsall2
+  yearfplt1=`echo $yearfplt | $AWK '{printf "%10.1f", $1+1}'`
+cccrmci crvplot tsally <<eor
+   CRVPLOT        -1 NEXT   -1      0.00     15.00    019999$ncrvall  0 1    011108
+TIME IN YEARS       YEARS / 24 HOURS    ${RUNS} YEARS / 24HRS
+                              $yearfplt1$yearlplt
+          $colsall
+eor
+fi
+
+# ---------------------------------------
+
+. plot.cdk
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         RUN1   = ${run1}_${yearf1}_${yearl1}
+         RUN2   = ${run2}_${yearf2}_${yearl2}
+         RUN3   = ${run3}_${yearf3}_${yearl3}
+         RUN4   = ${run4}_${yearf4}_${yearl4}
+         RUN5   = ${run5}_${yearf5}_${yearl5}
+         RUN6   = ${run6}_${yearf6}_${yearl6}
+         plunit = $plunit
+0 PLOT_RTDIAG62 -------------------------------------------------- PLOT_RTDIAG62
+end_of_data
+
+. endjcl.cdk

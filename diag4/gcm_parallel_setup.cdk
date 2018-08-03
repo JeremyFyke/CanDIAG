@@ -72,6 +72,7 @@ if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
    unset OUTGCM_List
    unset OUTEND_List
    unset OUTINV_List
+   unset OUTTM_List
    set +e
    while [ $Nnd -ge 0 ]
    do
@@ -83,9 +84,11 @@ if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
 #   touch OUTGCM_${fnm}
 #   touch OUTEND_${fnm}
 #   touch OUTINV_${fnm}
+#   touch OUTTM_${fnm}
     OUTGCM_List="OUTGCM_${fnm} $OUTGCM_List"
     OUTEND_List="OUTEND_${fnm} $OUTEND_List"
     OUTINV_List="OUTINV_${fnm} $OUTINV_List"
+    OUTTM_List="OUTTM_${fnm} $OUTTM_List"
     Nnd=`expr $Nnd - 1`
    done
    set -e
@@ -93,6 +96,7 @@ if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
  touch $OUTGCM_List
  touch $OUTEND_List
  touch $OUTINV_List
+ touch $OUTTM_List
 fi
 
 if [ "$openmp" = 'on' ] ; then 
@@ -324,6 +328,12 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
  export ALPS_STDOUTERR_SPEC=`pwd`
  # -- abort with core dump upon internal MPI-related error encounter
  # export MPICH_ABORT_ON_ERROR=1 
+
+ # -- Potential workaround for hang in MPI_Init
+ export PMI_MMAP_SYNC_WAIT_TIME=180
+ export PMI_CONNECT_RETRIES=100
+
+ # export PMI_DEBUG=1
 
  #### === USEFUL
  # -- MPI Info 

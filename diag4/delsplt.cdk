@@ -24,12 +24,4 @@
        chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktd
        rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktd
      fi
-<<<<<<< HEAD
-
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktm ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktm
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktm
-     fi
-=======
->>>>>>> origin/Surface_anthropogenic_emissions_in_AGCM
 #   ...................................................................delsplt
