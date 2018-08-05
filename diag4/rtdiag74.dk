@@ -1453,7 +1453,7 @@ NEWNAM      SIC" >> ic.xsave
 # ------------------------------------ unresolved lake monthly ice mass (LUIM = kg/ice covered area)
 
         x="LUIM"
-        y="LRIN"
+        y="LUIN"
         if [ -s gs${x}${m} -a  -s gs${y}${m} ] ; then
 #                                      spread over lake area
         mlt gs${x}${m} gs${y}${m} gs${x}u${m}
