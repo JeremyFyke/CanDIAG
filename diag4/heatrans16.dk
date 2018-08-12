@@ -6,7 +6,7 @@ cat > Execute_Script <<'end_of_script'
 #
 #
 #                  heatrans16          ml.
-#                             Jul 30/18- Remove OBEG for CMIP6.
+#                             Aug 12/18- Remove OBEG for CMIP6.
 #                             Nov 14/17- Remove RES for CMIP6.
 #                             Jun 24/12- Include additional calculation
 #                                        of BEGA (xfind: FSG,FLG,HFS,PCP,PCPN).  
@@ -73,7 +73,6 @@ printglb(){
     echo "CERES=$obs_ceres"     >> dummy
     txtplot input=dummy
     rm dummy
-
 #
     xfind ggw begw
     xfind ggp begp
@@ -378,14 +377,6 @@ cat > Input_Cards <<end_of_data
          OBS_ERA   = $obs_era
 0 HEATRANS16 -------------------------------------------------------- HEATRANS16
 . headfram.cdk
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-  XFIND.      OBEG
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-  XFIND.      OBEG
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-  XFIND.      OBEG
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-  XFIND.      OBEG
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
   XFIND.      BEG
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
