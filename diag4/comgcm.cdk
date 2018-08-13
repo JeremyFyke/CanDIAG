@@ -43,6 +43,11 @@ trap 'Cptr_Signal=$? ;
       # ls -ld /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.*  || :
       #fi ;
        Job_Id_Cptr="$PBS_JOBID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
+       if [ ! -s $output_dir/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} -a -s ${Orig_model}_${Orig_kount} -a -s ${Orig_model}.${Orig_kount} ] ; then
+        sed -e 's/^/ /' ${Orig_model}_${Orig_kount} >> ${Orig_model}.${Orig_kount}
+        exec >> /dev/null 2>>/dev/null
+        (chmod g+r ${Orig_model}.${Orig_kount} || : ) ; cp ${Orig_model}.${Orig_kount} $output_dir/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount}
+       fi
        if [ -n "$LOADL_STEP_OUT" -a -f "$LOADL_STEP_OUT" -a "$LOADL_STEP_OUT" != "/dev/null" ] ; then
         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; GCM Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$LOADL_STEP_OUT " | tee -a $HOME/problem_log | cat ;
         Output_Cptr="$LOADL_STEP_OUT" ;
