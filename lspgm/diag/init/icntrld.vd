@@ -4,11 +4,11 @@ C    1                                                          OUTPUT, )       
 C    2           TAPE1=GPINIT, TAPE2=SPPHIS, TAPE99=ICTL, TAPE5=INPUT,
 C    3                                                    TAPE6=OUTPUT)
 C     -----------------------------------------------------------------         I2
-C
-C     FEB 10/14 - M.LAZARE. NEW VERSION BASED ON ICNTRLC, WITH:                 I2
-C                           NOW READS 4 EXTRA PARAMETERS:                       I2
-C                           {NTLD,NTLK,NTWT,IFLM} AND WRITES THEM               I2
-C                           OUT TO CONTROL FILE, TO BE READ IN                  I2
+C     AUG 14/18 - M.LAZARE. NEW VERSION FOR CMIP6: REMOVE UNUSED IFLM.          I2
+C     FEB 10/14 - M.LAZARE. NEW VERSION BASED ON ICNTRLC, WITH:                   
+C                           NOW READS 4 EXTRA PARAMETERS:                       
+C                           {NTLD,NTLK,NTWT,IFLM} AND WRITES THEM               
+C                           OUT TO CONTROL FILE, TO BE READ IN                  
 C                           BY NEW INITG13. 
 C     FEB 01/08 - M.LAZARE. PREVIOUS VERSION ICNTRLC.
 C     FEB 20/06 - M.LAZARE. PREVIOUS VERSION ICNTRLB.
@@ -76,8 +76,6 @@ C      SPOW       = VALUE OF POWER FOR GENERALIZED HYBRID MOISTURE VARIABLE     
 C      NTLD       = NUMBER OF LAND  TILES FOR SURFACE PROCESSES                 I5
 C      NTLK       = NUMBER OF LAKE  TILES FOR SURFACE PROCESSES                 I5
 C      NTLD       = NUMBER OF WATER TILES FOR SURFACE PROCESSES                 I5
-C      IFLM       = INTEGER FRACTIONAL LAND MASK SWITCH                         I5
-C                   (IFLM=1 IMPLIES FRACTIONAL LAND MASK, OTHERWISE NOT)        I5
 C                                                                               I5
 C      LG         = VALUE OF MID MOMENTUM LAYER IN CODED PRESSURE LEVELS.       I5
 C                                                                               I5
@@ -154,7 +152,7 @@ C     * READ MODEL PARAMETERS FROM CARDS. WRITE CONTROL FILE RECORDS.
 
       READ(5,5010,END=904) ILEV,ILGM,ILATM,LRT,LMT,KTR,IDAY,LAY,                I4
      1                     GMT,ICOORD,PTOIT,MOIST,IHYD,SREF,SPOW,               I4
-     2                     NTLD,NTLK,NTWT,IFLM                                  I4
+     2                     NTLD,NTLK,NTWT                                       I4
       MAXRLEV=MAX(ILEV,50)
       IF (MAXRLEV.GT.MAXLEV) THEN
         WRITE(6,6018) MAXRLEV,MAXLEV
@@ -180,7 +178,7 @@ C     LRLMT=1000*(LRT+1)+10*(LMT+1)+KTR
      1                    (SH(L),L=1,ILEV),
      2                    LAY,ICOORD,PTOIT,MOIST,SREF,SPOW
       WRITE(99) LABL,ILG,ILAT,ILGM,ILATM,LRLMT,IDAY,GMT,IHYD,
-     1               NTLD,NTLK,NTWT,IFLM
+     1               NTLD,NTLK,NTWT
 C
 C     * PRINT OUT PARAMETERS.
 C
@@ -193,7 +191,7 @@ C
       WRITE(6,6021) LAY,ICOORD,PTOIT,GMT,MOIST
       WRITE(6,6022) SREF,SPOW
       WRITE(6,6023) IHYD
-      WRITE(6,6024) NTLD,NTLK,NTWT,IFLM
+      WRITE(6,6024) NTLD,NTLK,NTWT
       IF((ICOORD.EQ.NC4TO8("    ")).OR.(ICOORD.EQ.NC4TO8(" SIG")))
      1  CALL                                       XIT('ICNTRLD',-3)
 
@@ -260,7 +258,7 @@ C-----------------------------------------------------------------------
      1        /' GMT=',F10.3,',  MOIST=',A4)
  6022 FORMAT (' SREF=',E12.4,', SPOW=',F10.3)
  6023 FORMAT (10X,'  IHYD=',I4)
- 6024 FORMAT (10X,'NTLD=',I5,', NTLK=',I5,', NTWT=',I5,', IFLM=',I5)
+ 6024 FORMAT (10X,'NTLD=',I5,', NTLK=',I5,', NTWT=',I5,')
  6030 FORMAT('0NO POINTS FOUND WITHIN GRID SQUARE CENTRED AT (',I3,',',
      1       I3,')')
       END
