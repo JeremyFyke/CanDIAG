@@ -89,6 +89,7 @@ ccc   xfind filex subset << eor
 XFIND.      1 PMSL
 XFIND.      1 ST
 XFIND.      1 GT
+XFIND.      1 ICE
 XFIND.      1 SRAD
 XFIND.      1 LRAD
 XFIND.      1 SH
@@ -400,7 +401,7 @@ ccg ggplot dif
     xfind filex x
     if [ "$obsdat" = "on" ] ; then
       xlin x z
-    mv z x
+      mv z x
     fi
     sub y x dif
 ccg ggplot dif
@@ -410,9 +411,21 @@ ccg ggplot dif
     xfind filex x
     if [ "$obsdat" = "on" ] ; then
       xlin x z
-    mv z x
+      mv z x
     fi
     sub y x dif
+ccg ggplot dif
+    rm y x dif
+#                                       sea ice concentration SICN
+    xfind filey y
+    xfind filex x
+    if [ "$obsdat" = "on" ] ; then
+      fmskplt x x0
+      sub y x0 dif0
+      fmskplt dif0 dif x
+    else
+      sub y x dif
+    fi
 ccg ggplot dif
     rm y x dif
 #                                       precipitable water
@@ -1119,6 +1132,31 @@ $run $days SKIN TEMP. ANOMALY [K]
                   5.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SICN
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ICE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+C* FMSKPLT        -1 NEXT   LT0.9999E+38                   1
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SICN
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT ICE         0 NEXT   -1    0        1.      -1.0       1.0       0.10${b}8
+$run $days SICN ANOMALY
+else
+GGPLOT ICE         0 NEXT   -13   0        1.      -1.0       1.0       0.10${b}8
+$run $days SICN ANOMALY
+              9  187  184  181  180  140  150  151
+                 154  157
+                -0.5      -0.3      -0.2      -0.1       0.1       0.2       0.3
+                 0.5
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND         PWAT
 if [ "$obsdat" = "on" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
@@ -1138,7 +1176,7 @@ $run $days PRECIP. WATER ANOMALY [MM]
                 -10.       -6.       -2.        2.        6.       10.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-  XMPLOT           0 NEXT    1       -8.        3.    1    1
+  XMPLOT           0 NEXT    1       -6.        5.    1    1
 $run $days PRECIP WAT
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
   XFIND.      CLWT
