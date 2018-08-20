@@ -15,6 +15,9 @@ access AN   ${start}an  nocp=off
 access GCM  ${start}ab  nocp=off
 access PAR  ${start}par nocp=off
 
+# The new physical namelist
+access PHYS_PARM ${start}PHYS_PARM nocp=off
+
 #  --------------------------------- Access restart files
 
 access OLDRS ${start}rs_nmf na
@@ -265,6 +268,9 @@ fi
 # if [ "$use_nemo" = "on" ]; then
 #   save nemo.exe ${model_rs}nemo.exe
 # fi
+
+touch PHYS_PARM
+save PHYS_PARM ${model_rs}PHYS_PARM
 
 end_of_script
 
