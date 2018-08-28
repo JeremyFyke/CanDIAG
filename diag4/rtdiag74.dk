@@ -408,6 +408,68 @@ C*XSAVE       YEAR                                         (ANN ${year_rtdiag_st
 NEWNAM     YEAR" >> ic.xsave
     xsave dummy vers year newrtd input=ic.xsave
 
+    # Nino regions weights
+
+    # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+    # Gaussian 128x64 grid
+    wind_nino34="   69   86   31   34"
+    wght_nino34="C*MKWGHT     64    1  128    1   641 1 0    0"
+    wgi1_nino34=".944444444"
+    wgi2_nino34=".833333333"
+    wgj1_nino34=".791536780"
+    wgj2_nino34=".791536780"
+
+    # NINO4 (5S-5N; 160E-150W =160E-210E)
+    # Gaussian 128x64 grid
+    wind_nino4="   58   76   31   34"
+    wght_nino4="C*MKWGHT     64    1  128    1   641 1 0    0"
+    wgi1_nino4=".611111111"
+    wgi2_nino4=".166666667"
+    wgj1_nino4=".791536780"
+    wgj2_nino4=".791536780"
+
+    # NINO3 (5S-5N; 90W-150W =210E-270E)
+    # Gaussian 128x64 grid
+    wind_nino3="   76   97   31   34"
+    wght_nino3="C*MKWGHT     64    1  128    1   641 1 0    0"
+    wgi1_nino3=".833333333"
+    wgi2_nino3=".500000000"
+    wgj1_nino3=".791536780"
+    wgj2_nino3=".791536780"
+
+    for ind in nino34 nino4 nino3 ; do
+      eval wght=\$wght_$ind
+      eval wind=\$wind_$ind
+      eval wgi1=\$wgi1_$ind
+      eval wgi2=\$wgi2_$ind
+      eval wgj1=\$wgj1_$ind
+      eval wgj2=\$wgj2_$ind
+
+      # spatial weights
+      echo "$wght" | ccc mkwght wght
+
+      # select region
+      echo "C*WINDOW  ${wind}         1" | ccc window wght nino
+
+      # adjusting factors for partial grid-cell overlap
+      i1=`echo "${wind}" | cut -c1-5`
+      i2=`echo "${wind}" | cut -c6-10`
+      j1=`echo "${wind}" | cut -c11-15`
+      j2=`echo "${wind}" | cut -c16-20`
+      echo "                  0.$wgj1" | ccc xlin nino const
+      echo "C*WINDOW      1 9999$j1$j1         1    1.E+00" | ccc window const const_j1
+      echo "                  0.$wgj2" | ccc xlin nino const
+      echo "C*WINDOW      1 9999$j2$j2         1    1.E+00" | ccc window const const_j2
+      echo "                  0.$wgi1" | ccc xlin nino const
+      echo "C*WINDOW  $i1$i1    1 9999         1    1.E+00" | ccc window const const_i1
+      echo "                  0.$wgi2" | ccc xlin nino const
+      echo "C*WINDOW  $i2$i2    1 9999         1    1.E+00" | ccc window const const_i2
+      mlt const_j1 const_j2 const_j12
+      mlt const_i1 const_i2 const_i12
+      mlt const_i12 const_j12 const_ij12
+      mlt const_ij12 nino wght_${ind}
+    done
+
 # ------------------------------------ maximum number of variables that can be selected/xsaved
 
     nselmax=80
@@ -1026,69 +1088,13 @@ NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (${days} ${year_rtdiag_start}-${year})
 NEWNAM      GTT" >> ic.xsave
 
-# ------------------------------------ monthly GT NINO3.4
+# ------------------------------------ monthly GT NINO indices
 
         x="GT"
-
-        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
-        # Gaussian 128x64 grid
-        xwind_nino34="   69   86   31   34"
-        xwght_nino34="C*MKWGHT     64    1  128    1   641 1 0    0"
-        xwgi1_nino34=".944444444"
-        xwgi2_nino34=".833333333"
-        xwgj1_nino34=".791536780"
-        xwgj2_nino34=".791536780"
-
-        # NINO4 (5S-5N; 160E-150W =160E-210E)
-        # Gaussian 128x64 grid
-        xwind_nino4="   58   76   31   34"
-        xwght_nino4="C*MKWGHT     64    1  128    1   641 1 0    0"
-        xwgi1_nino4=".611111111"
-        xwgi2_nino4=".166666667"
-        xwgj1_nino4=".791536780"
-        xwgj2_nino4=".791536780"
-
-        # NINO3 (5S-5N; 90W-150W =210E-270E)
-        # Gaussian 128x64 grid
-        xwind_nino3="   76   97   31   34"
-        xwght_nino3="C*MKWGHT     64    1  128    1   641 1 0    0"
-        xwgi1_nino3=".833333333"
-        xwgi2_nino3=".500000000"
-        xwgj1_nino3=".791536780"
-        xwgj2_nino3=".791536780"
-
-        for ind nino34 nino4 nino3 ; do
-          eval xwght=\$xwght_$ind
-          eval xwind=\$xwind_$ind
-          eval xwgi1=\$xwgi1_$ind
-          eval xwgi2=\$xwgi2_$ind
-          eval xwgj1=\$xwgj1_$ind
-          eval xwgj2=\$xwgj2_$ind
-
-          # spatial weights
-          echo "$xwght" | ccc mkwght xwght
-          # adjusting factors for partial grid-cell overlap
-          i1=`echo "${xwind}" | cut -c1-5`
-          i2=`echo "${xwind}" | cut -c6-10`
-          j1=`echo "${xwind}" | cut -c11-15`
-          j2=`echo "${xwind}" | cut -c16-20`
-          echo "                  0.$xwgj1" | ccc xlin nino const
-          echo "C*WINDOW      1 9999$j1$j1         1    1.E+00" | ccc window const const_j1
-          echo "                  0.$xwgj2" | ccc xlin nino const
-          echo "C*WINDOW      1 9999$j2$j2         1    1.E+00" | ccc window const const_j2
-          echo "                  0.$xwgi1" | ccc xlin nino const
-          echo "C*WINDOW  $i1$i1    1 9999         1    1.E+00" | ccc window const const_i1
-          echo "                  0.$xwgi2" | ccc xlin nino const
-          echo "C*WINDOW  $i2$i2    1 9999         1    1.E+00" | ccc window const const_i2
-          mlt const_j1 const_j2 const_j12
-          mlt const_i1 const_i2 const_i12
-          mlt const_i12 const_j12 const_ij12
-          mlt const_ij12 nino xwght
-
-          # spatial mean
-          globavw tgs${x}${m} xwght _ _ tgs${x}${m}$ind
+        for ind in nino34 nino4 nino3 ; do
+          globavw tgs${x}${m} wght_${ind} _ _ gtgs${x}${m}$ind
         done
-        rtdlist="$rtdlist gtgs${x}${m}nino34 tgs${x}${m}nino4 gtgs${x}${m}nino3"
+        rtdlist="$rtdlist gtgs${x}${m}nino34 gtgs${x}${m}nino4 gtgs${x}${m}nino3"
         echo "C*XFIND       SKIN TEMPERATURE NINO34 (K)                  (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE NINO4 (K)                   (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE NINO3 (K)                   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
@@ -3494,6 +3500,24 @@ NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE LAKES (K)                   (ANN ${year_rtdiag_start}-${year})
 NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE GLACIERS (K)                (ANN ${year_rtdiag_start}-${year})
+NEWNAM       GT" >> ic.xsave_ann
+
+# ------------------------------------ annual GT NINO indices
+
+        x="GT"
+        for ind in nino34 nino4 nino3 ; do
+          # spatial mean
+          globavw tgs${x} wght_$ind _ _ gtgs${x}$ind
+        done
+        rtdlist_ann="$rtdlist_ann gtgs${x}nino34 gtgs${x}nino4 gtgs${x}nino3"
+        echo "C*XFIND       SKIN TEMPERATURE NINO34 (K)                  (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE NINO4 (K)                   (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE NINO3 (K)                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       SKIN TEMPERATURE NINO34 (K)                  (ANN ${year_rtdiag_start}-${year})
+NEWNAM       GT
+C*XSAVE       SKIN TEMPERATURE NINO4 (K)                   (ANN ${year_rtdiag_start}-${year})
+NEWNAM       GT
+C*XSAVE       SKIN TEMPERATURE NINO3 (K)                   (ANN ${year_rtdiag_start}-${year})
 NEWNAM       GT" >> ic.xsave_ann
 
 # ------------------------------------ annual ocean GTT (land/sea water/sea ice tiles)
