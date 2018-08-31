@@ -272,6 +272,64 @@ fi
 touch PHYS_PARM
 save PHYS_PARM ${model_rs}PHYS_PARM
 
+##############################################################
+# create and submit diagnostic job to frontend at the year end
+crnt_month=`expr $mon + $months_run - 1`
+echo crnt_month=$crnt_month
+
+if [ $crnt_month -eq 12 ] ; then
+
+cd $WRK_DIR
+
+finp=make_diag_job_${runid}
+fout=make_diag_job_${runid}_${year}
+diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
+
+# modify some parameters in make_diag_job_${runid}
+cat $finp | sed \
+ -e "s/^start\=[0-9]\+/start\=$year/" \
+ -e "s/^stop\=[0-9]\+/stop\=$year/" \
+ -e "s/^float1\=.\+/float1\=$float1/" \
+ -e "s/^months_run_gcm\=[0-9]\+/months_run_gcm\=$months_run/" \
+ -e "s/^year_rtdiag_start\=[0-9]\+/year_rtdiag_start\=$year_rtdiag_start/" \
+ -e "s/^nemo_jpnij\=[0-9]\+/nemo_jpnij\=$nemo_jpnij/" \
+ -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
+> $fout
+
+# create diag string to be run on front end
+chmod +x $fout
+./$fout
+
+# the resulting diag job is saved in
+fdiag="${runid}_${year}m01_${year}m12_diag_job"
+
+# checks if the job is being updated
+ntrymax=10
+for n in `seq 1 1 $ntrymax` ; do
+  if [ -f "$HOME/.queue/.crawork/.${runid}_${diagjob_sfx}_string_updtng" ] ; then
+    sleep 5
+  else
+    break
+  fi
+  if [ $n -eq $ntrymax ] ; then
+    abort='abort'
+    exit 1
+  fi
+done
+# submit diag job to FE
+if [ -s "$HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string" ] ; then
+  cat $fdiag >> $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
+else
+  dest=`echo $CMCFEDEST | cut -f2 -d'-'`
+  rsub mdest=$dest $fdiag
+fi
+
+# move jobs to post_jobs subdirectory
+postdir=post_jobs
+mkdir -p $postdir
+mv $fout $fdiag $postdir/.
+fi
+
 end_of_script
 
 . endjcl.cdk
