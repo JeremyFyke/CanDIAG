@@ -321,7 +321,7 @@ if [ -s "$HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string" ] ; then
   cat $fdiag >> $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
 else
   dest=`echo $CMCFEDEST | cut -f2 -d'-'`
-  ssh $dest "cd $WRK_DIR ; rsub mdest=$dest $fdiag" && status=$? || status=$?
+  ssh $dest "cd $WRK_DIR ; . env_setup_file ; rsub mdest=$dest $fdiag" && status=$? || status=$?
   echo status=$status
   if [ $status -ne 0 ] ; then
     # failed to submit. Copy to crawork
