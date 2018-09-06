@@ -289,10 +289,7 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 cat $finp | sed \
  -e "s/^start\=[0-9]\+/start\=$year/" \
  -e "s/^stop\=[0-9]\+/stop\=$year/" \
- -e "s/^float1\=.\+/float1\=$float1/" \
  -e "s/^months_run_gcm\=[0-9]\+/months_run_gcm\=$months_run/" \
- -e "s/^year_rtdiag_start\=[0-9]\+/year_rtdiag_start\=$year_rtdiag_start/" \
- -e "s/^nemo_jpnij\=[0-9]\+/nemo_jpnij\=$nemo_jpnij/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 
