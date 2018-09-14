@@ -235,9 +235,7 @@ pardef(){
       release gs01
       access  gs01 ${uxxx}_${runid}_${year}_m01_gs na
 
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  CO2" | ccc select gs01 co2_gs
-      set -e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  CO2" | ccc select gs01 co2_gs || true
       if [ -s co2_gs ] ; then
         CarbA="off"
         release co2_gs
@@ -283,9 +281,7 @@ pardef(){
     access  tm01 ${uxxx}_${runid}_${year}_m01_tm na
 
     if [ -s tm01 ] ; then
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm
-      set -e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm || true
       # CVEG must exist for CarbL=on
       if [ -s cveg_tm ] ; then
         CarbL="on"
@@ -487,8 +483,8 @@ NEWNAM     YEAR" >> ic.xsave
     month_names="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
     month_lengths="31 28 31 30 31 30 31 31 30 31 30 31"
     rtdlist_ann=""
-    rm ic.xfind_ann
-    rm ic.xsave_ann
+    rm -f ic.xfind_ann
+    rm -f ic.xsave_ann
     for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
       days=`echo ${month_names}   | cut -f${m} -d' '`
       lmon=`echo ${month_lengths} | cut -f${m} -d' '`
@@ -513,9 +509,7 @@ NEWNAM     YEAR" >> ic.xsave
         while [ -n "$varlist0" ] ; do
           varlist1=`echo "$varlist0" | cut -f1-$nselmax -d' '`
           GSVARS=`fmtselname $varlist1`
-          set +e
-          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1
-          set -e
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1 || true
           varlist0=`echo "$varlist0" | cut -f$nselmaxp1- -d' '`
         done
 #                                      rename variables
@@ -677,9 +671,7 @@ NEWNAM     YEAR" >> ic.xsave
         release ss${m}
         access  ss${m} ${uxxx}_${runid}_${year}_m${m}_ss
         SSVARS=`fmtselname $ssvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars || true
         for x in $ssvars ; do
           if [ -s $x ] ; then
             mv $x ss${x}${m}
@@ -692,9 +684,7 @@ NEWNAM     YEAR" >> ic.xsave
         release tm${m}
         access  tm${m} ${uxxx}_${runid}_${year}_m${m}_tm
         TMVARS=`fmtselname $tmvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$TMVARS" | ccc select tm${m} $tmvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$TMVARS" | ccc select tm${m} $tmvars || true
         for x in $tmvars ; do
           if [ -s $x ] ; then
             mv $x tm${x}${m}
@@ -6940,9 +6930,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
     if [ "$keep_old_rtdiag" != "on" ] ; then
       release old
       access  old $rtdfileo na nocp
-      set +e
-      delete old na
-      set -e
+      delete old na || true
     fi
 
 # ************************************ make copy to common location
