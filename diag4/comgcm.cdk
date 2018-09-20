@@ -30,7 +30,7 @@ stamp=`date +%Y%j%H%M%S` ; stamp="${host}_${nqsprfx}${jobname}${nqsext}_${model}
 ##       2 3 15
 trap 'Cptr_Signal=$? ;
       if [ $Cptr_Signal -eq 0 ] ; then
-       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = "c1" -o "$HOSTIDf2" = "c2" \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
        if [ -n "${LOADL_STEP_ID}" -a -d /fs/dev/crb/LAPI_TRACE_DIR/. ] ; then
         rm -f /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.* || ls -ld /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.* 
        fi ;
@@ -38,13 +38,13 @@ trap 'Cptr_Signal=$? ;
        (rmllfls || : ) ;
        exit $Cptr_Signal
       else
-       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = "c1" -o "$HOSTIDf2" = "c2" \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
       #if [ -n "${LOADL_STEP_ID}" -a -d /fs/dev/crb/LAPI_TRACE_DIR/. ] ; then
       # ls -ld /fs/dev/crb/LAPI_TRACE_DIR/trc.${LOADL_STEP_ID}.*  || :
       #fi ;
        Job_Id_Cptr="$PBS_JOBID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
        if [ ! -s $output_dir/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount} -a -s ${Orig_model}_${Orig_kount} -a -s ${Orig_model}.${Orig_kount} ] ; then
-        sed -e 's/^/ /' ${Orig_model}_${Orig_kount} >> ${Orig_model}.${Orig_kount}
+        sed -e "s/^/ /" ${Orig_model}_${Orig_kount} >> ${Orig_model}.${Orig_kount}
         exec >> /dev/null 2>>/dev/null
         (chmod g+r ${Orig_model}.${Orig_kount} || : ) ; cp ${Orig_model}.${Orig_kount} $output_dir/${nqsprfx}${Orig_model}${nqsext}${id}.${Orig_kount}
        fi
@@ -82,8 +82,8 @@ trap 'Cptr_Signal=$? ;
         if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 24 -o "$Cptr_Signal" -eq 152 \) ] ; then
          # HOSTIDf=`echo $HOSTID | cut -c 1-3`
          HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3`
-         if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then
-          set -x ; debug='on' ; touch haltit ; echo "Captured signal $Cptr_Signal" >> haltit
+         if [ "$HOSTIDf" = "c1f" -o "$HOSTIDf" = "c1h" -o "$HOSTIDf" = "c1r" -o "$HOSTIDf" = "c1s" -o "$HOSTIDf" = "c2f" -o "$HOSTIDf" = "c2h" -o "$HOSTIDf" = "c2r" -o "$HOSTIDf" = "c2s" ] ; then
+          set -x ; debug="on" ; touch haltit ; echo "Captured signal $Cptr_Signal" >> haltit
           sleep 60
          fi
         fi

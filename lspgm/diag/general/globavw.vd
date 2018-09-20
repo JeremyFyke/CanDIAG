@@ -1,6 +1,8 @@
       PROGRAM GLOBAVW
-C     PROGRAM GLOBAVW(FIELD,       WT,       AVG,      SUM,      OUTPUT,)       C2
-C    1          TAPE1=FIELD, TAPE2=WT, TAPE3=AVG,TAPE4=SUM,TAPE6=OUTPUT)
+C     PROGRAM GLOBAVW(FIELD,       WT,       AVG,        SUM,                   C2
+C    1                                       AVG1,       SUM1,      OUTPUT,)    C2
+C    2          TAPE1=FIELD, TAPE2=WT, TAPE3=AVG,  TAPE4=SUM,                   C2
+C    3                                TAPE13=AVG1,TAPE14=SUM1,TAPE6=OUTPUT)
 C     -----------------------------------------------------------------         C2
 C                                                                               C2
 C     FEB 24/2010 - F.MAJAESS (ALLOW USE ON OTHER THAN FIELDS WITH ODD/CYCLICAL C2
@@ -53,6 +55,8 @@ C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
+      REAL SPVAL,SPVALT
+      DATA SPVAL/1.E38/,SPVALT/1.E32/
 C-------------------------------------------------------------------
 C
       NF=7
@@ -108,20 +112,21 @@ C
 C       * IF LEVEL IS LOWER THAN PREVIOUS LEVEL THEN
 C       * REWIND WEIGHTS FILE.
 C
-         IF (LEVEL.LT.LEVELP) THEN
+C         IF (LEVEL.LT.LEVELP) THEN
              REWIND 2
-          ENDIF
+C          ENDIF
 C
       ENDIF
 C
 C     * READ IN THE WEIGHTS
 C
       IF(LEVEL.NE.LEVELP)THEN
-         CALL GETFLD2 (2,WT,-1,-1,-1,LEVEL,IBUF,MAXX,OK)
+C         CALL GETFLD2 (2,WT,-1,-1,-1,LEVEL,IBUF,MAXX,OK)
+         CALL GETFLD2 (2,WT,-1,-1,-1,-1,IBUF,MAXX,OK)
          IF (.NOT.OK)THEN
-            WRITE(6,6035) 'WT    LEVEL: ',IBUF(4),
-     1           ' COULD BE THE PROBLEM'
-            WRITE(6,6030) 'FIELD LEVEL: ',LEVEL
+C            WRITE(6,6035) 'WT    LEVEL: ',IBUF(4),
+C     1           ' COULD BE THE PROBLEM'
+C            WRITE(6,6030) 'FIELD LEVEL: ',LEVEL
             CALL                                   XIT('GLOBAVW',-2)
          ENDIF
       ENDIF
@@ -193,7 +198,7 @@ C
 C
 C     * SET SUM TO ZERO
 C
-      SUM = 0.E0
+      SUMF = 0.E0
       SUMW = 0.E0
 C
 C     * COMPUTE AVERAGE USING THE INPUTED WEIGTHS
@@ -205,15 +210,19 @@ C
       DO 120 J=1,ILAT
          DO 110 I=1,ILONM
             IJ = (J - 1) * ILON + I
-            SUM = SUM + FIELD(IJ) * WT(IJ)
-            SUMW = SUMW + WT(IJ)
+            IF(ABS(FIELD(IJ)-SPVAL).GT.SPVALT.AND.
+     +         ABS(   WT(IJ)-SPVAL).GT.SPVALT)THEN
+              SUMF = SUMF + WT(IJ)*FIELD(IJ)
+              SUMW = SUMW + WT(IJ)
+            ENDIF
  110     CONTINUE
  120  CONTINUE
 C
       IF(SUMW.EQ.0.E0) THEN
-         FAVG=0.E0
+         FAVG=SPVAL
+         SUMF=SPVAL
       ELSE
-         FAVG=SUM/SUMW
+         FAVG=SUMF/SUMW
       ENDIF
       NR = NR + 1
 C
@@ -221,15 +230,17 @@ C     * PUT THE GLOBAL AVERAGE VALUE INTO EVERY ELEMENT OF ARRAY AVG
 C
       DO 220 IJ=1,NWDS
          AVG(IJ) = FAVG
-         GSUM(IJ) = SUM
+         GSUM(IJ) = SUMF
  220  CONTINUE
 C
 C     * WRITE RESULTS TO STANDARD OUTPUT
 C
+      IF(NF.EQ.3)THEN
       WRITE(6,6004) IBUF3
       WRITE(6,6005) LEVEL
       WRITE(6,6006) FAVG
-      WRITE(6,6007) SUM
+      WRITE(6,6007) SUMF
+      ENDIF
 C
 C     * WRITE AVG TO OUTPUT FILE
 C
