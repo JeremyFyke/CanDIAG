@@ -65,7 +65,6 @@ cat > Execute_Script <<'end_of_script'
 #  SRHX : screen daily-maximum relative humidity
 #   FMI : melt/freeze under sea-ice (in coupled models only)
 #
-#
 #  These are on model levels:
 #
 #  SCLD : cloud fraction
@@ -77,6 +76,7 @@ cat > Execute_Script <<'end_of_script'
 #  CLDO : total overlapped cloud amount with optical depth cutoff (for gcm16+)
 #  CLWT : integrated cloud water path
 #  CICT : integrated cloud ice path
+#  TBND : frequency of times temperature passed to radiation out of bounds
 #
 #
 #  PBLH : height of planetary boundary layer
@@ -280,7 +280,7 @@ cat > Execute_Script <<'end_of_script'
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG OBEG ST STMX STMN SRH SRHN SRHX FMI SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
-     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
+     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TBND"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
     release npakgg
@@ -392,7 +392,7 @@ cat > Execute_Script <<'end_of_script'
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX FMI  SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
-            OFSG HSEA \
+            OFSG HSEA TBND \
             new_gp new_xp $stat2nd
 
 #   ---------------------------------- monthly extremes

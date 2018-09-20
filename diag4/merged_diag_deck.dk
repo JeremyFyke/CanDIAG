@@ -1,5 +1,5 @@
-#deck merged_diag_deck
-jobname=merged_diag_deck ; time=$stime ; memory=$memory1
+#deck merged_diag_deck.dk
+jobname=merged_diag_deck.dk ; time=$stime ; memory=$memory1
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
@@ -655,7 +655,6 @@ rm -rf $pwd/tmp.gsstats7.dk ; mkdir -p $pwd/tmp.gsstats7.dk ; cd $pwd/tmp.gsstat
 #  SRHX : screen daily-maximum relative humidity
 #   FMI : melt/freeze under sea-ice (in coupled models only)
 #
-#
 #  These are on model levels:
 #
 #  SCLD : cloud fraction
@@ -667,6 +666,7 @@ rm -rf $pwd/tmp.gsstats7.dk ; mkdir -p $pwd/tmp.gsstats7.dk ; cd $pwd/tmp.gsstat
 #  CLDO : total overlapped cloud amount with optical depth cutoff (for gcm16+)
 #  CLWT : integrated cloud water path
 #  CICT : integrated cloud ice path
+#  TBND : frequency of times temperature passed to radiation out of bounds
 #
 #
 #  PBLH : height of planetary boundary layer
@@ -870,7 +870,7 @@ rm -rf $pwd/tmp.gsstats7.dk ; mkdir -p $pwd/tmp.gsstats7.dk ; cd $pwd/tmp.gsstat
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG OBEG ST STMX STMN SRH SRHN SRHX FMI SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
-     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
+     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TBND"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
     release npakgg
@@ -982,7 +982,7 @@ rm -rf $pwd/tmp.gsstats7.dk ; mkdir -p $pwd/tmp.gsstats7.dk ; cd $pwd/tmp.gsstat
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX FMI  SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
-            OFSG HSEA \
+            OFSG HSEA TBND \
             new_gp new_xp $stat2nd
 
 #   ---------------------------------- monthly extremes
