@@ -31,33 +31,44 @@ stamp=`date +%Y%j%H%M%S` ; stamp="${host}_${nqsprfx}${jobname}${nqsext}_${stamp}
 ##       2 3 15
 trap 'Cptr_Signal=$? ;
       if [ $Cptr_Signal -eq 0 ] ; then
-       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = "c1" -o "$HOSTIDf2" = "c2" \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
        rm -f /tmp/$$* || ls -ld /tmp/$$* ; 
        (rmllfls || : ) ;
        exit $Cptr_Signal
       else
-       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = 'c1' -o "$HOSTIDf2" = 'c2' \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
+       ( HOSTIDf2=`echo $HOSTID | cut -c 1-2` ; if [ -s /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -a \( "$HOSTIDf2" = "c1" -o "$HOSTIDf2" = "c2" \) ] ; then /usr/bin/python /users/dor/aspg/asd/src/wcshares/s.ll_job_stats.py -l ; fi || : )
        Job_Id_Cptr="$PBS_JOBID" ; Job_Id_Cptr=${Job_Id_Cptr:=$JOB_ID} ;
+       if [ ! -s $output_dir/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack} -a ! -s $output_dir/${nqsprfx}${jobname}${nqsext}${id}.${stamp} -a -s ${jobname}_$stamp -a -s ${jobname}.$stamp ] ; then
+        sed -e "s/^/ /" ${jobname}_$stamp >> ${jobname}.$stamp
+        if [ "$debug" = on ] ; then
+         exec >> x_out.$$  2>> x_out.$$
+        else
+         exec >> /dev/null 2>>/dev/null
+        fi
+        (chmod g+r ${jobname}.$stamp || : ) ; touch $output_dir/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack} ; cp -p ${jobname}.$stamp $output_dir/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}
+       fi
        if [ -n "$LOADL_STEP_OUT" -a -f "$LOADL_STEP_OUT" -a "$LOADL_STEP_OUT" != "/dev/null" ] ; then
        #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$LOADL_STEP_OUT " | tee -a $HOME/problem_log | cat ;
         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " ; 
         Output_Cptr="$LOADL_STEP_OUT" ;
-        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error || : 
        elif [ -n "$SGE_STDERR_PATH" -a -f "$SGE_STDERR_PATH" -a "$SGE_STDERR_PATH" != "/dev/null" ] ; then
        #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=$SGE_STDERR_PATH " | cat ;
         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " ;
         Output_Cptr="$SGE_STDERR_PATH" ;
-        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
-       elif [ -f "${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}" ] ; then
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error || : 
+       elif [ -f "${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}" ] ; then
        #echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp} " | tee -a $HOME/problem_log | cat  ;
-        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " >> ${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp} ;
-        Output_Cptr="${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}" ;
+        echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal " >> ${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack} ;
+        Output_Cptr="${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}" ;
+        \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error || : 
         \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
        else
-        if [ \( -s "${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}" -o -s "${output_dir}/${nqsprfx}${jobname}${nqsext}.${stamp}" \) -a  \( -f "$HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error" -o -f "$HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error" \) ] ; then
-         \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || :
+        if [ \( -s "${output_dir}/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}" -o -s "${output_dir}/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}" \) -a  \( -f "$HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}_error" -o -f "$HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error" \) ] ; then
+         \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error || :
+         \rm -f $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error || : 
         else
-         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${jobname}${nqsext}*.${stamp}*" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}_error | cat 
+         echo " ABNORMAL $Job_Id_Cptr JOB TERMINATION for `whoami` on $host at `date` ; JCL Captured Signal=$Cptr_Signal ; output possibly in pwd=`pwd` if not in file=${output_dir}/${nqsprfx}${jobname}${nqsext}*.${stamp}${OutputForcedBack}*" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}${id}.${stamp}${OutputForcedBack}_error | cat 
         fi
        fi ;
        # set -x ;
@@ -74,8 +85,8 @@ trap 'Cptr_Signal=$? ;
         if [ "$SITE_ID" = "Dorval" -a "$OS" = "AIX" -a \( "$Cptr_Signal" -eq 24 -o "$Cptr_Signal" -eq 152 \) ] ; then
         #  HOSTIDf=`echo $HOSTID | cut -c 1-3`
          HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3`
-         if [ "$HOSTIDf" = 'c1f' -o "$HOSTIDf" = 'c1h' -o "$HOSTIDf" = 'c1r' -o "$HOSTIDf" = 'c1s' -o "$HOSTIDf" = 'c2f' -o "$HOSTIDf" = 'c2h' -o "$HOSTIDf" = 'c2r' -o "$HOSTIDf" = 'c2s' ] ; then
-          set -x ; debug='on' ; touch haltit ; echo "Captured signal $Cptr_Signal" >> haltit
+         if [ "$HOSTIDf" = "c1f" -o "$HOSTIDf" = "c1h" -o "$HOSTIDf" = "c1r" -o "$HOSTIDf" = "c1s" -o "$HOSTIDf" = "c2f" -o "$HOSTIDf" = "c2h" -o "$HOSTIDf" = "c2r" -o "$HOSTIDf" = "c2s" ] ; then
+          set -x ; debug="on" ; touch haltit ; echo "Captured signal $Cptr_Signal" >> haltit
          fi
         fi
         if [ -d "../tmp$$_$stamp/." -a -f "$Output_Cptr" -a "$debug" != "on" ] ; then
@@ -99,10 +110,10 @@ fi
 
 #  * Make temporary directory and move into it for the duration of the job.
 output_dir=${output_dir:=`pwd`}
-if [ "$OS" = 'Linux' -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \)  -a ! -d "$DATAPATH/." ] ; then (ls -ld $DATAPATH/. || df $DATAPATH/. || : ) ; if [ ! -d "$DATAPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $DATAPATH/. for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
-if [ ! -d "$RUNPATH/." ] ; then (ls -ld $RUNPATH/. || df $RUNPATH/. || : ) ; if [ ! -d "$RUNPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $RUNPATH/. for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi ; fi 
+if [ "$OS" = 'Linux' -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \)  -a ! -d "$DATAPATH/." ] ; then (ls -ld $DATAPATH/. || df $DATAPATH/. || : ) ; if [ ! -d "$DATAPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $DATAPATH/. for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error | cat  ;  exit 1 ; fi ; fi 
+if [ ! -d "$RUNPATH/." ] ; then (ls -ld $RUNPATH/. || df $RUNPATH/. || : ) ; if [ ! -d "$RUNPATH/." ] ; then abort='abort' ; touch $HOME/problem_log ; echo " *** Failed access to $RUNPATH/. for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error | cat  ;  exit 1 ; fi ; fi 
 if [ "$OS" = 'Linux' -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \)  -a ! -d "$CCRNTMP/." ] ; then (ls -ld $CCRNTMP/. || df $CCRNTMP/. || : ) ; fi ; mkdir -m 755 $CCRNTMP/tmp$$_$stamp 
-if [ -d "$CCRNTMP/tmp$$_$stamp/." ] ; then cd $CCRNTMP/tmp$$_$stamp ; else abort='abort' ; touch $HOME/problem_log ; echo " *** Failed to create $CCRNTMP/tmp$$_$stamp for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}_error | cat  ;  exit 1 ; fi
+if [ -d "$CCRNTMP/tmp$$_$stamp/." ] ; then cd $CCRNTMP/tmp$$_$stamp ; else abort='abort' ; touch $HOME/problem_log ; echo " *** Failed to create $CCRNTMP/tmp$$_$stamp for `whoami` on $host at `date` !" | tee -a $HOME/problem_log | tee -a $HOME/.queue/${nqsprfx}${jobname}${nqsext}.${stamp}${OutputForcedBack}_error | cat  ;  exit 1 ; fi
 if [ -n "$JHOME" -a "${JHOME}" != "${HOME}" -a -d "${JHOME}/." -a \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then ( mkdir -m 755 ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; (chmod go+rx-w ${JHOME}/.queue ${JHOME}/.queue/.crawork ${JHOME}/tmp 2>>/dev/null || : ) ; fi
 #  * Setup the standard output/error if the variable "log" has not been defined
 #  * via the log option in the script "submit3".

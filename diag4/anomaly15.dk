@@ -89,6 +89,7 @@ ccc   xfind filex subset << eor
 XFIND.      1 PMSL
 XFIND.      1 ST
 XFIND.      1 GT
+XFIND.      1 ICE
 XFIND.      1 SRAD
 XFIND.      1 LRAD
 XFIND.      1 SH
@@ -400,7 +401,7 @@ ccg ggplot dif
     xfind filex x
     if [ "$obsdat" = "on" ] ; then
       xlin x z
-    mv z x
+      mv z x
     fi
     sub y x dif
 ccg ggplot dif
@@ -410,9 +411,21 @@ ccg ggplot dif
     xfind filex x
     if [ "$obsdat" = "on" ] ; then
       xlin x z
-    mv z x
+      mv z x
     fi
     sub y x dif
+ccg ggplot dif
+    rm y x dif
+#                                       sea ice concentration SICN
+    xfind filey y
+    xfind filex x
+    if [ "$obsdat" = "on" ] ; then
+      fmskplt x x0
+      sub y x0 dif0
+      fmskplt dif0 dif x
+    else
+      sub y x dif
+    fi
 ccg ggplot dif
     rm y x dif
 #                                       precipitable water
@@ -1119,6 +1132,31 @@ $run $days SKIN TEMP. ANOMALY [K]
                   5.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SICN
+if [ "$obsdat" = "on" ] ; then
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        ICE 
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+C* FMSKPLT        -1 NEXT   LT0.9999E+38                   1
+else
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        SICN
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+GGPLOT ICE         0 NEXT   -1    0        1.      -1.0       1.0       0.10${b}8
+$run $days SICN ANOMALY
+else
+GGPLOT ICE         0 NEXT   -13   0        1.      -1.0       1.0       0.10${b}8
+$run $days SICN ANOMALY
+              9  187  184  181  180  140  150  151
+                 154  157
+                -0.5      -0.3      -0.2      -0.1       0.1       0.2       0.3
+                 0.5
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND         PWAT
 if [ "$obsdat" = "on" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
@@ -1138,7 +1176,7 @@ $run $days PRECIP. WATER ANOMALY [MM]
                 -10.       -6.       -2.        2.        6.       10.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-  XMPLOT           0 NEXT    1       -8.        3.    1    1
+  XMPLOT           0 NEXT    1       -6.        5.    1    1
 $run $days PRECIP WAT
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
   XFIND.      CLWT
@@ -1219,26 +1257,54 @@ $run $days (T)R ANOMALY [K]
 fi
 if [ "$xtradif" = "on" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
 $run $days ANOMALY ((T*T*)R)**0.5 [K]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin
+$run $days ANOMALY ((T*T*)R)**0.5 [K]
+              7  187  184  180  140  150  154  157
+                -1.5       -1.     -0.50      0.50       1.0       1.5      100.
+fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
 $run $days ANOMALY (V*T*)R [M*K/S]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin
+$run $days ANOMALY (V*T*)R [M*K/S]
+              7  187  184  180  140  150  154  157
+                 -6.       -4.       -2.        2.        4.        6.      100.
+fi
 if [ "$stat2nd" != "off" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        T"T"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        T"T"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
 $run $days ANOMALY ((T+T+)R)**0.5 [K]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin
+$run $days ANOMALY ((T+T+)R)**0.5 [K]
+              7  187  184  180  140  150  154  157
+                -1.5       -1.     -0.50      0.50       1.0       1.5      100.
+fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        T"V"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        T"V"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
 $run $days ANOMALY (V+T+)R [M*K/S]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin
+$run $days ANOMALY (V+T+)R [M*K/S]
+              7  187  184  180  140  150  154  157
+                 -6.       -4.       -2.        2.        4.        6.      100.
+fi
 fi
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
@@ -1253,38 +1319,80 @@ $run $days ANOMALY (U)R [M/S]
 fi
 if [ "$xtradif" = "on" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
 $run $days ANOMALY ((U*U*)R)**0.5 [M/S]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin
+$run $days ANOMALY ((U*U*)R)**0.5 [M/S]
+              7  187  184  180  140  150  154  157
+                -1.5       -1.     -0.50      0.50       1.0       1.5      100.
+fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
 $run $days ANOMALY (U*V*)R [M2/S2]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin
+$run $days ANOMALY (U*V*)R [M2/S2]
+              7  187  184  180  140  150  154  157
+                 -6.       -4.       -2.        2.        4.        6.      100.
+fi
 if [ "$stat2nd" != "off" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        U"U"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        U"U"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
 $run $days ANOMALY ((U+U+)R)**0.5 [M/S]
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-XFIND.        U"V"
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-XFIND.        U"V"
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
-$run $days ANOMALY (U+V+)R [M2/S2]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin
+$run $days ANOMALY ((U+U+)R)**0.5 [M/S]
+              7  187  184  180  140  150  154  157
+                -1.5       -1.     -0.50      0.50       1.0       1.5      100.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND.        U"V"
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
+ZXPLOT.    NEXT    0    0$lxp      1.E0     -2.E2      2.E2      2.E0$kax$kin
+$run $days ANOMALY (U+V+)R [M2/S2]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin
+$run $days ANOMALY (U+V+)R [M2/S2]
+              7  187  184  180  140  150  154  157
+                 -6.       -4.       -2.        2.        4.        6.      100.
+fi
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
 $run $days ANOMALY ((V*V*)R)**0.5 [M/S]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin
+$run $days ANOMALY ((V*V*)R)**0.5 [M/S]
+              7  187  184  180  140  150  154  157
+                -1.5       -1.     -0.50      0.50       1.0       1.5      100.
+fi
 if [ "$stat2nd" != "off" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        V"V"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        V"V"
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E0     -1.E2      1.E2     5.E-1$kax$kin
 $run $days ANOMALY ((V+V+)R)**0.5 [M/S]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin
+$run $days ANOMALY ((V+V+)R)**0.5 [M/S]
+              7  187  184  180  140  150  154  157
+                -1.5       -1.     -0.50      0.50       1.0       1.5      100.
+fi
 fi
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
@@ -1296,14 +1404,14 @@ fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
   SELECT.               0 999999999    1 LEVS  200  200 NAME    U    V
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-GGPLOT.           -1   -1  850$map        1.        0.       60.        4.2${b}8
+GGPLOT.           -1   -1  850$map        1.        0.       60.        2.2${b}8
 $run $days MEAN 850MB WIND ANOMALY [M/S]
-                  1.        0.       10.$ncx$ncy
+                  1.        0.        5.$ncx$ncy
                   VECPLOT OF (U,V) [M/S]
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-GGPLOT.           -1   -1  200$map        1.        0.       60.        4.2${b}8
+GGPLOT.           -1   -1  200$map        1.        0.       60.        2.2${b}8
 $run $days MEAN 200MB WIND ANOMALY [M/S]
-                  1.        0.       20.$ncx$ncy
+                  1.        0.       10.$ncx$ncy
                   VECPLOT OF (U,V) [M/S]
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
    GWTQD  $lrt$lmt$typ    1
@@ -1344,8 +1452,15 @@ XFIND.        SCLD
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        SCLD
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp     1.E02     -1.E2      1.E2        5.    0$kin
 $run $days CLOUDINESS ANOMALY (SCLD)R.
+else
+ZXPLOT.    NEXT    02   0$lxp     1.E02     -1.E2      1.E2        5.    0$kin
+$run $days CLOUDINESS ANOMALY (SCLD)R.
+              7  187  184  180  140  150  154  157
+                -15.      -10.       -5.        5.      10.       15.      100.
+fi
 fi
 if [ "$obsdat" != "on" ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
@@ -1353,16 +1468,30 @@ XFIND.        W
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        W
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp     1.E03     -1.E2      1.E2        1.    0$kin
 $run $days  VERT.MOT. ANOMALY (W)R [1E-3*PA/S]
+else
+ZXPLOT.    NEXT    02   0$lxp     1.E03     -1.E2      1.E2        1.    0$kin
+$run $days  VERT.MOT. ANOMALY (W)R [1E-3*PA/S]
+              7  187  184  180  140  150  154  157
+                 -3.       -2.       -1.        1.       2.        3.      100.
+fi
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        Q
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND.        Q
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != "on" ] ; then
 ZXPLOT.    NEXT    0    0$lxp      1.E3    -40.E0     40.E0      0.25    0$kin
 $run $days ANOMALY (Q)R [G/KG]
+else
+ZXPLOT.    NEXT    02   0$lxp      1.E3    -40.00     40.00     0.125    0$kin
+$run $days ANOMALY (Q)R [G/KG]
+              7  187  184  180  140  150  154  157
+                -1.0      -0.5     -0.25      0.25      0.5       1.0      100.
+fi
 . tailfram.cdk
 
 end_of_data
