@@ -80,16 +80,23 @@ cat > Execute_Script <<'end_of_script'
 
 #    if [ "$cslm" = 'on' ] ; then
 
-    gsvars="DELU DTMP EXPW GRED RHOM T0LK TKEL TLAK \
+    gsvars="DELU DTMP EXPW GRED RHOM T0LK TKEL \
             FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
+    # attempt to select TLAK
+    set +e
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg TLAK
+    set -e
+    if [ -s TLAK ] ; then
+      # TLAK is found
+      gsvars="$gsvars TLAK"
+    fi
+
 #  ----------------------------------- compute and save statistics.
 
-    statsav DELU DTMP EXPW GRED RHOM T0LK TKEL TLAK \
-            FLGL  FNL FSGL HFCL HFLL HFSL HMFL  PIL  QFL \
-            new_gp new_xp $stat2nd
+    statsav $gsvars new_gp new_xp $stat2nd
 
 #    fi
 #    if [ "$flake" = 'on' ] ; then
