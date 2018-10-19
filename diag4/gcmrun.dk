@@ -105,8 +105,52 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
   access SPFILT $spfilt
 fi
 
-if [ "$nudging" = "on" ] ; then
-  . reanal_sp2ss_protected.cdk
+if [ "$relax" = on ] ; then 
+.  reanal_sp2ss.cdk
+   if [ -n "${target_soil_tg1}" -a ! -s TG1FILE ] ; then
+     access TG1FILE ${target_soil_tg1} # top soil layer temperature
+#      ggstat TG1FILE | head
+#      ggstat TG1FILE | tail
+   fi
+   if [ -n "${target_soil_wg1}" -a ! -s WG1FILE ] ; then
+     access WG1FILE ${target_soil_wg1} # top soil layer volumetric moisture
+#      ggstat WG1FILE | head
+#      ggstat WG1FILE | tail
+   fi
+
+# access daily SST
+   if [ -n "${target_ocn_sst}" -a ! -s SSTFILE ] ; then
+     access SSTFILE  ${target_ocn_sst}
+#      ggstat SSTFILE | head
+#      ggstat SSTFILE | tail
+   fi
+
+# access daily SICN
+   if [ -n "${target_ocn_sicn}" -a ! -s SICNFILE ] ; then
+     access SICNFILE ${target_ocn_sicn}
+#      ggstat SICNFILE | head
+#      ggstat SICNFILE | tail
+   fi
+
+# access daily SIC
+   if [ -n "${target_ocn_sic}" -a ! -s SICFILE ] ; then
+     access SICFILE ${target_ocn_sic}
+#      ggstat SICFILE | head
+#      ggstat SICFILE | tail
+   fi
+
+# spectral climatological bias-correcting tendencies
+   if [ -n "$tspcclim" -a "$tspcclim" != " " -a ! -s "TSPCCLIM" ] ; then
+     access TSPCCLIM $tspcclim
+#      ggstat TSPCCLIM | head
+#      ggstat TSPCCLIM | tail
+   fi
+# gridded climatological bias-correcting tendencies
+   if [ -n "$tgrdclim" -a "$tgrdclim" != " " -a ! -s "TGRDCLIM" ] ; then
+     access TGRDCLIM $tgrdclim
+#      ggstat TGRDCLIM | head
+#      ggstat TGRDCLIM | tail
+   fi
 fi
 
 #  ----------------------------------- Setup to run in parallel mode.
