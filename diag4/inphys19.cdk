@@ -1,7 +1,8 @@
 #comdeck inphys19
 #
 #
-#                  inphys19             ML. - Jun 11/18 - ML ------ inphys19
+#                  inphys19             ML. - Jul 29/18 - ML ------ inphys19
+#                                       - Removed ozone, simplified.
 #                                       - Remove copying "llchem" into AN
 #                                         since now read from in directly from model.
 #                                       - Similarly, remove code related to "oxi"
@@ -34,34 +35,9 @@ else
  exit 2
 fi
 
-# Ensure proper "ioztyp" setting and setup accordingly in "INOZM" 
-# the proper program name to call further down.
-
-if [ -n "$ioztyp" ] ; then
- tmp_ioztyp=`echo $ioztyp | sed -e 's/ *//g'`
- case "$tmp_ioztyp" in 
-  1) INOZM='inoz6m' ;;
-  2) INOZM='inoz7m' ;;
-  3) INOZM='inoz8m' ;;
-  4) INOZM='inoz9m' ;;
-  5) INOZM='inozam' ;;
-  *) echo "" ; echo " INPHYS19: Sorry, invalid ioztyp (=$ioztyp) setting!" ; echo "" ;
-     touch haltit ;
-     (echo "" ; echo " INPHYS19: Sorry, invalid ioztyp (=$ioztyp) setting!" ; echo "") >> haltit ;
-     exit 3 ;;
- esac
-else
- echo "" ; echo " INPHYS19: Sorry, 'ioztyp' must have a valid setting!" ; echo ""
- touch haltit
- (echo "" ; echo " INPHYS19: Sorry, 'ioztyp' must have a valid setting!" ; echo "")  >> haltit
- exit 4
-fi
-
 access veg $veg
 access lp_lr $llphys
 access ssti_lr $ssti
-access oz $oz
-access llo3 $oz_chem
 #
 access gp $gpinit
 access spphis $mtnfile
@@ -89,16 +65,5 @@ cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn >> ground_in
 rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn
 #
 icntrld gp spphis control input=icntrl.dat   
-echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr ground_in ground 
+echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr ground_in AN 
 
-echo "  LLAGG.  $lonsl$nlat    1    1" | ccc llagg llo3 o3 
-echo "  NEWNAM.   O3C" | ccc newnam o3 o3c 
-
-# ozone.
-
-${INOZM} control oz ozone
-
-# joinup all to create final AN.
-
-joinup AN ground ozone o3c
-rm lp ground ozone o3c o3
