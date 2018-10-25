@@ -29,6 +29,7 @@ cat > Execute_Script <<'end_of_script'
 #                                      Previous version plotmixg:
 #                                      - use new Ceres GEO (including PWAT).
 #
+# -------------------------------------------------------------------------
 
 #
 # --- Define ccg function to add global means to ggplot plots
@@ -78,6 +79,7 @@ printglb(){
     access uwiscm    $obsuwisc_msk   # UWISC mask
     access ssmi      $obsssmi        # SSMI data (mainly for liquid water)
     access ssmim     $obsssmi_msk    # SSMI mask
+    access snow      $obssnow        # SNOW mass
 
 #   ---------------------------------- print out datasets.
     rm dummy
@@ -92,6 +94,7 @@ printglb(){
     echo "ISCCP=$obsisccp"        >> dummy
     echo "UWISC=$obsuwisc"        >> dummy
     echo "SSMI=$obsssmi"          >> dummy
+    echo "SNOW=$obssnow"          >> dummy
     txtplot input=dummy
     rm dummy
 
@@ -101,14 +104,14 @@ printglb(){
     nlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", $1}'`
 
 # select subset of ERA fields to accelerate interpolation
-ccc xfind era subset << eor
-XFIND       1 PMSL
+    echo 'XFIND       1 PMSL
 XFIND       1 ST
+XFIND       1 GT
+XFIND       1 DSNO
 XFIND       1 SRAD
 XFIND       1 LRAD
 XFIND       1 SH
-XFIND       1 LH
-eor
+XFIND       1 LH' | ccc xfind era subset
     mv subset era
 
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
@@ -120,7 +123,7 @@ eor
     done
 
 # interpolate 1x1 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
-    for v in ceres ceresm cerescld uwisc uwiscm ssmi ssmim ; do
+    for v in ceres ceresm cerescld uwisc uwiscm ssmi ssmim snow ; do
     echo "LLAGG     $nlon$nlat   -5    0     1.E38       0.5       0.5    1" | ccc llagg $v $v.1 ; mv $v.1 $v
     done
 
@@ -145,7 +148,7 @@ eor
     globavg mo gmo
     globavg mil gmil
     rm mi ml gc
-#                                      pmsl.
+#   ---------------------------------- pmsl.
 #
 #                                      model data.
     xfind gp tpmsl
@@ -159,11 +162,12 @@ ccg ggplot tpmslo
     joinup plts ztpmsl ztpmslo
     xmplot plts
     rm tpmsl tpmslo ztpmsl ztpmslo plts
-
-#                                      pcp  convert to mm/day .
+#
+#   ---------------------------------- pcp
 #
 #                                      model data.
     xfind gp tpcp1
+#   ---------------------------------- convert to mm/day.
     xlin tpcp1 tpcp
 ccg ggplot tpcp
     printglb tpcp dummy
@@ -188,12 +192,12 @@ ccg ggplot tcmap
     xmplot plts
     rm gpcp cmap tgpcp tcmap ztgpcp ztcmap ztpcp plts mask
 #
-#                                      screen temperature.
+#   ---------------------------------- screen temperature.
     xfind gp tst
     zonavg tst ztst
     printglb tst dummy
     rm tst
-#                                       observed screen temperature
+#                                      observed screen temperature
     xfind era tostx
     xlin tostx tost
     zonavg tost ztost
@@ -203,6 +207,50 @@ ccg ggplot tcmap
     joinup plts ztst ztost
     xmplot plts
     rm tst ztst tost ztost plts
+#
+#   ---------------------------------- skin temperature.
+
+    xfind gp tgt
+    zonavg tgt ztgt
+    printglb tgt dummy
+    rm tgt
+#                                      observed skin temperature
+    xfind era togtx
+    xlin togtx togt
+    zonavg togt ztogt
+    printglb togt dummy
+    rm togt togtx
+#                                      plot out skin temps.
+    joinup plts ztgt ztogt
+    xmplot plts
+    rm tgt ztgt togt ztogt plts
+#
+#   ---------------------------------- snow mass
+
+    xfind gp tsno
+ccg ggplot tsno
+    printglb tsno dummy
+#                                      Blended obs snow mass
+    xfind snow tosno
+#                                      replace missing with 0.
+    echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" | ccc fmskplt tosno tosno0 ; mv tosno0 tosno
+ccg ggplot tosno
+    printglb tosno dummy
+#                                      ERA snow mass
+    xfind era tedsno
+    xlin tedsno tesno
+ccg ggplot tesno
+    printglb tesno dummy
+#                                      plot out zonal snow masses over land
+    mlt tsno  flnd tsnol
+    mlt tosno flnd tosnol
+    mlt tesno flnd tesnol
+    zonavg tsnol  ztsno
+    zonavg tosnol ztosno
+    zonavg tesnol ztesno
+    joinup plts ztsno ztosno ztesno
+    xmplot plts
+    rm tsno tsnol ztsno tosno tosnol ztosno tesno tesnol ztesno plts
 #
 #   ---------------------------------- cloud and energy budget plots.
 #
@@ -715,7 +763,7 @@ $run $days TOTAL MODEL PRECIP.[MM/DAY]
                   2.        4.        6.        8.       12.       20.       24.
 fi
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-XFIND         PCPN
+XFIND         PCP
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 FMASK                NEXT   LE     1.E30
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
@@ -754,6 +802,70 @@ XLIN              1.   -273.16
 XMPLOT  ST         0 NEXT    1      -50.       50.    1    2                   8
 $run $days MODEL,ERA(R) SCREEN TEMP.
               2   99  100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND         GT
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN              1.   -273.16
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT  GT         0 NEXT    1      -50.       50.    1    2                   8
+$run $days MODEL,ERA(R) SKIN TEMP.
+              2   99  100
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND  MOD    SNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != on ] ; then
+GGPLOT SNO         0 NEXT    1    0        1.        0.      500.       50.0${b}8
+$run $days SNOW MASS [KG/M2]
+else
+GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       -9.0${b}8
+$run $days SNOW MASS [KG/M2]
+              8  140  180  185  187  189  153  157
+                 159
+                 10.       20.       50.      100.      150.      300.      500.
+             999999.
+                 10.       20.       50.      100.      150.      300.      500.
+               1000.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND  OBS    SNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != on ] ; then
+GGPLOT SNO         0 NEXT    1    0        1.        0.      500.       50.0${b}8
+$run $days SNOW MASS OBS. [KG/M2]
+else
+GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       -9.0${b}8
+$run $days SNOW MASS OBS. [KG/M2]
+              8  140  180  185  187  189  153  157
+                 159
+                 10.       20.       50.      100.      150.      300.      500.
+             999999.
+                 10.       20.       50.      100.      150.      300.      500.
+               1000.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XFIND  ERA    DSNO
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XLIN            1.E3        0.
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+if [ "$colourplots" != on ] ; then
+GGPLOT SNO         0 NEXT    1    0        1.        0.      500.       50.0${b}8
+$run $days SNOW MASS ERA [KG/M2]
+else
+GGPLOT SNO         0 NEXT    13   0        1.        0.      500.       -9.0${b}8
+$run $days SNOW MASS ERA [KG/M2]
+              8  140  180  185  187  189  153  157
+                 159
+                 10.       20.       50.      100.      150.      300.      500.
+             999999.
+                 10.       20.       50.      100.      150.      300.      500.
+               1000.
+fi
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+XMPLOT SNO         0 NEXT    1        0.      300.    1    3                   8
+$run $days MODEL,OBS.(R),ERA(B) SNO MASS
+              3   99  100  120
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 XFIND         RHC
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :

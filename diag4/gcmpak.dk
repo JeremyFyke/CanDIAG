@@ -29,8 +29,8 @@ C
 C*XSAVE       MODEL OUTPUT
 C" > ic.xsave
 
-# last month saved in model files
-mon_last=`echo $mon $months_run_gcm | awk '{printf "%02d",$1+$2-1}'`
+# last year/month in model files
+mon_last=`echo $mon $months_gcm | awk '{printf "%02d",$1+$2-1}'`
 if [ $mon_last -gt 12 ] ; then
   year_last=`echo $year | awk '{printf "%04d",$1+1}'`
   mon_last=`echo $mon_last | awk '{printf "%02d",$1-12}'`
@@ -40,13 +40,13 @@ fi
 
 # access GCM model files
 release GCM INV PAR
-access  GCM mc_${runid}_${year}_m${mon}_gcm
-access  INV mc_${runid}_${year}_m${mon}_inv
-access  PAR mc_${runid}_${year_last}_m${mon_last}_par
+access  GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
+access  INV ${uxxx}_${runid}_${year}_m${mon}_inv
+access  PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
 
 # access CTEM model files
 release OTM
-access  OTM mc_${runid}_${year}_m${mon}_otm na
+access  OTM ${uxxx}_${runid}_${year}_m${mon}_otm na
 
 pwd=`pwd`
 
@@ -73,7 +73,7 @@ fi
 joinup datadesc PAR inv
 release inv
 
-if [ $months_run_gcm -eq 1 ] ; then
+if [ $months_gcm -eq 1 ] ; then
   #########################
   # monthly model files
   #########################
@@ -106,8 +106,8 @@ if [ $months_run_gcm -eq 1 ] ; then
     touch -r GCM  newgs newss
   fi
   # save gs and ss files
-  save   newgs mc_${runid}_${year}_m${mon}_gs
-  save   newss mc_${runid}_${year}_m${mon}_ss
+  save   newgs ${uxxx}_${runid}_${year}_m${mon}_gs
+  save   newss ${uxxx}_${runid}_${year}_m${mon}_ss
 
   # CTEM files (if exist)
   if [ -s $pwd/OTM ] ; then
@@ -132,7 +132,7 @@ if [ $months_run_gcm -eq 1 ] ; then
       touch -r OTM newtm
     fi
     # save tm files
-    save   newtm mc_${runid}_${year}_m${mon}_tm
+    save   newtm ${uxxx}_${runid}_${year}_m${mon}_tm
   fi # ! -s OTM
 
 else
@@ -242,8 +242,8 @@ else
       touch -r GCM newgs$m newss$m
     fi
     # save gs and ss files
-    save   newgs$m mc_${runid}_${year}_m${m}_gs
-    save   newss$m mc_${runid}_${year}_m${m}_ss
+    save   newgs$m ${uxxx}_${runid}_${year}_m${m}_gs
+    save   newss$m ${uxxx}_${runid}_${year}_m${m}_ss
   done
 
   # CTEM files (if exist)
@@ -318,7 +318,7 @@ else
 	touch -r OTM newtm$m
       fi
       # save tm files
-      save   newtm$m mc_${runid}_${year}_m${m}_tm
+      save   newtm$m ${uxxx}_${runid}_${year}_m${m}_tm
     done
   fi # ! -s OTM
 fi # multi-month if

@@ -98,8 +98,8 @@ fi
 #  ----------------------------------- Access extra GCM input files.
 
 . $gcm_inpfls_extra.cdk
-. cgcm_access_extra.cdk
 . gcm_access_extra.cdk
+. cgcm_access_extra.cdk
 
 if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
   access SPFILT $spfilt
@@ -233,12 +233,6 @@ for month_counter in `seq $nruns -1 1` ; do
 
   . gcmpak.cdk
 
-  #  ------------------------------- Save PAR file
-
-  cp PAR  PARSAVE
-  save    PARSAVE ${model_rs}par
-  release PARSAVE
-
   #  ------------------------------- Rename and save rs files
 
   release  OLDRS
@@ -302,9 +296,9 @@ done
 # save some static files for the next chunk
 
 touch AN
-save  AN   ${model_rs}an
+save  AN  ${model_rs}an
 touch GCM
-save  GCM  ${model_rs}ab
+save  GCM ${model_rs}ab
 if [ "$use_cancpl" = "on" ]; then
   touch cpl_main
   save  cpl_main ${model_rs}cpl.exe
@@ -314,11 +308,11 @@ fi
 # fi
 
 touch PHYS_PARM
-save PHYS_PARM ${model_rs}PHYS_PARM
+save  PHYS_PARM ${model_rs}PHYS_PARM
 
 ##############################################################
 # create and submit diagnostic job to frontend at the year end
-crnt_month=`expr $mon + $months_run - 1`
+crnt_month=`expr $mon + $months - 1`
 echo crnt_month=$crnt_month
 
 if [ $crnt_month -eq 12 ] ; then
@@ -333,7 +327,6 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 cat $finp | sed \
  -e "s/^start\=[0-9]\+/start\=$year/" \
  -e "s/^stop\=[0-9]\+/stop\=$year/" \
- -e "s/^months_run_gcm\=[0-9]\+/months_run_gcm\=$months_run/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 

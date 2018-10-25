@@ -31,6 +31,11 @@ else
   release OUTINV
 fi
 
+#  ------------------------------- Save PAR file
+cp PAR  PARSAVE
+save    PARSAVE ${model_rs}par
+release PARSAVE
+
 # save "tnd" file
 if [ -s OUTEND_1 ] ; then
   # If OUTEND_1 exists, parallel option is activated
