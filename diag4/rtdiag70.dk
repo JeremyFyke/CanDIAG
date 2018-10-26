@@ -5,8 +5,8 @@ jobname=rtdiag70; time=$stime ; memory=$memory1 ;
 cat > Execute_Script <<'end_of_script'
 
 #                  rtdiag70            M.Lazare/S.Kharin/V.Arora - Dec 22/2015
-#   ---------------------------------- Model run-time diagnostics 
-#                                      This version can be used for coupled 
+#   ---------------------------------- Model run-time diagnostics
+#                                      This version can be used for coupled
 #                                      model runs with the old ocean.
 #
 #   Runtime diagnostics is run once a year assuming that model
@@ -180,7 +180,7 @@ pardef(){
         itlist="$itlist it$nn"
       done
       [ -z "$itlist" ] && bail "Error defining itNN variable names"
-      
+
       # Add these tracer names to the current environment
       pardef parm.txt $itlist
     fi
@@ -188,8 +188,14 @@ pardef(){
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
       gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG OBEG OBEX GC HFS HFL OBWG PCP PCPC PCPN QFS ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF TG TV RHON REF BCSN FMI RES TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1"
-      ssvars="TEMP ES TMPN ESN TMPR ESR"
-#      ssvars=""
+      if [ "$rtd_xtrachem" = "on" ] ; then
+        gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
+      fi
+      if [ "$rtd_ssvars" = "on" ] ; then
+        ssvars="TEMP ES TMPN ESN TMPR ESR"
+      else
+        ssvars=""
+      fi
 #                                      find AGCM tracers
       if [ -z "$ntrac" ] ; then
         echo "Error: **** PhysA: The number of tracer parameter ntrac is undefined. ****"
@@ -241,9 +247,7 @@ pardef(){
 #   check if CarbA and CarbO need to be set to on or off
 
     if [ -s cm01 ] ; then
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME ECO2 FCOO" | ccc select cm01 eco2 fcoo
-      set -e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME ECO2 FCOO" | ccc select cm01 eco2 fcoo || true
       # ECO2 must exist for CarbA=on
       if [ -s eco2 ] ; then
         CarbA="on"
@@ -267,22 +271,18 @@ pardef(){
 
 #   check if CarbL need to be set to on or off
 
-    release tm01 
-    access  tm01 ${uxxx}_${runid}_${year}_m01_tm na 
+    release tm01
+    access  tm01 ${uxxx}_${runid}_${year}_m01_tm na
 
     if [ -s cm01 -o -s tm01 ] ; then
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select cm01 cveg_cm
-      set -e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select cm01 cveg_cm || true
 
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm
-      set -e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm || true
       # CVEG must exist for CarbL=on
       if [ -s cveg_cm -o -s cveg_tm ] ; then
         CarbL="on"
-        release cveg_cm 
-        release cveg_tm 
+        release cveg_cm
+        release cveg_tm
       else
         CarbL="off"
       fi
@@ -323,7 +323,7 @@ pardef(){
         fi
         if [ "$x" = "CO2" ] ; then
           iCO2="$i2"
-          gsvars="$gsvars XF$i2 XL$i2 VI$i2"
+          gsvars="$gsvars XF$i2 XL$i2 VI$i2 VM$i2 VH$i2"
         fi
         i2=`expr $i2 + 1`
       done
@@ -388,7 +388,7 @@ pardef(){
     rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd070"
 
 #                                      rtd file for the previous years
-    keep_old_rtdiag_number=${keep_old_rtdiag_number:=1}
+    keep_old_rtdiag_number=${keep_old_rtdiag_number:=3}
     echo keep_old_rtdiag_number=$keep_old_rtdiag_number
 
     yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`;
@@ -411,10 +411,10 @@ pardef(){
 # ------------------------------------ Save version and current year
 
     VERS=`echo $version | awk '{printf "%22.15e", $1}'`
-    echo " TIME      1001 VERS         1         1         1         0        -1
+    echo " TIME      1001 VERS         1         1         1    100101        -1
 $VERS" > vers.txt
     YEAR=`echo $year | awk '{printf "%22.15e", $1}'`
-    echo " TIME      1001 YEAR         1         1         1         0        -1
+    echo " TIME      1001 YEAR         1         1         1    100101        -1
 $YEAR" > year.txt
     chabin vers.txt vers
     chabin year.txt year
@@ -427,9 +427,74 @@ C*XSAVE       YEAR                                         (ANN ${year_rtdiag_st
 NEWNAM     YEAR" >> ic.xsave
     xsave dummy vers year newrtd input=ic.xsave
 
+    # Nino regions weights
+
+    # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+    # Gaussian 128x64 grid
+    wind_nino34="   69   86   31   34"
+    wght_nino34="C*MKWGHT     64    1  128    1   641 1 0    0"
+    wgi1_nino34=".944444444"
+    wgi2_nino34=".833333333"
+    wgj1_nino34=".791536780"
+    wgj2_nino34=".791536780"
+
+    # NINO4 (5S-5N; 160E-150W =160E-210E)
+    # Gaussian 128x64 grid
+    wind_nino4="   58   76   31   34"
+    wght_nino4="C*MKWGHT     64    1  128    1   641 1 0    0"
+    wgi1_nino4=".611111111"
+    wgi2_nino4=".166666667"
+    wgj1_nino4=".791536780"
+    wgj2_nino4=".791536780"
+
+    # NINO3 (5S-5N; 90W-150W =210E-270E)
+    # Gaussian 128x64 grid
+    wind_nino3="   76   97   31   34"
+    wght_nino3="C*MKWGHT     64    1  128    1   641 1 0    0"
+    wgi1_nino3=".833333333"
+    wgi2_nino3=".500000000"
+    wgj1_nino3=".791536780"
+    wgj2_nino3=".791536780"
+
+    for ind in nino34 nino4 nino3 ; do
+      eval wght=\$wght_$ind
+      eval wind=\$wind_$ind
+      eval wgi1=\$wgi1_$ind
+      eval wgi2=\$wgi2_$ind
+      eval wgj1=\$wgj1_$ind
+      eval wgj2=\$wgj2_$ind
+
+      # spatial weights
+      echo "$wght" | ccc mkwght wght
+
+      # select region
+      echo "C*WINDOW  ${wind}         1" | ccc window wght nino
+
+      # adjusting factors for partial grid-cell overlap
+      i1=`echo "${wind}" | cut -c1-5`
+      i2=`echo "${wind}" | cut -c6-10`
+      j1=`echo "${wind}" | cut -c11-15`
+      j2=`echo "${wind}" | cut -c16-20`
+      echo "                  0.$wgj1" | ccc xlin nino const
+      echo "C*WINDOW      1 9999$j1$j1         1    1.E+00" | ccc window const const_j1
+      echo "                  0.$wgj2" | ccc xlin nino const
+      echo "C*WINDOW      1 9999$j2$j2         1    1.E+00" | ccc window const const_j2
+      echo "                  0.$wgi1" | ccc xlin nino const
+      echo "C*WINDOW  $i1$i1    1 9999         1    1.E+00" | ccc window const const_i1
+      echo "                  0.$wgi2" | ccc xlin nino const
+      echo "C*WINDOW  $i2$i2    1 9999         1    1.E+00" | ccc window const const_i2
+      mlt const_j1 const_j2 const_j12
+      mlt const_i1 const_i2 const_i12
+      mlt const_i12 const_j12 const_ij12
+      mlt const_ij12 nino wght_${ind}
+    done
+
 # ------------------------------------ maximum number of variables that can be selected/xsaved
 
-    nvarmax=80
+    nselmax=80
+    nselmaxp1=`expr $nselmax + 1`
+
+    nvarmax=40
     nvarmaxp1=`expr $nvarmax + 1`
     nvarmax2=`expr $nvarmax + $nvarmax`
     nvarmax2p1=`expr $nvarmax2 + 1`
@@ -439,8 +504,8 @@ NEWNAM     YEAR" >> ic.xsave
     month_names="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
     month_lengths="31 28 31 30 31 30 31 31 30 31 30 31"
     rtdlist_ann=""
-    rm ic.xfind_ann
-    rm ic.xsave_ann
+    rm -f ic.xfind_ann
+    rm -f ic.xsave_ann
     for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
       days=`echo ${month_names}   | cut -f${m} -d' '`
       lmon=`echo ${month_lengths} | cut -f${m} -d' '`
@@ -463,12 +528,10 @@ NEWNAM     YEAR" >> ic.xsave
         varlist=`echo $gsvars1 | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         varlist0="$varlist"
         while [ -n "$varlist0" ] ; do
-          varlist1=`echo "$varlist0" | cut -f1-$nvarmax -d' '`
+          varlist1=`echo "$varlist0" | cut -f1-$nselmax -d' '`
           GSVARS=`fmtselname $varlist1`
-          set +e
-          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1
-          set -e
-          varlist0=`echo "$varlist0" | cut -f$nvarmaxp1- -d' '`
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1 || true
+          varlist0=`echo "$varlist0" | cut -f$nselmaxp1- -d' '`
         done
 #                                      rename variables
         for x in $gsvars1 ; do
@@ -579,9 +642,7 @@ NEWNAM     YEAR" >> ic.xsave
         release ss${m}
         access  ss${m} ${uxxx}_${runid}_${year}_m${m}_ss
         SSVARS=`fmtselname $ssvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars || true
         for x in $ssvars ; do
           if [ -s $x ] ; then
             mv $x ss${x}${m}
@@ -593,9 +654,7 @@ NEWNAM     YEAR" >> ic.xsave
         release cm${m}
         access  cm${m} ${uxxx}_${runid}_${year}_m${m}_cm
         CMVARS=`fmtselname $cmvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$CMVARS" | ccc select cm${m} $cmvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$CMVARS" | ccc select cm${m} $cmvars || true
         for x in $cmvars ; do
           if [ -s $x ] ; then
             mv $x cm${x}${m}
@@ -607,12 +666,10 @@ NEWNAM     YEAR" >> ic.xsave
         release tm${m}
         access  tm${m} ${uxxx}_${runid}_${year}_m${m}_tm
         TMVARS=`fmtselname $tmvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$TMVARS" | ccc select tm${m} $tmvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$TMVARS" | ccc select tm${m} $tmvars || true
         for x in $tmvars ; do
           if [ -s $x ] ; then
-            mv $x cm${x}${m} # not changing CTEM variable names to tm here so that we don't need to 
+            mv $x cm${x}${m} # not changing CTEM variable names to tm here so that we don't need to
                              # modify code further down
           fi
         done
@@ -622,9 +679,7 @@ NEWNAM     YEAR" >> ic.xsave
         release gz${m}
         access  gz${m} ${uxxx}_${runid}_${year}_m${m}_gz
         GZVARS=`fmtselname $gzvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars || true
         for x in $gzvars ; do
           if [ -s $x ] ; then
             mv $x gz${x}${m}
@@ -674,7 +729,7 @@ NEWNAM     YEAR" >> ic.xsave
           gznlat=`ggstat gz_data_description | grep 'GRID         0   LAT' | cut -c'50-54'`
 #                                      define nino regions masks
           echo "C*SELECT.  STEP         0         0    1         0    0 NAME  LAT  LON" | ccc select gz_data_description lat lon
-          zonavg lat zlat
+          zonavg_hr lat zlat
           # NINO3:  5N-5S,  90W-150W
           # NINO4:  5N-5S, 150W-160E
           # NINO34: 5N-5S, 120W-170W
@@ -744,6 +799,19 @@ NEWNAM     YEAR" >> ic.xsave
 # #################################### Physical Atmosphere section
 
       if [ "$PhysA" = "on" ] ; then
+
+# ------------------------------------ monthly time stamps
+
+        x="SECS"
+        gsfile=`readlink gs${m}`
+        datesec=`stat -c %Y $gsfile`
+        echo " TIME      1001 SECS         0         1         1    100101        -1
+$datesec.E00" > datesec.txt
+        chabin datesec.txt gtgs${x}${m}
+        rtdlist="$rtdlist gtgs${x}${m}"
+        echo "C*XFIND       DATE IN SECONDS SINCE 1970                   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       DATE IN SECONDS SINCE 1970                   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     SECS" >> ic.xsave
 
 # ------------------------------------ monthly ST
 
@@ -1016,6 +1084,23 @@ C*XFIND       SKIN TEMPERATURE OCEAN UNDER ICE (K) 30S-30N (${days} ${year_rtdia
 NEWNAM      GTO
 C*XSAVE       SKIN TEMPERATURE OCEAN UNDER ICE (K) 30S-30N (${days} ${year_rtdiag_start}-${year})
 NEWNAM      GTO" >> ic.xsave
+
+# ------------------------------------ monthly GT NINO indices
+
+        x="GT"
+        for ind in nino34 nino4 nino3 ; do
+          globavw tgs${x}${m} wght_${ind} _ _ gtgs${x}${m}$ind
+        done
+        rtdlist="$rtdlist gtgs${x}${m}nino34 gtgs${x}${m}nino4 gtgs${x}${m}nino3"
+        echo "C*XFIND       SKIN TEMPERATURE NINO34 (K)                  (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE NINO4 (K)                   (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE NINO3 (K)                   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       SKIN TEMPERATURE NINO34 (K)                  (${days} ${year_rtdiag_start}-${year})
+NEWNAM       GT
+C*XSAVE       SKIN TEMPERATURE NINO4 (K)                   (${days} ${year_rtdiag_start}-${year})
+NEWNAM       GT
+C*XSAVE       SKIN TEMPERATURE NINO3 (K)                   (${days} ${year_rtdiag_start}-${year})
+NEWNAM       GT" >> ic.xsave
 
 # ------------------------------------ monthly PCP
 
@@ -1529,34 +1614,6 @@ NEWNAM     SICN
 C*XSAVE       LAKES SEAICE COVER GC=1 (M2)                 (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SICN" >> ic.xsave
 
-# ------------------------------------ ICE mass (SIC = kg)
-
-        x="SIC"
-        timavg gs${x}${m} tgs${x}${m}
-#                                      water
-        globavg tgs${x}${m} _ gtavg water_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg water_area gtgs${x}${m}w
-#                                      ocean
-        globavg tgs${x}${m} _ gtavg ocean_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg ocean_area gtgs${x}${m}o
-#                                      lakes
-        globavg tgs${x}${m} _ gtavg rlake_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg rlake_area gtgs${x}${m}r
-
-        rtdlist="$rtdlist gtgs${x}${m}w gtgs${x}${m}o gtgs${x}${m}r"
-        echo "C*XFIND       TOTAL SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       OCEAN SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       LAKES SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       TOTAL SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${year})
-NEWNAM      SIC
-C*XSAVE       OCEAN SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${year})
-NEWNAM      SIC
-C*XSAVE       LAKES SEAICE MASS (KG)                       (${days} ${year_rtdiag_start}-${year})
-NEWNAM      SIC" >> ic.xsave
-
 # ------------------------------------ monthly radiation fluxes
 #                                      compute BALT=radiation budget at top of atmosphere
 #                                      compute BALX=radiation budget at top of model
@@ -2058,7 +2115,7 @@ NEWNAM      BEG" >> ic.xsave
 
 # ------------------------------------ monthly nudging tendencies
 
-# ------------------------------------ heat flux tendency due to difference in SST over open water
+# ------------------------------------ heat flux tendency due to difference in SST over sea water
 
         x="TBEG"
         if [ -s gs${x}${m} ] ; then
@@ -2112,7 +2169,7 @@ C*XSAVE       HEAT FLUX TENDENCY DUE TO SST (ICE/WATER) SH (${days} ${year_rtdia
 NEWNAM     TBES" >> ic.xsave
         fi
 
-# ------------------------------------ heat flux tendency due to difference in SIC over open water
+# ------------------------------------ heat flux tendency due to difference in SIC over sea water
 
         x="SBEG"
         if [ -s gs${x}${m} ] ; then
@@ -2166,7 +2223,7 @@ C*XSAVE       HEAT FLUX TENDENCY DUE TO SIC (ICE/WATER) SH (${days} ${year_rtdia
 NEWNAM     SBES" >> ic.xsave
         fi
 
-# ------------------------------------ seaice concentration tendency
+# ------------------------------------ sea ice concentration tendency
 
         x="TSNN"
         if [ -s gs${x}${m} ] ; then
@@ -2347,21 +2404,21 @@ NEWNAM      ESN" >> ic.xsave
 # ------------------------------------ annual ST
 
         x="ST"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 #                                      land excluding Antarctica
-        globavg tavg${x} _ gtgs${x}c noant_frac
+        globavg tgs${x} _ gtgs${x}c noant_frac
 #                                      NH polar cap
-        globavg tavg${x} _ gtgs${x}nhp globe_frac_nhp
+        globavg tgs${x} _ gtgs${x}nhp globe_frac_nhp
 #                                      SH polar cap
-        globavg tavg${x} _ gtgs${x}shp globe_frac_shp
+        globavg tgs${x} _ gtgs${x}shp globe_frac_shp
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o gtgs${x}n gtgs${x}c gtgs${x}nhp gtgs${x}shp"
         echo "C*XFIND       SCREEN TEMPERATURE GLOBAL (K)                (ANN ${year_rtdiag_start}-${yearm1})
@@ -2389,13 +2446,13 @@ NEWNAM       ST" >> ic.xsave_ann
 # ------------------------------------ annual STMX
 
         x="STMX"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o"
         echo "C*XFIND       SCREEN TEMPERATURE MAX GLOBAL (K)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2411,13 +2468,13 @@ NEWNAM     STMX" >> ic.xsave_ann
 # ------------------------------------ annual STMX max
 
         x="STMX"
-        timmax gs${x}01 tavg${x}max gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timmax gs${x}01 tgs${x}max gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x}max _ gtgs${x}maxg
+        globavg tgs${x}max _ gtgs${x}maxg
 #                                      land
-        globavg tavg${x}max _ gtgs${x}maxl tland_frac
+        globavg tgs${x}max _ gtgs${x}maxl tland_frac
 #                                      ocean
-        globavg tavg${x}max _ gtgs${x}maxo ocean_frac
+        globavg tgs${x}max _ gtgs${x}maxo ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}maxg gtgs${x}maxl gtgs${x}maxo"
         echo "C*XFIND       MAX SCREEN TEMPERATURE MAX GLOBAL (K)        (ANN ${year_rtdiag_start}-${yearm1})
@@ -2433,13 +2490,13 @@ NEWNAM     STMX" >> ic.xsave_ann
 # ------------------------------------ annual STMN
 
         x="STMN"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o"
         echo "C*XFIND       SCREEN TEMPERATURE MIN GLOBAL (K)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2455,13 +2512,13 @@ NEWNAM     STMN" >> ic.xsave_ann
 # ------------------------------------ annual STMN min
 
         x="STMN"
-        timmin gs${x}01 tavg${x}min gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timmin gs${x}01 tgs${x}min gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x}min _ gtgs${x}ming
+        globavg tgs${x}min _ gtgs${x}ming
 #                                      land
-        globavg tavg${x}min _ gtgs${x}minl tland_frac
+        globavg tgs${x}min _ gtgs${x}minl tland_frac
 #                                      ocean
-        globavg tavg${x}min _ gtgs${x}mino ocean_frac
+        globavg tgs${x}min _ gtgs${x}mino ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}ming gtgs${x}minl gtgs${x}mino"
         echo "C*XFIND       MIN SCREEN TEMPERATURE MIN GLOBAL (K)        (ANN ${year_rtdiag_start}-${yearm1})
@@ -2477,13 +2534,13 @@ NEWNAM     STMN" >> ic.xsave_ann
 # ------------------------------------ annual SQ
 
         x="SQ"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o"
         echo "C*XFIND       SCREEN SPECIFIC HUMIDITY GLOBAL              (ANN ${year_rtdiag_start}-${yearm1})
@@ -2499,13 +2556,13 @@ NEWNAM       SQ" >> ic.xsave_ann
 # ------------------------------------ annual SRH
 
         x="SRH"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o"
         echo "C*XFIND       SCREEN RELATIVE HUMIDITY GLOBAL              (ANN ${year_rtdiag_start}-${yearm1})
@@ -2521,15 +2578,15 @@ NEWNAM      SRH" >> ic.xsave_ann
 # ------------------------------------ annual GT
 
         x="GT"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o gtgs${x}r"
         echo "C*XFIND       SKIN TEMPERATURE GLOBAL (K)                  (ANN ${year_rtdiag_start}-${yearm1})
@@ -2548,10 +2605,10 @@ NEWNAM       GT" >> ic.xsave_ann
 # ------------------------------------ annual ocean GTO (=GT but GTFSW=271.2 under sea ice)
 
         x="GTO"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}og ocean_frac
-        globavg tavg${x} _ gtgs${x}ot ocean_frac_tro
+        globavg tgs${x} _ gtgs${x}og ocean_frac
+        globavg tgs${x} _ gtgs${x}ot ocean_frac_tro
 
         rtdlist_ann="$rtdlist_ann gtgs${x}og gtgs${x}ot"
         echo "C*XFIND       SKIN TEMPERATURE OCEAN UNDER ICE (K)         (ANN ${year_rtdiag_start}-${yearm1})
@@ -2561,30 +2618,48 @@ NEWNAM      GTO
 C*XSAVE       SKIN TEMPERATURE OCEAN UNDER ICE (K) 30S-30N (ANN ${year_rtdiag_start}-${year})
 NEWNAM      GTO" >> ic.xsave_ann
 
+# ------------------------------------ annual GT NINO indices
+
+        x="GT"
+        for ind in nino34 nino4 nino3 ; do
+          # spatial mean
+          globavw tgs${x} wght_$ind _ _ gtgs${x}$ind
+        done
+        rtdlist_ann="$rtdlist_ann gtgs${x}nino34 gtgs${x}nino4 gtgs${x}nino3"
+        echo "C*XFIND       SKIN TEMPERATURE NINO34 (K)                  (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE NINO4 (K)                   (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE NINO3 (K)                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       SKIN TEMPERATURE NINO34 (K)                  (ANN ${year_rtdiag_start}-${year})
+NEWNAM       GT
+C*XSAVE       SKIN TEMPERATURE NINO4 (K)                   (ANN ${year_rtdiag_start}-${year})
+NEWNAM       GT
+C*XSAVE       SKIN TEMPERATURE NINO3 (K)                   (ANN ${year_rtdiag_start}-${year})
+NEWNAM       GT" >> ic.xsave_ann
+
 # ------------------------------------ annual PCP
 
         x="PCP"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}a nogla_frac
+        globavg tgs${x} _ gtgs${x}a nogla_frac
 #                                      land excluding Antarctica
-        globavg tavg${x} _ gtgs${x}c noant_frac
+        globavg tgs${x} _ gtgs${x}c noant_frac
 #                                      NH extratropics
-        globavg tavg${x} _ gtgs${x}n globe_frac_nhe
+        globavg tgs${x} _ gtgs${x}n globe_frac_nhe
 #                                      SH extratropics
-        globavg tavg${x} _ gtgs${x}s globe_frac_she
+        globavg tgs${x} _ gtgs${x}s globe_frac_she
 #                                      Tropics
-        globavg tavg${x} _ gtgs${x}t globe_frac_tro
+        globavg tgs${x} _ gtgs${x}t globe_frac_tro
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o gtgs${x}r gtgs${x}a gtgs${x}c gtgs${x}n gtgs${x}s gtgs${x}t"
         echo "C*XFIND       PRECIPITATION GLOBAL (MM/DAY)                (ANN ${year_rtdiag_start}-${yearm1})
@@ -2618,21 +2693,21 @@ NEWNAM      PCP" >> ic.xsave_ann
 # ------------------------------------ annual PCP max
 
         x="PCP"
-        timmax gs${x}01 tavg${x}max gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timmax gs${x}01 tgs${x}max gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x}max tavg${x}max.1 ; mv tavg${x}max.1 tavg${x}max
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}max tgs${x}max.1 ; mv tgs${x}max.1 tgs${x}max
 #                                      global
-        globavg tavg${x}max _ gtgs${x}maxg
+        globavg tgs${x}max _ gtgs${x}maxg
 #                                      land
-        globavg tavg${x}max _ gtgs${x}maxl tland_frac
+        globavg tgs${x}max _ gtgs${x}maxl tland_frac
 #                                      ocean
-        globavg tavg${x}max _ gtgs${x}maxo ocean_frac
+        globavg tgs${x}max _ gtgs${x}maxo ocean_frac
 #                                      NH extratropics
-        globavg tavg${x}max _ gtgs${x}maxn globe_frac_nhe
+        globavg tgs${x}max _ gtgs${x}maxn globe_frac_nhe
 #                                      SH extratropics
-        globavg tavg${x}max _ gtgs${x}maxs globe_frac_she
+        globavg tgs${x}max _ gtgs${x}maxs globe_frac_she
 #                                      Tropics
-        globavg tavg${x}max _ gtgs${x}maxt globe_frac_tro
+        globavg tgs${x}max _ gtgs${x}maxt globe_frac_tro
 
         rtdlist_ann="$rtdlist_ann gtgs${x}maxg gtgs${x}maxl gtgs${x}maxo gtgs${x}maxn gtgs${x}maxs gtgs${x}maxt"
         echo "C*XFIND       MAX PRECIPITATION GLOBAL (MM/DAY)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2657,21 +2732,21 @@ NEWNAM      PCP" >> ic.xsave_ann
 # ------------------------------------ annual PCPC
 
         x="PCPC"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      NH extratropics
-        globavg tavg${x} _ gtgs${x}n globe_frac_nhe
+        globavg tgs${x} _ gtgs${x}n globe_frac_nhe
 #                                      SH extratropics
-        globavg tavg${x} _ gtgs${x}s globe_frac_she
+        globavg tgs${x} _ gtgs${x}s globe_frac_she
 #                                      Tropics
-        globavg tavg${x} _ gtgs${x}t globe_frac_tro
+        globavg tgs${x} _ gtgs${x}t globe_frac_tro
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o gtgs${x}n gtgs${x}s gtgs${x}t"
         echo "C*XFIND       CONV. PRECIPITATION GLOBAL (MM/DAY)          (ANN ${year_rtdiag_start}-${yearm1})
@@ -2696,25 +2771,25 @@ NEWNAM     PCPC" >> ic.xsave_ann
 # ------------------------------------ annual snowfall PCPN
 
         x="PCPN"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}a nogla_frac
+        globavg tgs${x} _ gtgs${x}a nogla_frac
 #                                      NH extratropics
-        globavg tavg${x} _ gtgs${x}n globe_frac_nhe
+        globavg tgs${x} _ gtgs${x}n globe_frac_nhe
 #                                      SH extratropics
-        globavg tavg${x} _ gtgs${x}s globe_frac_she
+        globavg tgs${x} _ gtgs${x}s globe_frac_she
 #                                      Tropics
-        globavg tavg${x} _ gtgs${x}t globe_frac_tro
+        globavg tgs${x} _ gtgs${x}t globe_frac_tro
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o gtgs${x}r gtgs${x}a gtgs${x}n gtgs${x}s gtgs${x}t"
         echo "C*XFIND       SNOWFALL RATE GLOBAL (MM/DAY)                (ANN ${year_rtdiag_start}-${yearm1})
@@ -2745,19 +2820,19 @@ NEWNAM     PCPN" >> ic.xsave_ann
 # ------------------------------------ annual evaporation QFS
 
         x="QFS"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o gtgs${x}r gtgs${x}n"
         echo "C*XFIND       EVAPORATION GLOBAL (MM/DAY)                  (ANN ${year_rtdiag_start}-${yearm1})
@@ -2779,13 +2854,13 @@ NEWNAM      QFS" >> ic.xsave_ann
 # ------------------------------------ annual ROF
 
         x="ROF"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       RUNOFF LAND (MM/DAY)                         (ANN ${year_rtdiag_start}-${yearm1})
@@ -2799,11 +2874,11 @@ NEWNAM      ROF" >> ic.xsave_ann
 
         x="RIVO"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}o"
         echo "C*XFIND       RIVER DISCHARGE (MM/DAY)                     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -2832,17 +2907,17 @@ NEWNAM     PMER" >> ic.xsave_ann
 # ------------------------------------ annual ICE mass (SIC = kg)
 
         x="SIC"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg water_frac
+        globavg tgs${x} _ gtavg water_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg water_area gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtavg ocean_frac
+        globavg tgs${x} _ gtavg ocean_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg ocean_area gtgs${x}o
 #                                      lakes
-        globavg tavg${x} _ gtavg rlake_frac
+        globavg tgs${x} _ gtavg rlake_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg rlake_area gtgs${x}r
 
@@ -2860,12 +2935,12 @@ NEWNAM      SIC" >> ic.xsave_ann
 # ------------------------------------ annual soil temperature (TG)
 
         x="TG"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       SOIL TEMPERATURE LAND (K)                    (ANN ${year_rtdiag_start}-${yearm1})
@@ -2881,13 +2956,13 @@ NEWNAM       TG" >> ic.xsave_ann
         if [ -s gs${x}01 ] ; then
 #                                      masked time mean (only where TV>0)
         y="${x}msk"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       CANOPY TEMPERATURE LAND (K)                  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -2898,12 +2973,12 @@ NEWNAM       TV" >> ic.xsave_ann
 # ------------------------------------ annual liquid soil moisture (WGL)
 
         x="WGL"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       LIQUID SOIL MOISTURE LAND (KG/M2)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2916,12 +2991,12 @@ NEWNAM      WGL" >> ic.xsave_ann
 # ------------------------------------ annual frozen soil moisture (WGF)
 
         x="WGF"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       FROZEN SOIL MOISTURE LAND (KG/M2)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2934,11 +3009,11 @@ NEWNAM      WGF" >> ic.xsave_ann
 # ------------------------------------ annual total (liquid + frozen) soil moisture (WGF+WGL)
 
         x="WGLF"
-        add tavgWGL tavgWGF tavg${x}
+        add tgsWGL tgsWGF tgs${x}
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       TOTAL SOIL MOISTURE LAND (KG/M2)             (ANN ${year_rtdiag_start}-${yearm1})
@@ -2952,13 +3027,13 @@ NEWNAM     WGLF" >> ic.xsave_ann
 
         x="VFSL"
 #                                      convert kg/m2 to m by dividing by density (1000 kg/m3)
-        echo "C*XLIN         1000.       0.0         1" | ccc xlin tavgWGL tavgWGLd
-        div tavgWGLd gsDZG01 tavg${x}
+        echo "C*XLIN         1000.       0.0         1" | ccc xlin tgsWGL tgsWGLd
+        div tgsWGLd gsDZG01 tgs${x}
 
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       VOLUM.LIQUID SOIL MOIST.FRAC.LAND            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2972,13 +3047,13 @@ NEWNAM     VFSL" >> ic.xsave_ann
 
         x="VFSF"
 #                                      convert kg/m2 to m by dividing by density (917 kg/m3)
-        echo "C*XLIN          917.       0.0         1" | ccc xlin tavgWGF tavgWGFd
-        div tavgWGFd gsDZG01 tavg${x}
+        echo "C*XLIN          917.       0.0         1" | ccc xlin tgsWGF tgsWGFd
+        div tgsWGFd gsDZG01 tgs${x}
 
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       VOLUM.FROZEN SOIL MOIST.FRAC.LAND            (ANN ${year_rtdiag_start}-${yearm1})
@@ -2992,16 +3067,16 @@ NEWNAM     VFSF" >> ic.xsave_ann
 
         x="VFSM"
 #                                      total moisture depth
-        add tavgWGLd tavgWGFd tavgWGLFd
+        add tgsWGLd tgsWGFd tgsWGLFd
 #                                      multi-level average
-        echo "C*BINS       -1" | ccc bins tavgWGLFd tavgWGLFdavg
+        echo "C*BINS       -1" | ccc bins tgsWGLFd tgsWGLFdavg
 #                                      divide by averaged soil depth
-        gdiv tavgWGLFdavg gsDZGavg tavg${x}
+        gdiv tgsWGLFdavg gsDZGavg tgs${x}
 
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtgs${x}n nogla_frac
+        globavg tgs${x} _ gtgs${x}n nogla_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l gtgs${x}n"
         echo "C*XFIND       VOLUM.TOTAL SOIL MOIST.FRAC.LAND             (ANN ${year_rtdiag_start}-${yearm1})
@@ -3014,29 +3089,29 @@ NEWNAM     VFSM" >> ic.xsave_ann
 # ------------------------------------ annual snow mass SNO
 
         x="SNO"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert kg/m2 to kg
         gmlt gtavg globe_area gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtavg tland_frac
+        globavg tgs${x} _ gtavg tland_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg tland_area gtgs${x}l
 #                                      land excluding glaciers
-        globavg tavg${x} _ gtavg nogla_frac
+        globavg tgs${x} _ gtavg nogla_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg nogla_area gtgs${x}n
 #                                      ocean
-        globavg tavg${x} _ gtavg ocean_frac
+        globavg tgs${x} _ gtavg ocean_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg ocean_area gtgs${x}o
 #                                      lakes
-        globavg tavg${x} _ gtavg rlake_frac
+        globavg tgs${x} _ gtavg rlake_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg rlake_area gtgs${x}r
 #                                      glaciers
-        globavg tavg${x} _ gtavg glaci_frac
+        globavg tgs${x} _ gtavg glaci_frac
 #                                      convert kg/m2 to kg
         gmlt gtavg glaci_area gtgs${x}i
 
@@ -3066,13 +3141,13 @@ NEWNAM      SNO" >> ic.xsave_ann
         if [ -s gs${x}01 ] ; then
 #                                      masked time mean (only for RHON>0)
         y="${x}msk"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       SNOW DENSITY (KG/M3)                         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3086,13 +3161,13 @@ NEWNAM     RHON" >> ic.xsave_ann
         if [ -s gs${x}01 ] ; then
 #                                      masked time mean (only for REF>0)
         y="${x}msk"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       EFFECTIVE SNOW GRAIN RADIUS (M)              (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3106,13 +3181,13 @@ NEWNAM      REF" >> ic.xsave_ann
 #         if [ -s gs${x}01 ] ; then
 # #                                      masked time mean (only for RHON>0)
 #         y="RHONmsk" # computed above for RHON
-#         timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-#         timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+#         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#         timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 # #                                      masked spatial mean
-#         globavg tavg${x} _ gtavg${x}
-#         globavg tavg${y} _ gtavg${y}
-#         div gtavg${x} gtavg${y} gtgs${x}
+#         globavg tgs${x} _ gtgs${x}
+#         globavg tgs${y} _ gtgs${y}
+#         div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
 #         rtdlist_ann="$rtdlist_ann gtgs${x}"
 #         echo "C*XFIND       BLACK CARBON MIXING RATIO IN SNOW(KG/KG)     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3124,9 +3199,9 @@ NEWNAM      REF" >> ic.xsave_ann
 
         x="BALT"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       NET TOA ENERGY GLOBAL BALT (W/M2)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3138,9 +3213,9 @@ NEWNAM     BALT" >> ic.xsave_ann
 
         x="BALP"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       NET TOA ENERGY GLOBAL BALP (W/M2)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3152,9 +3227,9 @@ NEWNAM     BALP" >> ic.xsave_ann
 
         x="BALX"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       NET TOA ENERGY GLOBAL BALX (W/M2)            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3165,15 +3240,15 @@ NEWNAM     BALX" >> ic.xsave_ann
 # ------------------------------------ annual BEG
 
         x="BEG"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       NET SFC ENERGY GLOBAL BEG (W/M2)             (ANN ${year_rtdiag_start}-${yearm1})
@@ -3193,13 +3268,13 @@ NEWNAM      BEG" >> ic.xsave_ann
 
         x="BEGwo"
         y="MASKwo"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       NET SFC ENERGY OPEN OCEAN BEG (W/M2)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3210,13 +3285,13 @@ NEWNAM      BEG" >> ic.xsave_ann
 
         x="BEGio"
         y="MASKio"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       NET SFC ENERGY OCEAN ICE BEG (W/M2)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3226,15 +3301,15 @@ NEWNAM      BEG" >> ic.xsave_ann
 # ------------------------------------ annual OBEG
 
         x="OBEG"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       NET SFC ENERGY GLOBAL OBEG (W/M2)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -3254,11 +3329,11 @@ NEWNAM     OBEG" >> ic.xsave_ann
 
         x="OBEX"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o"
         echo "C*XFIND       NET SFC ENERGY GLOBAL OBEX (W/M2)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -3273,13 +3348,13 @@ NEWNAM     OBEX" >> ic.xsave_ann
 
         x="OBEGwo"
         y="MASKwo"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       NET SFC ENERGY OPEN OCEAN OBEG (W/M2)        (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3290,13 +3365,13 @@ NEWNAM     OBEG" >> ic.xsave_ann
 
         x="OBEGio"
         y="MASKio"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        timavg gs${y}01 tavg${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${y}01 tgs${y} _ _ gs${y}02 gs${y}03 gs${y}04 gs${y}05 gs${y}06 gs${y}07 gs${y}08 gs${y}09 gs${y}10 gs${y}11 gs${y}12
 
 #                                      masked spatial mean
-        globavg tavg${x} _ gtavg${x}
-        globavg tavg${y} _ gtavg${y}
-        div gtavg${x} gtavg${y} gtgs${x}
+        globavg tgs${x} _ gtgs${x}
+        globavg tgs${y} _ gtgs${y}
+        div gtgs${x} gtgs${y} gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       NET SFC ENERGY OCEAN ICE OBEG (W/M2)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3307,9 +3382,9 @@ NEWNAM     OBEG" >> ic.xsave_ann
 
         x="FMI"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       HEAT TO MELT ICE GLOBAL FMI (W/M2)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3320,8 +3395,8 @@ NEWNAM      FMI" >> ic.xsave_ann
 # ------------------------------------ annual global ABEG = FSG + FLG - (HFS + LATA), where LATA=HS*PCPN + HV*(PCP-PCPN),HS=2.835E6;HV=2.501E6
 
         for x in FSG FLG HFS PCPN PCP ; do
-          timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-          globavg tavg${x} _ gtgs${x}
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
         done
         # compute LATA
         sub gtgsPCP gtgsPCPN gtgsPCPR
@@ -3341,9 +3416,9 @@ NEWNAM     ABEG" >> ic.xsave_ann
 
         x="RES"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       RESIDUAL HEAT FLUX GLOBAL RES (W/M2)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3355,15 +3430,15 @@ NEWNAM      RES" >> ic.xsave_ann
 
         x="OBWG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tavg${x} tavg${x}.1 ; mv tavg${x}.1 tavg${x}
+        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}r"
         echo "C*XFIND       GLB FRESHWATER FLUX OBWG (MM/DAY)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -3381,9 +3456,9 @@ NEWNAM     OBWG" >> ic.xsave_ann
 
         x="FSO"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       TOA INC S/W GLOBAL FSO (W/M2)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3395,9 +3470,9 @@ NEWNAM      FSO" >> ic.xsave_ann
 
         x="FSLO"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       TOA SOLAR/LW OVERLAP GLOBAL FSLO (W/M2)      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3409,9 +3484,9 @@ NEWNAM     FSLO" >> ic.xsave_ann
 
         x="FSR"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       TOA REFL S/W GLOBAL FSR (W/M2)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3423,9 +3498,9 @@ NEWNAM      FSR" >> ic.xsave_ann
 
         x="FSAG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       TOA NET S/W GLOBAL FSAG (W/M2)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3437,9 +3512,9 @@ NEWNAM     FSAG" >> ic.xsave_ann
 
         x="FLAG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       TOA NET L/W GLOBAL FLAG (W/M2)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3451,9 +3526,9 @@ NEWNAM     FLAG" >> ic.xsave_ann
 
         x="OLR"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       GLOBAL OUTGOING L/W OLR (W/M2)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3465,15 +3540,15 @@ NEWNAM      OLR" >> ic.xsave_ann
 
         x="FSS"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC INCIDENT S/W FSS (W/M2)              (ANN ${year_rtdiag_start}-${yearm1})
@@ -3494,15 +3569,15 @@ NEWNAM      FSS" >> ic.xsave_ann
 
         x="FSSC"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC INC S/W CLEAR SKY FSSC (W/M2)        (ANN ${year_rtdiag_start}-${yearm1})
@@ -3523,15 +3598,15 @@ NEWNAM     FSSC" >> ic.xsave_ann
 
         x="FSG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC NET S/W FSG (W/M2)                   (ANN ${year_rtdiag_start}-${yearm1})
@@ -3552,15 +3627,15 @@ NEWNAM      FSG" >> ic.xsave_ann
 
         x="FSGC"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC NET S/W CLEAR SKY FSGC (W/M2)        (ANN ${year_rtdiag_start}-${yearm1})
@@ -3581,15 +3656,15 @@ NEWNAM     FSGC" >> ic.xsave_ann
 
         x="FDL"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC INCIDENT L/W FDL (W/M2)              (ANN ${year_rtdiag_start}-${yearm1})
@@ -3610,15 +3685,15 @@ NEWNAM      FDL" >> ic.xsave_ann
 
         x="FLG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC NET L/W FLG (W/M2)                   (ANN ${year_rtdiag_start}-${yearm1})
@@ -3639,15 +3714,15 @@ NEWNAM      FLG" >> ic.xsave_ann
 
         x="FLGC"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC NET L/W CLEAR SKY FLGC (W/M2)        (ANN ${year_rtdiag_start}-${yearm1})
@@ -3668,15 +3743,15 @@ NEWNAM     FLGC" >> ic.xsave_ann
 
         x="HFS"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC SENSIBLE HEAT UP HFS (W/M2)          (ANN ${year_rtdiag_start}-${yearm1})
@@ -3697,15 +3772,15 @@ NEWNAM      HFS" >> ic.xsave_ann
 
         x="HFL"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      lakes
-        globavg tavg${x} _ gtgs${x}r rlake_frac
+        globavg tgs${x} _ gtgs${x}r rlake_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}o gtgs${x}l gtgs${x}r"
         echo "C*XFIND       GLB SFC LATENT HEAT UP HFL (W/M2)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -3726,9 +3801,9 @@ NEWNAM      HFL" >> ic.xsave_ann
 
         x="FSD"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       GLB SFC DIFFUSE S/W FLUX FSD (W/M2)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3740,9 +3815,9 @@ NEWNAM      FSD" >> ic.xsave_ann
 
         x="FSDC"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       GLB SFC DIFF.S/W C.SKY FLUX FSDC (W/M2)      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3754,13 +3829,13 @@ NEWNAM     FSDC" >> ic.xsave_ann
 
         x="CLDT"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o"
         echo "C*XFIND       GLOBAL TOTAL CLOUD FRACTION CLDT             (ANN ${year_rtdiag_start}-${yearm1})
@@ -3778,13 +3853,13 @@ NEWNAM     CLDT" >> ic.xsave_ann
 
         x="CLDO"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g gtgs${x}l gtgs${x}o"
         echo "C*XFIND       GLOBAL TOTAL CLOUD FRACTION CLDO             (ANN ${year_rtdiag_start}-${yearm1})
@@ -3802,9 +3877,9 @@ NEWNAM     CLDO" >> ic.xsave_ann
 
         x="PWAT"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtgs${x}g
+        globavg tgs${x} _ gtgs${x}g
 
         rtdlist_ann="$rtdlist_ann gtgs${x}g"
         echo "C*XFIND       GLOBAL PRECIPITABLE WATER PWAT (KG/M2)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -3863,9 +3938,9 @@ NEWNAM      N2O" >> ic.xsave_ann
         eval trac=\${it$i2}
         x="VI${i2}"
         if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3891,9 +3966,9 @@ NEWNAM     VI${i2}" >> ic.xsave_ann
 
         x="BAS"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3907,9 +3982,9 @@ NEWNAM      BAS" >> ic.xsave_ann
 
         x="BOA"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3923,9 +3998,9 @@ NEWNAM      BOA" >> ic.xsave_ann
 
         x="BBC"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3939,9 +4014,9 @@ NEWNAM      BBC" >> ic.xsave_ann
 
         x="BSS"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3955,9 +4030,9 @@ NEWNAM      BSS" >> ic.xsave_ann
 
         x="BMD"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3971,9 +4046,9 @@ NEWNAM      BMD" >> ic.xsave_ann
 
         x="BNI"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -3987,9 +4062,9 @@ NEWNAM      BNI" >> ic.xsave_ann
 
         x="BNE"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global
-        globavg tavg${x} _ gtavg
+        globavg tgs${x} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}g
 
@@ -4007,10 +4082,10 @@ NEWNAM      BNE" >> ic.xsave_ann
 
         x="TBEG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       HEAT FLUX TENDENCY DUE TO SST (WATER/WATER)NH(ANN ${year_rtdiag_start}-${yearm1})
@@ -4025,10 +4100,10 @@ NEWNAM     TBEG" >> ic.xsave_ann
 
         x="TBEI"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       HEAT FLUX TENDENCY DUE TO SST (WATER/ICE) NH (ANN ${year_rtdiag_start}-${yearm1})
@@ -4043,10 +4118,10 @@ NEWNAM     TBEI" >> ic.xsave_ann
 
         x="TBES"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       HEAT FLUX TENDENCY DUE TO SST (ICE/WATER) NH (ANN ${year_rtdiag_start}-${yearm1})
@@ -4061,10 +4136,10 @@ NEWNAM     TBES" >> ic.xsave_ann
 
         x="SBEG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       HEAT FLUX TENDENCY DUE TO SIC (ICE/ICE) NH   (ANN ${year_rtdiag_start}-${yearm1})
@@ -4079,10 +4154,10 @@ NEWNAM     SBEG" >> ic.xsave_ann
 
         x="SBEI"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       HEAT FLUX TENDENCY DUE TO SIC (WATER/ICE) NH (ANN ${year_rtdiag_start}-${yearm1})
@@ -4097,10 +4172,10 @@ NEWNAM     SBEI" >> ic.xsave_ann
 
         x="SBES"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       HEAT FLUX TENDENCY DUE TO SIC (ICE/WATER) NH (ANN ${year_rtdiag_start}-${yearm1})
@@ -4115,10 +4190,10 @@ NEWNAM     SBES" >> ic.xsave_ann
 
         x="TSNN"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean NH/SH
-        globavg tavg${x} _ gtgs${x}onh ocean_frac_nh
-        globavg tavg${x} _ gtgs${x}osh ocean_frac_sh
+        globavg tgs${x} _ gtgs${x}onh ocean_frac_nh
+        globavg tgs${x} _ gtgs${x}osh ocean_frac_sh
 
         rtdlist_ann="$rtdlist_ann gtgs${x}onh gtgs${x}osh"
         echo "C*XFIND       SEAICE CONC TENDENCY DUE TO SICN NH          (ANN ${year_rtdiag_start}-${yearm1})
@@ -4133,9 +4208,9 @@ NEWNAM     TSNN" >> ic.xsave_ann
 
         x="TBWG"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      ocean
-        globavg tavg${x} _ gtgs${x}o ocean_frac
+        globavg tgs${x} _ gtgs${x}o ocean_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}o"
         echo "C*XFIND       FRESHWATER FLUX TENDENCY DUE TO SSS          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -4147,9 +4222,9 @@ NEWNAM     TBWG" >> ic.xsave_ann
 
         x="TTG1"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l"
         echo "C*XFIND       TG1 TENDENCY                                 (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -4161,9 +4236,9 @@ NEWNAM     TTG1" >> ic.xsave_ann
 
         x="TWG1"
         if [ -s gs${x}01 ] ; then
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      land
-        globavg tavg${x} _ gtgs${x}l tland_frac
+        globavg tgs${x} _ gtgs${x}l tland_frac
 
         rtdlist_ann="$rtdlist_ann gtgs${x}l"
         echo "C*XFIND       WG1 TENDENCY                                 (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -4279,6 +4354,190 @@ NEWNAM       ES" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann $rtdlistadd"
         fi
 
+# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE
+        x="TSUE"
+        xs="ESFS EAIS ESTS EFIS ESVC ESVE"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL SULFUR EMISSIONS (KG S/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFUR EMISSIONS (KG S/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB
+        x="TBCE"
+        xs="ESFB EAIB ESTB EFIB"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL BLACK CARBON EMISSIONS (KG/M2/S)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL BLACK CARBON EMISSIONS (KG/M2/S)       (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
+        x="TOCE"
+        xs="ESFO EAIO ESTO EFIO"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL ORGANIC CARBON EMISSIONS (KG/M2/S)     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL ORGANIC CARBON EMISSIONS (KG/M2/S)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total sulfate wet deposition (kg S/m2/sec): TSWD = WDL6+WDD6+WDS6
+        x="TSWD"
+        xs="WDL6 WDD6 WDS6"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL SULFATE WET DEPOSITION (KG S/M2/S)     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE WET DEPOSITION (KG S/M2/S)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total sulfate dry deposition (kg S/m2/sec): DD6
+        x="DD6"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL SULFATE DRY DEPOSITION (KG S/M2/S)     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE DRY DEPOSITION (KG S/M2/S)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total sulfate in-cloud oxidation (kg S/m2/sec): TSCO = SLO3+SLHP+SDO3+SDHP+SSO3+SSHP
+        x="TSCO"
+        xs="SLO3 SLHP SDO3 SDHP SSO3 SSHP"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL SULFATE IN-CLOUD OXIDATION (KG S/M2/S) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE IN-CLOUD OXIDATION (KG S/M2/S) (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total sulfate clear-sky oxidation (kg S/m2/sec): DOX4
+        x="DOX4"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL SULFATE CLEAR-SKY OXIDATION (KG S/M2/S)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL SULFATE CLEAR-SKY OXIDATION (KG S/M2/S)(ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total black carbon wet deposition (kg/m2/sec): WDBC = WDLB+WDDB+WDSB
+        x="WDBC"
+        xs="WDLB WDDB WDSB"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL BLACK CARBON WET DEPOSITION (KG/M2/S)  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL BLACK CARBON WET DEPOSITION (KG/M2/S)  (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total black carbon dry deposition (kg/m2/sec): DDB
+        x="DDB"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL BLACK CARBON DRY DEPOSITION (KG/M2/S)  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL BLACK CARBON DRY DEPOSITION (KG/M2/S)  (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ Total organic carbon wet deposition (kg/m2/sec): WDOC = WDLO+WDDO+WDSO
+        x="WDOC"
+        xs="WDLO WDDO WDSO"
+        x1=`echo $xs | cut -f1 -d' '`
+        if [ -s gs${x1}01 ] ; then
+          for f in $xs ; do
+            timavg gs${f}01 tgs${f} _ _ gs${f}02 gs${f}03 gs${f}04 gs${f}05 gs${f}06 gs${f}07 gs${f}08 gs${f}09 gs${f}10 gs${f}11 gs${f}12
+            globavg tgs${f} _ gtgs${f}
+            if [ "$f" = "$x1" ] ; then
+              mv gtgs${f} gtgs${x}
+            else
+              add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
+            fi
+          done
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL ORG. CARBON WET DEPOSITION (KG/M2/S)   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL ORG. CARBON WET DEPOSITION (KG/M2/S)   (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Total organic carbon dry deposition (kg/m2/sec): DDO
+        x="DDO"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       TOTAL ORG. CARBON DRY DEPOSITION (KG/M2/S)   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       TOTAL ORG. CARBON DRY DEPOSITION (KG/M2/S)   (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
         fi # $m=12
       fi # PhysA=on
 
@@ -4295,7 +4554,7 @@ NEWNAM       ES" >> ic.xsave_ann
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the beginning of a year
-        echo "   RCOPY           1         1" | ccc rcopy gs${x}${m} gs${x}${m}.day1
+        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} gs${x}${m}.day1
         globavg gs${x}${m}.day1 _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
@@ -4330,7 +4589,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the end of a year
-        echo "   RCOPY          31        31" | ccc rcopy gs${x}${m} gs${x}${m}.last
+        echo "C* RCOPY          31        31" | ccc rcopy gs${x}${m} gs${x}${m}.last
         globavg gs${x}${m}.last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
@@ -4344,8 +4603,8 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
 # ------------------------------------ annual global CO2 surface flux
 
         x="XF${iCO2}"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        globavg tavg${x} _ gtavg
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        globavg tgs${x} _ gtavg
 #                                      convert CO2 FLUX from Kg CO2 m-2 sec-1 to Pg C/year
 #                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482
         echo "C*XLIN    4390152482" | ccc xlin gtavg gtgs${x}
@@ -4358,8 +4617,8 @@ NEWNAM     XF${iCO2}" >> ic.xsave_ann
 # ------------------------------------ annual global surface CO2 MMR->PPMV
 
         x="XL${iCO2}"
-        timavg gs${x}01 tavg${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
-        globavg tavg${x} _ gtavg
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        globavg tgs${x} _ gtavg
 #                                      convert  surface CO2 MMR to PPMV
 #                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
 #                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
@@ -4395,8 +4654,8 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
 
         x="ECO2"
 #                                      find annual mean and global average
-        timavg cm${x}01 tavg${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
-        globavg tavg${x} _ gtavg
+        timavg cm${x}01 tgs${x} _ _ cm${x}02 cm${x}03 cm${x}04 cm${x}05 cm${x}06 cm${x}07 cm${x}08 cm${x}09 cm${x}10 cm${x}11 cm${x}12
+        globavg tgs${x} _ gtavg
 #                                      convert ECO2 from Kg CO2 m-2 sec-1 to Pg C/year
 #                                      x 365 days x 86400 sec x 510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 4390152482.
         echo "C*XLIN    4390152482" | ccc xlin gtavg gtcm$x
@@ -4747,11 +5006,11 @@ NEWNAM     PSGH" >> ic.xsave_ann
         colocat gzVann gz_data_description betao vvelcol
 
 #                                      determine Atlantic overturning streamfunction
-        gmlt betao atlreg abetao
+        gmlt_hr betao atlreg abetao
         echo "  MERPSI      1   -65.0     -35.0" | ccc merpsi vvelcol abetao dx dz lat psio psiplt
 
-        gmlt psio zlat25to26 psio25to26
-        gmlt psio zlat47to48 psio47to48
+        gmlt_hr psio zlat25to26 psio25to26
+        gmlt_hr psio zlat47to48 psio47to48
 
         echo "C*RMAXN   $gznlev" | ccc rmaxn psio       maxpsio
         echo "C*RMAXN   $gznlev" | ccc rmaxn psio25to26 maxpsio25to26
@@ -5220,9 +5479,7 @@ NEWNAM     OPHY" >> ic.xsave_ann
         lev=1
         while [ $lev -le $gznlev ] ; do
         lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        set +e
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-        set -e
+        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev || true
         if [ ! -s gzann$lev ] ; then
           break
         fi
@@ -5265,9 +5522,7 @@ NEWNAM     OZOO" >> ic.xsave_ann
         lev=1
         while [ $lev -le $gznlev ] ; do
         lev5=`echo $lev | awk '{printf "%05i", $1}'`
-        set +e
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-        set -e
+        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev || true
         if [ ! -s gzann$lev ] ; then
           break
         fi
@@ -5839,7 +6094,7 @@ NEWNAM     CLAI" >> ic.xsave_ann
 # ------------------------------------ add the number of seconds since January 1, 1970 (CUT)
 
       if [ ${m} -eq 12 ] ; then
-      x="DATESEC"
+      x="SECS"
       datesec=`date +%s`
       echo " TIME      1001 SECS         0         1         1    100101        -1
 $datesec.E00" > datesec.txt
@@ -5956,6 +6211,8 @@ NEWNAM     OVOL" >> ic.xsave_ann
       while [ -n "$rtdlist0" ] ; do
         rtdlist1=`echo "$rtdlist0" | cut -f1-$nvarmax -d' '`
         head -$nvarmax2 ic.xsave0 > ic.xsave1
+        echo $rtdlist1
+        head -$nvarmax2 ic.xsave1 | grep -v NEWNAM
         xsave newrtd $rtdlist1 newrtd1 input=ic.xsave1
         mv newrtd1 newrtd
         rtdlist0=`echo "$rtdlist0" | cut -f$nvarmaxp1- -d' '`
@@ -5971,6 +6228,8 @@ NEWNAM     OVOL" >> ic.xsave_ann
     while [ -n "$rtdlist0" ] ; do
       rtdlist1=`echo "$rtdlist0" | cut -f1-$nvarmax -d' '`
       head -$nvarmax2 ic.xsave0 > ic.xsave1
+#     echo $rtdlist1
+#     head -$nvarmax2 ic.xsave1 | grep -v NEWNAM
       xsave newrtd $rtdlist1 newrtd1 input=ic.xsave1
       mv newrtd1 newrtd
       rtdlist0=`echo "$rtdlist0" | cut -f$nvarmaxp1- -d' '`
@@ -5984,7 +6243,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 
 # ------------------------------------ append current year to old rtd file
 
-    if [ -s oldrtd ] ; then
+    if [ $year -gt ${year_rtdiag_start} ] ; then
       joinrtd oldrtd newrtd newrtd2 ; mv newrtd2 newrtd
     fi
 
@@ -5996,25 +6255,15 @@ C*RELABL  +TIME      1001                                       100101    1" | c
     if [ "$keep_old_rtdiag" != "on" ] ; then
       release old
       access  old $rtdfileo na nocp
-      set +e
-      delete old na
-      set -e
+      delete old na || true
     fi
 
-# ************************************ transfer to Victoria
+# ************************************ make copy to common location
 
     rtd_dest_dir=${rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
     rm -f        $rtd_dest_dir/$rtdfile
     cp -p newrtd $rtd_dest_dir/$rtdfile
 
 end_of_script
-
-cat > Input_Cards <<end_of_data
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-         RUNID     = $RUNID
-         YEARSTART = $year_rtdiag_start$year_rdiag_start
-         YEAR      = $year
-0 RTDIAG70 ------------------------------------------------------------ RTDIAG70
-end_of_data
 
 . endjcl.cdk
