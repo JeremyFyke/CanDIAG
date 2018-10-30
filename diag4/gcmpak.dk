@@ -181,13 +181,11 @@ else
       mkdir -p $pwd/GCM/$m
       # select 1 month from each GCM tile
       for f in `cat OUTGCM_List` ; do
-	echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}${f}
-	{ gcmrcpy${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m}${f} ; } &
+	{ echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}${f} ; gcmrcpy${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m}${f} ; } &
       done
     else
       # select 1 month from GCM file
-      echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}
-      { gcmrcpy${FLTEXTNSN} GCM GCM$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m} ; } &
+      { echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} GCM GCM$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m} ; } &
     fi
   done
   wait
@@ -273,16 +271,16 @@ else
 	mkdir -p $pwd/OTM/$m
 	# select 1 month from each TM tile
 	for f in `cat OUTTM_List` ; do
-	  { echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m}${f} ; ccc select${FLTEXTNSN} $f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_OTM_${m}${f} ; } &
+	  { echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.select${m}${f} ; ccc select${FLTEXTNSN} $f $m/$f input=ic.select${m}${f} && status=$? || status=$? ; echo $status > exit_status_select_OTM_${m}${f} ; } &
 	done
       else
 	# select 1 month from OTM file
-	{ echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.gcmrcpy${m} ; ccc select${FLTEXTNSN} OTM input=ic.gcmrcpy${m}${f} OTM$m && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_OTM_${m} ; } &
+	{ echo "C*SELECT.  STEP  ${year}${m}01  ${year}${m}31    1     -999999999 NAME  ALL" > ic.select${m} ; ccc select${FLTEXTNSN} OTM input=ic.select${m}${f} OTM$m && status=$? || status=$? ; echo $status > exit_status_select_OTM_${m} ; } &
       fi
     done
     wait
     # check that the exit status is 0 for all processes
-    for f in exit_status_gcmrcpy_OTM_* ; do
+    for f in exit_status_select_OTM_* ; do
       if [ "`cat $f`" != "0" ] ; then
 	echo "ERROR in gcmpak.dk: $f = `cat $f`"
 	exit 1
@@ -297,6 +295,7 @@ else
 	cd $pwd/OTM/$m
 	{ joinpio${FLTEXTNSN} $pwd/OTM$m `cat $pwd/OTM/OUTTM_List` && status=$? || status=$? ; echo $status > exit_status_joinpio_OTM_${m} ; } &
       done
+      wait
       # check that the exit status is 0 for all processes
       for f in exit_status_joinpio_OTM_* ; do
 	if [ "`cat $f`" != "0" ] ; then
@@ -304,7 +303,6 @@ else
 	  exit 1
 	fi
       done
-      wait
     fi
     cd $pwd
     
@@ -340,12 +338,6 @@ else
 
   fi # ! -s OTM
 fi # multi-month if
-
-# delete GCM,INV,PAR files
-delete GCM
-delete INV
-delete PAR
-delete OTM na
 
 end_of_script
 
