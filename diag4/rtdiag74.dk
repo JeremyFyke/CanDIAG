@@ -2923,22 +2923,22 @@ NEWNAM     BWGO" >> ic.xsave
         globavg tgs${x}${m} _ gtgs${x}${m}
 
         rtdlist="$rtdlist gtgs${x}${m}"
-        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOBE TROPOP.550NM    (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOBE TROPOP.550NM    (${days} ${year_rtdiag_start}-${year})
+        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOVE TROPOP.550NM    (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOVE TROPOP.550NM    (${days} ${year_rtdiag_start}-${year})
 NEWNAM     W055" >> ic.xsave
         fi
 
 # ------------------------------------ monthly W110
 
-        x="W055" # vertically integrated optical thickness above the tropopause at 11 microns (thermal)
+        x="W110" # vertically integrated optical thickness above the tropopause at 11 microns (thermal)
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
         globavg tgs${x}${m} _ gtgs${x}${m}
 
         rtdlist="$rtdlist gtgs${x}${m}"
-        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOBE TROPOP.11MICRON (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOBE TROPOP.11MICRON (${days} ${year_rtdiag_start}-${year})
+        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOVE TROPOP.11MICRON (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOVE TROPOP.11MICRON (${days} ${year_rtdiag_start}-${year})
 NEWNAM     W110" >> ic.xsave
         fi
 
@@ -5296,23 +5296,23 @@ NEWNAM      N2O" >> ic.xsave_ann
 #                                      global mean
         globavg gtavg _ gtgs${x}
 
-        rtdlist_ann="$rtdlist gtgs${x}"
-        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOBE TROPOP.550NM    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOBE TROPOP.550NM    (ANN ${year_rtdiag_start}-${year})
+        rtdlist_ann="$rtdlist_ann gtgs${x}"
+        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOVE TROPOP.550NM    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOVE TROPOP.550NM    (ANN ${year_rtdiag_start}-${year})
 NEWNAM     W055" >> ic.xsave_ann
         fi
 
 # ------------------------------------ annual W110
 
-        x="W055" # vertically integrated optical thickness above the tropopause at 11 microns (thermal)
+        x="W110" # vertically integrated optical thickness above the tropopause at 11 microns (thermal)
         if [ -s gs${x}01 ] ; then
         timavg gs${x}01 gtavg _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      global mean
         globavg gtavg _ gtgs${x}
 
-        rtdlist_ann="$rtdlist gtgs${x}"
-        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOBE TROPOP.11MICRON (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOBE TROPOP.11MICRON (ANN ${year_rtdiag_start}-${year})
+        rtdlist_ann="$rtdlist_ann gtgs${x}"
+        echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOVE TROPOP.11MICRON (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOVE TROPOP.11MICRON (ANN ${year_rtdiag_start}-${year})
 NEWNAM     W110" >> ic.xsave_ann
         fi
 
