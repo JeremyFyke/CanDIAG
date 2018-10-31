@@ -987,7 +987,7 @@ NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE OCEAN (K)                   (${days} ${year_rtdiag_start}-${year})
 NEWNAM       GT" >> ic.xsave
 
-# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) (isgg)
+# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) (isbeg)
 
         x="GTT"
         y="FARE"
@@ -997,11 +997,6 @@ NEWNAM       GT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # GT over unresolved lakes
         echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # GT over resolved lakes water
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # GT over resolved lakes ice
-        if [ $nbing -ne 1 ] ; then
-          for s in l w i ul rw ri ; do
-            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
-          done
-        fi
 #                                      spread over grid cell
         mlt gs${x}l${m}  gs${y}gl${m}  gs${x}lg${m}
         mlt gs${x}w${m}  gs${y}gw${m}  gs${x}wg${m}
@@ -2372,18 +2367,13 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over sea ice (isgg)
+# ------------------------------------ monthly snow mass SNOT over sea ice (isbeg)
 
         x="SNOT"
         y="FARE"
         echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
-        if [ $nbing -ne 1 ] ; then
-          for s in i ul ri ; do
-            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
-          done
-        fi
 #                                      spread over grid cell
         mlt gs${x}i${m}  gs${y}gi${m}  gs${x}ig${m}
         mlt gs${x}ul${m} gs${y}gul${m} gs${x}ulg${m}
