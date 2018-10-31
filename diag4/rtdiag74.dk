@@ -998,17 +998,17 @@ NEWNAM       GT" >> ic.xsave
         echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # GT over resolved lakes water
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # GT over resolved lakes ice
 #                                      spread over grid cell
-        mlt gs${x}l${m}  gs${y}gl${m}  gs${x}lg${m}
-        mlt gs${x}w${m}  gs${y}gw${m}  gs${x}wg${m}
-        mlt gs${x}i${m}  gs${y}gi${m}  gs${x}ig${m}
-        mlt gs${x}ul${m} gs${y}gul${m} gs${x}ulg${m}
-        mlt gs${x}rw${m} gs${y}grw${m} gs${x}rwg${m}
-        mlt gs${x}ri${m} gs${y}gri${m} gs${x}rig${m}
+        mlt gs${x}l${m}  gs${y}l${m}  gs${x}lg${m}
+        mlt gs${x}w${m}  gs${y}w${m}  gs${x}wg${m}
+        mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
+        mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
+        mlt gs${x}rw${m} gs${y}rw${m} gs${x}rwg${m}
+        mlt gs${x}ri${m} gs${y}ri${m} gs${x}rig${m}
 #                                      add sea water and sea ice tiles = ocean tiles
-        add gs${y}gi${m} gs${y}gw${m}  gs${y}go${m}
+        add gs${y}i${m}  gs${y}w${m}   gs${y}o${m}
         add gs${x}wg${m} gs${x}ig${m}  gs${x}og${m}
 #                                      add resolved lakes water and lakes ice tiles = lakes tiles
-        add gs${y}gri${m} gs${y}grw${m} gs${y}grl${m}
+        add gs${y}ri${m}  gs${y}rw${m}  gs${y}rl${m}
         add gs${x}rwg${m} gs${x}rig${m} gs${x}rlg${m}
 #                                      global mean
         globavg gs${x}lg${m} _ ggs${x}lg${m}
@@ -1020,23 +1020,23 @@ NEWNAM       GT" >> ic.xsave
         globavg gs${x}rig${m} _ ggs${x}rig${m}
         globavg gs${x}rlg${m} _ ggs${x}rlg${m}
 
-        globavg gs${y}gl${m} _ ggs${y}gl${m}
-        globavg gs${y}gw${m} _ ggs${y}gw${m}
-        globavg gs${y}gi${m} _ ggs${y}gi${m}
-        globavg gs${y}go${m} _ ggs${y}go${m}
-        globavg gs${y}gul${m} _ ggs${y}gul${m}
-        globavg gs${y}grw${m} _ ggs${y}grw${m}
-        globavg gs${y}gri${m} _ ggs${y}gri${m}
-        globavg gs${y}grl${m} _ ggs${y}grl${m}
+        globavg gs${y}l${m} _ ggs${y}l${m}
+        globavg gs${y}w${m} _ ggs${y}w${m}
+        globavg gs${y}i${m} _ ggs${y}i${m}
+        globavg gs${y}o${m} _ ggs${y}o${m}
+        globavg gs${y}ul${m} _ ggs${y}ul${m}
+        globavg gs${y}rw${m} _ ggs${y}rw${m}
+        globavg gs${y}ri${m} _ ggs${y}ri${m}
+        globavg gs${y}rl${m} _ ggs${y}rl${m}
 
-        div ggs${x}lg${m} ggs${y}gl${m} ggs${x}l${m}
-        div ggs${x}wg${m} ggs${y}gw${m} ggs${x}w${m}
-        div ggs${x}ig${m} ggs${y}gi${m} ggs${x}i${m}
-        div ggs${x}og${m} ggs${y}go${m} ggs${x}o${m}
-        div ggs${x}ulg${m} ggs${y}gul${m} ggs${x}ul${m}
-        div ggs${x}rwg${m} ggs${y}grw${m} ggs${x}rw${m}
-        div ggs${x}rig${m} ggs${y}gri${m} ggs${x}ri${m}
-        div ggs${x}rlg${m} ggs${y}grl${m} ggs${x}rl${m}
+        div ggs${x}lg${m} ggs${y}l${m} ggs${x}l${m}
+        div ggs${x}wg${m} ggs${y}w${m} ggs${x}w${m}
+        div ggs${x}ig${m} ggs${y}i${m} ggs${x}i${m}
+        div ggs${x}og${m} ggs${y}o${m} ggs${x}o${m}
+        div ggs${x}ulg${m} ggs${y}ul${m} ggs${x}ul${m}
+        div ggs${x}rwg${m} ggs${y}rw${m} ggs${x}rw${m}
+        div ggs${x}rig${m} ggs${y}ri${m} ggs${x}ri${m}
+        div ggs${x}rlg${m} ggs${y}rl${m} ggs${x}rl${m}
 #                                      time average
         timavg ggs${x}l${m} tggs${x}l${m}
         timavg ggs${x}w${m} tggs${x}w${m}
@@ -2310,7 +2310,7 @@ NEWNAM     ZPND" >> ic.xsave
         echo "C*XSAVE       SNOW MASS GLOBAL (KG)                        (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SNO" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over land (isgg)
+# ------------------------------------ monthly snow mass SNOT over land (isbeg)
 
         x="SNOT"
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
@@ -2375,9 +2375,9 @@ NEWNAM     SNOT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
 #                                      spread over grid cell
-        mlt gs${x}i${m}  gs${y}gi${m}  gs${x}ig${m}
-        mlt gs${x}ul${m} gs${y}gul${m} gs${x}ulg${m}
-        mlt gs${x}ri${m} gs${y}gri${m} gs${x}rig${m}
+        mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
+        mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
+        mlt gs${x}ri${m} gs${y}ri${m} gs${x}rig${m}
 
         timavg gs${x}ig${m}  tgs${x}ig${m}
         timavg gs${x}ulg${m} tgs${x}ulg${m}
