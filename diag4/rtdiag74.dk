@@ -104,6 +104,24 @@ pardef(){
 }
 
 # ------------------------------------ access PARM section to obtain values of some parameters
+    mon1=${run_start_month:=1}
+    mon1=`echo $mon1 | awk '{printf "%02d",$1}'`
+    mon2=${run_stop_month:=12}
+    mon2=`echo $mon2 | awk '{printf "%02d",$1}'`
+    mon12=$mon2
+    if [ $mon2 -lt $mon1 ] ; then
+      mon12=`echo $mon2 | awk '{printf "%02d",$1+12}'`
+    fi
+    nmon=`expr $mon12 - $mon1 + 1`
+    month_number=`echo "01 02 03 04 05 06 07 08 09 10 11 12 01 02 03 04 05 06 07 08 09 10 11 12" | cut -f${mon1}-${mon12} -d' '`
+    echo month_number=${month_number}
+
+    month_names="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
+    month_lengths="31 28 31 30 31 30 31 31 30 31 30 31"
+    MON1=`echo $month_names | cut -f${mon1} -d' '`
+    MON2=`echo $month_names | cut -f${mon2} -d' '`
+    LEN2=`echo $month_lengths | cut -f${mon2} -d' '`
+
     PhysA="on"  # gs file must exist
     if [ $mon1 -le $mon2 ] ; then
       yr1="$year"
@@ -506,28 +524,19 @@ NEWNAM     MON1" >> ic.xsave
 
 # ------------------------------------ month loop
 
-    mon1=${run_start_month:=1}
-    mon1=`echo $mon1 | awk '{printf "%02d",$1}'`
-    mon2=${run_stop_month:=12}
-    mon2=`echo $mon2 | awk '{printf "%02d",$1}'`
-    mon12=$mon2
-    if [ $mon2 -lt $mon1 ] ; then
-      mon12=`echo $mon2 | awk '{printf "%02d",$1+12}'`
-    fi
-    nmon=`expr $mon12 - $mon1 + 1`
-    month_number=`echo "01 02 03 04 05 06 07 08 09 10 11 12 01 02 03 04 05 06 07 08 09 10 11 12" | cut -f${mon1}-${mon12} -d' '`
-    echo month_number=${month_number}
-
-    month_names="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
-    month_lengths="31 28 31 30 31 30 31 31 30 31 30 31"
-    MON1=`echo $month_names | cut -f${mon1} -d' '`
-    MON2=`echo $month_names | cut -f${mon2} -d' '`
-    LEN2=`echo $month_lengths | cut -f${mon2} -d' '`
-
     rtdlist_ann=""
     rm -f ic.xfind_ann
     rm -f ic.xsave_ann
     for m in ${month_number} ; do
+      if [ $mon1 -eq 1 ] ; then
+        yr="$year"
+      else
+        if [ $m -le $mon2 ] ; then
+          yr="$year"
+        else
+          yr=`echo $year | awk '{printf "%03s", $1-1}'`;
+        fi
+      fi
       days=`echo ${month_names}   | cut -f${m} -d' '`
       lmon=`echo ${month_lengths} | cut -f${m} -d' '`
 
