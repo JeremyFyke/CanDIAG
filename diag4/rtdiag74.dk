@@ -105,17 +105,22 @@ pardef(){
 
 # ------------------------------------ access PARM section to obtain values of some parameters
     PhysA="on"  # gs file must exist
-    release gs01
-    access  gs01 ${uxxx}_${runid}_${year}_m01_gs na
-    if [ ! -s gs01 ] ; then
-      echo "Error: **** ${uxxx}_${runid}_${year}_m01_gs is not found. ****"
+    if [ $mon1 -le $mon2 ] ; then
+      yr1="$year"
+    else
+      yr1=`echo $year | awk '{printf "%03s", $1-1}'`;
+    fi
+    release gs$mon1
+    access  gs$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
+    if [ ! -s gs$mon1 ] ; then
+      echo "Error: **** ${uxxx}_${runid}_${yr1}_m${mon1}_gs is not found. ****"
       exit 1
     fi
 
     echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" |\
-     ccc select gs01 parm ||\
-     bail "Unable to extract PARM record from ${uxxx}_${runid}_${year}_m01_gs"
-    release gs01
+     ccc select gs$mon1 parm ||\
+     bail "Unable to extract PARM record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
+    release gs$mon1
     bin2txt parm parm.txt >/dev/null
     [ ! -s parm.txt ] && bail "parm.txt is missing or empty"
 
@@ -232,10 +237,10 @@ pardef(){
       fi
 
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
-      release gs01
-      access  gs01 ${uxxx}_${runid}_${year}_m01_gs na
+      release gs${mon1}
+      access  gs${mon1} ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
 
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  CO2" | ccc select gs01 co2_gs || true
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  CO2" | ccc select gs${mon1} co2_gs || true
       if [ -s co2_gs ] ; then
         CarbA="off"
         release co2_gs
@@ -277,11 +282,11 @@ pardef(){
 
 #   check if CarbL need to be set to on or off
 
-    release tm01
-    access  tm01 ${uxxx}_${runid}_${year}_m01_tm na
+    release tm$mon1
+    access  tm$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_tm na
 
-    if [ -s tm01 ] ; then
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm01 cveg_tm || true
+    if [ -s tm$mon1 ] ; then
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME CVEG" | ccc select tm$mon1 cveg_tm || true
       # CVEG must exist for CarbL=on
       if [ -s cveg_tm ] ; then
         CarbL="on"
@@ -289,7 +294,7 @@ pardef(){
       else
         CarbL="off"
       fi
-      release tm01
+      release tm$mon1
     else
       CarbL="off"
     fi
@@ -354,6 +359,11 @@ pardef(){
 #                                      new rtd file
     year_rtdiag_start=`echo $year_rtdiag_start | awk '{printf "%03s", $1}'`;
     year=`echo $year | awk '{printf "%03s", $1}'`;
+    if [ $mon1 -eq 1 ] ; then
+      yearm=$year
+    else
+      yearm=`echo $year | awk '{printf "%03s", $1 - 1}'`
+    fi
 #                                      starting year of rtdiag.
     if [ -z "${uxxx_rtd}" ] ; then
       if [ -z "${uxxx}" ] ; then
@@ -362,7 +372,11 @@ pardef(){
         uxxx_rtd=`echo "$uxxx" | sed -e 's/^m/s/'`
       fi
     fi
-    rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd074"
+    if [ $mon1 -eq 1 ] ; then
+      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd074"
+    else
+      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074"
+    fi
 
 #                                      rtd file for the previous years
     keep_old_rtdiag_number=${keep_old_rtdiag_number:=3}
@@ -370,8 +384,13 @@ pardef(){
 
     yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`;
     yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%03s", $1 - $2}'`
-    rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm1}_rtd074" # last year rtd file
-    rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearmo}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
+    if [ $mon1 -eq 1 ] ; then
+      rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm1}_rtd074" # last year rtd file
+      rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearmo}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
+    else
+      rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtd074" # last year rtd file
+      rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearmo}${mon2}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
+    fi
     echo yearm1=$yearm1 yearmo=$yearmo
     echo rtdfile1=$rtdfile1 rtdfileo=$rtdfileo
 
@@ -381,7 +400,7 @@ pardef(){
 
 # ------------------------------------ access last-year rtd file (except for the very first year)
 
-    if [ $year -gt ${year_rtdiag_start} ] ; then
+    if [ $yr1 -gt ${year_rtdiag_start} ] ; then
       access oldrtd $rtdfile1
     fi
 
@@ -390,19 +409,26 @@ pardef(){
     VERS=`echo $version | awk '{printf "%22.15e", $1}'`
     echo " TIME      1001 VERS         1         1         1    100101        -1
 $VERS" > vers.txt
-    YEAR=`echo $year | awk '{printf "%22.15e", $1}'`
+    YEAR=`echo $yearm | awk '{printf "%22.15e", $1}'`
     echo " TIME      1001 YEAR         1         1         1    100101        -1
 $YEAR" > year.txt
+    MON1=`echo $mon1 | awk '{printf "%22.15e", $1}'`
+    echo " TIME      1001 MON1         1         1         1         0        -1
+$MON1" > mon1.txt
     chabin vers.txt vers
     chabin year.txt year
+    chabin mon1.txt mon1
 
     echo "C*XFIND       VERSION                                      (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       YEAR                                         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+C*XFIND       YEAR                                         (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       MON1                                         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind
     echo "C*XSAVE       VERSION                                      (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VERS
 C*XSAVE       YEAR                                         (ANN ${year_rtdiag_start}-${year})
-NEWNAM     YEAR" >> ic.xsave
-    xsave dummy vers year newrtd input=ic.xsave
+NEWNAM     YEAR
+C*XSAVE       MON1                                         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     MON1" >> ic.xsave
+    xsave dummy vers year mon1 newrtd input=ic.xsave
 
     # Nino regions weights
 
@@ -480,12 +506,28 @@ NEWNAM     YEAR" >> ic.xsave
 
 # ------------------------------------ month loop
 
+    mon1=${run_start_month:=1}
+    mon1=`echo $mon1 | awk '{printf "%02d",$1}'`
+    mon2=${run_stop_month:=12}
+    mon2=`echo $mon2 | awk '{printf "%02d",$1}'`
+    mon12=$mon2
+    if [ $mon2 -lt $mon1 ] ; then
+      mon12=`echo $mon2 | awk '{printf "%02d",$1+12}'`
+    fi
+    nmon=`expr $mon12 - $mon1 + 1`
+    month_number=`echo "01 02 03 04 05 06 07 08 09 10 11 12 01 02 03 04 05 06 07 08 09 10 11 12" | cut -f${mon1}-${mon12} -d' '`
+    echo month_number=${month_number}
+
     month_names="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
     month_lengths="31 28 31 30 31 30 31 31 30 31 30 31"
+    MON1=`echo $month_names | cut -f${mon1} -d' '`
+    MON2=`echo $month_names | cut -f${mon2} -d' '`
+    LEN2=`echo $month_lengths | cut -f${mon2} -d' '`
+
     rtdlist_ann=""
     rm -f ic.xfind_ann
     rm -f ic.xsave_ann
-    for m in 01 02 03 04 05 06 07 08 09 10 11 12 ; do
+    for m in ${month_number} ; do
       days=`echo ${month_names}   | cut -f${m} -d' '`
       lmon=`echo ${month_lengths} | cut -f${m} -d' '`
 
@@ -496,9 +538,9 @@ NEWNAM     YEAR" >> ic.xsave
 #                                      gs file
       if [ -n "$gsvars" ] ; then
         release gs${m}
-        access  gs${m} ${uxxx}_${runid}_${year}_m${m}_gs
-        if [ ${m} -eq 1 ] ; then
-#                                      add additional time-invariant variables for m01
+        access  gs${m} ${uxxx}_${runid}_${yr}_m${m}_gs
+        if [ $m -eq $mon1 ] ; then
+#                                      add additional time-invariant variables
           gsvars1="$gsvars DPTH DZG FLND FLKR FLKU"
         else
           gsvars1="$gsvars"
@@ -520,7 +562,7 @@ NEWNAM     YEAR" >> ic.xsave
         done
 
 #                                      select fractional mask etc. from gs file
-        if [ ${m} -eq 1 ]; then
+        if [ $m -eq $mon1 ]; then
           # fractional masks
           cp gsFLND01 dland_frac # dry land fraction (no unresolved or resolved lakes)
           cp gsFLKU01 ulake_frac # unresolved (parameterized) lakes fraction
@@ -669,7 +711,7 @@ NEWNAM     YEAR" >> ic.xsave
 #                                      ss file
       if [ -n "$ssvars" ] ; then
         release ss${m}
-        access  ss${m} ${uxxx}_${runid}_${year}_m${m}_ss
+        access  ss${m} ${uxxx}_${runid}_${yr}_m${m}_ss
         SSVARS=`fmtselname $ssvars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars || true
         for x in $ssvars ; do
@@ -682,7 +724,7 @@ NEWNAM     YEAR" >> ic.xsave
 #                                      tm file
       if [ -n "$tmvars" ] ; then
         release tm${m}
-        access  tm${m} ${uxxx}_${runid}_${year}_m${m}_tm
+        access  tm${m} ${uxxx}_${runid}_${yr}_m${m}_tm
         TMVARS=`fmtselname $tmvars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$TMVARS" | ccc select tm${m} $tmvars || true
         for x in $tmvars ; do
@@ -987,7 +1029,7 @@ NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE OCEAN (K)                   (${days} ${year_rtdiag_start}-${year})
 NEWNAM       GT" >> ic.xsave
 
-# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) (isbeg)
+# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) min(isbeg,isgg)
 
         x="GTT"
         y="FARE"
@@ -997,6 +1039,11 @@ NEWNAM       GT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # GT over unresolved lakes
         echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # GT over resolved lakes water
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # GT over resolved lakes ice
+        if [ $nbing -ne 1 ] ; then
+          for s in l w i ul rw ri ; do
+            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
+          done
+        fi
 #                                      spread over grid cell
         mlt gs${x}l${m}  gs${y}l${m}  gs${x}lg${m}
         mlt gs${x}w${m}  gs${y}w${m}  gs${x}wg${m}
@@ -2310,7 +2357,7 @@ NEWNAM     ZPND" >> ic.xsave
         echo "C*XSAVE       SNOW MASS GLOBAL (KG)                        (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SNO" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over land (isbeg)
+# ------------------------------------ monthly snow mass SNOT over land min(isbeg,isgg)
 
         x="SNOT"
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
@@ -2367,13 +2414,18 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over sea ice (isbeg)
+# ------------------------------------ monthly snow mass SNOT over sea ice min(isbeg,isgg)
 
         x="SNOT"
         y="FARE"
         echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
+        if [ $nbing -ne 1 ] ; then
+          for s in i ul ri ; do
+            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
+          done
+        fi
 #                                      spread over grid cell
         mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
         mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
@@ -3287,7 +3339,7 @@ NEWNAM      ESN" >> ic.xsave
 
 # ************************************ Physical Atmosphere annual section
 
-        if [ ${m} -eq 12 ] ; then
+        if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
 
 # ------------------------------------ annual ST
 
@@ -6032,7 +6084,7 @@ NEWNAM     $x" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-        fi # $m=12
+        fi # $m -eq $mon2
       fi # PhysA=on
 
 # #################################### Atmospheric Carbon section
@@ -6041,7 +6093,7 @@ NEWNAM     $x" >> ic.xsave_ann
 
 # ************************************ Atmospheric Carbon annual section
 
-        if [ ${m} -eq 01 ] ; then
+        if [ $m -eq $mon1 -a $nmon -eq 12 ] ; then
 
 # ------------------------------------ global CO2 beginning of year
 
@@ -6055,11 +6107,11 @@ NEWNAM     $x" >> ic.xsave_ann
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}day1
 
         rtdlist_ann="$rtdlist_ann gtgs${x}day1"
-        echo "C*XFIND       ATMOSPHERIC CO2 BURDEN JAN 1 (PG C)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN JAN 1 (PG C)          (ANN ${year_rtdiag_start}-${year})
+        echo "C*XFIND       ATMOSPHERIC CO2 BURDEN $MON1 1 (PG C)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON1 1 (PG C)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VI${iCO2}" >> ic.xsave_ann
         fi
-        fi # ${m} -eq 1
+        fi # $m -eq $mon1
 
 # ------------------------------------ monthly global surface CO2 MMR
 
@@ -6076,9 +6128,9 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         echo "C*XSAVE       SURFACE CO2 CONCENTRATION (PPMV)             (${days} ${year_rtdiag_start}-${year})
 NEWNAM     XL${iCO2}" >> ic.xsave
 
-        if [ ${m} -eq 12 ] ; then
+        if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
 
-# ------------------------------------ global CO2 burden end of year (Dec 31)
+# ------------------------------------ global CO2 burden end of year
 
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
@@ -6090,8 +6142,8 @@ NEWNAM     XL${iCO2}" >> ic.xsave
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
 
         rtdlist_ann="$rtdlist_ann gtgs${x}"
-        echo "C*XFIND       ATMOSPHERIC CO2 BURDEN DEC31 (PG C)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-        echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN DEC31 (PG C)          (ANN ${year_rtdiag_start}-${year})
+        echo "C*XFIND       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VI${iCO2}" >> ic.xsave_ann
 
 # ------------------------------------ annual global CO2 surface flux
@@ -6182,7 +6234,7 @@ NEWNAM     ECO2" >> ic.xsave_ann
 NEWNAM     FCOO" >> ic.xsave_ann
         fi
 
-        fi # $m=12
+        fi # $m -eq $mon2
       fi # CarbA=on
 
 # #################################### Land Carbon section
@@ -6310,7 +6362,7 @@ NEWNAM     CLAI" >> ic.xsave
 
 # ************************************ Land Carbon annual section
 
-        if [ ${m} -eq 12 ] ; then
+	if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
 
 # ------------------------------------ CVEG year end vegetation
 
@@ -6713,12 +6765,12 @@ C*XSAVE       LEAF AREA INDEX 30S-30N                      (ANN ${year_rtdiag_st
 NEWNAM     CLAI" >> ic.xsave_ann
         fi
 
-        fi # m=12
+        fi # $m -eq $mon2
       fi # CarbL=on
 
 # ------------------------------------ add the number of seconds since January 1, 1970 (CUT)
 
-      if [ ${m} -eq 12 ] ; then
+      if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
       x="SECS"
       datesec=`date +%s`
       echo " TIME      1001 SECS         0         1         1    100101        -1
@@ -6728,11 +6780,11 @@ $datesec.E00" > datesec.txt
       echo "C*XFIND       DATE IN SECONDS SINCE 1970                   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
       echo "C*XSAVE       DATE IN SECONDS SINCE 1970                   (ANN ${year_rtdiag_start}-${year})
 NEWNAM     SECS" >> ic.xsave_ann
-      fi # $m=12
+      fi # $m -eq $mon2
 
 # ------------------------------------ add ocean/land mask area fractions
 
-      if [ ${m} -eq 12 ] ; then
+      if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
       rtdlist_ann="$rtdlist_ann globe_area dland_area tland_area lland_area tland_area_nh tland_area_sh tland_area_nhe tland_area_she tland_area_tro ocean_area ocean_area_nh ocean_area_sh rlake_area ulake_area nogla_area noglb_area glaci_area bedro_area dland_favg tland_favg lland_favg tland_favg_nh tland_favg_sh tland_favg_nhe tland_favg_she tland_favg_tro ocean_favg ocean_favg_nh ocean_favg_sh rlake_favg ulake_favg nogla_favg noglb_favg glaci_favg bedro_favg"
       echo "C*XFIND       GLOBAL AREA (M2)                             (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       DRY LAND AREA (M2)                           (ANN ${year_rtdiag_start}-${yearm1})
@@ -6840,7 +6892,7 @@ NEWNAM     FRAC
 C*XSAVE       BEDROCK AREA FRACTION                        (ANN ${year_rtdiag_start}-${year})
 NEWNAM     FRAC" >> ic.xsave_ann
 
-      fi # $m=12
+      fi # $m -eq $mon2
 
 # ------------------------------------ xsave monthly rtd statistics (split into batches of no more that $nvarmax variables)
 
@@ -6850,8 +6902,8 @@ NEWNAM     FRAC" >> ic.xsave_ann
       while [ -n "$rtdlist0" ] ; do
         rtdlist1=`echo "$rtdlist0" | cut -f1-$nvarmax -d' '`
         head -$nvarmax2 ic.xsave0 > ic.xsave1
-        echo $rtdlist1
-        head -$nvarmax2 ic.xsave1 | grep -v NEWNAM
+#       echo $rtdlist1
+#       head -$nvarmax2 ic.xsave1 | grep -v NEWNAM
         xsave newrtd $rtdlist1 newrtd1 input=ic.xsave1
         mv newrtd1 newrtd
         rtdlist0=`echo "$rtdlist0" | cut -f$nvarmaxp1- -d' '`
