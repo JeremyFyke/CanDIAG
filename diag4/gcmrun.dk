@@ -4,6 +4,39 @@ jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 
 cat > Execute_Script <<'end_of_script'
 
+# ---------------------------------- Perform strict checking on source code 
+#                                       for production runs
+if [ $production -eq 1 ]; then  
+ pwd
+ cd ${CCRNSRC}/CanESM
+
+ # check for modified content 
+ git diff-files --quiet || mods="yes"
+ if [ -n "$mods" ] ; then
+    echo "!!!!!!    UNCOMMITED CHANGES FOUND IN ${CCRNSRC}/CanESM"      
+    echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
+    echo "!!!!!!        AND PUSHED TO GITLAB!"
+
+    echo "...... if this is not a production run, set production=0 in canesm.cfg"
+    echo "...... exiting...."
+    exit 1
+ fi
+
+ # check for untracked content
+ untracked_files=`git submodule foreach --recursive 'git ls-files --other --exclude-standard' | grep -v 'Entering'`
+ if [ -n "$untracked_files" ] ; then
+    echo "!!!!!!    UNTRACKED CONTENT FOUND IN ${CCRNSRC}"
+    echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
+    echo "!!!!!!        AND PUSHED TO GITLAB!"
+    
+    echo "...... if this is not a production run, set production=0 in canesm.cfg"
+    echo "...... exiting...."
+    exit 1
+ fi
+
+ cd -
+fi
+
 pakrs=${pakrs:='pakrs2'}
 HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
