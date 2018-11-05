@@ -10,30 +10,38 @@ if [ $production -eq 1 ]; then
  pwd
  cd ${CCRNSRC}/CanESM
 
- # check for modified content 
+
+ # check for modified content
+ #   - this catches untracked content in submodules and 
+ #     uncommitted changes in the super repo and submodules
  git diff-files --quiet || mods="yes"
  if [ -n "$mods" ] ; then
-    echo "!!!!!!    UNCOMMITED CHANGES FOUND IN ${CCRNSRC}/CanESM"      
-    echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
-    echo "!!!!!!        AND PUSHED TO GITLAB!"
-
-    echo "...... if this is not a production run, set production=0 in canesm.cfg"
-    echo "...... exiting...."
-    exit 1
+   echo "!!!!!!    UNCOMMITED CHANGES OR UNTRACKED CONTENT FOUND"
+   echo "!!!!!!          IN ${CCRNSRC}/CanESM"
+   echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
+   echo "!!!!!!          AND PUSHED TO GITLAB!"
+   
+   echo "...... if this is not a production run, set production=0 in canesm.cfg"
+   echo "...... exiting...."
+   exit 1
  fi
-
- # check for untracked content
- untracked_files=`git submodule foreach --recursive 'git ls-files --other --exclude-standard' | grep -v 'Entering'`
+ 
+ # check for untracked content in the top level super-repo
+ #   - catches untracked content in the top level of the super repo
+ untracked_files=`git ls-files --other --exclude-standard | grep -v 'Entering'`
  if [ -n "$untracked_files" ] ; then
-    echo "!!!!!!    UNTRACKED CONTENT FOUND IN ${CCRNSRC}"
-    echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
-    echo "!!!!!!        AND PUSHED TO GITLAB!"
-    
-    echo "...... if this is not a production run, set production=0 in canesm.cfg"
-    echo "...... exiting...."
-    exit 1
+   echo "!!!!!!    UNTRACKED CONTENT FOUND IN ${CCRNSRC}/CanESM"
+   echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
+   echo "!!!!!!        AND PUSHED TO GITLAB!"
+ 
+   echo "...... if this is not a production run, set production=0 in canesm.cfg"
+   echo "...... exiting...."
+   exit 1
  fi
 
+ # repo is clean
+ echo "${CCRNSRC}/CanESM clean ... "
+ 
  cd -
 fi
 
