@@ -26,7 +26,8 @@ if [ $production -eq 1 ]; then
  
  # check for untracked content in the top level super-repo
  #   - catches untracked content in the top level of the super repo
- untracked_files=`git ls-files --other --exclude-standard | grep -v 'Entering'`
+ untracked_files=`git ls-files --other --exclude-standard`
+ echo $untracked_files
  if [ -n "$untracked_files" ] ; then
    echo "!!!!!!    UNTRACKED CONTENT FOUND IN ${CCRNSRC}/CanESM"
    echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
