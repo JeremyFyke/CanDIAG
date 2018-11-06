@@ -12,7 +12,7 @@ if [ $production -eq 1 ]; then
  # check for modified content
  #   - this catches untracked content in submodules and 
  #     uncommitted changes in the super repo and submodules
- git diff-files --quiet || mods="yes"
+ git diff-index --quiet HEAD || mods="yes"
  if [ -n "$mods" ] ; then
    echo "!!!!!!    UNCOMMITED CHANGES OR UNTRACKED CONTENT FOUND"
    echo "!!!!!!          IN ${CCRNSRC}/CanESM"
