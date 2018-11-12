@@ -104,16 +104,17 @@ pardef(){
 }
 
 # ------------------------------------ access PARM section to obtain values of some parameters
-    mon1=${run_start_month:=1}
-    mon1=`echo $mon1 | awk '{printf "%02d",$1}'`
-    mon2=${run_stop_month:=12}
-    mon2=`echo $mon2 | awk '{printf "%02d",$1}'`
-    mon12=$mon2
-    if [ $mon2 -lt $mon1 ] ; then
-      mon12=`echo $mon2 | awk '{printf "%02d",$1+12}'`
+    mon1=`echo ${month_rtdiag_start:-1} | awk '{printf "%02d",$1}'`
+    monl=`expr $mon1 + 11`
+    if [ $monl -gt 12 ] ; then
+      mon2=`echo $monl | awk '{printf "%02d",$1-12}'`
+      yr1=`echo $year | awk '{printf "%03s", $1-1}'`;
+    else
+      mon2=`echo $monl | awk '{printf "%02d",$1}'`
+      yr1=$year
     fi
-    nmon=`expr $mon12 - $mon1 + 1`
-    month_number=`echo "01 02 03 04 05 06 07 08 09 10 11 12 01 02 03 04 05 06 07 08 09 10 11 12" | cut -f${mon1}-${mon12} -d' '`
+    nmon=`expr $monl - $mon1 + 1`
+    month_number=`echo "01 02 03 04 05 06 07 08 09 10 11 12 01 02 03 04 05 06 07 08 09 10 11 12" | cut -f${mon1}-${monl} -d' '`
     echo month_number=${month_number}
 
     month_names="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC"
@@ -123,11 +124,6 @@ pardef(){
     LEN2=`echo $month_lengths | cut -f${mon2} -d' '`
 
     PhysA="on"  # gs file must exist
-    if [ $mon1 -le $mon2 ] ; then
-      yr1="$year"
-    else
-      yr1=`echo $year | awk '{printf "%03s", $1-1}'`;
-    fi
     release gs$mon1
     access  gs$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
     if [ ! -s gs$mon1 ] ; then
@@ -390,27 +386,26 @@ pardef(){
         uxxx_rtd=`echo "$uxxx" | sed -e 's/^m/s/'`
       fi
     fi
-    if [ $mon1 -eq 1 ] ; then
-      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd074"
-    else
-      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074"
-    fi
 
-#                                      rtd file for the previous years
+#                                      rtd file names for the current and previous years
     keep_old_rtdiag_number=${keep_old_rtdiag_number:=3}
     echo keep_old_rtdiag_number=$keep_old_rtdiag_number
 
-    yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`;
+    yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`
     yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%03s", $1 - $2}'`
     if [ $mon1 -eq 1 ] ; then
+      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd074" # current year rtd file
       rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm1}_rtd074" # last year rtd file
       rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearmo}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
     else
+      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074" # current year rtd file
       rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtd074" # last year rtd file
       rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearmo}${mon2}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
     fi
-    echo yearm1=$yearm1 yearmo=$yearmo
-    echo rtdfile1=$rtdfile1 rtdfileo=$rtdfileo
+    echo year=$year yearm1=$yearm1 yearmo=$yearmo
+    echo rtdfile=$rtdfile
+    echo rtdfile1=$rtdfile1
+    echo rtdfileo=$rtdfileo
 
 #                                      some common input cards
     echo "C*GGATIM      1    1    1    1" > ic.ggatim
@@ -573,20 +568,20 @@ NEWNAM     MON1" >> ic.xsave
 #                                      select fractional mask etc. from gs file
         if [ $m -eq $mon1 ]; then
           # fractional masks
-          cp gsFLND01 dland_frac # dry land fraction (no unresolved or resolved lakes)
-          cp gsFLKU01 ulake_frac # unresolved (parameterized) lakes fraction
-          cp gsFLKR01 rlake_frac # resolved lakes fraction
+          cp gsFLND${mon1} dland_frac # dry land fraction (no unresolved or resolved lakes)
+          cp gsFLKU${mon1} ulake_frac # unresolved (parameterized) lakes fraction
+          cp gsFLKR${mon1} rlake_frac # resolved lakes fraction
           add dland_frac ulake_frac tland_frac # total land fraction (dry land + unresolved lakes but no resolved lakes)
           echo "C*FMASK           -1 NEXT   EQ        1." | ccc fmask dland_frac lland_frac # land only (no fractional dry land points)
           echo "C*XLIN          -1.0      1.E0" | ccc xlin tland_frac water_frac # water fraction (1-tland_frac = ocean + resolved lakes)
           sub water_frac rlake_frac ocean_frac # ocean fraction
 
           # glaciers/bedrock binary mask
-          echo "C*FMASK           -1 NEXT   LT      -3.5                   1" | ccc fmask gsDPTH01 glaci_mask # glacier binary mask (DPTH=-4)
-          echo "C*FMASK           -1 NEXT   LT      -2.5                   1" | ccc fmask gsDPTH01 glbed_mask # glacier & bedrock binary mask (DPTH=-3 + DPTH=-4)
+          echo "C*FMASK           -1 NEXT   LT      -3.5                   1" | ccc fmask gsDPTH${mon1} glaci_mask # glacier binary mask (DPTH=-4)
+          echo "C*FMASK           -1 NEXT   LT      -2.5                   1" | ccc fmask gsDPTH${mon1} glbed_mask # glacier & bedrock binary mask (DPTH=-3 + DPTH=-4)
           sub glbed_mask glaci_mask bedro_mask # bedrock binary mask (DPTH=-3)
-          echo "C*FMASK           -1 NEXT   GT      -3.5                   1" | ccc fmask gsDPTH01 nogla_mask # non-glacier land binary mask
-          echo "C*FMASK           -1 NEXT   GT      -2.5                   1" | ccc fmask gsDPTH01 noglb_mask # non-glacier/bedrock land binary mask
+          echo "C*FMASK           -1 NEXT   GT      -3.5                   1" | ccc fmask gsDPTH${mon1} nogla_mask # non-glacier land binary mask
+          echo "C*FMASK           -1 NEXT   GT      -2.5                   1" | ccc fmask gsDPTH${mon1} noglb_mask # non-glacier/bedrock land binary mask
           # glaciers/bedrock fractional mask
           mlt dland_frac glaci_mask glaci_frac
           mlt dland_frac bedro_mask bedro_frac
@@ -686,7 +681,7 @@ NEWNAM     MON1" >> ic.xsave
           mlt globe_area globe_favg_nhp globe_area_nhp
           mlt globe_area globe_favg_shp globe_area_shp
           # averaged soil level depth
-          echo "C*BINS       -1" | ccc bins gsDZG01  gsDZGavg
+          echo "C*BINS       -1" | ccc bins gsDZG${mon1}  gsDZGavg
         fi # m=1
       fi # gsvars
 
@@ -2187,7 +2182,7 @@ NEWNAM     WVLF" >> ic.xsave
         x="VFSL"
 #                                      convert kg/m2 to m by dividing by density (1000 kg/m3)
         echo "C*XLIN         1000.       0.0         1" | ccc xlin tgsWGL${m} tgsWGL${m}d
-        div tgsWGL${m}d gsDZG01 tgs${x}${m}
+        div tgsWGL${m}d gsDZG${mon1} tgs${x}${m}
 #                                      land
         globavg tgs${x}${m} _ gtgs${x}${m}l tland_frac
 #                                      land excluding glaciers
@@ -2206,7 +2201,7 @@ NEWNAM     VFSL" >> ic.xsave
         x="VFSF"
 #                                      convert kg/m2 to m by dividing by density (917 kg/m3)
         echo "C*XLIN          917.       0.0         1" | ccc xlin tgsWGF${m} tgsWGF${m}d
-        div tgsWGF${m}d gsDZG01 tgs${x}${m}
+        div tgsWGF${m}d gsDZG${mon1} tgs${x}${m}
 #                                      land
         globavg tgs${x}${m} _ gtgs${x}${m}l tland_frac
 #                                      land excluding glaciers
@@ -4295,7 +4290,7 @@ NEWNAM     WVLF" >> ic.xsave_ann
         x="VFSL"
 #                                      convert kg/m2 to m by dividing by density (1000 kg/m3)
         echo "C*XLIN         1000.       0.0         1" | ccc xlin tgsWGL tgsWGLd
-        div tgsWGLd gsDZG01 tgs${x}
+        div tgsWGLd gsDZG${mon1} tgs${x}
 #                                      land
         globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
@@ -4314,7 +4309,7 @@ NEWNAM     VFSL" >> ic.xsave_ann
         x="VFSF"
 #                                      convert kg/m2 to m by dividing by density (917 kg/m3)
         echo "C*XLIN          917.       0.0         1" | ccc xlin tgsWGF tgsWGFd
-        div tgsWGFd gsDZG01 tgs${x}
+        div tgsWGFd gsDZG${mon1} tgs${x}
 #                                      land
         globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land excluding glaciers
@@ -6943,7 +6938,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 
 # ------------------------------------ append current year to old rtd file
 
-    if [ $year -gt ${year_rtdiag_start} ] ; then
+    if [ $yr1 -gt ${year_rtdiag_start} ] ; then
       joinrtd oldrtd newrtd newrtd2 ; mv newrtd2 newrtd
     fi
 

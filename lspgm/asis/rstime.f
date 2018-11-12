@@ -354,6 +354,7 @@ c.....Process command line arguments
           endif
           nsecs=0
         else
+          lday=monthd(restart_month)+1
           write(*,*)'iday=',iday
           write(*,*)'lday=',lday
           write(*,*)'mday=',mday
