@@ -314,12 +314,12 @@ save  PHYS_PARM ${model_rs}PHYS_PARM
 # create and submit diagnostic job to frontend after 12 months
 if [ $run_start_month -eq 1 ] ; then
   month_end=12
-  year_end=$year
+  start_year=$current_year
 else
-  month_end=`expr $run_start_month - 1`
-  year_end=`expr $year + 1`
+  month_end=`echo $run_start_month  | awk '{printf "%02d",$1-1}'`
+  start_year=`expr $current_year - 1`
 fi
-echo year_end=$year_end month_end=$month_end
+echo month_end=$month_end  start_year=$start_year
 
 if [ $current_month -eq $month_end ] ; then
 
@@ -331,8 +331,8 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 
 # modify some parameters in make_diag_job_${runid}
 cat $finp | sed \
- -e "s/^start\=[0-9]\+/start\=$year:$run_start_month/" \
- -e "s/^stop\=[0-9]\+/stop\=$year_end:$month_end/" \
+ -e "s/^start\=[0-9]\+/start\=$start_year:$run_start_month/" \
+ -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 
@@ -341,7 +341,7 @@ chmod +x $fout
 ./$fout
 
 # the resulting diag job is saved in
-fdiag="${runid}_${year}m01_${year}m12_diag_job"
+fdiag="${runid}_${start_year}m${run_start_month}_${current_year}m${current_month}_diag_job"
 
 # checks if the job is being updated
 ntrymax=10
