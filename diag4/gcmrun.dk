@@ -312,17 +312,16 @@ save  PHYS_PARM ${model_rs}PHYS_PARM
 
 ##############################################################
 # create and submit diagnostic job to frontend after 12 months
-year_end_month=`expr $run_start_month + 11`
-if [ $year_end_month -gt 12 ] ; then
-  year_end_month=`expr $year_end_month - 12`
-  year_end=`expr $year + 1`
-else
+if [ $run_start_month -eq 1 ] ; then
+  month_end=12
   year_end=$year
+else
+  month_end=`expr $run_start_month - 1`
+  year_end=`expr $year + 1`
 fi
-crnt_month=`expr $mon + $months - 1`
-echo year=$year crnt_month=$crnt_month year_end=$year_end year_end_month=$year_end_month
+echo year_end=$year_end month_end=$month_end
 
-if [ $crnt_month -eq $year_end_month ] ; then
+if [ $current_month -eq $month_end ] ; then
 
 cd $WRK_DIR
 
@@ -333,7 +332,7 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 # modify some parameters in make_diag_job_${runid}
 cat $finp | sed \
  -e "s/^start\=[0-9]\+/start\=$year:$run_start_month/" \
- -e "s/^stop\=[0-9]\+/stop\=$year_end:$year_end_month/" \
+ -e "s/^stop\=[0-9]\+/stop\=$year_end:$month_end/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 

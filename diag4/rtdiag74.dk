@@ -2037,9 +2037,9 @@ NEWNAM     WGLF" >> ic.xsave
 # ------------------------------------ instantaneous first time step total (liquid + frozen) soil moisture (WGF+WGL)
 
         x="WGL"
-        echo "C* RCOPY           1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGF"
-        echo "C* RCOPY           1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGLFi"
         add tgsWGLi${m} tgsWGFi${m} tgs${x}${m}
 #                                      land
@@ -2149,9 +2149,9 @@ NEWNAM     WVLF" >> ic.xsave
 # ------------------------------------ instantaneous first time step total (liquid + frozen) veg. moisture (WVF+WVL)
 
         x="WVL"
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WVF"
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WVLFi"
         add tgsWVLi${m} tgsWVFi${m} tgs${x}${m}
 #                                      land
@@ -2267,7 +2267,7 @@ NEWNAM     WSNO" >> ic.xsave
 # ------------------------------------ instantaneous first time step liq. water in snow WSNO
 
         x="WSNO"
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WSNOi"
 #                                      land
         globavg tgs${x}${m} _ gtgs${x}${m}l tland_frac
@@ -2322,7 +2322,7 @@ NEWNAM     ZPND" >> ic.xsave
 # ------------------------------------ instantaneous first time step ponding depth ZPND
 
         x="ZPND"
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="ZPNDi"
 #                                      land
         globavg tgs${x}${m} _ gtgs${x}${m}l tland_frac
@@ -2466,7 +2466,7 @@ NEWNAM     SNOT" >> ic.xsave
 
         x="SNO"
 #                                      select first time step
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
         x="SNO1"
 #                                      global
         globavg tgs${x}${m} _ gtavg
@@ -2484,7 +2484,7 @@ NEWNAM      SNO" >> ic.xsave
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
         x="SNOTl"
 #                                      select first time step
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
         x="SNOTl1"
 
 #                                      land
@@ -2545,9 +2545,9 @@ NEWNAM     SNOT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
 #                                      select first time step
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}i${m} tgs${x}1i${m}
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}ul${m} tgs${x}1ul${m}
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}ri${m} tgs${x}1ri${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}i${m} tgs${x}1i${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ul${m} tgs${x}1ul${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ri${m} tgs${x}1ri${m}
         x="SNOT1"
 #                                      spread over grid cell
         gmlt tgs${x}i${m}  gs${y}i${m}  tgs${x}ig${m}
@@ -6104,7 +6104,7 @@ NEWNAM     $x" >> ic.xsave_ann
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the beginning of a year
-        echo "C* RCOPY           1         1" | ccc rcopy gs${x}${m} gs${x}${m}.day1
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} gs${x}${m}.day1
         globavg gs${x}${m}.day1 _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
@@ -6139,7 +6139,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the end of a year
-        echo "C* RCOPY          31        31" | ccc rcopy gs${x}${m} gs${x}${m}.last
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}${m}.last
         globavg gs${x}${m}.last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
@@ -6371,7 +6371,7 @@ NEWNAM     CLAI" >> ic.xsave
 # ------------------------------------ CVEG year end vegetation
 
         x="CVEG"
-        echo "C*RCOPY           31        31" | ccc rcopy tm${x}${m} tavg${x}
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy tm${x}${m} tavg${x}
         mlt tavg${x} dland_frac ltavg${x}
         globavg ltavg${x} _ gtavg
 #                                      convert Kg to Pg C.
@@ -6387,7 +6387,7 @@ NEWNAM     CVEG" >> ic.xsave_ann
 # ------------------------------------ CDEB year end litter
 
         x="CDEB"
-        echo "C*RCOPY           31        31" | ccc rcopy tm${x}${m} tavg${x}
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy tm${x}${m} tavg${x}
         mlt tavg${x} dland_frac ltavg${x}
         globavg ltavg${x} _ gtavg
 #                                      convert Kg to Pg C.
@@ -6402,7 +6402,7 @@ NEWNAM     CDEB" >> ic.xsave_ann
 # ------------------------------------ CHUM year end soil C
 
         x="CHUM"
-        echo "C*RCOPY           31        31" | ccc rcopy tm${x}${m} tavg${x}
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy tm${x}${m} tavg${x}
         mlt tavg${x} dland_frac ltavg${x}
         globavg ltavg${x} _ gtavg
 #                                      convert Kg to Pg C.
