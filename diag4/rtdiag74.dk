@@ -1048,7 +1048,7 @@ NEWNAM       GT" >> ic.xsave
             echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
           done
         fi
-#                                      spread over grid cell
+#                                      spread over grid cell X*f
         mlt gs${x}l${m}  gs${y}l${m}  gs${x}lg${m}
         mlt gs${x}w${m}  gs${y}w${m}  gs${x}wg${m}
         mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
@@ -1061,44 +1061,62 @@ NEWNAM       GT" >> ic.xsave
 #                                      add resolved lakes water and lakes ice tiles = lakes tiles
         add gs${y}ri${m}  gs${y}rw${m}  gs${y}rl${m}
         add gs${x}rwg${m} gs${x}rig${m} gs${x}rlg${m}
-#                                      global mean
-        globavg gs${x}lg${m} _ ggs${x}lg${m}
-        globavg gs${x}wg${m} _ ggs${x}wg${m}
-        globavg gs${x}ig${m} _ ggs${x}ig${m}
-        globavg gs${x}og${m} _ ggs${x}og${m}
+#                                      global mean of X*f: <X*f>
+        globavg gs${x}lg${m}  _ ggs${x}lg${m}
+        globavg gs${x}wg${m}  _ ggs${x}wg${m}
+        globavg gs${x}ig${m}  _ ggs${x}ig${m}
+        globavg gs${x}og${m}  _ ggs${x}og${m}
         globavg gs${x}ulg${m} _ ggs${x}ulg${m}
         globavg gs${x}rwg${m} _ ggs${x}rwg${m}
         globavg gs${x}rig${m} _ ggs${x}rig${m}
         globavg gs${x}rlg${m} _ ggs${x}rlg${m}
-
-        globavg gs${y}l${m} _ ggs${y}l${m}
-        globavg gs${y}w${m} _ ggs${y}w${m}
-        globavg gs${y}i${m} _ ggs${y}i${m}
-        globavg gs${y}o${m} _ ggs${y}o${m}
+#                                      global mean of f: <f>
+        globavg gs${y}l${m}  _ ggs${y}l${m}
+        globavg gs${y}w${m}  _ ggs${y}w${m}
+        globavg gs${y}i${m}  _ ggs${y}i${m}
+        globavg gs${y}o${m}  _ ggs${y}o${m}
         globavg gs${y}ul${m} _ ggs${y}ul${m}
         globavg gs${y}rw${m} _ ggs${y}rw${m}
         globavg gs${y}ri${m} _ ggs${y}ri${m}
         globavg gs${y}rl${m} _ ggs${y}rl${m}
+#                                      time average of <X*f>: bar<X*f>
+        timavg ggs${x}lg${m}  tggs${x}lg${m}
+        timavg ggs${x}wg${m}  tggs${x}wg${m}
+        timavg ggs${x}ig${m}  tggs${x}ig${m}
+        timavg ggs${x}og${m}  tggs${x}og${m}
+        timavg ggs${x}ulg${m} tggs${x}ulg${m}
+        timavg ggs${x}rwg${m} tggs${x}rwg${m}
+        timavg ggs${x}rig${m} tggs${x}rig${m}
+        timavg ggs${x}rlg${m} tggs${x}rlg${m}
+#                                      time average of <f>: bar<f>
+        timavg ggs${y}l${m}   tggs${y}l${m}
+        timavg ggs${y}w${m}   tggs${y}w${m}
+        timavg ggs${y}i${m}   tggs${y}i${m}
+        timavg ggs${y}o${m}   tggs${y}o${m}
+        timavg ggs${y}ul${m}  tggs${y}ul${m}
+        timavg ggs${y}rw${m}  tggs${y}rw${m}
+        timavg ggs${y}ri${m}  tggs${y}ri${m}
+        timavg ggs${y}rl${m}  tggs${y}rl${m}
+#                                       compute bar<X*f>/bar<f>
+        div tggs${x}lg${m}  tggs${y}l${m}  tggs${x}l${m}
+        div tggs${x}wg${m}  tggs${y}w${m}  tggs${x}w${m}
+        div tggs${x}ig${m}  tggs${y}i${m}  tggs${x}i${m}
+        div tggs${x}og${m}  tggs${y}o${m}  tggs${x}o${m}
+        div tggs${x}ulg${m} tggs${y}ul${m} tggs${x}ul${m}
+        div tggs${x}rwg${m} tggs${y}rw${m} tggs${x}rw${m}
+        div tggs${x}rig${m} tggs${y}ri${m} tggs${x}ri${m}
+        div tggs${x}rlg${m} tggs${y}rl${m} tggs${x}rl${m}
+#                                       set missing value when bar<f>=0 (use small epsilon instead)
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}l${m}  ftggs${x}l${m}  tggs${y}l${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}w${m}  ftggs${x}w${m}  tggs${y}w${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}i${m}  ftggs${x}i${m}  tggs${y}i${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}o${m}  ftggs${x}o${m}  tggs${y}o${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ul${m} ftggs${x}ul${m} tggs${y}ul${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}rw${m} ftggs${x}rw${m} tggs${y}rw${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ri${m} ftggs${x}ri${m} tggs${y}ri${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}rl${m} ftggs${x}rl${m} tggs${y}rl${m}
 
-        div ggs${x}lg${m} ggs${y}l${m} ggs${x}l${m}
-        div ggs${x}wg${m} ggs${y}w${m} ggs${x}w${m}
-        div ggs${x}ig${m} ggs${y}i${m} ggs${x}i${m}
-        div ggs${x}og${m} ggs${y}o${m} ggs${x}o${m}
-        div ggs${x}ulg${m} ggs${y}ul${m} ggs${x}ul${m}
-        div ggs${x}rwg${m} ggs${y}rw${m} ggs${x}rw${m}
-        div ggs${x}rig${m} ggs${y}ri${m} ggs${x}ri${m}
-        div ggs${x}rlg${m} ggs${y}rl${m} ggs${x}rl${m}
-#                                      time average
-        timavg ggs${x}l${m} tggs${x}l${m}
-        timavg ggs${x}w${m} tggs${x}w${m}
-        timavg ggs${x}i${m} tggs${x}i${m}
-        timavg ggs${x}o${m} tggs${x}o${m}
-        timavg ggs${x}ul${m} tggs${x}ul${m}
-        timavg ggs${x}rw${m} tggs${x}rw${m}
-        timavg ggs${x}ri${m} tggs${x}ri${m}
-        timavg ggs${x}rl${m} tggs${x}rl${m}
-
-        rtdlist="$rtdlist tggs${x}l${m} tggs${x}w${m} tggs${x}i${m} tggs${x}o${m} tggs${x}ul${m} tggs${x}rw${m} tggs${x}ri${m} tggs${x}rl${m}"
+        rtdlist="$rtdlist ftggs${x}l${m} ftggs${x}w${m} ftggs${x}i${m} ftggs${x}o${m} ftggs${x}ul${m} ftggs${x}rw${m} ftggs${x}ri${m} ftggs${x}rl${m}"
         echo "C*XFIND       SKIN TEMPERATURE LAND TILE (K)               (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE OPEN WATER TILE (K)         (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE SEA ICE TILE (K)            (${days} ${year_rtdiag_start}-${yearm1})
@@ -3587,16 +3605,43 @@ NEWNAM       GT" >> ic.xsave_ann
 # ------------------------------------ annual ocean GTT (land/sea water/sea ice tiles)
 
         x="GTT"
-        timavg ggs${x}l01 tggs${x}l _ _ ggs${x}l02 ggs${x}l03 ggs${x}l04 ggs${x}l05 ggs${x}l06 ggs${x}l07 ggs${x}l08 ggs${x}l09 ggs${x}l10 ggs${x}l11 ggs${x}l12
-        timavg ggs${x}w01 tggs${x}w _ _ ggs${x}w02 ggs${x}w03 ggs${x}w04 ggs${x}w05 ggs${x}w06 ggs${x}w07 ggs${x}w08 ggs${x}w09 ggs${x}w10 ggs${x}w11 ggs${x}w12
-        timavg ggs${x}i01 tggs${x}i _ _ ggs${x}i02 ggs${x}i03 ggs${x}i04 ggs${x}i05 ggs${x}i06 ggs${x}i07 ggs${x}i08 ggs${x}i09 ggs${x}i10 ggs${x}i11 ggs${x}i12
-        timavg ggs${x}o01 tggs${x}o _ _ ggs${x}o02 ggs${x}o03 ggs${x}o04 ggs${x}o05 ggs${x}o06 ggs${x}o07 ggs${x}o08 ggs${x}o09 ggs${x}o10 ggs${x}o11 ggs${x}o12
-        timavg ggs${x}ul01 tggs${x}ul _ _ ggs${x}ul02 ggs${x}ul03 ggs${x}ul04 ggs${x}ul05 ggs${x}ul06 ggs${x}ul07 ggs${x}ul08 ggs${x}ul09 ggs${x}ul10 ggs${x}ul11 ggs${x}ul12
-        timavg ggs${x}rw01 tggs${x}rw _ _ ggs${x}rw02 ggs${x}rw03 ggs${x}rw04 ggs${x}rw05 ggs${x}rw06 ggs${x}rw07 ggs${x}rw08 ggs${x}rw09 ggs${x}rw10 ggs${x}rw11 ggs${x}rw12
-        timavg ggs${x}ri01 tggs${x}ri _ _ ggs${x}ri02 ggs${x}ri03 ggs${x}ri04 ggs${x}ri05 ggs${x}ri06 ggs${x}ri07 ggs${x}ri08 ggs${x}ri09 ggs${x}ri10 ggs${x}ri11 ggs${x}ri12
-        timavg ggs${x}rl01 tggs${x}rl _ _ ggs${x}rl02 ggs${x}rl03 ggs${x}rl04 ggs${x}rl05 ggs${x}rl06 ggs${x}rl07 ggs${x}rl08 ggs${x}rl09 ggs${x}rl10 ggs${x}rl11 ggs${x}rl12
+        timavg ggs${x}lg01 tggs${x}lg _ _ ggs${x}lg02 ggs${x}lg03 ggs${x}lg04 ggs${x}lg05 ggs${x}lg06 ggs${x}lg07 ggs${x}lg08 ggs${x}lg09 ggs${x}lg10 ggs${x}lg11 ggs${x}lg12
+        timavg ggs${x}wg01 tggs${x}wg _ _ ggs${x}wg02 ggs${x}wg03 ggs${x}wg04 ggs${x}wg05 ggs${x}wg06 ggs${x}wg07 ggs${x}wg08 ggs${x}wg09 ggs${x}wg10 ggs${x}wg11 ggs${x}wg12
+        timavg ggs${x}ig01 tggs${x}ig _ _ ggs${x}ig02 ggs${x}ig03 ggs${x}ig04 ggs${x}ig05 ggs${x}ig06 ggs${x}ig07 ggs${x}ig08 ggs${x}ig09 ggs${x}ig10 ggs${x}ig11 ggs${x}ig12
+        timavg ggs${x}og01 tggs${x}og _ _ ggs${x}og02 ggs${x}og03 ggs${x}og04 ggs${x}og05 ggs${x}og06 ggs${x}og07 ggs${x}og08 ggs${x}og09 ggs${x}og10 ggs${x}og11 ggs${x}og12
+        timavg ggs${x}ulg01 tggs${x}ulg _ _ ggs${x}ulg02 ggs${x}ulg03 ggs${x}ulg04 ggs${x}ulg05 ggs${x}ulg06 ggs${x}ulg07 ggs${x}ulg08 ggs${x}ulg09 ggs${x}ulg10 ggs${x}ulg11 ggs${x}ulg12
+        timavg ggs${x}rwg01 tggs${x}rwg _ _ ggs${x}rwg02 ggs${x}rwg03 ggs${x}rwg04 ggs${x}rwg05 ggs${x}rwg06 ggs${x}rwg07 ggs${x}rwg08 ggs${x}rwg09 ggs${x}rwg10 ggs${x}rwg11 ggs${x}rwg12
+        timavg ggs${x}rig01 tggs${x}rig _ _ ggs${x}rig02 ggs${x}rig03 ggs${x}rig04 ggs${x}rig05 ggs${x}rig06 ggs${x}rig07 ggs${x}rig08 ggs${x}rig09 ggs${x}rig10 ggs${x}rig11 ggs${x}rig12
+        timavg ggs${x}rlg01 tggs${x}rlg _ _ ggs${x}rlg02 ggs${x}rlg03 ggs${x}rlg04 ggs${x}rlg05 ggs${x}rlg06 ggs${x}rlg07 ggs${x}rlg08 ggs${x}rlg09 ggs${x}rlg10 ggs${x}rlg11 ggs${x}rlg12
+        y="FARE"
+        timavg ggs${y}l01 tggs${y}l _ _ ggs${y}l02 ggs${y}l03 ggs${y}l04 ggs${y}l05 ggs${y}l06 ggs${y}l07 ggs${y}l08 ggs${y}l09 ggs${y}l10 ggs${y}l11 ggs${y}l12
+        timavg ggs${y}w01 tggs${y}w _ _ ggs${y}w02 ggs${y}w03 ggs${y}w04 ggs${y}w05 ggs${y}w06 ggs${y}w07 ggs${y}w08 ggs${y}w09 ggs${y}w10 ggs${y}w11 ggs${y}w12
+        timavg ggs${y}i01 tggs${y}i _ _ ggs${y}i02 ggs${y}i03 ggs${y}i04 ggs${y}i05 ggs${y}i06 ggs${y}i07 ggs${y}i08 ggs${y}i09 ggs${y}i10 ggs${y}i11 ggs${y}i12
+        timavg ggs${y}o01 tggs${y}o _ _ ggs${y}o02 ggs${y}o03 ggs${y}o04 ggs${y}o05 ggs${y}o06 ggs${y}o07 ggs${y}o08 ggs${y}o09 ggs${y}o10 ggs${y}o11 ggs${y}o12
+        timavg ggs${y}ul01 tggs${y}ul _ _ ggs${y}ul02 ggs${y}ul03 ggs${y}ul04 ggs${y}ul05 ggs${y}ul06 ggs${y}ul07 ggs${y}ul08 ggs${y}ul09 ggs${y}ul10 ggs${y}ul11 ggs${y}ul12
+        timavg ggs${y}rw01 tggs${y}rw _ _ ggs${y}rw02 ggs${y}rw03 ggs${y}rw04 ggs${y}rw05 ggs${y}rw06 ggs${y}rw07 ggs${y}rw08 ggs${y}rw09 ggs${y}rw10 ggs${y}rw11 ggs${y}rw12
+        timavg ggs${y}ri01 tggs${y}ri _ _ ggs${y}ri02 ggs${y}ri03 ggs${y}ri04 ggs${y}ri05 ggs${y}ri06 ggs${y}ri07 ggs${y}ri08 ggs${y}ri09 ggs${y}ri10 ggs${y}ri11 ggs${y}ri12
+        timavg ggs${y}rl01 tggs${y}rl _ _ ggs${y}rl02 ggs${y}rl03 ggs${y}rl04 ggs${y}rl05 ggs${y}rl06 ggs${y}rl07 ggs${y}rl08 ggs${y}rl09 ggs${y}rl10 ggs${y}rl11 ggs${y}rl12
+#                                       compute bar<X*f>/bar<f>
+        div tggs${x}lg  tggs${y}l  tggs${x}l
+        div tggs${x}wg  tggs${y}w  tggs${x}w
+        div tggs${x}ig  tggs${y}i  tggs${x}i
+        div tggs${x}og  tggs${y}o  tggs${x}o
+        div tggs${x}ulg tggs${y}ul tggs${x}ul
+        div tggs${x}rwg tggs${y}rw tggs${x}rw
+        div tggs${x}rig tggs${y}ri tggs${x}ri
+        div tggs${x}rlg tggs${y}rl tggs${x}rl
+#                                       set missing value when bar<f>=0 (use small epsilon instead)
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}l  ftggs${x}l  tggs${y}l
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}w  ftggs${x}w  tggs${y}w
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}i  ftggs${x}i  tggs${y}i
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}o  ftggs${x}o  tggs${y}o
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ul ftggs${x}ul tggs${y}ul
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}rw ftggs${x}rw tggs${y}rw
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ri ftggs${x}ri tggs${y}ri
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}rl ftggs${x}rl tggs${y}rl
 
-        rtdlist_ann="$rtdlist_ann tggs${x}l tggs${x}w tggs${x}i tggs${x}o tggs${x}ul tggs${x}rw tggs${x}ri tggs${x}rl"
+        rtdlist_ann="$rtdlist_ann ftggs${x}l ftggs${x}w ftggs${x}i ftggs${x}o ftggs${x}ul ftggs${x}rw ftggs${x}ri ftggs${x}rl"
         echo "C*XFIND       SKIN TEMPERATURE LAND TILE (K)               (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE OPEN WATER TILE (K)         (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE SEA ICE TILE (K)            (ANN ${year_rtdiag_start}-${yearm1})
