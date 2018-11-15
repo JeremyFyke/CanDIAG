@@ -45,6 +45,13 @@ access  GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
 access  INV ${uxxx}_${runid}_${year}_m${mon}_inv
 access  PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
 
+# convert PAR to text
+bin2txt PAR parm.txt >/dev/null
+# extract nlat/lonsl (needed for spectral transform below)
+eval `grep -m 1 " nlat=" parm.txt`
+eval `grep -m 1 " lonsl=" parm.txt`
+echo nlat=$nlat lonsl=$lonsl
+
 # access 3HR model files
 release 3HR
 access  3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
@@ -126,9 +133,28 @@ if [ $months_gcm -eq 1 ] ; then
     ${pakgcm}${FLTEXTNSN} 3HR ss3h gs3h
   fi
 
-  # merge ss3h and gs3h
+  # transform ss3h to grids and merge with gs3h
   release new3h
-  cat ss3h gs3h > new3h
+  if [ -s ss3h ] ; then
+    echo "COFAGG    $lonsl$nlat    0    2" | ccc cofagg ss3h gss3h
+    mkdir spltall_3h
+    cd spltall_3h
+    spltall ../gss3h
+    if [ -s LNSP ] ; then
+      # convert LNSP PS
+      expone LNSP SP
+      echo "C*NEWNAM     PS" | ccc newnam SP PS
+      rm -f LNSP SP
+      vars=`cat .VARTABLE | cut -c1-4 | sed 's/LNSP/  PS/'`
+      release $pwd/gss3h
+      cat $vars > $pwd/gss3h
+    fi
+    cd $pwd
+    # merge with other gridded fields
+    cat gss3h gs3h > new3h
+  else
+    mv gs3h new3h
+  fi
 
   # reset date
   if [ "$parallel_io" = "on" ] ; then
@@ -390,7 +416,7 @@ else
     fi
   done
 
-  # merge ss3h and gs3h
+  # transform ss3h to grids and merge with gs3h
   for m in `seq $mon 1 $mon_last12` ; do
     if [ $m -gt 12 ] ; then
       m=`echo $m | awk '{printf "%02d",$1-12}'`
@@ -400,9 +426,28 @@ else
       y=$year
     fi
     release new3h$m
-    cat ss3h$m gs3h$m > new3h$m &
+
+    if [ -s ss3h$m ] ; then
+      echo "COFAGG    $lonsl$nlat    0    2" | ccc cofagg ss3h$m gss3h$m
+      mkdir spltall_3h_$m
+      cd spltall_3h_$m
+      spltall ../gss3h$m
+      if [ -s LNSP ] ; then
+	# convert LNSP PS
+	expone LNSP SP
+	echo "C*NEWNAM     PS" | ccc newnam SP PS
+	rm -f LNSP SP
+	vars=`cat .VARTABLE | cut -c1-4 | sed 's/LNSP/  PS/'`
+	release $pwd/gss3h$m
+	cat $vars > $pwd/gss3h$m
+      fi
+      cd $pwd
+      # merge with other gridded fields
+      cat gss3h$m gs3h$m > new3h$m
+    else
+      mv gs3h$m new3h$m
+    fi
   done # months
-  wait
 
   # reset date
   for m in `seq $mon 1 $mon_last12` ; do
