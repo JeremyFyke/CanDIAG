@@ -218,9 +218,57 @@ c.....Process command line arguments
                   write(6,*)'Error ',ios,' reading value ',trim(val)
                   call xit("RSTIME",-22)
                 endif
+              case ('iday')
+                if (verify(trim(val),'+-.0123456789eEdD') .ne. 0) then
+                  !--- This will find multiple or invalid numbers
+                  write(6,*)trim(val),' is not a valid number'
+                  call xit("RSTIME",-23)
+                endif
+                read(val,*,iostat=ios)iday
+                if (ios.ne.0) then
+                  !--- This will trap everything else
+                  write(6,*)'Error ',ios,' reading value ',trim(val)
+                  call xit("RSTIME",-231)
+                endif
+              case ('lday')
+                if (verify(trim(val),'+-.0123456789eEdD') .ne. 0) then
+                  !--- This will find multiple or invalid numbers
+                  write(6,*)trim(val),' is not a valid number'
+                  call xit("RSTIME",-24)
+                endif
+                read(val,*,iostat=ios)lday
+                if (ios.ne.0) then
+                  !--- This will trap everything else
+                  write(6,*)'Error ',ios,' reading value ',trim(val)
+                  call xit("RSTIME",-241)
+                endif
+              case ('mday')
+                if (verify(trim(val),'+-.0123456789eEdD') .ne. 0) then
+                  !--- This will find multiple or invalid numbers
+                  write(6,*)trim(val),' is not a valid number'
+                  call xit("RSTIME",-25)
+                endif
+                read(val,*,iostat=ios)mday
+                if (ios.ne.0) then
+                  !--- This will trap everything else
+                  write(6,*)'Error ',ios,' reading value ',trim(val)
+                  call xit("RSTIME",-251)
+                endif
+              case ('mdayt')
+                if (verify(trim(val),'+-.0123456789eEdD') .ne. 0) then
+                  !--- This will find multiple or invalid numbers
+                  write(6,*)trim(val),' is not a valid number'
+                  call xit("RSTIME",-26)
+                endif
+                read(val,*,iostat=ios)mdayt
+                if (ios.ne.0) then
+                  !--- This will trap everything else
+                  write(6,*)'Error ',ios,' reading value ',trim(val)
+                  call xit("RSTIME",-261)
+                endif
               case default
                 write(6,*)'Invalid variable name ',trim(var)
-                call xit("RSTIME",-24)
+                call xit("RSTIME",-27)
             end select
           else
             !--- This is assumed to be a file name
