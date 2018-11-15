@@ -67,35 +67,7 @@ if [ "${nnode}" -gt 1 ] ; then
  fi
 fi
 if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
- # if [ ! -n "$OUTGCM_List" ] ; then
- #   Nnd=`expr $nnode_a - 1`
- #   unset OUTGCM_List
- #   unset OUTEND_List
- #   unset OUTINV_List
- #   unset OUT3HR_List
- #   unset OUTTM_List
- #   set +e
- #   while [ $Nnd -ge 0 ]
- #   do
- #    if [ $Nnd -lt 10 ] ; then
- #     fnm=`echo $Nnd |$AWK '{printf "%1d",$1}'`
- #    else
- #     fnm=`echo $Nnd |$AWK '{printf "%2d",$1}'`
- #    fi
- #    OUTGCM_List="OUTGCM_${fnm} $OUTGCM_List"
- #    OUTEND_List="OUTEND_${fnm} $OUTEND_List"
- #    OUTINV_List="OUTINV_${fnm} $OUTINV_List"
- #    OUT3HR_List="OUT3HR_${fnm} $OUT3HR_List"
- #    OUTTM_List="OUTTM_${fnm} $OUTTM_List"
- #    Nnd=`expr $Nnd - 1`
- #   done
- #   set -e
- # fi
- # touch $OUTGCM_List
- # touch $OUTEND_List
- # touch $OUTINV_List
- # touch $OUT3HR_List
- # touch $OUTTM_List
+  Nnd=`expr $nnode_a - 1`
   OUTGCM_List=`seq -s' ' --format="OUTGCM_%0.0f" 0 1 $Nnd`
   OUTEND_List=`seq -s' ' --format="OUTEND_%0.0f" 0 1 $Nnd`
   OUTINV_List=`seq -s' ' --format="OUTINV_%0.0f" 0 1 $Nnd`
@@ -110,10 +82,6 @@ if [ "$openmp" = 'on' ] ; then
      XLSMPOPTS="stack=134217728" # 128MB
    export XLSMPOPTS
   fi
-# else
-#   if [ "$float1" = 'on' ] ; then
-#    OBJECT_MODE='32' ; export OBJECT_MODE
-#   fi
 fi ; HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; export HOSTIDf
 if [ "$OS" = 'AIX' ] ; then 
  # HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-3` ; export HOSTIDf
