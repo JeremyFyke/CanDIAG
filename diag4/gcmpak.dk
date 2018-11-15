@@ -45,6 +45,10 @@ access  GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
 access  INV ${uxxx}_${runid}_${year}_m${mon}_inv
 access  PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
 
+# access 3HR model files
+release 3HR
+access  3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
+
 # access CTEM model files
 release OTM
 access  OTM ${uxxx}_${runid}_${year}_m${mon}_otm na
@@ -109,6 +113,33 @@ if [ $months_gcm -eq 1 ] ; then
   # save gs and ss files
   save newgs ${uxxx}_${runid}_${year}_m${mon}_gs
   save newss ${uxxx}_${runid}_${year}_m${mon}_ss
+
+  # 3HR files (if exist)
+  if [ -s $pwd/3HR ] ; then
+    if [ "$parallel_io" = "on" ] ; then
+      # join 3HR tiles
+      cd $pwd/3HR
+      chmod u+w .
+      joinpio${FLTEXTNSN} $pwd/OUT3HR `cat OUT3HR_List`
+      cd $pwd
+      release dummyss new3h
+      ${pakgcm}${FLTEXTNSN} OUT3HR dummyss new3h
+      rm OUT3HR
+    else
+      release dummyss new3h
+      ${pakgcm}${FLTEXTNSN} 3HR dummyss new3h
+    fi
+
+    # reset date
+    if [ "$parallel_io" = "on" ] ; then
+      touch -r 3HR/OUT3HR_0 new3h
+    else
+      touch -r 3HR new3h
+    fi
+
+    # save 3h files
+    save new3h ${uxxx}_${runid}_${year}_m${mon}_3h
+  fi # ! -s 3HR
 
   # CTEM files (if exist)
   if [ -s $pwd/OTM ] ; then
@@ -271,6 +302,101 @@ else
     save newss$m ${uxxx}_${runid}_${y}_m${m}_ss
   done
 
+  # 3HR files (if exist)
+  if [ -s $pwd/3HR ] ; then
+
+    # split multi-month files into monthly files (do it in parallel)
+    for m in `seq $mon 1 $mon_last12` ; do
+      if [ $m -gt 12 ] ; then
+        m=`echo $m | awk '{printf "%02d",$1-12}'`
+        y=`expr $year + 1`
+      else
+        m=`echo $m | awk '{printf "%02d",$1}'`
+        y=$year
+      fi
+
+      if [ "$parallel_io" = "on" ] ; then
+        # select 1 month from each 3HR tile
+        mkdir -p $m
+        for f in `cat 3HR/OUT3HR_List` ; do
+          { echo "C*SELECT.  STEP  ${y}${m}01  ${y}${m}31    1     -999999999 NAME  ALL" > ic.select${m}${f} ; ccc select${FLTEXTNSN} 3HR/$f $m/$f input=ic.select${m}${f} && status=$? || status=$? ; echo $status > exit_status_select_3HR_${m}${f} ; } &
+        done
+      else
+        # select 1 month from 3HR file
+        { echo "C*SELECT.  STEP  ${y}${m}01  ${y}${m}31    1     -999999999 NAME  ALL" > ic.select${m} ; ccc select${FLTEXTNSN} 3HR input=ic.select${m}${f} 3HR$m && status=$? || status=$? ; echo $status > exit_status_select_3HR_${m} ; } &
+      fi
+    done
+    wait
+    # check that the exit status is 0 for all processes
+    for f in exit_status_select_3HR_* ; do
+      if [ "`cat $f`" != "0" ] ; then
+        echo "ERROR in gcmpak.dk: $f = `cat $f`"
+        exit 1
+      fi
+    done
+
+    # join 3HR tiles
+    if [ "$parallel_io" = "on" ] ; then
+      for m in `seq $mon 1 $mon_last12` ; do
+        if [ $m -gt 12 ] ; then
+          m=`echo $m | awk '{printf "%02d",$1-12}'`
+          y=`expr $year + 1`
+        else
+          m=`echo $m | awk '{printf "%02d",$1}'`
+          y=$year
+        fi
+        { cd $pwd/$m ; joinpio${FLTEXTNSN} $pwd/3HR$m `cat $pwd/3HR/OUT3HR_List` && status=$? || status=$? ; echo $status > $pwd/exit_status_joinpio_3HR_${m} ; } &
+      done
+      wait
+      cd $pwd
+      # check that the exit status is 0 for all processes
+      for f in exit_status_joinpio_3HR_* ; do
+        if [ "`cat $f`" != "0" ] ; then
+          echo "ERROR in gcmpak.dk: $f = `cat $f`"
+          exit 1
+        fi
+      done
+    fi
+
+    # repack
+    for m in `seq $mon 1 $mon_last12` ; do
+      if [ $m -gt 12 ] ; then
+        m=`echo $m | awk '{printf "%02d",$1-12}'`
+        y=`expr $year + 1`
+      else
+        m=`echo $m | awk '{printf "%02d",$1}'`
+        y=$year
+      fi
+      { release dummyss$m new3h$m ; ${pakgcm}${FLTEXTNSN} 3HR$m dummyss$m new3h$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_3HR_${m} ; } &
+    done
+    wait
+    # check that the exit status is 0 for all processes
+    for f in exit_status_pakgcm_3HR_* ; do
+      if [ "`cat $f`" != "0" ] ; then
+        echo "ERROR in gcmpak.dk: $f = `cat $f`"
+        exit 1
+      fi
+    done
+
+    # reset date and save
+    for m in `seq $mon 1 $mon_last12` ; do
+      if [ $m -gt 12 ] ; then
+        m=`echo $m | awk '{printf "%02d",$1-12}'`
+        y=`expr $year + 1`
+      else
+        m=`echo $m | awk '{printf "%02d",$1}'`
+        y=$year
+      fi
+      if [ "$parallel_io" = "on" ] ; then
+        touch -r 3HR/OUT3HR_0 new3h$m
+      else
+        touch -r 3HR new3h$m
+      fi
+      # save 3h files
+      save new3h$m ${uxxx}_${runid}_${y}_m${m}_3h
+    done
+  fi # ! -s 3HR
+
   # CTEM files (if exist)
   if [ -s $pwd/OTM ] ; then
 
@@ -325,8 +451,8 @@ else
           exit 1
         fi
       done
-    fi	
-    
+    fi
+
     # repack
     for m in `seq $mon 1 $mon_last12` ; do
       if [ $m -gt 12 ] ; then
