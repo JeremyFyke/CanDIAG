@@ -425,9 +425,9 @@ $VERS" > vers.txt
     YEAR=`echo $yearm | awk '{printf "%22.15e", $1}'`
     echo " TIME      1001 YEAR         1         1         1    100101        -1
 $YEAR" > year.txt
-    MON1=`echo $mon1 | awk '{printf "%22.15e", $1}'`
+    MON1ST=`echo $mon1 | awk '{printf "%22.15e", $1}'`
     echo " TIME      1001 MON1         1         1         1         0        -1
-$MON1" > mon1.txt
+$MON1ST" > mon1.txt
     chabin vers.txt vers
     chabin year.txt year
     chabin mon1.txt mon1
