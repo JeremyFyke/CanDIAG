@@ -7,41 +7,137 @@ cat > Execute_Script <<'end_of_script'
 # ---------------------------------- Perform strict checking on source code 
 #                                       for production runs
 if [ $production -eq 1 ]; then  
- cd ${CCRNSRC}/CanESM
+    TMP_WRK_DIR=`pwd`
+    cd ${CCRNSRC}/CanESM
 
- # check for modified content
- #   - this catches untracked content in submodules and 
- #     uncommitted changes in the super repo and submodules
- git diff-index --quiet HEAD || mods="yes"
- if [ -n "$mods" ] ; then
-   echo "!!!!!!    UNCOMMITED CHANGES OR UNTRACKED CONTENT FOUND"
-   echo "!!!!!!          IN ${CCRNSRC}/CanESM"
-   echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
-   echo "!!!!!!          AND PUSHED TO GITLAB!"
-   
-   echo "...... if this is not a production run, set production=0 in canesm.cfg"
-   echo "...... exiting...."
-   exit 1
- fi
- 
- # check for untracked content in the top level super-repo
- #   - catches untracked content in the top level of the super repo
- untracked_files=`git ls-files --other --exclude-standard`
- echo $untracked_files
- if [ -n "$untracked_files" ] ; then
-   echo "!!!!!!    UNTRACKED CONTENT FOUND IN ${CCRNSRC}/CanESM"
-   echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
-   echo "!!!!!!        AND PUSHED TO GITLAB!"
- 
-   echo "...... if this is not a production run, set production=0 in canesm.cfg"
-   echo "...... exiting...."
-   exit 1
- fi
+    #---------------------------------------------------
+    # Check that all changes in repository are committed 
+    #---------------------------------------------------
 
- # repo is clean
- echo "${CCRNSRC}/CanESM clean ... "
- 
- cd -
+    # check for modified content
+    #   - this catches untracked content in submodules and 
+    #     uncommitted changes in the super repo and submodules
+    git diff-index --quiet HEAD || mods="yes"
+    if [ -n "$mods" ] ; then
+        echo "!!!!!!    UNCOMMITED CHANGES OR UNTRACKED CONTENT FOUND"
+        echo "!!!!!!          IN ${CCRNSRC}/CanESM"
+        echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
+        echo "!!!!!!          AND PUSHED TO GITLAB!"
+          
+        echo "...... if this is not a production run, set production=0 in canesm.cfg"
+        echo "...... exiting...."
+        exit 1
+    fi
+
+    # check for untracked content in the top level super-repo
+    #   - catches untracked content in the top level of the super repo
+    untracked_files=`git ls-files --other --exclude-standard`
+    echo $untracked_files
+    if [ -n "$untracked_files" ] ; then
+        echo "!!!!!!    UNTRACKED CONTENT FOUND IN ${CCRNSRC}/CanESM"
+        echo "!!!!!! ALL PRODUCTION RUNS MUST HAVE CODE COMMITTED"
+        echo "!!!!!!        AND PUSHED TO GITLAB!"
+
+        echo "...... if this is not a production run, set production=0 in canesm.cfg"
+        echo "...... exiting...."
+        exit 1
+    fi
+
+    # repo is clean
+    echo "${CCRNSRC}/CanESM clean ... Checking commits ..."
+
+    #---------------
+    # Check commits
+    #---------------
+    # check if commits match those in .setup-canesm.log,
+    #  and if they dont, check if they've been pushed to
+    #  the CanESM repos. Update .setup-canesm.log and 
+    #  database if so.
+
+    CANESM_REPO="git@gitlab.science.gc.ca:CanESM/CanESM5.git"
+    LOG_F="${WRK_DIR}/.setup-canesm.log"
+
+    ## Extract super repo hash from the log file
+    ##   - print most recently entered hash for super repo and trim whitespace with awk
+    LOG_CANESM_SHA1=`sed -n -e "/^CanESM:/ s/CanESM://p" $LOG_F | tail -1 | awk '{print $1}'`
+
+    ## Compare super repo hash in source code to that in the log
+    SRC_CANESM_SHA1=`git rev-parse HEAD`
+    if [ "$SRC_CANESM_SHA1" = "$LOG_CANESM_SHA1" ]; then
+        echo "Source code commit matches commit in ${LOG_F}"
+    else
+        # Check if the new commits exist on the main repo
+        echo "CanESM hash has changed .. checking if code is available on gitlab"
+        
+        # Start by assuming all exist
+        ALLEXIST=1
+
+        # run fetch for super repo and submodules to be sure the local
+        #   repo has the most up to date information
+        git fetch --all > /dev/null 2>&1
+        git submodule foreach --recursive "git fetch --all" > /dev/null 2>&1
+
+        # Make sure the user hasn't changed the remote name of the main repo
+        REMOTE=`git remote -v | grep "${CANESM_REPO}" | head -1 | awk '{print $1}'`
+
+        # Check if super repo hash exists on the main repo
+        RMTB_WTH_HSH=`git branch -r --contains ${SRC_CANESM_SHA1} | grep "${REMOTE}/"`
+        if [[ -z "$RMTB_WTH_HSH" ]]; then
+            printf "CanESM hash: ${SRC_CANESM_SHA1}\n \t not found on ${CANESM_REPO}\n"
+            ALLEXIST=0
+        fi
+
+        # check if submodule hashes exist on the remote
+        SUBMODS=("CanAM" "CanDIAG" "CanCPL" "CanNEMO" "CCCma_tools" \
+                    "CCCma_tools/cccjob_dir" "CCCma_tools/ccc2nc_dir" "CCCma_tools/cccmake") 
+        counter=0
+        for MODULE in "${SUBMODS[@]}"; do
+            REPO_DIR="${CCRNSRC}/CanESM/${MODULE}"
+            cd $REPO_DIR
+            HASH=`git rev-parse HEAD`
+            RMTS_WTH_HSH=`git branch -r --contains ${HASH}`
+            if [[ -z "$RMTS_WTH_HSH" ]]; then
+                printf "${MODULE} hash ${HASH}\n \t not found in remote!\n"
+                ALLEXIST=0
+            fi
+            MODHASHES[$counter]=$HASH
+            counter=$((counter + 1))
+        done
+
+        # if all exist on the remote, append to the logfile and update database
+        if [[ "$ALLEXIST" -eq 1 ]]; then
+            echo "Source code has been updated and pushed to ${CANESM_REPO}! Updating logs..."
+
+            # update log
+            echo "~~~Source Code Update" >> $LOG_F
+            echo `date` >> $LOG_F
+            echo "New code corresponds to SHA1s:" >> $LOG_F
+            echo "CanESM: $SRC_CANESM_SHA1" >> $LOG_F
+            for ((i=0;i<${#SUBMODS[@]};++i)); do
+                [[ "${SUBMODS[i]}" == *"/"* ]] && continue    # dont log nested submodules
+                echo "${SUBMODS[i]}: ${MODHASHES[i]}" >> $LOG_F
+            done
+
+            # update database
+            datef=`date +"%Y-%m-%d %T"`
+            userf=`whoami`
+            database_update="INSERT INTO runs (runid, date, user, config, ver, repo, sha1, wrkdir)\
+                             values('${runid}','${datef}','${userf}','SRC_UPDATE','SRC_UPDATE',\
+                             '${CANESM_REPO}','${SRC_CANESM_SHA1}','${WRK_DIR}')"
+
+            sqlite3 /home/scrd104/dbs/setup-canesm.db "$database_update"
+        else
+           # bail
+           echo "!!!!!!!   SOURCE CODE CHANGES COMMITTED BUT DON'T APPEAR TO BE PUSHED" 
+           echo "!!!!!!!   ALL PRODUCTION RUNS MUST HAVE THEIR CODE COMMITED AND PUSHED"
+           echo ".......   if this is not a production run, set produciton=0 in canesm.cfg"
+           echo ".......   exiting....."
+           exit 1
+        fi
+    fi
+
+    exit 1
+    cd $TMP_WRK_DIR
 fi
 
 pakrs=${pakrs:='pakrs2'}
