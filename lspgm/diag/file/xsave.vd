@@ -91,7 +91,7 @@ C
       DATA LA/$BIJV$/
 C     DATA (IBL(I),I=1,8)/4HLABL,0,4HLABL,0,10,1,0,1/
 C--------------------------------------------------------------------
-      CALL SETLAB(IBL,NC4TO8("LABL"),0,NC4TO8("LABL"),0,10,1,0,1)
+C     CALL SETLAB(IBL,NC4TO8("LABL"),0,NC4TO8("LABL"),0,10,1,0,1)
       NF=84
       CALL JCLPNT(NF,1,
      1         11,12,13,14,15,16,17,18,19,20,
@@ -118,6 +118,10 @@ C
       DO I=1,NFOUT
          REWIND 10+I
       ENDDO
+      DO I=1,28
+       IBL(I)=0
+      ENDDO
+      CALL SETLAB(IBL,NC4TO8("LABL"),0,NC4TO8("LABL"),0,10,1,0,1)
 C
 C     * READ 1ST INPUT CARD
 C
@@ -179,7 +183,7 @@ C
             IF (SPRLBL(N)(1:1).NE.' '.AND.SPRLBL(N)(3:4).NE.'  ')
      1           CALL                              XIT('XSAVE',-8)
 C
-C     * IF SPRLBL(2:2) IS EITHER 'U'/'L', THE SUPERLABEL 
+C     * IF SPRLBL(2:2) IS EITHER 'U'/'L', THE SUPERLABEL
 C     * WILL BE CONVERTED TO UPPER/LOWER CASE.
 C     * THE FIELD NAME ALWAYS CONVERTED TO UPPER CASE.
 C
