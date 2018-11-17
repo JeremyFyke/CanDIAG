@@ -669,7 +669,7 @@ NEWNAM     MON1" >> ic.xsave
         fi # m=1
       fi # gsvars
 
-#                                      select area tiles (these are AGCM grid-cell fractions) (isbeg)
+#                                      select area tiles (these are AGCM grid-cell fractions) istile=min(isbeg,isgg)
       x="FARE"
       echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # fraction of dry land
       echo "C*SELLEV      1$iwat" | ccc sellev gs${x}${m} gs${x}w${m} # fraction of ocean sea water
@@ -1377,6 +1377,7 @@ NEWNAM     PCPN" >> ic.xsave
         timavg ggs${x}lg${m} tggs${x}lg${m}
         timavg ggs${x}wg${m} tggs${x}wg${m}
         timavg ggs${x}ig${m} tggs${x}ig${m}
+
         add tggs${x}wg${m} tggs${x}ig${m} tggs${x}og${m}
         add tggs${x}lg${m} tggs${x}og${m} tggs${x}gg${m}
 
@@ -2827,38 +2828,34 @@ C*XSAVE       NET SFC SOLAR FLUX OPEN WATER FSGO (W/M2)    (${days} ${year_rtdia
 NEWNAM     FSGO" >> ic.xsave
         fi
 
-# ------------------------------------ monthly PCP over sea water and sea ice (PCPO/PCPI) (israd)
+# ------------------------------------ monthly PCP over sea water and sea ice (israd)
 
-        x="PCP" # precipitation flux over sea ice
-        y="PCP" # precipitation flux over sea water
-        z="FARE" # fractional areas
-        if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
-
+        x="PCP"
+        y="FARE"
         if [ $nbinr -ne 1 ] ; then
           echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
         fi
 
         # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}dio${m} gs${x}${m}i
-        mlt gs${y}${m} gs${z}dwo${m} gs${y}${m}w
+        mlt gs${x}${m} gs${y}dio${m} gs${x}${m}i
+        mlt gs${x}${m} gs${y}dwo${m} gs${x}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
-        timavg gs${y}${m}w tgs${y}${m}w
-#                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m}i tgs${x}${m}i.1 ; mv tgs${x}${m}i.1 tgs${x}${m}i
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${y}${m}w tgs${y}${m}w.1 ; mv tgs${y}${m}w.1 tgs${y}${m}w
+        timavg gs${x}${m}w tgs${x}${m}w
 #                                      ocean mean
         globavg tgs${x}${m}i _ gtgs${x}${m}io ocean_frac
-        globavg tgs${y}${m}w _ gtgs${y}${m}wo ocean_frac
+        globavg tgs${x}${m}w _ gtgs${x}${m}wo ocean_frac
+#                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
+        echo "C*XLIN        86400." | ccc xlin gtgs${x}${m}io gtgs${x}${m}io.1 ; mv gtgs${x}${m}io.1 gtgs${x}${m}io
+        echo "C*XLIN        86400." | ccc xlin gtgs${x}${m}wo gtgs${x}${m}wo.1 ; mv gtgs${x}${m}wo.1 gtgs${x}${m}wo
 
-        rtdlist="$rtdlist gtgs${x}${m}io gtgs${y}${m}wo"
+        rtdlist="$rtdlist gtgs${x}${m}io gtgs${x}${m}wo"
         echo "C*XFIND       PRECIPITATION OVER SEAICE (MM/DAY)           (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       PRECIPITATION OVER OPEN WATER (MM/DAY)       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       PRECIPITATION OVER SEAICE (MM/DAY)           (${days} ${year_rtdiag_start}-${year})
 NEWNAM      PCP
 C*XSAVE       PRECIPITATION OVER OPEN WATER (MM/DAY)       (${days} ${year_rtdiag_start}-${year})
 NEWNAM      PCP" >> ic.xsave
-        fi
 
 # ------------------------------------ monthly QFS over sea water and sea ice (QFSO/QFSI) (israd)
 
