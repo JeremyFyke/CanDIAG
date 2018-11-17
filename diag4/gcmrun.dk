@@ -44,7 +44,8 @@ if [ $production -eq 1 ]; then
     fi
 
     # repo is clean
-    echo "${CCRNSRC}/CanESM clean ... Checking commits ..."
+    echo "${CCRNSRC}/CanESM Clean!" 
+    echo "... Checking commits ..."
 
     #---------------
     # Check commits
@@ -81,7 +82,7 @@ if [ $production -eq 1 ]; then
         REMOTE=`git remote -v | grep "${CANESM_REPO}" | head -1 | awk '{print $1}'`
 
         # Check if super repo hash exists on the main repo
-        RMTB_WTH_HSH=`git branch -r --contains ${SRC_CANESM_SHA1} | grep "${REMOTE}/"`
+        RMTB_WTH_HSH=`git branch -r --contains ${SRC_CANESM_SHA1} | grep "${REMOTE}/" || :`
         if [[ -z "$RMTB_WTH_HSH" ]]; then
             printf "CanESM hash: ${SRC_CANESM_SHA1}\n \t not found on ${CANESM_REPO}\n"
             ALLEXIST=0
@@ -136,7 +137,6 @@ if [ $production -eq 1 ]; then
         fi
     fi
 
-    exit 1
     cd $TMP_WRK_DIR
 fi
 
