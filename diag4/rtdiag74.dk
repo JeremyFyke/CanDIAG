@@ -141,10 +141,11 @@ pardef(){
     # First determine the value of ntrac to be used below
     # to create a list of tracer variable names (itNN)
     # Also get the grid size (nlat, lonsl)
-    # isbeg = coupling frequency and saving frequency of variables sent to coupler (usually isbeg=12 (3hr), or isbeg=96 (24hr)). ksteps=isbeg
-    # israd = saving frequency of accumulated variables (usually israd=96, 24 hrs)
-    # isgg = saving frequency of sampled variables (usually isgg=24, 6hrs)
-    pardef parm.txt ntrac nlat lonsl ilev levs delt isgg isbeg israd ksteps ntld ntlk ntwt
+    # isbeg = coupling frequency and saving frequency of variables sent to coupler. Usually isbeg=12 (3hr), or isbeg=96 (24hr).
+    # israd = saving frequency of accumulated variables. Usually israd=96 (24hr)
+    # isgg = saving frequency of sampled variables. Usually isgg=24 (6hrs)
+    # tiled fields, SIC/SICN and FARE are saved with the same frequency min(isbeg,isgg). Usually =12 (3hr) for ESM, and =24 (6hr) for AMIP.
+    pardef parm.txt ntrac nlat lonsl ilev levs delt isgg isbeg israd ntld ntlk ntwt
     [ -z "$ntrac" ] && ntrac=0
     [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
     [ -z "$lonsl" ] && bail "lonsl is not defined in parm.txt"
@@ -154,46 +155,29 @@ pardef(){
     [ -z "$isgg" ] && bail "issg is not defined in parm.txt"
     [ -z "$isbeg" ] && bail "isbeg is not defined in parm.txt"
     [ -z "$israd" ] && bail "israd is not defined in parm.txt"
-    [ -z "$ksteps" ] && bail "ksteps is not defined in parm.txt"
     [ -z "$ntld" ] && bail "ntld (number of land tiles) is not defined in parm.txt"
     [ -z "$ntlk" ] && bail "ntlk (number of lake tiles) is not defined in parm.txt"
     [ -z "$ntwt" ] && bail "ntwt (number of ocean tiles) is not defined in parm.txt"
-    echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg israd=$israd ksteps=$ksteps ntld=$ntld ntlk=$ntlk ntwt=$ntwt
 
-    if [ $isbeg -gt $isgg ] ; then
-      # FARE is saved less frequently than other sampled variables (ISBEG<ISGG).
-      # Bin variables to match FARE frequency.
-      nbing=`expr $isbeg / $isgg`
-      nsplg=1
-    elif [ $isbeg -lt $isgg ] ; then
-      # FARE is saved more frequently than other sampled variables (ISBEG>ISGG).
-      # Select subset of FARE to match variables frequency.
-      nbing=1
-      nsplg=`expr $isgg / $isbeg`
+    if [ $isgg -lt $isbeg ] ; then
+      istile=$isgg
     else
-      # FARE is saved with the same frequency as other sampled variables (ISBEG=ISGG).
-      # No binning or splitting is needed.
-      nbing=1
-      nsplg=1
+      istile=$isbeg
     fi
-    spltg=""
-    for n in `seq 1 1 $nsplg` ; do
-      spltg="$spltg dumg$n"
-    done
-    echo isgg=$isgg isbeg=$isbeg nbing=$nbing nsplg=$nsplg spltg=$spltg
+    echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
 
-    if [ $isbeg -gt $israd ] ; then
-      # FARE is saved less frequently than other accumulated variables (ISBEG<ISRAD).
+    if [ $istile -gt $israd ] ; then
+      # FARE is saved less frequently than other accumulated variables (ISTILE<ISRAD).
       # Bin variables to match FARE frequency.
-      nbinr=`expr $isbeg / $israd`
+      nbinr=`expr $istile / $israd`
       nsplr=1
-    elif [ $isbeg -lt $israd ] ; then
-      # FARE is saved more frequently than other accumulated variables  (ISBEG>ISRAD).
+    elif [ $istile -lt $israd ] ; then
+      # FARE is saved more frequently than other accumulated variables  (ISTILE>ISRAD).
       # Select a subset of FARE to match variables frequency.
       nbinr=1
-      nsplr=`expr $israd / $isbeg`
+      nsplr=`expr $israd / $istile`
     else
-      # FARE is saved with the same frequency as other accumulated variables (ISBEG=ISRAD).
+      # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISRAD).
       # No binning or splitting is needed.
       nbinr=1
       nsplr=1
@@ -202,7 +186,7 @@ pardef(){
     for n in `seq 1 1 $nsplr` ; do
       spltr="$spltr dumr$n"
     done
-    echo israd=$israd isbeg=$isbeg nbinr=$nbinr nsplr=$nsplr spltr=$spltr
+    echo israd=$israd istile=$istile nbinr=$nbinr nsplr=$nsplr spltr=$spltr
 
     if [ $ntrac -gt 0 ]; then
       # Create a list of parmsub variable names whose value
@@ -419,15 +403,15 @@ pardef(){
 
 # ------------------------------------ Save version and current year
 
-    VERS=`echo $version | awk '{printf "%22.15e", $1}'`
+    VERSTXT=`echo $version | awk '{printf "%22.15e", $1}'`
     echo " TIME      1001 VERS         1         1         1    100101        -1
-$VERS" > vers.txt
-    YEAR=`echo $yearm | awk '{printf "%22.15e", $1}'`
+$VERSTXT" > vers.txt
+    YEARTXT=`echo $yearm | awk '{printf "%22.15e", $1}'`
     echo " TIME      1001 YEAR         1         1         1    100101        -1
-$YEAR" > year.txt
-    MON1ST=`echo $mon1 | awk '{printf "%22.15e", $1}'`
-    echo " TIME      1001 MON1         1         1         1         0        -1
-$MON1ST" > mon1.txt
+$YEARTXT" > year.txt
+    MON1TXT=`echo $mon1 | awk '{printf "%22.15e", $1}'`
+    echo " TIME      1001 MON1         1         1         1    100101        -1
+$MON1TXT" > mon1.txt
     chabin vers.txt vers
     chabin year.txt year
     chabin mon1.txt mon1
@@ -706,9 +690,8 @@ NEWNAM     MON1" >> ic.xsave
       mlt globe_area gs${x}w${m}_favg gs${x}w${m}_area
       mlt globe_area gs${x}i${m}_favg gs${x}i${m}_area
 
-#                                      select subset of FARE to match isgg and israd frequencies
+#                                      select subset of FARE to match israd frequencies
       for s in l w i ul rw ri wo io ; do
-        rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
         rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}d${s}${m}
       done
 
@@ -1033,7 +1016,7 @@ NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE OCEAN (K)                   (${days} ${year_rtdiag_start}-${year})
 NEWNAM       GT" >> ic.xsave
 
-# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) min(isbeg,isgg)
+# ------------------------------------ monthly GTT (land/sea water/sea ice tiles) (istile)
 
         x="GTT"
         y="FARE"
@@ -1043,11 +1026,6 @@ NEWNAM       GT" >> ic.xsave
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # GT over unresolved lakes
         echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # GT over resolved lakes water
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # GT over resolved lakes ice
-        if [ $nbing -ne 1 ] ; then
-          for s in l w i ul rw ri ; do
-            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
-          done
-        fi
 #                                      spread over grid cell X*f
         mlt gs${x}l${m}  gs${y}l${m}  gs${x}lg${m}
         mlt gs${x}w${m}  gs${y}w${m}  gs${x}wg${m}
@@ -1384,7 +1362,6 @@ NEWNAM     PCPN" >> ic.xsave
 
         x="PCPN"
         y="FARE"
-
         if [ $nbinr -ne 1 ] ; then
           echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
         fi
@@ -2379,7 +2356,7 @@ NEWNAM     ZPND" >> ic.xsave
         echo "C*XSAVE       SNOW MASS GLOBAL (KG)                        (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SNO" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over land min(isbeg,isgg)
+# ------------------------------------ monthly snow mass SNOT over land (istile)
 
         x="SNOT"
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
@@ -2436,18 +2413,13 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over sea ice min(isbeg,isgg)
+# ------------------------------------ monthly snow mass SNOT over sea ice (istile)
 
         x="SNOT"
         y="FARE"
         echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
         echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
         echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
-        if [ $nbing -ne 1 ] ; then
-          for s in i ul ri ; do
-            echo "C* BINS       $nbing" | ccc bins gs${x}${s}${m} gs${x}${s}${m}.2 ; mv gs${x}${s}${m}.2 gs${x}${s}${m}
-          done
-        fi
 #                                      spread over grid cell
         mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
         mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
