@@ -166,27 +166,74 @@ pardef(){
     fi
     echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
 
+    # ISTILE vs. ISRAD
     if [ $istile -gt $israd ] ; then
       # FARE is saved less frequently than other accumulated variables (ISTILE<ISRAD).
       # Bin variables to match FARE frequency.
-      nbinr=`expr $istile / $israd`
-      nsplr=1
+      nbind=`expr $istile / $israd`
+      nspld=1
     elif [ $istile -lt $israd ] ; then
       # FARE is saved more frequently than other accumulated variables  (ISTILE>ISRAD).
       # Select a subset of FARE to match variables frequency.
-      nbinr=1
-      nsplr=`expr $israd / $istile`
+      nbind=1
+      nspld=`expr $israd / $istile`
     else
       # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISRAD).
       # No binning or splitting is needed.
-      nbinr=1
-      nsplr=1
+      nbind=1
+      nspld=1
     fi
-    spltr=""
-    for n in `seq 1 1 $nsplr` ; do
-      spltr="$spltr dumr$n"
+    spltd=""
+    for n in `seq 1 1 $nspld` ; do
+      spltd="$spltd dumd$n"
     done
-    echo israd=$israd istile=$istile nbinr=$nbinr nsplr=$nsplr spltr=$spltr
+    echo israd=$israd istile=$istile nbind=$nbind nspld=$nspld spltd=$spltd
+
+    # ISTILE vs. ISBEG
+    if [ $istile -gt $isbeg ] ; then
+      # FARE is saved less frequently than other accumulated variables (ISTILE<ISBEG).
+      # Bin variables to match FARE frequency.
+      nbinb=`expr $istile / $isbeg`
+      nsplb=1
+    elif [ $istile -lt $isbeg ] ; then
+      # FARE is saved more frequently than other accumulated variables  (ISTILE>ISBEG).
+      # Select a subset of FARE to match variables frequency.
+      nbinb=1
+      nsplb=`expr $isbeg / $istile`
+    else
+      # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISBEG).
+      # No binning or splitting is needed.
+      nbinb=1
+      nsplb=1
+    fi
+    spltb=""
+    for n in `seq 1 1 $nsplb` ; do
+      spltb="$spltb dumb$n"
+    done
+    echo isbeg=$isbeg istile=$istile nbinb=$nbinb nsplb=$nsplb spltb=$spltb
+
+    # ISTILE vs. ISGG
+    if [ $istile -gt $isgg ] ; then
+      # FARE is saved less frequently than other accumulated variables (ISTILE<ISGG).
+      # Bin variables to match FARE frequency.
+      nbing=`expr $istile / $isgg`
+      nsplg=1
+    elif [ $istile -lt $isgg ] ; then
+      # FARE is saved more frequently than other accumulated variables  (ISTILE>ISGG).
+      # Select a subset of FARE to match variables frequency.
+      nbing=1
+      nsplg=`expr $isgg / $istile`
+    else
+      # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISGG).
+      # No binning or splitting is needed.
+      nbing=1
+      nsplg=1
+    fi
+    spltg=""
+    for n in `seq 1 1 $nsplg` ; do
+      spltg="$spltg dumg$n"
+    done
+    echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
 
     if [ $ntrac -gt 0 ]; then
       # Create a list of parmsub variable names whose value
@@ -224,7 +271,7 @@ pardef(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEX HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO OBEX HFS HFL BWG PCP PCPC PCPN QFS QFSL QFSO QFSI ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110"
       if [ "$rtd_xtrachem" = "on" ] ; then
         gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
       fi
@@ -690,9 +737,11 @@ NEWNAM     MON1" >> ic.xsave
       mlt globe_area gs${x}w${m}_favg gs${x}w${m}_area
       mlt globe_area gs${x}i${m}_favg gs${x}i${m}_area
 
-#                                      select subset of FARE to match israd frequencies
+#                                      select subset of FARE to match is* frequencies
       for s in l w i ul rw ri wo io ; do
-        rsplit gs${x}${s}${m} $spltr ; mv dumr1 gs${x}d${s}${m}
+        rsplit gs${x}${s}${m} $spltd ; mv dumd1 gs${x}d${s}${m}
+        rsplit gs${x}${s}${m} $spltb ; mv dumb1 gs${x}b${s}${m}
+        rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m}
       done
 
 #                                      ss file
@@ -1142,7 +1191,7 @@ NEWNAM       GT" >> ic.xsave
         x="PCP"
         timavg gs${x}${m} tgs${x}${m}
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
 #                                      global
         globavg tgs${x}${m} _ gtgs${x}${m}g
 #                                      dry land
@@ -1221,7 +1270,7 @@ NEWNAM      PCP" >> ic.xsave
         x="PCP"
         timmax gs${x}${m} tgs${x}max${m}
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}max${m} tgs${x}max${m}.1 ; mv tgs${x}max${m}.1 tgs${x}max${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}max${m} tgs${x}max${m}.1 ; mv tgs${x}max${m}.1 tgs${x}max${m}
 #                                      global
         globavg tgs${x}max${m} _ gtgs${x}max${m}g
 #                                      land
@@ -1260,7 +1309,7 @@ NEWNAM      PCP" >> ic.xsave
         x="PCPC"
         timavg gs${x}${m} tgs${x}${m}
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
 #                                      global
         globavg tgs${x}${m} _ gtgs${x}${m}g
 #                                      land
@@ -1299,7 +1348,7 @@ NEWNAM     PCPC" >> ic.xsave
         x="PCPN"
         timavg gs${x}${m} tgs${x}${m}
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
 #                                      global
         globavg tgs${x}${m} _ gtgs${x}${m}g
 #                                      land
@@ -1358,13 +1407,10 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
 
-# ------------------------------------ monthly snowfall PCPN over tiles (israd)
+# ------------------------------------ monthly snowfall PCPN over tiles (israd >= istile)
 
         x="PCPN"
         y="FARE"
-        if [ $nbinr -ne 1 ] ; then
-          echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
-        fi
 #                                      spread over grid cell
         mlt gs${x}${m} gs${y}dl${m} gs${x}lg${m}
         mlt gs${x}${m} gs${y}dw${m} gs${x}wg${m}
@@ -1398,24 +1444,6 @@ NEWNAM     PCPN
 C*XSAVE       GLOBAL SNOWFALL RATE GLOBE (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
 
-# -----------------------------------  derive evaporation over land/ocean QFSL/QFSO if it does not exist
-
-        if [ ! -s gsQFSL${m} -a -s gsPCP${m} -a -s gsQFS${m} -a -s gsBWGO${m} -a -s gsBWGI${m} ] ; then
-          sub gsPCP${m}   gsBWGO${m}   gsQFSO${m}
-          sub gsPCP${m}   gsBWGI${m}   gsQFSI${m}
-          mlt gsQFSO${m}  gsFAREo${m}  gsQFSOg${m}
-          mlt gsQFSI${m}  gsFAREi${m}  gsQFSIg${m}
-          add gsQFSOg${m} gsQFSIg${m}  gsQFSOIg${m}
-          sub gsQFS${m}   gsQFSOIg${m} gsQFSLg${m}
-          gdiv gsQFSLg${m}  tland_frac  gsQFSL${m}
-          gdiv gsQFSOIg${m} ocean_frac  gsQFSO${m}
-        fi
-        if [ ! -s gsQFSO${m} ] ; then
-          gmlt gsQFSL${m}  tland_frac  gsQFSLg${m}
-          sub  gsQFS${m}   gsQFSLg${m} gsQFSOg${m}
-          gdiv gsQFSOg${m} ocean_frac  gsQFSO${m}
-        fi
-
 # ------------------------------------ monthly evaporation QFS
 
         x="QFS"
@@ -1423,9 +1451,9 @@ NEWNAM     PCPN" >> ic.xsave
         timavg gs${x}L${m} tgs${x}L${m}
         timavg gs${x}O${m} tgs${x}O${m}
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m}  tgs${x}${m}.1  ; mv tgs${x}${m}.1  tgs${x}${m}
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}L${m} tgs${x}L${m}.1 ; mv tgs${x}L${m}.1 tgs${x}L${m}
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}O${m} tgs${x}O${m}.1 ; mv tgs${x}O${m}.1 tgs${x}O${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}${m}  tgs${x}${m}.1  ; mv tgs${x}${m}.1  tgs${x}${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}L${m} tgs${x}L${m}.1 ; mv tgs${x}L${m}.1 tgs${x}L${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}O${m} tgs${x}O${m}.1 ; mv tgs${x}O${m}.1 tgs${x}O${m}
 #                                      global
         globavg tgs${x}${m}  _ gtgs${x}${m}g
 #                                      dry land
@@ -1484,7 +1512,7 @@ NEWNAM      QFS" >> ic.xsave
         x="ROF"
         timavg gs${x}${m} tgs${x}${m}
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}${m} tgs${x}${m}.1 ; mv tgs${x}${m}.1 tgs${x}${m}
 #                                      land
         globavg tgs${x}${m} _ gtgs${x}${m}l tland_frac
 #                                      land only
@@ -1526,7 +1554,7 @@ NEWNAM      ROF" >> ic.xsave
 #                                      ocean
         globavg tgs${x}${m} _ gtgs${x}${m}o ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}${m}o gtgs${x}${m}o.1 ; mv gtgs${x}${m}o.1 gtgs${x}${m}o
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}${m}o gtgs${x}${m}o.1 ; mv gtgs${x}${m}o.1 gtgs${x}${m}o
 
         rtdlist="$rtdlist gtgs${x}${m}o"
         echo "C*XFIND       RIVER DISCHARGE (MM/DAY)                     (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
@@ -2357,50 +2385,121 @@ NEWNAM     ZPND" >> ic.xsave
         echo "C*XSAVE       SNOW MASS GLOBAL (KG)                        (${days} ${year_rtdiag_start}-${year})
 NEWNAM      SNO" >> ic.xsave
 
-# ------------------------------------ monthly snow mass SNOT over land (istile)
+# ------------------------------------ instantaneous first time step snow mass SNO global
+
+        x="SNO"
+#                                      select first time step
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
+        x="SNO1"
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert kg/m2 to kg
+        mlt gtavg globe_area gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       SNOW MASS FIRST GLOBAL (KG)                  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       SNOW MASS FIRST GLOBAL (KG)                  (${days} ${year_rtdiag_start}-${year})
+NEWNAM      SNO" >> ic.xsave
+
+# ------------------------------------ monthly snow mass SNOT over land and sea ice (istile)
 
         x="SNOT"
+        y="FARE"
         echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
-        x="SNOTl"
-        timavg gs${x}${m} tgs${x}${m}
+        echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
+        echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
+        echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
+#                                      spread over grid cell
+        gmlt gs${x}l${m} dland_frac   gs${x}lg${m}
+        gmlt gs${x}l${m} lland_frac   gs${x}sg${m}
+        gmlt gs${x}l${m} nogla_frac   gs${x}ng${m}
+        gmlt gs${x}l${m} noglb_frac   gs${x}dg${m}
+        gmlt gs${x}l${m} glaci_frac   gs${x}cg${m}
+        gmlt gs${x}l${m} bedro_frac   gs${x}bg${m}
+        mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
+        mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
+        mlt gs${x}ri${m} gs${y}ri${m} gs${x}rig${m}
 
-#                                      land
-        globavg tgs${x}${m} _ gtavg dland_frac
+        timavg gs${x}lg${m}  tgs${x}lg${m}
+        timavg gs${x}sg${m}  tgs${x}sg${m}
+        timavg gs${x}ng${m}  tgs${x}ng${m}
+        timavg gs${x}dg${m}  tgs${x}dg${m}
+        timavg gs${x}cg${m}  tgs${x}cg${m}
+        timavg gs${x}bg${m}  tgs${x}bg${m}
+        timavg gs${x}ig${m}  tgs${x}ig${m}
+        timavg gs${x}ulg${m} tgs${x}ulg${m}
+        timavg gs${x}rig${m} tgs${x}rig${m}
+#                                      select first time step
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}lg${m}  fgs${x}lg${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}sg${m}  fgs${x}sg${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ng${m}  fgs${x}ng${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}dg${m}  fgs${x}dg${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}cg${m}  fgs${x}cg${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}bg${m}  fgs${x}bg${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ig${m}  fgs${x}ig${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ulg${m} fgs${x}ulg${m}
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}rig${m} fgs${x}rig${m}
+
+        globavg tgs${x}lg${m}  _ gtgs${x}lg${m}
+        globavg tgs${x}sg${m}  _ gtgs${x}sg${m}
+        globavg tgs${x}ng${m}  _ gtgs${x}ng${m}
+        globavg tgs${x}dg${m}  _ gtgs${x}dg${m}
+        globavg tgs${x}cg${m}  _ gtgs${x}cg${m}
+        globavg tgs${x}bg${m}  _ gtgs${x}bg${m}
+        globavg tgs${x}ig${m}  _ gtgs${x}ig${m}
+        globavg tgs${x}ulg${m} _ gtgs${x}ulg${m}
+        globavg tgs${x}rig${m} _ gtgs${x}rig${m}
+
+        globavg fgs${x}lg${m}  _ gfgs${x}lg${m}
+        globavg fgs${x}sg${m}  _ gfgs${x}sg${m}
+        globavg fgs${x}ng${m}  _ gfgs${x}ng${m}
+        globavg fgs${x}dg${m}  _ gfgs${x}dg${m}
+        globavg fgs${x}cg${m}  _ gfgs${x}cg${m}
+        globavg fgs${x}bg${m}  _ gfgs${x}bg${m}
+        globavg fgs${x}ig${m}  _ gfgs${x}ig${m}
+        globavg fgs${x}ulg${m} _ gfgs${x}ulg${m}
+        globavg fgs${x}rig${m} _ gfgs${x}rig${m}
 #                                      convert kg/m2 to kg
-        gmlt gtavg dland_area gtgs${x}${m}l
+        mlt gtgs${x}lg${m}  globe_area gtgs${x}${m}l
+        mlt gtgs${x}sg${m}  globe_area gtgs${x}${m}s
+        mlt gtgs${x}ng${m}  globe_area gtgs${x}${m}n
+        mlt gtgs${x}dg${m}  globe_area gtgs${x}${m}d
+        mlt gtgs${x}cg${m}  globe_area gtgs${x}${m}c
+        mlt gtgs${x}bg${m}  globe_area gtgs${x}${m}b
+        mlt gtgs${x}ig${m}  globe_area gtgs${x}${m}i
+        mlt gtgs${x}ulg${m} globe_area gtgs${x}${m}ul
+        mlt gtgs${x}rig${m} globe_area gtgs${x}${m}ri
 
-#                                      land only
-        globavg tgs${x}${m} _ gtavg lland_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg lland_area gtgs${x}${m}ll
+        mlt gfgs${x}lg${m}  globe_area gfgs${x}${m}l
+        mlt gfgs${x}sg${m}  globe_area gfgs${x}${m}s
+        mlt gfgs${x}ng${m}  globe_area gfgs${x}${m}n
+        mlt gfgs${x}dg${m}  globe_area gfgs${x}${m}d
+        mlt gfgs${x}cg${m}  globe_area gfgs${x}${m}c
+        mlt gfgs${x}bg${m}  globe_area gfgs${x}${m}b
+        mlt gfgs${x}ig${m}  globe_area gfgs${x}${m}i
+        mlt gfgs${x}ulg${m} globe_area gfgs${x}${m}ul
+        mlt gfgs${x}rig${m} globe_area gfgs${x}${m}ri
 
-#                                      land excluding glaciers
-        globavg tgs${x}${m} _ gtavg nogla_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg nogla_area gtgs${x}${m}n
-
-#                                      land excluding glaciers/bedrock
-        globavg tgs${x}${m} _ gtavg noglb_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg nogla_area gtgs${x}${m}d
-
-#                                      glaciers
-        globavg tgs${x}${m} _ gtavg glaci_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg glaci_area gtgs${x}${m}i
-
-#                                      bedrock
-        globavg tgs${x}${m} _ gtavg bedro_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg bedro_area gtgs${x}${m}b
-
-        rtdlist="$rtdlist gtgs${x}${m}l gtgs${x}${m}ll gtgs${x}${m}n gtgs${x}${m}d gtgs${x}${m}i gtgs${x}${m}b"
+        rtdlist="$rtdlist gtgs${x}${m}l gtgs${x}${m}s gtgs${x}${m}n gtgs${x}${m}d gtgs${x}${m}c gtgs${x}${m}b gtgs${x}${m}i gtgs${x}${m}ul gtgs${x}${m}ri"
+        rtdlist="$rtdlist gfgs${x}${m}l gfgs${x}${m}s gfgs${x}${m}n gfgs${x}${m}d gfgs${x}${m}c gfgs${x}${m}b gfgs${x}${m}i gfgs${x}${m}ul gfgs${x}${m}ri"
         echo "C*XFIND       SNOW MASS LAND (KG)                          (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW MASS LAND ONLY (KG)                     (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW MASS LAND EXCL.GLACIERS (KG)            (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW MASS LAND EXCL.GLACIERS/BEDR. (KG)      (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW MASS GLACIERS (KG)                      (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+C*XFIND       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS OCEAN (KG)                         (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS UNRESOLVED LAKES (KG)              (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS RESOLVED LAKES (KG)                (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST LAND (KG)                    (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST LAND ONLY (KG)               (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST LAND EXCL.GLACIERS (KG)      (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST LAND EXCL.GLACIERS/BEDR. (KG)(${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST GLACIERS (KG)                (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST BEDROCK (KG)                 (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST OCEAN (KG)                   (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST UNRESOLVED LAKES (KG)        (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SNOW MASS FIRST RESOLVED LAKES (KG)          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       SNOW MASS LAND (KG)                          (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS LAND ONLY (KG)                     (${days} ${year_rtdiag_start}-${year})
@@ -2412,110 +2511,14 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS GLACIERS (KG)                      (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS BEDROCK (KG)                       (${days} ${year_rtdiag_start}-${year})
-NEWNAM     SNOT" >> ic.xsave
-
-# ------------------------------------ monthly snow mass SNOT over sea ice (istile)
-
-        x="SNOT"
-        y="FARE"
-        echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
-        echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
-        echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
-#                                      spread over grid cell
-        mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
-        mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
-        mlt gs${x}ri${m} gs${y}ri${m} gs${x}rig${m}
-
-        timavg gs${x}ig${m}  tgs${x}ig${m}
-        timavg gs${x}ulg${m} tgs${x}ulg${m}
-        timavg gs${x}rig${m} tgs${x}rig${m}
-#                                      global mean
-        globavg tgs${x}ig${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}ig
-#                                      global mean
-        globavg tgs${x}ulg${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}ulg
-#                                      global mean
-        globavg tgs${x}rig${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}rig
-
-        rtdlist="$rtdlist gtgs${x}${m}ig gtgs${x}${m}ulg gtgs${x}${m}rig"
-        echo "C*XFIND       SNOW MASS OCEAN (KG)                         (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS UNRESOLVED LAKES (KG)              (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS RESOLVED LAKES (KG)                (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SNOW MASS OCEAN (KG)                         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     SNOT
+C*XSAVE       SNOW MASS OCEAN (KG)                         (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS UNRESOLVED LAKES (KG)              (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS RESOLVED LAKES (KG)                (${days} ${year_rtdiag_start}-${year})
-NEWNAM     SNOT" >> ic.xsave
-
-# ------------------------------------ instantaneous first time step snow mass SNO global
-
-        x="SNO"
-#                                      select first time step
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
-        x="SNO1"
-#                                      global
-        globavg tgs${x}${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}g
-
-        rtdlist="$rtdlist gtgs${x}${m}g"
-        echo "C*XFIND       SNOW MASS FIRST GLOBAL (KG)                  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SNOW MASS FIRST GLOBAL (KG)                  (${days} ${year_rtdiag_start}-${year})
-NEWNAM      SNO" >> ic.xsave
-
-# ------------------------------------ instantaneous first time step snow mass SNO over land
-
-        x="SNOT"
-        echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # snow over land
-        x="SNOTl"
-#                                      select first time step
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}1${m}
-        x="SNOTl1"
-
-#                                      land
-        globavg tgs${x}${m} _ gtavg dland_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg dland_area gtgs${x}${m}l
-
-#                                      land only
-        globavg tgs${x}${m} _ gtavg lland_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg lland_area gtgs${x}${m}ll
-
-#                                      land excluding glaciers
-        globavg tgs${x}${m} _ gtavg nogla_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg nogla_area gtgs${x}${m}n
-
-#                                      land excluding glaciers/bedrock
-        globavg tgs${x}${m} _ gtavg noglb_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg nogla_area gtgs${x}${m}d
-
-#                                      glaciers
-        globavg tgs${x}${m} _ gtavg glaci_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg glaci_area gtgs${x}${m}i
-
-#                                      bedrock
-        globavg tgs${x}${m} _ gtavg bedro_frac
-#                                      convert kg/m2 to kg
-        gmlt gtavg bedro_area gtgs${x}${m}b
-
-        rtdlist="$rtdlist gtgs${x}${m}l gtgs${x}${m}ll gtgs${x}${m}n gtgs${x}${m}d gtgs${x}${m}i gtgs${x}${m}b"
-        echo "C*XFIND       SNOW MASS FIRST LAND (KG)                    (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST LAND ONLY (KG)               (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST LAND EXCL.GLACIERS (KG)      (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST LAND EXCL.GLACIERS/BEDR. (KG)(${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST GLACIERS (KG)                (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST BEDROCK (KG)                 (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SNOW MASS FIRST LAND (KG)                    (${days} ${year_rtdiag_start}-${year})
+NEWNAM     SNOT
+C*XSAVE       SNOW MASS FIRST LAND (KG)                    (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS FIRST LAND ONLY (KG)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
@@ -2526,43 +2529,8 @@ NEWNAM     SNOT
 C*XSAVE       SNOW MASS FIRST GLACIERS (KG)                (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS FIRST BEDROCK (KG)                 (${days} ${year_rtdiag_start}-${year})
-NEWNAM     SNOT" >> ic.xsave
-
-# ------------------------------------ instantaneous first time step snow mass SNO over sea ice
-
-        x="SNOT"
-        y="FARE"
-        echo "C*SELLEV      1$isic" | ccc sellev gs${x}${m} gs${x}i${m} # snow over ocean sea ice
-        echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # snow over unresolved lakes
-        echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # snow over resolved lakes ice
-#                                      select first time step
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}i${m} tgs${x}1i${m}
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ul${m} tgs${x}1ul${m}
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}ri${m} tgs${x}1ri${m}
-        x="SNOT1"
-#                                      spread over grid cell
-        gmlt tgs${x}i${m}  gs${y}i${m}  tgs${x}ig${m}
-        gmlt tgs${x}ul${m} gs${y}ul${m} tgs${x}ulg${m}
-        gmlt tgs${x}ri${m} gs${y}ri${m} tgs${x}rig${m}
-
-#                                      global mean
-        globavg tgs${x}ig${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}ig
-#                                      global mean
-        globavg tgs${x}ulg${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}ulg
-#                                      global mean
-        globavg tgs${x}rig${m} _ gtavg
-#                                      convert kg/m2 to kg
-        gmlt gtavg globe_area gtgs${x}${m}rig
-
-        rtdlist="$rtdlist gtgs${x}${m}ig gtgs${x}${m}ulg gtgs${x}${m}rig"
-        echo "C*XFIND       SNOW MASS FIRST OCEAN (KG)                   (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST UNRESOLVED LAKES (KG)        (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SNOW MASS FIRST RESOLVED LAKES (KG)          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
-        echo "C*XSAVE       SNOW MASS FIRST OCEAN (KG)                   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     SNOT
+C*XSAVE       SNOW MASS FIRST OCEAN (KG)                   (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
 C*XSAVE       SNOW MASS FIRST UNRESOLVED LAKES (KG)        (${days} ${year_rtdiag_start}-${year})
 NEWNAM     SNOT
@@ -2828,15 +2796,11 @@ C*XSAVE       NET SFC SOLAR FLUX OPEN WATER FSGO (W/M2)    (${days} ${year_rtdia
 NEWNAM     FSGO" >> ic.xsave
         fi
 
-# ------------------------------------ monthly PCP over sea water and sea ice (israd)
+# ------------------------------------ monthly PCP over sea water and sea ice (israd >= istile)
 
         x="PCP"
         y="FARE"
-        if [ $nbinr -ne 1 ] ; then
-          echo "C* BINS       $nbinr" | ccc bins gs${x}${m} gs${x}${m}.2 ; mv gs${x}${m}.2 gs${x}${m}
-        fi
-
-        # spread fluxes over ocean portion of a grid cell
+#                                      spread over ocean portion of grid cell
         mlt gs${x}${m} gs${y}dio${m} gs${x}${m}i
         mlt gs${x}${m} gs${y}dwo${m} gs${x}${m}w
 
@@ -2857,25 +2821,24 @@ NEWNAM      PCP
 C*XSAVE       PRECIPITATION OVER OPEN WATER (MM/DAY)       (${days} ${year_rtdiag_start}-${year})
 NEWNAM      PCP" >> ic.xsave
 
-# ------------------------------------ monthly QFS over sea water and sea ice (QFSO/QFSI) (israd)
+# ------------------------------------ monthly QFSO/QFSI over sea water and sea ice (isbeg >= istile)
 
         x="QFSI" # evaporation flux over sea ice
         y="QFSO" # evaporation flux over sea water
         z="FARE" # fractional areas
         if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
-
-        # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
-        mlt gs${y}${m} gs${z}wo${m} gs${y}${m}w
+#                                      spread over ocean portion of grid cell
+        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
+        mlt gs${y}${m} gs${z}bwo${m} gs${y}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
         timavg gs${y}${m}w tgs${y}${m}w
-#                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}${m}i tgs${x}${m}i.1 ; mv tgs${x}${m}i.1 tgs${x}${m}i
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${y}${m}w tgs${y}${m}w.1 ; mv tgs${y}${m}w.1 tgs${y}${m}w
 #                                      ocean mean
         globavg tgs${x}${m}i _ gtgs${x}${m}io ocean_frac
         globavg tgs${y}${m}w _ gtgs${y}${m}wo ocean_frac
+#                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
+        echo "C*XLIN        86400." | ccc xlin gtgs${x}${m}io gtgs${x}${m}io.1 ; mv gtgs${x}${m}io.1 gtgs${x}${m}io
+        echo "C*XLIN        86400." | ccc xlin gtgs${x}${m}wo gtgs${x}${m}wo.1 ; mv gtgs${x}${m}wo.1 gtgs${x}${m}wo
 
         rtdlist="$rtdlist gtgs${x}${m}io gtgs${y}${m}wo"
         echo "C*XFIND       EVAPORATION OVER SEAICE (MM/DAY)             (${days} ${year_rtdiag_start}-${yearm1})
@@ -2886,14 +2849,13 @@ C*XSAVE       EVAPORATION OVER OPEN WATER (MM/DAY)         (${days} ${year_rtdia
 NEWNAM      QFS" >> ic.xsave
         fi
 
-# ------------------------------------ monthly HFLI (isbeg)
+# ------------------------------------ monthly HFLI (isbeg >= istile)
 
         x="HFLI" # heat flux over sea ice
         z="FARE" # fractional areas
         if [ -s gs${x}${m} -a -s gs${z}${m} ] ; then
-
-        # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
+#                                      spread over ocean portion of grid cell
+        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
 
         timavg gs${x}${m}i tgs${x}${m}i
 #                                      ocean mean
@@ -2905,20 +2867,19 @@ NEWNAM      QFS" >> ic.xsave
 NEWNAM     HFLI" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BWGI (isbeg)
+# ------------------------------------ monthly BWGI (isbeg >= istile)
 
         x="BWGI" # freshwater flux P-E over sea ice
         z="FARE" # fractional areas
         if [ -s gs${x}${m} -a -s gs${z}${m} ] ; then
-
-        # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
+#                                      spread over ocean portion of grid cell
+        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
 
         timavg gs${x}${m}i tgs${x}${m}i
 #                                      ocean mean
         globavg tgs${x}${m}i _ gtgs${x}${m}io ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}${m}io gtgs${x}${m}io.1 ; mv gtgs${x}${m}io.1 gtgs${x}${m}io
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}${m}io gtgs${x}${m}io.1 ; mv gtgs${x}${m}io.1 gtgs${x}${m}io
 
         rtdlist="$rtdlist gtgs${x}${m}io"
         echo "C*XFIND       NET SFC WATER FLUX SEAICE BWGI (MM/DAY)      (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
@@ -2926,20 +2887,19 @@ NEWNAM     HFLI" >> ic.xsave
 NEWNAM     BWGI" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BWGO (isbeg)
+# ------------------------------------ monthly BWGO (isbeg >= istile)
 
         y="BWGO" # freshwater flux P-E over ocean
         z="FARE" # fractional areas
         if [ -s gs${y}${m} -a -s gs${z}${m} ] ; then
-
-        # spread fluxes over ocean portion of a grid cell
-        mlt gs${y}${m} gs${z}wo${m} gs${y}${m}w
+#                                      spread over ocean portion of grid cell
+        mlt gs${y}${m} gs${z}bwo${m} gs${y}${m}w
 
         timavg gs${y}${m}w tgs${y}${m}w
 #                                      ocean mean
         globavg tgs${y}${m}w _ gtgs${y}${m}wo ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${y}${m}wo gtgs${y}${m}wo.1 ; mv gtgs${y}${m}wo.1 gtgs${y}${m}wo
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${y}${m}wo gtgs${y}${m}wo.1 ; mv gtgs${y}${m}wo.1 gtgs${y}${m}wo
 
         rtdlist="$rtdlist gtgs${y}${m}wo"
         echo "C*XFIND       NET SFC WATER FLUX OPEN WATER BWGO (MM/DAY)  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
@@ -3641,7 +3601,7 @@ NEWNAM      GTT" >> ic.xsave_ann
         x="PCP"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
         globavg tgs${x} _ gtgs${x}g
 #                                      land
@@ -3710,7 +3670,7 @@ NEWNAM      PCP" >> ic.xsave_ann
         x="PCP"
         timmax gs${x}01 tgs${x}max gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}max tgs${x}max.1 ; mv tgs${x}max.1 tgs${x}max
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}max tgs${x}max.1 ; mv tgs${x}max.1 tgs${x}max
 #                                      global
         globavg tgs${x}max _ gtgs${x}maxg
 #                                      land
@@ -3749,7 +3709,7 @@ NEWNAM      PCP" >> ic.xsave_ann
         x="PCPC"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
         globavg tgs${x} _ gtgs${x}g
 #                                      land
@@ -3788,7 +3748,7 @@ NEWNAM     PCPC" >> ic.xsave_ann
         x="PCPN"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
         globavg tgs${x} _ gtgs${x}g
 #                                      land
@@ -3876,9 +3836,9 @@ NEWNAM     PCPN" >> ic.xsave_ann
         timavg gs${x}L01 tgs${x}L _ _ gs${x}L02 gs${x}L03 gs${x}L04 gs${x}L05 gs${x}L06 gs${x}L07 gs${x}L08 gs${x}L09 gs${x}L10 gs${x}L11 gs${x}L12
         timavg gs${x}O01 tgs${x}O _ _ gs${x}O02 gs${x}O03 gs${x}O04 gs${x}O05 gs${x}O06 gs${x}O07 gs${x}O08 gs${x}O09 gs${x}O10 gs${x}O11 gs${x}O12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}  tgs${x}.1  ; mv tgs${x}.1  tgs${x}
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}L tgs${x}L.1 ; mv tgs${x}L.1 tgs${x}L
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x}O tgs${x}O.1 ; mv tgs${x}O.1 tgs${x}O
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}  tgs${x}.1  ; mv tgs${x}.1  tgs${x}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}L tgs${x}L.1 ; mv tgs${x}L.1 tgs${x}L
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x}O tgs${x}O.1 ; mv tgs${x}O.1 tgs${x}O
 #                                      global
         globavg tgs${x} _ gtgs${x}g
 #                                      land
@@ -3932,7 +3892,7 @@ NEWNAM      QFS" >> ic.xsave_ann
         x="ROF"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      land
         globavg tgs${x} _ gtgs${x}l tland_frac
 #                                      land only
@@ -3974,7 +3934,7 @@ NEWNAM      ROF" >> ic.xsave_ann
 #                                      ocean
         globavg tgs${x} _ gtgs${x}o ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}o gtgs${x}o.1 ; mv gtgs${x}o.1 gtgs${x}o
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}o gtgs${x}o.1 ; mv gtgs${x}o.1 gtgs${x}o
 
         rtdlist_ann="$rtdlist_ann gtgs${x}o"
         echo "C*XFIND       RIVER DISCHARGE (MM/DAY)                     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -4707,8 +4667,8 @@ NEWNAM     FSGO" >> ic.xsave_ann
         globavg tgs${x}i _ gtgs${x}io ocean_frac
         globavg tgs${x}w _ gtgs${x}wo ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}io gtgs${x}io.1 ; mv gtgs${x}io.1 gtgs${x}io
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}wo gtgs${x}wo.1 ; mv gtgs${x}wo.1 gtgs${x}wo
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}io gtgs${x}io.1 ; mv gtgs${x}io.1 gtgs${x}io
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}wo gtgs${x}wo.1 ; mv gtgs${x}wo.1 gtgs${x}wo
 
         rtdlist_ann="$rtdlist_ann gtgs${x}io gtgs${x}wo"
         echo "C*XFIND       PRECIPITATION OVER SEAICE (MM/DAY)           (ANN ${year_rtdiag_start}-${yearm1})
@@ -4729,8 +4689,8 @@ NEWNAM      PCP" >> ic.xsave_ann
         globavg tgs${x}i _ gtgs${x}io ocean_frac
         globavg tgs${x}w _ gtgs${x}wo ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}io gtgs${x}io.1 ; mv gtgs${x}io.1 gtgs${x}io
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}wo gtgs${x}wo.1 ; mv gtgs${x}wo.1 gtgs${x}wo
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}io gtgs${x}io.1 ; mv gtgs${x}io.1 gtgs${x}io
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}wo gtgs${x}wo.1 ; mv gtgs${x}wo.1 gtgs${x}wo
 
         rtdlist_ann="$rtdlist_ann gtgs${x}io gtgs${x}wo"
         echo "C*XFIND       EVAPORATION OVER SEAICE (MM/DAY)             (ANN ${year_rtdiag_start}-${yearm1})
@@ -4763,7 +4723,7 @@ NEWNAM     HFLI" >> ic.xsave_ann
 #                                      ocean mean
         globavg tgs${x}i _ gtgs${x}io ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${x}io gtgs${x}io.1 ; mv gtgs${x}io.1 gtgs${x}io
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${x}io gtgs${x}io.1 ; mv gtgs${x}io.1 gtgs${x}io
 
         rtdlist_ann="$rtdlist_ann gtgs${x}io"
         echo "C*XFIND       NET SFC WATER FLUX SEAICE BWGI (MM/DAY)      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -4779,7 +4739,7 @@ NEWNAM     BWGI" >> ic.xsave_ann
 #                                      ocean mean
         globavg tgs${y}w _ gtgs${y}wo ocean_frac
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin gtgs${y}wo gtgs${y}wo.1 ; mv gtgs${y}wo.1 gtgs${y}wo
+        echo "C*XLIN        86400.0" | ccc xlin gtgs${y}wo gtgs${y}wo.1 ; mv gtgs${y}wo.1 gtgs${y}wo
 
         rtdlist_ann="$rtdlist_ann gtgs${y}wo"
         echo "C*XFIND       NET SFC WATER FLUX OPEN WATER BWGO (MM/DAY)  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -4841,7 +4801,7 @@ NEWNAM      RES" >> ic.xsave_ann
         if [ -s gs${x}01 ] ; then
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
 #                                      convert kg/m2/s or mm/s to mm/day by multiplying with 60x60x24=86400
-        echo "C*XLIN        86400.       0.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
+        echo "C*XLIN        86400.0" | ccc xlin tgs${x} tgs${x}.1 ; mv tgs${x}.1 tgs${x}
 #                                      global
         globavg tgs${x} _ gtgs${x}g
 #                                      ocean
@@ -6380,7 +6340,7 @@ NEWNAM     CLAI" >> ic.xsave
 
 # ************************************ Land Carbon annual section
 
-	if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
+        if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
 
 # ------------------------------------ CVEG year end vegetation
 
