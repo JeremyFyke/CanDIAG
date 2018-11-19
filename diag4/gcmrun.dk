@@ -73,11 +73,6 @@ if [ $production -eq 1 ]; then
         # Start by assuming all exist
         ALLEXIST=1
 
-        # run fetch for super repo and submodules to be sure the local
-        #   repo has the most up to date information
-        git fetch --all > /dev/null 2>&1
-        git submodule foreach --recursive "git fetch --all" > /dev/null 2>&1
-
         # Make sure the user hasn't changed the remote name of the main repo
         REMOTE=`git remote -v | grep "${CANESM_REPO}" | head -1 | awk '{print $1}'`
 
@@ -96,9 +91,10 @@ if [ $production -eq 1 ]; then
             REPO_DIR="${CCRNSRC}/CanESM/${MODULE}"
             cd $REPO_DIR
             HASH=`git rev-parse HEAD`
-            RMTS_WTH_HSH=`git branch -r --contains ${HASH}`
+            RMTS_WTH_HSH=`git branch -r --contains ${HASH} | grep "origin/" || :`
             if [[ -z "$RMTS_WTH_HSH" ]]; then
-                printf "${MODULE} hash ${HASH}\n \t not found in remote!\n"
+                printf "${MODULE} hash ${HASH}\n \t not found in origin!\n"
+                printf "\t (Assumed to be the CanESM submodule)\n" 
                 ALLEXIST=0
             fi
             MODHASHES[$counter]=$HASH
@@ -138,6 +134,8 @@ if [ $production -eq 1 ]; then
     fi
 
     cd $TMP_WRK_DIR
+    echo "EXIT"
+    exit 1
 fi
 
 pakrs=${pakrs:='pakrs2'}
