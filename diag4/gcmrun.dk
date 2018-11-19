@@ -134,8 +134,6 @@ if [ $production -eq 1 ]; then
     fi
 
     cd $TMP_WRK_DIR
-    echo "EXIT"
-    exit 1
 fi
 
 pakrs=${pakrs:='pakrs2'}
