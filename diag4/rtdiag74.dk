@@ -6112,7 +6112,6 @@ NEWNAM     VS${iCO2}" >> ic.xsave_ann
 
         fi # $m -eq $mon1
 
-
 # ------------------------------------ monthly global mass of CO2 tracer
 
         if [ -n "$iCO2" ] ; then
@@ -6150,7 +6149,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave
 
         if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
 
-# ------------------------------------ global CO2 burden end of year (Dec 31) daily mean
+# ------------------------------------ global CO2 burden end of year, daily mean
 
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
@@ -6166,7 +6165,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave
         echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VI${iCO2}" >> ic.xsave_ann
 
-# ------------------------------------ global CO2 burden end of year sampled
+# ------------------------------------ global CO2 burden end of year, sampled
 
         if [ -n "$iCO2" ] ; then
         x="VS${iCO2}"
