@@ -4,17 +4,15 @@ jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 
 cat > Execute_Script <<'end_of_script'
 
-crnt_year=`echo $year | awk '{printf "%04d",$1}'`
-crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
-run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
-tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
-
 # ---------------------------------- Perform code checks
 
+event_year=`echo $year | awk '{printf "%04d",$1}'`
+event_mon=`echo $mon | awk '{printf "%02d",$1}'`
 [ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
-strict_check $flgs $runid model-run-${crnt_year}m${crnt_monthd}
+strict_check $flgs $runid model-run-${event_year}m${event_mon}
 
-# save environment and jobstring
+
+exit 1
 
 #-----------------------------------
 
@@ -174,13 +172,10 @@ if [ -z "$cmd_runx" ] ; then
   echo $cmd_runx > prunsc
 fi
 
-#--------------------------------------------------------
-# MOVED TO TOP - DELETE IF THINGS WORK
-#crnt_year=`echo $year | awk '{printf "%04d",$1}'`
-#crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
-#run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
-#tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
-#--------------------------------------------------------
+crnt_year=`echo $year | awk '{printf "%04d",$1}'`
+crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
+run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
+tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
 
 #  ----------------------------------- Loop over number of months.
 
@@ -326,6 +321,12 @@ fi
 
 touch PHYS_PARM
 save  PHYS_PARM ${model_rs}PHYS_PARM
+
+# save environment and jobstring
+cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
+env > ${model_rs}env
+save ${model_rs}jobstring ${model_rs}jobstring
+save ${model_rs}env ${model_rs}env
 
 ##############################################################
 # create and submit diagnostic job to frontend at the year end
