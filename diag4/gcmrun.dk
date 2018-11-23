@@ -11,9 +11,6 @@ event_mon=`echo $mon | awk '{printf "%02d",$1}'`
 [ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
 strict_check $flgs $runid model-run-${event_year}m${event_mon}
 
-
-exit 1
-
 #-----------------------------------
 
 pakrs=${pakrs:='pakrs2'}
