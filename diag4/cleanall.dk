@@ -14,7 +14,7 @@ if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:=
 #                                      remove splitted variables
 .     delsplt.cdk
 
-    if [ "$nocleanup" = "on" ] ; then
+    if [ "$nocleanup" != "off" ] ; then
 #                                      remove gridded pressure level files
 .     deletgps.cdk
 #                                      remove spectral pressure level files
