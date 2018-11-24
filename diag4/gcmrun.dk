@@ -372,9 +372,9 @@ fi
 
 # move jobs to post_jobs subdirectory
 postdir=post_jobs
-mkdir -p $postdir
 mv $fout $fdiag $postdir/.
-fi
+
+fi # $current_month -eq $month_end
 
 end_of_script
 

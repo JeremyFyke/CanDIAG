@@ -2094,14 +2094,14 @@ rm -rf $pwd/tmp.tmstats.dk ; mkdir -p $pwd/tmp.tmstats.dk ; cd $pwd/tmp.tmstats.
 cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.tmstats.dk
 #========= tmstats.dk end =====================================
 
-#========= daily_cmip5.dk start ===================================
-rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.daily_cmip5.dk ; cp $pwd/Input_Cards .
+#========= daily_cmip6.dk start ===================================
+rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.daily_cmip6.dk ; cp $pwd/Input_Cards .
 
 #  Phase out disabling the trap in optional processing of 
 #  daily cm variables via "cmfiles.cdk" call.
 #  
 #
-#                  daily_cmip5          sk,dy - Nov 21/13 - fm
+#                  daily_cmip6          sk,dy - Nov 21/13 - fm
 #  -----------------------------------  extract (sub) daily data from 
 #                                       the selected fields in gs and 
 #                                       cm files
@@ -2115,19 +2115,16 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
 #      suffix=gs
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs 
 #      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  
-#      gc wgf wgl gt sno sicn sic
+#      wgf wgl gt sno 
+#      sicn sic
 #      pmsl
-#
-#      suffix=cm
-#      sst sst2 hblm uice vice
 #
 #    output variables:
 #      suffix=dd  
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
 #      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla
-#      gc (at 00Z) wgfl (=wgf+wgl at 1st layer) gt sno sicn sic
+#      wgfl (=wgf+wgl at 1st layer) gt sno sicn sic
 #      pmsl
-#      sst sst2 hblm uice vice
 #
 #  tier 2 - (sub)daily 3D variables on pressure levels
 #           extracted for some runs/periods
@@ -2149,29 +2146,29 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
 #  ----------------------------------- end of the head comments
 #
 #
-#     if [ $daily_cmip5_tiers -eq 0 ] ; then
+#     if [ $daily_cmip6_tiers -eq 0 ] ; then
 #       exit
 #     fi
 
 #   ---------------------------------- check some variables
 
     if [ -z "$year_offset" ] ; then
-      echo "ERROR in daily_cmip5.dk: undefined variable year_offset"
+      echo "ERROR in daily_cmip6.dk: undefined variable year_offset"
       exit 1
     fi
     if [ -z "$delt" ] ; then
-      echo "ERROR in daily_cmip5.dk: undefined variable delt"
+      echo "ERROR in daily_cmip6.dk: undefined variable delt"
       exit 1
     fi
     yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
     deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
 
-    if [ -z "$daily_cmip5_tiers" ] ; then
+    if [ -z "$daily_cmip6_tiers" ] ; then
 
 #  ----------------------------------- set default daily tiers, 
 #                                      if not defined
 
-      daily_cmip5_tiers="1" # 2-D vars
+      daily_cmip6_tiers="1" # 2-D vars
     fi
 
 #  ----------------------------------- prepare input cards 
@@ -2179,11 +2176,23 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL       YYYYMMDD" > ic.tstep_model
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL       YYYYMMDD" > ic.tstep_accmodel
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
-    echo "C*BINSML      4         1" > ic.binsml
+
+    binisrad=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    binisgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    binisbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    if [ $binisgg -lt $binisbeg ] ; then
+      binistile="$binisgg
+    else
+      binistile="$binisgg
+    fi
+    echo "C*BINSML  $binisrad         1" > ic.binsml.israd
+    echo "C*BINSML  $binisgg         1" > ic.binsml.isgg
+    echo "C*BINSML  $binisbeg         1" > ic.binsml.isbeg
+    echo "C*BINSML  $binistile         1" > ic.binsml.istile
 
 # ------------------------------------ access gs file
 
-    if [ "$daily_cmip5_tiers" != "0" ] ; then
+    if [ "$daily_cmip6_tiers" != "0" ] ; then
 
 .     ggfiles.cdk
 
@@ -2197,7 +2206,7 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
 #                                             for some runs/periods
 #                                      Also, if gssave=on, (sub)daily 3D 
 #                                      variables on model levels are selected.
-    for tier in $daily_cmip5_tiers ; do
+    for tier in $daily_cmip6_tiers ; do
 
       if [ $tier -eq 1 ] ; then
 
@@ -2227,7 +2236,7 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
 
 # ------------------------------------ sampled gs variables 
 
-        vars="gc wgf wgl gt sno sicn sic"
+        vars="wgf wgl gt sno sicn sic"
         VARS=`fmtselname ${vars}`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
 
@@ -2236,11 +2245,6 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
         access  pmsl ${flabel}_pmsl
 
 # ------------------------------------ process some variables
-#                                      select 00Z from gc
-        rsplit gc gc1 gc2 gc3 gc4
-        mv gc1 gc
-        rm gc2 gc3 gc4
-        vars="gc"
 #                                      compute first layer daily wgf+wgl
         echo "C*SELLEV      1    1" > ic.sellev1
         sellev wgf wgf1 input=ic.sellev1
@@ -2249,8 +2253,13 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
         echo "C*NEWNAM   WGFL" | ccc newnam wgfl wgfl.1 ; mv wgfl.1 wgfl
         release wgf wgl wgf1 wgl1
 #                                      bin daily
-        for v in pmsl wgfl gt sno sicn sic ; do
-          binsml $v $v.d input=ic.binsml
+        for v in pmsl wgfl gt sno ; do
+          binsml $v $v.d input=ic.binsml.isgg
+          mv $v.d $v
+          vars="$vars $v"
+        done
+        for v in sicn sic ; do
+          binsml $v $v.d input=ic.binsml.istile
           mv $v.d $v
           vars="$vars $v"
         done
@@ -2266,36 +2275,6 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
                " >> ic.xsave
           fi
         done
-
-# ------------------------------------ daily cm variables
-
-        access CmCheck ${model1}cm nocp na
-        if [ -s "./CmCheck" ] ; then
-         release CmCheck
-.        cmfiles.cdk  
-        else
-         release CmCheck
-        fi
-
-        if [ -s npakcm ] ; then
-        vars="sst sst2 hblm uice vice"
-        VARS=`fmtselname $vars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakcm $vars
-        set -e
-
-        for v in $vars ; do
-          if [ -s $v ] ; then
-            V=`echo $v | tr 'a-z' 'A-Z'`
-            mv $v cm$v
-#                                      accumulate variable list
-            vars_all="$vars_all cm$v"
-#                                      accumulate xsave input card
-            echo "C*XSAVE       $V
-               " >> ic.xsave
-          fi
-        done
-        fi
 
 # ------------------------------------ xsave
 
@@ -2354,7 +2333,7 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
           sellev $v $v.l input=ic.sellev
           mv $v.l $v
 #                                      bin daily
-          binsml $v $v.d input=ic.binsml
+          binsml $v $v.d input=ic.binsml.isgg
 #                                      relabel time step
           tstep $v.d $v.t input=ic.tstep_model
 #                                      accumulate xsave input card
@@ -2425,7 +2404,7 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
 
         save old ${flabel}dp
       fi # tier=2
-    done # daily_cmip5_tiers
+    done # daily_cmip6_tiers
 
 # ------------------------------------ (sub)daily on model levels
 
@@ -2478,8 +2457,8 @@ rm -rf $pwd/tmp.daily_cmip5.dk ; mkdir -p $pwd/tmp.daily_cmip5.dk ; cd $pwd/tmp.
     fi # gssave=on
 
 
-cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.daily_cmip5.dk
-#========= daily_cmip5.dk end =====================================
+cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.daily_cmip6.dk
+#========= daily_cmip6.dk end =====================================
 
 #========= cleanall.dk start ===================================
 rm -rf $pwd/tmp.cleanall.dk ; mkdir -p $pwd/tmp.cleanall.dk ; cd $pwd/tmp.cleanall.dk ; cp $pwd/Input_Cards .
