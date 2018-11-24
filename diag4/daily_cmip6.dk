@@ -30,7 +30,8 @@ cat > Execute_Script <<'end_of_script'
 #      suffix=dd  
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
 #      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla
-#      wgfl (=wgf+wgl at 1st layer) gt sno sicn sic
+#      wgfl (=wgf+wgl at 1st layer) gt sno 
+#      sicn sic
 #      pmsl
 #
 #  tier 2 - (sub)daily 3D variables on pressure levels
@@ -160,6 +161,7 @@ cat > Execute_Script <<'end_of_script'
         echo "C*NEWNAM   WGFL" | ccc newnam wgfl wgfl.1 ; mv wgfl.1 wgfl
         release wgf wgl wgf1 wgl1
 #                                      bin daily
+        vars=""
         for v in pmsl wgfl gt sno ; do
           binsml $v $v.d input=ic.binsml.isgg
           mv $v.d $v
