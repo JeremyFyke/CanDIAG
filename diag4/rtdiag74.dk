@@ -6216,13 +6216,8 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
 # ------------------------------------ annual max/min global surface CO2 MMR (for monthly means)
 
         x="XL${iCO2}"
-        timmax gtgs${x}01 gtmax gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
-        timmin gtgs${x}01 gtmin gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
-#                                      convert  surface CO2 MMR to PPMV
-#                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
-#                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
-        echo "C*XLIN    658409.076" | ccc xlin gtmax gtgs${x}max
-        echo "C*XLIN    658409.076" | ccc xlin gtmin gtgs${x}min
+        timmax gtgs${x}01 gtgs${x}max gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
+        timmin gtgs${x}01 gtgs${x}min gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
 
         rtdlist_ann="$rtdlist_ann gtgs${x}max gtgs${x}min"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (MAX ${year_rtdiag_start}-${yearm1})
