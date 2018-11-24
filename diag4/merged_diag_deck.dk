@@ -2178,18 +2178,18 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL       YYYYMMDD" > ic.tstep_accmodel
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
 
-    binisrad=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
-    binisgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
-    binisbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
-    if [ $binisgg -lt $binisbeg ] ; then
-      binistile="$binisgg
+    bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    bins_isbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    if [ $isgg -lt $isbeg ] ; then
+      bins_istile="$bins_isgg
     else
-      binistile="$binisgg
+      bins_istile="$bins_isbeg
     fi
-    echo "C*BINSML  $binisrad         1" > ic.binsml.israd
-    echo "C*BINSML  $binisgg         1" > ic.binsml.isgg
-    echo "C*BINSML  $binisbeg         1" > ic.binsml.isbeg
-    echo "C*BINSML  $binistile         1" > ic.binsml.istile
+    echo "C*BINSML  $bins_israd         1" > ic.binsml.israd
+    echo "C*BINSML  $bins_isgg         1" > ic.binsml.isgg
+    echo "C*BINSML  $bins_isbeg         1" > ic.binsml.isbeg
+    echo "C*BINSML  $bins_istile         1" > ic.binsml.istile
 
 # ------------------------------------ access gs file
 
