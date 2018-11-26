@@ -371,8 +371,13 @@ else
 fi
 
 # move jobs to post_jobs subdirectory
-ssh $dest "cd $WRK_DIR ; mv $fout $fdiag post_jobs/." && status=$? || status=$?
+mv $fout $fdiag $CCRNSRC/post_jobs/. && status=$? || status=$?
 echo status=$status
+if [ $status -ne 0 ] ; then
+  # failed to move
+  echo "Warning: hostname=`hostname`. Failed to move $fout $fdiag to $CCRNSRC/post_jobs/." > $HOME/.queue/${fout}_warning_failed_to_move
+  ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
+fi
 
 fi # $current_month -eq $month_end
 
