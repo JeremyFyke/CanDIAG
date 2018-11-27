@@ -330,6 +330,7 @@ fout=make_diag_job_${runid}_${year}
 diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 
 # modify some parameters in make_diag_job_${runid}
+rm -f $fout
 cat $finp | sed \
  -e "s/^start\=[0-9]\+/start\=$start_year:$run_start_month/" \
  -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
@@ -370,10 +371,15 @@ else
 fi
 
 # move jobs to post_jobs subdirectory
-postdir=post_jobs
-mkdir -p $postdir
-mv $fout $fdiag $postdir/.
+mv $fout $fdiag $CCRNSRC/post_jobs/. && status=$? || status=$?
+echo status=$status
+if [ $status -ne 0 ] ; then
+  # failed to move
+  echo "Warning: hostname=`hostname`. Failed to move $fout $fdiag to $CCRNSRC/post_jobs/." > $HOME/.queue/${fout}_warning_failed_to_move
+  ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
 fi
+
+fi # $current_month -eq $month_end
 
 end_of_script
 
