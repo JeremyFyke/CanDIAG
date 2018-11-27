@@ -3,6 +3,7 @@
 #                  gcmpak              SK - NOV 27/17 - FM ------------gcmpak
 #  ----------------------------------- Save model files (without repacking)
 
+#  ------------------------------- Save OUTGCM (gs and ss)
 if [ -s OUTGCM_1 ] ; then
   # If OUTGCM_1 exists, parallel option is activated
   mkdir OUTGCM
@@ -17,7 +18,7 @@ else
   release OUTGCM
 fi
 
-# save OUTINV file (time invariant fields)
+#  ------------------------------- Save OUTINV (invariant)
 if [ -s OUTINV_1 ] ; then
   # If OUTINV_1 exists, parallel option is activated
   mkdir OUTINV
@@ -31,12 +32,27 @@ else
   release OUTINV
 fi
 
+#  ------------------------------- Save OUT3HR (3-hourly)
+if [ -s OUT3HR_1 ] ; then
+  # If OUT3HR_1 exists, parallel option is activated
+  mkdir OUT3HR
+  mv $OUT3HR_List OUT3HR/.
+  echo "$OUT3HR_List" > OUT3HR/OUT3HR_List
+  touch -r OUT3HR/OUT3HR_1 OUT3HR
+  save    OUT3HR ${model}3hr
+  rm -rf  OUT3HR
+else
+  # save OUT3HR file
+  save    OUT3HR ${model}3hr
+  release OUT3HR
+fi
+
 #  ------------------------------- Save PAR file
 cp PAR  PARSAVE
 save    PARSAVE ${model_rs}par
 release PARSAVE
 
-# save "tnd" file
+#  ------------------------------- Save OUTEND (tendencies)
 if [ -s OUTEND_1 ] ; then
   # If OUTEND_1 exists, parallel option is activated
   mkdir OUTEND
@@ -50,13 +66,14 @@ elif [ -s OUTEND ] ; then
   release OUTEND
 fi
 
+#  ------------------------------- Save FIZSS
 # save "fiz" file
 if [ -s FIZSS ] ; then
   save    FIZSS ${model}fiz
   release FIZSS
 fi
 
-# save "tm" file
+#  ------------------------------- Save OUTTM (CTEM)
 if [ -s OUTTM_1 ] ; then
   # If OUTTM_1 exists, parallel option is activated
   mkdir OUTTM

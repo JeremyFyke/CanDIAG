@@ -35,8 +35,8 @@ if [ "x$use_canom4" = "xon" ]; then if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC
       fix77 $i.f
 
       $F77_ocn -c $QSRC $PROF $i.f ; fi
-     done ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then set +e ; echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; set +e ; $F77_ocn -c $QSRC $PROF $DrvlSC_lst " | ssh $HDNODE 'bash -l' ; set -e  ; fi
-     if [ -s "../ocean_sub.F" ] ; then ln -s -f  ../ocean_sub.F ocean_sub.F ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_ocn -c $QSRC $PROF ocean_sub.F" | ssh $HDNODE 'bash -l' ; else $F77_ocn -c $QSRC $PROF ocean_sub.F ; fi ; ls -ld ocean_sub* ; mv ocean_sub.o ../ocean_sub.o ; ocean_sub='../ocean_sub.o' ; fi ; if [ -s "../model_sub.F" ] ; then ln -s -f ../model_sub.F model_sub.F ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_ocn -c $QSRC $PROF model_sub.F" | ssh $HDNODE 'bash -l' ; else $F77_ocn -c $QSRC $PROF model_sub.F ; fi ; ls -ld model_sub* ; mv model_sub.o ../model_sub.o ; model_sub='../model_sub.o' ; fi ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn" | ssh $HDNODE 'bash -l' ; else $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn ; fi
+     done ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then set +e ; echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; set +e ; $F77_ocn -c $QSRC $PROF $DrvlSC_lst " | ssh $HDNODE 'bash -l' ; set -e  ; fi
+     if [ -s "../ocean_sub.F" ] ; then ln -s -f  ../ocean_sub.F ocean_sub.F ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; $F77_ocn -c $QSRC $PROF ocean_sub.F" | ssh $HDNODE 'bash -l' ; else $F77_ocn -c $QSRC $PROF ocean_sub.F ; fi ; ls -ld ocean_sub* ; mv ocean_sub.o ../ocean_sub.o ; ocean_sub='../ocean_sub.o' ; fi ; if [ -s "../model_sub.F" ] ; then ln -s -f ../model_sub.F model_sub.F ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; $F77_ocn -c $QSRC $PROF model_sub.F" | ssh $HDNODE 'bash -l' ; else $F77_ocn -c $QSRC $PROF model_sub.F ; fi ; ls -ld model_sub* ; mv model_sub.o ../model_sub.o ; model_sub='../model_sub.o' ; fi ; if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn" | ssh $HDNODE 'bash -l' ; else $F77_ocn $QSRC $PROF ${ocean_sub} *.o ${model_sub} -o OB $HORNEL $LOMODEL_ver_ocn $LOCOMM_ocn ; fi
      cp OB .. 
      cd ..
 
@@ -63,9 +63,9 @@ if [ "x$use_canom4" = "xon" ]; then if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC
     cd ..
 
 # Compile MPI subroutines Recv_fld and Send_Fld
-    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -c msglib.f" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -c msglib.f ; fi
+    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -c msglib.f" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -c msglib.f ; fi
 # Build AGCM executable.
     if [ -s "CPP_I" -a -s "Hold_CPP_I" ] ; then mv Hold_CPP_I CPP_I ; fi
-    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -o AB source.o msglib.o $FLAKESO $HORNEL $LOMODEL_ver $LOCOMM" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -o AB source.o msglib.o $FLAKESO $HORNEL $LOMODEL_ver $LOCOMM ; fi ; fi
+    if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; $F77 $QSRC $PROF -o AB source.o msglib.o $FLAKESO $HORNEL $LOMODEL_ver $LOCOMM" | ssh $HDNODE 'bash -l' ; else $F77 $QSRC $PROF -o AB source.o msglib.o $FLAKESO $HORNEL $LOMODEL_ver $LOCOMM ; fi ; fi
     if [ -n "$unset_TMPDIR" -a "$unset_TMPDIR" = 'yes' ] ; then unset TMPDIR ; unset unset_TMPDIR ; fi
 # ========================================================================

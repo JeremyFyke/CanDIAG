@@ -76,7 +76,7 @@ cd $FLcwd
 
 # set -x
  if [ "$OS" = 'Linux' -a "$SITE_ID" = 'DrvlSC' ] ; then
-  echo "cd `pwd` ; export CRAY_ADD_RPATH=yes ; $F77_flake $QSRC $PROF -c flakes_src.f90" | ssh $HDNODE 'bash -l'
+  echo "cd `pwd` ; . $CCRNSRC/generic/env_setup_file || : ; export CRAY_ADD_RPATH=yes ; $F77_flake $QSRC $PROF -c flakes_src.f90" | ssh $HDNODE 'bash -l'
  else
   $F77_flake $QSRC $PROF -c flakes_src.f90
  fi

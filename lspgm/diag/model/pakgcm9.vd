@@ -5,6 +5,7 @@ C    2           TAPE1=OUTGCM,TAPE21=NPAKSS,TAPE22=NPAKGS,TAPE23=NPAKEN,
 C    3                                                     TAPE6=OUTPUT)                                                            
 C     ------------------------------------------------------------------        J2                                                  
 C                                                                               J2                                                  
+C     NOV 11/18 - S.KHARIN (DO NO PRINT IBUF IF NO RECORDS ARE FOUND).          J2
 C     JUL 24/13 - K.VONSALZEN (USE NPACK=1 FOR "PLA" VARIABLES, AND CHANGE      J2
 C                              DEFAULT NPACK=4 TO NPACK=2)                      J2
 C     JUL 24/13 - K.VONSALZEN PREVIOUS VERSION PAKGCM8.
@@ -304,7 +305,7 @@ C     *********************************************************
                                                                                                                                     
       WRITE(6,6010) NRECS                                                                                                           
       DO N=1,NKIND                                                                                                                  
-        WRITE(6,6030) (IBUFS(I,N),I=1,8)                                                                                            
+        IF(NREC(N).GT.0)WRITE(6,6030) (IBUFS(I,N),I=1,8)                                                                            
         WRITE(6,6020) KT(N),NREC(N)                                                                                                 
       ENDDO                                                                                                                         
       CALL                                         XIT('PAKGCM9',0)                                                                 
