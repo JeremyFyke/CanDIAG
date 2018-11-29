@@ -8,10 +8,6 @@ cat > Execute_Script <<'end_of_script'
 #                  gcmpak              SK - FEB 01/18 ----- ------------ gcmpak
 #  ----------------------------------- Repack gcm,inv/par to gs and ss files
 
-echo phys_nodex=$phys_nodex
-echo nnodex=$nnodex
-echo nprocx=$nprocx
-
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
 pakgcm=${pakgcm:='pakgcm9'}
@@ -39,11 +35,8 @@ else
   mon_last=$mon_last12
 fi
 
-# access GCM model files
-release GCM INV PAR
-access  GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
-access  INV ${uxxx}_${runid}_${year}_m${mon}_inv
-access  PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
+# access PAR
+access PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
 
 # convert PAR to text
 bin2txt PAR parm.txt >/dev/null
@@ -52,527 +45,281 @@ eval `grep -m 1 " nlat=" parm.txt`
 eval `grep -m 1 " lonsl=" parm.txt`
 echo nlat=$nlat lonsl=$lonsl
 
+# access GCM model files
+access GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
+access INV ${uxxx}_${runid}_${year}_m${mon}_inv
+
 # access 3HR model files
-release 3HR
-access  3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
+access 3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
 
 # access CTEM model files
-release OTM
-access  OTM ${uxxx}_${runid}_${year}_m${mon}_otm na
-
-pwd=`pwd`
-
-# determine if parallel i/o is on
-if [ -d GCM ] ; then
-  parallel_io=on
-else
-  parallel_io=off
-fi
+access CTM ${uxxx}_${runid}_${year}_m${mon}_ctm na
 
 # INV (time invariant) file
 if [ "$parallel_io" = "on" ] ; then
-  # Join INV tiles.
-  cd $pwd/INV
-  joinpio${FLTEXTNSN} $pwd/OUTINV `cat OUTINV_List`
-  cd $pwd
-  ${pakrs}${FLTEXTNSN}  OUTINV inv
-  release OUTINV
+  ln -s INV/OUTINV${mon}_* .
+  joinpio${FLTEXTNSN} OUTINV OUTINV${mon}_*
 else
-  ${pakrs}${FLTEXTNSN}  INV inv
+  mv INV/OUTINV${mon} OUTINV
 fi
+${pakrs}${FLTEXTNSN} OUTINV inv
 
 # merge INV and PAR records
 joinup datadesc PAR inv
-release inv
 
-if [ $months_gcm -eq 1 ] ; then
-  #########################
-  # monthly model files
-  #########################
-
-  release gs ss
-  if [ "$parallel_io" = "on" ] ; then
-    # join GCM tiles
-    cd $pwd/GCM
-    joinpio${FLTEXTNSN} $pwd/OUTGCM `cat OUTGCM_List`
-    cd $pwd
-    ${pakgcm}${FLTEXTNSN} OUTGCM ss gs
-    rm OUTGCM
+######################
+# join GCM tiles
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
   else
-    ${pakgcm}${FLTEXTNSN} GCM ss gs
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
   fi
-
-  # merge data description and model output records
-  release newgs newss
-  xsave dummy datadesc gs newgs input=ic.xsave output=xsave.output &
-  xsave dummy datadesc ss newss input=ic.xsave output=xsave.output &
-  wait
-
-  # reset date
   if [ "$parallel_io" = "on" ] ; then
-    touch -r GCM/OUTGCM_0 newgs newss
+    { ln -s GCM/OUTGCM${m}_* . ; joinpio${FLTEXTNSN} GCM$m OUTGCM${m}_* && status=$? || status=$? ; echo $status > exit_status_joinpio_GCM_${m} ; } &
   else
-    touch -r GCM newgs newss
+    mv GCM/OUTGCM${m} GCM$m && status=$? || status=$? ; echo $status > exit_status_joinpio_GCM_${m}
+  fi
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_joinpio_GCM_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# repack
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  { ${pakgcm}${FLTEXTNSN} GCM$m ss$m gs$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_GCM_${m} ; } &
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_pakgcm_GCM_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# merge data description and model output records
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  xsave dummy datadesc gs$m newgs$m input=ic.xsave output=xsave.output &
+  xsave dummy datadesc ss$m newss$m input=ic.xsave output=xsave.output &
+done # months
+wait
+
+# reset time stamp
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    touch -r GCM/OUTGCM${m}_00 newgs$m newss$m
+  else
+    touch -r GCM/OUTGCM${m} newgs$m newss$m
   fi
 
   # save gs and ss files
-  save newgs ${uxxx}_${runid}_${year}_m${mon}_gs
-  save newss ${uxxx}_${runid}_${year}_m${mon}_ss
+  save newgs$m ${uxxx}_${runid}_${y}_m${m}_gs
+  save newss$m ${uxxx}_${runid}_${y}_m${m}_ss
+done
 
-  # 3HR files (if exist)
-  if [ -s $pwd/3HR ] ; then
-  release ss3h gs3h
-  if [ "$parallel_io" = "on" ] ; then
-    # join 3HR tiles
-    cd $pwd/3HR
-    joinpio${FLTEXTNSN} $pwd/OUT3HR `cat OUT3HR_List`
-    cd $pwd
-    ${pakgcm}${FLTEXTNSN} OUT3HR ss3h gs3h
-    rm OUT3HR
+######################
+# 3HR files (if exist)
+if [ -s 3HR ] ; then
+
+# join 3HR tiles
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
   else
-    ${pakgcm}${FLTEXTNSN} 3HR ss3h gs3h
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    { ln -s 3HR/OUT3HR${m}_* . ; joinpio${FLTEXTNSN} 3HR$m OUT3HR${m}_* && status=$? || status=$? ; echo $status > exit_status_joinpio_3HR_${m} ; } &
+  else
+    mv 3HR/OUT3HR${m} 3HR$m && status=$? || status=$? ; echo $status > exit_status_joinpio_3HR_${m}
+  fi
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_joinpio_3HR_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# repack
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  { ${pakgcm}${FLTEXTNSN} 3HR$m ss3h$m gs3h$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_3HR_${m} ; } &
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_pakgcm_3HR_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# transform ss3h to grids and merge with gs3h
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
   fi
 
-  # transform ss3h to grids and merge with gs3h
-  release new3h
-  if [ -s ss3h ] ; then
-    echo "COFAGG    $lonsl$nlat    0    2" | ccc cofagg ss3h gss3h
-    mkdir spltall_3h
-    cd spltall_3h
-    spltall ../gss3h
+  if [ -s ss3h$m ] ; then
+    echo "COFAGG    $lonsl$nlat    0    2" | ccc cofagg ss3h$m gss3h$m
+    mkdir spltall_3h_$m
+    cd spltall_3h_$m
+    spltall ../gss3h$m
     if [ -s LNSP ] ; then
-      # convert LNSP PS
-      expone LNSP SP
-      echo "C*NEWNAM     PS" | ccc newnam SP PS
-      rm -f LNSP SP
-      vars=`cat .VARTABLE | cut -c1-4 | sed 's/LNSP/  PS/'`
-      release $pwd/gss3h
-      cat $vars > $pwd/gss3h
-    fi
-    cd $pwd
-    # merge with other gridded fields
-    cat gss3h gs3h > new3h
-  else
-    mv gs3h new3h
-  fi
-
-  # reset date
-  if [ "$parallel_io" = "on" ] ; then
-    touch -r 3HR/OUT3HR_0 new3h
-  else
-    touch -r 3HR new3h
-  fi
-
-  # save 3h files
-  save new3h ${uxxx}_${runid}_${year}_m${mon}_3h
-  fi # ! -s 3HR
-
-  # CTEM files (if exist)
-  if [ -s $pwd/OTM ] ; then
-  release dummyss newtm
-  if [ "$parallel_io" = "on" ] ; then
-    # join OTM tiles
-    cd $pwd/OTM
-    joinpio${FLTEXTNSN} $pwd/OUTTM `cat OUTTM_List`
-    cd $pwd
-    ${pakgcm}${FLTEXTNSN} OUTTM dummyss newtm
-    rm OUTTM
-  else
-    ${pakgcm}${FLTEXTNSN} OTM dummyss newtm
-  fi
-
-  # reset date
-  if [ "$parallel_io" = "on" ] ; then
-    touch -r OTM/OUTTM_0 newtm
-  else
-    touch -r OTM newtm
-  fi
-
-  # save tm files
-  save newtm ${uxxx}_${runid}_${year}_m${mon}_tm
-  fi # ! -s OTM
-
-else
-
-  #########################
-  # multi-month model files
-  #########################
-
-  # start and end days for each month
-  days_month="31 28 31 30 31 30 31 31 30 31 30 31 31 28 31 30 31 30 31 31 30 31 30 31"
-  days_start="0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699"
-  days_end="31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730"
-
-  # determine the first kount of the GCM file
-  if [ "$parallel_io" = "on" ] ; then
-    getstep GCM/OUTGCM_0 kount_file
-  else
-    getstep GCM kount_file
-  fi
-  kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
-
-  # split multi-month files into monthly files (do it in parallel)
-  for m in `seq $mon 1 $mon_last12` ; do
-    # determine the first and last kount of the month $m
-    day0=`echo $days_start | cut -f$mon -d' '`
-    day1=`echo $days_start | cut -f$m   -d' '`
-    day2=`echo $days_end   | cut -f$m   -d' '`
-    kount1=`echo $kount0 $day1 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
-    kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
-
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-
-    if [ "$parallel_io" = "on" ] ; then
-      # select 1 month from each GCM tile
-      mkdir -p $m
-      for f in `cat GCM/OUTGCM_List` ; do
-        { echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m}${f} ; gcmrcpy${FLTEXTNSN} GCM/$f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m}${f} ; } &
-      done
-    else
-      # select 1 month from GCM file
-      { echo "C*GCMRCPY $kount1$kount2 PHIS PHIS" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} GCM GCM$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_GCM_${m} ; } &
-    fi
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_gcmrcpy_GCM_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
-
-  # join GCM tiles
-  if [ "$parallel_io" = "on" ] ; then
-    for m in `seq $mon 1 $mon_last12` ; do
-      if [ $m -gt 12 ] ; then
-        m=`echo $m | awk '{printf "%02d",$1-12}'`
-        y=`expr $year + 1`
-      else
-        m=`echo $m | awk '{printf "%02d",$1}'`
-        y=$year
-      fi
-      { cd $pwd/$m ; joinpio${FLTEXTNSN} $pwd/GCM$m `cat $pwd/GCM/OUTGCM_List` && status=$? || status=$? ; echo $status > $pwd/exit_status_joinpio_GCM_${m} ; } &
-    done
-    wait
-    cd $pwd
-    # check that the exit status is 0 for all processes
-    for f in exit_status_joinpio_GCM_* ; do
-      if [ "`cat $f`" != "0" ] ; then
-        echo "ERROR in gcmpak.dk: $f = `cat $f`"
-        exit 1
-      fi
-    done
-  fi
-
-  # repack
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    { release gs$m ss$m ; ${pakgcm}${FLTEXTNSN} GCM$m ss$m gs$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_GCM_${m} ; } &
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_pakgcm_GCM_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
-
-  # merge data description and model output records
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    release newgs$m newss$m
-    xsave dummy datadesc gs$m newgs$m input=ic.xsave output=xsave.output &
-    xsave dummy datadesc ss$m newss$m input=ic.xsave output=xsave.output &
-  done # months
-  wait
-
-  # reset date
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    if [ "$parallel_io" = "on" ] ; then
-      touch -r GCM/OUTGCM_0 newgs$m newss$m
-    else
-      touch -r GCM newgs$m newss$m
-    fi
-
-    # save gs and ss files
-    save newgs$m ${uxxx}_${runid}_${y}_m${m}_gs
-    save newss$m ${uxxx}_${runid}_${y}_m${m}_ss
-  done
-
-  # 3HR files (if exist)
-  if [ -s $pwd/3HR ] ; then
-  # determine the first kount of the 3HR file
-  if [ "$parallel_io" = "on" ] ; then
-    getstep 3HR/OUT3HR_0 kount_file
-  else
-    getstep 3HR kount_file
-  fi
-  kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
-
-  # split multi-month files into monthly files (do it in parallel)
-  for m in `seq $mon 1 $mon_last12` ; do
-    # determine the first and last kount of the month $m
-    day0=`echo $days_start | cut -f$mon -d' '`
-    day1=`echo $days_start | cut -f$m   -d' '`
-    day2=`echo $days_end   | cut -f$m   -d' '`
-    kount1=`echo $kount0 $day1 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
-    kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
-
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-
-    if [ "$parallel_io" = "on" ] ; then
-      # select 1 month from each 3HR tile
-      mkdir -p $m
-      for f in `cat 3HR/OUT3HR_List` ; do
-        { echo "C*GCMRCPY $kount1$kount2 LNSP LNSP" > ic.gcmrcpy${m}${f} ; gcmrcpy${FLTEXTNSN} 3HR/$f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_3HR_${m}${f} ; } &
-      done
-    else
-      # select 1 month from 3HR file
-      { echo "C*GCMRCPY $kount1$kount2 LNSP LNSP" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} 3HR 3HR$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_3HR_${m} ; } &
-    fi
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_gcmrcpy_3HR_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
-
-  # join 3HR tiles
-  if [ "$parallel_io" = "on" ] ; then
-    for m in `seq $mon 1 $mon_last12` ; do
-      if [ $m -gt 12 ] ; then
-        m=`echo $m | awk '{printf "%02d",$1-12}'`
-        y=`expr $year + 1`
-      else
-        m=`echo $m | awk '{printf "%02d",$1}'`
-        y=$year
-      fi
-      { cd $pwd/$m ; joinpio${FLTEXTNSN} $pwd/3HR$m `cat $pwd/3HR/OUT3HR_List` && status=$? || status=$? ; echo $status > $pwd/exit_status_joinpio_3HR_${m} ; } &
-    done
-    wait
-    cd $pwd
-    # check that the exit status is 0 for all processes
-    for f in exit_status_joinpio_3HR_* ; do
-      if [ "`cat $f`" != "0" ] ; then
-        echo "ERROR in gcmpak.dk: $f = `cat $f`"
-        exit 1
-      fi
-    done
-  fi
-
-  # repack
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    { release ss3h$m gs3h$m ; ${pakgcm}${FLTEXTNSN} 3HR$m ss3h$m gs3h$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_3HR_${m} ; } &
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_pakgcm_3HR_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
-
-  # transform ss3h to grids and merge with gs3h
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    release new3h$m
-
-    if [ -s ss3h$m ] ; then
-      echo "COFAGG    $lonsl$nlat    0    2" | ccc cofagg ss3h$m gss3h$m
-      mkdir spltall_3h_$m
-      cd spltall_3h_$m
-      spltall ../gss3h$m
-      if [ -s LNSP ] ; then
 	# convert LNSP PS
 	expone LNSP SP
 	echo "C*NEWNAM     PS" | ccc newnam SP PS
 	rm -f LNSP SP
 	vars=`cat .VARTABLE | cut -c1-4 | sed 's/LNSP/  PS/'`
-	release $pwd/gss3h$m
-	cat $vars > $pwd/gss3h$m
-      fi
-      cd $pwd
-      # merge with other gridded fields
-      cat gss3h$m gs3h$m > new3h$m
-    else
-      mv gs3h$m new3h$m
+	release ../gss3h$m
+	cat $vars > ../gss3h$m
     fi
-  done # months
+    cd ..
+    # merge with other gridded fields
+    cat gss3h$m gs3h$m > new3h$m
+  else
+    mv gs3h$m new3h$m
+  fi
+done # months
 
-  # reset date
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    if [ "$parallel_io" = "on" ] ; then
-      touch -r 3HR/OUT3HR_0 new3h$m
-    else
-      touch -r 3HR new3h$m
-    fi
-
-    # save 3h files
-    save new3h$m ${uxxx}_${runid}_${y}_m${m}_3h
-  done
-  fi # ! -s 3HR
-
-  # CTEM files (if exist)
-  if [ -s $pwd/OTM ] ; then
-  # split multi-month files into monthly files (do it in parallel)
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-
-    if [ "$parallel_io" = "on" ] ; then
-      # select 1 month from each TM tile
-      mkdir -p $m
-      for f in `cat OTM/OUTTM_List` ; do
-        { echo "C*SELECT.  STEP  ${y}${m}01  ${y}${m}31    1     -999999999 NAME  ALL" > ic.select${m}${f} ; ccc select${FLTEXTNSN} OTM/$f $m/$f input=ic.select${m}${f} && status=$? || status=$? ; echo $status > exit_status_select_OTM_${m}${f} ; } &
-      done
-    else
-      # select 1 month from OTM file
-      { echo "C*SELECT.  STEP  ${y}${m}01  ${y}${m}31    1     -999999999 NAME  ALL" > ic.select${m} ; ccc select${FLTEXTNSN} OTM input=ic.select${m}${f} OTM$m && status=$? || status=$? ; echo $status > exit_status_select_OTM_${m} ; } &
-    fi
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_select_OTM_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
-
-  # join OTM tiles
+# reset time stamp
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
   if [ "$parallel_io" = "on" ] ; then
-    for m in `seq $mon 1 $mon_last12` ; do
-      if [ $m -gt 12 ] ; then
-        m=`echo $m | awk '{printf "%02d",$1-12}'`
-        y=`expr $year + 1`
-      else
-        m=`echo $m | awk '{printf "%02d",$1}'`
-        y=$year
-      fi
-      { cd $pwd/$m ; joinpio${FLTEXTNSN} $pwd/OTM$m `cat $pwd/OTM/OUTTM_List` && status=$? || status=$? ; echo $status > $pwd/exit_status_joinpio_OTM_${m} ; } &
-    done
-    wait
-    cd $pwd
-    # check that the exit status is 0 for all processes
-    for f in exit_status_joinpio_OTM_* ; do
-      if [ "`cat $f`" != "0" ] ; then
-        echo "ERROR in gcmpak.dk: $f = `cat $f`"
-        exit 1
-      fi
-    done
+    touch -r 3HR/OUT3HR${m}_00 new3h$m
+  else
+    touch -r 3HR/OUT3HR${m} new3h$m
   fi
 
-  # repack
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    { release dummyss$m newtm$m ; ${pakgcm}${FLTEXTNSN} OTM$m dummyss$m newtm$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_OTM_${m} ; } &
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_pakgcm_OTM_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
+  # save 3h files
+  save new3h$m ${uxxx}_${runid}_${y}_m${m}_3h
+done
+fi # ! -s 3HR
 
-  # reset date
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    if [ "$parallel_io" = "on" ] ; then
-      touch -r OTM/OUTTM_0 newtm$m
-    else
-      touch -r OTM newtm$m
-    fi
+######################
+# CTEM files (if exist)
+if [ -s CTM ] ; then
 
-    # save tm files
-    save newtm$m ${uxxx}_${runid}_${y}_m${m}_tm
-  done
-  fi # ! -s OTM
-fi # if multi-month
+# join CTM tiles
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    { ln -s CTM/OUTCTM${m}_* . ; joinpio${FLTEXTNSN} CTM$m OUTCTM${m}_* && status=$? || status=$? ; echo $status > exit_status_joinpio_CTM_${m} ; } &
+  else
+    mv CTM/OUTCTM${m} CTM$m && status=$? || status=$? ; echo $status > exit_status_joinpio_CTM_${m}
+  fi
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_joinpio_CTM_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
 
-# delete GCM,INV,PAR files
+# repack
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  { ${pakgcm}${FLTEXTNSN} CTM$m dummyss$m newtm$m && status=$? || status=$? ; echo $status > exit_status_pakgcm_CTM_${m} ; } &
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_pakgcm_CTM_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# reset time stamp
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    touch -r CTM/OUTCTM${m}_00 newtm$m
+  else
+    touch -r CTM/OUTCTM${m} newtm$m
+  fi
+
+  # save tm files
+  save newtm$m ${uxxx}_${runid}_${y}_m${m}_tm
+done
+fi # ! -s CTM
+
+# delete GCM,INV,PAR,etc. files
 delete GCM
 delete INV
 delete PAR
 delete 3HR na
-
-# delete OTM files
-delete OTM na
+delete CTM na
 
 end_of_script
 
