@@ -4,6 +4,15 @@ jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 
 cat > Execute_Script <<'end_of_script'
 
+# ---------------------------------- Perform code checks
+
+event_year=`echo $year | awk '{printf "%04d",$1}'`
+event_mon=`echo $mon | awk '{printf "%02d",$1}'`
+[ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+strict_check $flgs $runid model-run-${event_year}m${event_mon}
+
+#-----------------------------------
+
 pakrs=${pakrs:='pakrs2'}
 HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
@@ -310,6 +319,12 @@ fi
 touch PHYS_PARM
 save  PHYS_PARM ${model_rs}PHYS_PARM
 
+# save environment and jobstring
+cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
+env > ${model_rs}env
+save ${model_rs}jobstring ${model_rs}jobstring
+save ${model_rs}env ${model_rs}env
+
 ##############################################################
 # create and submit diagnostic job to frontend after 12 months
 if [ $run_start_month -eq 1 ] ; then
@@ -330,6 +345,7 @@ fout=make_diag_job_${runid}_${year}
 diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 
 # modify some parameters in make_diag_job_${runid}
+rm -f $fout
 cat $finp | sed \
  -e "s/^start\=[0-9]\+/start\=$start_year:$run_start_month/" \
  -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
@@ -370,10 +386,15 @@ else
 fi
 
 # move jobs to post_jobs subdirectory
-postdir=post_jobs
-mkdir -p $postdir
-mv $fout $fdiag $postdir/.
+mv $fout $fdiag $CCRNSRC/post_jobs/. && status=$? || status=$?
+echo status=$status
+if [ $status -ne 0 ] ; then
+  # failed to move
+  echo "Warning: hostname=`hostname`. Failed to move $fout $fdiag to $CCRNSRC/post_jobs/." > $HOME/.queue/${fout}_warning_failed_to_move
+  ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
 fi
+
+fi # $current_month -eq $month_end
 
 end_of_script
 

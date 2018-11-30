@@ -7,12 +7,12 @@
 #  ----------------------------------- Handles "access" of extra files used in
 #                                      "coupled" mode.
 
-if [ -n "$flux2"           -a ! -s FLUX2          ] ; then access FLUX2          $flux2           na ; fi
-if [ -n "$clim"            -a ! -s CLIM           ] ; then access CLIM           $clim            na ; fi
-if [ -n "$ocnmix"          -a ! -s tidal_eddy_mix ] ; then access tidal_eddy_mix $ocnmix             ; fi
-if [ -n "$clim_bch"        -a ! -f "CLIM_BCH"     ] ; then access CLIM_BCH       $clim_bch           ; fi
+#if [ -n "$flux2"           -a ! -s FLUX2          ] ; then access FLUX2          $flux2           na ; fi
+#if [ -n "$clim"            -a ! -s CLIM           ] ; then access CLIM           $clim            na ; fi
+#if [ -n "$ocnmix"          -a ! -s tidal_eddy_mix ] ; then access tidal_eddy_mix $ocnmix             ; fi
+#if [ -n "$clim_bch"        -a ! -f "CLIM_BCH"     ] ; then access CLIM_BCH       $clim_bch           ; fi
+#if [ -n "$ironmask"        -a ! -s IRONMASK       ] ; then access IRONMASK       $ironmask        na ; fi
 
-if [ -n "$ironmask"        -a ! -s IRONMASK       ] ; then access IRONMASK       $ironmask        na ; fi
 if [ -n "$ctem_an"         -a ! -s CTEM_AN_FILE   ] ; then access CTEM_AN_FILE   $ctem_an         na ; fi
 if [ -n "$lndcvr"          -a ! -s LNDCVR18502100 ] ; then access LNDCVR18502100 $lndcvr          na ; fi
 

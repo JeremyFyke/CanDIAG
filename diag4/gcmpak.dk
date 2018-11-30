@@ -569,6 +569,7 @@ fi # if multi-month
 delete GCM
 delete INV
 delete PAR
+delete 3HR na
 
 # delete OTM files
 delete OTM na
