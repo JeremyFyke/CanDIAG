@@ -1,5 +1,5 @@
-#deck merged_diag_deck.dk
-jobname=merged_diag_deck.dk ; time=$stime ; memory=$memory1
+#deck merged_diag_deck
+jobname=merged_diag_deck ; time=$stime ; memory=$memory1
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
@@ -2094,6 +2094,374 @@ rm -rf $pwd/tmp.tmstats.dk ; mkdir -p $pwd/tmp.tmstats.dk ; cd $pwd/tmp.tmstats.
 cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.tmstats.dk
 #========= tmstats.dk end =====================================
 
+#========= daily_cmip6.dk start ===================================
+rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.daily_cmip6.dk ; cp $pwd/Input_Cards .
+
+#  Phase out disabling the trap in optional processing of 
+#  daily cm variables via "cmfiles.cdk" call.
+#  
+#
+#                  daily_cmip6          sk,dy - Nov 21/13 - fm
+#  -----------------------------------  extract (sub) daily data from 
+#                                       the selected fields in gs and 
+#                                       cm files
+#  
+#  Daily data types:
+#
+#  tier 1 - (sub)daily 2D variables extracted for all runs/periods
+#
+#    input variables:
+#
+#      suffix=gs
+#      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs 
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  
+#      wgf wgl gt sno 
+#      sicn sic
+#      pmsl
+#
+#    output variables:
+#      suffix=dd  
+#      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla
+#      wgfl (=wgf+wgl at 1st layer) gt sno 
+#      sicn sic
+#      pmsl
+#
+#  tier 2 - (sub)daily 3D variables on pressure levels
+#           extracted for some runs/periods
+#
+#    input variables available after gpint*.dk.
+#
+#    output variables:
+#      suffix=dp
+#      omeg phi rh shum temp u v (levels = 1000  850  700  500  250  100
+#                                          50   10)
+#      pmsl_6h temp_6h u_6h v_6h (levels = 850  500  250)   
+#
+#  if gssave=on, (sub)daily 3D variables on model levels are selected.
+#
+#    output variables:  
+#      suffix=ds
+#      ps shum temp u v
+#
+#  ----------------------------------- end of the head comments
+#
+#
+#     if [ $daily_cmip6_tiers -eq 0 ] ; then
+#       exit
+#     fi
+
+#   ---------------------------------- check some variables
+
+    if [ -z "$year_offset" ] ; then
+      echo "ERROR in daily_cmip6.dk: undefined variable year_offset"
+      exit 1
+    fi
+    if [ -z "$delt" ] ; then
+      echo "ERROR in daily_cmip6.dk: undefined variable delt"
+      exit 1
+    fi
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+
+    if [ -z "$daily_cmip6_tiers" ] ; then
+
+#  ----------------------------------- set default daily tiers, 
+#                                      if not defined
+
+      daily_cmip6_tiers="1" # 2-D vars
+    fi
+
+#  ----------------------------------- prepare input cards 
+
+    echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL       YYYYMMDD" > ic.tstep_model
+    echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL       YYYYMMDD" > ic.tstep_accmodel
+    echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
+
+    bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    bins_isbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    if [ $isgg -lt $isbeg ] ; then
+      bins_istile="$bins_isgg"
+    else
+      bins_istile="$bins_isbeg"
+    fi
+    echo "C*BINSML  $bins_israd         1" > ic.binsml.israd
+    echo "C*BINSML  $bins_isgg         1" > ic.binsml.isgg
+    echo "C*BINSML  $bins_isbeg         1" > ic.binsml.isbeg
+    echo "C*BINSML  $bins_istile         1" > ic.binsml.istile
+
+# ------------------------------------ access gs file
+
+    if [ "$daily_cmip6_tiers" != "0" ] ; then
+
+.     ggfiles.cdk
+
+    fi
+
+# ------------------------------------ there are several daily data types:
+#                                      tier 1 is for (sub)daily 2D variables 
+#                                             extracted for all runs/periods
+#                                      tier 2 is for (sub)daily 3D variables 
+#                                             on pressure levels extracted 
+#                                             for some runs/periods
+#                                      Also, if gssave=on, (sub)daily 3D 
+#                                      variables on model levels are selected.
+    for tier in $daily_cmip6_tiers ; do
+
+      if [ $tier -eq 1 ] ; then
+
+# ------------------------------------ TIER 1: 2D variables
+
+        vars_all=""
+
+# ------------------------------------ accumulated gs variables 
+
+        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla"
+        VARS=`fmtselname $vars`
+        set +e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
+        set -e
+#                                      relabel time step
+        for v in $vars ; do
+          if [ -s $v ] ; then
+            V=`echo $v | tr 'a-z' 'A-Z'`
+            tstep $v gg$v input=ic.tstep_accmodel
+#                                      accumulate variable list
+            vars_all="$vars_all gg$v"
+#                                      accumulate xsave input card
+            echo "C*XSAVE       $V
+               " >> ic.xsave
+          fi
+        done
+
+# ------------------------------------ sampled gs variables 
+
+        vars="wgf wgl gt sno sicn sic"
+        VARS=`fmtselname ${vars}`
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
+
+# ------------------------------------ access pmsl
+        release pmsl
+        access  pmsl ${flabel}_pmsl
+
+# ------------------------------------ process some variables
+#                                      compute first layer daily wgf+wgl
+        echo "C*SELLEV      1    1" > ic.sellev1
+        sellev wgf wgf1 input=ic.sellev1
+        sellev wgl wgl1 input=ic.sellev1
+        add wgf1 wgl1 wgfl
+        echo "C*NEWNAM   WGFL" | ccc newnam wgfl wgfl.1 ; mv wgfl.1 wgfl
+        release wgf wgl wgf1 wgl1
+#                                      bin daily
+        vars=""
+        for v in pmsl wgfl gt sno ; do
+          binsml $v $v.d input=ic.binsml.isgg
+          mv $v.d $v
+          vars="$vars $v"
+        done
+        for v in sicn sic ; do
+          binsml $v $v.d input=ic.binsml.istile
+          mv $v.d $v
+          vars="$vars $v"
+        done
+#                                      relabel time step
+        for v in $vars ; do
+          if [ -s $v ] ; then
+            V=`echo $v | tr 'a-z' 'A-Z'`
+            tstep $v gg$v input=ic.tstep_model
+#                                      accumulate variable list
+            vars_all="$vars_all gg$v"
+#                                      accumulate xsave input card
+            echo "C*XSAVE       $V
+               " >> ic.xsave
+          fi
+        done
+
+# ------------------------------------ xsave
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave > ic.xsave1 ; mv ic.xsave1 ic.xsave
+        done
+
+#   ---------------------------------- save results.
+
+        save old ${flabel}dd
+      fi # tier=1
+
+#
+# ------------------------------------ TIER 2: 3D variables on pressure levels
+#                                      (available after gpint*.dk)
+      if [ $tier -eq 2 ] ; then
+        vars_all=""
+
+# ------------------------------------ 3D pressure level daily
+
+        vars="gpt gprh gpq gpu gpv gpw gpz"
+        echo "SELLEV        8 1000  850  700  500  250  100   50   10" > ic.sellev
+
+#                                      access all variables
+        for v in $vars ; do
+          if [ "$v" = "gpt" ] ; then
+            V="TEMP"
+          elif [ "$v" = "gprh" ] ; then
+            V="RH"
+          elif [ "$v" = "gpq" ] ; then
+            V="SHUM"
+          elif [ "$v" = "gpu" ] ; then
+            V="U"
+          elif [ "$v" = "gpv" ] ; then
+            V="V"
+          elif [ "$v" = "gpw" ] ; then
+            V="OMEG"
+          elif [ "$v" = "gpz" ] ; then
+            V="PHI"
+          else
+            V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+          fi
+#                                      access
+          release $v
+          access  $v ${flabel}_$v
+#                                      select levels
+          sellev $v $v.l input=ic.sellev
+          mv $v.l $v
+#                                      bin daily
+          binsml $v $v.d input=ic.binsml.isgg
+#                                      relabel time step
+          tstep $v.d $v.t input=ic.tstep_model
+#                                      accumulate xsave input card
+          echo "C*XSAVE       $V
+               " >> ic.xsave
+          vars_all="$vars_all $v.t"
+        done
+
+# ------------------------------------ 3D pressure level 6-h variables
+
+        vars="pmsl gpu gpv gpt"
+        echo "SELLEV        3 850  500  250" > ic.sellev.06h
+        
+        for v in $vars ; do
+          if [ "$v" = "gpt" ] ; then
+            V="TEMP"
+          elif [ "$v" = "gprh" ] ; then
+            V="RH"
+          elif [ "$v" = "gpq" ] ; then
+            V="SHUM"
+          elif [ "$v" = "gpu" ] ; then
+            V="U"
+          elif [ "$v" = "gpv" ] ; then
+            V="V"
+          elif [ "$v" = "gpz" ] ; then
+            V="PHI"
+          elif [ "$v" = "gpw" ] ; then
+            V="OMEG"
+          elif [ "$v" = "pmsl" ] ; then
+            V="PMSL"
+            release pmsl
+          else
+            V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+          fi
+#                                      access, if does not exist
+          if [ ! -s $v ] ; then
+            access $v ${flabel}_$v
+          fi
+#                                      select level subset
+          if [ "$v" != "pmsl" ] ; then
+            sellev $v $v.l input=ic.sellev.06h
+            mv $v.l $v
+          fi
+#                                      relabel time step
+          tstep $v $v.t.6h input=ic.tstep_model_6h
+#                                      accumulate xsave input card
+          echo "C*XSAVE       ${V}_6H
+               " >> ic.xsave
+             vars_all="$vars_all $v.t.6h"
+        done # vars
+
+# ------------------------------------ xsave
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave > ic.xsave1 ; mv ic.xsave1 ic.xsave
+        done
+
+#   ---------------------------------- save results.
+
+        save old ${flabel}dp
+      fi # tier=2
+    done # daily_cmip6_tiers
+
+# ------------------------------------ (sub)daily on model levels
+
+    if [ "$gssave" = "on" ] ; then
+#                                      sampled (sub)daily data on model levels
+#                                      requires gssave=on
+      # 3D sigma levels
+      gsvars="ps gsq gst gsu gsv"
+      rm ic.xsave.gs
+      for v in $gsvars ; do
+        if [ "$v" = "gsq" ] ; then
+          V="SHUM"
+        elif [ "$v" = "gst" ] ; then
+          V="TEMP"
+        elif [ "$v" = "gsu" ] ; then
+          V="U"
+        elif [ "$v" = "gsv" ] ; then
+          V="V"
+        elif [ "$v" = "gsz" ] ; then
+          V="PHI"
+        elif [ "$v" = "ps" -o "$v" = "gsps" ] ; then
+          V="PS"
+        fi
+        release $v
+        access  $v ${flabel}_$v
+#                                      relable time step
+        tstep $v $v.1 input=ic.tstep_model_6h ; mv $v.1 $v
+#                                      accumulate xsave input card
+        echo "C*XSAVE       $V
+               " >> ic.xsave.gs
+      done
+
+# ------------------------------------ xsave
+
+      vars0=`echo "$gsvars" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+      rm old
+      while [ -n "$vars0" ] ; do
+        vars1=`echo "$vars0" | cut -f1-80 -d' '`
+        head -160 ic.xsave.gs > ic.xsave.gs1
+        xsave old $vars1 new input=ic.xsave.gs1
+        mv new old
+        vars0=`echo "$vars0" | cut -f81- -d' '`
+        tail -n +161 ic.xsave.gs > ic.xsave.gs1 ; mv ic.xsave.gs1 ic.xsave.gs
+      done
+
+#   ---------------------------------- save results.
+
+      save   old ${flabel}ds
+
+    fi # gssave=on
+
+
+cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.daily_cmip6.dk
+#========= daily_cmip6.dk end =====================================
+
 #========= cleanall.dk start ===================================
 rm -rf $pwd/tmp.cleanall.dk ; mkdir -p $pwd/tmp.cleanall.dk ; cd $pwd/tmp.cleanall.dk ; cp $pwd/Input_Cards .
 
@@ -2105,11 +2473,15 @@ rm -rf $pwd/tmp.cleanall.dk ; mkdir -p $pwd/tmp.cleanall.dk ; cd $pwd/tmp.cleana
 if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 .     check_diag.cdk
 #                                      remove splitted variables
-.     deletgps.cdk
-.     deletsp.cdk
 .     delsplt.cdk
 
-#                                      remove eta level files
+    if [ "$nocleanup" != "on" ] ; then
+#                                      remove gridded pressure level files
+.     deletgps.cdk
+#                                      remove spectral pressure level files
+.     deletsp.cdk
+
+#                                      remove gridded eta level files
       if [ "$gssave" = "on" ] ; then
 	for v in gsq gsz gst gsu gsv gsw ; do
 	  access $v ${flabel}_$v nocp na
@@ -2119,7 +2491,7 @@ if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:=
 	done
       fi
 
-#                                      remove tracers
+#                                      remove tracers on pressure levels
       if [ "$gpxsave" = "on" ] ; then
 	eval ntrac=\${ntrac:=0}
 	i=1
@@ -2139,6 +2511,7 @@ if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:=
 	done
       fi
 
+    fi # "$nocleanup" = "on"
 
 cp Input_Cards $pwd/. ; cd $pwd; rm -rf $pwd/tmp.cleanall.dk
 #========= cleanall.dk end =====================================
