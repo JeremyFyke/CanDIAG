@@ -15,6 +15,7 @@ echo nprocx=$nprocx
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
 pakgcm=${pakgcm:='pakgcm9'}
+paktnd=${paktnd:='paktnd'}
 
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then
@@ -60,6 +61,10 @@ access  3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
 release OTM
 access  OTM ${uxxx}_${runid}_${year}_m${mon}_otm na
 
+# access TEND model files
+release TND
+access  TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
+
 pwd=`pwd`
 
 # determine if parallel i/o is on
@@ -90,6 +95,8 @@ if [ $months_gcm -eq 1 ] ; then
   # monthly model files
   #########################
 
+  #######################
+  # GCM files (gs and ss)
   release gs ss
   if [ "$parallel_io" = "on" ] ; then
     # join GCM tiles
@@ -119,6 +126,7 @@ if [ $months_gcm -eq 1 ] ; then
   save newgs ${uxxx}_${runid}_${year}_m${mon}_gs
   save newss ${uxxx}_${runid}_${year}_m${mon}_ss
 
+  #######################
   # 3HR files (if exist)
   if [ -s $pwd/3HR ] ; then
   release ss3h gs3h
@@ -167,6 +175,7 @@ if [ $months_gcm -eq 1 ] ; then
   save new3h ${uxxx}_${runid}_${year}_m${mon}_3h
   fi # ! -s 3HR
 
+  #######################
   # CTEM files (if exist)
   if [ -s $pwd/OTM ] ; then
   release dummyss newtm
@@ -192,6 +201,32 @@ if [ $months_gcm -eq 1 ] ; then
   save newtm ${uxxx}_${runid}_${year}_m${mon}_tm
   fi # ! -s OTM
 
+  #######################
+  # TEND files (if exist)
+  if [ -s $pwd/TND ] ; then
+  release td dummy
+  if [ "$parallel_io" = "on" ] ; then
+    # join TND tiles
+    cd $pwd/TND
+    joinpio${FLTEXTNSN} $pwd/OUTEND `cat OUTEND_List`
+    cd $pwd
+    ${paktnd}${FLTEXTNSN} OUTTND td
+    rm OUTEND
+  else
+    ${paktnd}${FLTEXTNSN} TND td
+  fi
+
+  # reset date
+  if [ "$parallel_io" = "on" ] ; then
+    touch -r TND/OUTEND_0 td
+  else
+    touch -r TND td
+  fi
+
+  # save gs and ss files
+  save td ${uxxx}_${runid}_${year}_m${mon}_td
+  fi # ! -s OTM
+
 else
 
   #########################
@@ -203,6 +238,8 @@ else
   days_start="0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699"
   days_end="31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730"
 
+  #######################
+  # GCM files
   # determine the first kount of the GCM file
   if [ "$parallel_io" = "on" ] ; then
     getstep GCM/OUTGCM_0 kount_file
@@ -326,6 +363,7 @@ else
     save newss$m ${uxxx}_${runid}_${y}_m${m}_ss
   done
 
+  #######################
   # 3HR files (if exist)
   if [ -s $pwd/3HR ] ; then
   # determine the first kount of the 3HR file
@@ -469,6 +507,7 @@ else
   done
   fi # ! -s 3HR
 
+  #######################
   # CTEM files (if exist)
   if [ -s $pwd/OTM ] ; then
   # split multi-month files into monthly files (do it in parallel)
@@ -563,6 +602,116 @@ else
     save newtm$m ${uxxx}_${runid}_${y}_m${m}_tm
   done
   fi # ! -s OTM
+
+  #######################
+  # TEND files
+  # determine the first kount of the TND file
+  if [ "$parallel_io" = "on" ] ; then
+    getstep TND/OUTEND_0 kount_file
+  else
+    getstep TND kount_file
+  fi
+  kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
+
+  # split multi-month files into monthly files (do it in parallel)
+  for m in `seq $mon 1 $mon_last12` ; do
+    # determine the first and last kount of the month $m
+    day0=`echo $days_start | cut -f$mon -d' '`
+    day1=`echo $days_start | cut -f$m   -d' '`
+    day2=`echo $days_end   | cut -f$m   -d' '`
+    kount1=`echo $kount0 $day1 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
+    kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4-1}'`
+
+    if [ $m -gt 12 ] ; then
+      m=`echo $m | awk '{printf "%02d",$1-12}'`
+      y=`expr $year + 1`
+    else
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      y=$year
+    fi
+
+    if [ "$parallel_io" = "on" ] ; then
+      # select 1 month from each TND tile
+      mkdir -p $m
+      for f in `cat TND/OUTEND_List` ; do
+        { echo "C*TNDRCPY $kount1$kount2" > ic.gcmrcpy${m}${f} ; gcmrcpy${FLTEXTNSN} TND/$f $m/$f input=ic.gcmrcpy${m}${f} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_TND_${m}${f} ; } &
+      done
+    else
+      # select 1 month from TND file
+      { echo "C*TNDRCPY $kount1$kount2" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} TND TND$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_TND_${m} ; } &
+    fi
+  done
+  wait
+  # check that the exit status is 0 for all processes
+  for f in exit_status_gcmrcpy_TND_* ; do
+    if [ "`cat $f`" != "0" ] ; then
+      echo "ERROR in gcmpak.dk: $f = `cat $f`"
+      exit 1
+    fi
+  done
+
+  # join TND tiles
+  if [ "$parallel_io" = "on" ] ; then
+    for m in `seq $mon 1 $mon_last12` ; do
+      if [ $m -gt 12 ] ; then
+        m=`echo $m | awk '{printf "%02d",$1-12}'`
+        y=`expr $year + 1`
+      else
+        m=`echo $m | awk '{printf "%02d",$1}'`
+        y=$year
+      fi
+      { cd $pwd/$m ; joinpio${FLTEXTNSN} $pwd/TND$m `cat $pwd/TND/OUTEND_List` && status=$? || status=$? ; echo $status > $pwd/exit_status_joinpio_TND_${m} ; } &
+    done
+    wait
+    cd $pwd
+    # check that the exit status is 0 for all processes
+    for f in exit_status_joinpio_TND_* ; do
+      if [ "`cat $f`" != "0" ] ; then
+        echo "ERROR in gcmpak.dk: $f = `cat $f`"
+        exit 1
+      fi
+    done
+  fi
+
+  # repack
+  for m in `seq $mon 1 $mon_last12` ; do
+    if [ $m -gt 12 ] ; then
+      m=`echo $m | awk '{printf "%02d",$1-12}'`
+      y=`expr $year + 1`
+    else
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      y=$year
+    fi
+    { release td$m ; ${paktnd}${FLTEXTNSN} TND$m td$m && status=$? || status=$? ; echo $status > exit_status_paktnd_TND_${m} ; } &
+  done
+  wait
+  # check that the exit status is 0 for all processes
+  for f in exit_status_paktnd_TND_* ; do
+    if [ "`cat $f`" != "0" ] ; then
+      echo "ERROR in gcmpak.dk: $f = `cat $f`"
+      exit 1
+    fi
+  done
+
+  # reset date
+  for m in `seq $mon 1 $mon_last12` ; do
+    if [ $m -gt 12 ] ; then
+      m=`echo $m | awk '{printf "%02d",$1-12}'`
+      y=`expr $year + 1`
+    else
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      y=$year
+    fi
+    if [ "$parallel_io" = "on" ] ; then
+      touch -r TND/OUTEND_0 td$m
+    else
+      touch -r TND td$m
+    fi
+
+    # save td files
+    save td$m ${uxxx}_${runid}_${y}_m${m}_td
+  done
+
 fi # if multi-month
 
 # delete GCM,INV,PAR files
@@ -570,9 +719,8 @@ delete GCM
 delete INV
 delete PAR
 delete 3HR na
-
-# delete OTM files
 delete OTM na
+delete TND na
 
 end_of_script
 

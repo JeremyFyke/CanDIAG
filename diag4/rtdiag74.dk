@@ -6814,7 +6814,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ------------------------------------ append current year to old rtd file
 
     if [ $yr1 -gt ${year_rtdiag_start} ] ; then
-      joinrtd_rsk oldrtd newrtd newrtd2 ; mv newrtd2 newrtd
+      joinrtd oldrtd newrtd newrtd2 ; mv newrtd2 newrtd
     fi
 
 # ************************************ save new runtime diagnostics.
