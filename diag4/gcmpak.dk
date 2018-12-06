@@ -11,6 +11,7 @@ cat > Execute_Script <<'end_of_script'
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
 pakgcm=${pakgcm:='pakgcm9'}
+paktnd=${paktnd:='paktnd'}
 
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then
@@ -54,6 +55,9 @@ access 3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
 
 # access CTEM model files
 access CTM ${uxxx}_${runid}_${year}_m${mon}_ctm na
+
+# access TEND model files
+access TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
 
 # INV (time invariant) file
 if [ "$parallel_io" = "on" ] ; then
@@ -314,12 +318,81 @@ for m in `seq $mon 1 $mon_last12` ; do
 done
 fi # ! -s CTM
 
+######################
+# TEND files (if exist)
+if [ -s TND ] ; then
+
+# join TND tiles
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    { ln -s TND/OUTEND${m}_* . ; joinpio${FLTEXTNSN} TND$m OUTEND${m}_* && status=$? || status=$? ; echo $status > exit_status_joinpio_TND_${m} ; } &
+  else
+    mv TND/OUTEND${m} TND$m && status=$? || status=$? ; echo $status > exit_status_joinpio_TND_${m}
+  fi
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_joinpio_TND_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# repack
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  { release td$m ; ${paktnd}${FLTEXTNSN} TND$m td$m && status=$? || status=$? ; echo $status > exit_status_paktnd_TND_${m} ; } &
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_paktnd_TND_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+# reset time stamp
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    touch -r TND/OUTEND${m}_00 td$m
+  else
+    touch -r TND/OUTEND${m} td$m
+  fi
+
+  # save td files
+  save td$m ${uxxx}_${runid}_${y}_m${m}_td
+done
+fi # ! -s TND
+
 # delete GCM,INV,PAR,etc. files
 delete GCM
 delete INV
 delete PAR
 delete 3HR na
 delete CTM na
+delete TND na
 
 end_of_script
 
