@@ -61,7 +61,7 @@ access  3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
 release OTM
 access  OTM ${uxxx}_${runid}_${year}_m${mon}_otm na
 
-# access TEND model files
+# access TND model files
 release TND
 access  TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
 
@@ -202,7 +202,7 @@ if [ $months_gcm -eq 1 ] ; then
   fi # ! -s OTM
 
   #######################
-  # TEND files (if exist)
+  # TND files (if exist)
   if [ -s $pwd/TND ] ; then
   release td dummy
   if [ "$parallel_io" = "on" ] ; then
@@ -604,7 +604,8 @@ else
   fi # ! -s OTM
 
   #######################
-  # TEND files
+  # TND files
+  if [ -s $pwd/TND ] ; then
   # determine the first kount of the TND file
   if [ "$parallel_io" = "on" ] ; then
     getstep TND/OUTEND_0 kount_file
@@ -711,6 +712,7 @@ else
     # save td files
     save td$m ${uxxx}_${runid}_${y}_m${m}_td
   done
+  fi # ! -s OTM
 
 fi # if multi-month
 
