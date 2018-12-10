@@ -164,7 +164,14 @@ pardef(){
     else
       istile=$isbeg
     fi
+
+    # number of saves per day
+    nbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2}'`
+    ngg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2}'`
+    ntile=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2}'`
+
     echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
+    echo nbeg=$nbeg ngg=$nn ntile=$ntile
 
     # ISTILE vs. ISRAD
     if [ $istile -gt $israd ] ; then
@@ -1054,6 +1061,14 @@ NEWNAM       GT" >> ic.xsave
 #                                      add resolved lakes water and lakes ice tiles = lakes tiles
         add gs${y}ri${m}  gs${y}rw${m}  gs${y}rl${m}
         add gs${x}rwg${m} gs${x}rig${m} gs${x}rlg${m}
+#                                      daily max
+        echo "C*RECMAX    $nbeg" | ccc recmax gs${x}lg${m}   gs${x}lx${m}
+        echo "C*RECMAX    $nbeg" | ccc recmax gs${x}wg${m}   gs${x}wx${m}
+        echo "C*RECMAX    $nbeg" | ccc recmax gs${x}ig${m}   gs${x}ix${m}
+#                                      daily min
+        echo "C*RECMIN    $nbeg" | ccc recmin gs${x}lg${m}   gs${x}ln${m}
+        echo "C*RECMIN    $nbeg" | ccc recmin gs${x}wg${m}   gs${x}wn${m}
+        echo "C*RECMIN    $nbeg" | ccc recmin gs${x}ig${m}   gs${x}in${m}
 #                                      global mean of X*f: <X*f>
         globavg gs${x}lg${m}  _ ggs${x}lg${m}
         globavg gs${x}wg${m}  _ ggs${x}wg${m}
@@ -1063,6 +1078,14 @@ NEWNAM       GT" >> ic.xsave
         globavg gs${x}rwg${m} _ ggs${x}rwg${m}
         globavg gs${x}rig${m} _ ggs${x}rig${m}
         globavg gs${x}rlg${m} _ ggs${x}rlg${m}
+
+        globavg gs${x}lx${m}  _ ggs${x}lx${m}
+        globavg gs${x}wx${m}  _ ggs${x}wx${m}
+        globavg gs${x}ix${m}  _ ggs${x}ix${m}
+
+        globavg gs${x}ln${m}  _ ggs${x}ln${m}
+        globavg gs${x}wn${m}  _ ggs${x}wn${m}
+        globavg gs${x}in${m}  _ ggs${x}in${m}
 #                                      global mean of f: <f>
         globavg gs${y}l${m}  _ ggs${y}l${m}
         globavg gs${y}w${m}  _ ggs${y}w${m}
@@ -1081,6 +1104,14 @@ NEWNAM       GT" >> ic.xsave
         timavg ggs${x}rwg${m} tggs${x}rwg${m}
         timavg ggs${x}rig${m} tggs${x}rig${m}
         timavg ggs${x}rlg${m} tggs${x}rlg${m}
+
+        timavg ggs${x}lx${m}  tggs${x}lx${m}
+        timavg ggs${x}wx${m}  tggs${x}wx${m}
+        timavg ggs${x}ix${m}  tggs${x}ix${m}
+
+        timavg ggs${x}ln${m}  tggs${x}ln${m}
+        timavg ggs${x}wn${m}  tggs${x}wn${m}
+        timavg ggs${x}in${m}  tggs${x}in${m}
 #                                      time average of <f>: bar<f>
         timavg ggs${y}l${m}   tggs${y}l${m}
         timavg ggs${y}w${m}   tggs${y}w${m}
@@ -1099,6 +1130,14 @@ NEWNAM       GT" >> ic.xsave
         div tggs${x}rwg${m} tggs${y}rw${m} tggs${x}rw${m}
         div tggs${x}rig${m} tggs${y}ri${m} tggs${x}ri${m}
         div tggs${x}rlg${m} tggs${y}rl${m} tggs${x}rl${m}
+
+        div tggs${x}lx${m}  tggs${y}l${m}  tggs${x}lx${m}
+        div tggs${x}wx${m}  tggs${y}w${m}  tggs${x}wx${m}
+        div tggs${x}ix${m}  tggs${y}i${m}  tggs${x}ix${m}
+
+        div tggs${x}ln${m}  tggs${y}l${m}  tggs${x}ln${m}
+        div tggs${x}wn${m}  tggs${y}w${m}  tggs${x}wn${m}
+        div tggs${x}in${m}  tggs${y}i${m}  tggs${x}in${m}
 #                                       set missing value when bar<f>=0 (use small epsilon instead)
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}l${m}  ftggs${x}l${m}  tggs${y}l${m}
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}w${m}  ftggs${x}w${m}  tggs${y}w${m}
@@ -1109,7 +1148,16 @@ NEWNAM       GT" >> ic.xsave
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ri${m} ftggs${x}ri${m} tggs${y}ri${m}
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}rl${m} ftggs${x}rl${m} tggs${y}rl${m}
 
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}lx${m} ftggs${x}lx${m} tggs${y}l${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}wx${m} ftggs${x}wx${m} tggs${y}w${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ix${m} ftggs${x}ix${m} tggs${y}i${m}
+
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ln${m} ftggs${x}ln${m} tggs${y}l${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}wn${m} ftggs${x}wn${m} tggs${y}w${m}
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}in${m} ftggs${x}in${m} tggs${y}i${m}
+
         rtdlist="$rtdlist ftggs${x}l${m} ftggs${x}w${m} ftggs${x}i${m} ftggs${x}o${m} ftggs${x}ul${m} ftggs${x}rw${m} ftggs${x}ri${m} ftggs${x}rl${m}"
+        rtdlist="$rtdlist ftggs${x}lx${m} ftggs${x}wx${m} ftggs${x}ix${m} ftggs${x}ln${m} ftggs${x}wn${m} ftggs${x}in${m}"
         echo "C*XFIND       SKIN TEMPERATURE LAND TILE (K)               (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE OPEN WATER TILE (K)         (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE SEA ICE TILE (K)            (${days} ${year_rtdiag_start}-${yearm1})
@@ -1117,7 +1165,14 @@ C*XFIND       SKIN TEMPERATURE OCEAN TILES (K)             (${days} ${year_rtdia
 C*XFIND       SKIN TEMPERATURE UNRESOLVED LAKES TILE (K)   (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE RESOLVED LAKES WATER TILE(K)(${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE RESOLVED LAKES ICE TILE (K) (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+C*XFIND       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE LAND TILE MAX (K)           (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE OPEN WATER TILE MAX (K)     (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE SEA ICE TILE MAX (K)        (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE LAND TILE MIN (K)           (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE OPEN WATER TILE MIN (K)     (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE SEA ICE TILE MIN (K)        (${days} ${year_rtdiag_start}-${yearm1})
+" >> ic.xfind
         echo "C*XSAVE       SKIN TEMPERATURE LAND TILE (K)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE (K)         (${days} ${year_rtdiag_start}-${year})
@@ -1133,6 +1188,18 @@ NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE RESOLVED LAKES ICE TILE (K) (${days} ${year_rtdiag_start}-${year})
 NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (${days} ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE LAND TILE MAX (K)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE MAX (K)     (${days} ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE SEA ICE TILE MAX (K)        (${days} ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE LAND TILE MIN (K)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE MIN (K)     (${days} ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE SEA ICE TILE MIN (K)        (${days} ${year_rtdiag_start}-${year})
 NEWNAM      GTT" >> ic.xsave
 
 # ------------------------------------ monthly PCP
@@ -3447,6 +3514,14 @@ NEWNAM       GT" >> ic.xsave_ann
         timavg ggs${x}rig01 tggs${x}rig _ _ ggs${x}rig02 ggs${x}rig03 ggs${x}rig04 ggs${x}rig05 ggs${x}rig06 ggs${x}rig07 ggs${x}rig08 ggs${x}rig09 ggs${x}rig10 ggs${x}rig11 ggs${x}rig12
         timavg ggs${x}rlg01 tggs${x}rlg _ _ ggs${x}rlg02 ggs${x}rlg03 ggs${x}rlg04 ggs${x}rlg05 ggs${x}rlg06 ggs${x}rlg07 ggs${x}rlg08 ggs${x}rlg09 ggs${x}rlg10 ggs${x}rlg11 ggs${x}rlg12
 
+        timavg ggs${x}lx01 tggs${x}lx _ _ ggs${x}lx02 ggs${x}lx03 ggs${x}lx04 ggs${x}lx05 ggs${x}lx06 ggs${x}lx07 ggs${x}lx08 ggs${x}lx09 ggs${x}lx10 ggs${x}lx11 ggs${x}lx12
+        timavg ggs${x}wx01 tggs${x}wx _ _ ggs${x}wx02 ggs${x}wx03 ggs${x}wx04 ggs${x}wx05 ggs${x}wx06 ggs${x}wx07 ggs${x}wx08 ggs${x}wx09 ggs${x}wx10 ggs${x}wx11 ggs${x}wx12
+        timavg ggs${x}ix01 tggs${x}ix _ _ ggs${x}ix02 ggs${x}ix03 ggs${x}ix04 ggs${x}ix05 ggs${x}ix06 ggs${x}ix07 ggs${x}ix08 ggs${x}ix09 ggs${x}ix10 ggs${x}ix11 ggs${x}ix12
+
+        timavg ggs${x}ln01 tggs${x}ln _ _ ggs${x}ln02 ggs${x}ln03 ggs${x}ln04 ggs${x}ln05 ggs${x}ln06 ggs${x}ln07 ggs${x}ln08 ggs${x}ln09 ggs${x}ln10 ggs${x}ln11 ggs${x}ln12
+        timavg ggs${x}wn01 tggs${x}wn _ _ ggs${x}wn02 ggs${x}wn03 ggs${x}wn04 ggs${x}wn05 ggs${x}wn06 ggs${x}wn07 ggs${x}wn08 ggs${x}wn09 ggs${x}wn10 ggs${x}wn11 ggs${x}wn12
+        timavg ggs${x}in01 tggs${x}in _ _ ggs${x}in02 ggs${x}in03 ggs${x}in04 ggs${x}in05 ggs${x}in06 ggs${x}in07 ggs${x}in08 ggs${x}in09 ggs${x}in10 ggs${x}in11 ggs${x}in12
+
         timavg ggs${y}l01 tggs${y}l _ _ ggs${y}l02 ggs${y}l03 ggs${y}l04 ggs${y}l05 ggs${y}l06 ggs${y}l07 ggs${y}l08 ggs${y}l09 ggs${y}l10 ggs${y}l11 ggs${y}l12
         timavg ggs${y}w01 tggs${y}w _ _ ggs${y}w02 ggs${y}w03 ggs${y}w04 ggs${y}w05 ggs${y}w06 ggs${y}w07 ggs${y}w08 ggs${y}w09 ggs${y}w10 ggs${y}w11 ggs${y}w12
         timavg ggs${y}i01 tggs${y}i _ _ ggs${y}i02 ggs${y}i03 ggs${y}i04 ggs${y}i05 ggs${y}i06 ggs${y}i07 ggs${y}i08 ggs${y}i09 ggs${y}i10 ggs${y}i11 ggs${y}i12
@@ -3464,6 +3539,14 @@ NEWNAM       GT" >> ic.xsave_ann
         div tggs${x}rwg tggs${y}rw tggs${x}rw
         div tggs${x}rig tggs${y}ri tggs${x}ri
         div tggs${x}rlg tggs${y}rl tggs${x}rl
+
+        div tggs${x}lx  tggs${y}l  tggs${x}lx
+        div tggs${x}wx  tggs${y}w  tggs${x}wx
+        div tggs${x}ix  tggs${y}i  tggs${x}ix
+
+        div tggs${x}ln  tggs${y}l  tggs${x}ln
+        div tggs${x}wn  tggs${y}w  tggs${x}wn
+        div tggs${x}in  tggs${y}i  tggs${x}in
 #                                       set missing value when bar<f>=0 (use small epsilon instead)
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}l  ftggs${x}l  tggs${y}l
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}w  ftggs${x}w  tggs${y}w
@@ -3474,7 +3557,16 @@ NEWNAM       GT" >> ic.xsave_ann
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ri ftggs${x}ri tggs${y}ri
         echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}rl ftggs${x}rl tggs${y}rl
 
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}lx ftggs${x}lx tggs${y}l
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}wx ftggs${x}wx tggs${y}w
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ix ftggs${x}ix tggs${y}i
+
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}ln ftggs${x}ln tggs${y}l
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}wn ftggs${x}wn tggs${y}w
+        echo "C* FMSKPLT        -1 NEXT   GT     1.E-6" | ccc fmskplt tggs${x}in ftggs${x}in tggs${y}i
+
         rtdlist_ann="$rtdlist_ann ftggs${x}l ftggs${x}w ftggs${x}i ftggs${x}o ftggs${x}ul ftggs${x}rw ftggs${x}ri ftggs${x}rl"
+        rtdlist_ann="$rtdlist_ann ftggs${x}lx ftggs${x}wx ftggs${x}ix ftggs${x}ln ftggs${x}wn ftggs${x}in"
         echo "C*XFIND       SKIN TEMPERATURE LAND TILE (K)               (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE OPEN WATER TILE (K)         (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE SEA ICE TILE (K)            (ANN ${year_rtdiag_start}-${yearm1})
@@ -3482,7 +3574,13 @@ C*XFIND       SKIN TEMPERATURE OCEAN TILES (K)             (ANN ${year_rtdiag_st
 C*XFIND       SKIN TEMPERATURE UNRESOLVED LAKES TILE (K)   (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE RESOLVED LAKES WATER TILE(K)(ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE RESOLVED LAKES ICE TILE (K) (ANN ${year_rtdiag_start}-${yearm1})
-C*XFIND       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+C*XFIND       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE LAND TILE MAX (K)           (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE OPEN WATER TILE MAX (K)     (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE SEA ICE TILE MAX (K)        (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE LAND TILE MIN (K)           (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE OPEN WATER TILE MIN (K)     (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       SKIN TEMPERATURE SEA ICE TILE MIN (K)        (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SKIN TEMPERATURE LAND TILE (K)               (ANN ${year_rtdiag_start}-${year})
 NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE (K)         (ANN ${year_rtdiag_start}-${year})
@@ -3498,6 +3596,18 @@ NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE RESOLVED LAKES ICE TILE (K) (ANN ${year_rtdiag_start}-${year})
 NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE RESOLVED LAKES TILES (K)    (ANN ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE LAND TILE MAX (K)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE MAX (K)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE SEA ICE TILE MAX (K)        (ANN ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE LAND TILE MIN (K)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE MIN (K)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM      GTT
+C*XSAVE       SKIN TEMPERATURE SEA ICE TILE MIN (K)        (ANN ${year_rtdiag_start}-${year})
 NEWNAM      GTT" >> ic.xsave_ann
 
 # ------------------------------------ annual PCP
