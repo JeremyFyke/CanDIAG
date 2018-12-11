@@ -34,11 +34,11 @@ C                                                                               
 C*RECMAX    4                                                                   C5
 C---------------------------------------------------------------------------
 C
-      REAL  A(1038961), B(1038961)
+      REAL  A($BIJ$), B($BIJ$)
       INTEGER NREC(700)
       LOGICAL OK,COMPLETE
-      COMMON /ICOM/ IBUF(8),IDAT(2077922)
-      DATA MAXX/2077922/,COMPLETE/.FALSE./,SPVAL/1.E+38/,SPVALT/1.E+32/
+      COMMON /ICOM/ IBUF(8),IDAT($BIJV$)
+      DATA MAXX/$BIJV$/,COMPLETE/.FALSE./,SPVAL/1.E+38/,SPVALT/1.E+32/
 
 C---------------------------------------------------------------------
       NF = 4
