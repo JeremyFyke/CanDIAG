@@ -166,12 +166,12 @@ pardef(){
     fi
 
     # number of saves per day
-    nbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2}'`
-    ngg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2}'`
-    ntile=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2}'`
+    nsavebeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    nsavegg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    nsavetile=`echo $istile $delt | awk '{printf "%05d",86400/($1*$2)}'`
 
     echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
-    echo nbeg=$nbeg ngg=$nn ntile=$ntile
+    echo nsavebeg=$nsavebeg nsavegg=$nsavegg nsavetile=$nsavetile
 
     # ISTILE vs. ISRAD
     if [ $istile -gt $israd ] ; then
@@ -1062,13 +1062,13 @@ NEWNAM       GT" >> ic.xsave
         add gs${y}ri${m}  gs${y}rw${m}  gs${y}rl${m}
         add gs${x}rwg${m} gs${x}rig${m} gs${x}rlg${m}
 #                                      daily max
-        echo "C*RECMAX    $nbeg" | ccc recmax gs${x}lg${m}   gs${x}lx${m}
-        echo "C*RECMAX    $nbeg" | ccc recmax gs${x}wg${m}   gs${x}wx${m}
-        echo "C*RECMAX    $nbeg" | ccc recmax gs${x}ig${m}   gs${x}ix${m}
+        echo "C*RECMAX    $nsavebeg" | ccc recmax gs${x}lg${m}   gs${x}lx${m}
+        echo "C*RECMAX    $nsavebeg" | ccc recmax gs${x}wg${m}   gs${x}wx${m}
+        echo "C*RECMAX    $nsavebeg" | ccc recmax gs${x}ig${m}   gs${x}ix${m}
 #                                      daily min
-        echo "C*RECMIN    $nbeg" | ccc recmin gs${x}lg${m}   gs${x}ln${m}
-        echo "C*RECMIN    $nbeg" | ccc recmin gs${x}wg${m}   gs${x}wn${m}
-        echo "C*RECMIN    $nbeg" | ccc recmin gs${x}ig${m}   gs${x}in${m}
+        echo "C*RECMIN    $nsavebeg" | ccc recmin gs${x}lg${m}   gs${x}ln${m}
+        echo "C*RECMIN    $nsavebeg" | ccc recmin gs${x}wg${m}   gs${x}wn${m}
+        echo "C*RECMIN    $nsavebeg" | ccc recmin gs${x}ig${m}   gs${x}in${m}
 #                                      global mean of X*f: <X*f>
         globavg gs${x}lg${m}  _ ggs${x}lg${m}
         globavg gs${x}wg${m}  _ ggs${x}wg${m}
