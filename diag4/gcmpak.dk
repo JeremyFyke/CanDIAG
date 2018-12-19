@@ -597,6 +597,7 @@ else
 
   #######################
   # TEND files
+  if [ -s $pwd/TND ] ; then
   # determine the first kount of the TND file
   if [ "$parallel_io" = "on" ] ; then
     getstep TND/OUTEND_0 kount_file
@@ -703,7 +704,7 @@ else
     # save td files
     save td$m ${uxxx}_${runid}_${y}_m${m}_td
   done
-
+  fi # ! -s TND
 fi # if multi-month
 
 # delete GCM,INV,PAR files
