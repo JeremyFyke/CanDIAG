@@ -1176,7 +1176,7 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
     #  ------------------------------- Run the model the requested number of
     #                                  steps.
     if [ "\$coupled" = on ] ; then
-     if [ "\$SITE_ID" = 'DrvlSC' ] ; then . ./prunsc ; oelist=\`echo oe0*\` ; if [ "\$oelist" != 'oe0*' ] ; then for oefil in \$oelist ; do cat \$oefil | sed -e "s/^/\$oefil - /" ; done ; rm \$oelist ; fi ;  else poe
+     if [ "\$SITE_ID" = 'DrvlSC' ] ; then [ -n "\$oeList" ] && touch \$oeList && chmod a+r \$oeList || : ; . ./prunsc ; oelist=\`echo oe0*\` ; if [ "\$oelist" != 'oe0*' ] ; then for oefil in \$oelist ; do [ -s \$oefil ] && cat \$oefil | sed -e "s/^/\$oefil - /" || : ; done ; rm \$oelist ; fi ;  else poe
      rm poe.cmdfile ; fi
      if [ "x\$use_cancpl" = "xon" ]; then
        if [ ! -s cpl_postlude ]; then
@@ -1263,7 +1263,7 @@ fi # end 803: if [ "x$use_cancpl" != "xon" ]; then
        fi
      fi
     else
-     if [ "\$SITE_ID" = 'DrvlSC' ] ; then . ./prunsc ; oelist=\`echo oe0*\` ; if [ "\$oelist" != 'oe0*' ] ; then for oefil in \$oelist ; do cat \$oefil | sed -e "s/^/\$oefil - /" ; done ; rm \$oelist ; fi ; else if [ "\$nnode" -gt 1 ] ; then 
+     if [ "\$SITE_ID" = 'DrvlSC' ] ; then [ -n "\$oeList" ] && touch \$oeList && chmod a+r \$oeList || : ; . ./prunsc ; oelist=\`echo oe0*\` ; if [ "\$oelist" != 'oe0*' ] ; then for oefil in \$oelist ; do [ -s \$oefil ] && cat \$oefil | sed -e "s/^/\$oefil - /" || : ; done ; rm \$oelist ; fi ; else if [ "\$nnode" -gt 1 ] ; then
       if [ "\$TIMEME" = 'hpmcount' ] ; then 
        (rm -f hpmcount_out* || : ) 
        poe \$TIMEME -o hpmcount_out poe.cmdfile 
