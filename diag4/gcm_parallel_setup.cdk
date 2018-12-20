@@ -283,7 +283,7 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
  export OMP_STACKSIZE=1G
  # -- Increase stack size limit
  ulimit -all
- ulimit -s unlimited
+ ulimit -s unlimited || :
  # echo '---- Adjusted stack size:'
  # ulimit -all
 
@@ -298,6 +298,13 @@ elif [ "$SITE_ID" = 'DrvlSC' ] ; then
  # -- Recipe to separate output by task_id:
  export PMI_NO_FORK=1
  export ALPS_STDOUTERR_SPEC=`pwd`
+ if [ "$nnode" -gt 1 ] ; then
+  nnodeT="$nnode_a"
+  [ $nnode_o -gt 0 ] && nnodeT=`expr $nnodeT + $nnode_o`
+  [ $nnode_c -gt 0 ] && nnodeT=`expr $nnodeT + $nnode_c`
+  nnodem1=`expr $nnodeT - 1 | $AWK '{ printf "%5.5d\n",$1 ;}'`
+  oeList=`seq -s ' oe' -w 00000 $nnodem1 | sed -e 's/^00000 /oe00000 /'`
+ fi
  # -- abort with core dump upon internal MPI-related error encounter
  # export MPICH_ABORT_ON_ERROR=1 
 

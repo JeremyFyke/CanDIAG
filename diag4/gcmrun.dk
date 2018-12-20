@@ -217,7 +217,7 @@ for month_counter in `seq $nruns -1 1` ; do
   fi
 
   #  ------------------------------- Run the model.
-
+  [ -n "$oeList" ] && touch $oeList && chmod a+r $oeList || :
   cat prunsc
   ./prunsc && model_status=$? || model_status=$?
   echo model_status=$model_status
