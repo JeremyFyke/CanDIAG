@@ -2217,7 +2217,7 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
 
 # ------------------------------------ accumulated gs variables 
 
-        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla"
+        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla"
         VARS=`fmtselname $vars`
         set +e
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
@@ -2237,7 +2237,7 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
 
 # ------------------------------------ sampled gs variables 
 
-        vars="wgf wgl gt sno sicn sic"
+        vars="wgf wgl gt sno sicn sic snot gtt fare"
         VARS=`fmtselname ${vars}`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
 
@@ -2252,10 +2252,29 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
         sellev wgl wgl1 input=ic.sellev1
         add wgf1 wgl1 wgfl
         echo "C*NEWNAM   WGFL" | ccc newnam wgfl wgfl.1 ; mv wgfl.1 wgfl
-        release wgf wgl wgf1 wgl1
+        release wgf1 wgl1
+
+#                                      compute snow amount over land
+        sellev snot snw   input=ic.sellev1
+
+#                                      compute surface temperature over land
+        sellev gtt  gtt1  input=ic.sellev1
+        sellev fare fare1 input=ic.sellev1
+        mlt gtt1 fare1 gts1
+
+#                                      compute surface temperature over sea-ice
+        echo "C*SELLEV      1    6" > ic.sellev6
+        sellev gtt  gtt6  input=ic.sellev6
+        sellev fare fare6 input=ic.sellev6
+        mlt gtt6 fare6 gts6
+
+#                                      compute surface temperature over land and sea-ice
+        add gts1 gts6 gts16
+        add fare1 fare6 fare16
+        div gts16 fare16 gts
 #                                      bin daily
         vars=""
-        for v in pmsl wgfl gt sno ; do
+        for v in pmsl wgfl gt sno wgf wgl snw gts ; do
           binsml $v $v.d input=ic.binsml.isgg
           mv $v.d $v
           vars="$vars $v"
@@ -2343,11 +2362,30 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
                " >> ic.xsave
           vars_all="$vars_all $v.t"
         done
+# ------------------------------------ xsave
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave > ic.xsave1 ; mv ic.xsave1 ic.xsave
+        done
+
+#   ---------------------------------- save results.
+        save old ${flabel}dp
 
 # ------------------------------------ 3D pressure level 6-h variables
 
-        vars="pmsl gpu gpv gpt"
-        echo "SELLEV        3 850  500  250" > ic.sellev.06h
+        rm -f ic.xsave.6h
+        vars_all=""
+        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr" # sui svi - sampled SU/SV - not available yet
+        echo "SELLEV        7  925  850  700  600  500  250   50" > ic.sellev.6h
         
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
@@ -2366,24 +2404,34 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
             V="OMEG"
           elif [ "$v" = "pmsl" ] ; then
             V="PMSL"
-            release pmsl
+          elif [ "$v" = "gpvr" ] ; then
+            V="VORT"
+          elif [ "$v" = "sui" ] ; then
+            V="SUI"
+          elif [ "$v" = "svi" ] ; then
+            V="SVI"
           else
             V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
           fi
-#                                      access, if does not exist
-          if [ ! -s $v ] ; then
+
+          if [ "$v" = "sui" ] ; then  #rsk: not available yet
+            echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  SUI" | ccc select npakgg sui
+          elif [ "$v" = "svi" ] ; then
+            echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  SVI" | ccc select npakgg svi
+          else
+            release $v
             access $v ${flabel}_$v
-          fi
 #                                      select level subset
-          if [ "$v" != "pmsl" ] ; then
-            sellev $v $v.l input=ic.sellev.06h
-            mv $v.l $v
-          fi
+            if [ "$v" != "pmsl" ] ; then
+              sellev $v $v.l input=ic.sellev.6h
+              mv $v.l $v
+            fi
+	  fi
 #                                      relabel time step
           tstep $v $v.t.6h input=ic.tstep_model_6h
 #                                      accumulate xsave input card
-          echo "C*XSAVE       ${V}_6H
-               " >> ic.xsave
+          echo "C*XSAVE       ${V}
+               " >> ic.xsave.6h
              vars_all="$vars_all $v.t.6h"
         done # vars
 
@@ -2393,18 +2441,18 @@ rm -rf $pwd/tmp.daily_cmip6.dk ; mkdir -p $pwd/tmp.daily_cmip6.dk ; cd $pwd/tmp.
         rm old
         while [ -n "$vars0" ] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
-          head -160 ic.xsave > ic.xsave1
+          head -160 ic.xsave.6h > ic.xsave1
           echo vars=$vars1
           cat ic.xsave1
           xsave old $vars1 new input=ic.xsave1
           mv new old
           vars0=`echo "$vars0" | cut -f81- -d' '`
-          tail -n +161 ic.xsave > ic.xsave1 ; mv ic.xsave1 ic.xsave
+          tail -n +161 ic.xsave.6h > ic.xsave1 ; mv ic.xsave1 ic.xsave.6h
         done
 
 #   ---------------------------------- save results.
 
-        save old ${flabel}dp
+        save old ${flabel}6h
       fi # tier=2
     done # daily_cmip6_tiers
 

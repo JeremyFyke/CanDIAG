@@ -291,7 +291,7 @@ cat > Execute_Script <<'end_of_script'
 
         rm -f ic.xsave.6h
         vars_all=""
-        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr" # sui svi
+        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr" # sui svi - sampled SU/SV - not available yet
         echo "SELLEV        7  925  850  700  600  500  250   50" > ic.sellev.6h
         
         for v in $vars ; do
