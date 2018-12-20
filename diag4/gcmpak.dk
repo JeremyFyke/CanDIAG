@@ -225,7 +225,7 @@ if [ $months_gcm -eq 1 ] ; then
 
   # save gs and ss files
   save td ${uxxx}_${runid}_${year}_m${mon}_td
-  fi # ! -s OTM
+  fi # ! -s TND
 
 else
 
@@ -712,7 +712,7 @@ else
     # save td files
     save td$m ${uxxx}_${runid}_${y}_m${m}_td
   done
-  fi # ! -s OTM
+  fi # ! -s TND
 
 fi # if multi-month
 
