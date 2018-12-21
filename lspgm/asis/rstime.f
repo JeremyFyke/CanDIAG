@@ -354,7 +354,7 @@ c.....Process command line arguments
       endif
 
       !--- read the 4th DATA record from the rs file
-      call getfld2(iuin,data1,nc4to8("DATA"),-1,nc4to8("DATA"),4,
+      call getfld2(iuin,data4,nc4to8("DATA"),-1,nc4to8("DATA"),4,
      &             ibuf,maxx,ok)
       if(ok)then
         ndata4=ibuf(5)
@@ -362,7 +362,7 @@ c.....Process command line arguments
           write(6,'(a,1x,a4,1x,i10,1x,a4,1x,5i8)')" READ: ",ibuf(1:8)
         endif
         if (.not.ok) call xit("RSTIME",-5)
-        if (verbose.gt.2) write(6,*)'DATA 4: ',data1(4:ndata4)
+        if (verbose.gt.2) write(6,*)'DATA 4: ',data4(4:ndata4)
       endif
 
       !--- store old parameter values
