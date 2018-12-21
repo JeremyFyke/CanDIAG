@@ -121,12 +121,13 @@ cat > Execute_Script <<'end_of_script'
         fi
         mon=$mon1
         while [ $mon -le $mon2 ] ; do
-	  mon=`echo $mon | $AWK '{printf "%02i", $1}'`
+      	  mon=`echo $mon | $AWK '{printf "%02i", $1}'`
           release $yr$mon
           access  $yr$mon ${diag_uxxx}_${runid}_${yr}_m${mon}_${sfx}
           sfx1=`echo "$sfx" | cut -c1`
+          sfx2=`echo "$sfx" | cut -c2`
 #                                     assume that sfx starting with 'd' are for daily data
-          if [ "$sfx1" = "d" -o "$daily" = "on" ] ; then
+          if [ "$sfx1" = "d" -o "$daily" = "on" -o "$sfx2" = "h" ] ; then
 #                                     time steps of daily files are unchanged
             echo "$yr$mon -1"      >> input_file_list
           else

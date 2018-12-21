@@ -15,11 +15,11 @@ c.....dimension sizes
 
 c.....misc
       character(len=80) :: outname=' '
-      real :: data1(nd_max), data2(nd_max), data3(nd_max)
+      real :: data1(nd_max), data2(nd_max), data3(nd_max), data4(nd_max)
       logical :: ok
       integer :: i,j,k,l,m,n
       integer, parameter :: iuin=1, iuout=2
-      integer :: ndata1, ndata2, ndata3
+      integer :: ndata1, ndata2, ndata3, ndata4
       integer :: ios
       integer :: nc4to8
       integer :: verbose=1
@@ -313,6 +313,7 @@ c.....Process command line arguments
       data1(:)=0.0
       data2(:)=0.0
       data3(:)=0.0
+      data4(:)=0.0
 
       !--- read the first DATA record from the rs file
       call getfld2(iuin,data1,nc4to8("DATA"),-1,nc4to8("DATA"),1,
@@ -350,6 +351,18 @@ c.....Process command line arguments
         !--- Set iyear to a default value
         old_iyear = 2000
         old_imdh  = 010100
+      endif
+
+      !--- read the 4th DATA record from the rs file
+      call getfld2(iuin,data1,nc4to8("DATA"),-1,nc4to8("DATA"),4,
+     &             ibuf,maxx,ok)
+      if(ok)then
+        ndata4=ibuf(5)
+        if (verbose.gt.1) then
+          write(6,'(a,1x,a4,1x,i10,1x,a4,1x,5i8)')" READ: ",ibuf(1:8)
+        endif
+        if (.not.ok) call xit("RSTIME",-5)
+        if (verbose.gt.2) write(6,*)'DATA 4: ',data1(4:ndata4)
       endif
 
       !--- store old parameter values
@@ -504,6 +517,9 @@ c.....Process command line arguments
           else if (ibuf(4).eq.3) then
             !--- third DATA record
             call putfld2(iuout,data3,ibuf,maxx)
+          else if (ibuf(4).eq.4) then
+            !--- 4th DATA record
+            call putfld2(iuout,data4,ibuf,maxx)
           else
             write(6,*)'Invalid DATA record. ibuf(4)=',ibuf(4)
             call xit("RSTIME",-6)
