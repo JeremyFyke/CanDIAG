@@ -51,7 +51,9 @@ bin2txt PAR parm.txt >/dev/null
 # extract nlat/lonsl (needed for spectral transform below)
 eval `grep -m 1 " nlat=" parm.txt`
 eval `grep -m 1 " lonsl=" parm.txt`
-echo nlat=$nlat lonsl=$lonsl
+nlat=`echo $nlat | awk '{printf "%5d",$1}'`
+lonsl=`echo $lonsl | awk '{printf "%5d",$1}'`
+echo nlat="$nlat" lonsl="$lonsl"
 
 # access 3HR model files
 release 3HR
