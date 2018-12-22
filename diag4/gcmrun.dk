@@ -27,6 +27,9 @@ access PAR  ${start}par nocp=off
 # The new physical namelist
 access PHYS_PARM ${start}PHYS_PARM nocp=off
 
+# The inline diagnostics namelist
+access INLINE_DIAG_NL ${start}INLINE_DIAG_NL nocp=off
+
 #  --------------------------------- Access restart files
 
 access OLDRS ${start}rs_nmf na
@@ -318,6 +321,9 @@ fi
 
 touch PHYS_PARM
 save  PHYS_PARM ${model_rs}PHYS_PARM
+
+touch INLINE_DIAG_NL
+save  INLINE_DIAG_NL ${model_rs}INLINE_DIAG_NL
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
