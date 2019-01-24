@@ -49,10 +49,18 @@ cat > Execute_Script <<'end_of_script'
 
 # ===============================================================
 # Access ss and td files
+# To try and make the script robust only try to split the "td"
+# files if they are present.  Note 
 # ===============================================================
 
 .   spfiles.cdk
+
+if [ "${tdfiles}" == "on" ] ; then
 .   tdfiles.cdk
+else
+  echo "tdfiles not set to on."
+  echo "If you generated them and want them processed set tdfiles=on in canesm.cfg"
+fi
 
 # ===============================================================
 # Read in the variables from the td file.
@@ -69,7 +77,7 @@ tdvars1="ttp qtp utp vtp \
          vtpv vtpg vtpc vtps vtpn"
 
 TDVARS1=`fmtselname $tdvars1`
-echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$TDVARS1" | ccc select npaktd $tdvars1
+echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$TDVARS1" | ccc select npaktd $tdvars1 || true
 
 for ivar in ${tdvars1} ; do
    if [ -s $ivar ] ; then
@@ -208,7 +216,11 @@ if [ -s ssttd ] ; then
      echo "COFAGG.   $lon$lat    0$npg" > .card_cofagg
      cofagg ssttd  gsttd input=.card_cofagg
      cofagg ssestd gsestd input=.card_cofagg
-     rm .card_cofagg
+
+     echo "C*  NEWNAM  TTD" | ccc newnam gsttd gsttd1 ; mv gsttd1 ttd
+     echo "C*  NEWNAM ESTD" | ccc newnam gsestd gsestd1 ; mv gsestd1 estd
+
+rm .card_cofagg
     
  # Winds
      echo "C*  NEWNAM VORT" | ccc newnam ssptd ssptd1 ; mv ssptd1 ssptd
@@ -220,8 +232,11 @@ if [ -s ssttd ] ; then
      echo "COFAGG.   $lon$lat    1$npg" > .card_cofagg
      cofagg ssbutd1 gsutd input=.card_cofagg
      cofagg ssbvtd1 gsvtd input=.card_cofagg
-
-     outvars="${outvars} gsttd gsestd gsutd gsvtd"
+     
+     echo "C*  NEWNAM  UTD" | ccc newnam gsutd gsutd1 ; mv gsutd1 utd
+     echo "C*  NEWNAM  VTD" | ccc newnam gsvtd gsvtd1 ; mv gsvtd1 vtd
+     
+     outvars="${outvars} ttd estd utd vtd"
 else
 
   echo "We did not compute advective tendencies in rhs_cmip6.dk due to lack of required inputs from the model."
@@ -234,7 +249,9 @@ fi
 # Only if output variables were generated in this deck.
 # ===============================================================
 
-if [ -n ${outvars} ] ; then
+echo "outvars " ${outvars}
+
+if [ ! -z "${outvars}" ] ; then
 
   statsav ${outvars} new_gp new_xp $stat2nd
 
@@ -243,12 +260,12 @@ if [ -n ${outvars} ] ; then
   save newgp ${flabel}gp
   delete oldgp na
 
-  if [ "$rcm" != "on" ] ; then
-    access oldxp ${flabel}xp
-    xjoin oldxp new_xp newxp
-    save newxp ${flabel}xp
-    delete oldxp
-  fi
+#  if [ "$rcm" != "on" ] ; then
+#    access oldxp ${flabel}xp
+#    xjoin oldxp new_xp newxp
+#    save newxp ${flabel}xp
+#    delete oldxp
+#  fi
 
 fi
       
