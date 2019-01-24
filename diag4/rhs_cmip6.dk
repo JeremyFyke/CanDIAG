@@ -38,8 +38,96 @@ cat > Execute_Script <<'end_of_script'
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Output variables
 
+# TTP  -> Tendency due to all model physics (temperature)
+# TTPV -> Tendency due to vertical diffusion (temperature)
+# TTPM -> Tendency due to shallow mixing (temperature)
+# TTPC -> Tendency due to deep convection (temperature)
+# TTPP -> Tendency due to large-scale condensation (temperature)
+# TTPK -> Tendency due to frictional heating (temperature)
+# TTPN -> Tendency due to dry convective adjustment (temperature)
+# TTPS -> Tendency due to all-sky solar radiation heating (temperature)
+# TTPL -> Tendency due to all-sky thermal radiation heating (temperature)
+# TTSC -> Tendency due to clear-sky solar radiation heating (temperature)
+# TTLC -> Tendency due to clear-sky thermal radiation heating (temperature)
+# TTD  -> Tendency due to advection (temperature)
+# TTOT -> Total tendency (temperature)
+
+# QTP  -> Tendency due to all model physics (moisture)
+# QTPV -> Tendency due to vertical diffusion (moisture)
+# QTPM -> Tendency due to shallow mixing (moisture)
+# QTPC -> Tendency due to deep convection (moisture)
+# QTPP -> Tendency due to large-scale condensation (moisture)
+# ESTD -> Tendency due to advection (moisture)
+# QTOT -> Total tendency (moisture)
+
+# UTP  -> Tendency due to all model physics (zonal wind)
+# UTPV -> Tendency due to vertical diffusion (zonal wind)
+# UTPG -> Tendency due to orographic gravity wave drag (zonal wind)
+# UTPC -> Tendency due to deep convection (zonal wind)
+# UTPS -> Tendency due to roof-drag and/or sponge (zonal wind)
+# UTPN -> Tendency due to non-orographic gravity wave drag (zonal wind)
+# UTD  -> Tendency due to advection (zonal wind)
+# UTOT -> Total tendency (zonal wind)
+
+# VTP  -> Tendency due to all model physics (meridional wind)
+# VTPV -> Tendency due to vertical diffusion (meridional wind)
+# VTPG -> Tendency due to orographic gravity wave drag (meridional wind)
+# VTPC -> Tendency due to deep convection (meridional wind)
+# VTPS -> Tendency due to roof-drag and/or sponge (meridional wind)
+# VTPN -> Tendency due to non-orographic gravity wave drag (meridional wind)
+# VTD  -> Tendency due to advection (meridional wind)
+# VTOT -> Total tendency (meridional wind)
+
+# PT*  -> Total physics tracer tendency
+# PM*  -> Physics tracer tendency due to shallow mixing
+# PC*  -> Physics tracer tendency due to deep convection
+# PP*  -> Physics tracer tendency due to large-scale condensation
+# PV*  -> Physics tracer tendency due to vertical diffusion
+
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Input variables
+
+# TTP  -> Tendency due to all model physics (temperature)
+# TTPV -> Tendency due to vertical diffusion (temperature)
+# TTPM -> Tendency due to shallow mixing (temperature)
+# TTPC -> Tendency due to deep convection (temperature)
+# TTPP -> Tendency due to large-scale condensation (temperature)
+# TTPK -> Tendency due to frictional heating (temperature)
+# TTPN -> Tendency due to dry convective adjustment (temperature)
+# TTPS -> Tendency due to all-sky solar radiation heating (temperature)
+# TTPL -> Tendency due to all-sky thermal radiation heating (temperature)
+# TTSC -> Tendency due to clear-sky solar radiation heating (temperature)
+# TTLC -> Tendency due to clear-sky thermal radiation heating (temperature)
+# TTD  -> Tendency due to advection (temperature)
+
+# QTP  -> Tendency due to all model physics (moisture)
+# QTPV -> Tendency due to vertical diffusion (moisture)
+# QTPM -> Tendency due to shallow mixing (moisture)
+# QTPC -> Tendency due to deep convection (moisture)
+# QTPP -> Tendency due to large-scale condensation (moisture)
+# ESTD -> Tendency due to advection (moisture)
+
+# UTP  -> Tendency due to all model physics (zonal wind)
+# UTPV -> Tendency due to vertical diffusion (zonal wind)
+# UTPG -> Tendency due to orographic gravity wave drag (zonal wind)
+# UTPC -> Tendency due to deep convection (zonal wind)
+# UTPS -> Tendency due to roof-drag and/or sponge (zonal wind)
+# UTPN -> Tendency due to non-orographic gravity wave drag (zonal wind)
+# UTD  -> Tendency due to advection (zonal wind)
+
+# VTP  -> Tendency due to all model physics (meridional wind)
+# VTPV -> Tendency due to vertical diffusion (meridional wind)
+# VTPG -> Tendency due to orographic gravity wave drag (meridional wind)
+# VTPC -> Tendency due to deep convection (meridional wind)
+# VTPS -> Tendency due to roof-drag and/or sponge (meridional wind)
+# VTPN -> Tendency due to non-orographic gravity wave drag (meridional wind)
+# VTD  -> Tendency due to advection (meridional wind)
+
+# PT*  -> Total physics tracer tendency
+# PM*  -> Physics tracer tendency due to shallow mixing
+# PC*  -> Physics tracer tendency due to deep convection
+# PP*  -> Physics tracer tendency due to large-scale condensation
+# PV*  -> Physics tracer tendency due to vertical diffusion
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Internal variables
