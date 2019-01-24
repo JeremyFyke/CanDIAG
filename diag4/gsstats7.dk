@@ -76,7 +76,9 @@ cat > Execute_Script <<'end_of_script'
 #  CLWT : integrated cloud water path
 #  CICT : integrated cloud ice path
 #  TBND : frequency of times temperature passed to radiation out of bounds
-#
+#   RKM : eddy viscosity coefficient for momentum
+#   RKH : eddy viscosity coefficient for temperature
+#   RKQ : eddy viscosity coefficient for moisture
 #
 #  PBLH : height of planetary boundary layer
 #   TCV : top of convection
@@ -278,7 +280,7 @@ cat > Execute_Script <<'end_of_script'
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
-     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TBND"
+     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TBND RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
     release npakgg
@@ -390,7 +392,7 @@ cat > Execute_Script <<'end_of_script'
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
-            OFSG HSEA TBND \
+            OFSG HSEA TBND RKM RKH RKQ \
             new_gp new_xp $stat2nd
 
 #   ---------------------------------- monthly extremes
