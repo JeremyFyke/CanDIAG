@@ -5,7 +5,10 @@ jobname=cosp4_monthly ; time=$stime ; memory=$memory1
 cat > Execute_Script <<'end_of_script'
 
 #
-# jcl - Set 4/14
+# jcl - Jan 23/19
+#   added cloud tau vs ice radius and cloud tau vs liquid radius historgrams
+#
+# jcl - Sept 4/14
 #   added code to handle extra cloud droplet number concentration
 #   computed using MODIS fields and to convert all labels to uppercase
 #   to avoid issues with Cview.
@@ -187,6 +190,8 @@ cat > Execute_Script <<'end_of_script'
 # MDWP -> Liquid water path
 # MDIP -> Ice water path
 # MDTP -> Cloud top pressure versus cloud optical thickness histogram
+# MDTI -> Cloud optical thikness versus ice effective radius histogram
+# MDTL -> Cloud optical thikness versus liquid effective radius histogram
 # MLN1 -> Cloud droplet number coincentration from algorithm
 # MLN2 -> Cloud droplet number coincentration from model
 # MDLQ -> Warm (>273K) clouds fore which liquid cloud particle retrieved
@@ -300,6 +305,8 @@ cat > Execute_Script <<'end_of_script'
 # MDWP -> Liquid water path
 # MDIP -> Ice water path
 # MDTP -> Cloud top pressure versus cloud optical thickness histogram
+# MDTI -> Cloud optical thikness versus ice effective radius histogram
+# MDTL -> Cloud optical thikness versus liquid effective radius histogram
 # MLN1 -> Cloud droplet number coincentration from algorithm
 # MLN2 -> Cloud droplet number coincentration from model
 # MDLQ -> Warm (>273K) clouds fore which liquid cloud particle retrieved
@@ -414,6 +421,8 @@ cat > Execute_Script <<'end_of_script'
 # MDWP = MDWP/MDWC
 # MDIP = MDIP/MDIC
 # MDTP = MDTP/SUNL
+# MDTI = MDTI/SUNL
+# MDTL = MDTL/SUNL
 # MLN1 = MLN1/MDLQ
 # MLN2 = MLN2/MDLQ
 # MDLQ = MDLQ/SUNL
@@ -596,7 +605,7 @@ cat > Execute_Script <<'end_of_script'
 # ----------------------------------- Select all of the MODIS related fields at once
     set +e
     varnames="mdtc mdwc mdic mdhc mdmc mdlc mdtt mdwt mdit mdgt mdgw mdgi"
-    varnames="$varnames mdre mdri mdpt mdwp mdip mdtp mln1 mln2 mdlq"
+    varnames="$varnames mdre mdri mdpt mdwp mdip mdtp mdti mdtl mln1 mln2 mdlq"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
