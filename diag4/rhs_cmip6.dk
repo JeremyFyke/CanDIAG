@@ -142,6 +142,7 @@ cat > Execute_Script <<'end_of_script'
 # ===============================================================
 
 .   spfiles.cdk
+.   ggfiles.cdk
 
 if [ "${tdfiles}" == "on" ] ; then
 .   tdfiles.cdk
@@ -197,7 +198,7 @@ done
 # Read in the variables from the ss file.
 # ===============================================================
 
-# Process total and advective tendencie
+# Process total and advective tendencies
 
 # Select spectral variables needed for tendencies
 ssvars1="llns lnsp ltmp les lvor ldiv \
@@ -209,6 +210,19 @@ SSVARS1=`fmtselname $ssvars1`
 
 echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$SSVARS1" | ccc select npaksp $ssvars2 || true
 
+# ===============================================================
+# Read in the variables from the gs file.
+# ===============================================================
+
+gsvars1="rh"
+gsvars2="rhml"
+
+GSVARS1=`fmtselname $gsvars1`
+
+echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS1" | ccc select npakgg $gsvars2 || true
+
+outvars="${outvars} rhml"
+
 # To save some time we must use "gssave=on" so that some of the data used below
 # does not need to be recomputed, it can just be read from file.
     if [ "$gssave" = "on" ] ; then
@@ -216,6 +230,13 @@ echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$SSVARS1" | ccc select npak
       access gstemp ${flabel}_gst
       access gsu    ${flabel}_gsu
       access gsv    ${flabel}_gsv
+
+# Make a copy of the temperature and specific humidity files so they can be used in
+# statsav with the correct names.
+    ln gsshum q_ml
+    ln gstemp t_ml
+    outvars="${outvars} q_ml t_ml"
+    
     else
       echo "It is necessary to have gssave=on for rhs_cmip6."
       exit
