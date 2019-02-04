@@ -25,7 +25,7 @@ cat > Execute_Script <<'end_of_script'
 #
 #      suffix=gs
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs 
-#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  olr fnla odst
 #      wgf wgl gt sno 
 #      sicn sic
 #      pmsl
@@ -40,7 +40,7 @@ cat > Execute_Script <<'end_of_script'
 #    output variables:
 #      suffix=dd  
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
-#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst
 #      wgfl (=wgf+wgl at 1st layer) gt sno 
 #      sicn sic
 #      pmsl
@@ -59,9 +59,10 @@ cat > Execute_Script <<'end_of_script'
 #
 #    output variables:
 #      suffix=dp
-#      omeg phi rh shum temp u v (levels = 1000  850  700  500  250  100
-#                                          50   10)
-#      pmsl_6h temp_6h u_6h v_6h (levels = 850  500  250)   
+#      omeg phi rh shum temp u v (levels = 1000  850  700  500  250  100   50   10)
+#
+#      suffix=6h
+#      pmsl_6h temp_6h u_6h v_6h (levels =  925  850  700  600  500  250   50)   
 #
 #  if gssave=on, (sub)daily 3D variables on model levels are selected.
 #  this includes COSP 3D variables: clcp clcm
@@ -152,7 +153,7 @@ cat > Execute_Script <<'end_of_script'
 # ------------------------------------ accumulated gs variables 
 
         vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn"
-	vars="${vars} cldt pcpc su sv swx fdl fss fslo fla olr fnla"
+	vars="${vars} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
         vars="${vars} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
         vars="${vars} cldl clln rell ctln pwat w055"
         vars="${vars} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
@@ -197,30 +198,14 @@ cat > Execute_Script <<'end_of_script'
 
 #                                      compute snow amount over land
         sellev snot snw   input=ic.sellev1
-
-#                                      compute surface temperature over land
-        sellev gtt  gtt1  input=ic.sellev1
-        sellev fare fare1 input=ic.sellev1
-        mlt gtt1 fare1 gts1
-
-#                                      compute surface temperature over sea-ice
-        echo "C*SELLEV      1    6" > ic.sellev6
-        sellev gtt  gtt6  input=ic.sellev6
-        sellev fare fare6 input=ic.sellev6
-        mlt gtt6 fare6 gts6
-
-#                                      compute surface temperature over land and sea-ice
-        add gts1 gts6 gts16
-        add fare1 fare6 fare16
-        div gts16 fare16 gts
 #                                      bin daily
         vars=""
-        for v in pmsl wgfl gt sno wgf wgl snw gts ; do
+        for v in pmsl wgfl gt sno wgf wgl ; do
           binsml $v $v.d input=ic.binsml.isgg
           mv $v.d $v
           vars="$vars $v"
         done
-        for v in sicn sic ; do
+        for v in sicn sic snw ; do
           binsml $v $v.d input=ic.binsml.istile
           mv $v.d $v
           vars="$vars $v"
@@ -365,9 +350,9 @@ cat > Execute_Script <<'end_of_script'
 #                                      select level subset
             if [ "$v" != "pmsl" ] ; then
               sellev $v $v.l input=ic.sellev.6h
-              mv $v.l $v
-            fi
-	  fi
+	      mv $v.l $v
+	    fi
+          fi
 #                                      relabel time step
           tstep $v $v.t.6h input=ic.tstep_model_6h
 #                                      accumulate xsave input card

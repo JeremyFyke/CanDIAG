@@ -118,7 +118,11 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
 fi
 
 if [ "$relax" = on ] ; then 
-.  reanal_sp2ss.cdk
+   if [ -n "${target_ss_pfx}" -a ! -s SPCFILE ] ; then
+     access SPCFILE ${target_ss_pfx}_${year}_ss
+   else
+     .  reanal_sp2ss.cdk
+   fi
    if [ -n "${target_soil_tg1}" -a ! -s TG1FILE ] ; then
      access TG1FILE ${target_soil_tg1} # top soil layer temperature
 #      ggstat TG1FILE | head
