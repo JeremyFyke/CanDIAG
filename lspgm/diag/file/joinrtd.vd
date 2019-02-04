@@ -119,6 +119,7 @@ C
           N1M=MOD(N1-1,NSPL2)+1
           IF(SPRLAB1(N).EQ.SPRLAB2(N1M))THEN
             ILAB1(N1M)=1
+            NS=MOD(N1,NSPL2)+1
             GOTO 30
           ENDIF
         ENDDO
@@ -143,7 +144,7 @@ C
       DO N=1,NSPL2
 C
 C       * SAVE SUPERLABEL FROM RTD2
-C         
+C
         CALL RECPUT(3,JBUF)
         IF(ILAB1(N).EQ.0)THEN
 C
@@ -165,7 +166,7 @@ C
             DO I=1,LEN1
               X(I)=SPVAL
             ENDDO
-            CALL RECUP2(Y,JBUF) 
+            CALL RECUP2(Y,JBUF)
             DO I=1,LEN2
               X(LEN1+I)=Y(I)
             ENDDO
@@ -203,8 +204,8 @@ C
 C           * MERGE RTD1 & RTD2
 C
             CALL RECGET(1,-1,-1,-1,-1,IBUF,MAXX,OK)
-            CALL RECUP2(X,IBUF) 
-            CALL RECUP2(Y,JBUF) 
+            CALL RECUP2(X,IBUF)
+            CALL RECUP2(Y,JBUF)
             DO I=1,LEN2
               X(LEN1+I)=Y(I)
             ENDDO
@@ -220,24 +221,22 @@ C
 C     * READ THE REMAINING RECORDS FROM RTD1
 C
       IF(NSPL3.GT.NSPL2)THEN
+        DO N=NSPL2+1,NSPL3
 C
 C       * GET SUPERLABEL FROM RTD1
 C
-        N=NSPL2+1
- 90    CONTINUE
-        CALL RECGET(1,NC4TO8("LABL"),-1,-1,-1,IBUF,MAXX,OK)
-        IF (.NOT.OK) THEN
-          REWIND 1
-          GOTO 90
-        ENDIF
-        IF(SPRLBL1(1:53).NE.SPRLAB2(N))THEN
-          GOTO 90
-        ENDIF
-C
-        DO N=NSPL2+1,NSPL3
+ 90       CONTINUE
+          CALL RECGET(1,NC4TO8("LABL"),-1,-1,-1,IBUF,MAXX,OK)
+          IF (.NOT.OK) THEN
+            REWIND 1
+            GOTO 90
+          ENDIF
+          IF(SPRLBL1(1:53).NE.SPRLAB2(N))THEN
+            GOTO 90
+          ENDIF
 C
 C         * SAVE SUPERLABEL FROM RTD1
-C         
+C
           SPRLBL1(54:64)=YEARS2
           IBUF(5)=10
           CALL RECPUT(3,IBUF)
@@ -250,12 +249,14 @@ C
             GOTO 120
           ENDIF
           IF(IBUF(1).EQ.NC4TO8("LABL"))THEN
+            BACKSPACE 1
+            BACKSPACE 1
             GOTO 110
           ELSE
 C
 C           * APPEND MISSING VALUES
 C
-            CALL RECUP2(X,IBUF) 
+            CALL RECUP2(X,IBUF)
             DO I=1,LEN2
               X(LEN1+I)=SPVAL
             ENDDO

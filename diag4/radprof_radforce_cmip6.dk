@@ -1,0 +1,177 @@
+radprof_radforce_cmip6
+jobname=radprof_radforce_cmip6 ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Summary of changes.
+# Initial version for CMIP6: Jason Cole, 24 January 2019.
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Summary of function
+#
+# Compute the monthly means of the radiative flux profiles and instantaneous radiative
+# forcing variables that have been requested for CMIP6.
+#
+# These variables will be generated when using the following cpp directives
+# in CanAM.
+#
+# cpp1   ---- Set saving of radiative flux profiles (all and clear-sky, up and down)
+# cpp1   ---- Note that it will also save flux profiles for diagnostics radiative
+# cpp1   ---- forcing calculations as well if "radforce" defined.
+# #undef rad_flux_profs
+#
+# cpp1   ---- Set the calculation and saving of radiative forcing fields
+# #undef radforce
+#
+# Notes
+#
+#    Only variables that exist in the "gs" file are processed. Therefore if the variable is
+#    not present OR the read does not work properly, the script continues onward without
+#    the variable.
+#
+#    Therefore, if you expected a particular field in the "gp" file and it 
+#    is not there check first if it is present in the "gs" file and the correct
+#    options were set in the GCM submission job.
+#
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Output variables
+
+# FLAU -> Upward all-sky longwave radiation flux profiles
+# FSAU -> Upward all-sky shortwave radiation flux profiles
+# FLAD -> Downward all-sky longwave radiation flux profiles
+# FSAD -> Downward all-sky shortwave radiation flux profiles
+# FLCU -> Upward clear-sky longwave radiation flux profiles
+# FSCU -> Upward clear-sky shortwave radiation flux profiles
+# FLCD -> Downward clear-sky longwave radiation flux profiles
+# FSCD -> Downward clear-sky shortwave radiation flux profiles
+
+# TAL4 -> TOA outgoing (all-sky) SW radiation in 4xCO2 atmosphere
+# TAS4 -> TOA outgoing (all-sky) LW radiation in 4xCO2 atmosphere
+# TCL4 -> TOA outgoing clear-sky SW radiation in 4xCO2 atmosphere
+# TCS4 -> TOA outgoing clear-sky LW radiation in 4xCO2 atmosphere
+
+# LAU4 -> Upward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SAU4 -> Upward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LAD4 -> Downward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SAD4 -> Downward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LCU4 -> Upward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SCU4 -> Upward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LCD4 -> Downward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SCD4 -> Downward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Input variables
+
+# FLAU -> Upward all-sky longwave radiation flux profiles
+# FSAU -> Upward all-sky shortwave radiation flux profiles
+# FLAD -> Downward all-sky longwave radiation flux profiles
+# FSAD -> Downward all-sky shortwave radiation flux profiles
+# FLCU -> Upward clear-sky longwave radiation flux profiles
+# FSCU -> Upward clear-sky shortwave radiation flux profiles
+# FLCD -> Downward clear-sky longwave radiation flux profiles
+# FSCD -> Downward clear-sky shortwave radiation flux profiles
+
+# The following are perturbations between current and 4xCO2 atmosphere
+# Full profile computed by adding to current atmosphere fluxes above
+# LAU1 -> TOA outgoing (all-sky) SW radiation in 4xCO2 atmosphere
+# SAU1 -> TOA outgoing (all-sky) LW radiation in 4xCO2 atmosphere
+# LCU1 -> TOA outgoing clear-sky SW radiation in 4xCO2 atmosphere
+# SCU1 -> TOA outgoing clear-sky LW radiation in 4xCO2 atmosphere
+
+# LAU1 -> Upward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SAU1 -> Upward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LAD1 -> Downward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SAD1 -> Downward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LCU1 -> Upward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SCU1 -> Upward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LCD1 -> Downward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
+# SCD1 -> Downward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Internal variables
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Begin code/script
+
+# ===============================================================
+# Access and split gs file
+# ===============================================================
+
+.   ggfiles.cdk
+
+# ===============================================================
+# Read in the variables from the td file.
+# ===============================================================
+
+# Variable to hold all variables that are present
+      outvars=""
+
+# Radiative profiles
+gsvars1="flau fsau flad fsad flcu fscu flcd fscd"
+GSVARS1=`fmtselname $gsvars1`
+
+echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS1" | ccc select npakgg $gsvars1 || true
+
+# Radiative forcing profiles
+gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4"
+GSVARS2=`fmtselname $gsvars2`
+
+echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS2" | ccc select npakgg $gsvars2o || true
+
+# Radiative forcing at the top of the atmosphere (upward component)
+gsvars3="lau1 sau1 lcu1 scu1"
+gsvars3o="tal4 tas4 tcl4 tcs4"
+GSVARS3=`fmtselname $gsvars3`
+
+echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-1500-1500 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
+
+# Check for each variable and accumulate in outvars those that exist.
+
+for ivar in ${gsvars1} ${gsvars2o} ${gsvars3o} ; do
+   if [ -s $ivar ] ; then
+     outvars="$outvars $ivar"
+   fi
+done
+
+# ===============================================================
+# Save the results.
+#
+# Only if output variables were generated in this deck.
+# ===============================================================
+
+if [ ! -z "${outvars}" ] ; then
+
+  statsav ${outvars} new_gp new_xp $stat2nd
+  
+  access oldgp ${flabel}gp
+  xjoin oldgp new_gp newgp
+  save newgp ${flabel}gp
+  delete oldgp na
+
+  if [ "$rcm" != "on" ] ; then
+    access oldxp ${flabel}xp
+    xjoin oldxp new_xp newxp
+    save newxp ${flabel}xp
+    delete oldxp
+  fi
+fi
+
+end_of_script
+
+cat > Input_Cards <<end_of_data
++   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
+         DAYS      = $days
+         RUN       = $run
+         FLABEL    = $flabel
+         T1        = $t1
+         T2        = $t2
+         T3        =      $t3
+0
+0 RADPROF_RADFORCE_CMIP6 -------------------------------- RADPROF_RADFORCE_CMIP6
+end_of_data
+
+. endjcl.cdk
