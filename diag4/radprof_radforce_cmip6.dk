@@ -75,11 +75,6 @@ cat > Execute_Script <<'end_of_script'
 # FSCD -> Downward clear-sky shortwave radiation flux profiles
 
 # The following are perturbations between current and 4xCO2 atmosphere
-# Full profile computed by adding to current atmosphere fluxes above
-# LAU1 -> TOA outgoing (all-sky) SW radiation in 4xCO2 atmosphere
-# SAU1 -> TOA outgoing (all-sky) LW radiation in 4xCO2 atmosphere
-# LCU1 -> TOA outgoing clear-sky SW radiation in 4xCO2 atmosphere
-# SCU1 -> TOA outgoing clear-sky LW radiation in 4xCO2 atmosphere
 
 # LAU1 -> Upward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
 # SAU1 -> Upward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere

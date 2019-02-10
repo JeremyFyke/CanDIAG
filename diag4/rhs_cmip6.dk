@@ -138,7 +138,7 @@ cat > Execute_Script <<'end_of_script'
 # ===============================================================
 # Access ss and td files
 # To try and make the script robust only try to split the "td"
-# files if they are present.  Note 
+# files if they are present.
 # ===============================================================
 
 .   spfiles.cdk
@@ -241,8 +241,6 @@ outvars="${outvars} rhml"
       echo "It is necessary to have gssave=on for rhs_cmip6."
       exit
     fi
-
-    ilevp1=`echo $ilev | awk '{printf "%10d",$1+1}'`
     
 # Compute total tendencies
 
@@ -251,6 +249,11 @@ outvars="${outvars} rhml"
 # stating this.
 
 if [ -s ssltmp ] ; then
+
+ # Compute values needed to compute the total tendency
+  intstp=$issp ;  # model output interval in time steps (24 ~ 6 hours)       
+  intout=`echo $intstp $delt | awk '{printf "%10.0f",$1 * $2}'` ;
+  ilevp1=`echo $ilev | awk '{printf "%10d",$1+1}'`
 
  # Pressure
      echo "C*  NEWNAM LNSP" | ccc newnam ssllns ssllns1 ; mv ssllns1 ssllns
