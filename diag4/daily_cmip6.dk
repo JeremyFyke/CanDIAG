@@ -221,10 +221,7 @@ cat > Execute_Script <<'end_of_script'
 # ------------------------------------ 3D pressure level daily
 
         vars="gpt gprh gpq gpu gpv gpw gpz"
-#        echo "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70   50   30   20   10 -500 -100" > ic.sellev
-        echo "SELLEV       12 1000  925  850  700  600  500  400  300  250  200  150  100" > ic.sellev #note: sellev crashes when nlev>12
-
-
+        echo -e "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70\n             50   30   20   10 -500 -100" > ic.sellev
 #                                      access all variables
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
@@ -352,6 +349,9 @@ cat > Execute_Script <<'end_of_script'
         save old ${flabel}6h
 
 # ------------------------------------ zonal mean pressure level daily
+# access beta for representative zonal avg 
+        access beta ${flabel}_gpbeta
+
         vars_all=""
         vars="gpt gprh gpq gpu gpv gpw gpz"
 
@@ -377,12 +377,12 @@ cat > Execute_Script <<'end_of_script'
 #                                      access
           release $v
           access  $v ${flabel}_$v
-#                                      zonal mean
-          zonavg $v $v.z $v.dev   
 #                                      bin daily
-          binsml $v.z $v.d input=ic.binsml.isgg
+          binsml $v $v.d input=ic.binsml.isgg
+#                                      representative zonal mean
+          rzonavg $v.d beta $v.dz   
 #                                      relabel time step
-          tstep $v.d $v.t input=ic.tstep_model
+          tstep $v.dz $v.t input=ic.tstep_model
 #                                      accumulate xsave input card
           echo "C*XSAVE       $V
                " >> ic.xsave
