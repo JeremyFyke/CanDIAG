@@ -21,7 +21,7 @@ cat > Execute_Script <<'end_of_script'
 #
 #      suffix=gs
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs 
-#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  olr fnla odst
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  olr fnla odst ufs vfs
 #      wgf wgl gt sno 
 #      sicn sic
 #      pmsl
@@ -29,7 +29,7 @@ cat > Execute_Script <<'end_of_script'
 #    output variables:
 #      suffix=dd  
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
-#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst ufs vfs
 #      wgfl (=wgf+wgl at 1st layer) gt sno 
 #      sicn sic
 #      pmsl
@@ -128,7 +128,7 @@ cat > Execute_Script <<'end_of_script'
 
 # ------------------------------------ accumulated gs variables 
 
-        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
+        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst ufs vfs"
         VARS=`fmtselname $vars`
         set +e
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
