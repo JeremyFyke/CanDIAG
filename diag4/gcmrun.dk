@@ -95,6 +95,9 @@ if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_si
   else
     access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file_sic}.nc
   fi
+  if [ "${coupler_specified_bc_file_gtano}" != "" ] ; then
+    access ${coupler_specified_bc_file}_gtano.nc ${coupler_specified_bc_file_gtano}.nc
+  fi
 fi
 
 if [ ! -s LAKES  ] ; then
