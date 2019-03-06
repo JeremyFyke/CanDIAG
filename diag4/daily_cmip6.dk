@@ -25,7 +25,7 @@ cat > Execute_Script <<'end_of_script'
 #
 #      suffix=gs
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs 
-#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  olr fnla odst
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  olr fnla odst ufs vfs
 #      wgf wgl gt sno 
 #      sicn sic
 #      pmsl
@@ -40,7 +40,7 @@ cat > Execute_Script <<'end_of_script'
 #    output variables:
 #      suffix=dd  
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
-#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst
+#      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst ufs vfs
 #      wgfl (=wgf+wgl at 1st layer) gt sno 
 #      sicn sic
 #      pmsl
@@ -52,17 +52,20 @@ cat > Execute_Script <<'end_of_script'
 #      sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm
 #      pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl
 #
-#  tier 2 - (sub)daily 3D variables on pressure levels
+#  tier 2 - (sub)daily 3D/zonal mean variables on pressure levels
 #           extracted for some runs/periods
 #
 #    input variables available after gpint*.dk.
 #
 #    output variables:
 #      suffix=dp
-#      omeg phi rh shum temp u v (levels = 1000  850  700  500  250  100   50   10)
+#      omeg phi rh shum temp u v (levels =  1000  925  850  700  600  500  400  300  250  200  150  100   70   50   30   20   10 -500 -100)
 #
 #      suffix=6h
 #      pmsl_6h temp_6h u_6h v_6h (levels =  925  850  700  600  500  250   50)   
+#
+#      suffix=dx (zonal mean)
+#      omeg phi rh shum temp u v
 #
 #  if gssave=on, (sub)daily 3D variables on model levels are selected.
 #  this includes COSP 3D variables: clcp clcm
@@ -150,7 +153,7 @@ cat > Execute_Script <<'end_of_script'
 
 # ------------------------------------ accumulated gs variables 
 
-        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn"
+        vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
 	vars="${vars} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
         vars="${vars} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
         vars="${vars} cldl clln rell ctln pwat w055"
@@ -242,7 +245,7 @@ cat > Execute_Script <<'end_of_script'
       fi # tier=1
 
 #
-# ------------------------------------ TIER 2: 3D variables on pressure levels
+# ------------------------------------ TIER 2: 3D/zonal mean variables on pressure levels
 #                                      (available after gpint*.dk)
       if [ $tier -eq 2 ] ; then
         vars_all=""
@@ -250,8 +253,7 @@ cat > Execute_Script <<'end_of_script'
 # ------------------------------------ 3D pressure level daily
 
         vars="gpt gprh gpq gpu gpv gpw gpz"
-        echo "SELLEV        8 1000  850  700  500  250  100   50   10" > ic.sellev
-
+        echo -e "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70\n             50   30   20   10 -500 -100" > ic.sellev
 #                                      access all variables
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
@@ -276,7 +278,7 @@ cat > Execute_Script <<'end_of_script'
           access  $v ${flabel}_$v
 #                                      select levels
           sellev $v $v.l input=ic.sellev
-          mv $v.l $v
+	  mv $v.l $v
 #                                      bin daily
           binsml $v $v.d input=ic.binsml.isgg
 #                                      relabel time step
@@ -377,6 +379,65 @@ cat > Execute_Script <<'end_of_script'
 #   ---------------------------------- save results.
 
         save old ${flabel}6h
+
+# ------------------------------------ zonal mean pressure level daily
+# access beta for representative zonal avg 
+        access beta ${flabel}_gpbeta
+
+        vars_all=""
+        vars="gpt gprh gpq gpu gpv gpw gpz"
+
+#                                      access all variables
+        for v in $vars ; do
+          if [ "$v" = "gpt" ] ; then
+            V="TEMP"
+          elif [ "$v" = "gprh" ] ; then
+            V="RH"
+          elif [ "$v" = "gpq" ] ; then
+            V="SHUM"
+          elif [ "$v" = "gpu" ] ; then
+            V="U"
+          elif [ "$v" = "gpv" ] ; then
+            V="V"
+          elif [ "$v" = "gpw" ] ; then
+            V="OMEG"
+          elif [ "$v" = "gpz" ] ; then
+            V="PHI"
+          else
+            V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+          fi
+#                                      access
+          release $v
+          access  $v ${flabel}_$v
+#                                      bin daily
+          binsml $v $v.d input=ic.binsml.isgg
+#                                      representative zonal mean
+          rzonavg $v.d beta $v.dz   
+#                                      relabel time step
+          tstep $v.dz $v.t input=ic.tstep_model
+#                                      accumulate xsave input card
+          echo "C*XSAVE       $V
+               " >> ic.xsave
+          vars_all="$vars_all $v.t"
+        done
+# ------------------------------------ xsave
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave > ic.xsave1 ; mv ic.xsave1 ic.xsave
+        done
+
+#   ---------------------------------- save results.
+        save old ${flabel}dx
+
       fi # tier=2
     done # daily_cmip6_tiers
 
