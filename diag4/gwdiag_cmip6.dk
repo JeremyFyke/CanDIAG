@@ -18,7 +18,8 @@ jobname=gwdiag_cmip6 ; time=$stime ; memory=$memory1
 #         instead of GSAPL_LNSP_TST99; north & south comps of 
 #         nonoro GW fluxes not done; flags xp24save_gwdiag & 
 #         gp24save_gwdiag added (C.McL. 8 Apr 2016)
-#     (3) based on cmamdyn_gwdiag.dk, but removed flags and NOGWD    
+#     (3) based on cmamdyn_gwdiag.dk, but removed flags and NOGWD   
+#     (4) Save data in zp instead of xp files (to avoid having to convert all xp variables to timeseries)  
 # -----------------------------------------------------------------
 . comjcl.cdk
 
@@ -73,11 +74,11 @@ ccc   select npakgg FTOX FTOY TDOX TDOY
       save newgp ${flabel}gp
       delete oldgp
 
-#   ---------------------------------- save xp file
-      access oldxp ${flabel}xp
-      xsave oldxp FTOX_PTZ FTOY_PTZ TDOX_PTZ TDOY_PTZ newxp
-      save newxp ${flabel}xp
-      delete oldxp
+#   ---------------------------------- save zp file
+      access oldzp ${flabel}zp
+      xsave oldzp FTOX_PTZ FTOY_PTZ TDOX_PTZ TDOY_PTZ newzp
+      save newzp ${flabel}zp
+      delete oldzp
      
       fi # specsig endif
 
