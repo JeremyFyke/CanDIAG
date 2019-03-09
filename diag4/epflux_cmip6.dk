@@ -51,19 +51,32 @@ cat > Execute_Script <<end_of_script
      zonavg v vz vdev
      zonavg w wz wdev
      zonavg t tz tdev
+     zonavg phi phiz phidev
 
-# Calculate representative zonal means 
-     access beta ${flabel}_gptbeta na
-     if [ ! -s beta ] ; then
-#                                      if not available, get it from gp file
-        access oldgp ${flabel}gp
-        echo "XFIND.        $d" | ccc xfind oldgp beta
-     fi
+# Calculate monthly zonal means
      for v in u v w t phi; do
-	timavg ${v} ${v}_t
-	rzonavg ${v}_t beta ${v}_tz
+	timavg ${v}z ${v}zt
      done
      rm u v w t phi
+
+# OLD: Calculate representative zonal means 
+# Note: moved away from representative zonal means
+# as cmip6/dynvarmip requests either the regular zonal mean
+# or a representative zonal mean that is inconsistent
+# with rzonavg and timeavg (timeavg can't deal with missing values
+# that would be the result of a proper rzonavg)
+#
+#     access beta ${flabel}_gptbeta na
+#     if [ ! -s beta ] ; then
+#                                      if not available, get it from gp file
+#        access oldgp ${flabel}gp
+#        echo "XFIND.        $d" | ccc xfind oldgp beta
+#     fi
+#     for v in u v w t phi; do
+#	timavg ${v} ${v}_t
+#	rzonavg ${v}_t beta ${v}_tz
+#     done
+#     rm u v w t phi
 
 
 # ****************************************************************
@@ -124,7 +137,7 @@ cat > Execute_Script <<end_of_script
      timavg mpsi mpsit
      timavg htflux htfluxt
 
-     xsave epfile epfyt epfzt epfdt vrest wrest mpsit htfluxt utendvtemt utendwtemt u_tz v_tz w_tz t_tz phi_tz new
+     xsave epfile epfyt epfzt epfdt vrest wrest mpsit htfluxt utendvtemt utendwtemt uzt vzt wzt tzt phizt new
      mv new epfile
 
 # ****************************************************************
@@ -471,15 +484,15 @@ fi
         x
               U TNDCY DUE TO W TEM ADV
         x
-              UR
+              U
         x
-              VR
+              V
         x
-              WR
+              W
         x
-              TR
+              T
         x
-              ZR
+              Z
         x
 if [ "$nbands" -ge 1 ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :

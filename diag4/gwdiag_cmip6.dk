@@ -28,8 +28,13 @@ cat > Execute_Script <<'end_of_script'
 # access surface pressure
       access gslnsp ${flabel}_gslnsp
 
-# access beta for representative zonal avg 
-      access beta ${flabel}_gpbeta
+# OLD:access beta for representative zonal avg 
+# Note: moved away from representative zonal means
+# as cmip6/dynvarmip requests either the regular zonal mean
+# or a representative zonal mean that is inconsistent
+# with rzonavg and timeavg (timeavg can't deal with missing values
+# that would be the result of a proper rzonavg)
+#      access beta ${flabel}_gpbeta
 
       if [ "$datatype" = "specsig" ] ; then
 
@@ -51,9 +56,9 @@ ccc   select npakgg FTOX FTOY TDOX TDOY
       for v in FTOX FTOY TDOX TDOY; do
         gsapl_lnsp ${v} gslnsp ${v}_P input=.gsapl_input_card
         timavg ${v}_P  ${v}_PT
-        rzonavg ${v}_PT beta ${v}_PTZ
+        zonavg ${v}_PT ${v}_PTZ
       done
-      rzonavg TDOX_P beta TDOX_PZ
+      zonavg TDOX_P TDOX_PZ
       rm *_P
 
 #   ---------------------------------- compute & save daily means in dx file

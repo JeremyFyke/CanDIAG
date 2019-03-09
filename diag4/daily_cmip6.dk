@@ -411,8 +411,8 @@ cat > Execute_Script <<'end_of_script'
           access  $v ${flabel}_$v
 #                                      bin daily
           binsml $v $v.d input=ic.binsml.isgg
-#                                      representative zonal mean
-          rzonavg $v.d beta $v.dz   
+#                                      regular zonal mean
+          zonavg $v.d beta $v.dz   
 #                                      relabel time step
           tstep $v.dz $v.t input=ic.tstep_model
 #                                      accumulate xsave input card
