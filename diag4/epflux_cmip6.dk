@@ -43,7 +43,7 @@ cat > Execute_Script <<end_of_script
      access v ${flabel}_gpv
      access w ${flabel}_gpw
      access t ${flabel}_gpt
-     access z ${flabel}_gpz
+     access phi ${flabel}_gpz
      
 # Calculate zonal means
 
@@ -53,12 +53,17 @@ cat > Execute_Script <<end_of_script
      zonavg t tz tdev
 
 # Calculate representative zonal means 
-     access beta ${flabel}_gpbeta
-     for v in u v w t z; do
+     access beta ${flabel}_gptbeta na
+     if [ ! -s beta ] ; then
+#                                      if not available, get it from gp file
+        access oldgp ${flabel}gp
+        echo "XFIND.        $d" | ccc xfind oldgp beta
+     fi
+     for v in u v w t phi; do
 	timavg ${v} ${v}_t
 	rzonavg ${v}_t beta ${v}_tz
      done
-     rm u v w t z
+     rm u v w t phi
 
 
 # ****************************************************************
@@ -119,7 +124,7 @@ cat > Execute_Script <<end_of_script
      timavg mpsi mpsit
      timavg htflux htfluxt
 
-     xsave epfile epfyt epfzt epfdt vrest wrest mpsit htfluxt utendvtemt utendwtemt u_tz v_tz w_tz t_tz z_tz new
+     xsave epfile epfyt epfzt epfdt vrest wrest mpsit htfluxt utendvtemt utendwtemt u_tz v_tz w_tz t_tz phi_tz new
      mv new epfile
 
 # ****************************************************************
