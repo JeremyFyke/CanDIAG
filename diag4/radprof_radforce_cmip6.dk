@@ -118,7 +118,7 @@ cat > Execute_Script <<'end_of_script'
 # ===============================================================
 echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" | ccc select npakgg parm
 bin2txt parm parm.txt
-RF_SCENARIO=`RF_SCENARIO= parm.txt | gawk -F= '{print $2}'`
+RF_SCENARIO=`grep RF_SCENARIO= parm.txt | gawk -F= '{print $2}' | gawk '{$1=$1};1'`
 
 # ===============================================================
 # Read in the variables from the gs file.
