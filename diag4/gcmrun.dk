@@ -94,7 +94,7 @@ if [ "${coupler_specified_bc_file_sic}" != "" ] ; then
 fi
 # GT/SICN/SIC climatologies in one file
 if [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file.nc ${coupler_specified_bc_file_clim}.nc
+  access coupler_specified_bc_file.nc ${coupler_specified_bc_file}.nc
 fi
 # additional GT anomaly
 if [ "${coupler_specified_bc_file_gtano}" != "" ] ; then
