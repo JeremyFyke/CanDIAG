@@ -7,7 +7,8 @@ cat > Execute_Script <<'end_of_script'
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Summary of changes.
 # Initial version for CMIP6: Jason Cole, 24 January 2019.
-
+# Made changes so it can handle 4XCO2 and Ghan forcing: Jason Cole, 14 March 2019
+      
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Summary of function
 #
@@ -52,6 +53,10 @@ cat > Execute_Script <<'end_of_script'
 # TAS4 -> TOA outgoing (all-sky) LW radiation in 4xCO2 atmosphere
 # TCL4 -> TOA outgoing clear-sky SW radiation in 4xCO2 atmosphere
 # TCS4 -> TOA outgoing clear-sky LW radiation in 4xCO2 atmosphere
+# TALG -> TOA outgoing (all-sky) SW radiation in aerosol-free atmosphere
+# TASG -> TOA outgoing (all-sky) LW radiation in aerosol-free atmosphere
+# TCLG -> TOA outgoing clear-sky SW radiation in aerosol-free atmosphere
+# TCSG -> TOA outgoing clear-sky LW radiation in aerosol-free atmosphere
 
 # LAU4 -> Upward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
 # SAU4 -> Upward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
@@ -62,6 +67,14 @@ cat > Execute_Script <<'end_of_script'
 # LCD4 -> Downward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
 # SCD4 -> Downward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
 
+# LAUG -> Upward all-sky longwave radiation flux profiles in aerosol-free atmosphere
+# SAUG -> Upward all-sky shortwave radiation flux profiles in aerosol-free atmosphere
+# LADG -> Downward all-sky longwave radiation flux profiles in aerosol-free atmosphere
+# SADG -> Downward all-sky shortwave radiation flux profiles in aerosol-free atmosphere
+# LCUG -> Upward clear-sky longwave radiation flux profiles in aerosol-free atmosphere
+# SCUG -> Upward clear-sky shortwave radiation flux profiles in aerosol-free atmosphere
+# LCDG -> Downward clear-sky longwave radiation flux profiles in aerosol-free atmosphere
+# SCDG -> Downward clear-sky shortwave radiation flux profiles in aerosol-free atmosphere
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Input variables
 
@@ -74,16 +87,18 @@ cat > Execute_Script <<'end_of_script'
 # FLCD -> Downward clear-sky longwave radiation flux profiles
 # FSCD -> Downward clear-sky shortwave radiation flux profiles
 
-# The following are perturbations between current and 4xCO2 atmosphere
+# The following are perturbations between current and adjusted atmosphere.
+# The "*" can be "1" or "2" but the perturbation depends on what radiative forcing
+# scenario was used (RF_SCENARIO).
 
-# LAU1 -> Upward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
-# SAU1 -> Upward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
-# LAD1 -> Downward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
-# SAD1 -> Downward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
-# LCU1 -> Upward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
-# SCU1 -> Upward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
-# LCD1 -> Downward clear-sky longwave radiation flux profiles in 4xCO2 atmosphere
-# SCD1 -> Downward clear-sky shortwave radiation flux profiles in 4xCO2 atmosphere
+# LAU* -> Upward all-sky longwave radiation flux profiles in perturbed atmosphere
+# SAU* -> Upward all-sky shortwave radiation flux profiles in perturbed atmosphere
+# LAD* -> Downward all-sky longwave radiation flux profiles in perturbed atmosphere
+# SAD* -> Downward all-sky shortwave radiation flux profiles in perturbed atmosphere
+# LCU* -> Upward clear-sky longwave radiation flux profiles in perturbed atmosphere
+# SCU* -> Upward clear-sky shortwave radiation flux profiles in perturbed atmosphere
+# LCD* -> Downward clear-sky longwave radiation flux profiles in perturbed atmosphere
+# SCD* -> Downward clear-sky shortwave radiation flux profiles in perturbed atmosphere
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Internal variables
@@ -98,8 +113,34 @@ cat > Execute_Script <<'end_of_script'
 .   ggfiles.cdk
 
 # ===============================================================
-# Read in the variables from the td file.
+# Determine the radiative forcing scenario.
+# This script currently handles 4XCO2, GHAN and 4XCO2_GHAN.
 # ===============================================================
+echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" | ccc select npakgg parm
+bin2txt parm parm.txt
+RF_SCENARIO=`grep RF_SCENARIO= parm.txt | gawk -F= '{print $2}' | gawk '{$1=$1};1'`
+
+# ===============================================================
+# Read in the variables from the gs file.
+# The variables and names depend on the value of RF_SCENARIO.
+# ===============================================================
+
+if [ "$RF_SCENARIO" = "4XCO2" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+    gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4"
+    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3o="tal4 tas4 tcl4 tcs4"
+elif [ "$RF_SCENARIO" = "GHAN" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+    gsvars2o="laug saug ladg sadg lcug scug lcdg scdg"
+    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3o="talg tasg tclg tcsg"
+elif [ "$RF_SCENARIO" = "4XCO2_GHAN" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1 lau2 sau2 lad2 sad2 lcu2 scu2 lcd2 scd2"
+    gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4 laug saug ladg sadg lcug scug lcdg scdg"
+    gsvars3="lau1 sau1 lcu1 scu1 lau2 sau2 lcu2 scu2"
+    gsvars3o="tal4 tas4 tcl4 tcs4 talg tasg tclg tcsg"
+fi
 
 # Variable to hold all variables that are present
       outvars=""
@@ -111,15 +152,11 @@ GSVARS1=`fmtselname $gsvars1`
 echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS1" | ccc select npakgg $gsvars1 || true
 
 # Radiative forcing profiles
-gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
-gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4"
 GSVARS2=`fmtselname $gsvars2`
 
 echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS2" | ccc select npakgg $gsvars2o || true
 
 # Radiative forcing at the top of the atmosphere (upward component)
-gsvars3="lau1 sau1 lcu1 scu1"
-gsvars3o="tal4 tas4 tcl4 tcs4"
 GSVARS3=`fmtselname $gsvars3`
 
 echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-1500-1500 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
