@@ -2,8 +2,8 @@
 #
 #                                      ML - Jun 13/18. Add "OXI" and "CHEM"
 #                                           so that data read from these files
-#                                           and not the AN file.                 
-#                                      ML - Apr 28/18. Add emis_co2_file 
+#                                           and not the AN file.
+#                                      ML - Apr 28/18. Add emis_co2_file
 #                                           accessed as "EMCO2S".
 #            gcm_access_extra          FM - Jul 18/13 --------- gcm_access_extra
 
@@ -46,4 +46,8 @@
     access PLAFRC12 ${plafrc}_m12
   fi
 
+#/ List of sites for CFMIP diagnostic output
+  if [ "$cf_sites" = on ] ; then
+     [ -n "$cf_sites_file" -a ! -s "CF_SITES" ] && access CF_SITES $cf_sites_file
+  fi
 #   ............................................................ gcm_access_extra
