@@ -42,6 +42,9 @@ echo year_offset=${year_offset:-0}
 yearc=`echo $year $year_offset | awk '{printf "%04d", $1-$2}'` # current year
 echo yearc=$yearc
 
+# high-resolution COFAGG
+cofagg=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/cofagg
+
 if [ ! -s SPCFILE ] ; then
 
 # access model spectral orography
@@ -376,16 +379,16 @@ if [ ! -s SPCFILE ] ; then
 #     done
 
 # transform to gaussian grid (U and V must be scaled model winds)
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc cofagg spphis phis
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc cofagg PHI    gpphi
+    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg spphis phis
+    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg PHI    gpphi
     release PHI
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc cofagg TEMP   gptemp
+    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg TEMP   gptemp
     release TEMP
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc cofagg U      gpubig
+    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg U      gpubig
     release U
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc cofagg V      gpvbig
+    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg V      gpvbig
     release V
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc cofagg SHUM   gpshum
+    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg SHUM   gpshum
     release SHUM
 
 # restrict SHUM>1.E-20 (not needed if model moisture variable is hybrid)
