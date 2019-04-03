@@ -140,11 +140,7 @@ if [ ! -s SPCFILE ] ; then
       fi
       era40_to_eraint="off"
       if [ \$yearc -eq 1978 -a \$monc -eq 12 ] ; then
-        if [ "$reanal_use_era_t63l60" = "on" ] ; then
-	  reanal_sp1="td_era_int_isobaric_t63l60"
-	else
-	  reanal_sp1="td_era_int_isobaric_t120"
-	fi
+	reanal_sp1="td_era_int_isobaric_t63l60"
         era40_to_eraint="on"
       fi
       if [ "$reanal_use_era_yotc" = "on" ] ; then
