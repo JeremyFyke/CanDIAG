@@ -45,6 +45,7 @@ echo yearc=\$yearc
 # high-resolution programs (taken from the default library)
 cofagg=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/cofagg
 spresol=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/spresol
+betao=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/betao
 
 if [ ! -s SPCFILE ] ; then
 
@@ -406,7 +407,7 @@ if [ ! -s SPCFILE ] ; then
 # calculate surface pressure from phis and gpphi
     echo "C*RELABL
 C*                                1" | ccc relabl phis phis1 ; mv phis1 phis
-    betao phis gpphi beta ps
+    $betao phis gpphi beta ps
     release beta gpphi
 
 #############################################
