@@ -42,8 +42,9 @@ echo year_offset=${year_offset:-0}
 yearc=`echo $year $year_offset | awk '{printf "%04d", $1-$2}'` # current year
 echo yearc=$yearc
 
-# high-resolution COFAGG
+# high-resolution programs (taken from the default library)
 cofagg=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/cofagg
+spresol=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/spresol
 
 if [ ! -s SPCFILE ] ; then
 
@@ -271,10 +272,10 @@ if [ ! -s SPCFILE ] ; then
           spltall sp$nmon
           release sp$nmon
           for v in PHI TEMP SHUM U V ; do
-            echo "C*SPRESOL     640642" | ccc spresol $v $v.1 ; mv $v.1 $v
+            echo "C*SPRESOL     640642" | ccc $spresol $v $v.1 ; mv $v.1 $v
           done
 #           for v in U V ; do
-#             echo "C*SPRESOL      65642" | ccc spresol $v $v.1 ; mv $v.1 $v
+#             echo "C*SPRESOL      65642" | ccc $spresol $v $v.1 ; mv $v.1 $v
 #           done
           cat TEMP PHI U V SHUM > sp$nmon
           release TEMP PHI U V SHUM
@@ -288,10 +289,10 @@ if [ ! -s SPCFILE ] ; then
           spltall sp$nmon
           release sp$nmon
           for v in PHI TEMP SHUM ; do
-            echo "C*SPRESOL     730732" | ccc spresol $v $v.1 ; mv $v.1 $v
+            echo "C*SPRESOL     730732" | ccc $spresol $v $v.1 ; mv $v.1 $v
           done
           for v in U V ; do
-            echo "C*SPRESOL      74732" | ccc spresol $v $v.1 ; mv $v.1 $v
+            echo "C*SPRESOL      74732" | ccc $spresol $v $v.1 ; mv $v.1 $v
           done
           cat TEMP PHI U V SHUM > sp$nmon
           release TEMP PHI U V SHUM
@@ -315,10 +316,10 @@ if [ ! -s SPCFILE ] ; then
             spltall bias.mon
             release bias.mon
             for v in PHI TEMP SHUM U V ; do
-              echo "C*SPRESOL     640642" | ccc spresol $v $v.1 ; mv $v.1 $v
+              echo "C*SPRESOL     640642" | ccc $spresol $v $v.1 ; mv $v.1 $v
             done
 #           for v in U V ; do
-#             echo "C*SPRESOL      65642" | ccc spresol $v $v.1 ; mv $v.1 $v
+#             echo "C*SPRESOL      65642" | ccc $spresol $v $v.1 ; mv $v.1 $v
 #           done
             cat TEMP PHI U V SHUM > bias.mon
             release TEMP PHI U V SHUM
@@ -328,10 +329,10 @@ if [ ! -s SPCFILE ] ; then
             spltall bias.mon
             release bias.mon
             for v in PHI TEMP SHUM ; do
-              echo "C*SPRESOL     730732" | ccc spresol $v $v.1 ; mv $v.1 $v
+              echo "C*SPRESOL     730732" | ccc $spresol $v $v.1 ; mv $v.1 $v
             done
             for v in U V ; do
-              echo "C*SPRESOL      74732" | ccc spresol $v $v.1 ; mv $v.1 $v
+              echo "C*SPRESOL      74732" | ccc $spresol $v $v.1 ; mv $v.1 $v
             done
             cat TEMP PHI U V SHUM > bias.mon
             release TEMP PHI U V SHUM
@@ -372,10 +373,10 @@ if [ ! -s SPCFILE ] ; then
 
 # # reduce resolution
 #     for v in PHI TEMP SHUM ; do
-#       echo "C*SPRESOL     640642" | ccc spresol $v $v.1 ; mv $v.1 $v
+#       echo "C*SPRESOL     640642" | ccc $spresol $v $v.1 ; mv $v.1 $v
 #     done
 #     for v in U V ; do
-#       echo "C*SPRESOL      65642" | ccc spresol $v $v.1 ; mv $v.1 $v
+#       echo "C*SPRESOL      65642" | ccc $spresol $v $v.1 ; mv $v.1 $v
 #     done
 
 # transform to gaussian grid (U and V must be scaled model winds)
