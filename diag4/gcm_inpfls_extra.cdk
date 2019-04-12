@@ -16,6 +16,8 @@ if [ ! -s nl_coupler_par ]; then
   [ -n "$canesm4_cpl_restart" ]           && echo "  canesm4_cpl_restart = '$canesm4_cpl_restart'" >> nl_coupler_par
   [ -n "$cpl_rs_file_name" ]              && echo "  cpl_rs_file_name = '$cpl_rs_file_name'" >> nl_coupler_par
   [ -n "$cpl_hist_file_name" ]            && echo "  cpl_hist_file_name = '$cpl_hist_file_name'" >> nl_coupler_par
+  [ -n "$windstress_remap" ]              && echo "  windstress_remap = '$windstress_remap'" >> nl_coupler_par
+  [ -n "$landfrac_bug" ]                  && echo "  landfrac_bug= '$landfrac_bug'" >> nl_coupler_par
   [ -n "$model" ]                         && echo "  env_model = '$model'" >> nl_coupler_par
   [ -n "$start" ]                         && echo "  env_start = '$start'" >> nl_coupler_par
   [ -n "$runid" ]                         && echo "  env_runid = '$runid'" >> nl_coupler_par
