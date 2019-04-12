@@ -7,6 +7,8 @@ cat > Execute_Script <<'end_of_script'
 #
 #                  gcmpak              SK - FEB 01/18 ----- ------------ gcmpak
 #  ----------------------------------- Repack gcm,inv/par to gs and ss files
+#                                      JC - APR 11/19
+#                                      Added site history files.
 
 echo phys_nodex=$phys_nodex
 echo nnodex=$nnodex
@@ -66,6 +68,10 @@ access  OTM ${uxxx}_${runid}_${year}_m${mon}_otm na
 # access TND model files
 release TND
 access  TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
+
+# access  model files
+release SIT
+access  SIT ${uxxx}_${runid}_${year}_m${mon}_sit na
 
 pwd=`pwd`
 
@@ -225,10 +231,23 @@ if [ $months_gcm -eq 1 ] ; then
     touch -r TND td
   fi
 
-  # save gs and ss files
+  # save td files
   save td ${uxxx}_${runid}_${year}_m${mon}_td
   fi # ! -s TND
 
+  #######################
+  # SIT files (if exist) (Site files)
+  if [ -s $pwd/SIT ] ; then
+  release site
+
+  # Should make a copy of the file to be safe?
+  cp SIT site
+
+  # reset date
+  touch -r site
+
+  # save site files
+  save site ${uxxx}_${runid}_${year}_m${mon}_site
 
 else
 
@@ -717,6 +736,85 @@ else
   done
   fi # ! -s TND
 
+
+
+  #######################
+  # SITE files
+  if [ -s $pwd/SIT ] ; then
+  # determine the first kount of the SITE file
+    getstep SIT kount_file
+  fi
+  kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
+
+  # split multi-month files into monthly files (do it in parallel)
+  for m in `seq $mon 1 $mon_last12` ; do
+    # determine the first and last kount of the month $m
+    day0=`echo $days_start | cut -f$mon -d' '`
+    day1=`echo $days_start | cut -f$m   -d' '`
+    day2=`echo $days_end   | cut -f$m   -d' '`
+    kount1=`echo $kount0 $day1 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4}'`
+    kount2=`echo $kount0 $day2 $day0 $delt | awk '{printf "%10d",$1+($2-$3)*86400/$4-1}'`
+
+    if [ $m -gt 12 ] ; then
+      m=`echo $m | awk '{printf "%02d",$1-12}'`
+      y=`expr $year + 1`
+    else
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      y=$year
+    fi
+
+      # select 1 month from SIT file
+      { echo "C*SITRCPY $kount1$kount2" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} SIT SIT$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_SIT_${m} ; } &
+    fi
+  done
+  wait
+  # check that the exit status is 0 for all processes
+  for f in exit_status_gcmrcpy_SIT_* ; do
+    if [ "`cat $f`" != "0" ] ; then
+      echo "ERROR in gcmpak.dk: $f = `cat $f`"
+      exit 1
+    fi
+  done
+
+  # join SIT tiles
+
+  # repack
+  for m in `seq $mon 1 $mon_last12` ; do
+    if [ $m -gt 12 ] ; then
+      m=`echo $m | awk '{printf "%02d",$1-12}'`
+      y=`expr $year + 1`
+    else
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      y=$year
+    fi
+    { release sit$m ; cp SIT$m sit$m && status=$? || status=$? ; echo $status > exit_status_cp_SIT_${m} ; } &
+  done
+  wait
+  # check that the exit status is 0 for all processes
+  for f in exit_status_cp_SIT_* ; do
+    if [ "`cat $f`" != "0" ] ; then
+      echo "ERROR in gcmpak.dk: $f = `cat $f`"
+      exit 1
+    fi
+  done
+
+  # reset date
+  for m in `seq $mon 1 $mon_last12` ; do
+    if [ $m -gt 12 ] ; then
+      m=`echo $m | awk '{printf "%02d",$1-12}'`
+      y=`expr $year + 1`
+    else
+      m=`echo $m | awk '{printf "%02d",$1}'`
+      y=$year
+    fi
+    touch -r SIT sit$m
+
+    # save site files
+    save sit$m ${uxxx}_${runid}_${y}_m${m}_site
+  done
+  fi # ! -s SIT
+
+
 fi # if multi-month
 
 # delete GCM,INV,PAR files
@@ -729,6 +827,9 @@ delete TND na
 
 # delete TND files
 delete TND na
+
+# delete SIT files
+delete SIT na
 
 end_of_script
 
