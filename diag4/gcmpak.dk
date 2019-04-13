@@ -776,28 +776,6 @@ else
     fi
   done
 
-  # join SIT tiles
-
-  # repack
-  for m in `seq $mon 1 $mon_last12` ; do
-    if [ $m -gt 12 ] ; then
-      m=`echo $m | awk '{printf "%02d",$1-12}'`
-      y=`expr $year + 1`
-    else
-      m=`echo $m | awk '{printf "%02d",$1}'`
-      y=$year
-    fi
-    { release sit$m ; cp SIT$m sit$m && status=$? || status=$? ; echo $status > exit_status_cp_SIT_${m} ; } &
-  done
-  wait
-  # check that the exit status is 0 for all processes
-  for f in exit_status_cp_SIT_* ; do
-    if [ "`cat $f`" != "0" ] ; then
-      echo "ERROR in gcmpak.dk: $f = `cat $f`"
-      exit 1
-    fi
-  done
-
   # reset date
   for m in `seq $mon 1 $mon_last12` ; do
     if [ $m -gt 12 ] ; then
