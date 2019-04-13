@@ -59,17 +59,7 @@ access 3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
 access CTM ${uxxx}_${runid}_${year}_m${mon}_ctm na
 
 # access TND model files
-release TND
-access  TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
-
-pwd=`pwd`
-
-# determine if parallel i/o is on
-if [ -d GCM ] ; then
-  parallel_io=on
-else
-  parallel_io=off
-fi
+access TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
 
 # INV (time invariant) file
 if [ "$parallel_io" = "on" ] ; then
@@ -383,6 +373,16 @@ for m in `seq $mon 1 $mon_last12` ; do
   if [ $m -gt 12 ] ; then
     m=`echo $m | awk '{printf "%02d",$1-12}'`
     y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  if [ "$parallel_io" = "on" ] ; then
+    touch -r TND/OUTEND${m}_00 td$m
+  else
+    touch -r TND/OUTEND${m} td$m
+  fi
+
   # save td files
   save td$m ${uxxx}_${runid}_${y}_m${m}_td
 done
@@ -394,9 +394,6 @@ delete INV
 delete PAR
 delete 3HR na
 delete CTM na
-delete TND na
-
-# delete TND files
 delete TND na
 
 end_of_script
