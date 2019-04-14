@@ -248,6 +248,7 @@ if [ $months_gcm -eq 1 ] ; then
 
   # save site files
   save site ${uxxx}_${runid}_${year}_m${mon}_site
+  fi # ! -s SIT
 
 else
 
@@ -736,14 +737,11 @@ else
   done
   fi # ! -s TND
 
-
-
   #######################
   # SITE files
   if [ -s $pwd/SIT ] ; then
   # determine the first kount of the SITE file
-    getstep SIT kount_file
-  fi
+  getstep SIT kount_file
   kount0=`sed 's/ *\([^ ]*\) */\1/' kount_file`
 
   # split multi-month files into monthly files (do it in parallel)
@@ -763,9 +761,8 @@ else
       y=$year
     fi
 
-      # select 1 month from SIT file
-      { echo "C*SITRCPY $kount1$kount2" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} SIT SIT$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_SIT_${m} ; } &
-    fi
+    # select 1 month from SIT file
+    { echo "C*SITRCPY $kount1$kount2" > ic.gcmrcpy${m} ; gcmrcpy${FLTEXTNSN} SIT SIT$m input=ic.gcmrcpy${m} && status=$? || status=$? ; echo $status > exit_status_gcmrcpy_SIT_${m} ; } &
   done
   wait
   # check that the exit status is 0 for all processes
@@ -785,10 +782,10 @@ else
       m=`echo $m | awk '{printf "%02d",$1}'`
       y=$year
     fi
-    touch -r SIT sit$m
+    touch -r SIT SIT$m
 
     # save site files
-    save sit$m ${uxxx}_${runid}_${y}_m${m}_site
+    save SIT$m ${uxxx}_${runid}_${y}_m${m}_site
   done
   fi # ! -s SIT
 
@@ -803,11 +800,8 @@ delete 3HR na
 delete OTM na
 delete TND na
 
-# delete TND files
-delete TND na
-
 # delete SIT files
-delete SIT na
+#delete SIT na
 
 end_of_script
 
