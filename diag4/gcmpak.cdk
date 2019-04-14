@@ -89,7 +89,7 @@ fi
 
 #  ------------------------------- Save OUTSIT (Site files)
 if [ -s OUTSIT ] ; then
-  save    OUTSIT ${model}site
+  save    OUTSIT ${model}sit
   release OUTSIT
 fi
 #   .......................................................................gcmpak
