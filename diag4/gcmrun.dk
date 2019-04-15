@@ -82,25 +82,29 @@ fi
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
 
-if [ ! -z "${coupler_specified_bc_file}" -a ! -s ${coupler_specified_bc_file}_sicn.nc ] ; then
-  if [ "${coupler_specified_bc_file_sicn}" = "" ] ; then
-    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file}_sicn.nc
-  else
-    access ${coupler_specified_bc_file}_sicn.nc ${coupler_specified_bc_file_sicn}.nc
-  fi
-  if [ "${coupler_specified_bc_file_gt}" = "" ] ; then
-    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file}_gt.nc
-  else
-    access ${coupler_specified_bc_file}_gt.nc ${coupler_specified_bc_file_gt}.nc
-  fi
-  if [ "${coupler_specified_bc_file_sic}" = "" ] ; then
-    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file}_sic.nc
-  else
-    access ${coupler_specified_bc_file}_sic.nc ${coupler_specified_bc_file_sic}.nc
-  fi
-  if [ "${coupler_specified_bc_file_gtano}" != "" ] ; then
-    access ${coupler_specified_bc_file}_gtano.nc ${coupler_specified_bc_file_gtano}.nc
-  fi
+# individual netcdf files for GT/SICN/SIC
+if [ "${coupler_specified_bc_file_gt}" != "" ] ; then
+  access coupler_specified_bc_file_gt.nc ${coupler_specified_bc_file_gt}.nc
+elif [ "${coupler_specified_bc_file}" != "" ] ; then
+  access coupler_specified_bc_file_gt.nc ${coupler_specified_bc_file}_gt.nc
+fi
+if [ "${coupler_specified_bc_file_sicn}" != "" ] ; then
+  access coupler_specified_bc_file_sicn.nc ${coupler_specified_bc_file_sicn}.nc
+elif [ "${coupler_specified_bc_file}" != "" ] ; then
+  access coupler_specified_bc_file_sicn.nc ${coupler_specified_bc_file}_sicn.nc
+fi
+if [ "${coupler_specified_bc_file_sic}" != "" ] ; then
+  access coupler_specified_bc_file_sic.nc ${coupler_specified_bc_file_sic}.nc
+elif [ "${coupler_specified_bc_file}" != "" ] ; then
+  access coupler_specified_bc_file_sic.nc ${coupler_specified_bc_file}_sic.nc
+fi
+# GT/SICN/SIC climatologies in one file
+if [ "${coupler_specified_bc_file_clim}" != "" ] ; then
+  access coupler_specified_bc_file.nc ${coupler_specified_bc_file_clim}.nc
+fi
+# additional GT anomaly
+if [ "${coupler_specified_bc_file_gtano}" != "" ] ; then
+  access coupler_specified_bc_file_gtano.nc ${coupler_specified_bc_file_gtano}.nc
 fi
 
 if [ ! -s LAKES  ] ; then

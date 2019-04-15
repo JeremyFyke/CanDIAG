@@ -394,7 +394,7 @@ echo "outvars " ${outvars}
 
 if [ ! -z "${outvars}" ] ; then
 
-  statsav ${outvars} new_gp new_xp $stat2nd
+  statsav ${outvars} new_gp new_zp $stat2nd
 
   access oldgp ${flabel}gp
   xjoin oldgp new_gp newgp
@@ -402,10 +402,10 @@ if [ ! -z "${outvars}" ] ; then
   delete oldgp na
 
   if [ "$rcm" != "on" ] ; then
-    access oldxp ${flabel}xp
-    xjoin oldxp new_xp newxp
-    save newxp ${flabel}xp
-    delete oldxp
+    access oldzp ${flabel}zp
+    xjoin oldzp new_zp newzp
+    save newzp ${flabel}zp
+    delete oldzp
   fi
 
 fi

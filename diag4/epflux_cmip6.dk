@@ -25,6 +25,8 @@ jobname=epflux_cmip6 ; time=$stime ; memory=$memory1
 #    (5) Simplified flags, changed file names (xp24-->dx), and renamed (cmamdyn_epflux2.dk --> epflux_cmip6.dk) (MS, 5 Feb 2019)
 #    (6) Simplified daily binning code, and corrected time labelling,  
 #	 Shortened superlabels for U tendency due to TEM, renamed fortran program to epflux_cmip6 (MS, 13 Feb 2019)
+#    (7) Save monthly data in zp instead of xp files, added representative zonal means of u,v,w,t and z 
+#        (to avoid having to convert all xp variables to timeseries) (MS, 7 Mar 2019)
 # ---------------------------------------------------------------------------
 #                                    - C.McLandress (Jan 9/2007)
 #				     - adapted by M.Sigmond (Jun 6/2007)
@@ -41,6 +43,7 @@ cat > Execute_Script <<end_of_script
      access v ${flabel}_gpv
      access w ${flabel}_gpw
      access t ${flabel}_gpt
+     access phi ${flabel}_gpz
      
 # Calculate zonal means
 
@@ -48,7 +51,33 @@ cat > Execute_Script <<end_of_script
      zonavg v vz vdev
      zonavg w wz wdev
      zonavg t tz tdev
-     rm u v w t
+     zonavg phi phiz phidev
+
+# Calculate monthly zonal means
+     for v in u v w t phi; do
+	timavg ${v}z ${v}zt
+     done
+     rm u v w t phi
+
+# OLD: Calculate representative zonal means 
+# Note: moved away from representative zonal means
+# as cmip6/dynvarmip requests either the regular zonal mean
+# or a representative zonal mean that is inconsistent
+# with rzonavg and timeavg (timeavg can't deal with missing values
+# that would be the result of a proper rzonavg)
+#
+#     access beta ${flabel}_gptbeta na
+#     if [ ! -s beta ] ; then
+#                                      if not available, get it from gp file
+#        access oldgp ${flabel}gp
+#        echo "XFIND.        $d" | ccc xfind oldgp beta
+#     fi
+#     for v in u v w t phi; do
+#	timavg ${v} ${v}_t
+#	rzonavg ${v}_t beta ${v}_tz
+#     done
+#     rm u v w t phi
+
 
 # ****************************************************************
 # EP flux diags for all zonal wavenumbers 
@@ -108,7 +137,7 @@ cat > Execute_Script <<end_of_script
      timavg mpsi mpsit
      timavg htflux htfluxt
 
-     xsave epfile epfyt epfzt epfdt vrest wrest mpsit htfluxt utendvtemt utendwtemt new
+     xsave epfile epfyt epfzt epfdt vrest wrest mpsit htfluxt utendvtemt utendwtemt uzt vzt wzt tzt phizt new
      mv new epfile
 
 # ****************************************************************
@@ -290,11 +319,8 @@ cat > Execute_Script <<end_of_script
        fi 
      fi
 
-# Save in xp file
-     access oldxp ${flabel}xp
-     xjoin  oldxp epfile newxp 
-     save   newxp ${flabel}xp
-     delete oldxp
+# Save in zp file
+     save   epfile ${flabel}zp
 
 # Check that sum of EP flux & div for all wavenumber bands equals total
 # (works only for 4 or 5 bands and only if the sum of the wavenumber bands 
@@ -457,6 +483,16 @@ fi
               U TNDCY DUE TO V TEM ADV AND CORIOLIS TERM 
         x
               U TNDCY DUE TO W TEM ADV
+        x
+              U
+        x
+              V
+        x
+              W
+        x
+              T
+        x
+              Z
         x
 if [ "$nbands" -ge 1 ] ; then
 +   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
