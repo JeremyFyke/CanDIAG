@@ -127,7 +127,7 @@ cat > Execute_Script <<'end_of_script'
           sfx1=`echo "$sfx" | cut -c1`
           sfx2=`echo "$sfx" | cut -c2`
 #                                     assume that sfx starting with 'd' are for daily data
-          if [ "$sfx1" = "d" -o "$daily" = "on" -o "$sfx2" = "h" ] ; then
+          if [ "$sfx1" = "d" -o "$daily" = "on" -o "$sfx2" = "h" -o "$sfx2" = "site" ] ; then
 #                                     time steps of daily files are unchanged
             echo "$yr$mon -1"      >> input_file_list
           else
