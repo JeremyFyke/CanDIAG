@@ -801,7 +801,7 @@ delete OTM na
 delete TND na
 
 # delete SIT files
-#delete SIT na
+delete SIT na
 
 end_of_script
 
