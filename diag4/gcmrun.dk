@@ -60,7 +60,7 @@ fi
 
 cat > modl0.dat <<endcat
   gcm     $ksteps\$kfinal    0$levs$incd
-          $issp$isgg$israd$isen$iepr$icsw$iclw$isbeg$jlatpr$istr$ishf
+          $issp$isgg$israd$isen$iepr$icsw$iclw$isbeg$jlatpr$istr$ishf$isst
           $iocean$icemod$itrvar
  $delt$ifdiff$coord$moist$iyear
 endcat
@@ -124,7 +124,7 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
   access SPFILT $spfilt
 fi
 
-if [ "$relax" = on ] ; then 
+if [ "$relax" = on ] ; then
    if [ -n "${target_ss_pfx}" -a ! -s SPCFILE ] ; then
      access SPCFILE ${target_ss_pfx}_${year}_ss
    else
@@ -285,7 +285,7 @@ for month_counter in `seq $nruns -1 1` ; do
   if [ $month_counter -gt 1 ] ; then
     crnt_monthd=`expr $crnt_monthd + $months_run`
     if [ "$crnt_monthd" -gt 12 ] ; then
-      crnt_monthd=`expr $crnt_monthd - 12` 
+      crnt_monthd=`expr $crnt_monthd - 12`
       crnt_year=`expr $crnt_year + 1`
     fi
     crnt_monthd=` printf '%02d' $crnt_monthd`

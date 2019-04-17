@@ -79,4 +79,9 @@ elif [ -s OUTCTM${mon} ] ; then
   save OUTCTM ${model}ctm
 fi
 
+#  ------------------------------- Save OUTSIT (Site files)
+if [ -s OUTSIT ] ; then
+  save    OUTSIT ${model}sit
+  release OUTSIT
+fi
 #   .......................................................................gcmpak

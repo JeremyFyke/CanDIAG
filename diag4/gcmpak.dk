@@ -7,6 +7,8 @@ cat > Execute_Script <<'end_of_script'
 #
 #                  gcmpak              SK - FEB 01/18 ----- ------------ gcmpak
 #  ----------------------------------- Repack gcm,inv/par to gs and ss files
+#                                      JC - APR 11/19
+#                                      Added site history files.
 
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
@@ -60,6 +62,9 @@ access CTM ${uxxx}_${runid}_${year}_m${mon}_ctm na
 
 # access TND model files
 access TND ${uxxx}_${runid}_${year}_m${mon}_tnd na
+
+# access SITE model files
+access SIT ${uxxx}_${runid}_${year}_m${mon}_sit na
 
 # INV (time invariant) file
 if [ "$parallel_io" = "on" ] ; then
@@ -388,13 +393,35 @@ for m in `seq $mon 1 $mon_last12` ; do
 done
 fi # ! -s TND
 
-# delete GCM,INV,PAR,etc. files
+######################
+# SITE files (if exist)
+if [ -s SIT ] ; then
+
+for m in `seq $mon 1 $mon_last12` ; do
+  if [ $m -gt 12 ] ; then
+    m=`echo $m | awk '{printf "%02d",$1-12}'`
+    y=`expr $year + 1`
+  else
+    m=`echo $m | awk '{printf "%02d",$1}'`
+    y=$year
+  fi
+  
+  # copy file
+  ln SIT/OUTSIT${m} site${m}
+
+  # save site files
+  save site${m} ${uxxx}_${runid}_${y}_m${m}_site
+done
+fi # ! -s SIT
+
+# delete GCM,INV,PAR files
 delete GCM
 delete INV
 delete PAR
 delete 3HR na
 delete CTM na
 delete TND na
+delete SIT na
 
 end_of_script
 
