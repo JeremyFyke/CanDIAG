@@ -46,6 +46,12 @@ for month_counter in `seq $nruns -1 1` ; do
   fi
   echo current_year=$current_year current_month=$current_month
 
+  # model/restart names
+  model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
+  model_rs="${run_prfx}${current_year}_m${current_month}${tail_suffix}"
+  echo model=$model
+  echo model_rs=$model_rs
+
   #  ----------------------------------- NEMO setup
 
   if [ "$use_nemo" = "on" ]; then
