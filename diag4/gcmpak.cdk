@@ -9,12 +9,12 @@ save    PARSAVE ${model_rs}par
 release PARSAVE
 
 #  ------------------------------- Save OUTGCM (gs and ss)
-if [ -s OUTINV${mon}_00 ] ; then
+if [ -s OUTGCM${mon}_00 ] ; then
   mkdir OUTGCM
   mv OUTGCM[0-9][0-9]_[0-9][0-9] OUTGCM/.
   touch -r OUTGCM/OUTGCM${mon}_00 OUTGCM
   save OUTGCM ${model}gcm
-elif [ -s OUTINV${mon} ] ; then
+elif [ -s OUTGCM${mon} ] ; then
   mkdir OUTGCM
   mv OUTGCM[0-9][0-9] OUTGCM/.
   touch -r OUTGCM/OUTGCM${mon} OUTGCM
