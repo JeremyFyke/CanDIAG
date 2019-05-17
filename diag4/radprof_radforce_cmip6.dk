@@ -194,21 +194,21 @@ GSVARS1=`fmtselname $gsvars1`
 echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS1" | ccc select npakgg $gsvars1 || true
 
 # Radiative forcing profiles
-if [ ! -z $gsvars2 ] ; then
+if [ ! -z "$gsvars2" ] ; then
   GSVARS2=`fmtselname $gsvars2`
 
   echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS2" | ccc select npakgg $gsvars2o || true
 fi
 
 # Radiative heating profiles
-if [ ! -z $tdvars ] ; then
+if [ ! -z "$tdvars" ] ; then
   TDVARS=`fmtselname $tdvars`
 
-  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$TDVARS" | ccc select npakgg $tdvarso || true
+  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$TDVARS" | ccc select npaktd $tdvarso || true
 fi
 
 # Radiative forcing at the top of the atmosphere (upward component)
-if [ ! -z $gsvars2 ] ; then
+if [ ! -z "$gsvars3" ] ; then
   GSVARS3=`fmtselname $gsvars3`
 
   echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-1500-1500 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
