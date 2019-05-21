@@ -431,15 +431,9 @@ pardef(){
 
     yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`
     yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%03s", $1 - $2}'`
-    if [ $mon1 -eq 1 ] ; then
-      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd074" # current year rtd file
-      rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm1}_rtd074" # last year rtd file
-      rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearmo}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
-    else
-      rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074" # current year rtd file
-      rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtd074" # last year rtd file
-      rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearmo}${mon2}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
-    fi
+    rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074" # current year rtd file
+    rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtd074" # last year rtd file
+    rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearmo}${mon2}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
     echo year=$year yearm1=$yearm1 yearmo=$yearmo
     echo rtdfile=$rtdfile
     echo rtdfile1=$rtdfile1
