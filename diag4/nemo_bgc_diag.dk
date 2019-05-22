@@ -115,10 +115,15 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
     fi
     # Run the offline diagnostics
     ./nemo_diag_cmoc.exe
+  fi
+
+  # extract some grid variables from 1m_diad_t
+  ncks -v nav_lat,nav_lon 1m_diad_t_${fmon} 1m_diad_t_header
+
+  cmoc_destfile="1m_diad_t"
 
 # # SK: comment out until someone tells it's needed
 #     # Merge all CMOC variables into a single file and save it
-#     cmoc_destfile="1m_cmoc_t"
 #     for f in $cmoc_outvars; do
 #       ncks -A $f.nc $cmoc_destfile 
 #     done
@@ -128,6 +133,7 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
 
 # Save time series
   for f in $cmoc_outvars; do
+    ncks -A 1m_diad_t_header $f.nc
     save $f.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_${cmoc_destfile}_${f}.nc
   done
 
