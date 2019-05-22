@@ -11,7 +11,7 @@ cat > Execute_Script <<'end_of_script'
 set -x
 
 # Get CDO / TEMPORARY!
-export PATH=/fs/ssm/hpco/exp/mib002/anaconda/anaconda-4.4.0/anaconda_4.4.0_ubuntu-14.04-amd64-64/envs/cdo-1.9.0/bin:$PATH 
+export PATH=/fs/ssm/hpco/exp/mib002/anaconda/anaconda-4.4.0/anaconda_4.4.0_ubuntu-14.04-amd64-64/envs/cdo-1.9.0/bin:$PATH
 export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-14.04-amd64-64/lib/:$LD_LIBRARY_PATH
 
 # First and last month/year of 12-month period
@@ -32,7 +32,7 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
 
 # Access file containing grid information
   orca_grid_info=nemo_mesh_mask_rc3.nc
-  [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info 
+  [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info
 
 # sfxlst is a suffix list for some nemo historical files.
   sfxlst="1m_grid_t 1m_diad_t 1m_ptrc_t"
@@ -41,7 +41,7 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
   for sfx in $sfxlst ; do
     yr=$fyear
     mp=0
-    for mm in $nemo_rtd_mons ; do  
+    for mm in $nemo_rtd_mons ; do
       if [ $mm -lt $mp ] ; then
 	# increment year by 1 if the current month is smaller than the previous month
 	yr=`echo $yr | awk '{printf "%04d", $1 + 1}'`;
@@ -70,22 +70,22 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
   ln -s 1m_grid_t_${fmon} grid_t  || ( echo "Link to grid_t failed" ; exit 1 )
   ln -s 1m_diad_t_${fmon} diad_t  || ( echo "Link to diad_t failed" ; exit 1 )
   ln -s 1m_ptrc_t_${fmon} ptrc_t  || ( echo "Link to ptrc_t failed" ; exit 1 )
-  
+
   if [[ $nemo_config == *'CMOC'* ]]; then
     # Expected outputs from CMOC or CanOE offline diagnostics
     cmoc_outvars="CO3sata
                   CO3satc
-                  o2sol 
-                  CO3 
-                  pH3D 
-                  CO3abio 
-                  pHabio 
-                  CO3nat 
-                  pHnat 
-                  Omega_C 
-                  Omega_C_nat 
-                  Omega_C_abio 
-                  Omega_A 
+                  o2sol
+                  CO3
+                  pH3D
+                  CO3abio
+                  pHabio
+                  CO3nat
+                  pHnat
+                  Omega_C
+                  Omega_C_nat
+                  Omega_C_abio
+                  Omega_A
                   Omega_A_nat
                   Omega_A_abio
                   Zsat_A
@@ -95,16 +95,16 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
 
     # Compile the diagnostic program
     WRKDIR=$PWD
-    ( cd $CCRNSRC/CanESM/CanNEMO/diag ; 
+    ( cd $CCRNSRC/CanESM/CanNEMO/diag ;
       . ssmuse-sh -d /fs/ssm/hpco/tmp/eccc/201402/03/base  -d main/opt/intelcomp/intelcomp-2016.1.156 ;
       ifort -o $WRKDIR/nemo_diag_cmoc.exe nemo_diag_glovars_cmoc.F90 nemo_diag_cal_cmoc.F90 nemo_diag_cmoc.F90 uvic_netcdf.f \
             -I/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-14.04-amd64-64/include/                                \
             -L/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-14.04-amd64-64/lib/ -lnetcdf -lnetcdff -lhdf5 -lhdf5_hl;
     )
 
-    # Get all auxiliary files needed before running the offline diagnostics 
+    # Get all auxiliary files needed before running the offline diagnostics
     access si.nc uncs_orca1_data_si_nomask.nc
-    # Get globally averaged surface salinity from previous year 
+    # Get globally averaged surface salinity from previous year
     if [ -L rsp ] ; then
        mkdir dir_rsp; cd dir_rsp
        tar -xvf ../rsp
@@ -117,19 +117,18 @@ export LD_LIBRARY_PATH=/fs/ssm/hpco/tmp/eccc/201402/04/intel-2016.1.150/ubuntu-1
     ./nemo_diag_cmoc.exe
   fi
 
-  # extract some grid variables from 1m_diad_t
-  ncks -v nav_lat,nav_lon 1m_diad_t_${fmon} 1m_diad_t_header
-
   cmoc_destfile="1m_diad_t"
 
 # # SK: comment out until someone tells it's needed
 #     # Merge all CMOC variables into a single file and save it
 #     for f in $cmoc_outvars; do
-#       ncks -A $f.nc $cmoc_destfile 
+#       ncks -A $f.nc $cmoc_destfile
 #     done
 #     save    $cmoc_destfile mc_${runid}_${year}_m${fmon}_${cmoc_destfile}.nc
 #     release $cmoc_destfile
-  fi
+
+# Extract some grid variables from 1m_diad_t
+  ncks -v nav_lat,nav_lon 1m_diad_t_${fmon} 1m_diad_t_header
 
 # Save time series
   for f in $cmoc_outvars; do

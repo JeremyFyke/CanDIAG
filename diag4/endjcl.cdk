@@ -156,8 +156,28 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
       Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi 
       # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
       if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'castor' -o "$mdest" = 'mez' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-        if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; submit3 ${flabel}_diag JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn && Submit_Exit=$? || Submit_Exit=$? 
-        if [ $Submit_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
+        if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
+	
+	ntrymax=10
+	ntry=1
+	while true ; do
+	  submit3 ${flabel}_diag JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn && Submit_Exit=$? || Submit_Exit=$? 
+          if [ $Submit_Exit -ne 0 ] ; then
+            if [ $ntry -gt $ntrymax ] ; then
+	      touch haltit
+	      echo 'Failed job submission via submit3' >> haltit
+	      unset noprint
+	      exit $Submit_Exit
+	    else
+	      echo 'Failed job submission via submit3 - Try again'
+	    fi
+	  else
+	    unset
+	    Submit_Exit
+	  fi
+	  ntry=`expr $ntry + 1`
+	  sleep 60
+	done
       else
         unset AnnoYance || :
         if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then endjclCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
@@ -178,8 +198,28 @@ if [ "$bg" != on -a ! -f NOSTRING ] ; then
       Tqueue=$mdest # ; if [ "$mdest" = 'sx' ] ; then Tqueue=${DEFBEQ:='hiru'} ; fi 
       # if [ "$host" = "$mdest" -o \( "$SITE_ID" = Dorval -a \( \( "$mdest" = 'sx' -a "$host" = hiru \) -o \( "$mdest" = 'yata' -a "$HOSTHW" = 'SX-6' \) -o \( "$mdest" = 'rigel' -a "$OS" = 'AIX' \) -o \( "$mdest" = 'orion' -a "$host" = pollux \) \) \) -o "$SITE_ID" = Victoria ] ; then
       if [ "$host" = "$mdest" -o \( "$SITE_ID" = 'Dorval' -a \( \( "$OS" = 'AIX' -a \( "$mdest" = 'saiph' -o "$mdest" = 'maia' -o "$mdest" = 'zeta' -o "$mdest" = 'algol' -o "$mdest" = 'hadar' -o "$mdest" = 'spica' \) \) -o \( "$OS" = 'Linux' -a \( "$mdest" = 'mez' -o "$mdest" = 'castor' -o "$mdest" = 'pollux' \) \) \) \) -o "$SITE_ID" = 'Victoria' -o "$SITE_ID" = 'Downsview' -o "$SITE_ID" = 'DrvlSC' ] ; then
-          if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; submit3 ${crawork}_string JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$? 
-          if [ $Submit_Exit -ne 0 ] ; then touch haltit ; echo 'Failed job submission via submit3' >> haltit ; unset noprint ; exit $Submit_Exit ; else unset Submit_Exit ; fi
+          if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi ; 
+
+	  ntrymax=10
+	  ntry=1
+	  while true ; do
+	    submit3 ${crawork}_string JHOME=$JHOME continue log=$log $Qtopdog $Qpremtn  && Submit_Exit=$? || Submit_Exit=$? 
+            if [ $Submit_Exit -ne 0 ] ; then
+              if [ $ntry -gt $ntrymax ] ; then
+		touch haltit
+		echo 'Failed job submission via submit3' >> haltit
+		unset noprint
+		exit $Submit_Exit
+	      else
+		echo 'Failed job submission via submit3 - Try again'
+	      fi
+	    else
+	      unset
+	      Submit_Exit
+	    fi
+	    ntry=`expr $ntry + 1`
+	    sleep 60
+	  done
         else
           unset AnnoYance || :
           if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then endjclCwd=`pwd` ; cd $HOME/tmp ; fi ; if [ -n "$topdog" ] ; then Qtopdog="topdog=$topdog" ; else Qtopdog=" " ; fi ; if [ -n "$premtn" ] ; then Qpremtn="premtn=$premtn" ; else Qpremtn=" " ; fi
