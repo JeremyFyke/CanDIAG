@@ -268,6 +268,24 @@ for month_counter in `seq $nruns -1 1` ; do
     save OLDTS ${model_rs}ts_nmf
   fi
 
+  #  ------------------------------- Save static files
+
+  ln AN   AN_SAVE
+  save    AN_SAVE ${model_rs}an
+  release AN_SAVE
+
+  cp PAR  PARSAVE
+  save    PARSAVE ${model_rs}par
+  release PARSAVE
+
+  cp      PHYS_PARM PHYS_PARM_SAVE
+  save    PHYS_PARM_SAVE ${model_rs}phys_parm
+  release PHYS_PARM_SAVE
+
+  cp      INLINE_DIAG_NL INLINE_DIAG_NL_SAVE
+  save    INLINE_DIAG_NL_SAVE ${model_rs}inline_diag_nl
+  release INLINE_DIAG_NL_SAVE
+
   #  ----------------------------------- CanCPL postlude
 
   if [ "$use_cancpl" = "on" ]; then
@@ -316,25 +334,14 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# save some static files for the next chunk
+# save executables files for the next chunk
 
-touch AN
-save  AN  ${model_rs}an
 touch GCM
 save  GCM ${model_rs}ab
 if [ "$use_cancpl" = "on" ]; then
   touch cpl_main
   save  cpl_main ${model_rs}cpl.exe
 fi
-# if [ "$use_nemo" = "on" ]; then
-#   save nemo.exe ${model_rs}nemo.exe
-# fi
-
-touch PHYS_PARM
-save  PHYS_PARM ${model_rs}PHYS_PARM
-
-touch INLINE_DIAG_NL
-save  INLINE_DIAG_NL ${model_rs}INLINE_DIAG_NL
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
@@ -343,28 +350,36 @@ save ${model_rs}jobstring ${model_rs}jobstring
 save ${model_rs}env ${model_rs}env
 
 ##############################################################
-# create and submit diagnostic job to frontend after 12 months
+# create and submit diagnostic job to frontend every 12 months,
+# or at the end of the run
 if [ $run_start_month -eq 1 ] ; then
-  month_end=12
-  start_year=$current_year
+  diag_end_month=12
 else
-  month_end=`echo $run_start_month  | awk '{printf "%02d",$1-1}'`
-  start_year=`expr $current_year - 1`
+  diag_end_month=`echo $run_start_month | awk '{printf "%02d",$1-1}'`
 fi
-echo month_end=$month_end  start_year=$start_year
 
-if [ $current_month -eq $month_end ] ; then
+echo current_month=$current_month diag_end_month=$diag_end_month
+echo current_YYYYMM=$current_year$current_month run_stop_YYYYMM=$run_stop_year$run_stop_month
+
+if [ $current_month -eq $diag_end_month -o $current_year$current_month -eq $run_stop_year$run_stop_month ] ; then
+
+diag_start_year=$current_year
+if [ $diag_start_year$run_start_month -gt $current_year$current_month ] ; then
+  diag_start_year=`expr $current_year - 1`
+fi
+
+echo "make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}"
 
 cd $WRK_DIR
 
 finp=make_diag_job_${runid}
-fout=make_diag_job_${runid}_${start_year}m${run_start_month}_${current_year}m${current_month}
+fout=make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}
 diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 
 # modify some parameters in make_diag_job_${runid}
 rm -f $fout
 cat $finp | sed \
- -e "s/^start\=[0-9]\+/start\=$start_year:$run_start_month/" \
+ -e "s/^start\=[0-9]\+/start\=$diag_start_year:$run_start_month/" \
  -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
@@ -374,7 +389,7 @@ chmod +x $fout
 ./$fout
 
 # the resulting diag job is saved in
-fdiag="${runid}_${start_year}m${run_start_month}_${current_year}m${current_month}_diag_job"
+fdiag="${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}_diag_job"
 
 # checks if the job is being updated
 ntrymax=10
@@ -411,7 +426,7 @@ if [ $status -ne 0 ] ; then
   ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
 fi
 
-fi # $current_month -eq $month_end
+fi # $current_month -eq $diag_end_month ...
 
 end_of_script
 

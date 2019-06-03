@@ -3,61 +3,72 @@
 #                  gcmpak              SK - NOV 27/17 - FM ------------gcmpak
 #  ----------------------------------- Save model files (without repacking)
 
-#  ------------------------------- Save PAR file
-cp PAR  PARSAVE
-save    PARSAVE ${model_rs}par
-release PARSAVE
-
 #  ------------------------------- Save OUTGCM (gs and ss)
-if [ -s OUTINV${mon}_00 ] ; then
+if [ -s OUTGCM${crnt_year}${crnt_monthd}_00 ] ; then
+  # parallel_io=on
   mkdir OUTGCM
-  mv OUTGCM[0-9][0-9]_[0-9][0-9] OUTGCM/.
-  touch -r OUTGCM/OUTGCM${mon}_00 OUTGCM
+  mv OUTGCM[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTGCM/.
   save OUTGCM ${model}gcm
-elif [ -s OUTINV${mon} ] ; then
+  release OUTGCM
+elif [ -s OUTGCM${crnt_year}${crnt_monthd} ] ; then
+  # parallel_io=off
   mkdir OUTGCM
-  mv OUTGCM[0-9][0-9] OUTGCM/.
-  touch -r OUTGCM/OUTGCM${mon} OUTGCM
+  mv OUTGCM[0-9][0-9][0-9][0-9][0-1][0-9] OUTGCM/.
   save OUTGCM ${model}gcm
+  release OUTGCM
+else
+  # OUTGCM must exist. Abort.
+  echo "*** ERROR in gcmpak.cdk: OUTGCM files do not exist!"
+  exit 1
 fi
 
 #  ------------------------------- Save OUTINV (invariant)
-if [ -s OUTINV${mon}_00 ] ; then
+if [ -s OUTINV${crnt_year}${crnt_monthd}_00 ] ; then
+  # parallel_io=on
   mkdir OUTINV
-  mv OUTINV[0-9][0-9]_[0-9][0-9] OUTINV/.
-  touch -r OUTINV/OUTINV${mon}_00 OUTINV
+  mv OUTINV[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTINV/.
   save OUTINV ${model}inv
-elif [ -s OUTINV${mon} ] ; then
+  release OUTINV
+elif [ -s OUTINV${crnt_year}${crnt_monthd} ] ; then
+  # parallel_io=off
   mkdir OUTINV
-  mv OUTINV[0-9][0-9] OUTINV/.
-  touch -r OUTINV/OUTINV${mon} OUTINV
+  mv OUTINV[0-9][0-9][0-9][0-9][0-1][0-9] OUTINV/.
   save OUTINV ${model}inv
+  release OUTINV
+else
+  # OUTINV must exist. Abort.
+  echo "*** ERROR in gcmpak.cdk: OUTINV files do not exist!"
+  exit 1
 fi
 
 #  ------------------------------- Save OUT3HR (3-hourly)
-if [ -s OUT3HR${mon}_00 ] ; then
+if [ -s OUT3HR${crnt_year}${crnt_monthd}_00 ] ; then
+  # parallel_io=on
   mkdir OUT3HR
-  mv OUT3HR[0-9][0-9]_[0-9][0-9] OUT3HR/.
-  touch -r OUT3HR/OUT3HR${mon}_00 OUT3HR
+  mv OUT3HR[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUT3HR/.
   save OUT3HR ${model}3hr
-elif [ -s OUT3HR${mon} ] ; then
+  release OUT3HR
+elif [ -s OUT3HR${crnt_year}${crnt_monthd} ] ; then
+  # parallel_io=off
   mkdir OUT3HR
-  mv OUT3HR[0-9][0-9] OUT3HR/.
-  touch -r OUT3HR/OUT3HR${mon} OUT3HR
+  mv OUT3HR[0-9][0-9][0-9][0-9][0-1][0-9] OUT3HR/.
   save OUT3HR ${model}3hr
+  release OUT3HR
 fi
 
 #  ------------------------------- Save OUTEND (tendencies)
-if [ -s OUTEND${mon}_00 ] ; then
+if [ -s OUTEND${crnt_year}${crnt_monthd}_00 ] ; then
+  # parallel_io=on
   mkdir OUTEND
-  mv OUTEND[0-9][0-9]_[0-9][0-9] OUTEND/.
-  touch -r OUTEND/OUTEND${mon}_00 OUTEND
+  mv OUTEND[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTEND/.
   save OUTEND ${model}tnd
-elif [ -s OUTEND${mon} ] ; then
+  release OUTEND
+elif [ -s OUTEND${crnt_year}${crnt_monthd} ] ; then
+  # parallel_io=off
   mkdir OUTEND
-  mv OUTEND[0-9][0-9] OUTEND/.
-  touch -r OUTEND/OUTEND${mon} OUTEND
+  mv OUTEND[0-9][0-9][0-9][0-9][0-1][0-9] OUTEND/.
   save OUTEND ${model}tnd
+  release OUTEND
 fi
 
 #  ------------------------------- Save FIZSS
@@ -67,23 +78,26 @@ if [ -s FIZSS ] ; then
 fi
 
 #  ------------------------------- Save OUTCTM (CTEM)
-if [ -s OUTCTM${mon}_00 ] ; then
+if [ -s OUTCTM${crnt_year}${crnt_monthd}_00 ] ; then
+  # parallel_io=on
   mkdir OUTCTM
-  mv OUTCTM[0-9][0-9]_[0-9][0-9] OUTCTM/.
-  touch -r OUTCTM/OUTCTM${mon}_00 OUTCTM
+  mv OUTCTM[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTCTM/.
   save OUTCTM ${model}ctm
-elif [ -s OUTCTM${mon} ] ; then
+  release OUTCTM
+elif [ -s OUTCTM${crnt_year}${crnt_monthd} ] ; then
+  # parallel_io=off
   mkdir OUTCTM
-  mv OUTCTM[0-9][0-9] OUTCTM/.
-  touch -r OUTCTM/OUTCTM${mon} OUTCTM
+  mv OUTCTM[0-9][0-9][0-9][0-9][0-1][0-9] OUTCTM/.
   save OUTCTM ${model}ctm
+  release OUTCTM
 fi
 
 #  ------------------------------- Save OUTSIT (Site files)
-if [ -s OUTSIT${mon} ] ; then
+if [ -s OUTSIT${crnt_year}${crnt_monthd} ] ; then
+  # parallel_io=off
   mkdir OUTSIT
-  mv OUTSIT[0-9][0-9] OUTSIT/.
-  touch -r OUTSIT/OUTSIT${mon} OUTSIT
+  mv OUTSIT[0-9][0-9][0-9][0-9][0-1][0-9] OUTSIT/.
   save OUTSIT ${model}sit
+  release OUTSIT
 fi
 #   .......................................................................gcmpak
