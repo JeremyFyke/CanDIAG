@@ -66,14 +66,6 @@ if [ "${nnode}" -gt 1 ] ; then
   exit 1
  fi
 fi
-if [ "$nnode_a" -gt 1 -a "$parallel_io" = 'on' ] ; then
-  Nnd=`expr $nnode_a - 1`
-  OUTGCM_List=`seq -s' ' --format="OUTGCM_%0.0f" 0 1 $Nnd`
-  OUTEND_List=`seq -s' ' --format="OUTEND_%0.0f" 0 1 $Nnd`
-  OUTINV_List=`seq -s' ' --format="OUTINV_%0.0f" 0 1 $Nnd`
-  OUT3HR_List=`seq -s' ' --format="OUT3HR_%0.0f" 0 1 $Nnd`
-  OUTTM_List=`seq -s' ' --format="OUTTM_%0.0f" 0 1 $Nnd`
-fi
 
 if [ "$openmp" = 'on' ] ; then 
   OMP_NUM_THREADS=$nproc 

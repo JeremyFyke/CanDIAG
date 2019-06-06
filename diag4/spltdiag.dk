@@ -6,6 +6,7 @@ cat > Execute_Script <<'end_of_script'
 
 # Improve code for better handling of model year 001,002,... format.
 #                  spltdiag            sk,dy - Jul 02/2013 - sk
+#                                      Change format of time series from YYYY to YYYYMM
 #   ---------------------------------- Split superlabeled files into time series
 #
 # Input diagnostic files are defined as
@@ -14,13 +15,7 @@ cat > Execute_Script <<'end_of_script'
 #
 # where sfx is in the list diag_suffix_list, e.g., diag_suffix_list="gp xp cp"
 #
-# If the first and the last years are complete, that is, 
-# if time_start_month=1 and time_stop_month=12, then 
-# output file names of time series are defined using 'yyyy" format as
-#
-# ${mts_uxxx}_${runid}_${time_start_year}_${time_stop_year}_${diag_suffix_list}_${var}
-#
-# Otherwise, file names are defined using 'yyyymm" format as
+# The format of time series is
 #
 # ${mts_uxxx}_${runid}_${time_start_year}${time_start_month}_${time_stop_year}${time_stop_month}_${diag_suffix_list}_${var}
 #
@@ -97,18 +92,14 @@ cat > Execute_Script <<'end_of_script'
       spltdiag_keep_last_month=on
     fi
     
-#                                     determine the length of "$time_start_year"
-    lyr=`echo "$time_start_year" | wc -c | tr -d ' '`
-    lyr_off=`echo "$time_start_year_off" | wc -c | tr -d ' '`
 #                                     diagnostic file type loop
     for sfx in ${diag_suffix_list} ; do
       rm input_file_list input_file_list_delete
 #                                     year/month loop
       yr=$time_start_year
       while [ $yr -le $time_stop_year ] ; do
-        yr=`echo "0000$yr" | tail -${lyr}c`
-        yr_off=`expr $yr + $year_offset`
-        yr_off=`echo "0000$yr_off" | tail -${lyr_off}c`
+        yr=`echo $yr | awk '{printf "%04d", $1}'`
+        yr_off=`echo $yr + $year_offset | awk '{printf "%04d", $1+$2}'`
         if [ $yr -eq $time_start_year ] ; then
           mon1=$time_start_month
         else
@@ -121,13 +112,13 @@ cat > Execute_Script <<'end_of_script'
         fi
         mon=$mon1
         while [ $mon -le $mon2 ] ; do
-      	  mon=`echo $mon | $AWK '{printf "%02i", $1}'`
+      	  mon=`echo $mon | awk '{printf "%02d", $1}'`
           release $yr$mon
           access  $yr$mon ${diag_uxxx}_${runid}_${yr}_m${mon}_${sfx}
           sfx1=`echo "$sfx" | cut -c1`
           sfx2=`echo "$sfx" | cut -c2`
 #                                     assume that sfx starting with 'd' are for daily data
-          if [ "$sfx1" = "d" -o "$daily" = "on" -o "$sfx2" = "h" -o "$sfx" = "site" ] ; then
+          if [ "$daily" = "on" -o "$sfx1" = "d" -o "$sfx2" = "h" -o "$sfx" = "site" ] ; then
 #                                     time steps of daily files are unchanged
             echo "$yr$mon -1"      >> input_file_list
           else
@@ -169,40 +160,27 @@ cat > Execute_Script <<'end_of_script'
       echo "          $varskip$lname$lslab$tsnpack$nvars$linfo
 $spltdiag_vars" | ccc spltslb input_file_list output_var_list
       cat  output_var_list
-      if [ "$time_start_month" -ne 1 -o "$time_stop_month" -ne 12 ] ; then
-#                                     use yyyymm format if first or last year is incomplete
-        time_start_month=`echo $time_start_month | $AWK '{printf "%02i", $1}'`
-        time_stop_month=`echo $time_stop_month | $AWK '{printf "%02i", $1}'`
-        rm -f output_file_list
-        for var in `cat output_var_list` ; do
-          echo "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_${var}"  | tr 'A-Z' 'a-z' >> output_file_list
-          save "$var" "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_${var}"
-          release "$var"
-        done # var
+#                                     use yyyymm format
+      time_start_month=`echo $time_start_month | awk '{printf "%02d", $1}'`
+      time_stop_month=`echo $time_stop_month | awk '{printf "%02d", $1}'`
+      rm -f output_file_list
+      for var in `cat output_var_list` ; do
+	echo "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_${var}"  | tr 'A-Z' 'a-z' >> output_file_list
+	save "$var" "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_${var}"
+	release "$var"
+      done # var
 #                                     add *_file_list to output_file_list
-        echo "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_file_list" | tr 'A-Z' 'a-z' >> output_file_list
-        save output_file_list "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_file_list"
-      else
-#                                     use yyyy format if the first and last year are complete
-        rm -f output_file_list
-        for var in `cat output_var_list` ; do
-#                                     accumulate list of files in output_file_list
-          echo "${mts_uxxx}_${runid}_${time_start_year_off}_${time_stop_year_off}_${sfx}_${var}" | tr 'A-Z' 'a-z' >> output_file_list
-          save "$var" "${mts_uxxx}_${runid}_${time_start_year_off}_${time_stop_year_off}_${sfx}_${var}"
-          release "$var"
-        done # var
-#                                     add *_file_list to output_file_list
-        echo "${mts_uxxx}_${runid}_${time_start_year_off}_${time_stop_year_off}_${sfx}_file_list" | tr 'A-Z' 'a-z' >> output_file_list
-        save output_file_list "${mts_uxxx}_${runid}_${time_start_year_off}_${time_stop_year_off}_${sfx}_file_list"
-      fi
+      echo "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_file_list" | tr 'A-Z' 'a-z' >> output_file_list
+      save output_file_list "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_file_list"
       release input_file_list output_var_list
+
 #                                     delete diagnostic files, if requested
       if [ "$delete_diag_files" = "on" ] ; then
         for f in `cat input_file_list_delete` ; do
 	  if [ "$spltdiag_keep_last_month" = "on" -a "$f" = ${time_stop_year}${time_stop_month} ] ; then
 #                                     keep last month but delete last month for the previous period
-	    yr=`echo $time_start_year | $AWK '{printf "%03i", $1-1}'`
-	    mon=`echo $time_stop_month | $AWK '{printf "%02i", $1}'`
+	    yr=`echo $time_start_year | awk '{printf "%04d", $1-1}'`
+	    mon=`echo $time_stop_month | awk '{printf "%02d", $1}'`
 	    release $yr$mon
 	    access  $yr$mon ${diag_uxxx}_${runid}_${yr}_m${mon}_${sfx} na
 	    delete  $yr$mon na dpalist=off
