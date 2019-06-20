@@ -8,7 +8,7 @@ cat > Execute_Script <<'end_of_script'
 # Summary of changes.
 # Initial version for CMIP6: Jason Cole, 24 January 2019.
 # Made changes so it can handle 4XCO2 and Ghan forcing: Jason Cole, 14 March 2019
-      
+
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Summary of function
 #
@@ -28,11 +28,11 @@ cat > Execute_Script <<'end_of_script'
 #
 # Notes
 #
-#    Only variables that exist in the "gs" file are processed. Therefore if the variable is
+#    Only variables that exist in the "gs" or "td" file are processed. Therefore if the variable is
 #    not present OR the read does not work properly, the script continues onward without
 #    the variable.
 #
-#    Therefore, if you expected a particular field in the "gp" file and it 
+#    Therefore, if you expected a particular field in the "gp" file and it
 #    is not there check first if it is present in the "gs" file and the correct
 #    options were set in the GCM submission job.
 #
@@ -57,6 +57,10 @@ cat > Execute_Script <<'end_of_script'
 # TASG -> TOA outgoing (all-sky) LW radiation in aerosol-free atmosphere
 # TCLG -> TOA outgoing clear-sky SW radiation in aerosol-free atmosphere
 # TCSG -> TOA outgoing clear-sky LW radiation in aerosol-free atmosphere
+# TALV -> TOA outgoing (all-sky) SW radiation in stratospheric aerosol free atmosphere
+# TASV -> TOA outgoing (all-sky) LW radiation in stratospheric aerosol free atmosphere
+# TCLV -> TOA outgoing clear-sky SW radiation in stratospheric aerosol free atmosphere
+# TCSV -> TOA outgoing clear-sky LW radiation in stratospheric aerosol free atmosphere
 
 # LAU4 -> Upward all-sky longwave radiation flux profiles in 4xCO2 atmosphere
 # SAU4 -> Upward all-sky shortwave radiation flux profiles in 4xCO2 atmosphere
@@ -75,6 +79,15 @@ cat > Execute_Script <<'end_of_script'
 # SCUG -> Upward clear-sky shortwave radiation flux profiles in aerosol-free atmosphere
 # LCDG -> Downward clear-sky longwave radiation flux profiles in aerosol-free atmosphere
 # SCDG -> Downward clear-sky shortwave radiation flux profiles in aerosol-free atmosphere
+
+# LAUV -> Upward all-sky longwave radiation flux profiles in stratospheric aerosol free atmosphere
+# SAUV -> Upward all-sky shortwave radiation flux profiles in stratospheric aerosol free atmosphere
+# LADV -> Downward all-sky longwave radiation flux profiles in stratospheric aerosol free atmosphere
+# SADV -> Downward all-sky shortwave radiation flux profiles in stratospheric aerosol free atmosphere
+# LCUV -> Upward clear-sky longwave radiation flux profiles in stratospheric aerosol free atmosphere
+# SCUV -> Upward clear-sky shortwave radiation flux profiles in stratospheric aerosol free atmosphere
+# LCDV -> Downward clear-sky longwave radiation flux profiles in stratospheric aerosol free atmosphere
+# SCDV -> Downward clear-sky shortwave radiation flux profiles in stratospheric aerosol free atmosphere
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Input variables
 
@@ -100,6 +113,18 @@ cat > Execute_Script <<'end_of_script'
 # LCD* -> Downward clear-sky longwave radiation flux profiles in perturbed atmosphere
 # SCD* -> Downward clear-sky shortwave radiation flux profiles in perturbed atmosphere
 
+# Note that the heating rate fields are saved in the "td" files.  The
+# unperturbed heating rates are saved as HRSR and HRLR.
+#
+# HRSR -> All-sky shortwave heating rate profile in unperturbed atmosphere
+# HRLR -> All-sky longwave heating rate profile in unperturbed atmosphere
+# HSCR -> Clear-sky shortwave heating rate profile in unperturbed atmosphere
+# HLCR -> Clear-sky longwave heating rate profile in unperturbed atmosphere
+# HRS* -> All-sky shortwave heating rate profile in perturbed atmosphere
+# HRL* -> All-sky longwave heating rate profile in perturbed atmosphere
+# HSC* -> Clear-sky shortwave heating rate profile in perturbed atmosphere
+# HLC* -> Clear-sky longwave heating rate profile in perturbed atmosphere
+
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Internal variables
 
@@ -107,10 +132,17 @@ cat > Execute_Script <<'end_of_script'
 # Begin code/script
 
 # ===============================================================
-# Access and split gs file
+# Access and split gs and if present the td files (for the heating rates)
 # ===============================================================
 
 .   ggfiles.cdk
+
+if [ "${tdfiles}" == "on" ] ; then
+.   tdfiles.cdk
+else
+  echo "tdfiles not set to on."
+  echo "If you generated them and want them processed for perturbed heating rate set tdfiles=on in canesm.cfg"
+fi
 
 # ===============================================================
 # Determine the radiative forcing scenario.
@@ -130,16 +162,36 @@ if [ "$RF_SCENARIO" = "4XCO2" ] ; then
     gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4"
     gsvars3="lau1 sau1 lcu1 scu1"
     gsvars3o="tal4 tas4 tcl4 tcs4"
+    tdvars="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
+    tdvarso="hrsr hrlr hscr hlcr hrs4 hrl4 hsc4 hlc4"
 elif [ "$RF_SCENARIO" = "GHAN" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="laug saug ladg sadg lcug scug lcdg scdg"
     gsvars3="lau1 sau1 lcu1 scu1"
     gsvars3o="talg tasg tclg tcsg"
+    tdvars="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
+    tdvarso="hrsr hrlr hscr hlcr hrsg hrlg hscg hlcg"
 elif [ "$RF_SCENARIO" = "4XCO2_GHAN" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1 lau2 sau2 lad2 sad2 lcu2 scu2 lcd2 scd2"
     gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4 laug saug ladg sadg lcug scug lcdg scdg"
     gsvars3="lau1 sau1 lcu1 scu1 lau2 sau2 lcu2 scu2"
     gsvars3o="tal4 tas4 tcl4 tcs4 talg tasg tclg tcsg"
+    tdvars="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1 hrs2 hrl2 hsc2 hlc2"
+    tdvarso="hrsr hrlr hscr hlcr hrs4 hrl4 hsc4 hlc4 hrsg hrlg hscg hlcg"
+elif [ "$RF_SCENARIO" = "VOL" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+    gsvars2o="lauv sauv ladv sadv lcuv scuv lcdv scdv"
+    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3o="talv tasv tclv tcsv"
+    tdvars="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
+    tdvarso="hrsr hrlr hscr hlcr hrsv hrlv hscv hlcv"
+elif [ "$RF_SCENARIO" = "TEST" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+    gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
+    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3o="talt tast tclt tcst"
+    tdvars="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
+    tdvarso="hrsr hrlr hscr hlcr hrst hrlt hsct hlct"
 fi
 
 # Variable to hold all variables that are present
@@ -152,22 +204,34 @@ GSVARS1=`fmtselname $gsvars1`
 echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS1" | ccc select npakgg $gsvars1 || true
 
 # Radiative forcing profiles
-GSVARS2=`fmtselname $gsvars2`
+if [ ! -z "$gsvars2" ] ; then
+  GSVARS2=`fmtselname $gsvars2`
 
-echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS2" | ccc select npakgg $gsvars2o || true
+  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS2" | ccc select npakgg $gsvars2o || true
+fi
+
+# Radiative heating profiles
+if [ ! -z "$tdvars" ] ; then
+  TDVARS=`fmtselname $tdvars`
+
+  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$TDVARS" | ccc select npaktd $tdvarso || true
+fi
 
 # Radiative forcing at the top of the atmosphere (upward component)
-GSVARS3=`fmtselname $gsvars3`
+if [ ! -z "$gsvars3" ] ; then
+  GSVARS3=`fmtselname $gsvars3`
 
-echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-1500-1500 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
+  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-1500-1500 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
+fi
 
 # Check for each variable and accumulate in outvars those that exist.
 
-for ivar in ${gsvars1} ${gsvars2o} ${gsvars3o} ; do
+for ivar in ${gsvars1} ${gsvars2o} ${gsvars3o} ${tdvarso}; do
    if [ -s $ivar ] ; then
      outvars="$outvars $ivar"
    fi
 done
+
 
 # ===============================================================
 # Save the results.
@@ -178,7 +242,7 @@ done
 if [ ! -z "${outvars}" ] ; then
 
   statsav ${outvars} new_gp new_xp $stat2nd
-  
+
   access oldgp ${flabel}gp
   xjoin oldgp new_gp newgp
   save newgp ${flabel}gp
