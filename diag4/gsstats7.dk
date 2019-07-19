@@ -12,7 +12,7 @@ cat > Execute_Script <<'end_of_script'
 #                                 PET,ROFB,ROFS,UE,WTAB.
 # ml: based on gsstats2.dk.- {FSAN,FLAN} for non-LTE added
 #                            for CMAM.
-#                          - {FSAM,FLAM} for moon-layer added.  
+#                          - {FSAM,FLAM} for moon-layer added.
 #                          - {FSA,FLA,FSTC,FLTC} now computed
 #                            diagnostically here instead of
 #                            being saved model variables.
@@ -27,14 +27,14 @@ cat > Execute_Script <<'end_of_script'
 #                            FSAG,FSTC,FLAG,FLTC.
 #                          - FDLC not needed to be calculated
 #                            in this deck, since is now
-#                            a primary saved model variable. 
+#                            a primary saved model variable.
 #                          - SWMX removed (not post gcm15i).
 # sk: based on gsstats.dk - add a few new variables,
 #                           revise treatmeant of some variables
 #
 #                  gsstats7            ml - mar 03/15 ----------------- gsstats7
 #
-#   ---------------------------------- compute statistics on fields 
+#   ---------------------------------- compute statistics on fields
 #                                      in gs file post gcm15i
 #                                      (due to rad changes in model).
 #
@@ -166,12 +166,12 @@ cat > Execute_Script <<'end_of_script'
 #  WTRG : Gains/losses to surface soil water because of freezing of surface water or because of disappearance of vegetation canopy
 #  WTRV : Intercepted water transferred from vegetation canopy to soil or snow because of canopy disappearance
 #  GA   : Product of surface drag coefficient and wind speed
-#  PET  : Potential evapotranspiration  
-#  WTAB : Water table depth 
+#  PET  : Potential evapotranspiration
+#  WTAB : Water table depth
 #
 #  HBL  : Height of boundary layer top (defined if ISLFD=2)
-#  ILMO : Inverse of Monin-Obukhov length (defined if ISLFD=2) 
-#  UE   : Friction velocity (defined if ISLFD=2) 
+#  ILMO : Inverse of Monin-Obukhov length (defined if ISLFD=2)
+#  UE   : Friction velocity (defined if ISLFD=2)
 #
 #   GTA : mean surface temperature (accumulated)
 #   PSA : mean surface pressure (accumulated)
@@ -219,6 +219,11 @@ cat > Execute_Script <<'end_of_script'
 #  OLR : outgoing l/w radiation
 # OLRC : clear-sky outgoing l/w radiation
 #  BEG : net surface energy flux (at ice-atmosphere interface above sea-ice)
+# BEGL : net surface energy flux over land tile
+# BEGK : net surface energy flux over unresolved lakes tile
+# BEGO : net surface energy flux over ocean open water tile
+# BEGI : net surface energy flux over ocean sea ice tile
+# BEGT : net surface energy flux over total ocean tile (open water + seaice tiles)
 #
 #   3) Near-surface quantities
 #
@@ -258,11 +263,11 @@ cat > Execute_Script <<'end_of_script'
 #  QTM : moisture |physics tendency|     averaged/accumulated over month.
 
 #  ---------------------------------- access gs files
- 
+
 .   ggfiles.cdk
 
 #  ---------------------------------- Select variables
-#                                     (the number of variables for one select call 
+#                                     (the number of variables for one select call
 #                                      must not exceed 86)
 
     gsvars="UFS OUFS VFS OVFS BWG \
@@ -284,15 +289,19 @@ cat > Execute_Script <<'end_of_script'
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
      WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TBND EA55 RKM RKH RKQ"
-
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #                                      select another set of variables (does not exist in CMIP5)
     gsvars="EV55 EV11"
-
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
+#                                      select tiled BEGL/BEGK/BEGO/BEGI/FARE
+    gsvars="BEGL BEGK BEGO BEGI FARE"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
     release npakgg
 
 #  ----------------------------------- Derivative variables computation
@@ -451,19 +460,64 @@ cat > Execute_Script <<'end_of_script'
       statsav mask=MFSS SALB     new_gp new_xp $stat2nd
     fi
 
+#  ----------------------------------- compute BEGL/BEGK/BEGI/BEGO/BEGT using FARE
+
+#   BEG* are saved every $isbeg time steps
+#   FARE is saved every min($isgg,$isbeg) time steps
+    if [ $isgg -lt $isbeg ] ; then
+      isfare=$isgg
+    else
+      isfare=$isbeg
+    fi
+#                                      select ocean water and sea ice fractions
+    ilnd=1 # land
+    iulk=2 # unresolved lakes
+    irwt=3 # resolved lakes water
+    iric=4 # resolved lakes sea ice
+    iwat=5 # ocean open water tile
+    isic=6 # ocean sea ice tile
+    echo "C*SELLEV      1$ilnd" | ccc sellev FARE FAREl # fraction of land tile
+    echo "C*SELLEV      1$iulk" | ccc sellev FARE FAREk # fraction of unresolved lakes tile
+    echo "C*SELLEV      1$iwat" | ccc sellev FARE FAREw # fraction of ocean open water tile
+    echo "C*SELLEV      1$isic" | ccc sellev FARE FAREi # fraction of ocean sea ice tile
+
+#                                      synchronize FARE frequency with that of BEG*
+    if [ $isfare -lt $isbeg ] ; then
+      nspl=`expr $isbeg / $isfare`
+      splt=""
+      for n in `seq 1 1 $nspl` ; do
+        splt="$splt dum$n"
+      done
+      rsplit FAREl $splt ; mv dum1 FAREl ; release dum*
+      rsplit FAREk $splt ; mv dum1 FAREk ; release dum*
+      rsplit FAREw $splt ; mv dum1 FAREw ; release dum*
+      rsplit FAREi $splt ; mv dum1 FAREi ; release dum*
+    fi
+#                                      rescale fluxes over the whole grid cell
+    mlt BEGL FAREl BEGLl ; mv BEGLl BEGL
+    mlt BEGK FAREk BEGKk ; mv BEGKk BEGK
+    mlt BEGO FAREw BEGOw ; mv BEGOw BEGO
+    mlt BEGI FAREi BEGIi ; mv BEGIi BEGI
+#                                      total ocean flux
+    add BEGO BEGI BEGT
+#                                      compute monthly means
+    statsav BEGL BEGK BEGO BEGI BEGT new_gp new_xp $stat2nd
+
 #   ---------------------------------- save results.
 
-      access oldgp ${flabel}gp
-      xjoin oldgp new_gp newgp
-      save newgp ${flabel}gp
-      delete oldgp
+    access oldgp ${flabel}gp
+    xjoin oldgp new_gp newgp
 
-      if [ "$rcm" != "on" ] ; then
-        access oldxp ${flabel}xp
-        xjoin oldxp new_xp newxp
-        save newxp ${flabel}xp
-        delete oldxp
-      fi
+    save newgp ${flabel}gp
+    delete oldgp
+
+    if [ "$rcm" != "on" ] ; then
+      access oldxp ${flabel}xp
+      xjoin oldxp new_xp newxp
+
+      save newxp ${flabel}xp
+      delete oldxp
+    fi
 
 end_of_script
 
