@@ -251,8 +251,11 @@ elif [ "$RF_SCENARIO" = "TEST" ] ; then
     gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
     gsvars3="lau1 sau1 lcu1 scu1"
     gsvars3o="talt tast tclt tcst"
+# These groups below are used for the monthly and/or 6-hourly output
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
     gsvars4o="hrsr hrlr hscr hlcr hrst hrlt hsct hlct"
+    gsvars5="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
+    gsvars5o="fsrt frct fsot olrt olct fslt fgst fcst flgt fclt fsst fdlt fsct flct"
 fi
 
 # Variable to hold all variables that are present
@@ -317,8 +320,8 @@ if [ ! -z "${outvars}" ] ; then
   fi
 fi
 
-# Save the 6-hourly output only if RF_SCENARIO = "VOL"
-if [ "$RF_SCENARIO" = "VOL" ] ; then
+# Save the 6-hourly output only if RF_SCENARIO = "VOL" or RF_SCENARIO = "TEST"
+if [ "$RF_SCENARIO" = "VOL" -o "$RF_SCENARIO" = "TEST" ] ; then
    # Prepare the input cards
    echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
 
