@@ -5834,13 +5834,31 @@ NEWNAM     $x" >> ic.xsave_ann
 
         if [ $m -eq $mon1 -a $nmon -eq 12 ] ; then
 
+# ------------------------------------ global surface CO2 MMR beginning of year
+
+        if [ -n "$iCO2" ] ; then
+        x="XL${iCO2}"
+#                                      CO2 concentration at the beginning of a year
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}day1
+        globavg tgs${x}day1 _ gtgs${x}day1
+#                                      convert  surface CO2 MMR to PPMV
+#                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
+#                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
+        echo "C*XLIN    658409.076" | ccc xlin gtgs${x}day1 gtgs${x}day1.ppmv ; mv gtgs${x}day1.ppmv gtgs${x}day1
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}day1"
+        echo "C*XFIND       SURFACE CO2 CONCENTRATION $MON1 1 (PPMV)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       SURFACE CO2 CONCENTRATION $MON1 1 (PPMV)       (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XL${iCO2}" >> ic.xsave_ann
+        fi
+
 # ------------------------------------ global CO2 beginning of year, based on daily mean burdens
 
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the beginning of a year
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} gs${x}${m}.day1
-        globavg gs${x}${m}.day1 _ gtavg
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} gs${x}day1
+        globavg gs${x}day1 _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}day1
@@ -5857,8 +5875,8 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         x="VS${iCO2}"
         if [ -s gs${x}${m} ] ; then
 #                                      CO2 burden at the beginning of a year
-        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} gs${x}${m}.day1
-        globavg gs${x}${m}.day1 _ gtavg
+        echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} gs${x}day1
+        globavg gs${x}day1 _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}day1
@@ -5909,21 +5927,41 @@ NEWNAM     XL${iCO2}" >> ic.xsave
 
         if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
 
+# ------------------------------------ global surface CO2 MMR end of year
+
+        if [ -n "$iCO2" ] ; then
+        x="XL${iCO2}"
+#                                      CO2 concentration at the end of a year
+        nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} tgs${x}last
+        globavg tgs${x}last _ gtgs${x}last
+#                                      convert  surface CO2 MMR to PPMV
+#                                      RMCO2  =  CO2_PPM  * 1.5188126 (in AGCM set_mmr.f)
+#                                      CO2_PPM = RMCO2 / 1.5188126 x 10^6 = 658409.076
+        echo "C*XLIN    658409.076" | ccc xlin gtgs${x}last gtgs${x}last.ppmv ; mv gtgs${x}last.ppmv gtgs${x}last
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}last"
+        echo "C*XFIND       SURFACE CO2 CONCENTRATION $MON2$LEN2 (PPMV)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       SURFACE CO2 CONCENTRATION $MON2$LEN2 (PPMV)       (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XL${iCO2}" >> ic.xsave_ann
+        fi
+
 # ------------------------------------ global CO2 burden end of year, daily mean
 
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the end of a year
-        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}${m}.last
-        globavg gs${x}${m}.last _ gtavg
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}last
+        globavg gs${x}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
-        echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
+        echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}last
 
-        rtdlist_ann="$rtdlist_ann gtgs${x}"
+        rtdlist_ann="$rtdlist_ann gtgs${x}last"
         echo "C*XFIND       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C)          (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VI${iCO2}" >> ic.xsave_ann
+        fi
 
 # ------------------------------------ global CO2 burden end of year, sampled
 
@@ -5932,8 +5970,8 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
 #                                      CO2 burden at the end of a year
         if [ -s gs${x}${m} ] ; then
         nrec=`echo $LEN2 $isgg $delt | awk '{printf "%5d", $1*86400/($2*$3)}'`
-        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} gs${x}${m}.last
-        globavg gs${x}${m}.last _ gtavg
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} gs${x}last
+        globavg gs${x}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
@@ -5943,7 +5981,7 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C) SAMPLED  (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VS${iCO2}" >> ic.xsave_ann
         fi
-        fi
+
 # ------------------------------------ annual global CO2 surface flux
 
         x="XF${iCO2}"
