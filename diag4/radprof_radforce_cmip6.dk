@@ -331,40 +331,49 @@ if [ "$RF_SCENARIO" = "VOL" -o "$RF_SCENARIO" = "TEST" ] ; then
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS5" | ccc select npakgg $gsvars5o || true
    fi
 
-   # The heating rates are already in the variable gsvars4o
+   # The heating rates are already in the variable gsvars4o.  Note for VolMIP just
+   # want the zonal mean heating rates.
 
-   # Relabel the timesteps and accumulate variables to save.
+   # Compute zonal averages, relabel the timesteps and accumulate variables to save.
    vars_all=""
+   rm -f ic.xsave.6h
    for v in $gsvars4o ; do
-     tstep $v $v.t.6h input=ic.tstep_model_6h
+     zonavg ${v} z${v}
+     tstep z$v $v.t.6h input=ic.tstep_model_6h
+     V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
      echo "C*XSAVE       ${V}
-          " >> ic.xsave.6h
+               " >> ic.xsave.6h
      vars_all="$vars_all $v.t.6h"
    done
    for v in $gsvars5o ; do
      tstep $v $v.t.6h input=ic.tstep_model_6h
+     V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
      echo "C*XSAVE       ${V}
-          " >> ic.xsave.6h
+               " >> ic.xsave.6h
      vars_all="$vars_all $v.t.6h"
    done
 
 # Save the variables to the 6-hourly file
 # ------------------------------------ xsave
-        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-        rm old
-        while [ -n "$vars0" ] ; do
-          vars1=`echo "$vars0" | cut -f1-80 -d' '`
-          head -160 ic.xsave.6h > ic.xsave1
-          echo vars=$vars1
-          cat ic.xsave1
-          xsave old $vars1 new input=ic.xsave1
-          mv new old
-          vars0=`echo "$vars0" | cut -f81- -d' '`
-          tail -n +161 ic.xsave.6h > ic.xsave1 ; mv ic.xsave1 ic.xsave.6h
-        done
+   vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+   rm old
+   while [ -n "$vars0" ] ; do
+     vars1=`echo "$vars0" | cut -f1-80 -d' '`
+     head -160 ic.xsave.6h > ic.xsave1
+     echo vars=$vars1
+     cat ic.xsave1
+     xsave old $vars1 new input=ic.xsave1
+     mv new old
+     vars0=`echo "$vars0" | cut -f81- -d' '`
+     tail -n +161 ic.xsave.6h > ic.xsave1 ; mv ic.xsave1 ic.xsave.6h
+   done
 
 #   ---------------------------------- save results.
-        save old ${flabel}6h
+    access old6h ${flabel}6h
+    xjoin  old6h old new6h
+    save   new6h ${flabel}6h
+    delete old6h
+    release old new6h
 fi
 
 end_of_script
