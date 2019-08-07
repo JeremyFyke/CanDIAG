@@ -243,7 +243,9 @@ for month_counter in `seq $nruns -1 1` ; do
     for oefil in $oelist ; do
       cat $oefil | sed -e "s/^/$oefil - /"
     done
-    rm $oelist
+    if [ "$debug" != "on" ] ; then
+      rm $oelist
+    fi
   fi
 
   #  ------------------------------- Exit if model is aborted.
