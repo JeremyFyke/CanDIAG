@@ -341,11 +341,11 @@ C
       DATA RLIM /1.E-8/                                                 
 C---------------------------------------------------------------------                                                              
 C                                                                                                                                   
-C     * INITIALIZE "SICMO" ARRAY PASSED TO CLMMOD TO ZERO                                                                           
-                                                                        
-      DO I =1,NLOMAX*NM                                                 
-       SICMO(I)=0.0                                                     
-      ENDDO                                                             
+c$$$C     * INITIALIZE "SICMO" ARRAY PASSED TO CLMMOD TO ZERO                                                                           
+c$$$                                                                        
+c$$$      DO I =1,NLOMAX*NM                                                 
+c$$$       SICMO(I)=0.0                                                     
+c$$$      ENDDO                                                             
                                                                         
       NFF=10                                                             
       CALL JCLPNT(NFF,99,88,77,66,55,44,1,2,5,6)                                
