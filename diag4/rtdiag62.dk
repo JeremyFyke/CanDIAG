@@ -1,6 +1,6 @@
 #deck rtdiag62
 jobname=rtdiag62; time=$stime ; memory=$memory1 ; 
-USRXBIN=/home/scrd101/bin_linux64_ar5 ;
+eval USRXBIN=/home/scrd101/bin_linux64_ar5 ;
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'

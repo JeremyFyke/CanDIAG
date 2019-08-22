@@ -25,7 +25,7 @@ if [ -s Input_Cards ] ; then
   fi
   rm -f atmpfile$$
 fi
-  HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ \( "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' \) -a "$noxaprun" != 'on' -a "$debug" != 'on' ] ; then XCPRFXD='aprun -n 1 -cc none ' ; if [ -n "$CCRNTMP_APRUN" -a "$CCRNTMP_APRUN" = '/tmp' ] ; then  CCRNTMP_APRUN_DIR="/tmp/tmp$$_$stamp" ; $XCPRFXD mkdir $CCRNTMP_APRUN_DIR ; fi ; else XCPRFXD='' ; fi 
+  HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ \( "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' \) -a "$noxaprun" != 'on' -a "$debug" != 'on' ] ; then XCPRFXD='aprun -n 1 -cc none ' ; if [ -n "$CCRNTMP_APRUN" -a "$CCRNTMP_APRUN" = '/tmp' ] ; then  CCRNTMP_APRUN_DIR="/tmp/tmp$$_$stamp" ; $XCPRFXD mkdir $CCRNTMP_APRUN_DIR ; fi ; else XCPRFXD='' ; fi 
 #  * Add the first two lines needed to each job script stored in filenames 
 #  * that begin with "Execute_Script" and run it. Note that the end_of_cat
 #  * is quoted in order to prevent shell variable expansion if this comdeck
@@ -92,7 +92,7 @@ if [ "$Endjcl_Exit_Status" -ne 0 ] ; then
 #    fi
    if [ "$SITE_ID" = Victoria -o "$SITE_ID" = Downsview -o "$SITE_ID" = York -o \( "$SITE_ID" = 'Dorval' -a "$OS" = 'AIX' \) -o "$SITE_ID" = 'DrvlSC' ] ; then
     if [ -f source.lst ] ; then
-      (chmod g+r source.lst || : ) ; if [ -n "$JHOME" -a -d "${JHOME}/.queue/." -a \( "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' \) ] ; then \cp -p source.lst ${JHOME}/.queue/${model}_f77list ; else \cp source.lst $HOME/.queue/${model}_f77list ; fi
+      (chmod g+r source.lst && ls -ld source.lst $HOME/.queue/${model}_f77list || : ) ; type cp ;  if [ -n "$JHOME" -a -d "${JHOME}/.queue/." -a \( "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' \) ] ; then \cp -p source.lst ${JHOME}/.queue/${model}_f77list ; else \cp source.lst $HOME/.queue/${model}_f77list ; fi
     fi
     if [ -f ocean.lst ] ; then
       (chmod g+r ocean.lst || : ) ; if [ -n "$JHOME" -a -d "${JHOME}/.queue/." -a \( "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' \) ] ; then \cp -p ocean.lst $HOME/.queue/${model}_f77list_ocean ; else \cp ocean.lst $HOME/.queue/${model}_f77list_ocean ; fi
@@ -204,10 +204,18 @@ if [ "$mdest" = hare ] ; then
   id='.hr'
 elif [ "$mdest" = brooks ] ; then
   id='.br'
+elif [ "$mdest" = daley ] ; then
+  id='.dy'
+elif [ "$mdest" = xc3 ] ; then
+  id='.x3'
 elif [ "$mdest" = ppp1 ] ; then
   id='.p1'
 elif [ "$mdest" = 'ppp2' ] ; then
   id='.p2'
+elif [ "$mdest" = 'ppp3' ] ; then
+  id='.p3'
+elif [ "$mdest" = 'ppp4' ] ; then
+  id='.p4'
 elif [ "$mdest" = gpsc ] ; then
     id='.gc'
 elif [ "$mdest" = pollux ] ; then

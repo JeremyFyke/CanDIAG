@@ -26,5 +26,3 @@ cat > Execute_Script <<'end_of_script'
 end_of_script
 
 . endjcl.cdk
-
-

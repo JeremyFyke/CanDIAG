@@ -1,6 +1,6 @@
 #deck plot_rtdiag62
 jobname=plot_rtdiag62; time=$stime ; memory=$memory1 ; 
-USRXBIN=/home/scrd101/bin_linux64_ar5 ;
+eval USRXBIN=/home/scrd101/bin_linux64_ar5 ;
 .  comjcl.cdk
 
 #  Cleaned by Slava on 26 Nov 2009
