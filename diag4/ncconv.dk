@@ -76,17 +76,23 @@
         branch_time_in_parent=${tmp_yr}:01:01:00
     else
         # roll over to next month
-        tmp_mnth=$((BTIP_mnth+1))
-        tmp_mnth=$(printf '%04d' "$tmp_mnth")   # pad to two digits
         tmp_yr=$(printf '%04d' "$BTIP_yr") 
+        tmp_mnth=$((BTIP_mnth+1))
+        tmp_mnth=$(printf '%02d' "$tmp_mnth")   # pad to two digits
         branch_time_in_parent=${tmp_yr}:${tmp_mnth}:01:00
     fi
 
     # branch_time_in_child
     BTIC_yr=${start_time%:*}
     BTIC_yr=$(printf '%04d' "$BTIC_yr")         # pad to four digits
-    BTIC_mnth=${start_time#*:}
-    BTIC_mnth=$(printf '%04d' "$BTIC_mnth")     # pad to two digits
+    # check if the user gave a month
+    if [[ $start_time == *:* ]]; then
+        BTIC_mnth=${start_time#*:}
+        BTIC_mnth=$(printf '%02d' "$BTIC_mnth") # pad to two digits
+    else
+        # run mustve started from january
+        BTIC_mnth=01
+    fi
     branch_time_in_child=${BTIC_yr}:${BTIC_mnth}:01:00
 
     # build entry
