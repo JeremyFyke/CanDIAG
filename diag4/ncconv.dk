@@ -174,13 +174,16 @@
       # create regex pattern for matching all the given var/table pairs
       for vartab in $keep_vartab_pairs; do
         file_prefix=${vartab/:/_}
-        PATTERN="${PATTERN}.*${file_prefix}.*"
+        PATTERN="${PATTERN} .*${file_prefix}.*"
       done
       # replace spaces between pattern list with 'or' syntax '\|'
-      PATTERN=${PATTERN/ /\\|}
+      PATTERN=${PATTERN/\* \./\*\\|\.}
 
       # delete files that don't match the given pattern
       find output/ -type f -not -regex "$PATTERN" -delete
+
+      # delete the resulting empty directories
+      find output/ -type d -empty -delete
     fi
 
     rsync -avz output/ ${RUNPATH}/nc_output
