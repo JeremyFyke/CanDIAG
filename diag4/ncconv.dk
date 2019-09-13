@@ -76,7 +76,7 @@
         branch_time_in_parent=${tmp_yr}:01:01:00
     else
         # roll over to next month
-        tmp_yr=$(printf '%04d' "$BTIP_yr") 
+        tmp_yr=$(printf '%04d' "$BTIP_yr")      # pad to four digits
         tmp_mnth=$((BTIP_mnth+1))
         tmp_mnth=$(printf '%02d' "$tmp_mnth")   # pad to two digits
         branch_time_in_parent=${tmp_yr}:${tmp_mnth}:01:00
