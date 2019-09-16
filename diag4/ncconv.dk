@@ -161,7 +161,7 @@
 
     # archive
     datestamp=$(date -u +%Y%j%H%M)
-    hpcarchive -g -p $hpcarchive_project -a "$files2arch" -c "nc_${runid}_${year}01_${year}12_${datestamp}"
+    hpcarchive -g -p $hpcarchive_project -a $files2arch -c "nc_${runid}_${year}01_${year}12_${datestamp}"
   fi
 
   #------------------------------------------------------
