@@ -176,6 +176,9 @@
         file_prefix=${vartab/:/_}
         PATTERN="${PATTERN} .*${file_prefix}.*"
       done
+      # remove leading whitespace
+      PATTERN=$(echo $PATTERN | sed 's/^ *//')
+
       # replace spaces between pattern list with 'or' syntax '\|'
       PATTERN=${PATTERN/\* \./\*\\|\.}
 
