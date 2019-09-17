@@ -1,6 +1,16 @@
 #!/bin/bash
 # Convert canesm timeseries data into 'cmorized' netcdf data
 
+#=====================
+# Define bail function
+#=====================
+  # bail is a simple error exit routine
+  bail_prefix="NETCDF CONV"
+  bail(){
+    echo `date`" $this_host $runid --- ${bail_prefix}: $*"
+    exit 1
+  }
+
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
