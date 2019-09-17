@@ -129,7 +129,10 @@
   fi
   
   # build argument list
-  pycmor_opts="-L --prod --exptable $ncconv_exptab -r $runid"
+  if (( CanESM_CMIP == 1 )) ; then
+    pycmor_opts="--prod"
+  fi
+  pycmor_opts="${pycmor_opts} -L --exptable $ncconv_exptab -r $runid"
   pycmor_opts="${pycmor_opts} -d $NCCONV_DIR/tables/variable_tables -k ${year}01_${year}12" 
   pycmor_opts="${pycmor_opts} -v $version -n $newversion"
 
