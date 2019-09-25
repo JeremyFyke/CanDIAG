@@ -34,9 +34,9 @@
   cd netcdfconv
   . path_export.sh
 
-#=========================================
-# set entry in experiments table if needed
-#=========================================
+#===========================================================
+# set entry in experiments table, and alter CVs, if needed 
+#===========================================================
   BRANCH_EXISTS=0
   EXPTAB_DIR=$(dirname $ncconv_exptab)
   EXPTAB_FILENAME=$(basename $ncconv_exptab)
@@ -48,18 +48,19 @@
   # check if a branch has already been made for this runid
   git show-ref --verify --quiet refs/heads/${runid} && BRANCH_EXISTS=1
 
-  # if not, add branch with a new entry in the table
+  # if not, check that meta data jives with CVs, adding to them if necessary, 
+  #     and add run entry into experiment table
   if (( BRANCH_EXISTS == 0 )) ; then
-    
-    #---------------------------
-    # check for proper meta data
-    #---------------------------
+    #-------------------------------
+    # check for necessary meta data
+    #-------------------------------
+
     # set overrides
     [[ -n $override_activity_id ]]      && activity_id=$override_activity_id
     [[ -n $override_experiment_id ]]    && experiment_id=$override_experiment_id
     [[ -n $override_subexperiment_id ]] && subexperiment_id=$override_subexperiment_id
 
-    #   check that all necessary fields are set
+    # check that all necessary fields are set
     [[ -z $variant_label ]]         && bail "MODEL VARIANT LABEL (rip number) MUST BE SET!"
     [[ -z $source_id ]]             && bail "SOURCE ID MUST BE SET!"
     [[ -z $activity_id ]]           && bail "ACTIVITY ID MUST BE SET!"
@@ -67,6 +68,34 @@
     [[ -z $subexperiment_id ]]      && bail "SUBEXPERIMENT ID MUST BE SET! ('none' is valid)"
     [[ -z $parent_runid ]]          && bail "PARENT RUNID MUST BE SET!"
     [[ -z $parent_branch_time ]]    && bail "PARENT BRANCH TIME MUST BE SET!"
+
+    #------------
+    # handle CVs
+    #------------
+    check_CVs -q --src $source_id || source_not_present=1 
+    check_CVs -q --act $activity_id || activity_not_present=1
+    check_CVs -q --exp $experiment_id || experiment_not_present=1
+    check_CVs -q --subexp $subexperiment_id || subexperiment_not_present=1
+
+    # update CVs or bail if necessary
+    if (( CANESM_CMIP == 1 ));
+        # all these fields have to be contained in the CVs
+        (( source_not_present == 1 ))        && bail 'CANESM_CMIP == 1: $source_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
+        (( activity_not_present == 1 ))      && bail 'CANESM_CMIP == 1: $activity_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
+        (( experiment_not_present == 1 ))    && bail 'CANESM_CMIP == 1: $experiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
+        (( subexperiment_not_present == 1 )) && bail 'CANESM_CMIP == 1: $subexperiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
+    else
+        # append runid to source id so it doesn't get confused with official CMIP run
+        (( source_not_present == 0 )) && source_id=${source_id}-${runid}
+        add_CVs --src $source_id --jsonfile ${suppl_json_pth}/source.json
+
+        # add remaining fields to CVs if necessary
+        suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_user_json_files
+        
+        (( activity_not_present == 1 ))      && add_CVs --act $activity_id --jsonfile ${suppl_json_pth}/activity.json
+        (( experiment_not_present == 1 ))    && add_CVs --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
+        (( subexperiment_not_present == 1 )) && add_CVs --subexp $subexperiment_id  --jsonfile ${suppl_json_pth}/subexperiment.json
+    fi
 
     #----------------------------------
     # determine branch time information
@@ -105,7 +134,9 @@
     fi
     branch_time_in_child=${BTIC_yr}:${BTIC_mnth}:01:00
 
-    # build entry
+    #------------------------------------------
+    # build experiment table entry and enter it
+    #------------------------------------------
     exptab_entry="| $runid | $activity_id | $source_id | $experiment_id | $subexperiment_id "
     exptab_entry=${exptab_entry}"| $variant_label | | $parent_runid | $branch_time_in_parent "
     exptab_entry=${exptab_entry}"| $branch_time_in_child | ${start_time/:/m}:${stop_time/:/m} | $USER | hall${HALLN} | | |"
@@ -119,6 +150,12 @@
     # add/commit
     git add $EXPTAB_FILENAME
     git commit -m "added experiment entry for $runid in $EXPTAB_FILENAME"
+
+    #------------------------------------------
+    # check if the user has added any variables
+    #------------------------------------------
+    # HANDLE VARIABLE ADDITIONS 
+
   fi
 
   cd -
@@ -126,9 +163,6 @@
 #=================
 #   run pycmor
 #=================
-  #-----------------------------------------------------------------------------------------------
-  # NOTE: we need to add some consideration to determine when the 'production' flag should be used
-  #-----------------------------------------------------------------------------------------------
   # check if user provided a list of tables to convert
   if [[ -n $ncconv_tabs2conv ]]; then
     # use user defined list
