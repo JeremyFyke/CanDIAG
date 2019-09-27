@@ -192,10 +192,8 @@ ccc           select npakgg sslnsp input=.select_input_card_lnsp
 
 	if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
-          set +e
 	  rm sstrac
-ccc       select npaksp sstrac input=.select_input_card
-          set -e
+ccc       select npaksp sstrac input=.select_input_card || true
           if [ ! -s sstrac ] ; then
 	    echo "\nWarning: **** spectral tracer $NAME is not found in the model ss file. ***\n"
 	  else
@@ -220,10 +218,8 @@ ccc       select npaksp sstrac input=.select_input_card
 
 	else
 #                                      gridded tracer
-          set +e
 	  rm gstrac
-ccc       select npakgg gstrac input=.select_input_card
-          set -e
+ccc       select npakgg gstrac input=.select_input_card || true
           if [ ! -s gstrac ] ; then
 	    echo "\nWarning: **** gridded tracer $NAME is not found in the model gs file. ****\n"
 	  else
@@ -251,9 +247,7 @@ ccc       select npakgg gstrac input=.select_input_card
 	xlnn="XL$i2"
 	rm $vinn $xfnn $xknn $xlnn
         echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xknn $xlnn" > .select_input_card
-	set +e
-ccc     select npakgg $vinn $xfnn $xknn $xlnn input=.select_input_card
-        set -e
+ccc     select npakgg $vinn $xfnn $xknn $xlnn input=.select_input_card || true
 	if [ -s $vinn ] ; then
 	  vin="$vin $vinn"
 	else

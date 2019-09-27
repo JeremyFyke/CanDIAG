@@ -88,15 +88,11 @@ cat > Execute_Script << 'end_of_script'
           fi
           pool_input_card=${pool_input_card}`echo "     $ml" | tail -6c`
           pool_files="$pool_files gg$n"
-          set +e
-          remnd=`expr $n % 14`
-          set -e
+          remnd=`expr $n % 14` || true
 #                                      select DATA DESCRIPTION records from gg1
           if [ $n -eq 1 ] ; then
-	    set +e
 	    rm modinfo
-            xfind gg$n modinfo input=.modinfo_input_card
-	    set -e
+            xfind gg$n modinfo input=.modinfo_input_card || true
             if [ -s modinfo ] ; then
               rm empty
               xsave empty modinfo xmodinfo input=.modinfo_input_card

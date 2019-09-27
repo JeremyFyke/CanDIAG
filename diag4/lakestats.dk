@@ -86,9 +86,7 @@ cat > Execute_Script <<'end_of_script'
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
     # attempt to select TLAK
-    set +e
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg TLAK
-    set -e
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg TLAK || true
     if [ -s TLAK ] ; then
       # TLAK is found
       gsvars="$gsvars TLAK"

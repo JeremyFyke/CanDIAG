@@ -161,8 +161,8 @@ cat > Execute_Script <<'end_of_script'
 # There are two rather important issues to take note of for this deck
 #
 # 1. It only processes variables that exist in the "gs" file.  Basically, the error
-#    checking is turned off (set +e), we attempt to read in the variable, and then
-#    turn the error checking back on (set -e).  Therefore if the variable is not present,
+#    checking is turned off, we attempt to read in the variable.
+#    Therefore if the variable is not present,
 #    OR the read does not work properly, the script continues onward without the variable.
 #    Therefore, if you expected a particular field in the "gp" file and it
 #    is not there check first if it is present in the "gs" file and the correct
@@ -244,13 +244,12 @@ cat > Execute_Script <<'end_of_script'
         vars_all=''
 
 # ----------------------------------- Select all of the ISCCP related fields at once
-        set +e
 
         vars="icca icct iccf iccp ictp sunl"
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
 
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u}
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u ; do
           if [ -s $v ] ; then
@@ -263,16 +262,14 @@ cat > Execute_Script <<'end_of_script'
           fi
         done
 
-        set -e
 
 # ----------------------------------- Select CALIPSO and CloudSat cloud fraction fields at once
-        set +e
         vars="clhc clhm clmc clmm cllc cllm cltc cltm chmk"
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
 
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u}
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u ; do
           if [ -s $v ] ; then
@@ -285,14 +282,12 @@ cat > Execute_Script <<'end_of_script'
           fi
         done
 
-        set -e
 # ----------------------------------- Reflectances for PARASOL
-        set +e
         vars="pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05"
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
 
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u}
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u ; do
           if [ -s $v ] ; then
@@ -305,18 +300,16 @@ cat > Execute_Script <<'end_of_script'
           fi
         done
 
-        set -e
 
 # ----------------------------------- Select all of the MODIS related fields at once
 # MODIS
-        set +e
         vars="mdtc mdwc mdic mdhc mdmc mdlc mdtt mdwt mdit mdgt mdgw"
         vars="$vars mdgi mdre mdri mdpt mdwp mdip mdtp mdti mdtl mln1 mln2 mdlq"
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
 
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u}
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u ; do
           if [ -s $v ] ; then
@@ -329,10 +322,8 @@ cat > Execute_Script <<'end_of_script'
           fi
         done
 
-        set -e
 
 # ------------------------------------ xsave
-        set +e
         if [ "${vars_all}" != '' ] ; then
           vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
           rm old
@@ -353,7 +344,6 @@ cat > Execute_Script <<'end_of_script'
           delete olddd na
           release old newdd
         fi
-        set -e
 
       fi # tier=1
 
@@ -365,13 +355,12 @@ cat > Execute_Script <<'end_of_script'
 
 # ------------------------------------ accumulated gs variables
 # CALIPSO/CLOUDSAT
-        set +e
         vars="clcp clcm"
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
 
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u}
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u ; do
           if [ -s $v ] ; then
@@ -384,9 +373,7 @@ cat > Execute_Script <<'end_of_script'
           fi
         done
 
-        set -e
 # ------------------------------------ xsave
-        set +e
         if [ "${vars_all}" != '' ] ; then
           vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
           rm old
@@ -404,7 +391,6 @@ cat > Execute_Script <<'end_of_script'
 
           save old ${flabel}dcosp
         fi
-        set -e
       fi # tier=1
 
     done # daily_cmip5_tiers

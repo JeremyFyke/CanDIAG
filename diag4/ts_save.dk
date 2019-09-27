@@ -371,7 +371,7 @@ CARD
       access  old  ${atmos_file} na
       xappend old new_dat newa
       save    newa ${atmos_file}
-      delete  old na
+      delete  old na || true
       release newa
 #
 end_of_script

@@ -86,8 +86,8 @@ cat > Execute_Script <<'end_of_script'
 # There are two rather important issues to take note of for this deck
 #
 # 1. It only processes variables that exist in the "gs" file.  Basically, the error
-#    checking is turned off (set +e), we attempt to read in the variable, and then 
-#    turn the error checking back on (set -e).  Therefore if the variable is not present,
+#    checking is turned off, we attempt to read in the variable.
+#    Therefore if the variable is not present,
 #    OR the read does not work properly, the script continues onward without the variable.
 #    Therefore, if you expected a particular field in the "gp" file and it 
 #    is not there check first if it is present in the "gs" file and the correct
@@ -128,13 +128,11 @@ cat > Execute_Script <<'end_of_script'
 
 # ----------------------------------- Select all of the ISCCP related fields at once
 
-    set +e
 ccc select npakgg ICCA ICCT ICCF ICCP SUNL \
            IT01 IT02 IT03 IT04 IT05 IT06 IT07 IT08 IT09 IT10 IT11 IT12 IT13 IT14 \
            IT15 IT16 IT17 IT18 IT19 IT20 IT21 IT22 IT23 IT24 IT25 IT26 IT27 IT28 \
            IT29 IT30 IT31 IT32 IT33 IT34 IT35 IT36 IT37 IT38 IT39 IT40 IT41 IT42 \
-           IT43 IT44 IT45 IT46 IT47 IT48 IT49
-    set -e
+           IT43 IT44 IT45 IT46 IT47 IT48 IT49 || true
 
 # ----------------------------------- Cloud albedo
 
@@ -176,9 +174,7 @@ ccc select npakgg ICCA ICCT ICCF ICCP SUNL \
     fi
 
 # ----------------------------------- Select CALIPSO cloud fraction fields at once
-    set +e
-ccc select npakgg CLHC CLHM CLMC CLMM CLLC CLLM CLTC CLTM CLCP CLCM CCCP CCCM
-    set -e
+ccc select npakgg CLHC CLHM CLMC CLMM CLLC CLLM CLTC CLTM CLCP CLCM CCCP CCCM || true
 
 # ----------------------------------- High cloud fraction from CALIPSO
 
@@ -217,27 +213,21 @@ ccc select npakgg CLHC CLHM CLMC CLMM CLLC CLLM CLTC CLTM CLCP CLCM CCCP CCCM
     fi 
 
 # ----------------------------------- Backscatter/height histogram for CALIPSO
-    set +e
-ccc select npakgg SR01 SR02 SR03 SR04 SR05 SR06 SR07 SR08 SR09 SR10 SR11 SR12 SR13 SR14 SR15
-    set -e
+ccc select npakgg SR01 SR02 SR03 SR04 SR05 SR06 SR07 SR08 SR09 SR10 SR11 SR12 SR13 SR14 SR15 || true
 
     if [ -s SR01 ]; then
       vars="$vars SR01 SR02 SR03 SR04 SR05 SR06 SR07 SR08 SR09 SR10 SR11 SR12 SR13 SR14 SR15"      
     fi 
 
 # ----------------------------------- Reflectances for PARASOL
-    set +e
-ccc select npakgg PL01 PL02 PL03 PL04 PL05 ML01 ML02 ML03 ML04 ML05
-    set -e
+ccc select npakgg PL01 PL02 PL03 PL04 PL05 ML01 ML02 ML03 ML04 ML05 || true
 
     if [ -s PL01 ]; then
       vars="$vars PL01 PL02 PL03 PL04 PL05 ML01 ML02 ML03 ML04 ML05"
     fi 
 
 # ----------------------------------- Radar reflectivity/height histogram for CloudSat
-    set +e
-ccc select npakgg ZE01 ZE02 ZE03 ZE04 ZE05 ZE06 ZE07 ZE08 ZE09 ZE10 ZE11 ZE12 ZE13 ZE14 ZE15
-    set -e
+ccc select npakgg ZE01 ZE02 ZE03 ZE04 ZE05 ZE06 ZE07 ZE08 ZE09 ZE10 ZE11 ZE12 ZE13 ZE14 ZE15 || true
 
     if [ -s ZE01 ]; then
       vars="$vars ZE01 ZE02 ZE03 ZE04 ZE05 ZE06 ZE07 ZE08 ZE09 ZE10 ZE11 ZE12 ZE13 ZE14 ZE15"

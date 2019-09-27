@@ -316,8 +316,8 @@ cat > Execute_Script <<'end_of_script'
 # There are two rather important issues to take note of for this deck
 #
 # 1. It only processes variables that exist in the "gs" file.  Basically, the error
-#    checking is turned off (set +e), we attempt to read in the variable, and then 
-#    turn the error checking back on (set -e).  Therefore if the variable is not present,
+#    checking is turned off, we attempt to read in the variable.
+#    Therefore if the variable is not present,
 #    OR the read does not work properly, the script continues onward without the variable.
 #    Therefore, if you expected a particular field in the "gp" file and it 
 #    is not there check first if it is present in the "gs" file and the correct
@@ -431,12 +431,11 @@ cat > Execute_Script <<'end_of_script'
       vars=""
 
 # ----------------------------------- Select all of the ISCCP related fields at once
-    set +e
     varnames="icca icct iccf iccp ictp sunl"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -444,13 +443,11 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # I initially saved the histograms over cloud top pressure and optical thickness into separate 
 # variables.  Try to select these here to support old implementations, i.e., that for CMIP5.
 # If they are not present then this section will do nothing.
 
-    set +e
     varnames="it01 it02 it03 it04 it05 it06 it07 it08 it09 it10 it11 it12 it13 it14"
     varnames="$varnames it15 it16 it17 it18 it19 it20 it21 it22 it23 it24 it25 it26 it27 it28"
     varnames="$varnames it29 it30 it31 it32 it33 it34 it35 it36 it37 it38 it39 it40 it41 it42"
@@ -459,7 +456,7 @@ cat > Execute_Script <<'end_of_script'
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -467,12 +464,10 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 
 # ----------------------------------- Select CALIPSO and CloudSat cloud fraction fields at once
 
-    set +e
     varnames="clhc clhm clmc clmm cllc cllm cltc cltm cctm clcp clcm cccp cccm"
     varnames="${varnames} cl1c cl2c cl3c cl4c cl1m cl2m cl3m cl4m"
     varnames="${varnames} ci1c ci2c ci3c ci4c ci1m ci2m ci3m ci4m"
@@ -483,7 +478,7 @@ cat > Execute_Script <<'end_of_script'
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -491,15 +486,13 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Backscatter/height histogram for CALIPSO
-    set +e
     varnames="sr01 sr02 sr03 sr04 sr05 sr06 sr07 sr08 sr09 sr10 sr11 sr12 sr13 sr14 sr15"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -507,15 +500,13 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Reflectances for PARASOL
-    set +e
     varnames="pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -523,15 +514,13 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Radar reflectivity/height histogram for CloudSat
-    set +e
     varnames="ze01 ze02 ze03 ze04 ze05 ze06 ze07 ze08 ze09 ze10 ze11 ze12 ze13 ze14 ze15"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -539,16 +528,14 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Select all of the CERES related fields at once
 
-    set +e
     varnames="cccf cctp ccct cclt ccnt clwp ciwp ccfl ccfi cnlc cnic crel ccdd ccfm cnlm"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -556,17 +543,15 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
   
 # ----------------------------------- Select all of the CERES related fields along the swath at once
 
-    set +e
     varnames="cs01 cs02 cs03 cs04 cs05 cs06 cs07 cs08 cs09 cs10 cs11 cs12 cs13 cs14 cs15"
     varnames="$varnames orba orbs pwtc gtc gcc cszc cdsw culw cfso clrf"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -574,15 +559,13 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Select all of the MISR related fields at once
-    set +e
     varnames="mstc msmz msdt"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -600,16 +583,14 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Select all of the MODIS related fields at once
-    set +e
     varnames="mdtc mdwc mdic mdhc mdmc mdlc mdtt mdwt mdit mdgt mdgw mdgi"
     varnames="$varnames mdre mdri mdpt mdwp mdip mdtp mdti mdtl mln1 mln2 mdlq"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -617,15 +598,13 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
 # ----------------------------------- Select misc fields used by COSP but not computed in COSP
-    set +e
     varnames="chmk smix sref rmix rref"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
 
     V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u}
+    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
 
     for ivar in ${varnames_u} ; do
       if [ -s $ivar ] ; then
@@ -633,7 +612,6 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-    set -e
 
     echo $vars
 

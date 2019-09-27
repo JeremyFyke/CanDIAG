@@ -108,9 +108,7 @@ ccc      select npaksp ssvort ssdiv
 
          if [ "$wxstats" = "on" ] ; then
                                        # try to select w from gs file
-            set +e
-ccc         select npakgg gsomeg
-            set -e
+ccc         select npakgg gsomeg || true
             if [ -s gsomeg ] ; then
                                        # w is found, skip one input card
               cat Input_Cards | sed -n -e '3,$p' > Input_Cards1

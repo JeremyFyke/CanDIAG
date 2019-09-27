@@ -1,0 +1,52 @@
+#deck merged_diag_deck_par
+jobname=merged_diag_deck_par ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+#
+#          merged_diag_deck_par        SK - SEP 20/2019
+#  ----------------------------------- Run merged_diag_deck.sh for all months in parallel
+
+# first year/month
+year_first=$year
+mon_first=$mon
+
+# last year/month in model files
+mon_lastp=`echo $mon $months_gcm | awk '{printf "%02d",$1+$2-1}'`
+if [ $mon_lastp -gt 12 ] ; then
+  year_last=`echo $year | awk '{printf "%04d",$1+1}'`
+  mon_last=`echo $mon_lastp | awk '{printf "%02d",$1-12}'`
+else
+  year_last=$year
+  mon_last=$mon_lastp
+fi
+
+# run the merged diagnostic shell script for all months in parallel
+for mon in `seq $mon_first 1 $mon_lastp` ; do
+  if [ $mon -gt 12 ] ; then
+    mon=`echo $mon | awk '{printf "%02d",$1-12}'`
+    year=`expr $year_first + 1`
+  else
+    mon=`echo $mon | awk '{printf "%02d",$1}'`
+    year=$year_first
+  fi
+  tmpdir=$CCRNTMP/tmp.dc_${runid}_${year}${mon}.$$
+  mkdir -p $tmpdir
+  cd $tmpdir
+  model1="${uxxx}_${runid}_${year}_m${mon}_";
+  flabel="${diag_uxxx}_${runid}_${year}_m${mon}_"
+  { merged_diag_deck.sh && status=$? || status=$? ; echo $status > exit_status_diag_${year}${mon} ; } &
+done
+wait
+# check that the exit status is 0 for all processes
+for f in exit_status_diag_* ; do
+  if [ "`cat $f`" != "0" ] ; then
+    echo "ERROR in merged_diag_deck_parallel.dk: $f = `cat $f`"
+    exit 1
+  fi
+done
+
+end_of_script
+
+. endjcl.cdk

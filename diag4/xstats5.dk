@@ -231,10 +231,8 @@ ccc       select npakgg gslnsp gstemp input=.select_input_card
 
       if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
-        set +e
         rm sstrac
-ccc     select npaksp sstrac input=.select_input_card
-        set -e
+ccc     select npaksp sstrac input=.select_input_card || true
         if [ ! -s sstrac ] ; then
           echo "Warning: **** spectral tracer $NAME is not found in the model ss file. ***"
         else
@@ -258,9 +256,7 @@ ccc     select npaksp sstrac input=.select_input_card
       else
 #                                      gridded tracer
         rm gstrac
-        set +e
-ccc     select npakgg gstrac input=.select_input_card
-        set -e
+ccc     select npakgg gstrac input=.select_input_card || true
         if [ ! -s gstrac ] ; then
           echo "Warning: **** gridded tracer $NAME is not found in the model gs file. ****"
         else
@@ -289,9 +285,7 @@ ccc     select npakgg gstrac input=.select_input_card
       xlnn="XL$i2"
       rm $vinn $xfnn $xlnn $xknn
       echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" > .select_input_card
-      set +e
-ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card
-      set -e
+ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
 #                                      check for VInn
       if [ -s $vinn ] ; then
         vin="$vin $vinn"
@@ -325,9 +319,7 @@ ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card
       vtnn="VT$i2"
       rm $vmnn $vhnn $vfnn $vtnn
       echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
-      set +e
-ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card
-      set -e
+ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
 #                                      check for VMnn
       if [ -s $vmnn ] ; then
         vmn="$vmn $vmnn"

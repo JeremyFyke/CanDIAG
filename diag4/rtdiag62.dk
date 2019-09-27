@@ -270,9 +270,7 @@ pardef(){
           gsvars1="$gsvars"
         fi
         GSVARS=`fmtselname $gsvars1`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $gsvars1
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $gsvars1 || true
         for x in $gsvars1 ; do
           mv $x gs${x}${m}
         done
@@ -339,9 +337,7 @@ pardef(){
       if [ -n "$gzvars" ] ; then
         access gz${m} ${uxxx}_${runid}_${year}_m${m}_gz
         GZVARS=`fmtselname $gzvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars || true
         for x in $gzvars ; do
           if [ -s $x ] ; then
             mv $x gz${x}${m}
@@ -1672,9 +1668,7 @@ NEWNAM     OVIC" >> ic.xsave_ann
 #                                      find annual mean and global average
           avemongztoann gz${x}01 gz${x}02 gz${x}03 gz${x}04 gz${x}05 gz${x}06 gz${x}07 gz${x}08 gz${x}09 gz${x}10 gz${x}11 gz${x}12 gzann
 #                                      there are 2 OFNP variables - use the first one out of the two
-          set +e
-          rsplit gzann gzann1 gzann2
-          set -e
+          rsplit gzann gzann1 gzann2 || true
           globavw gzann1 bda0 _ _ _ gtint
 #                                      convert mol N yr-1 to Pg C/year
 #                                      6.625 (C/N ratio in CMOC) x 12.011 / 10^15 = 7.9573E-14
@@ -2327,9 +2321,7 @@ NEWNAM     ECO2" | ccc xsave newrtd gtgsVI${iCO2}dif1.1 gtcmECO2day1.1 newrtd1 ;
 #                                      even if asked to delete previous year files
     if [ "$keep_old_rtdiag" != "on" ] ; then
       access old $rtdfile3 na nocp
-      set +e
-      delete old na
-      set -e
+      delete old na || true
     fi
 
 # ************************************ transfer to Victoria

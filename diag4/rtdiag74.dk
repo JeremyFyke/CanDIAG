@@ -6772,7 +6772,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
     if [ "$keep_old_rtdiag" != "on" ] ; then
       release old
       access  old $rtdfileo na nocp
-      delete old na || true
+      delete  old na || true
     fi
 
 # ************************************ make copy to common location

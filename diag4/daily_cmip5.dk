@@ -116,9 +116,7 @@ cat > Execute_Script <<'end_of_script'
 
         vars="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla"
         VARS=`fmtselname $vars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
 #                                      relabel time step
         for v in $vars ; do
           if [ -s $v ] ; then
@@ -187,9 +185,7 @@ cat > Execute_Script <<'end_of_script'
         if [ -s npakcm ] ; then
         vars="sst sst2 hblm uice vice"
         VARS=`fmtselname $vars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakcm $vars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakcm $vars || true
 
         for v in $vars ; do
           if [ -s $v ] ; then

@@ -73,11 +73,6 @@ cat > Execute_Script <<'end_of_script'
       resave_chunks="off" # don't resave if RUNPATH=time_input_dir
     fi
 
-#     mkdir -p $RUNPATH ; set +e; chmod a+rx $RUNPATH ; set -e
-#     if [ ! -d $RUNPATH ] ; then
-#       echo " *** Error in mergets.dk: RUNPATH=$RUNPATH does not exist. ***"
-#       exit 1
-#     fi
 #                                      check continuity of years/months in chunks
     nch=1
     while [ $nch -le ${time_chunks} ] ; do
