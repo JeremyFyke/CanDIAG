@@ -443,7 +443,6 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-
 # I initially saved the histograms over cloud top pressure and optical thickness into separate 
 # variables.  Try to select these here to support old implementations, i.e., that for CMIP5.
 # If they are not present then this section will do nothing.
@@ -463,8 +462,6 @@ cat > Execute_Script <<'end_of_script'
         vars="$vars $ivar"
       fi
     done
-
-
 
 # ----------------------------------- Select CALIPSO and CloudSat cloud fraction fields at once
 
@@ -486,7 +483,6 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-
 # ----------------------------------- Backscatter/height histogram for CALIPSO
     varnames="sr01 sr02 sr03 sr04 sr05 sr06 sr07 sr08 sr09 sr10 sr11 sr12 sr13 sr14 sr15"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
@@ -499,7 +495,6 @@ cat > Execute_Script <<'end_of_script'
         vars="$vars $ivar"
       fi
     done
-
 
 # ----------------------------------- Reflectances for PARASOL
     varnames="pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05"
@@ -514,7 +509,6 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-
 # ----------------------------------- Radar reflectivity/height histogram for CloudSat
     varnames="ze01 ze02 ze03 ze04 ze05 ze06 ze07 ze08 ze09 ze10 ze11 ze12 ze13 ze14 ze15"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
@@ -527,7 +521,6 @@ cat > Execute_Script <<'end_of_script'
         vars="$vars $ivar"
       fi
     done
-
 
 # ----------------------------------- Select all of the CERES related fields at once
 
@@ -559,7 +552,6 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-
 # ----------------------------------- Select all of the MISR related fields at once
     varnames="mstc msmz msdt"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
@@ -574,15 +566,14 @@ cat > Execute_Script <<'end_of_script'
     done
 
 # Special case for MSTZ
-    echo "C*SELECT   STEP         0 999999999    1     -9001   99 NAME MSTZ" | ccc select npakgg MST1
-    echo "C*SELECT   STEP         0 999999999    1       10099999 NAME MSTZ" | ccc select npakgg MST2
+    echo "C*SELECT   STEP         0 999999999    1     -9001   99 NAME MSTZ" | ccc select npakgg MST1 || true
+    echo "C*SELECT   STEP         0 999999999    1       10099999 NAME MSTZ" | ccc select npakgg MST2 || true
 
     for ivar in "MST1" "MST2" ; do
       if [ -s $ivar ] ; then
         vars="$vars $ivar"
       fi
     done
-
 
 # ----------------------------------- Select all of the MODIS related fields at once
     varnames="mdtc mdwc mdic mdhc mdmc mdlc mdtt mdwt mdit mdgt mdgw mdgi"
@@ -598,7 +589,6 @@ cat > Execute_Script <<'end_of_script'
       fi
     done
 
-
 # ----------------------------------- Select misc fields used by COSP but not computed in COSP
     varnames="chmk smix sref rmix rref"
     varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
@@ -611,7 +601,6 @@ cat > Execute_Script <<'end_of_script'
         vars="$vars $ivar"
       fi
     done
-
 
     echo $vars
 
