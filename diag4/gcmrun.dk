@@ -20,7 +20,7 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 #  --------------------------------- Access executables,etc
 
-access AN   ${start}an  nocp=off
+# access AN   ${start}an  nocp=off
 access GCM  ${start}ab  nocp=off
 access PAR  ${start}par nocp=off
 
@@ -272,9 +272,9 @@ for month_counter in `seq $nruns -1 1` ; do
 
   #  ------------------------------- Save static files
 
-  ln AN   AN_SAVE
-  save    AN_SAVE ${model_rs}an
-  release AN_SAVE
+  # ln AN   AN_SAVE
+  # save    AN_SAVE ${model_rs}an
+  # release AN_SAVE
 
   cp PAR  PARSAVE
   save    PARSAVE ${model_rs}par
