@@ -77,24 +77,29 @@
     check_CVs -q --exp $experiment_id || experiment_not_present=1
     check_CVs -q --subexp $subexperiment_id || subexperiment_not_present=1
 
-    # update CVs or bail if necessary
-    if (( CANESM_CMIP == 1 ));
-        # all these fields have to be contained in the CVs
-        (( source_not_present == 1 ))        && bail 'CANESM_CMIP == 1: $source_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
-        (( activity_not_present == 1 ))      && bail 'CANESM_CMIP == 1: $activity_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
-        (( experiment_not_present == 1 ))    && bail 'CANESM_CMIP == 1: $experiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
-        (( subexperiment_not_present == 1 )) && bail 'CANESM_CMIP == 1: $subexperiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
-    else
-        # append runid to source id so it doesn't get confused with official CMIP run
-        (( source_not_present == 0 )) && source_id=${source_id}-${runid}
-        add_CVs --src $source_id --jsonfile ${suppl_json_pth}/source.json
+    # bail if user didn't pick supported activity or subexperiment
+    (( activity_not_present == 1 ))      && bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
+    (( subexperiment_not_present == 1 )) && bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
 
-        # add remaining fields to CVs if necessary
+    # make sure that source id or experiment id are proper
+    if (( CANESM_CMIP == 1 ));
+        # confirm that the pertinent fields are contained in the CVs
+        (( source_not_present == 1 ))        && bail 'CANESM_CMIP == 1: $source_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
+        (( experiment_not_present == 1 ))    && bail 'CANESM_CMIP == 1: $experiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
+    else
+        # define location of supplemental json files
         suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_user_json_files
-        
-        (( activity_not_present == 1 ))      && add_CVs --act $activity_id --jsonfile ${suppl_json_pth}/activity.json
-        (( experiment_not_present == 1 ))    && add_CVs --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
-        (( subexperiment_not_present == 1 )) && add_CVs --subexp $subexperiment_id  --jsonfile ${suppl_json_pth}/subexperiment.json
+
+        # make sure that either the source id or experiment id are unique
+        if ! (( source_not_present == 1 || experiment_not_present == 1 )) ; then 
+            bail_msg='CANESM_CMIP == 0: either $source_id or $experiment_id must NOT be an entry in the official CMOR CVs!'
+            bail_msg="${bail_msg} This is necessary to create unique nc files names unique to those produced from OFFICIAL runs!"
+            bail "$bail_msg"
+        fi
+
+        # add source id or expeiment to CVs
+        (( source_not_present == 1 ))       && add_CVs --src $source_id --jsonfile ${suppl_json_pth}/source.json
+        (( experiment_not_present == 1 ))   && add_CVs --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
     fi
 
     #----------------------------------
