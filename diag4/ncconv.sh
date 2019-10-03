@@ -77,16 +77,15 @@
     check_CVs -q --exp $experiment_id || experiment_not_present=1
     check_CVs -q --subexp $subexperiment_id || subexperiment_not_present=1
 
-    # bail if user didn't pick supported activity or subexperiment
-    (( activity_not_present == 1 ))      && bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
-    (( subexperiment_not_present == 1 )) && bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
-
     # make sure that source id or experiment id are proper
     if (( CANESM_CMIP == 1 ));
         # confirm that the pertinent fields are contained in the CVs
         (( source_not_present == 1 ))        && bail 'CANESM_CMIP == 1: $source_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
         (( experiment_not_present == 1 ))    && bail 'CANESM_CMIP == 1: $experiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
     else
+        # switch to development CVs
+        $(cd cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
+
         # define location of supplemental json files
         suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_user_json_files
 
@@ -101,6 +100,10 @@
         (( source_not_present == 1 ))       && add_CVs --src $source_id --jsonfile ${suppl_json_pth}/source.json
         (( experiment_not_present == 1 ))   && add_CVs --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
     fi
+
+    # bail if user didn't pick supported activity or subexperiment, regardless if this is a CMIP run or not
+    (( activity_not_present == 1 ))      && bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
+    (( subexperiment_not_present == 1 )) && bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
 
     #----------------------------------
     # determine branch time information
