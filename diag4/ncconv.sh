@@ -14,7 +14,9 @@
 #====================================================
 # TEMPORARY: Only run ncconv for official CMIP runs
 #====================================================
-if (( CANESM_CMIP == 1 )) ; then
+if (( CANESM_CMIP == 0 )) ; then
+    bail "INLINE NETCDF CONV NOT YET SUPPORTED FOR NON-CMIP PROD RUNS - PLEASE SET with_netcdf_conv TO 0!"
+fi
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
@@ -208,7 +210,3 @@ if (( CANESM_CMIP == 1 )) ; then
 
     rsync -avz output/ ${RUNPATH}/nc_output
   fi
-else
-    # CANESM_CMIP == 0 bail and tell user that they non official inline conversion isn't supported yet
-    bail "INLINE NETCDF CONV NOT YET SUPPORTED FOR NON-CMIP PROD RUNS - PLEASE SET with_netcdf_conv TO 0!"
-fi
