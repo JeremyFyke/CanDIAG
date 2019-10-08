@@ -77,6 +77,9 @@
     check_CVs -q --exp $experiment_id || experiment_not_present=1
     check_CVs -q --subexp $subexperiment_id || subexperiment_not_present=1
 
+    # define location for user to place their supplemental json files
+    suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_user_json_files
+
     # make sure that source id or experiment id are proper
     if (( CANESM_CMIP == 1 ));
         # confirm that the pertinent fields are contained in the CVs
@@ -86,9 +89,6 @@
         # switch to development CVs
         $(cd cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
 
-        # define location of supplemental json files
-        suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_user_json_files
-
         # make sure that either the source id or experiment id are unique
         if ! (( source_not_present == 1 || experiment_not_present == 1 )) ; then 
             bail_msg='CANESM_CMIP == 0: either $source_id or $experiment_id must NOT be an entry in the official CMOR CVs!'
@@ -96,9 +96,13 @@
             bail "$bail_msg"
         fi
 
-        # add source id or expeiment to CVs
-        (( source_not_present == 1 ))       && add_CVs --src $source_id --jsonfile ${suppl_json_pth}/source.json
-        (( experiment_not_present == 1 ))   && add_CVs --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
+        # add source id or experiment to CVs
+        if (( source_not_present == 1 )) ; then
+            alter_cmor_tabs CV --src $source_id --jsonfile ${suppl_json_pth}/source.json
+        fi
+        if (( experiment_not_present == 1 )) ; then
+            alter_cmor_tabs CV --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
+        fi
     fi
 
     # bail if user didn't pick supported activity or subexperiment, regardless if this is a CMIP run or not
@@ -162,7 +166,34 @@
     #------------------------------------------
     # check if the user has added any variables
     #------------------------------------------
-    # HANDLE VARIABLE ADDITIONS 
+    user_var_file="$suppl_json_pth/user_vars.json"
+    if [[ -e "$user_var_file" ]]; then
+        
+        # check if there is a source_id directory in the CCCma variable table directory
+        vtabdir="$NCCONV_DIR/tables/variable_tables"
+        if [[ -d "${vtabdir}/${source_id}" ]] ; then
+            alter_cmor_tabs VAR $user_var_file $source_id -c $vtabdir 
+        else
+            # check if this source_id is a supported one with the runid added on
+            if [[ "$source_id" == *"-${runid}" ]] ; then
+                # remove the runid suffix and check if that dir exists
+                true_source_id=${source_id%-${runid}}
+                if [[ -d "${vtabdir}/${true_source_id}" ]] ; then
+                    alter_cmor_tabs VAR $user_var_file $true_source_id -c $vtabdir
+                else
+                    bail_msg="Could not find CCCma variable tables for $source_id or $true_source_id in $vtabdir!"
+                    bail $bail_msg
+                fi
+            else
+                bail_msg="Could not find CCCma variable tables for $source_id or $true_source_id in $vtabdir!"
+                bail $bail_msg
+            fi
+        fi
+        
+            
+        
+
+    fi
 
   fi
 
