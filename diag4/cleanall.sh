@@ -44,3 +44,4 @@ if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:=
           i=`expr $i + 1`
         done
       fi
+    fi # "$nocleanup" = "on"
