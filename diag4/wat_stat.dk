@@ -3,75 +3,9 @@ jobname=wat_stat ; time=$gptime ; memory=$memory3
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
-# ec,sk - add rcm support
-#                  wat_stat            RH,sk - mar 13/2007 - ec,sk
-#   ---------------------------------- compute water fields and balances
-#                                      for gcm13.
-#
-#  Dictionary for output variables:
-#
-#   PCP : total precipitation rate
-#  PCPN : snowfall rate
-#  PCPC : convective precipitation rate
-#  PWAT : precipitable water
-#   QFS : moisture flux
-#   BWG : fresh water flux (at ice-atmosphere interface above sea-ice)
-#  OBWG : fresh water flux (at ice-ocean interface below sea-ice)
-#    SQ : screen specific humidity
-#
-#  -------------------------------------------------------------------------
-#
-.     ggfiles.cdk
-#
-#  ---------------------------------- select input fields.
-#
-ccc   select npakgg  PCP PCPC PCPN PWAT
-ccc   select npakgg  QFS   SQ
-ccc   select npakgg  BWG OBWG
-#
-      rm -f npakgg .npakgg_Link
 
-#
-#   ---------------------------------- compute and save statistics.
-#
-      statsav PCP PCPC PCPN PWAT QFS BWG OBWG SQ \
-              new_gp new_xp $stat2nd
-      statsav PCP new_gp new_xp timmax
-#
-      rm      PCP PCPC PCPN PWAT QFS BWG OBWG SQ
-#
-#   ---------------------------------- save results.
-#
-      access oldgp ${flabel}gp
-      xjoin oldgp new_gp newgp
-      save newgp ${flabel}gp
-      delete oldgp
-
-      if [ "$rcm" != "on" ] ; then
-      access oldxp ${flabel}xp
-      xjoin oldxp new_xp newxp
-      save newxp ${flabel}xp
-      delete oldxp
-      fi
+. wat_stat.sh
 
 end_of_script
-
-cat > Input_Cards <<end_of_data
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-         DAYS      = $days
-         RUN       = $run
-         FLABEL    = $flabel
-         MODEL1    = $model1
-         T1        = $t1
-         T2        = $t2
-         T3        =      $t3
-0 WAT_STAT ------------------------------------------------------------ WAT_STAT
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME  PCP PCPC PCPN PWAT
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME  QFS   SQ
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS $g1 $g2 $g3 LEVS    1    1 NAME  BWG OBWG
-end_of_data
 
 . endjcl.cdk
