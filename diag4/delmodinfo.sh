@@ -149,8 +149,6 @@ NEWNAM" | ccc xsave new_xp modinfo zphis zdel zbet newxp
 
 #   ---------------------------------- save PS, beta, gslnsp for future computations
 
-.   tmpsave.cdk
-
     save PS ${flabel}_ps
     if [ "$rcm" != "on" ] ; then
       if [ "$d" = "B" ] ; then

@@ -534,7 +534,6 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
 
 #   ---------------------------------- save qp files.
 
-.     tmpsave.cdk
       save gpq   ${flabel}_gpq
       save gpphi ${flabel}_gpz
       save gpt   ${flabel}_gpt

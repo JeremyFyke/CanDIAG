@@ -444,7 +444,6 @@ ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
 
 #   ---------------------------------- save (sub)daily 3-d tracers, if requested
 
-.   tmpsave.cdk
     if [ "$gpxsave" = "on" ] ; then
       for x in $xpl ; do
         save ${x} ${flabel}_gp${x}
