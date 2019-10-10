@@ -1,10 +1,10 @@
-#deck rtdiag73
-jobname=rtdiag73; time=$stime ; memory=$memory1
+#deck rtdiag74
+jobname=rtdiag74; time=$stime ; memory=$memory1
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
 
-. rtdiag73.sh
+. rtdiag74.sh
 
 end_of_script
 
