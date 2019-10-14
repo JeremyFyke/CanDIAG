@@ -6,7 +6,7 @@
 #  ---------------------------------- access tm files
 
       splitfiles_tm="on"
-      spltdir=${splitdir:-"$CCRNTMP/tmp_${flabel}_${username}_npaktm"}
+      spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktm"}
       wrkdir=`pwd`
 .     tmfiles.cdk
 
