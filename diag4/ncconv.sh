@@ -158,6 +158,14 @@ fi
   # Note: the table list must be passed as a space delimited list, and thus must be within ""
   time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
 
+  # confirm that at least some netcdf files were produced
+  if [[ ! -d "output" ]] ; then
+    bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
+    bail_msg="${bail_msg} Set debug=on and check the logs produced in the conversion working directory"
+    bail_msg=" for additional information"
+    bail $bail_msg
+  fi
+
 #====================
 #   handle output
 #====================
