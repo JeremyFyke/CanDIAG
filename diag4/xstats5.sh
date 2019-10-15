@@ -227,7 +227,7 @@ ccc       select npakgg gslnsp gstemp input=.select_input_card
 
       if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
-        rm sstrac
+        rm -f sstrac
 ccc     select npaksp sstrac input=.select_input_card || true
         if [ ! -s sstrac ] ; then
           echo "Warning: **** spectral tracer $NAME is not found in the model ss file. ***"
@@ -242,7 +242,7 @@ ccc     select npaksp sstrac input=.select_input_card || true
           cat .cofagg_input_card >> .gstracx_input_card
           cat .gsapl_input_card  >> .gstracx_input_card
           gstracx sstrac ${x} gslnsp gsrho ${x}_MC input=.gstracx_input_card
-          rm sstrac
+          rm -f sstrac
           xpl="$xpl ${x}"
           xml="$xml ${x}_MC"
         fi
@@ -251,7 +251,7 @@ ccc     select npaksp sstrac input=.select_input_card || true
 
       else
 #                                      gridded tracer
-        rm gstrac
+        rm -f gstrac
 ccc     select npakgg gstrac input=.select_input_card || true
         if [ ! -s gstrac ] ; then
           echo "Warning: **** gridded tracer $NAME is not found in the model gs file. ****"
@@ -265,7 +265,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
           fi
           cat .gsapl_input_card >> .gstracx_input_card
           gstracx gstrac ${x} gslnsp gsrho ${x}_MC input=.gstracx_input_card
-          rm gstrac
+          rm -f gstrac
           xpl="$xpl ${x}"
           xml="$xml ${x}_MC"
         fi
@@ -279,7 +279,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
       xfnn="XF$i2"
       xknn="XK$i2"
       xlnn="XL$i2"
-      rm $vinn $xfnn $xlnn $xknn
+      rm -f $vinn $xfnn $xlnn $xknn
       echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" > .select_input_card
 ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
 #                                      check for VInn
@@ -313,7 +313,7 @@ ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
       vhnn="VH$i2"
       vfnn="VF$i2"
       vtnn="VT$i2"
-      rm $vmnn $vhnn $vfnn $vtnn
+      rm -f $vmnn $vhnn $vfnn $vtnn
       echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
 ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
 #                                      check for VMnn
@@ -412,7 +412,7 @@ ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
       vin=`echo "$vin" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
       while [ -n "$vin" ] ; do
         vin1=""
-        rm ic.xsave
+        rm -f ic.xsave
         for vi in $vin ; do
           rcopy $vi $vi.1 input=ic.rcopy
           vin1="$vin1 $vi.1"

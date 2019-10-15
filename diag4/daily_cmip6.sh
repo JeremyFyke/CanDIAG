@@ -255,7 +255,7 @@
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-        rm old
+        rm -f old
         while [ -n "$vars0" ] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave > ic.xsave1
@@ -319,7 +319,7 @@
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-        rm old
+        rm -f old
         while [ -n "$vars0" ] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave > ic.xsave1
@@ -392,7 +392,7 @@
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-        rm old
+        rm -f old
         while [ -n "$vars0" ] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave.6h > ic.xsave1
@@ -451,7 +451,7 @@
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-        rm old
+        rm -f old
         while [ -n "$vars0" ] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave > ic.xsave1
@@ -476,7 +476,7 @@
 #                                      requires gssave=on
       # 3D sigma levels
       gsvars="ps gsq gst gsu gsv"
-      rm ic.xsave.gs
+      rm -f ic.xsave.gs
       for v in $gsvars ; do
         if [ "$v" = "gsq" ] ; then
           V="SHUM"
@@ -501,7 +501,7 @@
 # ------------------------------------ xsave
 
       vars0=`echo "$gsvars" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-      rm old
+      rm -f old
       while [ -n "$vars0" ] ; do
         vars1=`echo "$vars0" | cut -f1-80 -d' '`
         head -160 ic.xsave.gs > ic.xsave.gs1
@@ -617,7 +617,7 @@
 # ===============================================================
 
     vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-    rm old
+    rm -f old
     while [ -n "$vars0" ] ; do
       vars1=`echo "$vars0" | cut -f1-80 -d' '`
       head -160 ic.xsave > ic.xsave1

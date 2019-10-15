@@ -69,7 +69,7 @@ SELECT     CINH CSCB  DMC DMCD DMCU  SMC  TCD  TCS" | ccc select npakgg BCD BCS 
     timavg TCD  TTCD
     timavg TCS  TTCS
 
-    rm BSD BCS CAPE CDCB CINH CSCB DMC DMCD DMCU SMC TCD TCS
+    rm BCD BCS CAPE CDCB CINH CSCB DMC DMCD DMCU SMC TCD TCS
 
 # Variable to be saved to a file
 
@@ -83,16 +83,16 @@ SELECT     CINH CSCB  DMC DMCD DMCU  SMC  TCD  TCS" | ccc select npakgg BCD BCS 
 
 #  ---------------------------------- save results.
 
-      release oldgp
-      access  oldgp ${flabel}gp
-      xjoin   oldgp new_gp newgp
-      save    newgp ${flabel}gp
-      delete  oldgp
+    release oldgp
+    access  oldgp ${flabel}gp
+    xjoin   oldgp new_gp newgp
+    save    newgp ${flabel}gp
+    delete  oldgp
 
-      if [ "$rcm" != "on" ] ; then
-      release oldxp
-      access  oldxp ${flabel}xp
-      xjoin   oldxp new_xp newxp
-      save    newxp ${flabel}xp
-      delete  oldxp
-      fi
+    if [ "$rcm" != "on" ] ; then
+    release oldxp
+    access  oldxp ${flabel}xp
+    xjoin   oldxp new_xp newxp
+    save    newxp ${flabel}xp
+    delete  oldxp
+    fi

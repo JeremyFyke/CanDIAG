@@ -69,7 +69,7 @@ SELECT     CINH CSCB  DMC DMCD DMCU  SMC  TCD  TCS" | ccc select npakgg BCD BCS 
     timavg TCD  TTCD
     timavg TCS  TTCS
 
-    rm BSD BCS CAPE CDCB CINH CSCB DMC DMCD DMCU SMC TCD TCS
+    rm BCD BCS CAPE CDCB CINH CSCB DMC DMCD DMCU SMC TCD TCS
 
 # Variable to be saved to a file
 
