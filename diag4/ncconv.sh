@@ -31,7 +31,8 @@
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
 
   # navigate into working directory and setup additional path considerations
-  cd netcdfconv
+  WRK_DIR=$(pwd)/netcdfconv
+  cd $WRK_DIR
   . path_export.sh
 
 #===========================================================
@@ -72,42 +73,66 @@
     #------------
     # handle CVs
     #------------
+    # define location of the files containing CCCma variable, source ids, and experiment ids
+    suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_cccma_json_files
+
+    # check for source id and experiment id
     check_CVs -q --src $source_id || source_not_present=1 
-    check_CVs -q --act $activity_id || activity_not_present=1
     check_CVs -q --exp $experiment_id || experiment_not_present=1
-    check_CVs -q --subexp $subexperiment_id || subexperiment_not_present=1
 
-    # define location for user to place their supplemental json files
-    suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_user_json_files
-
-    # make sure that source id or experiment id are proper
     if (( CANESM_CMIP == 1 ));
-        # confirm that the pertinent fields are contained in the CVs
+        # source id and experiment id must be present
         (( source_not_present == 1 ))        && bail 'CANESM_CMIP == 1: $source_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
         (( experiment_not_present == 1 ))    && bail 'CANESM_CMIP == 1: $experiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
     else
-        # switch to development CVs
-        $(cd cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
-
-        # make sure that either the source id or experiment id are unique
+        # the combination of source id and experiment id must be unique
         if ! (( source_not_present == 1 || experiment_not_present == 1 )) ; then 
             bail_msg='CANESM_CMIP == 0: either $source_id or $experiment_id must NOT be an entry in the official CMOR CVs!'
             bail_msg="${bail_msg} This is necessary to create unique nc files names unique to those produced from OFFICIAL runs!"
             bail "$bail_msg"
         fi
 
-        # add source id or experiment to CVs
+        # switch to development CVs
+        $(cd cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
+
+        # add CCCma source and experiment ids to CV
+        src_id_file=${suppl_json_pth}/cccma_source_ids.json
+        exp_id_file=${suppl_json_pth}/cccma_experiments.json
+        alter_cmor_tabs add2cv --src $src_id_file
+        alter_cmor_tabs add2cv --exp $exp_id_file
+
+        # confirm that users source id and experiment id are NOW both contained in the CVs
         if (( source_not_present == 1 )) ; then
-            alter_cmor_tabs CV --src $source_id --jsonfile ${suppl_json_pth}/source.json
+            # check if the given source id has the runid appended to it, i.e. CanESM5-$runid
+            if [[ "$souce_id" == *"-${runid}" ]] ; then
+                # check if the "true source id" is contained in the CVs, and copy its entry if so
+                true_source_id=${source_id%-${runid}}
+                check_CVs -q --src $true_source_id && alter_cmor_tabs cpCVent -s $source_id $true_source_id
+            fi
+
+            # check the updated CVs
+            check_CVs -q --src $source_id || source_still_not_present=1 
+            if (( source_still_not_present == 1 )) ; then
+                bail_msg="Unsupported source_id ---> ${source_id} <--- ! source_id must be contained in $src_id_file" 
+                bail_msg="${bail_msg} or be one of CanESM5-runid, or CanESM5-CanOE-runid. Note that if you provided"
+                bail_msg="${bail_msg} a unique experiment_id, then CanESM5 or CanESM5-CanOE are also valid."
+                bail "$bail_msg"
+            fi 
         fi
         if (( experiment_not_present == 1 )) ; then
-            alter_cmor_tabs CV --exp $experiment_id --jsonfile ${suppl_json_pth}/experiment.json
+            # check the updated CVs
+            check_CVs -q --src $experiment_id || experiment_still_not_present=1 
+            if (( experiment_still_not_present == 1 )) ; then
+                bail_msg="Your given experiment_id --> ${experiment_id} <--- is not contained in $exp_id_file!"
+                bail_msg="${bail_msg} Add an entry to the json file to allow for netcdf conversion!"
+                bail "$bail_msg"
+            fi
         fi
     fi
 
     # bail if user didn't pick supported activity or subexperiment, regardless if this is a CMIP run or not
-    (( activity_not_present == 1 ))      && bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
-    (( subexperiment_not_present == 1 )) && bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
+    check_CVs -q --act $activity_id || bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
+    check_CVs -q --subexp $subexperiment_id || bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
 
     #----------------------------------
     # determine branch time information
@@ -163,41 +188,37 @@
     git add $EXPTAB_FILENAME
     git commit -m "added experiment entry for $runid in $EXPTAB_FILENAME"
 
-    #------------------------------------------
-    # check if the user has added any variables
-    #------------------------------------------
-    user_var_file="$suppl_json_pth/user_vars.json"
-    if [[ -e "$user_var_file" ]]; then
-        
-        # check if there is a source_id directory in the CCCma variable table directory
-        vtabdir="$NCCONV_DIR/tables/variable_tables"
-        if [[ -d "${vtabdir}/${source_id}" ]] ; then
-            alter_cmor_tabs VAR $user_var_file $source_id -c $vtabdir 
+    #-----------------------------------------------------------------
+    # if desired, add cccma specific variables to the variable tables
+    #-----------------------------------------------------------------
+    cccma_var_file="$suppl_json_pth/cccma_vars.json"
+    if (( add_cccma_vars == 1 )) ; then
+        # if the given source_id is just an official source id with the runid attached, alter the "true source"
+        if [[ -z "$true_source_id" ]] ; then
+            vartab_source_id=$true_source_id
         else
-            # check if this source_id is a supported one with the runid added on
-            if [[ "$source_id" == *"-${runid}" ]] ; then
-                # remove the runid suffix and check if that dir exists
-                true_source_id=${source_id%-${runid}}
-                if [[ -d "${vtabdir}/${true_source_id}" ]] ; then
-                    alter_cmor_tabs VAR $user_var_file $true_source_id -c $vtabdir
-                else
-                    bail_msg="Could not find CCCma variable tables for $source_id or $true_source_id in $vtabdir!"
-                    bail $bail_msg
-                fi
-            else
-                bail_msg="Could not find CCCma variable tables for $source_id or $true_source_id in $vtabdir!"
-                bail $bail_msg
-            fi
+            vartab_source_id=$source_id
         fi
-        
-            
-        
+        alter_cmor_tabs add2vartabs $cccma_var_file $vartab_source_id -c $NCCONV_DIR/tables/variable_tables
 
+        # if this is an "official" run, commit changes in the variable table so pycmor with '--prod' flag
+        if (( CANESM_CMIP == 1 )) ; then
+            # update cmor table submodule
+            cd $NCCONV_DIR/cmor_tools/cmip6-cmor-tables
+            git checkout -b prod-${runid}
+            git add Tables/*
+            git commit -m "added CCCma variables to variable tables"
+
+            # update main repo
+            cd $NCCONV_DIR
+            git checkout -b prod-${runid}
+            git add tables/variable_tables/*
+            git add cmor_tools/cmip6-cmor-tables
+            git commit -m "added CCCma variables to variable tables"
+        fi
     fi
-
   fi
-
-  cd -
+  cd $WRK_DIR
 
 #=================
 #   run pycmor
@@ -212,7 +233,7 @@
   fi
   
   # build argument list
-  if (( CanESM_CMIP == 1 )) ; then
+  if (( CANESM_CMIP == 1 )) ; then
     pycmor_opts="--prod"
   fi
   pycmor_opts="${pycmor_opts} -L --exptable $ncconv_exptab -r $runid"
