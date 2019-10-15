@@ -70,9 +70,11 @@ fi
     [[ -z $source_id ]]             && bail "SOURCE ID MUST BE SET!"
     [[ -z $activity_id ]]           && bail "ACTIVITY ID MUST BE SET!"
     [[ -z $experiment_id ]]         && bail "EXPERIMENT ID MUST BE SET!"
-    [[ -z $subexperiment_id ]]      && bail "SUBEXPERIMENT ID MUST BE SET! ('none' is valid)"
     [[ -z $parent_runid ]]          && bail "PARENT RUNID MUST BE SET!"
     [[ -z $parent_branch_time ]]    && bail "PARENT BRANCH TIME MUST BE SET!"
+
+    # if subexperiment isn't set, set it to none
+    [[ -z $subexperiment_id ]] && subexperiment_id="none"
 
     #----------------------------------
     # determine branch time information
