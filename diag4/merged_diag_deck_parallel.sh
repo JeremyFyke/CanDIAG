@@ -40,12 +40,13 @@ for m in `seq $mon1m 1 $mon2` ; do
   cd $tmpdir
   model1="${uxxx}_${runid}_${year}_m${mon}_";
   flabel="${diag_uxxx}_${runid}_${year}_m${mon}_"
-  { merged_diag_deck.sh && status=$? || status=$? ; echo $status > exit_status_diag_${year}${mon} ; } &
+  { merged_diag_deck.sh && status=$? || status=$? ; echo $status > $wrkdir/exit_status_diag_${year}${mon} ; } &
 done
 wait
-
+cd $wrkdir
 # check that the exit status is 0 for all processes
 for f in exit_status_diag_* ; do
+  echo $f=`cat $f`
   if [ "`cat $f`" != "0" ] ; then
     echo "ERROR in merged_diag_deck_parallel.dk: $f = `cat $f`"
     exit 1
