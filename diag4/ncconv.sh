@@ -82,7 +82,7 @@
     check_CVs -q --src $source_id || source_not_present=1 
     check_CVs -q --exp $experiment_id || experiment_not_present=1
 
-    if (( CANESM_CMIP == 1 ));
+    if (( CANESM_CMIP == 1 )) ; then
       # source id and experiment id must be present
       (( source_not_present == 1 ))        && bail 'CANESM_CMIP == 1: $source_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
       (( experiment_not_present == 1 ))    && bail 'CANESM_CMIP == 1: $experiment_id MUST BE INCLUDED IN THE OFFICIAL CMOR CVs!'
