@@ -197,7 +197,7 @@
     cccma_var_file="$suppl_json_pth/cccma_vars.json"
     if (( add_cccma_vars == 1 )) ; then
       # if the given source_id is just an official source id with the runid attached, alter the "true source"
-      if [[ -z "$true_source_id" ]] ; then
+      if [[ -n "$true_source_id" ]] ; then
         vartab_source_id=$true_source_id
       else
         vartab_source_id=$source_id
