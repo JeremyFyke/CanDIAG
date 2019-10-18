@@ -124,7 +124,7 @@
       fi
       if (( experiment_not_present == 1 )) ; then
         # check the updated CVs
-        check_CVs -q --src $experiment_id --CV $CMOR_CV_FILE || experiment_still_not_present=1 
+        check_CVs -q --exp $experiment_id --CV $CMOR_CV_FILE || experiment_still_not_present=1 
         if (( experiment_still_not_present == 1 )) ; then
           bail_msg="Your given experiment_id --> ${experiment_id} <--- is not contained in $exp_id_file!"
           bail_msg="${bail_msg} Add an entry to the json file to allow for netcdf conversion!"
