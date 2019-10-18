@@ -77,10 +77,11 @@
     #------------
     # define location of the files containing CCCma variable, source ids, and experiment ids
     suppl_json_pth=${CCRNSRC}/CanESM/CONFIG/COMMON/ncconv_cccma_json_files
+    CMOR_CV_FILE=${WRK_DIR}/cmip6-cmor-tables/Tables/CMIP6_CV.json 
 
     # check for source id and experiment id
-    check_CVs -q --src $source_id || source_not_present=1 
-    check_CVs -q --exp $experiment_id || experiment_not_present=1
+    check_CVs -q --src $source_id --CV $CMOR_CV_FILE || source_not_present=1 
+    check_CVs -q --exp $experiment_id --CV $CMOR_CV_FILE || experiment_not_present=1
 
     if (( CANESM_CMIP == 1 )) ; then
       # source id and experiment id must be present
@@ -95,13 +96,13 @@
       fi
 
       # switch to development CVs
-      $(cd cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
+      $(cd ${WRK_DIR}/cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
 
       # add CCCma source and experiment ids to CV
       src_id_file=${suppl_json_pth}/cccma_source_ids.json
       exp_id_file=${suppl_json_pth}/cccma_experiments.json
-      alter_cmor_tabs add2cv --src $src_id_file
-      alter_cmor_tabs add2cv --exp $exp_id_file
+      alter_cmor_tabs add2cv --src $src_id_file --CV $CMOR_CV_FILE
+      alter_cmor_tabs add2cv --exp $exp_id_file --CV $CMOR_CV_FILE
 
       # confirm that users source id and experiment id are NOW both contained in the CVs
       if (( source_not_present == 1 )) ; then
@@ -109,11 +110,11 @@
         if [[ "$souce_id" == *"-${runid}" ]] ; then
           # check if the "true source id" is contained in the CVs, and copy its entry if so
           true_source_id=${source_id%-${runid}}
-          check_CVs -q --src $true_source_id && alter_cmor_tabs cpCVent -s $source_id $true_source_id
+          check_CVs -q --src $true_source_id --CV $CMOR_CV_FILE && alter_cmor_tabs cpCVent -s $source_id $true_source_id --CV $CMOR_CV_FILE 
         fi
 
         # check the updated CVs
-        check_CVs -q --src $source_id || source_still_not_present=1 
+        check_CVs -q --src $source_id --CV $CMOR_CV_FILE || source_still_not_present=1 
         if (( source_still_not_present == 1 )) ; then
           bail_msg="Unsupported source_id ---> ${source_id} <--- ! source_id must be contained in $src_id_file" 
           bail_msg="${bail_msg} or be one of CanESM5-runid, or CanESM5-CanOE-runid. Note that if you provided"
@@ -123,7 +124,7 @@
       fi
       if (( experiment_not_present == 1 )) ; then
         # check the updated CVs
-        check_CVs -q --src $experiment_id || experiment_still_not_present=1 
+        check_CVs -q --src $experiment_id --CV $CMOR_CV_FILE || experiment_still_not_present=1 
         if (( experiment_still_not_present == 1 )) ; then
           bail_msg="Your given experiment_id --> ${experiment_id} <--- is not contained in $exp_id_file!"
           bail_msg="${bail_msg} Add an entry to the json file to allow for netcdf conversion!"
@@ -133,8 +134,8 @@
     fi
 
     # bail if user didn't pick supported activity or subexperiment, regardless if this is a CMIP run or not
-    check_CVs -q --act $activity_id || bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
-    check_CVs -q --subexp $subexperiment_id || bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
+    check_CVs -q --act $activity_id --CV $CMOR_CV_FILE || bail "$activity_id is not a supported activity_id! See 'canesm.cfg'"
+    check_CVs -q --subexp $subexperiment_id --CV $CMOR_CV_FILE || bail "$subexperiment_id is not a supported subexperiment_id! See 'canesm.cfg'"
 
     #----------------------------------
     # determine branch time information
@@ -201,7 +202,7 @@
       else
         vartab_source_id=$source_id
       fi
-      alter_cmor_tabs add2vartabs $cccma_var_file $vartab_source_id -c $NCCONV_DIR/tables/variable_tables
+      alter_cmor_tabs add2vartabs $cccma_var_file $vartab_source_id -c $NCCONV_DIR/tables/variable_tables -C ${WRK_DIR}/cmip6-cmor-tables/Tables
 
       # if this is an "official" run, commit changes in the variable table so pycmor with '--prod' flag
       if (( CANESM_CMIP == 1 )) ; then
