@@ -107,7 +107,7 @@
       # confirm that users source id and experiment id are NOW both contained in the CVs
       if (( source_not_present == 1 )) ; then
         # check if the given source id has the runid appended to it, i.e. CanESM5-$runid
-        if [[ "$souce_id" == *"-${runid}" ]] ; then
+        if [[ "$source_id" == *"-${runid}" ]] ; then
           # check if the "true source id" is contained in the CVs, and copy its entry if so
           true_source_id=${source_id%-${runid}}
           check_CVs -q --src $true_source_id --CV $CMOR_CV_FILE && alter_cmor_tabs cpCVent -s $source_id $true_source_id --CV $CMOR_CV_FILE 
