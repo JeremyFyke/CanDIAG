@@ -179,7 +179,7 @@ fi
     mv pycmor-driver-log_* pycmor_driver_logs/
 
     # build file list
-    files2arch="output cmor_logs pycmor_logs pycmor_driver_logs"
+    files2arch="conv.log output cmor_logs pycmor_logs pycmor_driver_logs"
 
     # set archive project
     if [[ $shortermdir_tser == "on" ]] ; then
