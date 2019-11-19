@@ -51,11 +51,13 @@ fi
   [[ -d $EXPTAB_DIR ]] || git clone --branch master --single-branch $ncconv_exptab_repo $EXPTAB_DIR 
   cd $EXPTAB_DIR
 
-  # check if a branch has already been made for this runid
-  git show-ref --verify --quiet refs/heads/${runid} && BRANCH_EXISTS=1
+  # check if there is an entry for this runid
+  runids=$(awk '{print $2}' $EXPTAB_FILENAME)
+  RUNID_PAT='\b'$runid'\b'
+  [[ $runids =~ $RUNID_PAT ]] && ENTRY_EXISTS=1
 
   # if not, add branch with a new entry in the table
-  if (( BRANCH_EXISTS == 0 )) ; then
+  if (( ENTRY_EXISTS == 0 )) ; then
     
     #---------------------------
     # check for proper meta data
@@ -134,9 +136,6 @@ fi
 #=================
 #   run pycmor
 #=================
-  #-----------------------------------------------------------------------------------------------
-  # NOTE: we need to add some consideration to determine when the 'production' flag should be used
-  #-----------------------------------------------------------------------------------------------
   # check if user provided a list of tables to convert
   if [[ -n $ncconv_tabs2conv ]]; then
     # use user defined list
