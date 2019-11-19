@@ -101,11 +101,11 @@ fi
     fi
 
     # branch_time_in_child
-    BTIC_yr=${start_time%:*}
+    BTIC_yr=${run_start_time%:*}
     BTIC_yr=$(printf '%04d' "$BTIC_yr")         # pad to four digits
     # check if the user gave a month
-    if [[ $start_time == *:* ]]; then
-        BTIC_mnth=${start_time#*:}
+    if [[ $run_start_time == *:* ]]; then
+        BTIC_mnth=${run_start_time#*:}
         BTIC_mnth=$(printf '%02d' "$BTIC_mnth") # pad to two digits
     else
         # run mustve started from january
@@ -116,7 +116,7 @@ fi
     # build entry
     exptab_entry="| $runid | $activity_id | $source_id | $experiment_id | $subexperiment_id "
     exptab_entry=${exptab_entry}"| $variant_label | | $parent_runid | $branch_time_in_parent "
-    exptab_entry=${exptab_entry}"| $branch_time_in_child | ${start_time/:/m}:${stop_time/:/m} | $USER | hall${HALLN} | | |"
+    exptab_entry=${exptab_entry}"| $branch_time_in_child | ${run_start_time/:/m}:${run_stop_time/:/m} | $USER | hall${HALLN} | | |"
 
     # create new branch
     git checkout -b $runid
