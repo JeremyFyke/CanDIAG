@@ -43,7 +43,7 @@ fi
 #=========================================
 # set entry in experiments table if needed
 #=========================================
-  BRANCH_EXISTS=0
+  ENTRY_EXISTS=0
   EXPTAB_DIR=$(dirname $ncconv_exptab)
   EXPTAB_FILENAME=$(basename $ncconv_exptab)
 
