@@ -98,7 +98,7 @@
       fi
 
       # switch to development CVs
-      $(cd ${WRK_DIR}/cmip6-cmor-tables ; git checkout cccma-dev >> /dev/null)
+      $(cd ${WRK_DIR}/cmip6-cmor-tables ; git checkout cccma >> /dev/null)
 
       # add CCCma source and experiment ids to CV
       src_id_file=${suppl_json_pth}/cccma_source_ids.json
