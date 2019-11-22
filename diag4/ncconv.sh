@@ -38,7 +38,7 @@
 #===========================================================
 # set entry in experiments table, and alter CVs, if needed 
 #===========================================================
-  BRANCH_EXISTS=0
+  ENTRY_EXISTS=0
   EXPTAB_DIR=$(dirname $ncconv_exptab)
   EXPTAB_FILENAME=$(basename $ncconv_exptab)
 
@@ -46,12 +46,14 @@
   [[ -d $EXPTAB_DIR ]] || git clone --branch master --single-branch $ncconv_exptab_repo $EXPTAB_DIR 
   cd $EXPTAB_DIR
 
-  # check if a branch has already been made for this runid
-  git show-ref --verify --quiet refs/heads/${runid} && BRANCH_EXISTS=1
+  # check if there is an entry for this runid
+  runids=$(awk '{print $2}' $EXPTAB_FILENAME)
+  RUNID_PAT='\b'$runid'\b'
+  [[ $runids =~ $RUNID_PAT ]] && ENTRY_EXISTS=1
 
   # if not, check that meta data jives with CVs, adding to them if necessary, 
   #     and add run entry into experiment table
-  if (( BRANCH_EXISTS == 0 )) ; then
+  if (( ENTRY_EXISTS == 0 )) ; then
     #-------------------------------
     # check for necessary meta data
     #-------------------------------
