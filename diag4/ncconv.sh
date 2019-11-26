@@ -103,8 +103,10 @@
       # add CCCma source and experiment ids to CV
       src_id_file=${suppl_json_pth}/cccma_source_ids.json
       exp_id_file=${suppl_json_pth}/cccma_experiments.json
-      alter_cmor_tabs add2cv --src $src_id_file --CV $CMOR_CV_FILE
-      alter_cmor_tabs add2cv --exp $exp_id_file --CV $CMOR_CV_FILE
+      alter_cmor_tabs add2cv --src $src_id_file --CV $CMOR_CV_FILE || 
+        bail "Failed to add CCCma source information in $src_id_file to cmor CVs! Is the json syntax correct?"
+      alter_cmor_tabs add2cv --exp $exp_id_file --CV $CMOR_CV_FILE || 
+        bail "Failed to add CCCma experiment information in $exp_id_file to cmor CVs! Is the json syntax correct?"
 
       # confirm that users source id and experiment id are NOW both contained in the CVs
       if (( source_not_present == 1 )) ; then
@@ -204,7 +206,8 @@
       else
         vartab_source_id=$source_id
       fi
-      alter_cmor_tabs add2vartabs $cccma_var_file $vartab_source_id -c $NCCONV_DIR/tables/variable_tables -C ${WRK_DIR}/cmip6-cmor-tables/Tables
+      alter_cmor_tabs add2vartabs $cccma_var_file $vartab_source_id -c $NCCONV_DIR/tables/variable_tables -C ${WRK_DIR}/cmip6-cmor-tables/Tables ||
+        bail "Failed to add CCCma variables in $cccma_var_file to the CMOR tables! Is the json syntax correct?"
 
       # if this is an "official" run, commit changes in the variable table so pycmor with '--prod' flag
       if (( CANESM_CMIP == 1 )) ; then
