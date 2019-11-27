@@ -263,54 +263,16 @@
 #====================
 #   handle output
 #====================
+  output_dir=${RUNPATH}/nc_output
 
-  #---------------------------------
-  # dump output to tape, if desired
-  #---------------------------------
-  if (( with_dump_nc == 1 )) ; then
-    # bundle driver logs 
-    mkdir pycmor_driver_logs
-    mv pycmor-driver-log_* pycmor_driver_logs/
+  # store netcdf files
+  rsync -avz output/ $output_dir
 
-    # build file list
-    files2arch="conv.log output cmor_logs pycmor_logs pycmor_driver_logs"
-
-    # set archive project
-    if [[ $shortermdir_tser == "on" ]] ; then
-      hpcarchive_project=crd_short_term
-    else
-      hpcarchive_project=crd_cccma
-    fi
-
-    # archive
-    datestamp=$(date -u +%Y%j%H%M)
-    hpcarchive -g -p $hpcarchive_project -a $files2arch -c "nc_${runid}_${year}01_${year}12_${datestamp}"
-  fi
-
-  #------------------------------------------------------
-  # store output (or subset) to users RUNPATH, if desired
-  #------------------------------------------------------
-  if (( keep_nc_on_disk == 1 )) ; then
-    if [[ -n $keep_vartab_pairs ]] ; then 
-      # only store user defined subset of data, so delete those that aren't desired
-      
-      # create regex pattern for matching all the given var/table pairs
-      for vartab in $keep_vartab_pairs; do
-        file_prefix=${vartab/:/_}
-        PATTERN="${PATTERN} .*${file_prefix}.*"
-      done
-      # remove leading whitespace
-      PATTERN=$(echo $PATTERN | sed 's/^ *//')
-
-      # replace spaces between pattern list with 'or' syntax '\|'
-      PATTERN=${PATTERN/\* \./\*\\|\.}
-
-      # delete files that don't match the given pattern
-      find output/ -type f -not -regex "$PATTERN" -delete
-
-      # delete the resulting empty directories
-      find output/ -type d -empty -delete
-    fi
-
-    rsync -avz output/ ${RUNPATH}/nc_output
-  fi
+  # store logs
+  log_path="${output_dir}/conv_logs/${year}01_${year}12"
+  mkdir -p $log_dir
+  mv pycmor-driver-log_* $log_dir
+  tmp_file_list="conv.log cmor_logs pycmor_logs"
+  for f in $tmp_file_list; do
+    mv $f $log_dir/
+  done
