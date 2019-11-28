@@ -209,7 +209,7 @@
       alter_cmor_tabs add2vartabs $cccma_var_file $vartab_source_id -c $NCCONV_DIR/tables/variable_tables -C ${WRK_DIR}/cmip6-cmor-tables/Tables ||
         bail "Failed to add CCCma variables in $cccma_var_file to the CMOR tables! Is the json syntax correct?"
 
-      # if this is an "official" run, commit changes in the variable table so pycmor with '--prod' flag
+      # if this is an "official" run, commit changes in the variable table so pycmor can be ran with the '--prod' flag
       if (( CANESM_CMIP == 1 )) ; then
         # update cmor table submodule
         cd $NCCONV_DIR/cmor_tools/cmip6-cmor-tables
