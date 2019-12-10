@@ -59,6 +59,7 @@
     #-------------------------------
 
     # set overrides
+    [[ -n $override_source_id ]]        && source_id=$override_source_id
     [[ -n $override_activity_id ]]      && activity_id=$override_activity_id
     [[ -n $override_experiment_id ]]    && experiment_id=$override_experiment_id
     [[ -n $override_subexperiment_id ]] && subexperiment_id=$override_subexperiment_id
