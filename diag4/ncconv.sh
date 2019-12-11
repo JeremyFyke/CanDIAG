@@ -253,27 +253,33 @@
   # Note: the table list must be passed as a space delimited list, and thus must be within ""
   time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
 
-  # confirm that at least some netcdf files were produced
-  if [[ ! -d "output" ]] ; then
-    bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
-    bail_msg="${bail_msg} Set debug=on and check the logs produced in the conversion working directory"
-    bail_msg=" for additional information"
-    bail $bail_msg
-  fi
-
 #====================
 #   handle output
 #====================
   output_dir=${RUNPATH}/nc_output
 
-  # store netcdf files
-  rsync -avz output/ $output_dir
-
-  # store logs
-  log_path="${output_dir}/conv_logs/${year}01_${year}12"
+  # confirm that at least some netcdf files were produced
+  if [[ -d "output" ]] ; then
+    # output was successfully produced - store logs in output directory on RUNPATH
+    log_dir="${output_dir}/conv_logs/${year}01_${year}12"
+  else
+    # no output produced - store logs in .queue
+    log_dir="${HOME}/.queue/${runid}_netcdf-conv_logs_${year}01_${year}12_$(date -u +%Y%j%H%M)"
+  fi
+  
+  # store the logs in the proper directory
   mkdir -p $log_dir
   mv pycmor-driver-log_* $log_dir
   tmp_file_list="conv.log cmor_logs pycmor_logs"
   for f in $tmp_file_list; do
     mv $f $log_dir/
   done
+
+  # store netcdf files if any were produced, bail if not
+  if [[ -d "output" ]] ; then
+    rsync -avz output/ $output_dir
+  else
+    bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
+    bail_msg="${bail_msg} See the conversion logs at ${log_dir} for additional information."
+    bail $bail_msg
+  fi
