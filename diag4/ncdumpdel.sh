@@ -19,8 +19,8 @@ WRK_DIR=$(pwd)
 #===================================================
 chunk_start_year=$run_start_year
 chunk_start_month=$run_start_month
-chunk_end_year=$run_end_year
-chunk_end_month=$run_end_month
+chunk_end_year=$run_stop_year
+chunk_end_month=$run_stop_month
 
 #=============
 # Archive Data
@@ -59,7 +59,7 @@ if (( with_dump_nc == 1 )) ; then
     this_archive=${ncdf_uxxx}_${runid}_${chunk_start_year}${chunk_start_month}_${chunk_stop_year}${chunk_stop_month}_${now}
 
     # set hpcarchive flags
-    if [ "$shortermdir_ncdf" = "on" ] ; then
+    if [ "$shortermdir_netcdf" = "on" ] ; then
       hpcarchive_project=crd_short_term
     else
       hpcarchive_project=crd_cccma
