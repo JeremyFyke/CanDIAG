@@ -354,6 +354,9 @@ save ${model_rs}env ${model_rs}env
 ##############################################################
 # create and submit diagnostic job to frontend every 12 months,
 # or at the end of the run
+
+if [ $with_post_processing -eq 1 ] ; then
+
 if [ $run_start_month -eq 1 ] ; then
   diag_end_month=12
 else
@@ -436,6 +439,8 @@ if [ $status -ne 0 ] ; then
 fi
 
 fi # $current_month -eq $diag_end_month ...
+
+fi # $with_post_processing -eq 1
 
 end_of_script
 
