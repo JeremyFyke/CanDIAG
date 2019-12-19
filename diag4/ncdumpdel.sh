@@ -19,16 +19,16 @@ WRK_DIR=$(pwd)
 #===================================================
 chunk_start_year=$run_start_year
 chunk_start_month=$run_start_month
-chunk_end_year=$run_stop_year
-chunk_end_month=$run_stop_month
+chunk_stop_year=$run_stop_year
+chunk_stop_month=$run_stop_month
 
 #=============
 # Archive Data
 #=============
 nc_dir=${RUNPATH}/nc_output
-nc_file_pat='*'${chunk_start_year}'*'-${chunk_end_year}'*'
+nc_file_pat='*'${chunk_start_year}'*'-${chunk_stop_year}'*'
 fx_pat='.*_fx_.*\|.*_Ofx_.*\|.*_Efx_.*\|.*_AERfx_.*\|.*_IfxAnt_.*\|.*_IfxGre_.*'
-log_file_dir=${RUNPATH}/nc_output/conv_logs/${chunk_start_year}${chunk_start_month}_${chunk_end_year}${chunk_end_month}
+log_file_dir=${RUNPATH}/nc_output/conv_logs/${chunk_start_year}${chunk_start_month}_${chunk_stop_year}${chunk_stop_month}
 if (( with_dump_nc == 1 )) ; then
 
     # Setup files to be dumped
