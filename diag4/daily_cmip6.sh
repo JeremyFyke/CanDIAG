@@ -121,6 +121,7 @@
     echo "C*BINSML  $bins_isgg         1" > ic.binsml.isgg
     echo "C*BINSML  $bins_isbeg         1" > ic.binsml.isbeg
     echo "C*BINSML  $bins_istile         1" > ic.binsml.istile
+    echo "C*BINSML      1         1" > ic.binsml.istile1
 
 # ------------------------------------ access gs file
 
@@ -204,17 +205,51 @@
 #                                      tile-weighted surface temperature over land
         sellev gtt  gtt1  input=ic.sellev1
         sellev fare fare1 input=ic.sellev1
-        mlt gtt1 fare1 gts1
+	n1=`ggstat gtt1  | grep GRID | wc -l`
+	n2=`ggstat fare1 | grep GRID | wc -l`
+	if [ $n1 -gt $n2 ] ; then
+	  nbins=`expr $n1 / $n2`
+	  echo "          $nbins" | ccc bins gtt1 gtt1b
+	  ln fare1 fare1b
+          mlt gtt1b fare1b gts1b
+	elif [ $n2 -lt $n1 ] ; then
+	  nbins=`expr $n2 / $n1`
+	  echo "          $nbins" | ccc bins fare1 fare1b
+	  ln gtt1 gtt1b
+          mlt gtt1b fare1b gts1b
+	else
+	  cp ic.binsml.istile ic.binsml.istile1
+	  ln gtt1 gtt1b
+	  ln fare1 fare1b
+          mlt gtt1b fare1b gts1b
+	fi
 
 #                                      tile-weighted surface temperature over sea-ice
         echo "C*SELLEV      1    6" > ic.sellev6
         sellev gtt  gtt6  input=ic.sellev6
         sellev fare fare6 input=ic.sellev6
-        mlt gtt6 fare6 gts6
+	n1=`ggstat gtt6  | grep GRID | wc -l`
+	n2=`ggstat fare6 | grep GRID | wc -l`
+	if [ $n1 -gt $n2 ] ; then
+	  nbins=`expr $n1 / $n2`
+	  echo "          $nbins" | ccc bins gtt6 gtt6b
+	  ln fare6 fare6b
+          mlt gtt6b fare6b gts6b
+	elif [ $n2 -lt $n1 ] ; then
+	  nbins=`expr $n2 / $n1`
+	  echo "          $nbins" | ccc bins fare6 fare6b
+	  ln gtt6 gtt6b
+          mlt gtt6b fare6b gts6b
+	else
+	  cp ic.binsml.istile ic.binsml.istile1
+	  ln gtt6 gtt6b
+	  ln fare6 fare6b
+          mlt gtt6b fare6b gts6b
+	fi
 
 #                                      tile-weighted surface temperature over land and sea-ice
-        add gts1 gts6 gts16
-        add fare1 fare6 fare16
+        add gts1b gts6b gts16b
+        add fare1b fare6b fare16b
 
 #                                      bin daily
         vars=""
@@ -225,17 +260,17 @@
         done
 
         # daily mean of tile-weighted sea-ice & land surface temperature and tile fractions
-        for v in gts16 fare16 ; do
-          binsml $v $v.d input=ic.binsml.istile
+        for v in gts16b fare16b ; do
+          binsml $v $v.d input=ic.binsml.istile1
           mv $v.d $v
         done
         # normalize
-        div gts16 fare16 gts
+        div gts16b fare16b gts
         echo "C*NEWNAM    GTS" | ccc newnam gts gts.1 ; mv gts.1 gts
         vars="$vars gts"
 
         for v in sicn sic snw ; do
-          binsml $v $v.d input=ic.binsml.istile
+          binsml $v $v.d input=ic.binsml.istile1
           mv $v.d $v
           vars="$vars $v"
         done

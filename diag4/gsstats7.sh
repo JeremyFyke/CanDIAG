@@ -284,9 +284,14 @@
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
-     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TBND EA55 RKM RKH RKQ"
+     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
+#                                      select another set of variables (may not exist in older runs)
+    gsvars="TBND EA55 RKM RKH RKQ"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
 #                                      select another set of variables (does not exist in CMIP5)
     gsvars="EV55 EV11"
@@ -407,8 +412,12 @@
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
-            OFSG HSEA TBND EA55 RKM RKH RKQ \
+            OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ -s TBND ] ; then
+      statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
+    fi
 
     if [ -s EV55 ] ; then
       statsav EV55 EV11 new_gp new_xp $stat2nd
