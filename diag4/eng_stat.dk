@@ -88,9 +88,7 @@ ccc select npakgg FSO FSA FLA FSS  \
 
 #  ----------------------------------- try to select FSLO used with gcm15 onward
 #                                      in calculation of planetary albedo.
-    set +e
-ccc select npakgg FSLO
-    set -e
+ccc select npakgg FSLO || true
 #  ----------------------------------- create a zero field if FSLO does not exist.
     if [ ! -s FSLO ] ; then
      echo ' XLIN             0.        0.' > .xlin_input_card
@@ -101,9 +99,7 @@ ccc select npakgg FSLO
 ccc select npakgg BEG OBEG
 #  ----------------------------------- try to select RES and CBGO
 #                                      (for non-interactive ocean coupled runs only)
-    set +e
-ccc select npakgg RES CBGO
-    set -e
+ccc select npakgg RES CBGO || true
 #  ----------------------------------- set the switch if RES is not found
     nonint="on"
     if [ ! -s RES ] ; then

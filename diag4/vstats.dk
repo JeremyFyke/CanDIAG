@@ -4,68 +4,8 @@ jobname=vstat ; time=$stime ; memory=$memory1
 
 cat > Execute_Script <<end_of_script
 
-#   sk: re-write for new timavg/xsave, phase out xtrans.
-#
-#                  vstats              gjb,dl. jan 24/01 - sk.
-#   ---------------------------------- calculate v statistics
-#                                      and covariances with w.
-#
-
-      access v ${flabel}_gpv
-
-      dif v dvdt
-      timavg v tv vp tvp2
-
-      if [ "$wxstats" != on ]; then
-#   ---------------------------------- xsave
-         xsave new_gp tv dvdt tvp2 new.
-      else
-#   ---------------------------------- do calculations for w
-         access w  ${flabel}_gpw
-         timavg w  tw wp
-         timcov vp wp tvpwp
-#   ---------------------------------- xsave
-         xsave new_gp tv dvdt tvp2 tvpwp new.
-      fi
-      mv new. new_gp
-
-#   ---------------------------------- save results.
-      access oldgp ${flabel}gp
-      xjoin oldgp new_gp newgp
-      save newgp ${flabel}gp
-      delete oldgp
+. vstats.sh
 
 end_of_script
-
-cat > Input_Cards <<end_of_data
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-         DAYS      = $days
-         RUN       = $run
-         FLABEL    = $flabel
-         MODEL1    = $model1
-         T1        = $t1
-         T2        = $t2
-         T3        =      $t3
-         DELT      = $delt
-0 VSTATS ---------------------------------------------------------------- VSTATS
-if [ "$datatype" = "specsig" ]; then
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-DIFF          V $t1 $t2 $delt
-else
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-DIFF          V $t1 $t2 $delt       1.0
-fi
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-XSAVE.        V
-NEWNAM.
-XSAVE.        DV/DT
-NEWNAM.      V.
-XSAVE.        V"V"
-NEWNAM.    V"V"
-if [ "$wxstats" = on ]; then
-XSAVE.        V"W"
-NEWNAM.    V"W"
-fi
-end_of_data
 
 . endjcl.cdk

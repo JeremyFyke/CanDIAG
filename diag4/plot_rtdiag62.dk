@@ -1,6 +1,6 @@
 #deck plot_rtdiag62
 jobname=plot_rtdiag62; time=$stime ; memory=$memory1 ; 
-USRXBIN=/home/scrd101/bin_linux64_ar5 ;
+eval USRXBIN=/home/scrd101/bin_linux64_ar5 ;
 .  comjcl.cdk
 
 #  Cleaned by Slava on 26 Nov 2009
@@ -1279,9 +1279,7 @@ XFIND         OCEAN SFC TEMPERATURE NINO12 (K) (ANN  YEARS ${yearf1}-${yearl1})"
       while [ -n "$fields0" ] ; do
         fields1=`echo "$fields0" | cut -f1-80 -d' '`
         head -80 ic.xfind0 > ic.xfind1
-        set +e
-        xfind expt$expt $fields1 input=ic.xfind1
-        set -e
+        xfind expt$expt $fields1 input=ic.xfind1 || true
         fields0=`echo "$fields0" | cut -f81- -d' '`
         tail -n +81 ic.xfind0 > ic.xfind1 ; mv ic.xfind1 ic.xfind0
       done

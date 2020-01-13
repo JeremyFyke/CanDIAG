@@ -7,14 +7,14 @@
 #
 
 #                                      set the name for spltdir
-      spltdir=${splitdir:-"$CCRNTMP/tmp_${flabel}_${username}_npakgz"}
+      spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgz"}
 #
       if [ -d $spltdir -a "$splitfiles_gz" != 'off' -a \
             \( "$splitfiles" = 'on' -o "$splitfiles_gz" = 'on' \) ] ; then
 
 #                                      make symlink if $spltdir exists 
 #                                      and split mode is on
-        rm npakgz
+        rm -f npakgz
         ln -s $spltdir npakgz
 
       else
@@ -28,11 +28,11 @@
           echo "  TSTEP.                           YYYYMMDDHH       YYMMDDHH" > .tstep_input_card
           loopline=$loopline'
           tstep x$counter _x$counter input=.tstep_input_card
-          rm x${counter} .x${counter}_Link
+          rm -f x${counter} .x${counter}_Link
           mv _x$counter x$counter'
         fi
 #                                      access files by running the looper
-        rm x[1-9x]* .x[1-9]*_Link
+        rm -f x[1-9x]* .x[1-9]*_Link
 .       looper.cdk
 
         if [ \( "$splitfiles" = 'on' -o "$splitfiles_gz" = 'on' \) -a \
@@ -40,7 +40,7 @@
 #                                      split mode is on, split the files
 .         spltall.cdk
 #                                      create a symlink to spltdir
-          rm npakgz
+          rm -f npakgz
           ln -s $spltdir npakgz
           chmod -R a-w $spltdir
         else
@@ -48,6 +48,6 @@
 .         joinfil.cdk
           mv xall npakgz
         fi
-        rm x[1-9x]* .x[1-9]*_Link .tstep_input_card
+        rm -f x[1-9x]* .x[1-9]*_Link .tstep_input_card
       fi
 #   ....................................................................gzfiles

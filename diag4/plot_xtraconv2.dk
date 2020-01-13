@@ -1,4 +1,4 @@
-deck plot_xtraconv2
+Adeck plot_xtraconv2
 jobname=plot_xtraconv2; time=$stime ; memory=$memory1
 . comjcl.cdk
 

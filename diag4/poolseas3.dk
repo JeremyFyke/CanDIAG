@@ -66,11 +66,10 @@ cat > Execute_Script <<'end_of_script'
         fi
         pool_input_card=${pool_input_card}`echo "     $ml" | tail -6c`
         pool_files="$pool_files gg$n"
-	set +e
-	remnd=`expr $n % 14`
+	remnd=`expr $n % 14` || true
 #                                      select DATA DESCRIPTION records from gg1
 	if [ $n -eq 1 ] ; then
-	  xfind gg$n modinfo input=.modinfo_input_card
+	  xfind gg$n modinfo input=.modinfo_input_card || true
 	  if [ -s modinfo ] ; then 
 	    rm empty
 	    xsave empty modinfo xmodinfo input=.modinfo_input_card
@@ -82,7 +81,6 @@ cat > Execute_Script <<'end_of_script'
 #                                      strip off DATA DESCRIPTION records from gg?
 	xdelet gg$n .gg$n input=.modinfo_input_card
 	rm gg$n .gg${n}_Link ; mv .gg$n gg$n
-	set -e
 	if [ $remnd -eq 0 -o $n -eq $join ] ; then
 	  echo "$pool_input_card" >> .pool_input_card
 	  pool_input_card="          "

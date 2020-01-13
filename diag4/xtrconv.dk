@@ -3,62 +3,9 @@ jobname=xtrconv ; time=$gptime ; memory=$memory3
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
-#
-# Adjust for "SDCB" change to "CSCB".
-#                  xtrconv             KS - Jan 15/2007 - ML. ------xtrconv
-#   ---------------------------------- Compute diagnostic results for
-#                                      convection.
-#
-# -------------------------------------------------------------------------
-#
-.   ggfiles.cdk
-#
-#  ---------------------------------- select input fields.
-#
-ccc select npakgg BCD BCS TCD TCS  \
-                  PCPS SCMT DCMT ACMT \
-                  CAPE CINH CDCB CSCB
-ccc select npakgg SHRD SHRS LHRD LHRS \
-                  DMC SMC
-#
-#  ----------------------------------- compute and save statistics.
-#
-    statsav BCD  BCS  TCD  TCS  PCPS SCMT DCMT ACMT CAPE CINH CDCB \
-            CSCB SHRD SHRS LHRD LHRS DMC  SMC \
-            new_gp new_xp $stat2nd
-#
-    rm      BCD  BCS  TCD  TCS  PCPS SCMT DCMT ACMT CAPE CINH CDCB \
-            CSCB SHRD SHRS LHRD LHRS DMC  SMC
-      
-#  ----------------------------------- save results.
-    access oldgp ${flabel}gp
-    xjoin oldgp new_gp newgp
-    save newgp ${flabel}gp
-    delete oldgp
 
-    access oldxp ${flabel}xp
-    xjoin oldxp new_xp newxp
-    save newxp ${flabel}xp
-    delete oldxp
+. xtrconv.sh
 
 end_of_script
-
-cat > Input_Cards <<end_of_data
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-         DAYS      = $days
-         RUN       = $run
-         CNDBEL    = $flabel
-         MODEL1    = $model1
-         R1        = $r1
-         R2        = $r2
-         R3        =      $r3
-0 XTRCONV -------------------------------------------------------------- XTRCONV
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT          $r1 $r2 $r3         1    1       BCD  BCS  TCD  TCS
-SELECT     PCPS SCMT DCMT ACMT CAPE CINH CDCB CSCB
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT          $r1 $r2 $r3     -9001 1000      SHRD SHRS LHRD LHRS
-SELECT      DMC  SMC
-end_of_data
 
 . endjcl.cdk

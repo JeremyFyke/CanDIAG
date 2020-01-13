@@ -1,6 +1,6 @@
 #deck rtdiag68
 jobname=rtdiag68; time=$stime ; memory=$memory1 ; 
-USRXBIN=/home/scrd101/bin_linux64_ar5 ;
+eval USRXBIN=/home/scrd101/bin_linux64_ar5 ;
 . comjcl.cdk
 
 cat > Execute_Script <<'end_of_script'
@@ -222,9 +222,7 @@ pardef(){
     release cm01
     access  cm01 ${uxxx}_${runid}_${year}_m01_cm na
     if [ -s cm01 ] ; then
-      set +e
-      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME ECO2 CVEG FCOO" | ccc select cm01 eco2 cveg fcoo
-      set -e
+      echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME ECO2 CVEG FCOO" | ccc select cm01 eco2 cveg fcoo || true
       # ECO2 must exist for CarbA=on
       if [ -s eco2 ] ; then
         CarbA="on"
@@ -411,9 +409,7 @@ NEWNAM     YEAR" >> ic.xsave
 	while [ -n "$varlist0" ] ; do
 	  varlist1=`echo "$varlist0" | cut -f1-$nvarmax -d' '`
 	  GSVARS=`fmtselname $varlist1`
-	  set +e
-	  echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1
-	  set -e
+	  echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GSVARS" | ccc select gs${m} $varlist1 || true
 	  varlist0=`echo "$varlist0" | cut -f$nvarmaxp1- -d' '`
 	done
 #                                      rename variables
@@ -518,9 +514,7 @@ NEWNAM     YEAR" >> ic.xsave
         release ss${m}
         access  ss${m} ${uxxx}_${runid}_${year}_m${m}_ss
         SSVARS=`fmtselname $ssvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars || true
         for x in $ssvars ; do
           if [ -s $x ] ; then
             mv $x ss${x}${m}
@@ -532,9 +526,7 @@ NEWNAM     YEAR" >> ic.xsave
         release cm${m}
         access  cm${m} ${uxxx}_${runid}_${year}_m${m}_cm
         CMVARS=`fmtselname $cmvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$CMVARS" | ccc select cm${m} $cmvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$CMVARS" | ccc select cm${m} $cmvars || true
         for x in $cmvars ; do
           if [ -s $x ] ; then
             mv $x cm${x}${m}
@@ -546,9 +538,7 @@ NEWNAM     YEAR" >> ic.xsave
         release gz${m}
         access  gz${m} ${uxxx}_${runid}_${year}_m${m}_gz
         GZVARS=`fmtselname $gzvars`
-        set +e
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars
-        set -e
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$GZVARS" | ccc select gz${m} $gzvars || true
         for x in $gzvars ; do
           if [ -s $x ] ; then
             mv $x gz${x}${m}
@@ -4362,9 +4352,7 @@ NEWNAM     OPHY" >> ic.xsave_ann
         lev=1
         while [ $lev -le $gznlev ] ; do
         lev5=`echo $lev | awk '{printf "%05i", $0}'`
-	set +e
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-	set -e
+        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev || true
 	if [ ! -s gzann$lev ] ; then
 	  break
 	fi
@@ -4407,9 +4395,7 @@ NEWNAM     OZOO" >> ic.xsave_ann
         lev=1
         while [ $lev -le $gznlev ] ; do
         lev5=`echo $lev | awk '{printf "%05i", $0}'`
-	set +e
-        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev
-	set -e
+        echo "C*RCOPY        $lev5     $lev5" | ccc rcopy gzann gzann$lev || true
 	if [ ! -s gzann$lev ] ; then
 	  break
 	fi
@@ -5226,9 +5212,7 @@ NEWNAM     ECO2" | ccc xsave newrtd gtgsVI${iCO2}dif1.1 gtcmECO2day1.1 newrtd1 ;
     if [ "$keep_old_rtdiag" != "on" ] ; then
       release old
       access  old $rtdfileo na nocp
-      set +e
-      delete old na
-      set -e
+      delete  old na || true
     fi
 
 # ************************************ transfer to Victoria

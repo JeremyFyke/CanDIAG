@@ -18,15 +18,25 @@
           mkdir -m 755 $spltdir
           cd    $spltdir
 #                                      create symlinks and command line for spltall
-	  j=1
-	  spltarg=""
-	  while [ $j -le $join ] ; do
-	    ln -s $wrkdir/x$j .x$j
-	    spltarg="$spltarg .x$j"
-	    j=`expr $j + 1`
-	  done
-          spltall $spltarg && SpltXit=$? || SpltXit=$? 
-          rm .x[0-9]*
+          j=1
+          spltarg=""
+          while [ $j -le $join ] ; do
+            ln -s $wrkdir/x$j .x$j
+            spltarg="$spltarg .x$j"
+            j=`expr $j + 1`
+          done
+          ntrymax=10
+          ntry=1
+          while [ $ntry -le $ntrymax ] ; do
+            spltall $spltarg && SpltXit=$? || SpltXit=$?
+            echo SpltXit=$SpltXit
+            if [ "$SpltXit" -eq 0 ] ; then
+              break
+            fi
+            sleep 5
+            ntry=`expr $ntry + 1`
+          done
+          rm -f .x[0-9]*
           cd $wrkdir
           if [ "$SpltXit" -ne 0 ] ; then
            echo " *** Error in spltall.cdk: Failure in spltall program call ***"

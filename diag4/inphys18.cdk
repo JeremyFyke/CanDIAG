@@ -98,7 +98,7 @@ access spphis $mtnfile
 access mask $maskfile
 access sub $subfle
 access soci_in $soci
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Run look-up table program on high-res veg data.
 
 $XCPRFX lpcrev2 veg fcan lnz0 avw aiw lamax lamin cmass zroot gc licn

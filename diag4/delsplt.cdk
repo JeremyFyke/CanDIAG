@@ -5,23 +5,23 @@
 #                                      splitted variables.
 
 #                                      delete splitted directories
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npakgg ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npakgg
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npakgg
+     if [ -d $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg ] ; then
+       chmod -R u+w $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg
+       rm -rf $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg
      fi
 
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaksp ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaksp
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaksp
+     if [ -d $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp ] ; then
+       chmod -R u+w $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp
+       rm -rf $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp
      fi
 
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktm ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktm
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktm
+     if [ -d $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktm ] ; then
+       chmod -R u+w $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktm
+       rm -rf $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktm
      fi
 
-     if [ -d $CCRNTMP/tmp_${flabel}_${username}_npaktd ] ; then
-       chmod -R u+w $CCRNTMP/tmp_${flabel}_${username}_npaktd
-       rm -rf $CCRNTMP/tmp_${flabel}_${username}_npaktd
+     if [ -d $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktd ] ; then
+       chmod -R u+w $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktd
+       rm -rf $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktd
      fi
 #   ...................................................................delsplt

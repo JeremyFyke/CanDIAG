@@ -12,17 +12,4 @@ cat > Execute_Script <<end_of_script
 
 end_of_script
 
-cat > Input_Cards <<end_of_data
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-         DAYS      = $days
-         RUN       = $run
-         FLABEL    = $flabel
-         MODEL1    = $model1
-         T1        = $t1
-         T2        = $t2
-         T3        =      $t3
-         DELT      = $delt
-0 SPLTDEL -------------------------------------------------------------- SPLTDEL
-end_of_data
-
 . endjcl.cdk

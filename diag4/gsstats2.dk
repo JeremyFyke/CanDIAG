@@ -4,7 +4,6 @@ jobname=gsstats2 ; time=$gptime ; memory=$memory3
 
 cat > Execute_Script <<'end_of_script'
 
-# Added set +e and set -e around ... ccc select npakgg $gsvars,
 # so that if FDLC does not exist, compute it diagnostically, Duo, 16/08/10
 # sk: select FDLC from gs file instead of computing it diagnostically
 #                  gsstats2            sk - Nov 16/11 - dy
@@ -246,16 +245,12 @@ cat > Execute_Script <<'end_of_script'
      FSO FSA FLA FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSTC FSGC FLTC FLGC \
      BEG OBEG ST STMX STMN"
     GSVARS=`fmtselname $gsvars`
-    set +e
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
-    set -e
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
     
 #                                      variables that are not always available
     gsvars_opt="SRH SRHN SRHX FMI SWA SWX SWXU SWXV SWMX FSSC CLDO FSLO RES CBGO PWM QHM QFM QTM FSDC OFSG"
     GSVARS_OPT=`fmtselname $gsvars_opt`
-    set +e
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS_OPT" | ccc select npakgg $gsvars_opt
-    set -e
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS_OPT" | ccc select npakgg $gsvars_opt || true
 #                                      check for optional variables
     OPT=""
     for v in $gsvars_opt ; do

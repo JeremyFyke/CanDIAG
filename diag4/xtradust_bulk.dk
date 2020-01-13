@@ -4,60 +4,8 @@ jobname=xtradust_bulk ; time=$gptime ; memory=$memory3
 
 cat > Execute_Script <<'end_of_script'
 
-#                  xtradust_bulk       Y.PENG - Apr 30/12
-#   ---------------------------------- DUST RELATED ARRAY
-#                                      surface properties
-#                                      dust wind speed
-#                                      dust emission fluxes
-#
-
-.     ggfiles.cdk
-#   ----------------------------------
-#                                      surface properties
-ccc   select npakgg GUST VGFR SMFR ZSPD 
-#                                      dust wind speed 
-ccc   select npakgg DUWD DUST DUTH USMK
-#                                      dust emission fluxes
-ccc   select npakgg FALL FA10  FA2  FA1
-#
-      rm -f npakgg .npakgg_Link
-
-#  ---------------------------------- Compute and save statistics.
-      statsav GUST VGFR SMFR ZSPD DUWD DUST DUTH USMK \
-              FALL FA10 FA2  FA1  \
-              new_gp new_xp $stat2nd
-
-#   ---------------------------------- save results.
-      access oldgp ${flabel}gp
-      xjoin oldgp new_gp newgp
-      save newgp ${flabel}gp
-      delete oldgp
-
-      if [ "$rcm" != "on" ] ; then
-      access oldxp ${flabel}xp
-      xjoin oldxp new_xp newxp
-      save newxp ${flabel}xp
-      delete oldxp
-      fi
+. xtradust_bulk.sh
 
 end_of_script
-
-cat > Input_Cards <<end_of_data
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-         DAYS      = $days
-         RUN       = $run
-         FLABEL    = $flabel
-         MODEL1    = $model1
-         T1        = $t1
-         T2        = $t2
-         T3        =      $t3
-0 XTRADUST_BULK -------------------------------------------------- XTRADUST_BULK
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME GUST VGFR SMFR ZSPD
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME DUWD DUST DUTH USMK
-+   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
-SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME FALL FA10  FA2  FA1
-end_of_data
 
 . endjcl.cdk

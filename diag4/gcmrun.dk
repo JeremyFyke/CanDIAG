@@ -14,13 +14,13 @@ strict_check $flgs $runid model-run-${event_year}m${event_mon}
 #-----------------------------------
 
 pakrs=${pakrs:='pakrs2'}
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 #  --------------------------------- Access executables,etc
 
-access AN   ${start}an  nocp=off
+# access AN   ${start}an  nocp=off
 access GCM  ${start}ab  nocp=off
 access PAR  ${start}par nocp=off
 
@@ -272,9 +272,9 @@ for month_counter in `seq $nruns -1 1` ; do
 
   #  ------------------------------- Save static files
 
-  ln AN   AN_SAVE
-  save    AN_SAVE ${model_rs}an
-  release AN_SAVE
+  # ln AN   AN_SAVE
+  # save    AN_SAVE ${model_rs}an
+  # release AN_SAVE
 
   cp PAR  PARSAVE
   save    PARSAVE ${model_rs}par
@@ -354,6 +354,9 @@ save ${model_rs}env ${model_rs}env
 ##############################################################
 # create and submit diagnostic job to frontend every 12 months,
 # or at the end of the run
+
+if [ $with_post_processing -eq 1 ] ; then
+
 if [ $run_start_month -eq 1 ] ; then
   diag_end_month=12
 else
@@ -393,34 +396,41 @@ chmod +x $fout
 # the resulting diag job is saved in
 fdiag="${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}_diag_job"
 
-# checks if the job is being updated
-ntrymax=10
-for n in `seq 1 1 $ntrymax` ; do
-  if [ -f "$HOME/.queue/.crawork/.${runid}_${diagjob_sfx}_string_updtng" ] ; then
-    sleep 5
+flist="$fout"
+if [ -s $fdiag ] ; then
+  # diagnostic string is not empty - submit or append to the existing string in .crawork
+
+  # checks if the job is being updated
+  ntrymax=10
+  for n in `seq 1 1 $ntrymax` ; do
+    if [ -f "$HOME/.queue/.crawork/.${runid}_${diagjob_sfx}_string_updtng" ] ; then
+      sleep 5
+    else
+      break
+    fi
+    if [ $n -eq $ntrymax ] ; then
+      abort='abort'
+      exit 1
+    fi
+  done
+  if [ -s "$HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string" ] ; then
+    # append job to the existing string
+    cat $fdiag >> $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
   else
-    break
+    # submit diag job to FE
+    dest=`echo $CMCFEDEST | cut -f2 -d'-'`
+    ssh $dest "cd $WRK_DIR ; . env_setup_file ; rsub mdest=$dest $fdiag" && status=$? || status=$?
+    echo status=$status
+    if [ $status -ne 0 ] ; then
+      # failed to submit. Copy to crawork
+      cp $fdiag $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
+    fi
   fi
-  if [ $n -eq $ntrymax ] ; then
-    abort='abort'
-    exit 1
-  fi
-done
-# submit diag job to FE
-if [ -s "$HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string" ] ; then
-  cat $fdiag >> $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
-else
-  dest=`echo $CMCFEDEST | cut -f2 -d'-'`
-  ssh $dest "cd $WRK_DIR ; . env_setup_file ; rsub mdest=$dest $fdiag" && status=$? || status=$?
-  echo status=$status
-  if [ $status -ne 0 ] ; then
-    # failed to submit. Copy to crawork
-    cp $fdiag $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
-  fi
-fi
+  flist="$flist $fdiag"
+fi # -s $fdiag
 
 # move jobs to post_jobs subdirectory
-mv $fout $fdiag $CCRNSRC/post_jobs/. && status=$? || status=$?
+mv $flist $CCRNSRC/post_jobs/. && status=$? || status=$?
 echo status=$status
 if [ $status -ne 0 ] ; then
   # failed to move
@@ -429,6 +439,8 @@ if [ $status -ne 0 ] ; then
 fi
 
 fi # $current_month -eq $diag_end_month ...
+
+fi # $with_post_processing -eq 1
 
 end_of_script
 

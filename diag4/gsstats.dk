@@ -225,9 +225,7 @@ echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME  CLD TACN  CLW  CIC
 
 #                                      try to select CLDO (gcm16+)
 
-    set +e
-echo "SELECT          $t1 $t2 $t3         1    1      CLDO" | ccc select npakgg CLDO
-    set -e
+echo "SELECT          $t1 $t2 $t3         1    1      CLDO" | ccc select npakgg CLDO || true
 
 #                                      test for CLDO
 
@@ -281,9 +279,7 @@ echo "SELECT          $t1 $t2 $t3         1    1        ST STMX STMN" | ccc sele
 
 #                                      try to select FSLO used with gcm15 onward
 #                                      in calculation of planetary albedo.
-    set +e
-echo "SELECT          $r1 $r2 $r3         1    1      FSLO" | ccc select npakgg FSLO
-    set -e
+echo "SELECT          $r1 $r2 $r3         1    1      FSLO" | ccc select npakgg FSLO || true
 
 #                                      create a zero field if FSLO does not exist.
 
@@ -295,9 +291,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      FSLO" | ccc select npakgg 
 
 #                                      try to select RES and CBGO
 #                                      (for non-interactive ocean coupled runs only)
-    set +e
-echo "SELECT          $g1 $g2 $g3         1    1       RES CBGO" | ccc select npakgg RES CBGO
-    set -e
+echo "SELECT          $g1 $g2 $g3         1    1       RES CBGO" | ccc select npakgg RES CBGO || true
 
 #                                      test for RES
 

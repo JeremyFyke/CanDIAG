@@ -22,6 +22,10 @@ cat > Execute_Script <<'end_of_script'
        mscan='eccc-ppp1'
       elif [ "$OS" = 'Linux' -a \( "$morigin" = 'ppp2' -o "$morigin" = 'brooks' \) ] ; then
        mscan='eccc-ppp2'
+      elif [ "$OS" = 'Linux' -a \( "$morigin" = 'ppp3' -o "$morigin" = 'banting' \) ] ; then
+       mscan='eccc-ppp3'
+      elif [ "$OS" = 'Linux' -a \( "$morigin" = 'ppp4' -o "$morigin" = 'daley' \) ] ; then
+       mscan='eccc-ppp4'
       else
        mscan=${CMCFEDEST:='eccc-ppp2'}
       fi

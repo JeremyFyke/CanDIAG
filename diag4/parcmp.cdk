@@ -20,9 +20,9 @@
 
 if [ ! -s "PARC" -a -s "modinfo" ] ; then
 
-  rm parcmp_REST parcmp_PARM PARC
+  rm -f parcmp_REST parcmp_PARM PARC
   separmc modinfo parcmp_REST parcmp_PARM PARC
-  rm parcmp_REST parcmp_PARM
+  rm -f parcmp_REST parcmp_PARM
 
 fi
 
