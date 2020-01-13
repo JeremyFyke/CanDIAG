@@ -17,10 +17,10 @@ WRK_DIR=$(pwd)
 #   - Specifically once we no longer rely on cccjob and we can
 #     use more logical variables
 #===================================================
-chunk_start_year=$run_start_year
-chunk_start_month=$run_start_month
-chunk_stop_year=$run_stop_year
-chunk_stop_month=$run_stop_month
+chunk_start_year=$previous_year
+chunk_start_month=$previous_month
+chunk_stop_year=$current_year
+chunk_stop_month=$current_month
 
 #=============
 # Archive Data
@@ -59,7 +59,7 @@ if (( with_dump_nc == 1 )) ; then
     this_archive=${ncdf_uxxx}_${runid}_${chunk_start_year}${chunk_start_month}_${chunk_stop_year}${chunk_stop_month}_${now}
 
     # set hpcarchive flags
-    if [ "$shortermdir_netcdf" = "on" ] ; then
+    if [ "$canesm_dump_nc_short_term" = "on" ] ; then
       hpcarchive_project=crd_short_term
     else
       hpcarchive_project=crd_cccma
@@ -71,7 +71,23 @@ if (( with_dump_nc == 1 )) ; then
       hcparchive_checksum_arg=""
     fi
 
-    hpcarchive ${hcparchive_checksum_arg} -v -g -p ${hpcarchive_project} -a ${files2arch} -c ${this_archive}
+    # try archiving several times
+    ntrymax=10
+    ntry=1
+    while [ $ntry -le $ntrymax ] ; do
+      status=""
+      hpcarchive ${hcparchive_checksum_arg} -v -g -p ${hpcarchive_project} -a ${files2arch} -c ${this_archive} || status="failed"
+      echo status=$status
+      if [ "$status" = "" ] ; then
+        break
+      fi
+      # unsuccessful archival - sleep a bit and try again.
+      sleep 60
+      ntry=`expr $ntry + 1`
+    done
+    if [ "$status" != "" ] ; then
+      exit 1
+    fi
 fi
 
 #==========================================
