@@ -28,6 +28,7 @@ chunk_stop_month=$current_month
 nc_dir=${RUNPATH}/nc_output
 nc_file_pat='*_'${chunk_start_year}'*'-${chunk_stop_year}'*'
 fx_pat='.*_fx_.*\|.*_Ofx_.*\|.*_Efx_.*\|.*_AERfx_.*\|.*_IfxAnt_.*\|.*_IfxGre_.*'
+TO_DEPRECATE_3hr_pat="*_"${chunk_start_year}'*'-$((chunk_stop_year+1))'01*'
 log_file_dir=${RUNPATH}/nc_output/conv_logs/${chunk_start_year}${chunk_start_month}_${chunk_stop_year}${chunk_stop_month}
 if (( with_dump_nc == 1 )) ; then
 
@@ -43,7 +44,7 @@ if (( with_dump_nc == 1 )) ; then
 
     # EDGE CASE EXCEPTION - to be deprecated if fixed in agcm code
     # 3hr files that have had end dates that land just beyond the chunk end dates
-    # ************ TO DO *************
+    find $nc_dir -name "$TO_DEPRECATE_3hr_pat" -exec cp -p --parents \{\} output \;
 
     files2arch="output"
     # check if logs exists and archive them if they do
@@ -120,7 +121,7 @@ if (( with_del_nc == 1 )) ; then
 
         # EDGE CASE EXCEPTION - to be deprecated if fixed in agcm code
         # 3hr files that have had end dates that land just beyond the chunk end dates
-        # ************ TO DO *************
+        find $nc_dir -name "$TO_DEPRECATE_3hr_pat" -not -regex "$PATTERN" -delete
     else
         # delete files for the given year
         #--------------------------------
@@ -130,7 +131,7 @@ if (( with_del_nc == 1 )) ; then
         find $nc_dir -regex "$fx_pat" -delete
         # EDGE CASE EXCEPTION - to be deprecated if fixed in agcm code
         # 3hr files that have had end dates that land just beyond the chunk end dates
-        # ************ TO DO *************
+        find $nc_dir -name "$TO_DEPRECATE_3hr_pat" -delete
     fi
 
     # if log files exist, delete
