@@ -26,7 +26,7 @@ chunk_stop_month=$current_month
 # Archive Data
 #=============
 nc_dir=${RUNPATH}/nc_output
-nc_file_pat='*'${chunk_start_year}'*'-${chunk_stop_year}'*'
+nc_file_pat='*_'${chunk_start_year}'*'-${chunk_stop_year}'*'
 fx_pat='.*_fx_.*\|.*_Ofx_.*\|.*_Efx_.*\|.*_AERfx_.*\|.*_IfxAnt_.*\|.*_IfxGre_.*'
 log_file_dir=${RUNPATH}/nc_output/conv_logs/${chunk_start_year}${chunk_start_month}_${chunk_stop_year}${chunk_stop_month}
 if (( with_dump_nc == 1 )) ; then
@@ -49,7 +49,7 @@ if (( with_dump_nc == 1 )) ; then
     # check if logs exists and archive them if they do
     if [[ -d $log_file_dir ]] ; then
         cp -r $log_file_dir log_files
-        file2arch="${files2arch} log_files"
+        files2arch="${files2arch} log_files"
     fi
 
     # Archive
