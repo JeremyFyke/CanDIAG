@@ -319,7 +319,7 @@
 # ------------------------------------ xsave
         if [ "${vars_all}" != '' ] ; then
           vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-          rm old
+          rm -f old
           while [ -n "$vars0" ] ; do
             vars1=`echo "$vars0" | cut -f1-80 -d' '`
             head -160 ic.xsave > ic.xsave1
@@ -369,7 +369,7 @@
 # ------------------------------------ xsave
         if [ "${vars_all}" != '' ] ; then
           vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-          rm old
+          rm -f old
           while [ -n "$vars0" ] ; do
             vars1=`echo "$vars0" | cut -f1-80 -d' '`
             head -160 ic.xsave > ic.xsave1

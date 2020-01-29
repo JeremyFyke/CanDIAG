@@ -355,7 +355,7 @@ if [ "$RF_SCENARIO" = "VOL" -o "$RF_SCENARIO" = "TEST" ] ; then
 # Save the variables to the 6-hourly file
 # ------------------------------------ xsave
    vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-   rm old
+   rm -f old
    while [ -n "$vars0" ] ; do
      vars1=`echo "$vars0" | cut -f1-80 -d' '`
      head -160 ic.xsave.6h > ic.xsave1
