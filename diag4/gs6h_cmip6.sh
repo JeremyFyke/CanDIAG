@@ -21,7 +21,7 @@
 #                                      sampled 6-hourly data on model levels
 #                                      requires gssave=on
       # 3D sigma levels
-      gsvars="ps gsq gst gsu gsv"
+      gsvars="ps gsq gst gsu gsv gsz"
       rm -f ic.xsave.gs
       for v in $gsvars ; do
         if [ "$v" = "gsq" ] ; then
@@ -32,6 +32,8 @@
           V="U"
         elif [ "$v" = "gsv" ] ; then
           V="V"
+        elif [ "$v" = "gsv" ] ; then
+          V="PHI"
         elif [ "$v" = "ps" -o "$v" = "gsps" ] ; then
           V="PS"
         fi
