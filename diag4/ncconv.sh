@@ -73,7 +73,8 @@
     log_dir="${HOME}/.queue/${runid}_netcdf-conv_logs_${year}01_${year}12_$(date -u +%Y%j%H%M)"
   fi
   
-  # store the logs in the proper directory
+  # store the logs in the proper directory, cleaning old copies if necessary
+  [[ -d $log_dir ]] && rm -rf $log_dir
   mkdir -p $log_dir
   mv pycmor-driver-log_* $log_dir
   tmp_file_list="conv.log cmor_logs pycmor_logs"
