@@ -542,7 +542,7 @@
 
 # Special case for MSTZ since number of levels breaks the select code
         echo "C*SELECT   STEP         0 999999999    1     -9001   99 NAME MSTZ" | ccc select npakgg mst1 || true
-        echo "C*SELECT   STEP         0 999999999    1       10099999 NAME MSTZ" | ccc select npakgg mst2
+        echo "C*SELECT   STEP         0 999999999    1       10099999 NAME MSTZ" | ccc select npakgg mst2 || true
 
         vars="mst1 mst2"
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
@@ -566,7 +566,7 @@
 # ------------------------------------ xsave
         if [ "${vars_all}" != '' ] ; then
           vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-          rm old
+          rm -f old
           while [ -n "$vars0" ] ; do
             vars1=`echo "$vars0" | cut -f1-80 -d' '`
             head -160 ic.xsave > ic.xsave1
@@ -621,7 +621,7 @@
 # ------------------------------------ xsave
         if [ "${vars_all}" != '' ] ; then
           vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-          rm old
+          rm -f old
           while [ -n "$vars0" ] ; do
             vars1=`echo "$vars0" | cut -f1-80 -d' '`
             head -160 ic.xsave > ic.xsave1

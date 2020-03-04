@@ -258,7 +258,7 @@ C-----------------------------------------------------------------------
      1        /' GMT=',F10.3,',  MOIST=',A4)
  6022 FORMAT (' SREF=',E12.4,', SPOW=',F10.3)
  6023 FORMAT (10X,'  IHYD=',I4)
- 6024 FORMAT (10X,'NTLD=',I5,', NTLK=',I5,', NTWT=',I5,')
+ 6024 FORMAT (10X,'NTLD=',I5,', NTLK=',I5,', NTWT=',I5)
  6030 FORMAT('0NO POINTS FOUND WITHIN GRID SQUARE CENTRED AT (',I3,',',
      1       I3,')')
       END
