@@ -235,6 +235,8 @@ for month_counter in `seq $nruns -1 1` ; do
   cat prunsc
   ./prunsc && model_status=$? || model_status=$?
   echo model_status=$model_status
+  save final.state final.state || echo "no final.state file"
+  save oe00000 oe00000
 
   #  ------------------------------- Collect output
   #
