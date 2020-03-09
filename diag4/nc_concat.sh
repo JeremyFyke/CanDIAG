@@ -1,11 +1,14 @@
 #!/bin/bash
 # Concatenate CMORized netcdf data (typically done at the end of a simulation)
 
-#====
-# HANDLE YEARS
-#====
-#populate start_time and stop_time
+#====================================
+# Get run years from experiment table
+#====================================
 
+
+#========================================
+# Determine list of tables to concatenate
+#========================================
 # get cimp6 directory structure down to variant number
 ncout="$RUNPATH/nc_output"
 cd $ncout
