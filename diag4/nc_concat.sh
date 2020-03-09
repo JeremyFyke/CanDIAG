@@ -4,7 +4,32 @@
 #====================================
 # Get run years from experiment table
 #====================================
+# Determine index of Run start:stop year column
+START_STOP_HEADING="NC start:stop year"
 
+# -- Turn headings into bash array, loop through it, looking for $START_STOP_HEADING
+IFS='|' read -ra HEADINGS <<< "$(head -n 1 $ncconv_exptab)"
+for i in "${!HEADINGS[@]}"; do
+    # trim leading and trailing white space 
+    HEADING=$( echo ${HEADINGS[$i]} | awk '{$1=$1;print}')
+
+    # store index and break from loop if found
+    if [[ $HEADING == $START_STOP_HEADING ]]; then
+        START_STOP_IND=$i
+        break
+    fi
+done
+
+# extract entry from experiment table and populate into array
+# -- Pattern ensures to only match rows with the FULL runid in the first column
+RUNID_ENTRY=$(cat $ncconv_exptab | grep "^\s*|\s*${runid}\b")
+IFS='|' read -ra RUNID_ENTRY_ARRAY <<< "$RUNID_ENTRY"
+
+# export start_time and stop_time into the environment to be used by
+# ncat.var
+START_STOP_ENTRY=${RUNID_ENTRY_ARRAY[$START_STOP_IND]}
+export start_time=${START_STOP_ENTRY%%:*}
+export stop_time=${START_STOP_ENTRY##*:}
 
 #========================================
 # Determine list of tables to concatenate
@@ -24,7 +49,9 @@ for ctab in Ofx fx CFsubhr 6hrLev ; do
   ctablist=$(echo ${ctablist} | sed "s/${ctab} / /")
 done
 
-# loop over all cmor tables, putting the concatenation for each one in the background
+#==========================================================================================
+# Loop over all cmor tables, putting the concatenation for each variable in the background
+#==========================================================================================
 for ctab in $ctablist; do
   cd $dircmip6/$ctab
   # get variable list in the directory
