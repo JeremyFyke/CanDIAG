@@ -45,25 +45,26 @@ dircmip6=${ncout}/$(find CMIP6 -maxdepth 5 -mindepth 5 -type d)
 cd $dircmip6
 [[ $ctablist ]] || ctablist=$(ls )
 
-# Do not concatenate fixed tables
-# Sub-daily tables need to be tested for different time stamps
-for ctab in Ofx fx Oclim CFsubhr 6hrLev ; do
-  ctablist=$(echo ${ctablist} | sed "s/${ctab}//")
+# remove some tables from the concatenation list
+#   - fixed and climatology tables are ignored for obvious reasons
+#   - subdaily frequencies are not functional at the moment
+do_not_concat_list="Ofx fx Oclim CFsubhr 6hrLev"
+for ctab in $do_not_concat_list ; do
+    ctablist=$(echo ${ctablist} | sed "s/${ctab}//")
 done
 
-#==========================================================================================
-# Loop over all cmor tables, putting the concatenation for each variable in the background
-#==========================================================================================
+#===================================================================================================
+# Loop over all (desired) cmor tables, putting the concatenation for each variable in the background
+#===================================================================================================
 for ctab in $ctablist; do
-  cd $dircmip6/$ctab
-  # get variable list in the directory
-  [[ $varslist ]] || varslist=$(ls )
+    cd $dircmip6/$ctab
+    # get variable list in the directory
+    varslist=$(ls )
 
-  # loop over all variables and do the concatenation
-  for var in $varslist ; do
-    (${CCRNSRC}/ncconv/bin/ncat.var $runid $ctab $var $ncout)&
-  done
-  varslist=""
+    # loop over all variables and do the concatenation
+    for var in $varslist ; do
+        (${CCRNSRC}/ncconv/bin/ncat.var $runid $ctab $var $ncout)&
+    done
 done
 
 wait 
