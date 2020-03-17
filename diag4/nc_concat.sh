@@ -26,10 +26,12 @@ RUNID_ENTRY=$(cat $ncconv_exptab | grep "^\s*|\s*${runid}\b")
 IFS='|' read -ra RUNID_ENTRY_ARRAY <<< "$RUNID_ENTRY"
 
 # export start_time and stop_time into the environment to be used by
-# ncat.var
+# ncat.var after removing leading/trailing whitespace with 'awk'
 START_STOP_ENTRY=${RUNID_ENTRY_ARRAY[$START_STOP_IND]}
-export start_time=${START_STOP_ENTRY%%:*}
-export stop_time=${START_STOP_ENTRY##*:}
+start_time=${START_STOP_ENTRY%%:*}
+stop_time=${START_STOP_ENTRY##*:}
+export start_time=$( echo $start_time | awk '{$1=$1;print}' )
+export stop_time=$( echo $stop_time | awk '{$1=$1;print}' )
 
 #========================================
 # Determine list of tables to concatenate
