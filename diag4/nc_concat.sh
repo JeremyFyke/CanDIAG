@@ -47,8 +47,8 @@ cd $dircmip6
 
 # Do not concatenate fixed tables
 # Sub-daily tables need to be tested for different time stamps
-for ctab in Ofx fx CFsubhr 6hrLev ; do
-  ctablist=$(echo ${ctablist} | sed "s/${ctab} / /")
+for ctab in Ofx fx Oclim CFsubhr 6hrLev ; do
+  ctablist=$(echo ${ctablist} | sed "s/${ctab}//")
 done
 
 #==========================================================================================
