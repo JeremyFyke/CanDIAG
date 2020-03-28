@@ -75,5 +75,6 @@ for ctab in $ctablist; do
         fi
     done
 done
+wait
 
 echo "Concatenation done!"
