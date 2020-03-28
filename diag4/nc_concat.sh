@@ -56,6 +56,10 @@ done
 #===================================================================================================
 # Loop over all (desired) cmor tables, putting the concatenation for each variable in the background
 #===================================================================================================
+# limit the number of processes to 2*$nprocx
+nprocx=${nprocx:-40}
+nprocx2=`echo $nprocx | awk '{printf "%d",$1*2}'`
+nproc=0
 for ctab in $ctablist; do
     cd $dircmip6/$ctab
     # get variable list in the directory
@@ -63,9 +67,13 @@ for ctab in $ctablist; do
 
     # loop over all variables and do the concatenation
     for var in $varslist ; do
-        (${CCRNSRC}/ncconv/bin/ncat.var $runid $ctab $var $ncout)&
+        (${CCRNSRC}/ncconv/bin/ncat.var $runid $ctab $var $ncout) &
+        nproc=`expr $nproc + 1`
+        if [ $nproc -eq $nprocx2 ] ; then
+          wait
+          nproc=0
+        fi
     done
 done
 
-wait 
 echo "Concatenation done!"
