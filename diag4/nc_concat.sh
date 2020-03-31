@@ -1,5 +1,9 @@
 #!/bin/bash
 # Concatenate CMORized netcdf data (typically done at the end of a simulation)
+#-----------------------------------------------------------------------------
+
+# get the processor count from the job, or default to 40
+ncpus=${nprocx:-40}
 
 #====================================
 # Get run years from experiment table
@@ -56,10 +60,9 @@ done
 #===================================================================================================
 # Loop over all (desired) cmor tables, putting the concatenation for each variable in the background
 #===================================================================================================
-# limit the number of processes to 2*$nprocx
-nprocx=${nprocx:-40}
-nprocx2=`echo $nprocx | awk '{printf "%d",$1*2}'`
-nproc=0
+# limit the number of queued/running background processes to 2*ncpus
+proc_limit=$((2 * ncpus))
+n_procs=0
 for ctab in $ctablist; do
     cd $dircmip6/$ctab
     # get variable list in the directory
@@ -68,13 +71,16 @@ for ctab in $ctablist; do
     # loop over all variables and do the concatenation
     for var in $varslist ; do
         (${CCRNSRC}/ncconv/bin/ncat.var $runid $ctab $var $ncout) &
-        nproc=`expr $nproc + 1`
-        if [ $nproc -eq $nprocx2 ] ; then
+
+        # increment the process count, waiting if we've reached the limit
+        n_procs=$((n_procs + 1))
+        if (( n_procs == proc_limit )) ; then
           wait
-          nproc=0
+          n_procs=0
         fi
     done
 done
-wait
 
+# Wait for all background processes to finish
+wait
 echo "Concatenation done!"
