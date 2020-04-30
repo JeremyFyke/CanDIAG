@@ -32,7 +32,7 @@
           V="U"
         elif [ "$v" = "gsv" ] ; then
           V="V"
-        elif [ "$v" = "gsv" ] ; then
+        elif [ "$v" = "gsz" ] ; then
           V="PHI"
         elif [ "$v" = "ps" -o "$v" = "gsps" ] ; then
           V="PS"
