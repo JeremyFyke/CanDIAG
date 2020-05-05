@@ -32,21 +32,28 @@ TO_DEPRECATE_3hr_pat="*_"${chunk_start_year}'*'-$((chunk_stop_year+1))'01*'
 log_file_dir=${RUNPATH}/nc_output/conv_logs/${chunk_start_year}${chunk_start_month}_${chunk_stop_year}${chunk_stop_month}
 if (( with_dump_nc == 1 )) ; then
 
-    # Setup files to be dumped
-    #-------------------------
-    mkdir output
+    # Create directory to be dumped by copying in the desired netcdf files
+    #---------------------------------------------------------------------
+    temp_dir=$(pwd)/output
+    mkdir $temp_dir
 
-    # copy files with dates matching the given pattern
-    find $nc_dir -name "$nc_file_pat" -exec cp -p --parents \{\} output \;
+    # navigate to netcdf storage dir, so we don't get the full path of the files in the archives
+    cd $nc_dir
 
-    # copy fixed files without dates
-    find $nc_dir -regex "$fx_pat" -exec cp -p --parents \{\} output \;
+    # files with dates matching the given pattern
+    find . -name "$nc_file_pat" -exec cp --parents {} $temp_dir \;
+
+    # fixed files without dates
+    find . -regex "$fx_pat" -exec cp --parents {} $temp_dir \;
 
     # EDGE CASE EXCEPTION - to be deprecated if fixed in agcm code
     # 3hr files that have had end dates that land just beyond the chunk end dates
-    find $nc_dir -name "$TO_DEPRECATE_3hr_pat" -exec cp -p --parents \{\} output \;
+    find . -name "$TO_DEPRECATE_3hr_pat" -exec cp --parents {} $temp_dir \;
 
-    files2arch="output"
+    # navigate back after copying
+    cd -
+
+    files2arch=$(basename $temp_dir)
     # check if logs exists and archive them if they do
     if [[ -d $log_file_dir ]] ; then
         cp -r $log_file_dir log_files
@@ -84,7 +91,7 @@ if (( with_dump_nc == 1 )) ; then
       fi
       # unsuccessful archival - sleep a bit and try again.
       sleep 60
-      ntry=`expr $ntry + 1`
+      ntry=$(( ntry + 1 ))
     done
     if [ "$status" != "" ] ; then
       exit 1

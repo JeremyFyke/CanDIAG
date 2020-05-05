@@ -84,7 +84,21 @@
 
   # store netcdf files if any were produced, bail if not
   if [[ -d "output" ]] ; then
-    rsync -avz output/ $output_dir
+    # loop over rsync calls until the files are successfully transfered
+    max_retries=30
+    rsync_status=1
+    count=0
+    while [[ $rsync_status -ne 0 ]] ; do 
+        if (( count == max_retries ));
+            bail_msg="the ncconv job failed to transfer all output .nc files to $output_dir after $max_retries"
+            bail_msg+=" retries of the rsync command! Why is it failing??"
+            bail $bail_msg
+        fi
+        rsync -avz output/ $output_dir
+        rsync_status=$?
+        count=$((count+1))
+        sleep 30
+    done
   else
     bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
     bail_msg="${bail_msg} See the conversion logs at ${log_dir} for additional information."
