@@ -89,7 +89,7 @@
     rsync_status=1
     count=0
     while [[ $rsync_status -ne 0 ]] ; do 
-        if (( count == max_retries ));
+        if (( count == max_retries )); then
             bail_msg="the ncconv job failed to transfer all output .nc files to $output_dir after $max_retries"
             bail_msg+=" retries of the rsync command! Why is it failing??"
             bail $bail_msg
