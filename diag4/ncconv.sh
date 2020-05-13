@@ -63,9 +63,10 @@
 #   handle output
 #====================
   output_dir=${RUNPATH}/nc_output
+  tmp_nc_dir=output/CMIP6
 
   # confirm that at least some netcdf files were produced
-  if [[ -d "output" ]] ; then
+  if [[ -d "$tmp_nc_dir" ]] ; then
     # output was successfully produced - store logs in output directory on RUNPATH
     log_dir="${output_dir}/conv_logs/${year}01_${year}12"
   else
@@ -83,8 +84,8 @@
   done
 
   # store netcdf files if any were produced, bail if not
-  if [[ -d "output" ]] ; then
-    rsync -avz output/ $output_dir
+  if [[ -d "$tmp_nc_dir" ]] ; then
+    rsync -avz $(dirname $tmp_nc_dir) $output_dir
   else
     bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
     bail_msg="${bail_msg} See the conversion logs at ${log_dir} for additional information."
