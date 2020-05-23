@@ -85,7 +85,7 @@
 
   # store netcdf files if any were produced, bail if not
   if [[ -d "$tmp_nc_dir" ]] ; then
-    rsync -avz $(dirname $tmp_nc_dir) $output_dir
+    rsync -avz $(dirname $tmp_nc_dir)/ $output_dir
   else
     bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
     bail_msg="${bail_msg} See the conversion logs at ${log_dir} for additional information."
