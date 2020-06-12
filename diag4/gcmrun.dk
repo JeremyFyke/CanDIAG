@@ -230,9 +230,6 @@ for month_counter in `seq $nruns -1 1` ; do
     . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
   fi
 
-  # We want to exit here to capture the configuration before running
-  exit 0
-
   #  ------------------------------- Run the model.
   [ -n "$oeList" ] && touch $oeList && chmod a+r $oeList || :
   cat prunsc
