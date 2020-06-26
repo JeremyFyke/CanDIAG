@@ -73,11 +73,25 @@
     log_tar_file="${HOME}/.queue/${runid}_netcdf-conv_logs_${year}01_${year}12_$(date -u +%Y%j%H%M).tar.gz"
   fi
   
-  # create tar file of log files and store in log_storage_dir
+  # make sure the storage location exists
   log_storage_dir=$(dirname $log_tar_file)
   [[ -d $log_storage_dir ]] || mkdir -p $log_storage_dir
+
+  # put files in directory before taring
+  dir_to_be_tarrd=$(basename $log_tar_file)
+  dir_to_be_tarrd=${dir_to_be_tarrd%%.*}
+  mkdir $dir_to_be_tarrd
+  mv pycmor-driver-log_* $dir_to_be_tarrd
+  tmp_file_list="conv.log cmor_logs pycmor_logs"
+  for f in $tmp_file_list; do 
+    mv $f $dir_to_be_tarrd
+  done
+
+  # clean old tar file
   [[ -f $log_tar_file ]] && rm -f $log_tar_file
-  tar -czvf $log_tar_file pycmor-driver-log_* conv.log cmor_logs pycmor_logs
+
+  # create tar file
+  tar -czvf $log_tar_file $dir_to_be_tarrd
 
   # store netcdf files if any were produced, bail if not
   if [[ -d "output" ]] ; then
