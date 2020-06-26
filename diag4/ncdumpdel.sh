@@ -56,8 +56,9 @@ if (( with_dump_nc == 1 )) ; then
     files2arch=$(basename $temp_dir)
     # check if logs exists and archive them if they do
     if [[ -f $log_tar_file ]] ; then
-        cp -r $log_tar_file .
-        files2arch="${files2arch} $(basename $log_tar_file)"
+        archd_logs=conv_logs_$(basename $log_tar_file)
+        cp -r $log_tar_file $archd_logs
+        files2arch="${files2arch} ${archd_logs}"
     fi
 
     # Archive
