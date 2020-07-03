@@ -510,19 +510,15 @@ c.....Process command line arguments
         if (ibuf(3).eq.nc4to8("DATA")) then
           if (ibuf(4).eq.1) then
             !--- first DATA record
-            write(6,*)'data1=',data1
             call putfld2(iuout,data1,ibuf,maxx)
           else if (ibuf(4).eq.2) then
             !--- second DATA record
-            write(6,*)'data2=',data2
             call putfld2(iuout,data2,ibuf,maxx)
           else if (ibuf(4).eq.3) then
             !--- third DATA record
-            write(6,*)'data3=',data3
             call putfld2(iuout,data3,ibuf,maxx)
           else if (ibuf(4).eq.4) then
             !--- 4th DATA record
-            write(6,*)'data4=',data4
             call putfld2(iuout,data4,ibuf,maxx)
           else
             write(6,*)'Invalid DATA record. ibuf(4)=',ibuf(4)
