@@ -394,7 +394,7 @@ c.....Process command line arguments
       steps_per_day=nint(86400.0/delt)
       steps_per_year=nint((86400.0*365.0)/delt)
 
-      if (restart_year.gt.0) then
+      if (restart_year.ge.0) then
         write(*,*)'restart_year=',restart_year
         write(*,*)'restart_month=',restart_month
         !--- Assume that the output restart file is for last day of restart_month of restart_year
@@ -510,15 +510,19 @@ c.....Process command line arguments
         if (ibuf(3).eq.nc4to8("DATA")) then
           if (ibuf(4).eq.1) then
             !--- first DATA record
+            write(6,*)'data1=',data1
             call putfld2(iuout,data1,ibuf,maxx)
           else if (ibuf(4).eq.2) then
             !--- second DATA record
+            write(6,*)'data2=',data2
             call putfld2(iuout,data2,ibuf,maxx)
           else if (ibuf(4).eq.3) then
             !--- third DATA record
+            write(6,*)'data3=',data3
             call putfld2(iuout,data3,ibuf,maxx)
           else if (ibuf(4).eq.4) then
             !--- 4th DATA record
+            write(6,*)'data4=',data4
             call putfld2(iuout,data4,ibuf,maxx)
           else
             write(6,*)'Invalid DATA record. ibuf(4)=',ibuf(4)
