@@ -23,6 +23,7 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 #                                    start/model/initsp env. variables.
 if [ "$initsp" = "on" ] ; then 
 . gcminit.cdk
+  access AN $anfile
 fi
 
 #  --------------------------------- Access executables,etc
