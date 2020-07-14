@@ -68,25 +68,36 @@
   # confirm that at least some netcdf files were produced
   if [[ -d "$tmp_nc_dir" ]] ; then
     # output was successfully produced - store logs in output directory on RUNPATH
-    log_dir="${output_dir}/conv_logs/${year}01_${year}12"
+    log_tar_file="${output_dir}/conv_logs/${year}01_${year}12.tar.gz"
   else
     # no output produced - store logs in .queue
-    log_dir="${HOME}/.queue/${runid}_netcdf-conv_logs_${year}01_${year}12_$(date -u +%Y%j%H%M)"
+    log_tar_file="${HOME}/.queue/${runid}_netcdf-conv_logs_${year}01_${year}12_$(date -u +%Y%j%H%M).tar.gz"
   fi
   
-  # store the logs in the proper directory, cleaning old copies if necessary
-  [[ -d $log_dir ]] && rm -rf $log_dir
-  mkdir -p $log_dir
-  mv pycmor-driver-log_* $log_dir
+  # make sure the storage location exists
+  log_storage_dir=$(dirname $log_tar_file)
+  [[ -d $log_storage_dir ]] || mkdir -p $log_storage_dir
+
+  # put files in directory before taring
+  dir_to_be_tarrd=$(basename $log_tar_file)
+  dir_to_be_tarrd=${dir_to_be_tarrd%%.*}
+  mkdir $dir_to_be_tarrd
+  mv pycmor-driver-log_* $dir_to_be_tarrd
   tmp_file_list="conv.log cmor_logs pycmor_logs"
-  for f in $tmp_file_list; do
-    mv $f $log_dir/
+  for f in $tmp_file_list; do 
+    mv $f $dir_to_be_tarrd
   done
+
+  # clean old tar file
+  [[ -f $log_tar_file ]] && rm -f $log_tar_file
+
+  # create tar file
+  tar -czvf $log_tar_file $dir_to_be_tarrd
 
   # store netcdf files if any were produced, bail if not
   if [[ -d "$tmp_nc_dir" ]] ; then
     # loop over rsync calls until the files are successfully transfered
-    max_retries=30
+    max_retries=10
     rsync_status=1
     count=0
     while [[ $rsync_status -ne 0 ]] ; do 
