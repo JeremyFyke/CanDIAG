@@ -63,9 +63,10 @@
 #   handle output
 #====================
   output_dir=${RUNPATH}/nc_output
+  tmp_nc_dir=output/CMIP6
 
   # confirm that at least some netcdf files were produced
-  if [[ -d "output" ]] ; then
+  if [[ -d "$tmp_nc_dir" ]] ; then
     # output was successfully produced - store logs in output directory on RUNPATH
     log_tar_file="${output_dir}/conv_logs/${year}01_${year}12.tar.gz"
   else
@@ -94,7 +95,7 @@
   tar -czvf $log_tar_file $dir_to_be_tarrd
 
   # store netcdf files if any were produced, bail if not
-  if [[ -d "output" ]] ; then
+  if [[ -d "$tmp_nc_dir" ]] ; then
     # loop over rsync calls until the files are successfully transfered
     max_retries=10
     rsync_status=1
@@ -105,7 +106,7 @@
             bail_msg+=" retries of the rsync command! Why is it failing??"
             bail $bail_msg
         fi
-        rsync -avz output/ $output_dir
+        rsync -avz $(dirname $tmp_nc_dir)/ $output_dir
         rsync_status=$?
         count=$((count+1))
         sleep 30
