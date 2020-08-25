@@ -1,0 +1,92 @@
+!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define _PAR_BIJV 
+      PROGRAM  ADD
+C     PROGRAM ADD (X,       Y,       Z,       OUTPUT,                   )       C2
+C    1       TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT) 
+C     -----------------------------------------------                           C2
+C                                                                               C2
+C     JUL 03/03 - A.IRWIN,F.MAJAESS (REVISED FOR F90 AND LINUX PLATFORMS )      C2
+C     JAN 29/92 - E. CHAN    (CONVERT HOLLERITH LITERALS TO ASCII)              
+C     DEC 30/87 - F. MAJAESS (DON'T CHANGE NAME TO ' ADD' IN FILE Z IF          
+C                             THE NAMES IN FILES X AND Y ARE IDENTICAL).        
+C     MAY 06/83 - R.LAPRISE.
+C     JAN 01/81 - J.D.HENDERSON 
+C                                                                               C2
+CADD     - ADDS TWO FILES                                               2  1    C1
+C                                                                               C3
+CAUTHOR  - J.D.HENDERSON                                                        C3
+C                                                                               C3
+CPURPOSE - FILE ARITHMETIC PROGRAM  Z = X + Y                                   C3
+C          X AND Y MAY BE BOTH REAL OR COMPLEX.                                 C3
+C                                                                               C3
+CINPUT FILES...                                                                 C3
+C                                                                               C3
+C      X = FIRST  INPUT FILE                                                    C3
+C      Y = SECOND INPUT FILE                                                    C3
+C                                                                               C3
+COUTPUT FILE...                                                                 C3
+C                                                                               C3
+C      Z = SUM X+Y                                                              C3
+C---------------------------------------------------------------------- 
+C 
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+      COMMON/BLANCK/A(_PAR_BIJ),B(_PAR_BIJ) 
+C 
+      LOGICAL OK,SPEC 
+      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV) 
+      DATA MAXX/_PAR_BIJV/ 
+C---------------------------------------------------------------------
+      NFF=4 
+      CALL JCLPNT(NFF,1,2,3,6)
+      REWIND 1
+      REWIND 2
+      REWIND 3
+C 
+C     * READ THE NEXT PAIR OF FIELDS. 
+C 
+      NR=0
+  140 CALL GETFLD2(1,A, -1 ,0,0,0,IBUF,MAXX,OK)
+      IF(.NOT.OK)THEN 
+        IF(NR.EQ.0) CALL                           XIT(' ADD',-1) 
+        WRITE(6,6010) NR
+        CALL                                       XIT(' ADD',0)
+      ENDIF 
+      IF(NR.EQ.0) WRITE(6,6025) IBUF
+C 
+      CALL GETFLD2(2,B, -1 ,0,0,0,JBUF,MAXX,OK)
+      IF(.NOT.OK) CALL                             XIT(' ADD',-2) 
+      IF(NR.EQ.0) WRITE(6,6025) JBUF
+C 
+C     * MAKE SURE THAT THE FIELDS ARE THE SAME KIND AND SIZE. 
+C 
+      CALL CMPLBL(0,IBUF,0,JBUF,OK) 
+      IF(.NOT.OK)THEN 
+        WRITE(6,6025) IBUF,JBUF 
+        CALL                                       XIT(' ADD',-3) 
+      ENDIF 
+      KIND=IBUF(1)
+      SPEC=(KIND.EQ.NC4TO8("SPEC") .OR. KIND.EQ.NC4TO8("FOUR"))
+C 
+C     * ADD THE FIELDS. 
+C 
+      NWDS=IBUF(5)*IBUF(6)
+      IF(SPEC) NWDS=NWDS*2
+      DO 210 I=1,NWDS 
+  210 A(I)=A(I)+B(I)
+C 
+C     * SAVE THE RESULT ON FILE C.
+C 
+      IF (IBUF(3).NE.JBUF(3)) IBUF(3)=NC4TO8(" ADD")
+      CALL PUTFLD2(3,A,IBUF,MAXX)
+      IF(NR.EQ.0) WRITE(6,6025) IBUF
+      NR=NR+1 
+      GO TO 140 
+C---------------------------------------------------------------------
+ 6010 FORMAT('0',I6,'  PAIRS OF RECORDS PROCESSED')
+ 6025 FORMAT(' ',A4,I10,2X,A4,I10,4I6)
+      END
