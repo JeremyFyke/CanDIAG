@@ -10,10 +10,6 @@
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
       PROGRAM SPPLOT                                                              
 C     PROGRAM SPPLOT (SPEC,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=SPEC, TAPE5=INPUT, TAPE6=OUTPUT,                            
@@ -665,7 +661,7 @@ C              < 0, .. NOT LABELLED.
 C
       CALL BFCRDF(0)
       IF (LHI.GE.0) CALL CPSETC('HLT',
-     1              'H:B:_PAR_DZDV_PAR_D:E:''L:B:_PAR_DZDV_PAR_D:E:')
+     1              'H:B:$ZDV$:E:''L:B:$ZDV$:E:')
       IF (LHI.LT.0) CALL CPSETC('HLT',' '' ')
 C     * Set special value SPVAL=1.0E38
       CALL CPSETR('SPV', SPVAL)

@@ -1,6 +1,5 @@
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_D 
       PROGRAM SPLTALL
 C     PROGRAM SPLTALL (IN1,...,      IN3,      IN4,...,       IN31,             B2
 C    1                                                         OUTPUT,  )       B2
@@ -185,7 +184,7 @@ C           * FINAL TASK:
      2       ' THE LOCAL SUBDIRECTORY:'
             CALL FLUSH(6)
             WRITE (CMD,'(I12)') NBYTES
-            CALL SYSTEM('sumflsz '//CMD//' ; echo _PAR_D? > .XsTs')
+            CALL SYSTEM('sumflsz '//CMD//' ; echo $? > .XsTs')
             OPEN(54,FILE='.XsTs',ERR=910)
             REWIND 54
             ISTS=-9

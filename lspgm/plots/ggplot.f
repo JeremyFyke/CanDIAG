@@ -1,12 +1,6 @@
 !!--- NEW: #define _PAR_BI 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_V 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
       PROGRAM GGPLOT
 C     PROGRAM GGPLOT ( Z,       U,       V,       X,       INPUT,               A2
 C    1                                                     OUTPUT,      )       A2
@@ -677,8 +671,8 @@ C     - these are magic numbers - not to be changed without thought.
       PARAMETER (NDASH2 =  B"00000000000000000000000101010101")
       CHARACTER*4 POSDASHPAT1,NEGDASHPAT1,POSDASHPAT2,NEGDASHPAT2
       CHARACTER*4 DASHPATSOL,DASHPATDASH
-      PARAMETER (DASHPATSOL='_PAR_D_PAR_D_PAR_D_PAR_D')
-      PARAMETER (DASHPATDASH='_PAR_D''_PAR_D''')
+      PARAMETER (DASHPATSOL='$$$$')
+      PARAMETER (DASHPATDASH='$''$''')
 
 C     Conversion subroutine function
       REAL CFUX

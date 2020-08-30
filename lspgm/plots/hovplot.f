@@ -1,10 +1,6 @@
 !!--- NEW: #define _PAR_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
       PROGRAM HOVPLOT
 C     PROGRAM HOVPLOT (Z,       INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Z, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -642,7 +638,7 @@ C     * IF LHI = 0, HIGHS AND LOWS LABELLED,
 C              =-1, .. NOT LABELLED.
 C
       IF (LHI.EQ.0)  CALL CPSETC('HLT',
-     1               'H:B:_PAR_DZDV_PAR_D:E:''L:B:_PAR_DZDV_PAR_D:E:')
+     1               'H:B:$ZDV$:E:''L:B:$ZDV$:E:')
       IF (LHI.EQ.-1) CALL CPSETC('HLT',' '' ')
 C     * Set special value SPVAL=1.0E38
       SPVAL=1.0E38

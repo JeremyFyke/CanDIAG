@@ -20,10 +20,6 @@
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_L 
 !!--- NEW: #define _PAR_LXBIBJV 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_D 
       PROGRAM ZLNPLOT
 C     PROGRAM ZLNPLOT (ZXIN,      ZXU,      ZXW,      ZXIN2,      INPUT,        A2
 C    1                                                           OUTPUT,)       A2
@@ -1213,7 +1209,7 @@ C     * IF LHI = 0, HIGHS AND LOWS LABELLED,
 C              =-1, .. NOT LABELLED.
 C     
       IF (LHI.EQ.0)  CALL CPSETC('HLT',
-     1                    'H:B:_PAR_DZDV_PAR_D:E:''L:B:_PAR_DZDV_PAR_D:E
+     1                    'H:B:$ZDV$:E:''L:B:$ZDV$:E
      & :') 
       IF (LHI.EQ.-1) CALL CPSETC('HLT',' '' ')
 C     * Set special value SPVAL=1.0E38
