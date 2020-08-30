@@ -56,36 +56,35 @@ module diag_sizes
     ! Derived Variables
     !===================
     ! CSS NOTE: try to replace all variables that have _NUMBER
-    !   - These are mostly taken directly from calculations done in pgmparm
+    !   - These are mostly taken directly from calculations done in pgmparm and dimgt
 
     ! SET VARS TO MATCH THOSE SEEN IN PGMPARM - TRY TO CHANGE THESE
-    integer, parameter :: L         = ILEV      ! look at replacing altogether
+    integer, parameter :: PL        = PLV
+    integer, parameter :: L         = max(ILEV, PL)
     integer, parameter :: I         = LON + 1
     integer, parameter :: J         = LAT
-    integer, parameter :: PL        = PLV
-    integer, parameter :: M         = LMT + 1   ! check this - see dimgt.f
-    integer, parameter :: N         = LRT + 1   ! check this - see dimgt.f
+    integer, parameter :: M         = LMT + 1
+    integer, parameter :: N         = LRT + 1
     integer, parameter :: R         = LA
     integer, parameter :: NLM       = 3*(M - 1) + M 
-    integer, parameter :: L         = max(L,PL)
-    integer, parameter :: BI        = BLN + 1
-    integer, parameter :: BJ        = BLT
+    integer, parameter :: BI        = BLON + 1
+    integer, parameter :: BJ        = BLAT
     integer, parameter :: V         = MACH
 
     integer, parameter :: IM1       = LON       ! look at replacing altogether
     integer, parameter :: IP1       = I + 1
-    integer, parameter :: _64IP1    = 64*IP1
-    integer, parameter :: _64IP1P1  = _64PIP1 + 1
+    integer, parameter :: x64IP1    = 64*IP1
+    integer, parameter :: x64IP1P1  = x64IP1 + 1
     integer, parameter :: LIP3      = L*(I+3)
-    integer, parameter :: _2LIP3    = 2*LIP3
-    integer, parameter :: _13LHI    = 13*L*int(0.5e0*(I+1))
-    integer, parameter :: _17LHI    = 17*L*int(0.5e0*(I+1))
+    integer, parameter :: x2LIP3    = 2*LIP3
+    integer, parameter :: x13LHI    = 13*L*int(0.5e0*(I+1))
+    integer, parameter :: x17LHI    = 17*L*int(0.5e0*(I+1))
     integer, parameter :: LREC      = (I+1)*L*(4+NTRAC)
     
     integer, parameter :: IJ        = I*J
-    integer, parameter :: _2IJ      = 2*IJ
-    integer, parameter :: _26IJ     = 26*IJ
-    integer, parameter :: _40IJ     = 40*IJ
+    integer, parameter :: x2IJ      = 2*IJ
+    integer, parameter :: x26IJ     = 26*IJ
+    integer, parameter :: x40IJ     = 40*IJ
     integer, parameter :: HIJ       = int((IJ + 1)/2.e0)
     integer, parameter :: IJP10     = IJ + 10
     integer, parameter :: LIJ       = L*IJ
@@ -93,7 +92,7 @@ module diag_sizes
     integer, parameter :: PLIJ      = PL*IJ
     
     integer, parameter :: XIJ       = MAX(I,J)
-    integer, parameter :: _26XIJ    = 26*XIJ
+    integer, parameter :: x26XIJ    = 26*XIJ
     integer, parameter :: XIP1J     = MAX(I+1,J) 
     integer, parameter :: X100J     = MAX(100,J) 
     integer, parameter :: JX100J    = J*X100J
@@ -103,9 +102,9 @@ module diag_sizes
     integer, parameter :: JLP2LP2   = J*(L+2)*(L+2)
 
     integer, parameter :: BIP3      = BI+3
-    integer, parameter :: _2BIP3    = 2*BIP3
-    integer, parameter :: _3BIP3    = 3*BIP3
-    integer, parameter :: _3HBIP3   = 3*INT((BI+4)/2.E0)
+    integer, parameter :: x2BIP3    = 2*BIP3
+    integer, parameter :: x3BIP3    = 3*BIP3
+    integer, parameter :: x3HBIP3   = 3*INT((BI+4)/2.E0)
     integer, parameter :: BIP5      = BI+5
     integer, parameter :: HBIHBJ    = (INT((BI+1)/2.E0)-1)*INT((BJ+1)/2.E0)
     integer, parameter :: HBJ       = INT((BJ+1)/2.E0)
@@ -121,8 +120,8 @@ module diag_sizes
     integer, parameter :: LM1       = L-1
     integer, parameter :: LP2       = L+2
     integer, parameter :: LM3       = L-3
-    integer, parameter :: 8L        = 8*L  
-    integer, parameter :: 4LP3      = 4*L+3
+    integer, parameter :: x8L       = 8*L  
+    integer, parameter :: x4LP3     = 4*L+3
     integer, parameter :: LL        = L*L
     integer, parameter :: X33L      = MAX(33,L)
     integer, parameter :: X50L      = MAX(50,L)
@@ -130,44 +129,44 @@ module diag_sizes
     integer, parameter :: PLP1      = PL+1
 
     integer, parameter :: MAXC      = MAX((M+1)*J,(R+M))
-    integer, parameter :: _2MAXC    = 2*MAX((M+1)*J,(R+M))
+    integer, parameter :: x2MAXC    = 2*MAX((M+1)*J,(R+M))
 
-    integer, parameter :: _2MM      = 2*M*M
+    integer, parameter :: x2MM      = 2*M*M
     integer, parameter :: MP1       = M+1 
-    integer, parameter :: _2MP1     = 2*(M+1)
+    integer, parameter :: x2MP1     = 2*(M+1)
     integer, parameter :: NLMNLM    = NLM*NLM
-    integer, parameter :: _6MP1     = 6*(M+1)
+    integer, parameter :: x6MP1     = 6*(M+1)
 
     integer, parameter :: MP1J      = (M+1)*J
-    integer, parameter :: _2MP1J    = 2*MP1J
+    integer, parameter :: x2MP1J    = 2*MP1J
 
     integer, parameter :: MP1JL     = (M+1)*J*L
     integer, parameter :: NPM       = N+M
 
-    integer, parameter :: _2R       = 2*R
+    integer, parameter :: x2R       = 2*R
     integer, parameter :: RPM       = R+M 
-    integer, parameter :: _2RPM     = 2*RPM
+    integer, parameter :: x2RPM     = 2*RPM
 
-    integer, parameter :: _2RPM2MP1 = min(2*(R+M)*2*(M+1), 6000000)
+    integer, parameter :: x2RPM2MP1 = min(2*(R+M)*2*(M+1), 6000000)
     integer, parameter :: RP2M      = R+(2*M)
     integer, parameter :: RP2MP1    = RP2M+1
 
     integer, parameter :: RL        =  R*L 
-    integer, parameter :: _2RL      = 2*RL
+    integer, parameter :: x2RL      = 2*RL
     integer, parameter :: R2LP1     = R*(2*L+1)
     integer, parameter :: RLP1      = R*(L+1)
-    integer, parameter :: _6RPML    = 6*(R+M)*L 
+    integer, parameter :: x6RPML    = 6*(R+M)*L 
 
     integer, parameter :: TSLP1     = TSL+1
     integer, parameter :: HTSL      = int(TSLP1/2.E0)
-    integer, parameter :: _2TSLP1   = 2*TSL+1
-    integer, parameter :: _6TSL     = 6*TSL
-    integer, parameter :: _6TSLP1   = 6*TSL+ 1
-    integer, parameter :: _6TSLP18  = 6*TSL+18
-    integer, parameter :: _7TSL     = 7*TSL
-    integer, parameter :: _7TSLP1   = 7*TSL+1
-    integer, parameter :: _12TSL    = 12*TSL
-    integer, parameter :: _1025TSL  = min(1025*TSL,max(13*TSL,1025*10241))
+    integer, parameter :: x2TSLP1   = 2*TSL+1
+    integer, parameter :: x6TSL     = 6*TSL
+    integer, parameter :: x6TSLP1   = 6*TSL+ 1
+    integer, parameter :: x6TSLP18  = 6*TSL+18
+    integer, parameter :: x7TSL     = 7*TSL
+    integer, parameter :: x7TSLP1   = 7*TSL+1
+    integer, parameter :: x12TSL    = 12*TSL
+    integer, parameter :: x1025TSL  = min(1025*TSL,max(13*TSL,1025*10241))
 
     ! work array size
     integer, parameter :: WRKS      = max((I+3)*L+64*(I+1),2*R)
@@ -181,10 +180,10 @@ module diag_sizes
     integer, parameter :: BIV       = BI*V
     integer, parameter :: BIJV      = BI*BJ*V 
     integer, parameter :: BIJP10V   = 10+BI*BJ*V 
-    integer, parameter :: _2RPMV    = 2*(R+M)*V 
-    integer, parameter :: _2MAXCV   = 2*MAX((M+1)*J,(R+M))*V 
-    integer, parameter :: _2RV      = 2*R*V 
-    integer, parameter :: _2MP1JV   = 2*(M+1)*J*V 
+    integer, parameter :: x2RPMV    = 2*(R+M)*V 
+    integer, parameter :: x2MAXCV   = 2*MAX((M+1)*J,(R+M))*V 
+    integer, parameter :: x2RV      = 2*R*V 
+    integer, parameter :: x2MP1JV   = 2*(M+1)*J*V 
     integer, parameter :: NPMV      = (N+M)*V 
     integer, parameter :: TSLV      = TSL*V
     integer, parameter :: LRECV     = (I+1)*L*(4+NTRAC)*V
