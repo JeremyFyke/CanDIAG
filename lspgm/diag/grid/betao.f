@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_PLP1 
 !!--- NEW: #define _PAR_PLP1 
 !!--- NEW: #define _PAR_PLP1 
@@ -12,7 +13,7 @@
 !!--- NEW: #define _PAR_PLP1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM BETAO 
 C     PROGRAM BETAO (GPHIS,      GPHI,      BETA,      PS,      OUTPUT, )       D2
 C    1         TAPE1=GPHIS,TAPE2=GPHI,TAPE3=BETA,TAPE4=PS,TAPE6=OUTPUT) 
@@ -52,13 +53,13 @@ C
      1              BETAM(_PAR_IJ),BETA(_PAR_IJ),PS(_PAR_IJ)
   
       LOGICAL OK,SPEC 
-      INTEGER LEV(_PAR_PL) 
+      INTEGER LEV(SIZES_PLEV) 
       REAL PRH(_PAR_PLP1),P(_PAR_PLP1),A(_PAR_PLP1),DP(_PAR_PLP1),DA(_PA
      & R_PLP1) 
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
       DATA MAXX/_PAR_IJV/
-      DATA MAXLEV/_PAR_PL/,PHMAX/1013.0E0/ 
+      DATA MAXLEV/SIZES_PLEV/,PHMAX/1013.0E0/ 
 C---------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,4,6)

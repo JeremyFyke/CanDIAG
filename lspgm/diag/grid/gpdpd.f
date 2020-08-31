@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM GPDPD 
 C     PROGRAM GPDPD (GPSHUM,       GPTEMP,       GPES,      INPUT,              D2
 C    1                                                      OUTPUT,     )       D2
@@ -40,12 +41,12 @@ C
       COMMON/BLANCK/F(_PAR_IJ),G(_PAR_IJ) 
 C 
       LOGICAL OK,SPEC 
-      INTEGER LEV(_PAR_PL) 
+      INTEGER LEV(SIZES_PLEV) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
       DATA A,B,EPS1,EPS2/ 21.656E0, 5423.E0, 0.622E0, 0.378E0 / 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_PL/
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,11,12,13,6) 

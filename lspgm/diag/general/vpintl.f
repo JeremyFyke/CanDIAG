@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM VPINTL
 C     PROGRAM VPINTL (XIN,       XOUT,       OUTPUT,                    )       C2
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)
@@ -41,11 +42,11 @@ C
       COMMON/BLANCK/GG(_PAR_2IJ),ACC(_PAR_IJ) 
   
       LOGICAL OK,SPEC 
-      INTEGER LEV(_PAR_PL) 
-      REAL PR(_PAR_PL) 
+      INTEGER LEV(SIZES_PLEV) 
+      REAL PR(SIZES_PLEV) 
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_PL/
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/
   
 C---------------------------------------------------------------------
       NF = 3

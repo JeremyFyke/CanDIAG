@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM DELHAT
 C     PROGRAM DELHAT (PSFIL,       DHFIL,       INPUT,       OUTPUT,    )       D2
 C    1          TAPE1=PSFIL, TAPE2=DHFIL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -55,10 +56,10 @@ C
       COMMON/BLANCK/PSBAR(_PAR_IJ),DELTA(_PAR_IJ) 
 C 
       LOGICAL OK
-      INTEGER LEV(_PAR_PL)
-      REAL PR(_PAR_PL) 
+      INTEGER LEV(SIZES_PLEV)
+      REAL PR(SIZES_PLEV) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_PL/
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

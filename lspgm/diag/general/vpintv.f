@@ -1,13 +1,14 @@
+use diag_sizes
 !!--- NEW: #define _PAR_PLIJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
-!!--- NEW: #define _PAR_PL 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
+!!--- NEW: #define SIZES_PLEV 
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM VPINTV
 C     PROGRAM VPINTV (XIN,       XOUT,       PSURF,       INPUT,                C2
 C    1                                                    OUTPUT,       )       C2
@@ -73,12 +74,12 @@ C
       COMMON/VOUT/VOUT(_PAR_IJ)
   
       LOGICAL OK,OLD
-      INTEGER LEV(_PAR_PL) 
-      REAL PR(_PAR_PL),PRH(_PAR_PL) 
+      INTEGER LEV(SIZES_PLEV) 
+      REAL PR(SIZES_PLEV),PRH(SIZES_PLEV) 
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJ)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJ)
-      DATA MAXX/_PAR_IJ/, MAXL/_PAR_PL/
+      DATA MAXX/_PAR_IJ/, MAXL/SIZES_PLEV/
 C---------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,5,6)

@@ -1,11 +1,12 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_PL 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_PLP1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM BETA
 C     PROGRAM BETA (PSFC,       BETFIL,       INPUT,       OUTPUT,      )       D2
 C    1        TAPE1=PSFC, TAPE2=BETFIL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -52,11 +53,11 @@ C
       COMMON/BLANCK/PS(_PAR_IJ),BET(_PAR_IJ)
 C 
       LOGICAL OK
-      INTEGER LEV(_PAR_PL) 
-      REAL PR(_PAR_PL),PH(_PAR_PLP1)
+      INTEGER LEV(SIZES_PLEV) 
+      REAL PR(SIZES_PLEV),PH(_PAR_PLP1)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       DATA MAXX/_PAR_IJV/
-      DATA MAXLEV/_PAR_PL/,PHMAX/1013.0E0/ 
+      DATA MAXLEV/SIZES_PLEV/,PHMAX/1013.0E0/ 
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

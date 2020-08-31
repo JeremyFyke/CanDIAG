@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_PL 
+use diag_sizes
+!!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -7,7 +8,7 @@
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_PL 
+!!--- NEW: #define SIZES_PLEV 
       PROGRAM GRSET 
 C     PROGRAM GRSET (GG,       INPUT,       OUTPUT,                     )       C2
 C    1        TAPE11=GG, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -59,7 +60,7 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      INTEGER LVL(_PAR_PL) 
+      INTEGER LVL(SIZES_PLEV) 
       REAL*8 SL(_PAR_J),WL(_PAR_J),CL(_PAR_J),RADL(_PAR_J),WOSSL(_PAR_J)
      &   
 C 
@@ -67,7 +68,7 @@ C
 C 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
 C 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_PL/
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,11,5,6) 

@@ -29,7 +29,7 @@ module diag_sizes
     integer, parameter :: LA = _PAR_LA 
 
     ! number of pressure levels
-    integer, parameter :: PLV = _PAR_PLV
+    integer, parameter :: SIZES_PLEV = _PAR_SIZES_PLEV
 
     ! number of lons/lat for a subset of the program lib which 
     !   handle large record fields (1x1 grid) 
@@ -59,8 +59,7 @@ module diag_sizes
     !   - These are mostly taken directly from calculations done in pgmparm and dimgt
 
     ! SET VARS TO MATCH THOSE SEEN IN PGMPARM - TRY TO CHANGE THESE
-    integer, parameter :: PL        = PLV
-    integer, parameter :: L         = max(ILEV, PL)
+    integer, parameter :: L         = max(ILEV, SIZES_PLEV)
     integer, parameter :: I         = LON + 1
     integer, parameter :: J         = LAT
     integer, parameter :: M         = LMT + 1
@@ -89,7 +88,7 @@ module diag_sizes
     integer, parameter :: IJP10     = IJ + 10
     integer, parameter :: LIJ       = L*IJ
     integer, parameter :: LP1IJ     = (L + 1)*IJ
-    integer, parameter :: PLIJ      = PL*IJ
+    integer, parameter :: PLIJ      = SIZES_PLEV*IJ
     
     integer, parameter :: XIJ       = MAX(I,J)
     integer, parameter :: x26XIJ    = 26*XIJ
@@ -126,7 +125,7 @@ module diag_sizes
     integer, parameter :: X33L      = MAX(33,L)
     integer, parameter :: X50L      = MAX(50,L)
 
-    integer, parameter :: PLP1      = PL+1
+    integer, parameter :: PLP1      = SIZES_PLEV+1
 
     integer, parameter :: MAXC      = MAX((M+1)*J,(R+M))
     integer, parameter :: x2MAXC    = 2*MAX((M+1)*J,(R+M))
