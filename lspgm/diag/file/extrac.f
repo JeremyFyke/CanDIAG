@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -98,7 +99,7 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL MASK(_PAR_BIJ),ALON(_PAR_BI),ALAT(_PAR_BJ),DLON,DLAT,
+      REAL MASK(_PAR_BIJ),ALON(SIZES_BLONP1),ALAT(_PAR_BJ),DLON,DLAT,
      1     OFFLAT,API,ARADEG
       REAL*8  SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PA
      & R_BJ) 

@@ -1,7 +1,8 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -158,7 +159,7 @@ C
      +INTEGER (I-N)
       COMMON/BLANCK/GPS(_PAR_BIJ),GG(_PAR_BIJ)
       LOGICAL OK, EX, STAT
-      REAL SLAT(_PAR_BJ),SLON(_PAR_BI)
+      REAL SLAT(_PAR_BJ),SLON(SIZES_BLONP1)
       REAL*8 SL,CL,WL,WOSSL,RAD
 C
       COMMON/GAUS/SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ)

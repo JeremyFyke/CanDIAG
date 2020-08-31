@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -5,7 +6,7 @@
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM LPPRINT
@@ -65,7 +66,7 @@ C
      & _BJ) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/FIELD/A(_PAR_BIJ)
-      COMMON/GRIDS/RLONG(_PAR_BI),RLAT(_PAR_BJ)
+      COMMON/GRIDS/RLONG(SIZES_BLONP1),RLAT(_PAR_BJ)
       DATA MAXX/_PAR_BIJV/
 C-------------------------------------------------------------------------
       NFF=3

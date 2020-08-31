@@ -33,8 +33,8 @@ module diag_sizes
 
     ! number of lons/lat for a subset of the program lib which 
     !   handle large record fields (1x1 grid) 
-    integer, parameter :: SIZES_BLON = _PAR_BLN
-    integer, parameter :: SIZES_BLAT = _PAR_BLT   ! includes equator
+    integer, parameter :: SIZES_BLON = _PAR_BLON
+    integer, parameter :: SIZES_BLAT = _PAR_BLAT   ! includes equator
 
     ! max time series length
     integer, parameter :: SIZES_TSL = _PAR_TSL
@@ -64,7 +64,7 @@ module diag_sizes
     integer, parameter :: SIZES_LMTP1  = SIZES_LMT + 1
     integer, parameter :: SIZES_LRTP1  = SIZES_LRT + 1
     integer, parameter :: SIZES_NLM    = 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
-    integer, parameter :: BI        = SIZES_BLON + 1
+    integer, parameter :: SIZES_BLONP1 = SIZES_BLON + 1
     integer, parameter :: BJ        = SIZES_BLAT
     integer, parameter :: V         = SIZES_MACH
 
@@ -97,15 +97,15 @@ module diag_sizes
 
     integer, parameter :: JLP2LP2   = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)
 
-    integer, parameter :: BIP3      = BI+3
+    integer, parameter :: BIP3      = SIZES_BLONP1+3
     integer, parameter :: x2BIP3    = 2*BIP3
     integer, parameter :: x3BIP3    = 3*BIP3
-    integer, parameter :: x3HBIP3   = 3*INT((BI+4)/2.E0)
-    integer, parameter :: BIP5      = BI+5
-    integer, parameter :: HBIHBJ    = (INT((BI+1)/2.E0)-1)*INT((BJ+1)/2.E0)
+    integer, parameter :: x3HBIP3   = 3*INT((SIZES_BLONP1+4)/2.E0)
+    integer, parameter :: BIP5      = SIZES_BLONP1+5
+    integer, parameter :: HBIHBJ    = (INT((SIZES_BLONP1+1)/2.E0)-1)*INT((BJ+1)/2.E0)
     integer, parameter :: HBJ       = INT((BJ+1)/2.E0)
-    integer, parameter :: BIJ       = BI*BJ
-    integer, parameter :: XBIBJ     = MAX(BI,BJ)
+    integer, parameter :: BIJ       = SIZES_BLONP1*BJ
+    integer, parameter :: XBIBJ     = MAX(SIZES_BLONP1,BJ)
     integer, parameter :: BIJP10    = BIJ+10
     integer, parameter :: LBJ       = SIZES_MAXLEV*BJ
     integer, parameter :: LBIJ      = SIZES_MAXLEV*BIJ
@@ -173,9 +173,9 @@ module diag_sizes
     integer, parameter :: XIJV      = max(SIZES_LONP1,SIZES_LAT)*V 
     integer, parameter :: JLP2LP2V  = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*V 
     integer, parameter :: BJV       = BJ*V
-    integer, parameter :: BIV       = BI*V
-    integer, parameter :: BIJV      = BI*BJ*V 
-    integer, parameter :: BIJP10V   = 10+BI*BJ*V 
+    integer, parameter :: BIV       = SIZES_BLONP1*V
+    integer, parameter :: BIJV      = SIZES_BLONP1*BJ*V 
+    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*BJ*V 
     integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*V 
     integer, parameter :: x2MAXCV   = 2*MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))*V 
     integer, parameter :: x2RV      = 2*SIZES_LA*V 
@@ -183,8 +183,8 @@ module diag_sizes
     integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*V 
     integer, parameter :: TSLV      = SIZES_TSL*V
     integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)*V
-    integer, parameter :: XBIBJV    = max(BI,BJ)*V
-    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(BI,BJ)*V
+    integer, parameter :: XBIBJV    = max(SIZES_BLONP1,BJ)*V
+    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,BJ)*V
 
     ! ocean params -> PROBABLY NOT NEEDED
     !   - WE SHOULD DELETE ALL THE FILES THAT NEED THESE

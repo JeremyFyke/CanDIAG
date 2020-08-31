@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_V 
       PROGRAM LLAGG
 C     PROGRAM LLAGG (GL,       VL,       GG,       VG,       FG,                D2
@@ -201,7 +202,7 @@ C      IMPLICIT REAL (A-H,O-Z),
 C     +INTEGER (I-N)
       IMPLICIT NONE
       INTEGER NLTX,NLGX,NWDSX,NWDSX2
-      PARAMETER(NLTX=_PAR_BJ,NLGX=_PAR_BI,NWDSX=NLTX*NLGX,NWDSX2=_PAR_V*
+      PARAMETER(NLTX=_PAR_BJ,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=_PAR_V*
      & NWDSX) 
       REAL GG(NWDSX),VG(NWDSX),GL(NWDSX),VL(NWDSX),FG(NWDSX)
       LOGICAL OK,LWGHT

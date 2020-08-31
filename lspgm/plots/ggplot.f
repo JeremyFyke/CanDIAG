@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BI 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_V 
       PROGRAM GGPLOT
@@ -506,7 +507,7 @@ C
 C
 C     MAXIMUM GRID SIZE
 C
-      PARAMETER (IM=_PAR_BI,JM=_PAR_BJ,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=SIZES_BLONP1,JM=_PAR_BJ,IJM=IM*JM,IJMV=IJM*_PAR_V)
 
       INTEGER IDPU,NCL,TESTBM
       CHARACTER*32 CCLD

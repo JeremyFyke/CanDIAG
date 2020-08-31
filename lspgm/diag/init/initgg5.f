@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
@@ -11,7 +12,7 @@
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM INITGG5 
@@ -189,7 +190,7 @@ C
       REAL GH(_PAR_IJ),GC(_PAR_IJ),GWL(_PAR_IJ)
       REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),RAD(_PAR_BJ),WOSSL(_PAR
      & _BJ) 
-      REAL DLAT(_PAR_BJ), DLON(_PAR_BI) 
+      REAL DLAT(_PAR_BJ), DLON(SIZES_BLONP1) 
   
       LOGICAL OK
   

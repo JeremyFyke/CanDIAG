@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -20,7 +21,7 @@
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_X50L 
@@ -142,7 +143,7 @@ C
       COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM)
       COMMON /ALPCOM/ DELALP(_PAR_RPM),EPSI(_PAR_RPM)
       COMMON /GAUS  / SL,CL,WL,WOSSL
-      COMMON /GAUS  / RAD(_PAR_BJ),DLAT(_PAR_BJ),DLON(_PAR_BI)
+      COMMON /GAUS  / RAD(_PAR_BJ),DLAT(_PAR_BJ),DLON(SIZES_BLONP1)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV)
 
       PARAMETER (NLG=360,NLAT=180)

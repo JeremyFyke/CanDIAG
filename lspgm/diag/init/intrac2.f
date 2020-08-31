@@ -13,7 +13,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
@@ -86,7 +86,7 @@ C
      1                RAD(SIZES_LAT)
       COMMON /ALPDATA/ALP(_PAR_RPM),EPSI(_PAR_RPM)
 C 
-      REAL RLON(_PAR_BI),PR(SIZES_MAXLEV) 
+      REAL RLON(SIZES_BLONP1),PR(SIZES_MAXLEV) 
 C 
       INTEGER LEV(SIZES_MAXLEV),LSR(2,_PAR_MP1) 
 C 

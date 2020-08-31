@@ -1,7 +1,8 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -104,7 +105,7 @@ C
 C
       REAL GLL(NHIMAX),HRMASK(NHIMAX)
       REAL  GG(NLOMAX), GH(NLOMAX),  MASK(NLOMAX)
-      REAL DLAT(_PAR_BJ), DLON(_PAR_BI)
+      REAL DLAT(_PAR_BJ), DLON(SIZES_BLONP1)
       REAL*8 SL(_PAR_BJ), CL(_PAR_BJ), WL(_PAR_BJ), WOSSL(_PAR_BJ), RAD(
      & _PAR_BJ) 
 C

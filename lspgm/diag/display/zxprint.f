@@ -8,13 +8,13 @@ use diag_sizes
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BIV 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BIV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
       PROGRAM ZXPRINT 
 C     PROGRAM ZXPRINT (INZX,       INPUT,       OUTPUT,                 )       A2
 C    1           TAPE1=INZX, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -63,9 +63,9 @@ C
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIV) 
 C 
-      COMMON/BLANCK/GX(_PAR_BI,SIZES_MAXLEV),XS(SIZES_MAXLEV,_PAR_BI) 
+      COMMON/BLANCK/GX(SIZES_BLONP1,SIZES_MAXLEV),XS(SIZES_MAXLEV,SIZES_BLONP1) 
 C 
-      DATA MAXX/_PAR_BIV/, MAXL/SIZES_MAXLEV/, MAXD/_PAR_BI/ 
+      DATA MAXX/_PAR_BIV/, MAXL/SIZES_MAXLEV/, MAXD/SIZES_BLONP1/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

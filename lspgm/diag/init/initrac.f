@@ -12,7 +12,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_3BIP3 
 !!--- NEW: #define _PAR_2BIP3 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_BI 
+!!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_IJV 
@@ -77,7 +77,7 @@ C
       COMMON /WRKSPAC/JBUF(8),WRKS(_PAR_3BIP3),WRKL(_PAR_2BIP3) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
 C 
-      REAL RLON(_PAR_BI) 
+      REAL RLON(SIZES_BLONP1) 
 C 
       INTEGER LEV(SIZES_MAXLEV),LSR(2,_PAR_MP1) 
 C 
