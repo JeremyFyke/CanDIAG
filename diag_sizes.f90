@@ -6,30 +6,30 @@ module diag_sizes
     ! CPP Replacements
     !==================
     ! number of model levels
-    integer, parameter :: ILEV = _PAR_ILEV  ! L
+    integer, parameter :: SIZES_ILEV = _PAR_ILEV  ! L
 
     ! number of grid longitudes 
-    integer, parameter :: LON = _PAR_LON    ! I = LON+1
+    integer, parameter :: SIZES_LON = _PAR_LON    ! I = SIZES_LON+1
 
     ! number of grid latitudes
-    integer, parameter :: LAT = _PAR_LAT    ! J 
+    integer, parameter :: SIZES_LAT = _PAR_LAT    ! J 
 
     ! n spectral truncation wave number
-    integer, parameter :: LRT = _PAR_LRT    ! N=LRT+1 (lrt -> lrlmt -> dimgt -> LR=lrt+1)
+    integer, parameter :: SIZES_LRT = _PAR_LRT    ! N=LRT+1 (lrt -> lrlmt -> dimgt -> LR=lrt+1)
 
     ! m spectral truncation wave number
-    integer, parameter :: LMT = _PAR_LMT    ! M=LMT+1 (lmt -> lrlmt -> dimgt -> LM=lmt+1)
+    integer, parameter :: SIZES_LMT = _PAR_LMT    ! M=LMT+1 (lmt -> lrlmt -> dimgt -> LM=lmt+1)
     
     ! spectral truncation type (0 = rhomboidal, 2 = triangular)
-    integer, parameter :: TYP = _PAR_TYP
+    integer, parameter :: SIZES_TYP = _PAR_TYP
 
     ! total number of complex elements in the spectral triangle
     ! CSS NOTE: this depends on LRT, LMT, and TYP, so we may want to calculate it in the code
     !           - See dimgt.f to determine how this is calculated, along with setting LRT, and LMT
-    integer, parameter :: LA = _PAR_LA 
+    integer, parameter :: SIZES_LA = _PAR_LA 
 
     ! number of pressure levels
-    integer, parameter :: SIZES_PLEV = _PAR_SIZES_PLEV
+    integer, parameter :: SIZES_PLEV = _PAR_PLEV
 
     ! number of lons/lat for a subset of the program lib which 
     !   handle large record fields (1x1 grid) 
@@ -59,18 +59,18 @@ module diag_sizes
     !   - These are mostly taken directly from calculations done in pgmparm and dimgt
 
     ! SET VARS TO MATCH THOSE SEEN IN PGMPARM - TRY TO CHANGE THESE
-    integer, parameter :: L         = max(ILEV, SIZES_PLEV)
-    integer, parameter :: I         = LON + 1
-    integer, parameter :: J         = LAT
-    integer, parameter :: M         = LMT + 1
-    integer, parameter :: N         = LRT + 1
-    integer, parameter :: R         = LA
+    integer, parameter :: L         = max(SIZES_ILEV, SIZES_PLEV)
+    integer, parameter :: I         = SIZES_LON + 1
+    integer, parameter :: J         = SIZES_LAT
+    integer, parameter :: M         = SIZES_LMT + 1
+    integer, parameter :: N         = SIZES_LRT + 1
+    integer, parameter :: R         = SIZES_LA
     integer, parameter :: NLM       = 3*(M - 1) + M 
     integer, parameter :: BI        = BLON + 1
     integer, parameter :: BJ        = BLAT
     integer, parameter :: V         = MACH
 
-    integer, parameter :: IM1       = LON       ! look at replacing altogether
+    integer, parameter :: IM1       = SIZES_LON       ! look at replacing altogether
     integer, parameter :: IP1       = I + 1
     integer, parameter :: x64IP1    = 64*IP1
     integer, parameter :: x64IP1P1  = x64IP1 + 1
