@@ -12,29 +12,29 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -49,35 +49,35 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM CLDPROG 
@@ -171,13 +171,13 @@ C     * VECTORS OR GRID SLICE FIELDS.
       INTEGER LEV(SIZES_MAXLEV),LEVTOP(5),LEVBASE(5) 
       REAL SIGHAF(SIZES_MAXLEV),SIGFUL(_PAR_LP1),SH(SIZES_MAXLEV),SHB(SIZES_MAXLEV) 
       REAL ACH(SIZES_MAXLEV),BCH(SIZES_MAXLEV),AH(SIZES_MAXLEV),BH(SIZES_MAXLEV)
-      REAL PSFC(_PAR_I),TOPCV(_PAR_I) 
+      REAL PSFC(SIZES_LONP1),TOPCV(SIZES_LONP1) 
       REAL*8 SINL(_PAR_J),WGT(_PAR_J),COSL(_PAR_J),RAD(_PAR_J),WOCS(_PAR
      & _J) 
   
-      REAL T(_PAR_I,_PAR_LP1),Q(_PAR_I,_PAR_LP1),H(_PAR_I,_PAR_LP1),
-     1     TAC(_PAR_I,_PAR_LP1),CMTX(_PAR_I,_PAR_LP2,_PAR_LP2),
-     2     CZON(_PAR_LP2,_PAR_LP2),SHJ(_PAR_I,SIZES_MAXLEV),SHTJ(_PAR_I,SIZES_MAXLEV
+      REAL T(SIZES_LONP1,_PAR_LP1),Q(SIZES_LONP1,_PAR_LP1),H(SIZES_LONP1,_PAR_LP1),
+     1     TAC(SIZES_LONP1,_PAR_LP1),CMTX(SIZES_LONP1,_PAR_LP2,_PAR_LP2),
+     2     CZON(_PAR_LP2,_PAR_LP2),SHJ(SIZES_LONP1,SIZES_MAXLEV),SHTJ(SIZES_LONP1,SIZES_MAXLEV
      & P1)  
   
 C     * THE FOLLOWING ARE COMPLETE 3-D GRIDS. 
@@ -188,17 +188,17 @@ C     * THE FOLLOWING ARE COMPLETE 3-D GRIDS.
   
 C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINE CLOUDS3. 
   
-      REAL EMICOEF(_PAR_I,_PAR_LP1),RADEQV(_PAR_I,_PAR_LP1),WCL(_PAR_I,_
+      REAL EMICOEF(SIZES_LONP1,_PAR_LP1),RADEQV(SIZES_LONP1,_PAR_LP1),WCL(SIZES_LONP1,_
      & PAR_LP1),  
-     1     WCD(_PAR_I,_PAR_LP1),C VEC(_PAR_I),H VEC(_PAR_I),D MIN(_PAR_I
+     1     WCD(SIZES_LONP1,_PAR_LP1),C VEC(SIZES_LONP1),H VEC(SIZES_LONP1),D MIN(SIZES_LONP1
      & ),  
-     2     D MAX(_PAR_I),H AVE(_PAR_LP1),T AVE(_PAR_LP1),D LG SIG(SIZES_MAXLEV
+     2     D MAX(SIZES_LONP1),H AVE(_PAR_LP1),T AVE(_PAR_LP1),D LG SIG(SIZES_MAXLEV
      & P2), 
-     3     C REF(_PAR_I),E REF(_PAR_I),EST(_PAR_I),HT(_PAR_I),ALWC(_PAR_
+     3     C REF(SIZES_LONP1),E REF(SIZES_LONP1),EST(SIZES_LONP1),HT(SIZES_LONP1),ALWC(_PAR_
      & I), 
-     4     XLENGTH(_PAR_I),H0(_PAR_I),E(_PAR_I),ZRDM(_PAR_I)
+     4     XLENGTH(SIZES_LONP1),H0(SIZES_LONP1),E(SIZES_LONP1),ZRDM(SIZES_LONP1)
   
-      INTEGER I RDM(_PAR_I)
+      INTEGER I RDM(SIZES_LONP1)
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
       COMMON/JCOM/ JBUF(8),JDAT(_PAR_IJV) 
@@ -210,7 +210,7 @@ C
   
       LOGICAL OK, SPEC
   
-      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,_PAR_I,SIZES_MAXLEV,5/
+      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,SIZES_LONP1,SIZES_MAXLEV,5/
 C---------------------------------------------------------------------- 
   
       NFF=16

@@ -12,37 +12,35 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -57,102 +55,104 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LM1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_I 
+!!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM CLDPRG3 
@@ -255,15 +255,15 @@ C     * VECTORS OR GRID SLICE FIELDS.
       INTEGER LEV(SIZES_MAXLEV),LEVTOP(5),LEVBASE(5) 
       REAL SH(SIZES_MAXLEV),SHB(SIZES_MAXLEV) 
       REAL ACH(SIZES_MAXLEV),BCH(SIZES_MAXLEV),AH(SIZES_MAXLEV),BH(SIZES_MAXLEV)
-      REAL PSFC(_PAR_I),PCP(_PAR_I),PBLT(_PAR_I),SHLT(_PAR_I),TCV(_PAR_I
-     & ),GC(_PAR_I) 
+      REAL PSFC(SIZES_LONP1),PCP(SIZES_LONP1),PBLT(SIZES_LONP1),SHLT(SIZES_LONP1),TCV(SIZES_LONP1
+     & ),GC(SIZES_LONP1) 
       REAL*8 SINL(_PAR_J),WGT(_PAR_J),COSL(_PAR_J),RAD(_PAR_J),WOCS(_PAR
      & _J) 
 
-      REAL T(_PAR_I,_PAR_LP1),Q(_PAR_I,_PAR_LP1),H(_PAR_I,_PAR_LP1),
-     1     DSHJ(_PAR_I,SIZES_MAXLEV),TAC(_PAR_I,_PAR_LP1), 
-     2     CMTX(_PAR_I,_PAR_LP2,_PAR_LP2),SHJ(_PAR_I,SIZES_MAXLEV),
-     3     SHTJ(_PAR_I,_PAR_LP1),SHXKJ(_PAR_I,SIZES_MAXLEV) 
+      REAL T(SIZES_LONP1,_PAR_LP1),Q(SIZES_LONP1,_PAR_LP1),H(SIZES_LONP1,_PAR_LP1),
+     1     DSHJ(SIZES_LONP1,SIZES_MAXLEV),TAC(SIZES_LONP1,_PAR_LP1), 
+     2     CMTX(SIZES_LONP1,_PAR_LP2,_PAR_LP2),SHJ(SIZES_LONP1,SIZES_MAXLEV),
+     3     SHTJ(SIZES_LONP1,_PAR_LP1),SHXKJ(SIZES_LONP1,SIZES_MAXLEV) 
   
 C     * THE FOLLOWING ARE COMPLETE 3-D GRIDS. 
   
@@ -276,35 +276,35 @@ C
 C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINES CONVEC7/RELHUM4/
 C     * CLOUDS5.
 C
-      REAL RADEQV(_PAR_I,_PAR_LP1),WCL(_PAR_I,_PAR_LP1),WCD(_PAR_I,_PAR_
+      REAL RADEQV(SIZES_LONP1,_PAR_LP1),WCL(SIZES_LONP1,_PAR_LP1),WCD(SIZES_LONP1,_PAR_
      & LP1),  
-     1     TB(_PAR_I,_PAR_LP1)
+     1     TB(SIZES_LONP1,_PAR_LP1)
   
-      REAL VEC2D1(_PAR_I,_PAR_LP1),  VEC2D2(_PAR_I,_PAR_LP1), 
-     1     VEC2D3(_PAR_I,_PAR_LP1),  VEC2D4(_PAR_I,_PAR_LP1), 
-     2     VEC2D5(_PAR_I,_PAR_LP1),  VEC2D6(_PAR_I,_PAR_LP1), 
-     3     VEC2D7(_PAR_I,_PAR_LP1),  VEC2D8(_PAR_I,_PAR_LP1), 
-     4     VEC2D9(_PAR_I,_PAR_LP1), VEC2D10(_PAR_I,_PAR_LP1), 
-     5    VEC2D11(_PAR_I,_PAR_LP1)
+      REAL VEC2D1(SIZES_LONP1,_PAR_LP1),  VEC2D2(SIZES_LONP1,_PAR_LP1), 
+     1     VEC2D3(SIZES_LONP1,_PAR_LP1),  VEC2D4(SIZES_LONP1,_PAR_LP1), 
+     2     VEC2D5(SIZES_LONP1,_PAR_LP1),  VEC2D6(SIZES_LONP1,_PAR_LP1), 
+     3     VEC2D7(SIZES_LONP1,_PAR_LP1),  VEC2D8(SIZES_LONP1,_PAR_LP1), 
+     4     VEC2D9(SIZES_LONP1,_PAR_LP1), VEC2D10(SIZES_LONP1,_PAR_LP1), 
+     5    VEC2D11(SIZES_LONP1,_PAR_LP1)
 
-      REAL VEC1 (_PAR_I), VEC2(_PAR_I), VEC3(_PAR_I), VEC4(_PAR_I), 
-     1     VEC5 (_PAR_I), VEC6(_PAR_I), VEC7(_PAR_I), VEC8(_PAR_I), 
-     2     VEC9 (_PAR_I),VEC10(_PAR_I),VEC11(_PAR_I),VEC12(_PAR_I), 
-     3     VEC13(_PAR_I),VEC14(_PAR_I),VEC15(_PAR_I),VEC16(_PAR_I), 
-     4     VEC17(_PAR_I),VEC18(_PAR_I),VEC19(_PAR_I),VEC20(_PAR_I), 
-     5     VEC21(_PAR_I),VEC22(_PAR_I),VEC23(_PAR_I),VEC24(_PAR_I), 
-     6     VEC25(_PAR_I),VEC26(_PAR_I),VEC27(_PAR_I),VEC28(_PAR_I), 
-     7     VEC29(_PAR_I),VEC30(_PAR_I),VEC31(_PAR_I),VEC32(_PAR_I), 
-     8     VEC33(_PAR_I),VEC34(_PAR_I),VEC35(_PAR_I),VEC36(_PAR_I), 
-     9     VEC37(_PAR_I),VEC38(_PAR_I),VEC39(_PAR_I),VEC40(_PAR_I), 
-     A     VEC41(_PAR_I),VEC42(_PAR_I),VEC43(_PAR_I),VEC44(_PAR_I), 
-     B     VEC45(_PAR_I),VEC46(_PAR_I),VEC47(_PAR_I),VEC48(_PAR_I), 
-     C     VEC49(_PAR_I),VEC50(_PAR_I),VEC51(_PAR_I),VEC52(_PAR_I)
+      REAL VEC1 (SIZES_LONP1), VEC2(SIZES_LONP1), VEC3(SIZES_LONP1), VEC4(SIZES_LONP1), 
+     1     VEC5 (SIZES_LONP1), VEC6(SIZES_LONP1), VEC7(SIZES_LONP1), VEC8(SIZES_LONP1), 
+     2     VEC9 (SIZES_LONP1),VEC10(SIZES_LONP1),VEC11(SIZES_LONP1),VEC12(SIZES_LONP1), 
+     3     VEC13(SIZES_LONP1),VEC14(SIZES_LONP1),VEC15(SIZES_LONP1),VEC16(SIZES_LONP1), 
+     4     VEC17(SIZES_LONP1),VEC18(SIZES_LONP1),VEC19(SIZES_LONP1),VEC20(SIZES_LONP1), 
+     5     VEC21(SIZES_LONP1),VEC22(SIZES_LONP1),VEC23(SIZES_LONP1),VEC24(SIZES_LONP1), 
+     6     VEC25(SIZES_LONP1),VEC26(SIZES_LONP1),VEC27(SIZES_LONP1),VEC28(SIZES_LONP1), 
+     7     VEC29(SIZES_LONP1),VEC30(SIZES_LONP1),VEC31(SIZES_LONP1),VEC32(SIZES_LONP1), 
+     8     VEC33(SIZES_LONP1),VEC34(SIZES_LONP1),VEC35(SIZES_LONP1),VEC36(SIZES_LONP1), 
+     9     VEC37(SIZES_LONP1),VEC38(SIZES_LONP1),VEC39(SIZES_LONP1),VEC40(SIZES_LONP1), 
+     A     VEC41(SIZES_LONP1),VEC42(SIZES_LONP1),VEC43(SIZES_LONP1),VEC44(SIZES_LONP1), 
+     B     VEC45(SIZES_LONP1),VEC46(SIZES_LONP1),VEC47(SIZES_LONP1),VEC48(SIZES_LONP1), 
+     C     VEC49(SIZES_LONP1),VEC50(SIZES_LONP1),VEC51(SIZES_LONP1),VEC52(SIZES_LONP1)
 
-      INTEGER IVEC1(_PAR_I),IVEC2(_PAR_I),IVEC3(_PAR_I),IVEC4(_PAR_I),
-     1        IVEC5(_PAR_I)
+      INTEGER IVEC1(SIZES_LONP1),IVEC2(SIZES_LONP1),IVEC3(SIZES_LONP1),IVEC4(SIZES_LONP1),
+     1        IVEC5(SIZES_LONP1)
   
-      REAL VECST(_PAR_I,_PAR_LM1,6) 
+      REAL VECST(SIZES_LONP1,_PAR_LM1,6) 
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
       COMMON/JCOM/ JBUF(8),JDAT(_PAR_IJV) 
@@ -319,7 +319,7 @@ C
   
       LOGICAL OK, SPEC
   
-      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,_PAR_I,SIZES_MAXLEV,5/
+      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,SIZES_LONP1,SIZES_MAXLEV,5/
 C---------------------------------------------------------------------- 
   
       M=20                          
