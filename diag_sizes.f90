@@ -62,7 +62,7 @@ module diag_sizes
     integer, parameter :: SIZES_MAXLEV         = max(SIZES_ILEV, SIZES_PLEV)
     integer, parameter :: SIZES_LONP1         = SIZES_LON + 1
     integer, parameter :: SIZES_LMTP1         = SIZES_LMT + 1
-    integer, parameter :: N         = SIZES_LRT + 1
+    integer, parameter :: SIZES_LRTP1         = SIZES_LRT + 1
     integer, parameter :: R         = SIZES_LA
     integer, parameter :: NLM       = 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 
     integer, parameter :: BI        = SIZES_BLON + 1
@@ -138,7 +138,7 @@ module diag_sizes
     integer, parameter :: x2MP1J    = 2*MP1J
 
     integer, parameter :: MP1JL     = (SIZES_LMTP1+1)*SIZES_LAT*SIZES_MAXLEV
-    integer, parameter :: NPM       = N+SIZES_LMTP1
+    integer, parameter :: NPM       = SIZES_LRTP1+SIZES_LMTP1
 
     integer, parameter :: x2R       = 2*R
     integer, parameter :: RPM       = R+SIZES_LMTP1 
@@ -181,7 +181,7 @@ module diag_sizes
     integer, parameter :: x2MAXCV   = 2*MAX((SIZES_LMTP1+1)*SIZES_LAT,(R+SIZES_LMTP1))*V 
     integer, parameter :: x2RV      = 2*R*V 
     integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*V 
-    integer, parameter :: NPMV      = (N+SIZES_LMTP1)*V 
+    integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*V 
     integer, parameter :: TSLV      = SIZES_TSL*V
     integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)*V
     integer, parameter :: XBIBJV    = max(BI,BJ)*V

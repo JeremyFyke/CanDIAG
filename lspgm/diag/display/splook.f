@@ -1,7 +1,8 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_N 
-!!--- NEW: #define _PAR_N 
+!!--- NEW: #define SIZES_LRTP1 
+!!--- NEW: #define SIZES_LRTP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPLOOK
@@ -61,7 +62,7 @@ C
 C 
       LOGICAL OK
       INTEGER IA(21), LSR(2,_PAR_MP1)
-      REAL A(_PAR_N),PH(_PAR_N) 
+      REAL A(SIZES_LRTP1),PH(SIZES_LRTP1) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
   
       DATA MAXX/_PAR_2RPMV/
