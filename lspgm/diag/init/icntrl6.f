@@ -1,11 +1,11 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
@@ -111,9 +111,9 @@ C
       LOGICAL OK
       CHARACTER*4 STRING
   
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),RAD(_PAR_BJ),WOSSL(_PAR
-     & _BJ) 
-      REAL   SG(50),SH(50),LLGC(_PAR_BIJ),ANG(_PAR_BJ),DLON(SIZES_BLONP1)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),RAD(SIZES_BLAT),
+     & WOSSL(SIZES_BLAT)
+      REAL   SG(50),SH(50),LLGC(_PAR_BIJ),ANG(SIZES_BLAT),DLON(SIZES_BLONP1)
       REAL*8 ALP(_PAR_RPM),EPSI(_PAR_RPM)
       INTEGER LSR(2,_PAR_MP1)
   

@@ -1,8 +1,9 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
       PROGRAM GLOBAVL
 C     PROGRAM GLOBAVL (LL,       AVG,       INPUT,    OUTPUT,           )       C2
 C    1           TAPE1=LL, TAPE2=AVG, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -65,11 +66,11 @@ C
       COMMON/F/F(_PAR_BIJ)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       REAL*8 DLAT,BLAT,SINL0,SINL1,SUMW,D,FN,DSH,DNH,DEQ,DGL,SUMWN
-      REAL*8 WL(_PAR_BJ)
+      REAL*8 WL(SIZES_BLAT)
 C
       LOGICAL OK,LISTCV,STDOUT
       DATA MAXX/_PAR_BIJV/,SPVAL/1.E+38/,EPS/1.E-6/
-      DATA MAXLAT /_PAR_BJ/
+      DATA MAXLAT /SIZES_BLAT/
       REAL*8 PI
       DATA PI/3.14159265358979323846D0/
 C-------------------------------------------------------------------

@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_HBIHBJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_HBJ 
 !!--- NEW: #define _PAR_HBJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM LOWRRES 
@@ -70,7 +71,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/H(_PAR_HBIHBJ),F(_PAR_BIJ)
-      REAL HALAT(_PAR_HBJ),HAREA(_PAR_HBJ),FALAT(_PAR_BJ),FAREA(_PAR_BJ)
+      REAL HALAT(_PAR_HBJ),HAREA(_PAR_HBJ),FALAT(SIZES_BLAT),FAREA(SIZES_BLAT)
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
       DATA MAXX/_PAR_BIJV/ 

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
       PROGRAM ZXKE
@@ -34,7 +35,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       INTEGER JBUF(8) 
-      REAL U(_PAR_BJ),V(_PAR_BJ)
+      REAL U(SIZES_BLAT),V(SIZES_BLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
       DATA MAXX/_PAR_BJV/
 C---------------------------------------------------------------------

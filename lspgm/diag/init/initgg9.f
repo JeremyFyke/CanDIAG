@@ -7,13 +7,13 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM INITGG9
@@ -177,9 +177,9 @@ C
       REAL GLL(_PAR_BIJ),LLGC(_PAR_BIJ),GWH(_PAR_BIJ)
       REAL GH(_PAR_IJ),GL(_PAR_IJ),GC(_PAR_IJ),GWL(_PAR_IJ),
      1     GT(_PAR_IJ)
-      REAL DLAT(_PAR_BJ), DLON(SIZES_BLONP1)
-      REAL*8 SL(_PAR_BJ), CL(_PAR_BJ), WL(_PAR_BJ), WOSSL(_PAR_BJ), RAD(
-     & _PAR_BJ) 
+      REAL DLAT(SIZES_BLAT), DLON(SIZES_BLONP1)
+      REAL*8 SL(SIZES_BLAT), CL(SIZES_BLAT), WL(SIZES_BLAT), WOSSL(SIZES_BLAT), RAD(
+     & SIZES_BLAT) 
 
       LOGICAL OK
 

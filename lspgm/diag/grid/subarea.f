@@ -1,13 +1,13 @@
 use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM SUBAREA
@@ -159,11 +159,11 @@ C
      +INTEGER (I-N)
       COMMON/BLANCK/GPS(_PAR_BIJ),GG(_PAR_BIJ)
       LOGICAL OK, EX, STAT
-      REAL SLAT(_PAR_BJ),SLON(SIZES_BLONP1)
+      REAL SLAT(SIZES_BLAT),SLON(SIZES_BLONP1)
       REAL*8 SL,CL,WL,WOSSL,RAD
 C
-      COMMON/GAUS/SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ)
-      COMMON/GAUS/WOSSL(_PAR_BJ),RAD(_PAR_BJ)
+      COMMON/GAUS/SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT)
+      COMMON/GAUS/WOSSL(SIZES_BLAT),RAD(SIZES_BLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       DATA MAXX/_PAR_BIJV/
 C----------------------------------------------------------------------

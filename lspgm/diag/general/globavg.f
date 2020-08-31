@@ -1,13 +1,14 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
       PROGRAM GLOBAVG
 C     PROGRAM GLOBAVG (CHAMP,       SINT,       SINT1,       GMASK,             C2
 C    1                                                       OUTPUT,    )       C2
@@ -80,8 +81,8 @@ C
       COMMON/F/F(_PAR_BIJ),GMASK(_PAR_BIJ)
       INTEGER JBUF(8)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      REAL*8 SL(_PAR_BJ),WL(_PAR_BJ),CL(_PAR_BJ),RADL(_PAR_BJ),WOSSL(_PA
-     & R_BJ) 
+      REAL*8 SL(SIZES_BLAT),WL(SIZES_BLAT),CL(SIZES_BLAT),RADL(SIZES_BLAT),
+     & WOSSL(SIZES_BLAT)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
 C
@@ -90,7 +91,7 @@ C
 C
       LOGICAL OK,LISTCV,STDOUT,LMASK
       DATA MAXX/_PAR_BIJV/,SPVAL/1.E+38/,SPVALT/1.E+32/
-      DATA MAXLAT /_PAR_BJ/
+      DATA MAXLAT /SIZES_BLAT/
 C-------------------------------------------------------------------
 
       NF=5

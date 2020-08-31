@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIV 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -57,9 +57,9 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV),LABEL(10),IPR(SIZES_MAXLEV) 
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
-     & _BJ)  
-      REAL   ANG(_PAR_BJ)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
+      REAL   ANG(SIZES_BLAT)
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIV) 
 C 

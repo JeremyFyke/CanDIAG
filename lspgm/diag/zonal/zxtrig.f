@@ -1,10 +1,11 @@
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
       PROGRAM ZXTRIG
@@ -50,12 +51,12 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/XR(_PAR_BJ)
+      COMMON/BLANCK/XR(SIZES_BLAT)
 C 
       LOGICAL OK
-      REAL TRIG(_PAR_BJ) 
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
-     & _BJ)  
+      REAL TRIG(SIZES_BLAT) 
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
       CHARACTER*3 KTR
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
 C 

@@ -1,8 +1,8 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define _PAR_MP1 
@@ -19,8 +19,8 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -130,7 +130,7 @@ C
       LOGICAL OK
       CHARACTER*4 STRING
 
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
       REAL SG(_PAR_X50L),SH(_PAR_X50L)
       INTEGER LSR(2,_PAR_MP1), LG(_PAR_X50L), LH(_PAR_X50L)
 
@@ -143,7 +143,7 @@ C
       COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM)
       COMMON /ALPCOM/ DELALP(_PAR_RPM),EPSI(_PAR_RPM)
       COMMON /GAUS  / SL,CL,WL,WOSSL
-      COMMON /GAUS  / RAD(_PAR_BJ),DLAT(_PAR_BJ),DLON(SIZES_BLONP1)
+      COMMON /GAUS  / RAD(SIZES_BLAT),DLAT(SIZES_BLAT),DLON(SIZES_BLONP1)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV)
 
       PARAMETER (NLG=360,NLAT=180)

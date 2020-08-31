@@ -1,23 +1,23 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
       PROGRAM ZXGAM 
 C     PROGRAM ZXGAM (ZXIN,       ZXOUT,       INPUT,       OUTPUT,      )       F2
 C    1         TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -53,18 +53,18 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/XS/ T(_PAR_BJ,SIZES_MAXLEV),GM(_PAR_BJ,SIZES_MAXLEV) 
+      COMMON/XS/ T(SIZES_BLAT,SIZES_MAXLEV),GM(SIZES_BLAT,SIZES_MAXLEV) 
 C 
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
       REAL PR(SIZES_MAXLEV)
       REAL TML(SIZES_MAXLEV),DTDP(SIZES_MAXLEV),GAM(SIZES_MAXLEV)
-      REAL F(_PAR_BJ)
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
-     & _BJ) 
+      REAL F(SIZES_BLAT)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXJ/_PAR_BJ/ 
+      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXJ/SIZES_BLAT/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

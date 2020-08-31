@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
@@ -33,7 +34,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      COMMON/BLANCK/F(_PAR_BJ),DZM(_PAR_BJ) 
+      COMMON/BLANCK/F(SIZES_BLAT),DZM(SIZES_BLAT) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BJV)

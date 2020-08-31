@@ -2,27 +2,27 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LM3 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_X33L 
 !!--- NEW: #define _PAR_X33L 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_X33L 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
       PROGRAM ZXLOOK
 C     PROGRAM ZXLOOK (INZX,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=INZX, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -90,17 +90,17 @@ C
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV),IPR(SIZES_MAXLEV) 
       CHARACTER*8 LABEL(10)
-      REAL DEN(4,_PAR_LM3),ANG(_PAR_BJ) 
-      REAL PR(SIZES_MAXLEV),Y(SIZES_MAXLEV),F(_PAR_BJ)
+      REAL DEN(4,_PAR_LM3),ANG(SIZES_BLAT) 
+      REAL PR(SIZES_MAXLEV),Y(SIZES_MAXLEV),F(SIZES_BLAT)
       REAL PRX(_PAR_X33L),YX(_PAR_X33L) 
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
-     & _BJ) 
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV) 
 C 
-      COMMON/BLANCK/GX(_PAR_BJ,SIZES_MAXLEV),XS(SIZES_MAXLEV,_PAR_BJ),FXS(_PAR_BIJ)
+      COMMON/BLANCK/GX(SIZES_BLAT,SIZES_MAXLEV),XS(SIZES_MAXLEV,SIZES_BLAT),FXS(_PAR_BIJ)
 C 
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXLX/_PAR_X33L/, MAXJ/_PAR_BJ/
+      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXLX/_PAR_X33L/, MAXJ/SIZES_BLAT/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

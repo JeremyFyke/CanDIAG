@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_V 
       PROGRAM GGPLOT
 C     PROGRAM GGPLOT ( Z,       U,       V,       X,       INPUT,               A2
@@ -507,7 +507,7 @@ C
 C
 C     MAXIMUM GRID SIZE
 C
-      PARAMETER (IM=SIZES_BLONP1,JM=_PAR_BJ,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=SIZES_BLONP1,JM=SIZES_BLAT,IJM=IM*JM,IJMV=IJM*_PAR_V)
 
       INTEGER IDPU,NCL,TESTBM
       CHARACTER*32 CCLD

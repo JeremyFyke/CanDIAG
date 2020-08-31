@@ -1,13 +1,13 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM LPPRINT
 C     PROGRAM LPPRINT (INLP,       INPUT,       OUTPUT,                 )       A2
@@ -62,11 +62,11 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       CHARACTER*80 LABEL
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
-     & _BJ) 
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/FIELD/A(_PAR_BIJ)
-      COMMON/GRIDS/RLONG(SIZES_BLONP1),RLAT(_PAR_BJ)
+      COMMON/GRIDS/RLONG(SIZES_BLONP1),RLAT(SIZES_BLAT)
       DATA MAXX/_PAR_BIJV/
 C-------------------------------------------------------------------------
       NFF=3

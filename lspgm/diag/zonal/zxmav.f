@@ -1,18 +1,18 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
       PROGRAM ZXMAV 
 C     PROGRAM ZXMAV (ZXIN,       ZXOUT,       OUTPUT,                   )       F2
 C    1         TAPE1=ZXIN, TAPE2=ZXOUT, TAPE6=OUTPUT) 
@@ -46,15 +46,15 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/XS/XA(_PAR_BJ,SIZES_MAXLEV),F(_PAR_BJ)
+      COMMON/XS/XA(SIZES_BLAT,SIZES_MAXLEV),F(SIZES_BLAT)
 C 
       LOGICAL OK
       REAL FL(SIZES_MAXLEV)
-      REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
-     & _BJ) 
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
       INTEGER LEV(SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXJ/_PAR_BJ/ 
+      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXJ/SIZES_BLAT/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

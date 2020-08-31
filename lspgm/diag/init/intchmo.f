@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM INTCHMO
@@ -102,9 +102,9 @@ C
 C
       REAL GLL(NHIMAX),HRMASK(NHIMAX)
       REAL  GH(NLOMAX),  MASK(NLOMAX)
-      REAL DLAT(_PAR_BJ), DLON(SIZES_BLONP1)
-      REAL*8 SL(_PAR_BJ), CL(_PAR_BJ), WL(_PAR_BJ), WOSSL(_PAR_BJ), RAD(
-     & _PAR_BJ) 
+      REAL DLAT(SIZES_BLAT), DLON(SIZES_BLONP1)
+      REAL*8 SL(SIZES_BLAT), CL(SIZES_BLAT), WL(SIZES_BLAT), WOSSL(SIZES_BLAT), RAD(
+     & SIZES_BLAT) 
 C
       INTEGER NFDM(NM),MMD(NM)
 

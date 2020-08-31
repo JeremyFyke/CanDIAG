@@ -14,11 +14,11 @@ use diag_sizes
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_LXBIBJV 
 !!--- NEW: #define _PAR_LXBIBJV 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XBIBJ 
@@ -577,8 +577,8 @@ C     * ITYPE is used by all plotting programs.
      2                EXT        ,IOFFM      ,ISOLID     ,NLA        ,
      3                NLM        ,XLT        ,YBT        ,SIDE
 
-      COMMON/GAUS/SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ)
-      COMMON/GAUS/WOSSL(_PAR_BJ),RAD(_PAR_BJ)
+      COMMON/GAUS/SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT)
+      COMMON/GAUS/WOSSL(SIZES_BLAT),RAD(SIZES_BLAT)
 C     COMMON /BLANCK/ XS($XBIBJ$,$L$),FXS($LXBIBJ$),F($LXBIBJ$),
 C    1                ZXV($LXBIBJ$),ZXW($LXBIBJ$)
 C     COMMON /WINDS/ VS($XBIBJ$,$L$),WS($XBIBJ$,$L$),VXS($LXBIBJ$),WXS($LXBIBJ$)

@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_BJ 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
+!!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -99,10 +99,10 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL MASK(_PAR_BIJ),ALON(SIZES_BLONP1),ALAT(_PAR_BJ),DLON,DLAT,
+      REAL MASK(_PAR_BIJ),ALON(SIZES_BLONP1),ALAT(SIZES_BLAT),DLON,DLAT,
      1     OFFLAT,API,ARADEG
-      REAL*8  SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PA
-     & R_BJ) 
+      REAL*8  SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+     & RAD(SIZES_BLAT)
       INTEGER I1(40), I2(40), J1(40), J2(40)
       COMMON/BLANCK/G(_PAR_BIJ)
 
