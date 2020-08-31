@@ -70,7 +70,6 @@ module diag_sizes
     integer, parameter :: BJ        = SIZES_BLAT
     integer, parameter :: V         = SIZES_MACH
 
-    integer, parameter :: IM1       = SIZES_LON       ! look at replacing altogether
     integer, parameter :: IP1       = SIZES_LONP1 + 1
     integer, parameter :: x64IP1    = 64*IP1
     integer, parameter :: x64IP1P1  = x64IP1 + 1
