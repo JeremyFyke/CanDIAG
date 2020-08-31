@@ -3,13 +3,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_R 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -25,7 +23,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
@@ -61,7 +61,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IP1 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_MP1 
@@ -113,15 +113,15 @@ C
      +INTEGER (I-N)
       COMMON/LCM/SCU,SCV,SCW,SCX,SCANS,UF,VF,WF,XF,XFLNG,XFLAT,XFP,ANSF
       COMMON/LCM/ U,V,W,XLAT,XLNG,XP,ANS,ALP,DALP,EPSI,X
-      COMPLEX SCU(_PAR_RPM,SIZES_MAXLEV),SCV(_PAR_RPM,SIZES_MAXLEV),SCW(_PAR_R,
+      COMPLEX SCU(_PAR_RPM,SIZES_MAXLEV),SCV(_PAR_RPM,SIZES_MAXLEV),SCW(SIZES_LA,
      & _PAR_L) 
-      COMPLEX SCX(_PAR_R,SIZES_MAXLEV),SCANS(_PAR_R,SIZES_MAXLEV),UF(_PAR_MP1,
+      COMPLEX SCX(SIZES_LA,SIZES_MAXLEV),SCANS(SIZES_LA,SIZES_MAXLEV),UF(_PAR_MP1,
      & SIZES_MAXLEV) 
       COMPLEX VF(_PAR_MP1,SIZES_MAXLEV),WF(_PAR_MP1,SIZES_MAXLEV),XF(_PAR_MP1,
      & SIZES_MAXLEV) 
       COMPLEX XFLNG(_PAR_MP1,SIZES_MAXLEV),XFLAT(_PAR_MP1,SIZES_MAXLEV),XFP(_PAR_MP1
      & ,SIZES_MAXLEV) 
-      COMPLEX ANSF(_PAR_MP1,SIZES_MAXLEV),F(_PAR_R)
+      COMPLEX ANSF(_PAR_MP1,SIZES_MAXLEV),F(SIZES_LA)
       DIMENSION U(_PAR_XIP1J,SIZES_MAXLEV),V(_PAR_XIP1J,SIZES_MAXLEV),W(_PAR_XIP1J,
      & SIZES_MAXLEV) 
       DIMENSION XLAT(_PAR_XIP1J,SIZES_MAXLEV),XLNG(_PAR_XIP1J,SIZES_MAXLEV),
@@ -138,7 +138,7 @@ C
 C
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RV)
       LOGICAL OK
-      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/,  MAXLG/_PAR_IP1/, MAXR/_PAR_R/
+      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/,  MAXLG/_PAR_IP1/, MAXR/SIZES_LA/
       DATA MAXLT/SIZES_LAT/, MAXIJ/_PAR_XIP1J/, MAXM1/_PAR_MP1/
 C-----------------------------------------------------------------------
       NFF=7

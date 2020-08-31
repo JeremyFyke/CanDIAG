@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_3BIP3 
@@ -77,7 +77,7 @@ C
      +INTEGER (I-N)
       COMPLEX SSTRAC
       REAL*8 SL,CL,WL,WOSSL,RAD,ALP,EPSI
-      COMMON /SPECSIG/SSTRAC(_PAR_R) 
+      COMMON /SPECSIG/SSTRAC(SIZES_LA) 
       COMMON /GRIDSIG/TRAC(_PAR_IJ),PS(_PAR_IJ) 
       COMMON /WRKSPAC/JBUF(8),WRKS(_PAR_3BIP3),WRKL(_PAR_2BIP3) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 

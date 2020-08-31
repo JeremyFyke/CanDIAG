@@ -19,8 +19,8 @@ use diag_sizes
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_LIP3 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_2BIP3 
@@ -108,7 +108,7 @@ C
 C     * GG,GGX ARE WORK FIELDS FOR GAUSSIAN GRIDS (ILG1,ILAT).
   
       COMPLEX Q,D 
-      COMMON /BLANCK/ Q(_PAR_R),D(_PAR_R) 
+      COMMON /BLANCK/ Q(SIZES_LA),D(SIZES_LA) 
       COMMON /BLANCK/ GG (_PAR_IJ),GGX (_PAR_IJ),WRKL(_PAR_2BIP3)
       COMMON /SCM   / WRKS(_PAR_3HBIP3,2)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_IJV)

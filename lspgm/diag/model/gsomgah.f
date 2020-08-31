@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define _PAR_R2LP1 
-!!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
@@ -60,7 +60,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -130,7 +130,7 @@ C
       COMPLEX SP
 C     COMPLEX T,ES,TRAC 
       COMMON /SPEC/ SP(_PAR_R2LP1) 
-      DIMENSION T(_PAR_R),ES(_PAR_R),TRAC(_PAR_RL) 
+      DIMENSION T(SIZES_LA),ES(SIZES_LA),TRAC(_PAR_RL) 
   
 C     * WORKS ARRAYS. 
 C     * ALP(LA+LM),DALP(LA+LM),DELALP(LA+LM),EPSI(LA+LM), 
@@ -197,7 +197,7 @@ C     * ALFMOD AND LVECT SHOULD BE THE SAME AS IN THE GCM.
   
 C     * MAXLG/ILG+2, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
   
-      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, 
+      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/SIZES_LA/, 
      & MAXMSP/_PAR_RL/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------

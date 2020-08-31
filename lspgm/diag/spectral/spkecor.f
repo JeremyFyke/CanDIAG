@@ -1,8 +1,9 @@
-!!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_R 
+use diag_sizes
+!!--- NEW: #define SIZES_LA 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_2RPMV 
@@ -46,7 +47,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX Q,D,U,V,F 
-      COMMON/BLANCK/Q(_PAR_R),D(_PAR_R),U(_PAR_RPM),V(_PAR_RPM),F(_PAR_R
+      COMMON/BLANCK/Q(SIZES_LA),D(SIZES_LA),U(_PAR_RPM),V(_PAR_RPM),F(SIZES_LA
      & ) 
       LOGICAL OK
       INTEGER LSR(2,_PAR_MP1)

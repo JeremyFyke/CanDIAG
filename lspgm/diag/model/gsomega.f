@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define _PAR_R2LP1 
-!!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
@@ -46,7 +46,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSOMEGA 
@@ -105,7 +105,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX SP,T,ES 
-      COMMON /SPEC/ SP(_PAR_R2LP1),T(_PAR_R),ES(_PAR_R)
+      COMMON /SPEC/ SP(_PAR_R2LP1),T(SIZES_LA),ES(SIZES_LA)
   
 C     * WORKS ARRAYS. 
 C     * ALP(LA+LM),DALP(LA+LM),DELALP(LA+LM),EPSI(LA+LM), 
@@ -158,7 +158,7 @@ C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
       DATA LVECT/.TRUE./
       DATA BETA,AVERT/ 1.E0, 0.25E0 /
 C     * MAXLG/ILG+1 OR ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/
-      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, 
+      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/SIZES_LA/, 
      & MAXMSP/_PAR_RL/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------

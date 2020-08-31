@@ -8,8 +8,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_R 
+!!--- NEW: #define SIZES_LA 
+!!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define _PAR_RL 
@@ -89,7 +89,7 @@ C
       REAL TMEAN (SIZES_MAXLEV),TMEANH(SIZES_MAXLEV),PEEMN(SIZES_MAXLEV),SF(SIZES_MAXLEV),RLS(_P
      & AR_L) 
 
-      COMPLEX PHIS(_PAR_R),PS(_PAR_R),T(_PAR_RL),PEE(_PAR_RL),
+      COMPLEX PHIS(SIZES_LA),PS(SIZES_LA),T(_PAR_RL),PEE(_PAR_RL),
      1        PHI(_PAR_RL)
       EQUIVALENCE (T(1),PHI(1),PEE(1))
 
