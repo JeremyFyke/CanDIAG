@@ -1,11 +1,12 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2MM 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_NLMNLM 
 !!--- NEW: #define _PAR_NLMNLM 
 !!--- NEW: #define _PAR_2MM 
-!!--- NEW: #define _PAR_NLM 
+!!--- NEW: #define SIZES_NLM 
 !!--- NEW: #define _PAR_2MM 
-!!--- NEW: #define _PAR_NLM 
+!!--- NEW: #define SIZES_NLM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define _PAR_2RPMV 
@@ -163,8 +164,8 @@ C
 
       DIMENSION BOX(_PAR_2MM),LSR(2,_PAR_MP1),BOXNEW(_PAR_NLMNLM),
      & DUM1(_PAR_NLMNLM) 
-      DIMENSION DUM2(_PAR_2MM),DUM3(_PAR_NLM),DUM4(_PAR_2MM),
-     & DUM5(_PAR_NLM) 
+      DIMENSION DUM2(_PAR_2MM),DUM3(SIZES_NLM),DUM4(_PAR_2MM),
+     & DUM5(SIZES_NLM) 
 
       COMPLEX SP
       LOGICAL OK,LEAD,TRAIL,LGND,CLRPLT,CLRINIT
