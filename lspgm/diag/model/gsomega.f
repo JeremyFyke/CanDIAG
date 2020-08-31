@@ -158,8 +158,8 @@ C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
       DATA LVECT/.TRUE./
       DATA BETA,AVERT/ 1.E0, 0.25E0 /
 C     * MAXLG/ILG+1 OR ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/
-      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, MAXMSP/_PAR
-     & _RL/ 
+      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, 
+     & MAXMSP/_PAR_RL/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFF=6 

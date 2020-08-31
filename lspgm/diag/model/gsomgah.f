@@ -197,8 +197,8 @@ C     * ALFMOD AND LVECT SHOULD BE THE SAME AS IN THE GCM.
   
 C     * MAXLG/ILG+2, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
   
-      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, MAXMSP/_PAR
-     & _RL/ 
+      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, 
+     & MAXMSP/_PAR_RL/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFF=7 
