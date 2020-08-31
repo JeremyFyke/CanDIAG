@@ -1,10 +1,11 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGACOL
 C     PROGRAM GGACOL (GGFIL,       COLFIL,       OUTPUT,                )       D2
 C    1          TAPE1=GGFIL, TAPE2=COLFIL, TAPE6=OUTPUT)
@@ -51,8 +52,8 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      INTEGER LEV(_PAR_L)
-      REAL COLUMN(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
+      REAL COLUMN(SIZES_MAXLEV)
       EQUIVALENCE (LEV(1),COLUMN(1))
 C 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
@@ -60,7 +61,7 @@ C
 C 
       LOGICAL OK
 C 
-      DATA MAXPK, MAXDAT, NPACK, MAXLEV /_PAR_IJV, _PAR_LIJ, 1, _PAR_L/ 
+      DATA MAXPK, MAXDAT, NPACK, MAXLEV /_PAR_IJV, _PAR_LIJ, 1, SIZES_MAXLEV/ 
 C 
       NFIL=3
       CALL JCLPNT(NFIL,1,2,6) 

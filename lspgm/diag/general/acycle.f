@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
       PROGRAM ACYCLE
 C     PROGRAM ACYCLE(X,      AC,      ANO,      VAR,      INPUT,                C2
@@ -52,7 +53,7 @@ C
 
       INTEGER MAXG
 
-      PARAMETER (MAXG=_PAR_IJ*6*_PAR_L)
+      PARAMETER (MAXG=_PAR_IJ*6*SIZES_MAXLEV)
 
       INTEGER NY(MAXG)
       REAL X(_PAR_BIJ),AC(MAXG),VAR(MAXG)
@@ -60,7 +61,7 @@ C
       LOGICAL OK,SPEC,LAC,LANO,LVAR,LACREAD
       REAL ACAVG,VARAVG
       REAL SPVAL,SPVALT
-      INTEGER LEV(_PAR_L),JBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),JBUF(8)
       INTEGER NF,LENAC,NYEARS,NSKIP,LABORT,NC4TO8,
      +     I,IW,K,L,LEN,NWDS,NREC,N,NR,NYR,KIND,NAME,NTIME,NTIME1,
      +     NLEV,NRECMAX
@@ -75,7 +76,7 @@ C
       COMMON /ICOM/IBUF(8),IDAT(_PAR_BIJV)
 
 
-      DATA MAXX,MAXL,MAXAC,MAXRSZ/_PAR_BIJV,_PAR_L,366,_PAR_BIJ/
+      DATA MAXX,MAXL,MAXAC,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,366,_PAR_BIJ/
       DATA SPVAL/1.E+38/,SPVALT/1.E+32/
 C---------------------------------------------------------------------------
       NF=6

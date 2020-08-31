@@ -1,11 +1,12 @@
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COLAGG
 C     PROGRAM COLAGG (COLFIL,       GGFILE,       INPUT,       OUTPUT,  )       D2
 C    1          TAPE1=COLFIL, TAPE2=GGFILE, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -61,7 +62,7 @@ C-------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      INTEGER ILEVS(_PAR_L), ICOL(_PAR_IJ)
+      INTEGER ILEVS(SIZES_MAXLEV), ICOL(_PAR_IJ)
       REAL ROW(_PAR_IJ) 
       EQUIVALENCE (ICOL(1),ROW(1))
 C 
@@ -70,7 +71,7 @@ C
 C 
       LOGICAL OK
 C 
-      DATA MAXPK,MAXDAT,NPACK,MAXL /_PAR_IJV,_PAR_LIJ, 2,_PAR_L/
+      DATA MAXPK,MAXDAT,NPACK,MAXL /_PAR_IJV,_PAR_LIJ, 2,SIZES_MAXLEV/
 C 
       NFIL=4
       CALL JCLPNT(NFIL,1,2,5,6) 

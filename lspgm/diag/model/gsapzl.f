@@ -1,13 +1,14 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
@@ -18,7 +19,7 @@
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSAPZL
 C     PROGRAM GSAPZL (GSPHI,       GSPHIS,       GSLNSP,       GPPHI,           J2
@@ -86,9 +87,9 @@ C
   
       INTEGER LG(_PAR_LP1),LP(_PAR_LP1) 
   
-      REAL AG   (_PAR_LP1),BG   (_PAR_LP1),AH    (_PAR_L),BH     (_PAR_L
+      REAL AG   (_PAR_LP1),BG   (_PAR_LP1),AH    (SIZES_MAXLEV),BH     (SIZES_MAXLEV
      & )  
-      REAL SG   (_PAR_LP1),SH   (_PAR_L),PR    (_PAR_L),PRLOG  (_PAR_L) 
+      REAL SG   (_PAR_LP1),SH   (SIZES_MAXLEV),PR    (SIZES_MAXLEV),PRLOG  (SIZES_MAXLEV) 
       REAL SIG  (_PAR_LP1),FSIG (_PAR_LP1),DLNSIG(_PAR_LP1),DFLNSIG(_PAR
      & _LP2)  
   
@@ -99,7 +100,7 @@ C
   
       DATA GZUP /-6.8E04/ 
       DATA RGAS /   287.04/ 
-      DATA MAXX  /  _PAR_IJV/,  MAXL /_PAR_LP1IJ/,  MAXLEV /_PAR_L/
+      DATA MAXX  /  _PAR_IJV/,  MAXL /_PAR_LP1IJ/,  MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7
       CALL JCLPNT(NFIL, 11,12,13, 14,15, 5,6) 

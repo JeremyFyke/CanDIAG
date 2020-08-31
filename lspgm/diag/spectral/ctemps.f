@@ -1,12 +1,13 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RLP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define _PAR_2RV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM CTEMPS
 C     PROGRAM CTEMPS (SSPHIS,       SSPHI,        SSTEMP,       INPUT,          E2
 C    1                                                          OUTPUT, )       E2
@@ -47,11 +48,11 @@ C
 C 
       LOGICAL OK
       INTEGER KBUF(8) 
-      INTEGER LEV(_PAR_L),LEVH(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV),LEVH(SIZES_MAXLEV)
       INTEGER LSR(2,_PAR_MP1)
-      REAL S(_PAR_L),SF(_PAR_L) 
+      REAL S(SIZES_MAXLEV),SF(SIZES_MAXLEV) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RV)
-      DATA MAXX/_PAR_2RV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/ 
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

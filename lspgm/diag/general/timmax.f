@@ -1,10 +1,11 @@
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
 C     PROGRAM TIMMAX (X1,       MAX,                                            C2
 C    1                X2,       ...,       X12,                 OUTPUT, )       C2
@@ -45,7 +46,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,SPEC
-      INTEGER LEV(_PAR_L),JBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),JBUF(8)
       COMMON/BLANCK/X(_PAR_BIJ),Y(_PAR_LBIJ)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
 C
@@ -54,7 +55,7 @@ C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      DATA MAXX,MAXG,MAXL / _PAR_BIJV,_PAR_LBIJ,_PAR_L/
+      DATA MAXX,MAXG,MAXL / _PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
       DATA MAXRSZ /_PAR_BIJ/
 C---------------------------------------------------------------------
       NF=14

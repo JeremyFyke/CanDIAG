@@ -1,12 +1,13 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -15,7 +16,7 @@
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BJ 
       PROGRAM ZXGAM 
 C     PROGRAM ZXGAM (ZXIN,       ZXOUT,       INPUT,       OUTPUT,      )       F2
@@ -52,18 +53,18 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/XS/ T(_PAR_BJ,_PAR_L),GM(_PAR_BJ,_PAR_L) 
+      COMMON/XS/ T(_PAR_BJ,SIZES_MAXLEV),GM(_PAR_BJ,SIZES_MAXLEV) 
 C 
       LOGICAL OK
-      INTEGER LEV(_PAR_L)
-      REAL PR(_PAR_L)
-      REAL TML(_PAR_L),DTDP(_PAR_L),GAM(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
+      REAL PR(SIZES_MAXLEV)
+      REAL TML(SIZES_MAXLEV),DTDP(SIZES_MAXLEV),GAM(SIZES_MAXLEV)
       REAL F(_PAR_BJ)
       REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
      & _BJ) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/, MAXL/_PAR_L/, MAXJ/_PAR_BJ/ 
+      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXJ/_PAR_BJ/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

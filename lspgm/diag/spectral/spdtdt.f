@@ -1,46 +1,47 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_R 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
@@ -53,12 +54,12 @@
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_3BIP3 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define _PAR_2RV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IP1 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_J 
@@ -112,32 +113,32 @@ C
      +INTEGER (I-N)
       COMMON/LCM/SCU,SCV,SCW,SCX,SCANS,UF,VF,WF,XF,XFLNG,XFLAT,XFP,ANSF
       COMMON/LCM/ U,V,W,XLAT,XLNG,XP,ANS,ALP,DALP,EPSI,X
-      COMPLEX SCU(_PAR_RPM,_PAR_L),SCV(_PAR_RPM,_PAR_L),SCW(_PAR_R,_PAR_
+      COMPLEX SCU(_PAR_RPM,SIZES_MAXLEV),SCV(_PAR_RPM,SIZES_MAXLEV),SCW(_PAR_R,_PAR_
      & L) 
-      COMPLEX SCX(_PAR_R,_PAR_L),SCANS(_PAR_R,_PAR_L),UF(_PAR_MP1,_PAR_L
+      COMPLEX SCX(_PAR_R,SIZES_MAXLEV),SCANS(_PAR_R,SIZES_MAXLEV),UF(_PAR_MP1,SIZES_MAXLEV
      & ) 
-      COMPLEX VF(_PAR_MP1,_PAR_L),WF(_PAR_MP1,_PAR_L),XF(_PAR_MP1,_PAR_L
+      COMPLEX VF(_PAR_MP1,SIZES_MAXLEV),WF(_PAR_MP1,SIZES_MAXLEV),XF(_PAR_MP1,SIZES_MAXLEV
      & ) 
-      COMPLEX XFLNG(_PAR_MP1,_PAR_L),XFLAT(_PAR_MP1,_PAR_L),XFP(_PAR_MP1
-     & ,_PAR_L) 
-      COMPLEX ANSF(_PAR_MP1,_PAR_L),F(_PAR_R)
-      DIMENSION U(_PAR_XIP1J,_PAR_L),V(_PAR_XIP1J,_PAR_L),W(_PAR_XIP1J,_
+      COMPLEX XFLNG(_PAR_MP1,SIZES_MAXLEV),XFLAT(_PAR_MP1,SIZES_MAXLEV),XFP(_PAR_MP1
+     & ,SIZES_MAXLEV) 
+      COMPLEX ANSF(_PAR_MP1,SIZES_MAXLEV),F(_PAR_R)
+      DIMENSION U(_PAR_XIP1J,SIZES_MAXLEV),V(_PAR_XIP1J,SIZES_MAXLEV),W(_PAR_XIP1J,_
      & PAR_L) 
-      DIMENSION XLAT(_PAR_XIP1J,_PAR_L),XLNG(_PAR_XIP1J,_PAR_L),XP(_PAR_
-     & XIP1J,_PAR_L) 
-      DIMENSION ANS(_PAR_XIP1J,_PAR_L),LEV(_PAR_L),PR(_PAR_L),LSR(2,_PAR
+      DIMENSION XLAT(_PAR_XIP1J,SIZES_MAXLEV),XLNG(_PAR_XIP1J,SIZES_MAXLEV),XP(_PAR_
+     & XIP1J,SIZES_MAXLEV) 
+      DIMENSION ANS(_PAR_XIP1J,SIZES_MAXLEV),LEV(SIZES_MAXLEV),PR(SIZES_MAXLEV),LSR(2,_PAR
      & _MP1) 
       REAL*8    ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       REAL*8    S(_PAR_J),WEIGHT(_PAR_J),SIA(_PAR_J),RAD(_PAR_J),WOCS(_P
      & AR_J) 
-      DIMENSION LRW(2,_PAR_MP1),LAX(2,_PAR_MP1),X(_PAR_XIP1J,_PAR_L),WRK
+      DIMENSION LRW(2,_PAR_MP1),LAX(2,_PAR_MP1),X(_PAR_XIP1J,SIZES_MAXLEV),WRK
      & S(_PAR_3BIP3) 
       INTEGER IFAX(10)
       REAL TRIGS(_PAR_XIP1J)
 C
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RV)
       LOGICAL OK
-      DATA MAXX/_PAR_2RV/, MAXL/_PAR_L/,  MAXLG/_PAR_IP1/, MAXR/_PAR_R/
+      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/,  MAXLG/_PAR_IP1/, MAXR/_PAR_R/
       DATA MAXLT/_PAR_J/, MAXIJ/_PAR_XIP1J/, MAXM1/_PAR_MP1/
 C-----------------------------------------------------------------------
       NFF=7

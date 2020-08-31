@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_R2LP1 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_R 
@@ -13,10 +14,10 @@
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -24,30 +25,30 @@
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_64IP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LL 
 !!--- NEW: #define _PAR_LL 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_RL 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSOMEGA 
 C     PROGRAM GSOMEGA (SSLNSP,       SSVORT,       SSDIV,       GSOMEG,         J2
 C    1                                             INPUT,       OUTPUT, )       J2
@@ -127,8 +128,8 @@ C     * TRIGS(MAXLG),LSR(2,LM+1),LS(ILEV),...
   
       LOGICAL OK,LVECT
       REAL TRIGS(_PAR_XIP1J) 
-      INTEGER LSR(2,_PAR_MP1),LS(_PAR_L),LH(_PAR_L),LEVP(_PAR_L), 
-     1        LEVC(_PAR_L),IFAX(10)
+      INTEGER LSR(2,_PAR_MP1),LS(SIZES_MAXLEV),LH(SIZES_MAXLEV),LEVP(SIZES_MAXLEV), 
+     1        LEVC(SIZES_MAXLEV),IFAX(10)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
   
 C     * WRKS((ILG+1)*64)
@@ -140,17 +141,17 @@ C     * WRKS((ILG+1)*64)
   
 C     * WORKING ARRAYS NEEDED IN CALLING OMEGA2.
   
-      REAL CGH(_PAR_L),UGH(_PAR_L),VGH(_PAR_L),CIGH(_PAR_L),UIGH(_PAR_L)
-     & ,VIGH(_PAR_L), 
-     1     SDH(_PAR_L),WA (_PAR_L),WB (_PAR_L) 
+      REAL CGH(SIZES_MAXLEV),UGH(SIZES_MAXLEV),VGH(SIZES_MAXLEV),CIGH(SIZES_MAXLEV),UIGH(SIZES_MAXLEV)
+     & ,VIGH(SIZES_MAXLEV), 
+     1     SDH(SIZES_MAXLEV),WA (SIZES_MAXLEV),WB (SIZES_MAXLEV) 
   
 C     * THE FOLLOWING ARRAYS ARE FOR FUNCTIONS OF ILEV. 
 C     * STAMS(ILEV*ILEV),STAIS(ILEV*ILEV),... 
   
       REAL STAMS(_PAR_LL),STAIS(_PAR_LL)
-      REAL S(_PAR_L),SH(_PAR_L),SF(_PAR_L),DS(_PAR_L),DEL(_PAR_L)
-      REAL SEXPK(_PAR_L),SHEXPK(_PAR_L) 
-      COMPLEX P2(_PAR_L) 
+      REAL S(SIZES_MAXLEV),SH(SIZES_MAXLEV),SF(SIZES_MAXLEV),DS(SIZES_MAXLEV),DEL(SIZES_MAXLEV)
+      REAL SEXPK(SIZES_MAXLEV),SHEXPK(SIZES_MAXLEV) 
+      COMPLEX P2(SIZES_MAXLEV) 
   
 C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
   
@@ -159,7 +160,7 @@ C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
 C     * MAXLG/ILG+1 OR ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/
       DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, MAXMSP/_PAR
      & _RL/ 
-      DATA MAXL/_PAR_L/
+      DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,1,2,3,4,5,6)

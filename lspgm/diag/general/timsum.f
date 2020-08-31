@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
       PROGRAM TIMSUM
 C     PROGRAM TIMSUM (SERA,        SUMA,       OUTPUT,                  )       C2
@@ -41,9 +42,9 @@ C
       COMMON/BLANCK/AVG(_PAR_LIJ),F(_PAR_IJ)
   
       LOGICAL OK,SPEC 
-      INTEGER LEV(_PAR_L),KBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),KBUF(8)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,_PAR_L/
+      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV/
       DATA MAXRSZ /_PAR_IJ/
 C---------------------------------------------------------------------
       NF=3

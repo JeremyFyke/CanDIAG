@@ -1,22 +1,23 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSAPRES
 C     PROGRAM GSAPRES (GSFLD,       GSLNSP,       GSPRES,        GSDPDE,        J2
 C    1                                             INPUT         OUTPUT,)       J2
@@ -59,17 +60,17 @@ C
      +INTEGER (I-N)
       LOGICAL OK,LDPDE
 
-      INTEGER LEV(_PAR_L),LEVP(_PAR_L),KBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),LEVP(SIZES_MAXLEV),KBUF(8)
 
-      REAL ETA  (_PAR_L),A    (_PAR_L),B      (_PAR_L)
-      REAL SIG  (_PAR_L),FSIG (_PAR_L),DFLNSIG(_PAR_LP1),DLNSIG (_PAR_L)
-      REAL PR   (_PAR_L),PRLOG(_PAR_L)
-      REAL DA   (_PAR_L),DB   (_PAR_L)
+      REAL ETA  (SIZES_MAXLEV),A    (SIZES_MAXLEV),B      (SIZES_MAXLEV)
+      REAL SIG  (SIZES_MAXLEV),FSIG (SIZES_MAXLEV),DFLNSIG(_PAR_LP1),DLNSIG (SIZES_MAXLEV)
+      REAL PR   (SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)
+      REAL DA   (SIZES_MAXLEV),DB   (SIZES_MAXLEV)
 
       REAL PSL(_PAR_IJ),F(_PAR_LIJ)
       COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LIJ/, MAXLEV/_PAR_L/, P0/101320.E0/
+      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LIJ/, MAXLEV/SIZES_MAXLEV/, P0/101320.E0/
 C---------------------------------------------------------------------
       NFIL=6
       CALL JCLPNT(NFIL,1,2,3,4,5,6)

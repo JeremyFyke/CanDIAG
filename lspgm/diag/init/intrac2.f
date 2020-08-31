@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
@@ -13,11 +14,11 @@
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_BI 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INTRAC2 
 C     PROGRAM INTRAC2 (ICTL,       GSINIT,       SSTRAC,       INPUT,           I2
 C    1                                                         OUTPUT,  )       I2
@@ -85,14 +86,14 @@ C
      1                RAD(_PAR_J)
       COMMON /ALPDATA/ALP(_PAR_RPM),EPSI(_PAR_RPM)
 C 
-      REAL RLON(_PAR_BI),PR(_PAR_L) 
+      REAL RLON(_PAR_BI),PR(SIZES_MAXLEV) 
 C 
-      INTEGER LEV(_PAR_L),LSR(2,_PAR_MP1) 
+      INTEGER LEV(SIZES_MAXLEV),LSR(2,_PAR_MP1) 
 C 
       LOGICAL OK
 C 
       DATA PI/3.141592653589793E0/
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
 C-------------------------------------------------------------------------
       NF=5
       CALL JCLPNT(NF,99,1,2,5,6)

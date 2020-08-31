@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_MP1JL 
 !!--- NEW: #define _PAR_XIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_2MP1JV 
 !!--- NEW: #define _PAR_2MP1JV 
 !!--- NEW: #define _PAR_XIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZXMAKE
 C     PROGRAM ZXMAKE (FC,       ZX,       INPUT,       OUTPUT,          )       E2
 C    1          TAPE1=FC, TAPE2=ZX, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -39,9 +40,9 @@ C
       COMPLEX F 
       LOGICAL OK
       COMMON/LCM/F(_PAR_MP1JL),G(_PAR_XIJ)
-      DIMENSION LEV(_PAR_L)
+      DIMENSION LEV(SIZES_MAXLEV)
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2MP1JV) 
-      DATA MAXX,MAX2,MAXL/_PAR_2MP1JV,_PAR_XIJ,_PAR_L/ 
+      DATA MAXX,MAX2,MAXL/_PAR_2MP1JV,_PAR_XIJ,SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

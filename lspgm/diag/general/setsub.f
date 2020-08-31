@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM SETSUB
 C     PROGRAM SETSUB (SERIES,       SET,       OUT,       OUTPUT,       )       C2
 C    1          TAPE1=SERIES, TAPE2=SET, TAPE3=OUT, TAPE6=OUTPUT)                
@@ -38,9 +39,9 @@ C
       COMMON/BLANCK/SET(_PAR_LIJ),F(_PAR_IJ)
 
       LOGICAL OK,SPEC
-      INTEGER LEV(_PAR_L),KBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),KBUF(8)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,_PAR_L/
+      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV/
 C----------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,3,6)

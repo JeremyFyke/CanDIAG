@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM DIF
 C     PROGRAM DIF  (XIN,       XOUT,       INPUT,       OUTPUT,         )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -59,11 +60,11 @@ C
       COMMON /T2/ G2(_PAR_IJ)
 C
       LOGICAL OK,SPEC
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
 C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
 C--------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

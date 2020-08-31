@@ -1,12 +1,13 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
       PROGRAM TIMCOV
 C     PROGRAM TIMCOV (DEVX,       DEVY,       COV,      OUTPUT,         )       C2
@@ -53,7 +54,7 @@ C
       COMMON/BLANCK/COV(_PAR_LIJ),X(_PAR_IJ),Y(_PAR_IJ)
 
       LOGICAL OK,SPEC,CV
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
 
@@ -61,7 +62,7 @@ C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,_PAR_L /
+      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV /
       DATA MAXRSZ /_PAR_IJ/
 C---------------------------------------------------------------------
       NF=4

@@ -1,15 +1,16 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -17,7 +18,7 @@
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM TAPHI 
 C     PROGRAM TAPHI (GSTEMP,       GSPHIS,       GSLNSP,       GSRGASM,         J2
@@ -64,9 +65,9 @@ C
 
       INTEGER LH(_PAR_LP1)
 
-      REAL SFM(_PAR_LP1),SHM(_PAR_L),SFT(_PAR_LP1),SHT(_PAR_L)
-      REAL AFT(_PAR_LP1),BFT(_PAR_LP1),AHT(_PAR_L),BHT(_PAR_L)
-      REAL SIGFT(_PAR_LP1),SIGHT(_PAR_L),DLNSIGFT(_PAR_L)
+      REAL SFM(_PAR_LP1),SHM(SIZES_MAXLEV),SFT(_PAR_LP1),SHT(SIZES_MAXLEV)
+      REAL AFT(_PAR_LP1),BFT(_PAR_LP1),AHT(SIZES_MAXLEV),BHT(SIZES_MAXLEV)
+      REAL SIGFT(_PAR_LP1),SIGHT(SIZES_MAXLEV),DLNSIGFT(SIZES_MAXLEV)
       REAL RGASM(_PAR_LP1IJ)
 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
@@ -74,7 +75,7 @@ C
       COMMON/ A  / PHI(_PAR_LP1IJ)
       COMMON/ B  /   T(_PAR_LP1IJ)
 
-      DATA MAXX /_PAR_IJV/, MAXL /_PAR_LP1IJ/, MAXLEV /_PAR_L/
+      DATA MAXX /_PAR_IJV/, MAXL /_PAR_LP1IJ/, MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7
       CALL JCLPNT(NFIL,11,12,13,14,15,5,6)

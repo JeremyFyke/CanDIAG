@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2RL 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_LIJ 
@@ -13,14 +14,14 @@
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_2RL 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GWTQD 
 C     PROGRAM GWTQD (GGBIGU,       GGBIGV,       SPVORT,       SPDIV,           D2
 C    1                                           INPUT,        OUTPUT,  )       D2
@@ -77,10 +78,10 @@ C
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
 C 
       LOGICAL OK
-      INTEGER LSR(2,_PAR_MP1),IBU(8,_PAR_L),IBV(8,_PAR_L)
+      INTEGER LSR(2,_PAR_MP1),IBU(8,SIZES_MAXLEV),IBV(8,SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       DATA MAXX,MAXLG,MAXGG,MAXSP/_PAR_IJV,_PAR_XIP1J,_PAR_LIJ,_PAR_2RL/
-      DATA MAXL/_PAR_L/
+      DATA MAXL/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,1,2,3,4,5,6)

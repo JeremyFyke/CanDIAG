@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_LXIP1J 
@@ -11,15 +12,15 @@
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJ 
@@ -28,7 +29,7 @@
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSTRACX
 C     PROGRAM GSTRACX (TRAC,       X,       LNSP,      RHO,       XM,           J2
@@ -135,16 +136,16 @@ C1000                                                                           
 C (CONVERT SPECTRAL TRACER ON MODEL LEVELS TO MIXING RATIOS ON PRESSURE LEVELS) J5
 C------------------------------------------------------------------------
       LOGICAL OK
-      INTEGER LEVS(_PAR_L),LEVP(_PAR_L)
+      INTEGER LEVS(SIZES_MAXLEV),LEVP(SIZES_MAXLEV)
 
       INTEGER LSR(2,_PAR_MP1),IFAX(10)
       REAL WRKS(_PAR_64IP1),WRKL(_PAR_LXIP1J),TRIGS(_PAR_XIP1J)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J)
 
-      REAL ETA(_PAR_L),A(_PAR_L),B(_PAR_L)
-      REAL SIG(_PAR_L),FSIG (_PAR_L),DFLNSIG(_PAR_LP1),DLNSIG(_PAR_L)
-      REAL PR(_PAR_L),PRLOG(_PAR_L)
+      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV)
+      REAL SIG(SIZES_MAXLEV),FSIG (SIZES_MAXLEV),DFLNSIG(_PAR_LP1),DLNSIG(SIZES_MAXLEV)
+      REAL PR(SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)
 
 C     * WORKING ARRAY (F) DIMENSION: NLEV*(NLG*NLAT+2*LA)
 C     * WORKING ARRAY (FP) DIMENSION: NLEV*NLG*NLAT

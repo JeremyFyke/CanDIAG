@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
@@ -6,7 +7,7 @@
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GRIB
 C     PROGRAM GRIB (GTGRND,      GTEMP,      GU,      GV,      GRIBLK,          D2
 C    1                                                         OUTPUT,  )       D2
@@ -42,7 +43,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
 C 
@@ -50,7 +51,7 @@ C
       REAL RIB(_PAR_IJ)
       EQUIVALENCE (RIB,GT)
 C 
-      DATA MAXX/_PAR_IJV/, RGAS/287.04/, VMINSQ/4.E0/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, RGAS/287.04/, VMINSQ/4.E0/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,1,2,3,4,7,6)

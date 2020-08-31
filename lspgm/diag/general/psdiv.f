@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PSDIV 
 C     PROGRAM PSDIV (IN1,       IN2,       OUT,       OUTPUT,           )       C2
 C    1         TAPE1=IN1, TAPE2=IN2, TAPE3=OUT, TAPE6=OUTPUT) 
@@ -39,9 +40,9 @@ C
       COMMON/BLANCK/F(_PAR_IJ),G(_PAR_IJ) 
 C 
       LOGICAL OK,SPEC 
-      INTEGER LEV(_PAR_L),JBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),JBUF(8)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

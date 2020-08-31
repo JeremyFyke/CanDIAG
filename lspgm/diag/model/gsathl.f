@@ -1,19 +1,20 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSATHL                                                    
 C     PROGRAM GSATHL (GSFLD,       GSLNSP,       GSTEMP,       GTHFLD,          J2
@@ -70,23 +71,23 @@ C
      +INTEGER (I-N)
       LOGICAL OK                                                        
                                                                         
-      INTEGER LEV(_PAR_L),LEVTH(_PAR_L),KBUF(8)                         
+      INTEGER LEV(SIZES_MAXLEV),LEVTH(SIZES_MAXLEV),KBUF(8)                         
      &        
                                                                         
-      REAL ETA(_PAR_L),A(_PAR_L),B(_PAR_L),TH(_PAR_L)                   
+      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV),TH(SIZES_MAXLEV)                   
      &        
       REAL TEMP(_PAR_LP1IJ)                                      
 
 C     * WORKSPACE ARRAYS
 
-      REAL FSIG(_PAR_L),THS(_PAR_L),DFDLNTH(_PAR_LP1),DLNTH(_PAR_L)
+      REAL FSIG(SIZES_MAXLEV),THS(SIZES_MAXLEV),DFDLNTH(_PAR_LP1),DLNTH(SIZES_MAXLEV)
                                                                         
       COMMON/BLANCK/F(_PAR_LP1IJ)                                       
      &     
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)                                
      &     
                                                                         
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/_PAR_L/             
+      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/SIZES_MAXLEV/             
      &           
 C---------------------------------------------------------------------------------
       NFIL=6                                                            

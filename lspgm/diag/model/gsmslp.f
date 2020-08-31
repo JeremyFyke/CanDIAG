@@ -1,11 +1,12 @@
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSMSLP
 C     PROGRAM GSMSLP (GSTEMP,       GLNSP,       GPHIS,       GPMSL,            J2
 C    1                                           INPUT,       OUTPUT,   )       J2
@@ -52,7 +53,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
 C 
@@ -61,7 +62,7 @@ C
       REAL PMSL(_PAR_IJ) 
       EQUIVALENCE (PMSL,T)
 C 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
       DATA RGAS/287.04/, GRAV/9.80616/
 C     DATA GAM/0.0065/
 C-----------------------------------------------------------------------

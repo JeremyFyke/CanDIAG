@@ -1,12 +1,13 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_RL 
@@ -15,7 +16,7 @@
 !!--- NEW: #define _PAR_LREC 
 !!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define _PAR_LRECV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PAKGCMH
 C     PROGRAM PAKGCMH (OUTGCM,       NPAKSS,       NPAKGS,       NPAKEN,        J2
 C    1                                                           OUTPUT,)       J2
@@ -81,11 +82,11 @@ C
       LOGICAL OK
 
 
-      INTEGER LSPHI(_PAR_L)
-      INTEGER KT(3),LEV(_PAR_L),LS(_PAR_L)
+      INTEGER LSPHI(SIZES_MAXLEV)
+      INTEGER KT(3),LEV(SIZES_MAXLEV),LS(SIZES_MAXLEV)
 
-      REAL RLSPHI(_PAR_L)
-      REAL TMEAN (_PAR_L),TMEANH(_PAR_L),PEEMN(_PAR_L),SF(_PAR_L),RLS(_P
+      REAL RLSPHI(SIZES_MAXLEV)
+      REAL TMEAN (SIZES_MAXLEV),TMEANH(SIZES_MAXLEV),PEEMN(SIZES_MAXLEV),SF(SIZES_MAXLEV),RLS(_P
      & AR_L) 
 
       COMPLEX PHIS(_PAR_R),PS(_PAR_R),T(_PAR_RL),PEE(_PAR_RL),
@@ -97,7 +98,7 @@ C
       COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
 
 C     DATA KT/4HSPEC,4HGRID,4HENRG/
-      DATA MAXX/_PAR_LRECV/, MAXL/_PAR_L/
+      DATA MAXX/_PAR_LRECV/, MAXL/SIZES_MAXLEV/
 C----------------------------------------------------------------------
       KT(1)=NC4TO8("SPEC")
       KT(2)=NC4TO8("GRID")

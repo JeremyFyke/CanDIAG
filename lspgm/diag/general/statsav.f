@@ -1,18 +1,19 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LXBIBJ 
 !!--- NEW: #define _PAR_LXBIBJ 
 !!--- NEW: #define _PAR_LXBIBJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
       PROGRAM STATSAV
 C     PROGRAM STATSAV (MSK,       X1,...,      GP,      XP,      STAT2ND,       C2
@@ -59,7 +60,7 @@ C
       IMPLICIT NONE
 
       REAL XAVG(_PAR_LBIJ),XVAR(_PAR_LBIJ),FMSK(_PAR_LBIJ),
-     +     X(_PAR_BIJ),F(_PAR_BIJ),GAVG(_PAR_L),GMSK(_PAR_L),
+     +     X(_PAR_BIJ),F(_PAR_BIJ),GAVG(SIZES_MAXLEV),GMSK(SIZES_MAXLEV),
      +     ZX(_PAR_LXBIBJ),ZX2(_PAR_LXBIBJ),ZXV(_PAR_LXBIBJ)
       REAL ZXJ,ZDJ,ZVJ
 
@@ -78,7 +79,7 @@ C     * BE PROCESSED FROM THE COMMAND LINE.
       CHARACTER*3 RCM
 
       LOGICAL OK,SPEC,LMASK,LTIMMAX,LTIMMIN,LTIMVAR
-      INTEGER LEV(_PAR_L),JBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),JBUF(8)
 
       INTEGER IBUF,IDAT
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
@@ -91,7 +92,7 @@ C     * BE PROCESSED FROM THE COMMAND LINE.
       COMMON /MACHTYP/ MACHINE,INTSIZE
 
       INTEGER MAXX,MAXG,MAXL,MAXRSZ
-      DATA MAXX,MAXG,MAXL /_PAR_BIJV,_PAR_LBIJ,_PAR_L/
+      DATA MAXX,MAXG,MAXL /_PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
       DATA MAXRSZ /_PAR_BIJ/
 C---------------------------------------------------------------------
 C

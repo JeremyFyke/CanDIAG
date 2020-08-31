@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_WRKS 
 !!--- NEW: #define _PAR_64IP1 
@@ -17,7 +18,7 @@
 !!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define _PAR_IP1 
 !!--- NEW: #define _PAR_WRKS 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_64IP1P1 
       PROGRAM GGACOF
 C     PROGRAM GGACOF (GGFILE,       SPFILE,       INPUT,       OUTPUT,  )       D2
@@ -69,7 +70,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      INTEGER IB(8,_PAR_L) 
+      INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
       REAL TMPA(_PAR_WRKS),WRKS(_PAR_64IP1),WRKL(_PAR_LIP3),TRIGS(_PAR_X
      & IP1J)  
@@ -81,7 +82,7 @@ C
   
       DATA MAXX,MAXW,MAXLG,MAXT/_PAR_IJV,_PAR_L2RAIP1J,_PAR_IP1,_PAR_WRK
      & S/ 
-      DATA MAXL/_PAR_L/
+      DATA MAXL/SIZES_MAXLEV/
       EQUIVALENCE (TMPA(1),WRKS(1)),(TMPA(_PAR_64IP1P1),WRKL(1)) 
 C
 C---------------------------------------------------------------------

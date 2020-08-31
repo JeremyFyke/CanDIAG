@@ -1,12 +1,13 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSHLVL
 C     PROGRAM GSHLVL (IN,       OUT,       OUTPUT,                      )       J2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE6=OUTPUT)
@@ -36,13 +37,13 @@ C-------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/G(_PAR_IJ,_PAR_L) 
+      COMMON/BLANCK/G(_PAR_IJ,SIZES_MAXLEV) 
 C 
       LOGICAL OK
-      INTEGER LEV(_PAR_L),LS(_PAR_L),LH(_PAR_L)
-      REAL S(_PAR_L) 
+      INTEGER LEV(SIZES_MAXLEV),LS(SIZES_MAXLEV),LH(SIZES_MAXLEV)
+      REAL S(SIZES_MAXLEV) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

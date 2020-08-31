@@ -1,13 +1,14 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM VSINT 
 C     PROGRAM VSINT (XIN,       XOUT,       INPUT,       OUTPUT,        )       J2
 C    1         TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -50,12 +51,12 @@ C
       COMMON/BLANCK/GG(_PAR_IJ),ACC(_PAR_IJ)
   
       LOGICAL OK,SPEC 
-      INTEGER LEV(_PAR_L)
-      REAL SF(_PAR_L),SH(_PAR_L),DS(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
+      REAL SF(SIZES_MAXLEV),SH(SIZES_MAXLEV),DS(SIZES_MAXLEV)
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

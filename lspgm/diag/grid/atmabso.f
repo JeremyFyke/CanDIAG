@@ -1,14 +1,15 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ATMABSO 
 C     PROGRAM ATMABSO (SFPR,       HRS,       ABS,       OUTPUT,        )       D2
 C    1           TAPE1=SFPR, TAPE2=HRS, TAPE3=ABS, TAPE6=OUTPUT)
@@ -46,16 +47,16 @@ C
      +INTEGER (I-N)
       LOGICAL OK
 C 
-      INTEGER LHALF(_PAR_L)
+      INTEGER LHALF(SIZES_MAXLEV)
 C 
-      REAL SH(_PAR_L),S(_PAR_L),DS(_PAR_L) 
+      REAL SH(SIZES_MAXLEV),S(SIZES_MAXLEV),DS(SIZES_MAXLEV) 
 C 
 C 
       COMMON/BLANCK/ F(_PAR_IJ),G(_PAR_IJ),H(_PAR_IJ)
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
       COMMON /JCOM/ JBUF(8),JDAT(_PAR_IJV)
 C 
-      DATA MAXX/_PAR_IJV/,MAXL/_PAR_L/
+      DATA MAXX/_PAR_IJV/,MAXL/SIZES_MAXLEV/
       DATA CP/1004.64E0/,GRAV/9.80616E0/,PAMB/100.E0/ 
 C-----------------------------------------------------------------------
       NFF=4 

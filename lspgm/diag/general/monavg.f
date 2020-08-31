@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_LBIJ 
       PROGRAM MONAVG
@@ -44,8 +45,8 @@ C
 C
       LOGICAL OK,SPEC
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      INTEGER LEV(_PAR_L)
-      DATA MAXX,MAXL,MAXRSZ/_PAR_BIJV,_PAR_L,_PAR_BIJ/
+      INTEGER LEV(SIZES_MAXLEV)
+      DATA MAXX,MAXL,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,_PAR_BIJ/
       DATA MAXG/_PAR_LBIJ/
 C---------------------------------------------------------------------
       NFF=4

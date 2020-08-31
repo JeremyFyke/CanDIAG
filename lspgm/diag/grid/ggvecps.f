@@ -1,14 +1,15 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_BIP3 
 !!--- NEW: #define _PAR_BIP3 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGVECPS 
 C     PROGRAM GGVECPS (UIN,         VIN,           NUOUT,       NVOUT,          D2
 C    1                 SUOUT,        SVOUT,        INPUT,       OUTPUT, )       D2
@@ -48,10 +49,10 @@ C
       COMMON/BLANCK/U(_PAR_IJ),V(_PAR_IJ),UPS(_PAR_IJ),VPS(_PAR_IJ) 
 C 
       LOGICAL OK
-      DIMENSION CLON(_PAR_BIP3),SLON(_PAR_BIP3),LEV(_PAR_L)
+      DIMENSION CLON(_PAR_BIP3),SLON(_PAR_BIP3),LEV(SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
       DATA PI/3.141592654E0/
 C---------------------------------------------------------------
       NFF=7 

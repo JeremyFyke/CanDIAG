@@ -1,19 +1,20 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSAPL 
 C     PROGRAM  GSAPL (GSFLD,       GSLNSP,       GPFLD,       INPUT,            J2
@@ -64,16 +65,16 @@ C
      +INTEGER (I-N)
       LOGICAL OK
   
-      INTEGER LEV(_PAR_L),LEVP(_PAR_L),KBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),LEVP(SIZES_MAXLEV),KBUF(8)
   
-      REAL ETA  (_PAR_L),A    (_PAR_L),B      (_PAR_L) 
-      REAL SIG  (_PAR_L),FSIG (_PAR_L),DFLNSIG(_PAR_LP1),DLNSIG (_PAR_L)
-      REAL PR   (_PAR_L),PRLOG(_PAR_L)
+      REAL ETA  (SIZES_MAXLEV),A    (SIZES_MAXLEV),B      (SIZES_MAXLEV) 
+      REAL SIG  (SIZES_MAXLEV),FSIG (SIZES_MAXLEV),DFLNSIG(_PAR_LP1),DLNSIG (SIZES_MAXLEV)
+      REAL PR   (SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)
   
       COMMON/BLANCK/F(_PAR_LP1IJ)
       COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
   
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/_PAR_L/
+      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=5
       CALL JCLPNT(NFIL,1,2,3,5,6) 

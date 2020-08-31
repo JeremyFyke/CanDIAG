@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define _PAR_13LHI 
 !!--- NEW: #define _PAR_RP2M 
@@ -9,16 +10,16 @@
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_IP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_IP1 
 !!--- NEW: #define _PAR_6RPML 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_RPM 
       PROGRAM SPDVDT
@@ -77,13 +78,13 @@ C
       REAL*8    S(_PAR_J),WEIGHT(_PAR_J),SIA(_PAR_J),RAD(_PAR_J),WOCS(_P
      & AR_J) 
       DIMENSION TRIGS(_PAR_IP1),IFAX(10)
-      DIMENSION LEV(_PAR_L),LSR(2,_PAR_MP1),LRW(2,_PAR_MP1), 
-     1          PR(_PAR_L),WRKS(_PAR_64IP1) 
+      DIMENSION LEV(SIZES_MAXLEV),LSR(2,_PAR_MP1),LRW(2,_PAR_MP1), 
+     1          PR(SIZES_MAXLEV),WRKS(_PAR_64IP1) 
   
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
       DATA MAXX,MAXLG,MAXSP / _PAR_2RPMV,_PAR_IP1,_PAR_6RPML / 
-      DATA MAXL,MAXLT,MAXAM/ _PAR_L,_PAR_J,_PAR_RPM /
+      DATA MAXL,MAXLT,MAXAM/ SIZES_MAXLEV,_PAR_J,_PAR_RPM /
 C-----------------------------------------------------------------------
       NFF=8 
       CALL JCLPNT(NFF,11,12,13,14,15,16,5,6)

@@ -1,13 +1,14 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
       PROGRAM MOVAVG
 C     PROGRAM MOVAVG (XIN,      XMA,      INPUT,      OUTPUT,           )       C2
@@ -68,7 +69,7 @@ C
 C
       LOGICAL OK,SPEC
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      INTEGER LEV(_PAR_L),JBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),JBUF(8)
 
       CHARACTER*128 ARG(90)
 
@@ -79,7 +80,7 @@ C     * ARG - ARRAY WITH COMMAND LINE ARGUMENTS
       REAL SPVAL,SPVALT
       DATA SPVAL/1.E+38/,SPVALT/1.E32/
 
-      DATA MAXX,MAXG,MAXL,MAXRSZ/_PAR_BIJV,_PAR_LIJ,_PAR_L,_PAR_BIJ/
+      DATA MAXX,MAXG,MAXL,MAXRSZ/_PAR_BIJV,_PAR_LIJ,SIZES_MAXLEV,_PAR_BIJ/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

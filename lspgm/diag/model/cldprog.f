@@ -1,16 +1,17 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_I 
 !!--- NEW: #define _PAR_I 
 !!--- NEW: #define _PAR_J 
@@ -32,19 +33,19 @@
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_I 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
@@ -77,7 +78,7 @@
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM CLDPROG 
 C     PROGRAM CLDPROG (T,Q,GSLNSP,LTOP,GSTCLD,GSCLD,GSTLWC,                     J2
@@ -167,22 +168,22 @@ C     * ONE-LEVEL GRIDS.
   
 C     * VECTORS OR GRID SLICE FIELDS. 
   
-      INTEGER LEV(_PAR_L),LEVTOP(5),LEVBASE(5) 
-      REAL SIGHAF(_PAR_L),SIGFUL(_PAR_LP1),SH(_PAR_L),SHB(_PAR_L) 
-      REAL ACH(_PAR_L),BCH(_PAR_L),AH(_PAR_L),BH(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV),LEVTOP(5),LEVBASE(5) 
+      REAL SIGHAF(SIZES_MAXLEV),SIGFUL(_PAR_LP1),SH(SIZES_MAXLEV),SHB(SIZES_MAXLEV) 
+      REAL ACH(SIZES_MAXLEV),BCH(SIZES_MAXLEV),AH(SIZES_MAXLEV),BH(SIZES_MAXLEV)
       REAL PSFC(_PAR_I),TOPCV(_PAR_I) 
       REAL*8 SINL(_PAR_J),WGT(_PAR_J),COSL(_PAR_J),RAD(_PAR_J),WOCS(_PAR
      & _J) 
   
       REAL T(_PAR_I,_PAR_LP1),Q(_PAR_I,_PAR_LP1),H(_PAR_I,_PAR_LP1),
      1     TAC(_PAR_I,_PAR_LP1),CMTX(_PAR_I,_PAR_LP2,_PAR_LP2),
-     2     CZON(_PAR_LP2,_PAR_LP2),SHJ(_PAR_I,_PAR_L),SHTJ(_PAR_I,_PAR_L
+     2     CZON(_PAR_LP2,_PAR_LP2),SHJ(_PAR_I,SIZES_MAXLEV),SHTJ(_PAR_I,SIZES_MAXLEV
      & P1)  
   
 C     * THE FOLLOWING ARE COMPLETE 3-D GRIDS. 
   
-      REAL TF(_PAR_IJ,_PAR_L),SHUM(_PAR_IJ,_PAR_L),RH(_PAR_IJ,_PAR_L),
-     1     TAUZ(_PAR_IJ,_PAR_L),EMI(_PAR_IJ,_PAR_L),XTRACLD(_PAR_IJ,5),
+      REAL TF(_PAR_IJ,SIZES_MAXLEV),SHUM(_PAR_IJ,SIZES_MAXLEV),RH(_PAR_IJ,SIZES_MAXLEV),
+     1     TAUZ(_PAR_IJ,SIZES_MAXLEV),EMI(_PAR_IJ,SIZES_MAXLEV),XTRACLD(_PAR_IJ,5),
      2     XTRATAU(_PAR_IJ,5),XTRAEMI(_PAR_IJ,5)
   
 C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINE CLOUDS3. 
@@ -191,7 +192,7 @@ C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINE CLOUDS3.
      & PAR_LP1),  
      1     WCD(_PAR_I,_PAR_LP1),C VEC(_PAR_I),H VEC(_PAR_I),D MIN(_PAR_I
      & ),  
-     2     D MAX(_PAR_I),H AVE(_PAR_LP1),T AVE(_PAR_LP1),D LG SIG(_PAR_L
+     2     D MAX(_PAR_I),H AVE(_PAR_LP1),T AVE(_PAR_LP1),D LG SIG(SIZES_MAXLEV
      & P2), 
      3     C REF(_PAR_I),E REF(_PAR_I),EST(_PAR_I),HT(_PAR_I),ALWC(_PAR_
      & I), 
@@ -209,7 +210,7 @@ C
   
       LOGICAL OK, SPEC
   
-      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,_PAR_I,_PAR_L,5/
+      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,_PAR_I,SIZES_MAXLEV,5/
 C---------------------------------------------------------------------- 
   
       NFF=16

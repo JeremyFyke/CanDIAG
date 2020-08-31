@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -12,7 +13,7 @@
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZXWAVE
 C     PROGRAM ZXWAVE (MEAN,       AMPS,       PHASES,       INPUT,              E2
 C    1                                                      OUTPUT,     )       E2
@@ -64,13 +65,13 @@ C
       COMMON/LCM/EPSI,ALP
 C 
       LOGICAL OK
-      DIMENSION LEV(_PAR_L)
+      DIMENSION LEV(SIZES_MAXLEV)
       REAL*8    S(_PAR_J),W(_PAR_J),SIA(_PAR_J),RAD(_PAR_J),WOCS(_PAR_J)
      &   
       REAL*8    EPSI(_PAR_RP2MP1),ALP(_PAR_RP2MP1) 
       DIMENSION AMP(_PAR_J),PHASE(_PAR_J),LSR(2,_PAR_MP1)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_2RPMV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
 C 
       NFF=5 

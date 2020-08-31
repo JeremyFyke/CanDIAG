@@ -1,7 +1,8 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM INITOXI
 C     PROGRAM INITOXI (ICTL,       GPINIT,       GPOXI,       GSOXI,            I2
@@ -59,7 +60,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (NMO=12, NOXI=7, NOX1=5, NOX2=2, NLOMAX=_PAR_IJ,
-     1           MAXLEV=_PAR_L, NLDAT=_PAR_LIJ, NDAT=_PAR_L*_PAR_IJV,
+     1           MAXLEV=SIZES_MAXLEV, NLDAT=_PAR_LIJ, NDAT=SIZES_MAXLEV*_PAR_IJV,
      2           MAXLVP1=MAXLEV+1)
 C
       COMMON/ICOM/ IBUF(8), IDAT(NDAT)

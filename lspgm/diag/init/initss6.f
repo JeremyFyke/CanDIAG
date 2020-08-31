@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -11,8 +12,8 @@
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_64IP1 
@@ -26,7 +27,7 @@
 !!--- NEW: #define _PAR_3HBIP3 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITSS6 
 C     PROGRAM INITSS6 (ICTL,       GSINIT,       START,       OUTPUT,   )       I2
 C    1          TAPE99=ICTL, TAPE2=GSINIT, TAPE3=START, TAPE6=OUTPUT) 
@@ -100,7 +101,7 @@ C
       REAL*8 SL2(_PAR_J),CL2(_PAR_J),WL2(_PAR_J),WOSSL2(_PAR_J),RAD2(_PA
      & R_J)  
       REAL*8 ALP(_PAR_RPM),DALP(_PAR_RPM),EPSI(_PAR_RPM)
-      REAL SG(_PAR_L),SH(_PAR_L),TRIGS1(_PAR_XIP1J),TRIGS2(_PAR_XIP1J)
+      REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),TRIGS1(_PAR_XIP1J),TRIGS2(_PAR_XIP1J)
       REAL WRK1(_PAR_64IP1),WRK2(_PAR_LIP3)
       INTEGER LSR(2,_PAR_MP1),IFAX1(10),IFAX2(10)
   
@@ -112,7 +113,7 @@ C     * GG,GGX ARE WORK FIELDS FOR GAUSSIAN GRIDS (ILG1,ILAT).
       COMMON /SCM   / WRKS(_PAR_3HBIP3,2)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_IJV)
   
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
       DATA NF1,NF2,NPACK/ 2,3, 2/ 
 C-----------------------------------------------------------------------
       NFIL=4

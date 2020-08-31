@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_R2LP1 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_R 
@@ -15,25 +16,25 @@
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -56,12 +57,12 @@
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_R 
 !!--- NEW: #define _PAR_RL 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSOMGAH 
 C     PROGRAM GSOMGAH (SSLNSP,       SSTEMP,       SSVORT,       SSDIV,         J2
@@ -152,13 +153,13 @@ C     * WORK FIELDS.
 C     * TRIGS(MAXLG),LSR(2,LM+1),LETA(ILEV),... 
   
       LOGICAL OK,LVECT
-      REAL TRIGS(_PAR_XIP1J),SHBJ1(_PAR_XIP1J),DB(_PAR_L),D2B(_PAR_L),
-     1     SG(_PAR_L),SH(_PAR_L),SGB(_PAR_L),SHB(_PAR_L),ACG(_PAR_L),BCG
-     & (_PAR_L),  
-     2     AG(_PAR_L),BG(_PAR_L),AH (_PAR_L),BH (_PAR_L),ACH(_PAR_L),BCH
-     & (_PAR_L) 
-      INTEGER LSR(2,_PAR_MP1),LETA(_PAR_L),LETT(_PAR_L),LEVP(_PAR_L), 
-     1        LEVC(_PAR_L),IFAX(10)
+      REAL TRIGS(_PAR_XIP1J),SHBJ1(_PAR_XIP1J),DB(SIZES_MAXLEV),D2B(SIZES_MAXLEV),
+     1     SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),SGB(SIZES_MAXLEV),SHB(SIZES_MAXLEV),ACG(SIZES_MAXLEV),BCG
+     & (SIZES_MAXLEV),  
+     2     AG(SIZES_MAXLEV),BG(SIZES_MAXLEV),AH (SIZES_MAXLEV),BH (SIZES_MAXLEV),ACH(SIZES_MAXLEV),BCH
+     & (SIZES_MAXLEV) 
+      INTEGER LSR(2,_PAR_MP1),LETA(SIZES_MAXLEV),LETT(SIZES_MAXLEV),LEVP(SIZES_MAXLEV), 
+     1        LEVC(SIZES_MAXLEV),IFAX(10)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
   
 C     * WRKS((ILG+2)*64)
@@ -187,7 +188,7 @@ C     * THE FOLLOWING IS A WORKING ARRAY FUNCTION OF ILG.
   
 C     * THE FOLLOWING IS A WORKING ARRAY FUNCTION OF ILEV.
 C 
-      COMPLEX P2(_PAR_L) 
+      COMPLEX P2(SIZES_MAXLEV) 
   
 C     * ALFMOD AND LVECT SHOULD BE THE SAME AS IN THE GCM.
   
@@ -198,7 +199,7 @@ C     * MAXLG/ILG+2, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
   
       DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/_PAR_R/, MAXMSP/_PAR
      & _RL/ 
-      DATA MAXL/_PAR_L/
+      DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFF=7 
       CALL JCLPNT(NFF,11,12,13,14,15,5,6) 

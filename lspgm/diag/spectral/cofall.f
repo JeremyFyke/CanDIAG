@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_L2RAIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_LXIP1J 
@@ -12,7 +13,7 @@
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COFALL
 C     PROGRAM COFALL (SPFILE,       LLFILE,       INPUT,       OUTPUT,  )       E2
 C    1          TAPE1=SPFILE, TAPE2=LLFILE, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -65,14 +66,14 @@ C
       COMMON/BLANCK/W(_PAR_L2RAIP1J) 
 C 
       LOGICAL OK
-      INTEGER IB(8,_PAR_L) 
+      INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
       REAL WRKS(_PAR_64IP1),WRKL(_PAR_LXIP1J),TRIGS(_PAR_XIP1J)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M) 
       REAL*8 SL(_PAR_J),CL(_PAR_J),PI,THETA,DELTA 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C 
-      DATA MAXX,MAXW,MAXLG,MAXL/_PAR_IJV,_PAR_L2RAIP1J,_PAR_XIP1J,_PAR_L
+      DATA MAXX,MAXW,MAXLG,MAXL/_PAR_IJV,_PAR_L2RAIP1J,_PAR_XIP1J,SIZES_MAXLEV
      & /  
 C---------------------------------------------------------------------
       NFF=4 

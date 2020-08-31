@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -12,10 +13,10 @@
 !!--- NEW: #define _PAR_2BIP3 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_BI 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITRAC 
 C     PROGRAM INITRAC (ICTL,       GSINIT,       SSTRAC,       INPUT,           I2
 C    1                                                         OUTPUT,  )       I2
@@ -78,12 +79,12 @@ C
 C 
       REAL RLON(_PAR_BI) 
 C 
-      INTEGER LEV(_PAR_L),LSR(2,_PAR_MP1) 
+      INTEGER LEV(SIZES_MAXLEV),LSR(2,_PAR_MP1) 
 C 
       LOGICAL OK
 C 
       DATA PI/3.141592653589793E0/
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
 C-------------------------------------------------------------------------
       NF=5
       CALL JCLPNT(NF,99,1,2,5,6)

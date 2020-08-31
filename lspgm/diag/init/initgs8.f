@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJ 
@@ -5,24 +6,24 @@
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITGS8
 C     PROGRAM INITGS8 (ICTL,       GPINIT,       GSINIT,       OUTPUT,  )       I2
 C    1           TAPE1=ICTL, TAPE2=GPINIT, TAPE3=GSINIT, TAPE6=OUTPUT)
@@ -84,13 +85,13 @@ C
       LOGICAL OK
       CHARACTER*4 STRING
   
-      INTEGER KBUF(8), LP(_PAR_L), LG(_PAR_L), LH(_PAR_L)
+      INTEGER KBUF(8), LP(SIZES_MAXLEV), LG(SIZES_MAXLEV), LH(SIZES_MAXLEV)
   
-      REAL AG(_PAR_L), BG(_PAR_L), AH(_PAR_L), BH(_PAR_L), SG(_PAR_L)
-      REAL SH(_PAR_L), PR(_PAR_L), SIG(_PAR_L), PRLOG(_PAR_L) 
-      REAL FPCOL(_PAR_L), DFDLNP(_PAR_LP1), DLNP(_PAR_L) 
+      REAL AG(SIZES_MAXLEV), BG(SIZES_MAXLEV), AH(SIZES_MAXLEV), BH(SIZES_MAXLEV), SG(SIZES_MAXLEV)
+      REAL SH(SIZES_MAXLEV), PR(SIZES_MAXLEV), SIG(SIZES_MAXLEV), PRLOG(SIZES_MAXLEV) 
+      REAL FPCOL(SIZES_MAXLEV), DFDLNP(_PAR_LP1), DLNP(SIZES_MAXLEV) 
   
-      DATA IJ/_PAR_IJV/, IJK/_PAR_LIJ/, MAXLEV/_PAR_L/
+      DATA IJ/_PAR_IJV/, IJK/_PAR_LIJ/, MAXLEV/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT(NFIL,1,2,3,6)

@@ -1,14 +1,15 @@
+use diag_sizes
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_XBIBJ 
 !!--- NEW: #define _PAR_LXBIBJV 
@@ -19,11 +20,11 @@
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LXBIBJV 
       PROGRAM ZXPLOT
 C     PROGRAM ZXPLOT (ZXIN,      ZXV,      ZXW,      ZXIN2,      INPUT,         A2
@@ -495,14 +496,14 @@ C
       CHARACTER*6 IPNT
       CHARACTER*7 IPNT2
       CHARACTER*1 IPRT(7)
-      INTEGER LEV(_PAR_L), WHITFG
+      INTEGER LEV(SIZES_MAXLEV), WHITFG
       CHARACTER*1 LABEL(83), XLABEL(83)
       CHARACTER*83 ALABEL, AXLABEL
       INTEGER MAJLW,MINLW,LOWMKR,HIMKR,INZERO 
       INTEGER IPAT(28), ITSIZ, ISIZ, IHGT
       INTEGER ISHADSPVAL,IREV
       REAL PRX(_PAR_XBIBJ),VX(_PAR_XBIBJ),WX(_PAR_XBIBJ),YX(_PAR_XBIBJ)
-      REAL DEN(4,17),PR(_PAR_L),V(_PAR_L),W(_PAR_L),Y(_PAR_L)
+      REAL DEN(4,17),PR(SIZES_MAXLEV),V(SIZES_MAXLEV),W(SIZES_MAXLEV),Y(SIZES_MAXLEV)
       REAL ZLEV(28),SPV(2),OLDY
       REAL SLATP(_PAR_XBIBJ),SLAT(_PAR_XBIBJ)
       REAL HSVV(3, 16)
@@ -581,9 +582,9 @@ C     * ITYPE is used by all plotting programs.
 C     COMMON /BLANCK/ XS($XBIBJ$,$L$),FXS($LXBIBJ$),F($LXBIBJ$),
 C    1                ZXV($LXBIBJ$),ZXW($LXBIBJ$)
 C     COMMON /WINDS/ VS($XBIBJ$,$L$),WS($XBIBJ$,$L$),VXS($LXBIBJ$),WXS($LXBIBJ$)
-      COMMON /BLANCK/ XS(_PAR_XBIBJ,_PAR_L),FXS(LXPNLTP),F(LXPNLTP),
+      COMMON /BLANCK/ XS(_PAR_XBIBJ,SIZES_MAXLEV),FXS(LXPNLTP),F(LXPNLTP),
      1                ZXV(LXPNLTP),ZXW(LXPNLTP)
-      COMMON /WINDS/ VS(_PAR_XBIBJ,_PAR_L),WS(_PAR_XBIBJ,_PAR_L),
+      COMMON /WINDS/ VS(_PAR_XBIBJ,SIZES_MAXLEV),WS(_PAR_XBIBJ,SIZES_MAXLEV),
      1               VXS(LXPNLTP),WXS(LXPNLTP)
       COMMON /CONCCC/MAJLW,MINLW,LOWMKR,HIMKR,INZERO
 C--------------------------------------------------------------------

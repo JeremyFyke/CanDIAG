@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_I 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_V 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM BINSML
 C     PROGRAM BINSML(X,       XB,       INPUT,       OUTPUT,            )       H2
 C    1         TAPE1=X, TAPE2=XB, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -88,14 +89,14 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (IM=_PAR_I,JM=_PAR_J,IJM=IM*JM,IJMV=IJM*_PAR_V)
-      PARAMETER (IJMLEV=IJM*_PAR_L,MIDM=20)
+      PARAMETER (IJMLEV=IJM*SIZES_MAXLEV,MIDM=20)
 
       REAL A(IJMLEV),B(IJM)
 C
       LOGICAL OK,SPEC
       COMMON/ICOM/IBUF(8),IDAT(IJMV)
-      INTEGER LEV(_PAR_L),JBUF(8),MID(MIDM)
-      DATA MAXX,MAXG,MAXL,MAXRSZ/IJMV,IJMLEV,_PAR_L,IJM/
+      INTEGER LEV(SIZES_MAXLEV),JBUF(8),MID(MIDM)
+      DATA MAXX,MAXG,MAXL,MAXRSZ/IJMV,IJMLEV,SIZES_MAXLEV,IJM/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

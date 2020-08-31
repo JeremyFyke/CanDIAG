@@ -1,8 +1,9 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM LEVREV
 C     PROGRAM LEVREV (SERA,       AVGA,       OUTPUT,                   )       B2
 C    1          TAPE1=SERA, TAPE2=AVGA, TAPE6=OUTPUT) 
@@ -34,9 +35,9 @@ C
       COMMON/BLANCK/F(_PAR_LBIJ)
 C 
       LOGICAL OK,SPEC
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_BIJV) 
-      DATA MAXX/_PAR_BIJV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_BIJV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_PTMIN 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
@@ -11,7 +12,7 @@
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSHUMH
 C     PROGRAM GSHUMH (GSES,       GSTEMP,       GSLNSP,       GSSHUM,           J2
 C    1                            GSRHUM,       INPUT,        OUTPUT,   )       J2
@@ -90,9 +91,9 @@ C
 
       LOGICAL OK
 
-      REAL ETAH(_PAR_L),AH(_PAR_L),BH(_PAR_L)
+      REAL ETAH(SIZES_MAXLEV),AH(SIZES_MAXLEV),BH(SIZES_MAXLEV)
 
-      INTEGER LETAT(_PAR_L),LETAS(_PAR_L),KBUF(8)
+      INTEGER LETAT(SIZES_MAXLEV),LETAS(SIZES_MAXLEV),KBUF(8)
 
       COMMON /LEVELS/ SIGH  (_PAR_IJ)
       COMMON /BLANCK/ PSMBLN(_PAR_IJ),F(_PAR_IJ),G(_PAR_IJ)
@@ -102,7 +103,7 @@ C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/EPS / A, B, EPS1, EPS2
 
-      DATA MAXX/_PAR_IJV/, MAXLEV/_PAR_L/
+      DATA MAXX/_PAR_IJV/, MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL = 7
       CALL JCLPNT (NFIL, 1,2,3, 8,9, 5,6)

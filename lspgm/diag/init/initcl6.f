@@ -1,23 +1,24 @@
+use diag_sizes
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_LXIJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_JLP2LP2 
@@ -25,7 +26,7 @@
 !!--- NEW: #define _PAR_JLP2LP2 
 !!--- NEW: #define _PAR_JLP2LP2V 
 !!--- NEW: #define _PAR_JLP2LP2V 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITCL6 
 C     PROGRAM INITCL6 (ICTL,       CLLX,       CLDTAC,       OUTPUT,    )       I2
 C    1          TAPE99=ICTL, TAPE1=CLLX, TAPE2=CLDTAC, TAPE6=OUTPUT)
@@ -86,14 +87,14 @@ C
   
       REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RADL(_PAR_J)
      &   
-      REAL SG(_PAR_L),SH(_PAR_L),SGB(_PAR_L),SHB(_PAR_L)
+      REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),SGB(SIZES_MAXLEV),SHB(SIZES_MAXLEV)
       REAL S(_PAR_LP1) 
       REAL DLAT(_PAR_J),TAUC(_PAR_LXIJ) 
 C 
 C     * WORK ARRAYS FOR SUBROUTINE CLOUD6.
 C 
-      REAL P(_PAR_L),Z(_PAR_L),TO(_PAR_LP1),W(_PAR_L) 
-      REAL FINEGR(110,6),OCCUPY(_PAR_L,6),TC(18,_PAR_L),BNEB(18,_PAR_L,_
+      REAL P(SIZES_MAXLEV),Z(SIZES_MAXLEV),TO(_PAR_LP1),W(SIZES_MAXLEV) 
+      REAL FINEGR(110,6),OCCUPY(SIZES_MAXLEV,6),TC(18,SIZES_MAXLEV),BNEB(18,SIZES_MAXLEV,_
      & PAR_L) 
       REAL ALAT(19),OVRLAP(6,6),LWC(6),LWP(6) 
       REAL AMT(18,6),BASE(18,6),TOP(18,6) 
@@ -115,7 +116,7 @@ C
       DATA NFDM /1,32,60,91,121,152,182,213,244,274,305,335/
       DATA AMT /108*0.E0/, BASE /108*0.E0/, TOP /108*0.E0/
       DATA CB,RNDOFF,NLAT,IFINE/1,1,18,110/ 
-      DATA MAXX/_PAR_JLP2LP2V/, MAXL/_PAR_L/
+      DATA MAXX/_PAR_JLP2LP2V/, MAXL/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT (NFIL,99,1,2,6) 

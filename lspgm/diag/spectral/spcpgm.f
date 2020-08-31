@@ -1,11 +1,12 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2RPM 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM SPCPGM
 C     PROGRAM SPCPGM (SPT,       SPX,       SPOUT,       INPUT,                 E2
 C    1                                                   OUTPUT,        )       E2
@@ -44,9 +45,9 @@ C
       COMMON/BLANCK/F(_PAR_2RPM) 
 C 
       LOGICAL OK
-      DIMENSION TA(_PAR_L),PRL(_PAR_L),LEV(_PAR_L),GAM(_PAR_L)
+      DIMENSION TA(SIZES_MAXLEV),PRL(SIZES_MAXLEV),LEV(SIZES_MAXLEV),GAM(SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/, MAXL/_PAR_L/ 
+      DATA MAXX/_PAR_2RPMV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

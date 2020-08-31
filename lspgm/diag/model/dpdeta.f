@@ -1,15 +1,16 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM DPDETA
 C     PROGRAM DPDETA(XIN,      LNSP,      XOUT,      INPUT,      OUTPUT,)       J2
@@ -58,10 +59,10 @@ C
      +INTEGER (I-N)
       LOGICAL OK,SPEC
 
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
 
-      REAL ETA (_PAR_L),ETAB (_PAR_L),E (2)
-      REAL AB  (_PAR_L),BB   (_PAR_L)
+      REAL ETA (SIZES_MAXLEV),ETAB (SIZES_MAXLEV),E (2)
+      REAL AB  (SIZES_MAXLEV),BB   (SIZES_MAXLEV)
 
       COMMON /LEVELS/ SIGB  (_PAR_IJ,2)
       COMMON /BLANCK/ PSMBLN(_PAR_IJ), GG(_PAR_IJ)
@@ -70,7 +71,7 @@ C
 
       COMMON /ICOM  /IBUF(8),IDAT(_PAR_IJV)
 
-      DATA MAXX/_PAR_IJV/, MAXLEV/_PAR_L/
+      DATA MAXX/_PAR_IJV/, MAXLEV/SIZES_MAXLEV/
 
       PARAMETER (P0=101320.E0)
 C---------------------------------------------------------------------

@@ -1,17 +1,18 @@
+use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_IJV 
@@ -20,7 +21,7 @@
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSAPTP
 C     PROGRAM GSAPTP (GSTEMP,      GSPHIS,       GSLNSP,       GPPHI,           J2
@@ -76,10 +77,10 @@ C
   
       INTEGER LH(_PAR_LP1),LP(_PAR_LP1) 
   
-      REAL AG   (_PAR_LP1),BG   (_PAR_LP1),AH    (_PAR_L),BH     (_PAR_L
+      REAL AG   (_PAR_LP1),BG   (_PAR_LP1),AH    (SIZES_MAXLEV),BH     (SIZES_MAXLEV
      & )  
-      REAL SG   (_PAR_L),SH   (_PAR_L),SGB   (_PAR_L),SHT    (_PAR_LP1) 
-      REAL SIG  (_PAR_LP1),FSIG (_PAR_LP1),PR    (_PAR_L),PRLOG  (_PAR_L
+      REAL SG   (SIZES_MAXLEV),SH   (SIZES_MAXLEV),SGB   (SIZES_MAXLEV),SHT    (_PAR_LP1) 
+      REAL SIG  (_PAR_LP1),FSIG (_PAR_LP1),PR    (SIZES_MAXLEV),PRLOG  (SIZES_MAXLEV
      & )  
       REAL DLNSIG(_PAR_LP1),DFLNSIG(_PAR_LP2) 
   
@@ -90,7 +91,7 @@ C
   
       DATA GZUP /-6.8E04/ 
       DATA RGAS /   287.04/ 
-      DATA MAXX  /  _PAR_IJV/,  MAXL /_PAR_LP1IJ/,  MAXLEV /_PAR_L/
+      DATA MAXX  /  _PAR_IJV/,  MAXL /_PAR_LP1IJ/,  MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7
       CALL JCLPNT(NFIL, 11,12,13, 14,15, 5,6) 

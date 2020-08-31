@@ -1,23 +1,24 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSAPLT
 C     PROGRAM GSAPLT (GSTEMP,       GSPHI,       GSRGASM,      GSLNSP,          J2
@@ -73,21 +74,21 @@ C
      +INTEGER (I-N)
       LOGICAL OK
 
-      INTEGER LEV(_PAR_L),LEVP(_PAR_L),KBUF(8)
+      INTEGER LEV(SIZES_MAXLEV),LEVP(SIZES_MAXLEV),KBUF(8)
 
-      REAL ETA(_PAR_L),A(_PAR_L),B(_PAR_L)
-      REAL PR(_PAR_L)
+      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV)
+      REAL PR(SIZES_MAXLEV)
       REAL TEMP(_PAR_LP1IJ),PHI(_PAR_LP1IJ),RGASM(_PAR_LP1IJ),LNSP(_PAR_
      & IJ) 
 
 C     * WORKSPACE ARRAYS
 
-      REAL TEMPSC(_PAR_L),PHISC(_PAR_L),TPRESS(_PAR_L),TRMEAN(_PAR_LP1),
+      REAL TEMPSC(SIZES_MAXLEV),PHISC(SIZES_MAXLEV),TPRESS(SIZES_MAXLEV),TRMEAN(_PAR_LP1),
      1     TGAMMA(_PAR_LP1),TCHI(_PAR_LP1)
       
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/_PAR_L/
+      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------------------
       NFIL=8
       CALL JCLPNT(NFIL,11,12,13,14,15,16,5,6)

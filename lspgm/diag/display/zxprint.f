@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BJ 
@@ -8,11 +9,11 @@
 !!--- NEW: #define _PAR_BJ 
 !!--- NEW: #define _PAR_BIV 
 !!--- NEW: #define _PAR_BI 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BI 
 !!--- NEW: #define _PAR_BIV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BI 
       PROGRAM ZXPRINT 
 C     PROGRAM ZXPRINT (INZX,       INPUT,       OUTPUT,                 )       A2
@@ -55,16 +56,16 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      INTEGER LEV(_PAR_L),LABEL(10),IPR(_PAR_L) 
+      INTEGER LEV(SIZES_MAXLEV),LABEL(10),IPR(SIZES_MAXLEV) 
       REAL*8 SL(_PAR_BJ),CL(_PAR_BJ),WL(_PAR_BJ),WOSSL(_PAR_BJ),RAD(_PAR
      & _BJ)  
       REAL   ANG(_PAR_BJ)
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIV) 
 C 
-      COMMON/BLANCK/GX(_PAR_BI,_PAR_L),XS(_PAR_L,_PAR_BI) 
+      COMMON/BLANCK/GX(_PAR_BI,SIZES_MAXLEV),XS(SIZES_MAXLEV,_PAR_BI) 
 C 
-      DATA MAXX/_PAR_BIV/, MAXL/_PAR_L/, MAXD/_PAR_BI/ 
+      DATA MAXX/_PAR_BIV/, MAXL/SIZES_MAXLEV/, MAXD/_PAR_BI/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

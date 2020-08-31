@@ -1,8 +1,9 @@
+use diag_sizes
 !!--- NEW: #define _PAR_XIJ 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIJ 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIJ 
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_J 
@@ -11,7 +12,7 @@
 !!--- NEW: #define _PAR_J 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_XIJV 
-!!--- NEW: #define _PAR_L 
+!!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIJ 
       PROGRAM ZXDEV 
 C     PROGRAM ZXDEV (ZXIN,       ZXOUT,       INPUT,       OUTPUT,      )       F2
@@ -44,14 +45,14 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/XS/XA(_PAR_XIJ,_PAR_L),XB(_PAR_XIJ,_PAR_L) 
+      COMMON/XS/XA(_PAR_XIJ,SIZES_MAXLEV),XB(_PAR_XIJ,SIZES_MAXLEV) 
 C 
       LOGICAL OK
-      INTEGER LEV(_PAR_L)
+      INTEGER LEV(SIZES_MAXLEV)
       REAL F(_PAR_XIJ) 
       REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_XIJV) 
-      DATA MAXX/_PAR_XIJV/, MAXL/_PAR_L/, MAXJ/_PAR_XIJ/ 
+      DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/, MAXJ/_PAR_XIJ/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)
