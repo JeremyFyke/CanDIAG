@@ -7,11 +7,11 @@ use diag_sizes
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -141,7 +141,7 @@ C------------------------------------------------------------------------
       INTEGER LSR(2,_PAR_MP1),IFAX(10)
       REAL WRKS(_PAR_64IP1),WRKL(_PAR_LXIP1J),TRIGS(_PAR_XIP1J)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
 
       REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV)
       REAL SIG(SIZES_MAXLEV),FSIG (SIZES_MAXLEV),DFLNSIG(_PAR_LP1),DLNSIG(SIZES_MAXLEV)

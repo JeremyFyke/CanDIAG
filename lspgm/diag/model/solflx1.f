@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM SOLFLX1 
 C     PROGRAM SOLFLX1 (INFIL,       FSO,       INPUT,       OUTPUT,     )       J2
@@ -54,7 +55,7 @@ C
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
 C
       LOGICAL OK
-      REAL*8 W(_PAR_J),WOCS(_PAR_J),SINL(_PAR_J),COSL(_PAR_J),RAD(_PAR_J
+      REAL*8 W(SIZES_LAT),WOCS(SIZES_LAT),SINL(SIZES_LAT),COSL(SIZES_LAT),RAD(SIZES_LAT
      & )  
 C 
       DATA MAXX/_PAR_IJV/

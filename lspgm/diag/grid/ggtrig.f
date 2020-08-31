@@ -1,10 +1,11 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GGTRIG
@@ -51,7 +52,7 @@ C
 C 
       LOGICAL OK
       REAL TRIG(_PAR_XIP1J)
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       CHARACTER*3 KTR
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
       DATA MAXX/_PAR_IJV/

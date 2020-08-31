@@ -1,15 +1,15 @@
 use diag_sizes
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_LXIJ 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -20,7 +20,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_JLP2LP2 
 !!--- NEW: #define _PAR_JLP2LP2 
 !!--- NEW: #define _PAR_JLP2LP2 
@@ -85,11 +85,11 @@ C
       INTEGER CB,RNDOFF 
       INTEGER NFDM(12)
   
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RADL(_PAR_J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RADL(SIZES_LAT)
      &   
       REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),SGB(SIZES_MAXLEV),SHB(SIZES_MAXLEV)
       REAL S(_PAR_LP1) 
-      REAL DLAT(_PAR_J),TAUC(_PAR_LXIJ) 
+      REAL DLAT(SIZES_LAT),TAUC(_PAR_LXIJ) 
 C 
 C     * WORK ARRAYS FOR SUBROUTINE CLOUD6.
 C 
@@ -98,7 +98,7 @@ C
      & PAR_L) 
       REAL ALAT(19),OVRLAP(6,6),LWC(6),LWP(6) 
       REAL AMT(18,6),BASE(18,6),TOP(18,6) 
-      INTEGER IZ(_PAR_LP1),LBL(_PAR_J),LB(6),LT(6),LXTND(6)
+      INTEGER IZ(_PAR_LP1),LBL(SIZES_LAT),LB(6),LT(6),LXTND(6)
 C 
 C     * A SIZE OF 90000 FOR THE CLOUD ARRAYS ALLOWS RUNNING THE GCM 
 C     * UP TO 50 LEVELS WITH T20 RESOLUTION, OR 20 LEVELS WITH T60

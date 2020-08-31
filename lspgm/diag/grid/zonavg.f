@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM ZONAVG
@@ -47,7 +48,7 @@ C-------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/X(_PAR_IJ),ZX(_PAR_J),ZXS2(_PAR_J)
+      COMMON/BLANCK/X(_PAR_IJ),ZX(SIZES_LAT),ZXS2(SIZES_LAT)
 C
       LOGICAL OK,ZONDEV,ZONVAR
 C

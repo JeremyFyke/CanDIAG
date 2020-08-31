@@ -6,11 +6,11 @@ use diag_sizes
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_IP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -20,7 +20,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_IP1 
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RPM 
       PROGRAM SPDDDT
 C     PROGRAM SPDDDT (SPU,          SPV,          SPOMEG ,       SPDIV,         E2
@@ -78,7 +78,7 @@ C
       COMPLEX SC(_PAR_6RPML),SL(_PAR_17LHI) 
       REAL*8    ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       DIMENSION TRIGS(_PAR_IP1),IFAX(10),LEV(SIZES_MAXLEV)
-      REAL*8    S(_PAR_J),WEIGHT(_PAR_J),SIA(_PAR_J),RAD(_PAR_J),WOCS(_P
+      REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
      & AR_J) 
       DIMENSION LSR(2,_PAR_MP1),LRW(2,_PAR_MP1) 
       DIMENSION PR(SIZES_MAXLEV),WRKS(_PAR_64IP1) 
@@ -86,7 +86,7 @@ C
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
       DATA MAXX,MAXLG,MAXSP / _PAR_2RPMV,_PAR_IP1,_PAR_6RPML / 
-      DATA MAXL,MAXLT,MAXAM/ SIZES_MAXLEV,_PAR_J,_PAR_RPM /
+      DATA MAXL,MAXLT,MAXAM/ SIZES_MAXLEV,SIZES_LAT,_PAR_RPM /
 C-----------------------------------------------------------------------
       NFF=8 
       CALL JCLPNT(NFF,11,12,13,14,15,16,5,6)

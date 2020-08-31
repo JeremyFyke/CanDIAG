@@ -61,7 +61,6 @@ module diag_sizes
     ! SET VARS TO MATCH THOSE SEEN IN PGMPARM - TRY TO CHANGE THESE
     integer, parameter :: SIZES_MAXLEV         = max(SIZES_ILEV, SIZES_PLEV)
     integer, parameter :: SIZES_LONP1         = SIZES_LON + 1
-    integer, parameter :: J         = SIZES_LAT
     integer, parameter :: M         = SIZES_LMT + 1
     integer, parameter :: N         = SIZES_LRT + 1
     integer, parameter :: R         = SIZES_LA
@@ -79,7 +78,7 @@ module diag_sizes
     integer, parameter :: x17LHI    = 17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))
     integer, parameter :: LREC      = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)
     
-    integer, parameter :: IJ        = SIZES_LONP1*J
+    integer, parameter :: IJ        = SIZES_LONP1*SIZES_LAT
     integer, parameter :: x2IJ      = 2*IJ
     integer, parameter :: x26IJ     = 26*IJ
     integer, parameter :: x40IJ     = 40*IJ
@@ -89,15 +88,15 @@ module diag_sizes
     integer, parameter :: LP1IJ     = (SIZES_MAXLEV + 1)*IJ
     integer, parameter :: PLIJ      = SIZES_PLEV*IJ
     
-    integer, parameter :: XIJ       = MAX(SIZES_LONP1,J)
+    integer, parameter :: XIJ       = MAX(SIZES_LONP1,SIZES_LAT)
     integer, parameter :: x26XIJ    = 26*XIJ
-    integer, parameter :: XIP1J     = MAX(SIZES_LONP1+1,J) 
-    integer, parameter :: X100J     = MAX(100,J) 
-    integer, parameter :: JX100J    = J*X100J
+    integer, parameter :: XIP1J     = MAX(SIZES_LONP1+1,SIZES_LAT) 
+    integer, parameter :: X100J     = MAX(100,SIZES_LAT) 
+    integer, parameter :: JX100J    = SIZES_LAT*X100J
     integer, parameter :: LXIJ      = SIZES_MAXLEV*XIJ
     integer, parameter :: LXIP1J    = SIZES_MAXLEV*XIP1J
 
-    integer, parameter :: JLP2LP2   = J*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)
+    integer, parameter :: JLP2LP2   = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)
 
     integer, parameter :: BIP3      = BI+3
     integer, parameter :: x2BIP3    = 2*BIP3
@@ -112,7 +111,7 @@ module diag_sizes
     integer, parameter :: LBJ       = SIZES_MAXLEV*BJ
     integer, parameter :: LBIJ      = SIZES_MAXLEV*BIJ
     integer, parameter :: LXBIBJ    = SIZES_MAXLEV*XBIBJ
-    integer, parameter :: L2RAIP1J  = SIZES_MAXLEV*(2*(R+M)+(SIZES_LONP1+1)*J)
+    integer, parameter :: L2RAIP1J  = SIZES_MAXLEV*(2*(R+M)+(SIZES_LONP1+1)*SIZES_LAT)
 
     integer, parameter :: LP1       = SIZES_MAXLEV+1
     integer, parameter :: LM1       = SIZES_MAXLEV-1
@@ -126,8 +125,8 @@ module diag_sizes
 
     integer, parameter :: PLP1      = SIZES_PLEV+1
 
-    integer, parameter :: MAXC      = MAX((M+1)*J,(R+M))
-    integer, parameter :: x2MAXC    = 2*MAX((M+1)*J,(R+M))
+    integer, parameter :: MAXC      = MAX((M+1)*SIZES_LAT,(R+M))
+    integer, parameter :: x2MAXC    = 2*MAX((M+1)*SIZES_LAT,(R+M))
 
     integer, parameter :: x2MM      = 2*M*M
     integer, parameter :: MP1       = M+1 
@@ -135,10 +134,10 @@ module diag_sizes
     integer, parameter :: NLMNLM    = NLM*NLM
     integer, parameter :: x6MP1     = 6*(M+1)
 
-    integer, parameter :: MP1J      = (M+1)*J
+    integer, parameter :: MP1J      = (M+1)*SIZES_LAT
     integer, parameter :: x2MP1J    = 2*MP1J
 
-    integer, parameter :: MP1JL     = (M+1)*J*SIZES_MAXLEV
+    integer, parameter :: MP1JL     = (M+1)*SIZES_LAT*SIZES_MAXLEV
     integer, parameter :: NPM       = N+M
 
     integer, parameter :: x2R       = 2*R
@@ -170,18 +169,18 @@ module diag_sizes
     integer, parameter :: WRKS      = max((SIZES_LONP1+3)*SIZES_MAXLEV+64*(SIZES_LONP1+1),2*R)
 
     ! I/O buffers
-    integer, parameter :: JV        = J*V
+    integer, parameter :: JV        = SIZES_LAT*V
     integer, parameter :: IJV       = SIZES_LONP1*JV
-    integer, parameter :: XIJV      = max(SIZES_LONP1,J)*V 
-    integer, parameter :: JLP2LP2V  = J*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*V 
+    integer, parameter :: XIJV      = max(SIZES_LONP1,SIZES_LAT)*V 
+    integer, parameter :: JLP2LP2V  = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*V 
     integer, parameter :: BJV       = BJ*V
     integer, parameter :: BIV       = BI*V
     integer, parameter :: BIJV      = BI*BJ*V 
     integer, parameter :: BIJP10V   = 10+BI*BJ*V 
     integer, parameter :: x2RPMV    = 2*(R+M)*V 
-    integer, parameter :: x2MAXCV   = 2*MAX((M+1)*J,(R+M))*V 
+    integer, parameter :: x2MAXCV   = 2*MAX((M+1)*SIZES_LAT,(R+M))*V 
     integer, parameter :: x2RV      = 2*R*V 
-    integer, parameter :: x2MP1JV   = 2*(M+1)*J*V 
+    integer, parameter :: x2MP1JV   = 2*(M+1)*SIZES_LAT*V 
     integer, parameter :: NPMV      = (N+M)*V 
     integer, parameter :: TSLV      = SIZES_TSL*V
     integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)*V

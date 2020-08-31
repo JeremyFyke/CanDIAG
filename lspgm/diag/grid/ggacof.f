@@ -5,11 +5,11 @@ use diag_sizes
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_LIP3 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_L2RAIP1J 
@@ -74,7 +74,7 @@ C
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
       REAL TMPA(_PAR_WRKS),WRKS(_PAR_64IP1),WRKL(_PAR_LIP3),TRIGS(_PAR_X
      & IP1J)  
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
 
       COMMON/W/W(_PAR_L2RAIP1J)

@@ -2,7 +2,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_M 
 !!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define SIZES_LON 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_V 
       PROGRAM ICNTRLD
 C     PROGRAM ICNTRLD (GPINIT,       SPPHIS,        ICTL,       INPUT,          I2

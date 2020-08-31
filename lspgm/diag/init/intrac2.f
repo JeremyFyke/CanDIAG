@@ -6,11 +6,11 @@ use diag_sizes
 !!--- NEW: #define _PAR_2BIP3 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_BI 
@@ -82,8 +82,8 @@ C
       COMMON /WRKSPAC/JBUF(8),WRKS(_PAR_3BIP3),WRKL(_PAR_2BIP3) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
       COMMON /WRKSUP/WRK(_PAR_IJ)
-      COMMON /GAUSSGR/SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J), 
-     1                RAD(_PAR_J)
+      COMMON /GAUSSGR/SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT), 
+     1                RAD(SIZES_LAT)
       COMMON /ALPDATA/ALP(_PAR_RPM),EPSI(_PAR_RPM)
 C 
       REAL RLON(_PAR_BI),PR(SIZES_MAXLEV) 

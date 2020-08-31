@@ -18,11 +18,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_LONP1 
@@ -257,7 +257,7 @@ C     * VECTORS OR GRID SLICE FIELDS.
       REAL ACH(SIZES_MAXLEV),BCH(SIZES_MAXLEV),AH(SIZES_MAXLEV),BH(SIZES_MAXLEV)
       REAL PSFC(SIZES_LONP1),PCP(SIZES_LONP1),PBLT(SIZES_LONP1),SHLT(SIZES_LONP1),TCV(SIZES_LONP1
      & ),GC(SIZES_LONP1) 
-      REAL*8 SINL(_PAR_J),WGT(_PAR_J),COSL(_PAR_J),RAD(_PAR_J),WOCS(_PAR
+      REAL*8 SINL(SIZES_LAT),WGT(SIZES_LAT),COSL(SIZES_LAT),RAD(SIZES_LAT),WOCS(_PAR
      & _J) 
 
       REAL T(SIZES_LONP1,_PAR_LP1),Q(SIZES_LONP1,_PAR_LP1),H(SIZES_LONP1,_PAR_LP1),

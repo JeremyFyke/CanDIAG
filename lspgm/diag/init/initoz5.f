@@ -1,20 +1,21 @@
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+use diag_sizes
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
       PROGRAM INITOZ5 
 C     PROGRAM INITOZ5 (ICTL,       OZLX,       OZONE,       OUTPUT,     )       I2
 C    1          TAPE99=ICTL, TAPE1=OZLX, TAPE2=OZONE, TAPE6=OUTPUT) 
@@ -86,14 +87,14 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RADL(_PAR_J)
-      REAL   DLAT(_PAR_J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RADL(SIZES_LAT)
+      REAL   DLAT(SIZES_LAT)
       REAL ALAT(19),P(37),CDZPOT(37),OZZX(19,37),
-     1     O3(_PAR_J,37),O3F(_PAR_J,37) 
-      INTEGER NFDM(12),LBL(_PAR_J) 
+     1     O3(SIZES_LAT,37),O3F(SIZES_LAT,37) 
+      INTEGER NFDM(12),LBL(SIZES_LAT) 
 C 
       COMMON/AOLD/G(_PAR_BIJ)
-      COMMON/ANEW/H(_PAR_J),HM(_PAR_J),HP(_PAR_J)
+      COMMON/ANEW/H(SIZES_LAT),HM(SIZES_LAT),HP(SIZES_LAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
 C 
@@ -119,7 +120,7 @@ C
      4        1.54E-3, 2.35E-3, 2.20E-3, 2.97E-3, 9.11E-3, 1.35E-2, 
      5        3.66E-2, 6.18E-2, 7.07E-2, 1.05E-1, 1.56E-1, 1.52E-1, 
      6        1.76E-1, 0.00E0   / 
-      DATA MAXX/_PAR_BIJV/, MAXLAT/_PAR_J/
+      DATA MAXX/_PAR_BIJV/, MAXLAT/SIZES_LAT/
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,99,1,2,6) 

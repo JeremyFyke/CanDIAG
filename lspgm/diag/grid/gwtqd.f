@@ -5,11 +5,11 @@ use diag_sizes
 !!--- NEW: #define _PAR_2LIP3 
 !!--- NEW: #define _PAR_2LIP3 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
@@ -74,7 +74,7 @@ C
       DIMENSION U(_PAR_LIJ),V(_PAR_LIJ),WRKL(_PAR_2LIP3),WRKS(_PAR_2LIP3
      & )  
       DIMENSION IFAX(10),TRIGS(_PAR_XIP1J) 
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J) 
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
 C 
       LOGICAL OK

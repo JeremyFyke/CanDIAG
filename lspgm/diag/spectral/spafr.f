@@ -1,11 +1,12 @@
+use diag_sizes
 !!--- NEW: #define _PAR_MP1J 
 !!--- NEW: #define _PAR_MP1J 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
@@ -66,7 +67,7 @@ C
 C 
       LOGICAL OK
       DIMENSION LSR(2,_PAR_MP1)
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J) 
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       COMMON/LCM/SC(_PAR_RPM),FCO(_PAR_MP1),DFCO(_PAR_MP1) 
       COMMON/LCM/ALP,DALP,EPSI

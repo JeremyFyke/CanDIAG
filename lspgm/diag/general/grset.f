@@ -1,10 +1,10 @@
 use diag_sizes
 !!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -61,7 +61,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       INTEGER LVL(SIZES_PLEV) 
-      REAL*8 SL(_PAR_J),WL(_PAR_J),CL(_PAR_J),RADL(_PAR_J),WOSSL(_PAR_J)
+      REAL*8 SL(SIZES_LAT),WL(SIZES_LAT),CL(SIZES_LAT),RADL(SIZES_LAT),WOSSL(SIZES_LAT)
      &   
 C 
       COMMON/BLANCK/G(_PAR_IJ) 

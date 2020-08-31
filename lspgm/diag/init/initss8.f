@@ -2,7 +2,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_M 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LON 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_V 
       PROGRAM INITSS8
 C     PROGRAM INITSS8 (ICTL,       SPPHIS,       GSINIT,       START,           I2

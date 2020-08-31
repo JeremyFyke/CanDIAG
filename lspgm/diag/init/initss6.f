@@ -1,14 +1,14 @@
 use diag_sizes
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
@@ -97,8 +97,8 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J) 
-      REAL*8 SL2(_PAR_J),CL2(_PAR_J),WL2(_PAR_J),WOSSL2(_PAR_J),RAD2(_PA
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
+      REAL*8 SL2(SIZES_LAT),CL2(SIZES_LAT),WL2(SIZES_LAT),WOSSL2(SIZES_LAT),RAD2(_PA
      & R_J)  
       REAL*8 ALP(_PAR_RPM),DALP(_PAR_RPM),EPSI(_PAR_RPM)
       REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),TRIGS1(_PAR_XIP1J),TRIGS2(_PAR_XIP1J)

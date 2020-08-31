@@ -1,12 +1,13 @@
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+use diag_sizes
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_X100J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_JX100J 
 !!--- NEW: #define _PAR_JX100J 
 !!--- NEW: #define _PAR_X100J 
@@ -51,12 +52,12 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/D(_PAR_J),DLAT(_PAR_J)
+      COMMON/BLANCK/D(SIZES_LAT),DLAT(SIZES_LAT)
       COMMON/BLANCK/ALP,DALP,EPSI
 C 
       LOGICAL OK
-      REAL F(_PAR_J),G(_PAR_X100J)
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J)
+      REAL F(SIZES_LAT),G(_PAR_X100J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       REAL*8 ALP(_PAR_JX100J),DALP(_PAR_JX100J),EPSI(_PAR_X100J)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_JV) 
       DATA MAXX/_PAR_JV/ 

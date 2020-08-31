@@ -5,11 +5,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIJ 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -50,7 +50,7 @@ C
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
       REAL F(_PAR_XIJ) 
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RAD(_PAR_J) 
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_XIJV) 
       DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/, MAXJ/_PAR_XIJ/ 
 C---------------------------------------------------------------------

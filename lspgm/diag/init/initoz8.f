@@ -1,19 +1,20 @@
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+use diag_sizes
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
       PROGRAM INITOZ8
 C     PROGRAM INITOZ8 (ICTL,       OZFK,       OZONE,       OUTPUT,     )       I2
 C    1          TAPE99=ICTL, TAPE1=OZFK, TAPE2=OZONE, TAPE6=OUTPUT)
@@ -72,13 +73,13 @@ C
      +INTEGER (I-N)
       PARAMETER(LEVOZ=28,NLAT=19)
       LOGICAL OK
-      REAL*8 SL(_PAR_J),CL(_PAR_J),WL(_PAR_J),WOSSL(_PAR_J),RADL(_PAR_J)
-      REAL   DLAT(_PAR_J)
-      REAL ALAT(NLAT),P(LEVOZ),OZZX(NLAT,LEVOZ),O3(_PAR_J,LEVOZ)
-      INTEGER NFDM(12),LBL(_PAR_J)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RADL(SIZES_LAT)
+      REAL   DLAT(SIZES_LAT)
+      REAL ALAT(NLAT),P(LEVOZ),OZZX(NLAT,LEVOZ),O3(SIZES_LAT,LEVOZ)
+      INTEGER NFDM(12),LBL(SIZES_LAT)
 C
       COMMON/AOLD/G(_PAR_BIJ)
-      COMMON/ANEW/H(_PAR_J),HM(_PAR_J),HP(_PAR_J)
+      COMMON/ANEW/H(SIZES_LAT),HM(SIZES_LAT),HP(SIZES_LAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
 C
@@ -97,7 +98,7 @@ C
      &  700., 1000., 2000., 3000., 5000., 7000., 10000., 15000.,
      &  20000., 30000., 50000., 70000., 100000./
 
-      DATA MAXX/_PAR_BIJV/, MAXLAT/_PAR_J/
+      DATA MAXX/_PAR_BIJV/, MAXLAT/SIZES_LAT/
 C-----------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,99,1,2,6)

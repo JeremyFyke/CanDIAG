@@ -1,3 +1,4 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2RPM2MP1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_IP1 
@@ -5,11 +6,11 @@
 !!--- NEW: #define _PAR_RP2MP1 
 !!--- NEW: #define _PAR_RP2MP1 
 !!--- NEW: #define _PAR_RP2MP1 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
-!!--- NEW: #define _PAR_J 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
+!!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
@@ -78,7 +79,7 @@ C
       COMPLEX SP(_PAR_2RPM2MP1),F(_PAR_RPM) 
       DIMENSION SLICE(_PAR_IP1,_PAR_6MP1) 
       REAL*8    ALP(_PAR_RP2MP1),DALP(_PAR_RP2MP1),EPSI(_PAR_RP2MP1)
-      REAL*8    S(_PAR_J),WEIGHT(_PAR_J),SIA(_PAR_J),RAD(_PAR_J),WOCS(_P
+      REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
      & AR_J)  
       DIMENSION TRIGS(_PAR_IP1)
       DIMENSION LSR(2,_PAR_MP1), LRW(2,_PAR_MP1),IB(8,_PAR_MP1) 
