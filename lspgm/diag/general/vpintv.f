@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_PLIJ 
+!!--- NEW: #define SIZES_PLEV*SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
@@ -69,7 +69,7 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/GG/GG(_PAR_PLIJ)
+      COMMON/GG/GG(SIZES_PLEV*SIZES_LONP1xLAT)
       COMMON/PS/PS(SIZES_LONP1xLAT)
       COMMON/VOUT/VOUT(SIZES_LONP1xLAT)
   

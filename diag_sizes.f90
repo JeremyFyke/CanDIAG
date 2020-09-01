@@ -69,7 +69,6 @@ module diag_sizes
     integer, parameter :: SIZES_LONP1xLAT 			= SIZES_LONP1*SIZES_LAT
     integer, parameter :: SIZES_MAXLEVxLONP1xLAT    = SIZES_MAXLEV*SIZES_LONP1xLAT
     integer, parameter :: SIZES_MAXLEVP1xLONP1xLAT  = (SIZES_MAXLEV + 1)*SIZES_LONP1xLAT
-    integer, parameter :: PLIJ      = SIZES_PLEV*SIZES_LONP1xLAT
     
     integer, parameter :: XIJ       = MAX(SIZES_LONP1,SIZES_LAT)
     integer, parameter :: x26XIJ    = 26*XIJ
