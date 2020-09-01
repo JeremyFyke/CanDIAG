@@ -3,7 +3,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GPXSTAT
 C     PROGRAM GPXSTAT (BETA,       U,       V,       W,                         C2
@@ -164,7 +164,7 @@ C     *           =.FALSE. (DEFAULT STANDARD "OPEN" BEHAVIOUR)
       COMMON /JCLPNTP/ APPNDMD
 
       INTEGER MAXX,MAXG,MAXL,MAXRSZ
-      DATA MAXX,MAXG,MAXL,MAXRSZ /_PAR_IJV,_PAR_LIJ,SIZES_MAXLEV,_PAR_IJ/
+      DATA MAXX,MAXG,MAXL,MAXRSZ /_PAR_IJV,_PAR_LIJ,SIZES_MAXLEV,SIZES_LONP1xLAT/
 
       INTEGER IBUF,IDAT
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

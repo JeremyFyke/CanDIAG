@@ -5,7 +5,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_PLEV 
@@ -64,7 +64,7 @@ C
       REAL*8 SL(SIZES_LAT),WL(SIZES_LAT),CL(SIZES_LAT),RADL(SIZES_LAT),WOSSL(SIZES_LAT)
      &   
 C 
-      COMMON/BLANCK/G(_PAR_IJ) 
+      COMMON/BLANCK/G(SIZES_LONP1xLAT) 
 C 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
 C 

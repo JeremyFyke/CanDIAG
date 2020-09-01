@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -34,7 +35,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,SPEC 
-      COMMON/BLANCK/U(_PAR_IJ),V(_PAR_IJ) 
+      COMMON/BLANCK/U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)

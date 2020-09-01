@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -59,7 +59,7 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (NMO=12, NOXI=7, NOX1=5, NOX2=2, NLOMAX=_PAR_IJ,
+      PARAMETER (NMO=12, NOXI=7, NOX1=5, NOX2=2, NLOMAX=SIZES_LONP1xLAT,
      1           MAXLEV=SIZES_MAXLEV, NLDAT=_PAR_LIJ, NDAT=SIZES_MAXLEV*_PAR_IJV,
      2           MAXLVP1=MAXLEV+1)
 C

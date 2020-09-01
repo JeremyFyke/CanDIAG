@@ -3,10 +3,10 @@ use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -214,7 +214,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL GLL(_PAR_BIJ),LLGC(_PAR_BIJ),GWH(_PAR_BIJ),GL(_PAR_BIJ)
-      REAL GH(_PAR_IJ),GC(_PAR_IJ),GWL(_PAR_IJ),GT(_PAR_IJ) 
+      REAL GH(SIZES_LONP1xLAT),GC(SIZES_LONP1xLAT),GWL(SIZES_LONP1xLAT),GT(SIZES_LONP1xLAT) 
       REAL*8 SL(SIZES_BLAT), CL(SIZES_BLAT), WL(SIZES_BLAT), WOSSL(SIZES_BLAT), 
      1       RAD(SIZES_BLAT)
       REAL DLAT(SIZES_BLAT), DLON(SIZES_BLONP1) 

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GDIV
@@ -34,7 +35,7 @@ C
   
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/ A(_PAR_IJ), B(_PAR_IJ) 
+      COMMON/BLANCK/ A(SIZES_LONP1xLAT), B(SIZES_LONP1xLAT) 
       CHARACTER*4 CTYP
       INTEGER TYPE
       LOGICAL OK

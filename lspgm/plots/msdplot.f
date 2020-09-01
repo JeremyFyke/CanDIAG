@@ -1,9 +1,10 @@
+use diag_sizes
 !!--- NEW: #define _PAR_26IJ 
 !!--- NEW: #define _PAR_26IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_26IJ 
       PROGRAM MSDPLOT
@@ -141,7 +142,7 @@ C     logical unit numbers for saving card images, data, etc.
       COMMON /ICOM/ IBUFX(8),IDATX(_PAR_IJV)
       COMMON /JCOM/ IBUFY(8),IDATY(_PAR_IJV)
 
-      COMMON/BLANCK/ GX(_PAR_IJ),GY(_PAR_IJ)
+      COMMON/BLANCK/ GX(SIZES_LONP1xLAT),GY(SIZES_LONP1xLAT)
 
       COMMON /INTPR/ZZZZZZ(2),TENSN,ZZZZZY(7)
       COMMON /PUSER/ MODE

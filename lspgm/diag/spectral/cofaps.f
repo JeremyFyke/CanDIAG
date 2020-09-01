@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_HIJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
@@ -83,7 +84,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX SP
-      COMMON/BLANCK/SP(_PAR_HIJ),PS(_PAR_IJ)
+      COMMON/BLANCK/SP(_PAR_HIJ),PS(SIZES_LONP1xLAT)
 C
       LOGICAL OK, EX, STAT
       INTEGER LSR(2,_PAR_MP1)

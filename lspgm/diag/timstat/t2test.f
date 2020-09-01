@@ -1,22 +1,23 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM T2TEST
 C     PROGRAM T2TEST (U1BAR, VU1, V1BAR, VV1, COV1,                             H2
 C    1                U2BAR, VU2, V2BAR, VV2, COV2,                             H2
@@ -214,12 +215,12 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION IBUF1(8),IBUF2(8),A1(_PAR_IJ),A2(_PAR_IJ),
-     1          DU(_PAR_IJ),DV(_PAR_IJ),S1P2(_PAR_IJ),S2P2(_PAR_IJ),
-     2          P(_PAR_IJ),T22(_PAR_IJ),F(_PAR_IJ),D(_PAR_IJ),
-     3          AMP(_PAR_IJ),WK1(_PAR_IJ),WK2(_PAR_IJ),WK3(_PAR_IJ),
-     4          FMASK(_PAR_IJ) 
-      REAL S1P,S2P,ROP,SU,SV,SDIF,K(_PAR_IJ) 
+      DIMENSION IBUF1(8),IBUF2(8),A1(SIZES_LONP1xLAT),A2(SIZES_LONP1xLAT),
+     1          DU(SIZES_LONP1xLAT),DV(SIZES_LONP1xLAT),S1P2(SIZES_LONP1xLAT),S2P2(SIZES_LONP1xLAT),
+     2          P(SIZES_LONP1xLAT),T22(SIZES_LONP1xLAT),F(SIZES_LONP1xLAT),D(SIZES_LONP1xLAT),
+     3          AMP(SIZES_LONP1xLAT),WK1(SIZES_LONP1xLAT),WK2(SIZES_LONP1xLAT),WK3(SIZES_LONP1xLAT),
+     4          FMASK(SIZES_LONP1xLAT) 
+      REAL S1P,S2P,ROP,SU,SV,SDIF,K(SIZES_LONP1xLAT) 
       COMMON/BLANCK/DU,DV,AMP,F,P,A1,FMASK
       COMMON/MACHTYP/MACHINE,INTSIZE
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
@@ -231,7 +232,7 @@ C     DATA NGRID/4HGRID/,NZONL/4HZONL/,NDU/4H  DU/,NDV/4H  DV/
 C     DATA NAMP /4H AMP/,NF   /4H   F/,NK   /4H   K/
 C     DATA ND   /4H   D/,NMASK/4HMASK/
       DATA NBW/64/, MAXX/_PAR_IJV/
-      DATA MAXRSZ /_PAR_IJ/
+      DATA MAXRSZ /SIZES_LONP1xLAT/
 C-------------------------------------------------------------------------------
 C 
       NGRID=NC4TO8("GRID")

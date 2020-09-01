@@ -1,13 +1,13 @@
 use diag_sizes
 !!--- NEW: #define _PAR_PLIJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
       PROGRAM VPINTV
 C     PROGRAM VPINTV (XIN,       XOUT,       PSURF,       INPUT,                C2
@@ -70,16 +70,16 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/GG/GG(_PAR_PLIJ)
-      COMMON/PS/PS(_PAR_IJ)
-      COMMON/VOUT/VOUT(_PAR_IJ)
+      COMMON/PS/PS(SIZES_LONP1xLAT)
+      COMMON/VOUT/VOUT(SIZES_LONP1xLAT)
   
       LOGICAL OK,OLD
       INTEGER LEV(SIZES_PLEV) 
       REAL PR(SIZES_PLEV),PRH(SIZES_PLEV) 
   
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJ)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJ)
-      DATA MAXX/_PAR_IJ/, MAXL/SIZES_PLEV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLAT)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLAT)
+      DATA MAXX/SIZES_LONP1xLAT/, MAXL/SIZES_PLEV/
 C---------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,5,6)

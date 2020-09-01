@@ -7,8 +7,8 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_3BIP3 
 !!--- NEW: #define _PAR_2BIP3 
 !!--- NEW: #define _PAR_IJV 
@@ -73,7 +73,7 @@ C
       REAL*8 ALP(_PAR_RPM),EPSI(_PAR_RPM)
       COMPLEX SSTRAC
       COMMON /SPECSIG/SSTRAC(SIZES_LA) 
-      COMMON /GRIDSIG/TRAC(_PAR_IJ),PS(_PAR_IJ) 
+      COMMON /GRIDSIG/TRAC(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT) 
       COMMON /WRKSPAC/JBUF(8),WRKS(_PAR_3BIP3),WRKL(_PAR_2BIP3) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
 C 

@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -53,7 +53,7 @@ C
 
       INTEGER MAXG
 
-      PARAMETER (MAXG=_PAR_IJ*6*SIZES_MAXLEV)
+      PARAMETER (MAXG=SIZES_LONP1xLAT*6*SIZES_MAXLEV)
 
       INTEGER NY(MAXG)
       REAL X(_PAR_BIJ),AC(MAXG),VAR(MAXG)

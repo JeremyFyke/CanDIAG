@@ -1,7 +1,7 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -40,7 +40,7 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/T(_PAR_IJ),GZ(_PAR_IJ),PMSL(_PAR_IJ) 
+      COMMON/BLANCK/T(SIZES_LONP1xLAT),GZ(SIZES_LONP1xLAT),PMSL(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
       INTEGER LEV(SIZES_PLEV) 

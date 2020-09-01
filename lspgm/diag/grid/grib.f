@@ -1,11 +1,11 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GRIB
@@ -47,8 +47,8 @@ C
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
 C 
-      COMMON/BLANCK/ GT(_PAR_IJ),T(_PAR_IJ),U(_PAR_IJ),V(_PAR_IJ) 
-      REAL RIB(_PAR_IJ)
+      COMMON/BLANCK/ GT(SIZES_LONP1xLAT),T(SIZES_LONP1xLAT),U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT) 
+      REAL RIB(SIZES_LONP1xLAT)
       EQUIVALENCE (RIB,GT)
 C 
       DATA MAXX/_PAR_IJV/, RGAS/287.04/, VMINSQ/4.E0/, MAXL/SIZES_MAXLEV/ 

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GGLOB 
@@ -47,7 +48,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       LOGICAL GRID,ZONL 
-      COMMON/BLANCK/GH(_PAR_IJ),GG(_PAR_IJ) 
+      COMMON/BLANCK/GH(SIZES_LONP1xLAT),GG(SIZES_LONP1xLAT) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
       DATA MAXX/_PAR_IJV/

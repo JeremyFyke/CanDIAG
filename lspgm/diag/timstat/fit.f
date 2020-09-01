@@ -1,7 +1,8 @@
+use diag_sizes
 !!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM FIT 
@@ -47,8 +48,8 @@ C
   
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION F(_PAR_TSL),X(_PAR_IJ),DX(_PAR_IJ),R(4)
-      DIMENSION DR(6),A(6),P(_PAR_IJ,6),T(6) 
+      DIMENSION F(_PAR_TSL),X(SIZES_LONP1xLAT),DX(SIZES_LONP1xLAT),R(4)
+      DIMENSION DR(6),A(6),P(SIZES_LONP1xLAT,6),T(6) 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_TSLV) 
       LOGICAL OK
   

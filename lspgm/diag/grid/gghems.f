@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GGHEMS
@@ -32,7 +33,7 @@ C----------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GG(_PAR_IJ)
+      COMMON/BLANCK/GG(SIZES_LONP1xLAT)
 C 
       LOGICAL OK
       LOGICAL GRID,ZONL 

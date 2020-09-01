@@ -3,9 +3,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -52,7 +52,7 @@ C
       REAL SH(SIZES_MAXLEV),S(SIZES_MAXLEV),DS(SIZES_MAXLEV) 
 C 
 C 
-      COMMON/BLANCK/ F(_PAR_IJ),G(_PAR_IJ),H(_PAR_IJ)
+      COMMON/BLANCK/ F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT),H(SIZES_LONP1xLAT)
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
       COMMON /JCOM/ JBUF(8),JDAT(_PAR_IJV)
 C 

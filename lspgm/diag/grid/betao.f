@@ -1,10 +1,10 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_PLP1 
 !!--- NEW: #define _PAR_PLP1 
@@ -49,8 +49,8 @@ C-------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/PHIS(_PAR_IJ),PHIM(_PAR_IJ),PHI(_PAR_IJ),
-     1              BETAM(_PAR_IJ),BETA(_PAR_IJ),PS(_PAR_IJ)
+      COMMON/BLANCK/PHIS(SIZES_LONP1xLAT),PHIM(SIZES_LONP1xLAT),PHI(SIZES_LONP1xLAT),
+     1              BETAM(SIZES_LONP1xLAT),BETA(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT)
   
       LOGICAL OK,SPEC 
       INTEGER LEV(SIZES_PLEV) 

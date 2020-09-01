@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM TSCHECK 
@@ -29,7 +30,7 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION F(_PAR_IJ)
+      DIMENSION F(SIZES_LONP1xLAT)
       INTEGER DTNEW,DTOLD,JBUF(8) 
       LOGICAL OK,FIRST
 C 

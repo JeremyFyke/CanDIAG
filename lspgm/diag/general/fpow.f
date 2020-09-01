@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM FPOW
@@ -39,7 +40,7 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_IJ) 
+      COMMON/BLANCK/F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK,SPEC 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

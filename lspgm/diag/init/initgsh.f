@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -80,8 +80,8 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/ICOM/ IBUF(8), IDAT(_PAR_IJV)
-      COMMON/COM1/ U (_PAR_LIJ), GZS (_PAR_IJ)
-      COMMON/COM2/ V (_PAR_LIJ), SP  (_PAR_IJ)
+      COMMON/COM1/ U (_PAR_LIJ), GZS (SIZES_LONP1xLAT)
+      COMMON/COM2/ V (_PAR_LIJ), SP  (SIZES_LONP1xLAT)
       REAL         T (_PAR_LIJ), ES (_PAR_LIJ)
       EQUIVALENCE  (U(1),T(1)), (V(1),ES(1))
   

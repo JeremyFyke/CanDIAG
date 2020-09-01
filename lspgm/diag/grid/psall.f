@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM PSALL 
@@ -48,7 +49,7 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION PS(_PAR_IJ),GL(_PAR_IJ) 
+      DIMENSION PS(SIZES_LONP1xLAT),GL(SIZES_LONP1xLAT) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       LOGICAL OK
       DATA MAXX/_PAR_IJV/

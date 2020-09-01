@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -48,7 +48,7 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_IJ) 
+      COMMON/BLANCK/F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
       REAL TRIG(_PAR_XIP1J)

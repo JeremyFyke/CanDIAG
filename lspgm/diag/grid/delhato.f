@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM DELHATO 
@@ -34,7 +35,7 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/PHIS(_PAR_IJ),X(_PAR_IJ)
+      COMMON/BLANCK/PHIS(SIZES_LONP1xLAT),X(SIZES_LONP1xLAT)
 C 
       LOGICAL OK
       INTEGER KBUF(8) 

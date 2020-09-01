@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_IJV 
@@ -62,8 +62,8 @@ C-------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      INTEGER ILEVS(SIZES_MAXLEV), ICOL(_PAR_IJ)
-      REAL ROW(_PAR_IJ) 
+      INTEGER ILEVS(SIZES_MAXLEV), ICOL(SIZES_LONP1xLAT)
+      REAL ROW(SIZES_LONP1xLAT) 
       EQUIVALENCE (ICOL(1),ROW(1))
 C 
       COMMON/ICOM/ IBUF(8), IDAT(_PAR_IJV)

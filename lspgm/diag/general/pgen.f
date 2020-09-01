@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM PGEN
@@ -35,7 +36,7 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/F/F(_PAR_IJ)
+      COMMON/F/F(SIZES_LONP1xLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C 
       LOGICAL OK

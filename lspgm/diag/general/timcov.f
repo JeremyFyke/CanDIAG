@@ -1,14 +1,14 @@
 use diag_sizes
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM TIMCOV
 C     PROGRAM TIMCOV (DEVX,       DEVY,       COV,      OUTPUT,         )       C2
 C    1         TAPE11=DEVX,TAPE12=DEVY,TAPE13=COV,TAPE6=OUTPUT)                 C2
@@ -51,7 +51,7 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/COV(_PAR_LIJ),X(_PAR_IJ),Y(_PAR_IJ)
+      COMMON/BLANCK/COV(_PAR_LIJ),X(SIZES_LONP1xLAT),Y(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC,CV
       INTEGER LEV(SIZES_MAXLEV)
@@ -63,7 +63,7 @@ C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
       COMMON /JCLPNTU/ IUA,IUST
 
       DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV /
-      DATA MAXRSZ /_PAR_IJ/
+      DATA MAXRSZ /SIZES_LONP1xLAT/
 C---------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,11,12,13,6)

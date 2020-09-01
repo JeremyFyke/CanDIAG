@@ -2,9 +2,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -62,7 +62,7 @@ C
 
       REAL ETA (SIZES_MAXLEV), ETAB (SIZES_MAXLEV), E(2)
 
-      COMMON /BLANCK/ PSMBLN(_PAR_IJ), ACC(_PAR_IJ), GG(_PAR_IJ)
+      COMMON /BLANCK/ PSMBLN(SIZES_LONP1xLAT), ACC(SIZES_LONP1xLAT), GG(SIZES_LONP1xLAT)
 
       COMMON /ICOM  /IBUF(8),IDAT(_PAR_IJV)
 

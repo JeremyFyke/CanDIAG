@@ -1,6 +1,6 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -56,8 +56,8 @@ C----------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON /T1/ G1(_PAR_IJ)
-      COMMON /T2/ G2(_PAR_IJ)
+      COMMON /T1/ G1(SIZES_LONP1xLAT)
+      COMMON /T2/ G2(SIZES_LONP1xLAT)
 C
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV)

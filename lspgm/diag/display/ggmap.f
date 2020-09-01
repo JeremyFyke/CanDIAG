@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_XIJ 
 !!--- NEW: #define _PAR_XIJ 
 !!--- NEW: #define _PAR_IJV 
@@ -67,7 +68,7 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_IJ) 
+      COMMON/BLANCK/F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
       INTEGER LABEL(10),ILHEAD(3,_PAR_XIJ) 

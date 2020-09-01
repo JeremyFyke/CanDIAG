@@ -11,10 +11,10 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_RL 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_BIP5 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_3HBIP3 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -119,8 +119,8 @@ C
   
       COMPLEX SP
       COMMON /BLANCK/ SP  (_PAR_RL)
-      COMMON /BLANCK/ GG  (_PAR_IJ),GLL (_PAR_BIJ),WRKL(_PAR_BIP5) 
-      COMMON /BLANCK/ GC  (_PAR_IJ),LLGC
+      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (_PAR_BIJ),WRKL(_PAR_BIP5) 
+      COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC
       COMMON /SCM   / WRKS(_PAR_3HBIP3,2)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV) 
   

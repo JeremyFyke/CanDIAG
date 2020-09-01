@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GRAPHER 
@@ -45,7 +46,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      REAL G(_PAR_IJ,4) 
+      REAL G(SIZES_LONP1xLAT,4) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
 C 

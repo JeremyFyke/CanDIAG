@@ -1,7 +1,8 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GNDALB
@@ -37,7 +38,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
 C 
-      COMMON/BLANCK/ A(_PAR_IJ),G(_PAR_IJ),S(_PAR_IJ),AOUT(_PAR_IJ) 
+      COMMON/BLANCK/ A(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT),S(SIZES_LONP1xLAT),AOUT(SIZES_LONP1xLAT) 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
 C 
       DATA MAXX/_PAR_IJV/

@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM VBASD 
@@ -34,7 +35,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      DIMENSION X(_PAR_IJ) 
+      DIMENSION X(SIZES_LONP1xLAT) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
       DATA MAXX/_PAR_IJV/
 C     DATA NCOV/4H COV/,NSD/4H  SD/ 

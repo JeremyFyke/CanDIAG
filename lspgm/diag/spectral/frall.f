@@ -1,12 +1,12 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM FRALL
 C     PROGRAM FRALL (FC,       LL,       INPUT,       OUTPUT,           )       E2
 C    1         TAPE1=FC, TAPE2=LL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -48,14 +48,14 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GG(_PAR_IJ),FC(_PAR_IJ)
+      COMMON/BLANCK/GG(SIZES_LONP1xLAT),FC(SIZES_LONP1xLAT)
 C
       LOGICAL OK
       INTEGER IFAX(10)
       REAL WRKS(64*SIZES_LONP2),WRKL(_PAR_XIP1J),TRIGS(_PAR_XIP1J)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C
-      DATA MAXX,MAXG/_PAR_IJV,_PAR_IJ/
+      DATA MAXX,MAXG/_PAR_IJV,SIZES_LONP1xLAT/
 C--------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

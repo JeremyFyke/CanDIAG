@@ -23,8 +23,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_L2RAIP1J 
@@ -150,7 +150,7 @@ C------------------------------------------------------------------------
 C     * WORKING ARRAY (F) DIMENSION: NLEV*(NLG*NLAT+2*LA)
 C     * WORKING ARRAY (FP) DIMENSION: NLEV*NLG*NLAT
 
-      REAL F(_PAR_L2RAIP1J),FP(_PAR_LIJ),GSLNSP(_PAR_IJ),RHO(_PAR_IJ)
+      REAL F(_PAR_L2RAIP1J),FP(_PAR_LIJ),GSLNSP(SIZES_LONP1xLAT),RHO(SIZES_LONP1xLAT)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
 C

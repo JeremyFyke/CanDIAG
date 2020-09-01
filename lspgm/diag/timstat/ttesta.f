@@ -1,18 +1,19 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM TTESTA
 C     PROGRAM TTESTA (XBAR,        VX,            YBAR,          VY,            H2
 C    1                MDIF,        TVALUE,        KVALUE,        DVALUE,        H2
@@ -177,11 +178,11 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION IBUFX(8),IBUFY(8),XBAR(_PAR_IJ),YBAR(_PAR_IJ),
-     1          VX(_PAR_IJ),VY(_PAR_IJ),T(_PAR_IJ),P(_PAR_IJ),
-     2          DIF(_PAR_IJ),D(_PAR_IJ),AXT(_PAR_IJ),AYT(_PAR_IJ),
-     3          FMASK(_PAR_IJ) 
-      REAL K(_PAR_IJ),WK1,WK2,WK3,WK4
+      DIMENSION IBUFX(8),IBUFY(8),XBAR(SIZES_LONP1xLAT),YBAR(SIZES_LONP1xLAT),
+     1          VX(SIZES_LONP1xLAT),VY(SIZES_LONP1xLAT),T(SIZES_LONP1xLAT),P(SIZES_LONP1xLAT),
+     2          DIF(SIZES_LONP1xLAT),D(SIZES_LONP1xLAT),AXT(SIZES_LONP1xLAT),AYT(SIZES_LONP1xLAT),
+     3          FMASK(SIZES_LONP1xLAT) 
+      REAL K(SIZES_LONP1xLAT),WK1,WK2,WK3,WK4
       COMMON/BLANCK/DIF,T,P,K,D,XBAR,YBAR,FMASK 
       COMMON/MACHTYP/MACHINE,INTSIZE
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
@@ -189,7 +190,7 @@ C
      1            (VX(1),K(1)),(VY(1),D(1)) 
       LOGICAL OK,LNXNY,VAR,NRMLXIT,MASK,MATCH 
       DATA NBW/64/, MAXX/_PAR_IJV/ 
-      DATA MAXRSZ /_PAR_IJ/
+      DATA MAXRSZ /SIZES_LONP1xLAT/
 C     DATA NGRID/4HGRID/,NZONL/4HZONL/,NDIF/4HMDIF/,NT/4H   T/
 C     DATA NK   /4H   K/,ND   /4H   D/,NMASK/4HMASK/
 C-----------------------------------------------------------------------------

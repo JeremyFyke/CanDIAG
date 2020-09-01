@@ -1,6 +1,6 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IJV 
@@ -56,7 +56,7 @@ C-------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/ X(_PAR_IJ),D(_PAR_IJ),RZX(SIZES_LAT),RZXS2(SIZES_LAT)
+      COMMON/BLANCK/ X(SIZES_LONP1xLAT),D(SIZES_LONP1xLAT),RZX(SIZES_LAT),RZXS2(SIZES_LAT)
 C
       LOGICAL OK,ZONDEV,ZONVAR
 C

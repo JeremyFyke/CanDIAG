@@ -66,15 +66,15 @@ module diag_sizes
     integer, parameter :: SIZES_BLONP1 	= SIZES_BLON + 1
     integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
     
-    integer, parameter :: IJ        = SIZES_LONP1*SIZES_LAT
-    integer, parameter :: x2IJ      = 2*IJ
-    integer, parameter :: x26IJ     = 26*IJ
-    integer, parameter :: x40IJ     = 40*IJ
-    integer, parameter :: HIJ       = int((IJ + 1)/2.e0)
-    integer, parameter :: IJP10     = IJ + 10
-    integer, parameter :: LIJ       = SIZES_MAXLEV*IJ
-    integer, parameter :: LP1IJ     = (SIZES_MAXLEV + 1)*IJ
-    integer, parameter :: PLIJ      = SIZES_PLEV*IJ
+    integer, parameter :: SIZES_LONP1xLAT 	= SIZES_LONP1*SIZES_LAT
+    integer, parameter :: x2IJ      = 2*SIZES_LONP1xLAT
+    integer, parameter :: x26IJ     = 26*SIZES_LONP1xLAT
+    integer, parameter :: x40IJ     = 40*SIZES_LONP1xLAT
+    integer, parameter :: HIJ       = int((SIZES_LONP1xLAT + 1)/2.e0)
+    integer, parameter :: IJP10     = SIZES_LONP1xLAT + 10
+    integer, parameter :: LIJ       = SIZES_MAXLEV*SIZES_LONP1xLAT
+    integer, parameter :: LP1IJ     = (SIZES_MAXLEV + 1)*SIZES_LONP1xLAT
+    integer, parameter :: PLIJ      = SIZES_PLEV*SIZES_LONP1xLAT
     
     integer, parameter :: XIJ       = MAX(SIZES_LONP1,SIZES_LAT)
     integer, parameter :: x26XIJ    = 26*XIJ

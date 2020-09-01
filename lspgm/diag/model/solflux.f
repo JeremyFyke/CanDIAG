@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -48,7 +48,7 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/ FSO(_PAR_IJ)
+      COMMON/BLANCK/ FSO(SIZES_LONP1xLAT)
 C 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
 C 

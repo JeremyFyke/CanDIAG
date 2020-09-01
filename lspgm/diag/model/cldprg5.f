@@ -1,10 +1,10 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -43,23 +43,23 @@ use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_LONP1 
@@ -245,8 +245,8 @@ C     * ONE-LEVEL GRIDS.
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/P(_PAR_IJ),WF(_PAR_IJ),TC(_PAR_IJ),PBLTOP(_PAR_IJ),
-     1              TCONV (_PAR_IJ),GCOVER(_PAR_IJ)
+      COMMON/BLANCK/P(SIZES_LONP1xLAT),WF(SIZES_LONP1xLAT),TC(SIZES_LONP1xLAT),PBLTOP(SIZES_LONP1xLAT),
+     1              TCONV (SIZES_LONP1xLAT),GCOVER(SIZES_LONP1xLAT)
 
 C     * VECTORS OR GRID SLICE FIELDS.
 
@@ -265,11 +265,11 @@ C     * VECTORS OR GRID SLICE FIELDS.
 
 C     * THE FOLLOWING ARE COMPLETE 3-D GRIDS.
 
-      REAL TF(_PAR_IJ,SIZES_MAXLEV),SHUM(_PAR_IJ,SIZES_MAXLEV),
-     1     EMI(_PAR_IJ,SIZES_MAXLEV),TAUZ(_PAR_IJ,SIZES_MAXLEV),LWCD(_PAR_IJ,SIZES_MAXLEV)
+      REAL TF(SIZES_LONP1xLAT,SIZES_MAXLEV),SHUM(SIZES_LONP1xLAT,SIZES_MAXLEV),
+     1     EMI(SIZES_LONP1xLAT,SIZES_MAXLEV),TAUZ(SIZES_LONP1xLAT,SIZES_MAXLEV),LWCD(SIZES_LONP1xLAT,SIZES_MAXLEV)
      & , 
-     2     RADE(_PAR_IJ,SIZES_MAXLEV),RH(_PAR_IJ,SIZES_MAXLEV),XTRACLD(_PAR_IJ,5),
-     3     XTRATAU(_PAR_IJ,5),XTRAEMI(_PAR_IJ,5)
+     2     RADE(SIZES_LONP1xLAT,SIZES_MAXLEV),RH(SIZES_LONP1xLAT,SIZES_MAXLEV),XTRACLD(SIZES_LONP1xLAT,5),
+     3     XTRATAU(SIZES_LONP1xLAT,5),XTRAEMI(SIZES_LONP1xLAT,5)
 C
 C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINES CONVEC7/RELHUM4/
 C     * CLOUDS6.

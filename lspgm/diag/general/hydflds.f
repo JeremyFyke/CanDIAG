@@ -1,10 +1,11 @@
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -45,10 +46,10 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/PVEG(_PAR_IJ),SVEG(_PAR_IJ),
-     1              SOIL(_PAR_IJ),GC(_PAR_IJ) 
-      COMMON/OUTFLD/WCAP(_PAR_IJ),ESLP(_PAR_IJ),
-     1              SMSK(_PAR_IJ)
+      COMMON/BLANCK/PVEG(SIZES_LONP1xLAT),SVEG(SIZES_LONP1xLAT),
+     1              SOIL(SIZES_LONP1xLAT),GC(SIZES_LONP1xLAT) 
+      COMMON/OUTFLD/WCAP(SIZES_LONP1xLAT),ESLP(SIZES_LONP1xLAT),
+     1              SMSK(SIZES_LONP1xLAT)
 C 
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

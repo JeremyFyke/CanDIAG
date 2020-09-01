@@ -1,9 +1,10 @@
-!!--- NEW: #define _PAR_IJ 
+use diag_sizes
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_40IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM PERMUT
@@ -59,8 +60,8 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION X(_PAR_IJ),POOL(_PAR_40IJ),XBAR(_PAR_IJ),YBAR(_PAR_IJ), 
-     1          SX(_PAR_IJ), SY(_PAR_IJ),IBUFX(8),IBUFY(8),J(40)
+      DIMENSION X(SIZES_LONP1xLAT),POOL(_PAR_40IJ),XBAR(SIZES_LONP1xLAT),YBAR(SIZES_LONP1xLAT), 
+     1          SX(SIZES_LONP1xLAT), SY(SIZES_LONP1xLAT),IBUFX(8),IBUFY(8),J(40)
       LOGICAL    OK 
       DOUBLE PRECISION DSEED
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

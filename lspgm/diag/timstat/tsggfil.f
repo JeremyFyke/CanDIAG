@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -42,7 +43,7 @@ C ------------------------------------------------------------------------------
       INTEGER LSR(2,_PAR_MP1)
       LOGICAL OK
       CHARACTER STRING*4
-      COMMON/BLANCK/ TS(_PAR_IJ), G(_PAR_IJ)
+      COMMON/BLANCK/ TS(SIZES_LONP1xLAT), G(SIZES_LONP1xLAT)
       COMMON /ICOM/ IBUF(8),DAT(_PAR_IJV)
       COMMON/JCOM/ IBOUT(8),IDOUT(_PAR_IJV)
 C

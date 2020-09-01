@@ -1,8 +1,8 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
@@ -36,19 +36,19 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_LONP1 
@@ -164,7 +164,7 @@ C     * ONE-LEVEL GRIDS.
   
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/P(_PAR_IJ),TCV(_PAR_IJ),W(_PAR_IJ),TC(_PAR_IJ)
+      COMMON/BLANCK/P(SIZES_LONP1xLAT),TCV(SIZES_LONP1xLAT),W(SIZES_LONP1xLAT),TC(SIZES_LONP1xLAT)
   
 C     * VECTORS OR GRID SLICE FIELDS. 
   
@@ -182,9 +182,9 @@ C     * VECTORS OR GRID SLICE FIELDS.
   
 C     * THE FOLLOWING ARE COMPLETE 3-D GRIDS. 
   
-      REAL TF(_PAR_IJ,SIZES_MAXLEV),SHUM(_PAR_IJ,SIZES_MAXLEV),RH(_PAR_IJ,SIZES_MAXLEV),
-     1     TAUZ(_PAR_IJ,SIZES_MAXLEV),EMI(_PAR_IJ,SIZES_MAXLEV),XTRACLD(_PAR_IJ,5),
-     2     XTRATAU(_PAR_IJ,5),XTRAEMI(_PAR_IJ,5)
+      REAL TF(SIZES_LONP1xLAT,SIZES_MAXLEV),SHUM(SIZES_LONP1xLAT,SIZES_MAXLEV),RH(SIZES_LONP1xLAT,SIZES_MAXLEV),
+     1     TAUZ(SIZES_LONP1xLAT,SIZES_MAXLEV),EMI(SIZES_LONP1xLAT,SIZES_MAXLEV),XTRACLD(SIZES_LONP1xLAT,5),
+     2     XTRATAU(SIZES_LONP1xLAT,5),XTRAEMI(SIZES_LONP1xLAT,5)
   
 C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINE CLOUDS3. 
   

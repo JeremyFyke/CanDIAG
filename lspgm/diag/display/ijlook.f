@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM IJLOOK
 C     PROGRAM IJLOOK (GFILE,       INPUT,       OUTPUT,                 )       A2
@@ -47,7 +48,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
-      COMMON// FIELD(_PAR_IJ)
+      COMMON// FIELD(SIZES_LONP1xLAT)
       LOGICAL OK, HIGH
       CHARACTER*2 IRES
 C 

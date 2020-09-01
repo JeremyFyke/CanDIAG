@@ -1,11 +1,11 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_3BIP3 
 !!--- NEW: #define _PAR_2BIP3 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -78,10 +78,10 @@ C
       COMPLEX SSTRAC
       REAL*8 SL,CL,WL,WOSSL,RAD,ALP,EPSI
       COMMON /SPECSIG/SSTRAC(SIZES_LA) 
-      COMMON /GRIDSIG/TRAC(_PAR_IJ),PS(_PAR_IJ) 
+      COMMON /GRIDSIG/TRAC(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT) 
       COMMON /WRKSPAC/JBUF(8),WRKS(_PAR_3BIP3),WRKL(_PAR_2BIP3) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      COMMON /WRKSUP/WRK(_PAR_IJ)
+      COMMON /WRKSUP/WRK(SIZES_LONP1xLAT)
       COMMON /GAUSSGR/SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT), 
      1                RAD(SIZES_LAT)
       COMMON /ALPDATA/ALP(_PAR_RPM),EPSI(_PAR_RPM)

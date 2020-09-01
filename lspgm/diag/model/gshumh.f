@@ -5,11 +5,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -95,9 +95,9 @@ C
 
       INTEGER LETAT(SIZES_MAXLEV),LETAS(SIZES_MAXLEV),KBUF(8)
 
-      COMMON /LEVELS/ SIGH  (_PAR_IJ)
-      COMMON /BLANCK/ PSMBLN(_PAR_IJ),F(_PAR_IJ),G(_PAR_IJ)
-      REAL            PRESS (_PAR_IJ)
+      COMMON /LEVELS/ SIGH  (SIZES_LONP1xLAT)
+      COMMON /BLANCK/ PSMBLN(SIZES_LONP1xLAT),F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT)
+      REAL            PRESS (SIZES_LONP1xLAT)
       EQUIVALENCE    (PRESS,PSMBLN)
 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

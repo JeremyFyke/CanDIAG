@@ -8,7 +8,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define _PAR_LP1IJ 
 !!--- NEW: #define SIZES_MAXLEV 

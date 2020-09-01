@@ -7,10 +7,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -70,9 +70,9 @@ C
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
 C 
-      COMMON/BLANCK/ T(_PAR_IJ),RLNSP(_PAR_IJ),PHIS(_PAR_IJ) 
+      COMMON/BLANCK/ T(SIZES_LONP1xLAT),RLNSP(SIZES_LONP1xLAT),PHIS(SIZES_LONP1xLAT) 
 C 
-      REAL PMSL(_PAR_IJ) 
+      REAL PMSL(SIZES_LONP1xLAT) 
       EQUIVALENCE (PMSL,T)
 C 
       DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 

@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJ 
+!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GGLOOK
 C     PROGRAM GGLOOK (GGIN,       INPUT,       OUTPUT,                  )       A2
@@ -65,7 +66,7 @@ C
       LOGICAL LBL,OK
       INTEGER LABEL(10) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/BLANCK/ GG2(_PAR_IJ)
+      COMMON/BLANCK/ GG2(SIZES_LONP1xLAT)
       DATA MAXX/_PAR_IJV/
 C---------------------------------------------------------------------
       NFF=3 
