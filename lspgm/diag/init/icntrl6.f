@@ -13,7 +13,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIP5 
+!!--- NEW: #define SIZES_BLONP1+5 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
 !!--- NEW: #define _PAR_BIJV 
@@ -119,7 +119,7 @@ C
   
       COMPLEX SP
       COMMON /BLANCK/ SP  (_PAR_RL)
-      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (_PAR_BIJ),WRKL(_PAR_BIP5) 
+      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (_PAR_BIJ),WRKL(SIZES_BLONP1+5) 
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV) 

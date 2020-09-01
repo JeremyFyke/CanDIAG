@@ -71,7 +71,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXLEVP1xLONP1xLAT  = (SIZES_MAXLEV + 1)*SIZES_LONP1xLAT
     integer, parameter :: SIZES_MAXLONP1LAT         = MAX(SIZES_LONP1,SIZES_LAT)
 
-    integer, parameter :: BIP5      = SIZES_BLONP1+5
     integer, parameter :: HBIHBJ    = (INT((SIZES_BLONP1+1)/2.E0)-1)*INT((SIZES_BLAT+1)/2.E0)
     integer, parameter :: HBJ       = INT((SIZES_BLAT+1)/2.E0)
     integer, parameter :: BIJ       = SIZES_BLONP1*SIZES_BLAT
