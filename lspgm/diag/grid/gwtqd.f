@@ -2,8 +2,8 @@ use diag_sizes
 !!--- NEW: #define _PAR_2RL 
 !!--- NEW: #define _PAR_LIJ 
 !!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_2LIP3 
-!!--- NEW: #define _PAR_2LIP3 
+!!--- NEW: #define 2*SIZES_MAXLEV*(SIZES_LONP1+3) 
+!!--- NEW: #define 2*SIZES_MAXLEV*(SIZES_LONP1+3) 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -71,8 +71,8 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX DQ(_PAR_2RL) 
-      DIMENSION U(_PAR_LIJ),V(_PAR_LIJ),WRKL(_PAR_2LIP3),WRKS(_PAR_2LIP3
-     & )  
+      DIMENSION U(_PAR_LIJ),V(_PAR_LIJ),WRKL(2*SIZES_MAXLEV*(SIZES_LONP1+3)),
+     & WRKS(2*SIZES_MAXLEV*(SIZES_LONP1+3))
       DIMENSION IFAX(10),TRIGS(_PAR_XIP1J) 
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
