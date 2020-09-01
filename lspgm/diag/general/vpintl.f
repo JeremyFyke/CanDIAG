@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_2IJ 
+!!--- NEW: #define 2*SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define SIZES_PLEV 
@@ -39,7 +39,7 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GG(_PAR_2IJ),ACC(SIZES_LONP1xLAT) 
+      COMMON/BLANCK/GG(2*SIZES_LONP1xLAT),ACC(SIZES_LONP1xLAT) 
   
       LOGICAL OK,SPEC 
       INTEGER LEV(SIZES_PLEV) 
