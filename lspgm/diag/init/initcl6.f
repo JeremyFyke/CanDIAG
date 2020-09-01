@@ -10,7 +10,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_LXIJ 
+!!--- NEW: #define SIZES_MAXLEV*SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
@@ -89,7 +89,7 @@ C
      &   
       REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),SGB(SIZES_MAXLEV),SHB(SIZES_MAXLEV)
       REAL S(_PAR_LP1) 
-      REAL DLAT(SIZES_LAT),TAUC(_PAR_LXIJ) 
+      REAL DLAT(SIZES_LAT),TAUC(SIZES_MAXLEV*SIZES_MAXLONP1LAT) 
 C 
 C     * WORK ARRAYS FOR SUBROUTINE CLOUD6.
 C 
