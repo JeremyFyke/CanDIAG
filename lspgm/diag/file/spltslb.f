@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM SPLTSLB
@@ -103,7 +104,7 @@ C
       INTEGER IUN(MAXSL)
       CHARACTER*512 FNAME
 C
-      REAL X(_PAR_BIJ)
+      REAL X(SIZES_BLONP1xBLAT)
       INTEGER IBUF,IDAT,MAXX
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       EQUIVALENCE (SLABL,IDAT)

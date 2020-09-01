@@ -1,7 +1,8 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM POOL
@@ -142,8 +143,8 @@ C
       CHARACTER*128 FILEANO
       CHARACTER*128 FNAME
 
-      REAL X(_PAR_BIJ),Y(_PAR_BIJ),XAVG(_PAR_BIJ),
-     1                       XWNP(_PAR_BIJ)
+      REAL X(SIZES_BLONP1xBLAT),Y(SIZES_BLONP1xBLAT),XAVG(SIZES_BLONP1xBLAT),
+     1                       XWNP(SIZES_BLONP1xBLAT)
 
       INTEGER NP(NINPMAX)
       REAL    WNP(NINPMAX),WNP1(NINPMAX)

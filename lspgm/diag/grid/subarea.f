@@ -1,6 +1,6 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_BLAT 
@@ -157,7 +157,7 @@ C-------------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GPS(_PAR_BIJ),GG(_PAR_BIJ)
+      COMMON/BLANCK/GPS(SIZES_BLONP1xBLAT),GG(SIZES_BLONP1xBLAT)
       LOGICAL OK, EX, STAT
       REAL SLAT(SIZES_BLAT),SLON(SIZES_BLONP1)
       REAL*8 SL,CL,WL,WOSSL,RAD

@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 C     PROGRAM TIMMAX (X1,       MAX,                                            C2
 C    1                X2,       ...,       X12,                 OUTPUT, )       C2
 C    2          TAPE1=X1, TAPE2=MAX, 
@@ -47,7 +47,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
-      COMMON/BLANCK/X(_PAR_BIJ),Y(_PAR_LBIJ)
+      COMMON/BLANCK/X(SIZES_BLONP1xBLAT),Y(_PAR_LBIJ)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
@@ -56,7 +56,7 @@ C
       COMMON /JCLPNTU/ IUA,IUST
 
       DATA MAXX,MAXG,MAXL / _PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
-      DATA MAXRSZ /_PAR_BIJ/
+      DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
       NF=14
       CALL JCLPNT(NF,11,2,12,13,14,15,16,17,18,19,20,21,22,6)

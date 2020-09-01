@@ -1,13 +1,14 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM LLOFSIC
@@ -127,15 +128,17 @@ C
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL TS(_PAR_BIJ,12), GC(_PAR_BIJ,12), SIC(_PAR_BIJ,12), 
-     1     ZSNO(_PAR_BIJ,12), SNO(_PAR_BIJ,12), 
-     2     TGC(12), TTS(12), TSIC(12), TAVG(12)
+      REAL TS(SIZES_BLONP1xBLAT,12), GC(SIZES_BLONP1xBLAT,12), 
+     &     SIC(SIZES_BLONP1xBLAT,12), 
+     &     ZSNO(SIZES_BLONP1xBLAT,12), SNO(SIZES_BLONP1xBLAT,12), 
+     &     TGC(12), TTS(12), TSIC(12), TAVG(12)
 C
-      REAL AM0F(_PAR_BIJ)
-      INTEGER NPERM(_PAR_BIJ),M0MINM(_PAR_BIJ),NITER(_PAR_BIJ)
+      REAL AM0F(SIZES_BLONP1xBLAT)
+      INTEGER NPERM(SIZES_BLONP1xBLAT),M0MINM(SIZES_BLONP1xBLAT),
+     & NITER(SIZES_BLONP1xBLAT)
       REAL DIM(12)
 C
-      INTEGER NDAT(_PAR_BIJ), ITIM(12), IWTR(12)
+      INTEGER NDAT(SIZES_BLONP1xBLAT), ITIM(12), IWTR(12)
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
 C

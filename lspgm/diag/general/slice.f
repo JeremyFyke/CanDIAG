@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM SLICE 
@@ -44,7 +45,7 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/ZM(_PAR_XBIBJ),F(_PAR_BIJ)
+      COMMON/BLANCK/ZM(_PAR_XBIBJ),F(SIZES_BLONP1xBLAT)
   
       LOGICAL OK
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_BIJV)

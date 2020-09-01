@@ -8,7 +8,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -93,7 +93,7 @@ C
      1     O3(SIZES_LAT,37),O3F(SIZES_LAT,37) 
       INTEGER NFDM(12),LBL(SIZES_LAT) 
 C 
-      COMMON/AOLD/G(_PAR_BIJ)
+      COMMON/AOLD/G(SIZES_BLONP1xBLAT)
       COMMON/ANEW/H(SIZES_LAT),HM(SIZES_LAT),HP(SIZES_LAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)

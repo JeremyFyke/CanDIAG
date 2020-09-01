@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -7,7 +7,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM EXTRAC
@@ -99,12 +99,12 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL MASK(_PAR_BIJ),ALON(SIZES_BLONP1),ALAT(SIZES_BLAT),DLON,DLAT,
-     1     OFFLAT,API,ARADEG
-      REAL*8  SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
-     & RAD(SIZES_BLAT)
+      REAL MASK(SIZES_BLONP1xBLAT),ALON(SIZES_BLONP1),ALAT(SIZES_BLAT),
+     & DLON,DLAT,OFFLAT,API,ARADEG
+      REAL*8  SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
+     & WOSSL(SIZES_BLAT), RAD(SIZES_BLAT)
       INTEGER I1(40), I2(40), J1(40), J2(40)
-      COMMON/BLANCK/G(_PAR_BIJ)
+      COMMON/BLANCK/G(SIZES_BLONP1xBLAT)
 
       LOGICAL OK,SPEC,DEGCNV,LATLON
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)

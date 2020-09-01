@@ -1,8 +1,9 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM NEWLL
@@ -86,9 +87,9 @@ C     * CASE. GL IS GLACIER FIELD.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GC(_PAR_BIJ),GTSIC(_PAR_BIJ),
-     1              GLL(_PAR_BIJ),GTX(_PAR_BIJ),
-     2              GL(_PAR_BIJ)
+      COMMON/BLANCK/GC(SIZES_BLONP1xBLAT),GTSIC(SIZES_BLONP1xBLAT),
+     1              GLL(SIZES_BLONP1xBLAT),GTX(SIZES_BLONP1xBLAT),
+     2              GL(SIZES_BLONP1xBLAT)
 C
       LOGICAL OK
       INTEGER KBUF(8),NFDM(12),NMDM(12)

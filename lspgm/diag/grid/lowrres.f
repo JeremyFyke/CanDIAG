@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define (INT((SIZES_BLONP1+1)/2.E0)-1)*INT((SIZES_BLAT+1)/2.E0) 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define INT((SIZES_BLAT+1)/2.E0) 
 !!--- NEW: #define INT((SIZES_BLAT+1)/2.E0) 
 !!--- NEW: #define SIZES_BLAT 
@@ -72,7 +72,7 @@ C
      +INTEGER (I-N)
       COMMON/BLANCK/
      & H((INT((SIZES_BLONP1+1)/2.E0)-1)*INT((SIZES_BLAT+1)/2.E0)),
-     & F(_PAR_BIJ)
+     & F(SIZES_BLONP1xBLAT)
       REAL HALAT(INT((SIZES_BLAT+1)/2.E0)),HAREA(INT((SIZES_BLAT+1)/2.E0)),
      & FALAT(SIZES_BLAT),FAREA(SIZES_BLAT)
       LOGICAL OK

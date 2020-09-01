@@ -1,14 +1,14 @@
 use diag_sizes
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM TIMAVG
 C     PROGRAM TIMAVG (X1,       AVG,       DEV,       VAR,                      C2
 C    1                X2,       ...,       X12,                OUTPUT,  )       C2
@@ -75,7 +75,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/AVG(_PAR_LBIJ),VAR(_PAR_LBIJ),
-     +              X(_PAR_BIJ),GAVG(SIZES_MAXLEV)
+     +              X(SIZES_BLONP1xBLAT),GAVG(SIZES_MAXLEV)
 
       LOGICAL OK,SPEC,TIMDEV,TIMVAR
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
@@ -87,7 +87,7 @@ C
       COMMON /JCLPNTU/ IUA,IUST
 
       DATA MAXX,MAXG,MAXL / _PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
-      DATA MAXRSZ /_PAR_BIJ/
+      DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
       NF=16
       CALL JCLPNT(NF,11,2,3,4,12,13,14,15,16,17,18,19,20,21,22,6)

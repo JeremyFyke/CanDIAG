@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM SQROOT
@@ -32,7 +33,7 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_BIJ)
+      COMMON/BLANCK/F(SIZES_BLONP1xBLAT)
   
       LOGICAL OK,SPEC 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 

@@ -18,7 +18,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_X33L 
@@ -98,9 +98,11 @@ C
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV) 
 C 
-      COMMON/BLANCK/GX(SIZES_BLAT,SIZES_MAXLEV),XS(SIZES_MAXLEV,SIZES_BLAT),FXS(_PAR_BIJ)
+      COMMON/BLANCK/GX(SIZES_BLAT,SIZES_MAXLEV),XS(SIZES_MAXLEV,SIZES_BLAT),
+     & FXS(SIZES_BLONP1xBLAT)
 C 
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXLX/_PAR_X33L/, MAXJ/SIZES_BLAT/
+      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXLX/_PAR_X33L/, 
+     & MAXJ/SIZES_BLAT/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

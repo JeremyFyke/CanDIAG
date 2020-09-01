@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -53,7 +54,7 @@ C
       INTEGER KBUF(8)
       INTEGER TIME,BASE
 C
-      COMMON/BLANCK/A(_PAR_BIJ),G(_PAR_LBIJ)
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(_PAR_LBIJ)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
       COMMON/MACHTYP/ MACHINE,INTSIZE

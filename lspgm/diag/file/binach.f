@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM BINACH
@@ -37,7 +38,7 @@ C-------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/LCM/F(_PAR_BIJ)
+      COMMON/LCM/F(SIZES_BLONP1xBLAT)
 C
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_BIJV)
 C

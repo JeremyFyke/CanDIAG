@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM RELABL
@@ -87,7 +88,7 @@ C
       LOGICAL OK
       CHARACTER JSTR*80, KSTR*80
       CHARACTER BLANK4*4,BLANK5*5,BLANKX*10
-      COMMON G(_PAR_BIJ)
+      COMMON G(SIZES_BLONP1xBLAT)
       COMMON /BUFCOM/ IBUF(8), IDAT(_PAR_BIJV)
       DATA MAXX /_PAR_BIJV/
       DATA BLANK4,BLANK5,BLANKX/'    ','     ','          '/

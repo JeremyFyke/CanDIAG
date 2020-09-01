@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM MKGLOB
@@ -55,7 +56,7 @@ C-------------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL X(_PAR_BIJ),Y(_PAR_BIJ)
+      REAL X(SIZES_BLONP1xBLAT),Y(SIZES_BLONP1xBLAT)
       LOGICAL OK
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
 C

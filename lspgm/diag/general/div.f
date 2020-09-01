@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -35,7 +36,7 @@ C
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/A(_PAR_BIJ),B(_PAR_BIJ) 
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),B(SIZES_BLONP1xBLAT) 
 C 
       LOGICAL OK,SPEC 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 

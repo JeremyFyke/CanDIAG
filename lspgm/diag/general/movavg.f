@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define _PAR_BIJV 
@@ -9,7 +9,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM MOVAVG
 C     PROGRAM MOVAVG (XIN,      XMA,      INPUT,      OUTPUT,           )       C2
 C    1          TAPE1=XIN,TAPE2=XMA,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -64,7 +64,8 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL A(SIZES_MAXLEVxLONP1xLAT),B(_PAR_BIJ),C(_PAR_BIJ)
+      REAL A(SIZES_MAXLEVxLONP1xLAT),B(SIZES_BLONP1xBLAT),
+     & C(SIZES_BLONP1xBLAT)
       INTEGER IA(SIZES_MAXLEVxLONP1xLAT),IB(SIZES_MAXLEVxLONP1xLAT)
 C
       LOGICAL OK,SPEC
@@ -80,7 +81,8 @@ C     * ARG - ARRAY WITH COMMAND LINE ARGUMENTS
       REAL SPVAL,SPVALT
       DATA SPVAL/1.E+38/,SPVALT/1.E32/
 
-      DATA MAXX,MAXG,MAXL,MAXRSZ/_PAR_BIJV,SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV,_PAR_BIJ/
+      DATA MAXX,MAXG,MAXL,MAXRSZ/_PAR_BIJV,
+     & SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV,SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

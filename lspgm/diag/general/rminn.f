@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM RMINN
@@ -49,7 +50,7 @@ C
       REAL AMINVAL,CMINVAL(2)
       INTEGER JBUF(8)
 C
-      COMMON/BLANCK/A(_PAR_BIJ)
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
 C
       DATA MAXX/_PAR_BIJV/

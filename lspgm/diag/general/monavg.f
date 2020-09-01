@@ -1,11 +1,11 @@
 use diag_sizes
 !!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_LBIJ 
       PROGRAM MONAVG
 C     PROGRAM MONAVG(XIN,       XOUT,       INPUT,       OUTPUT,        )       C2
@@ -40,13 +40,13 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL A(_PAR_LBIJ),B(_PAR_BIJ)
+      REAL A(_PAR_LBIJ),B(SIZES_BLONP1xBLAT)
       CHARACTER*10 DATEFMT
 C
       LOGICAL OK,SPEC
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       INTEGER LEV(SIZES_MAXLEV)
-      DATA MAXX,MAXL,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,_PAR_BIJ/
+      DATA MAXX,MAXL,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,SIZES_BLONP1xBLAT/
       DATA MAXG/_PAR_LBIJ/
 C---------------------------------------------------------------------
       NFF=4

@@ -3,11 +3,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1+5 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
@@ -124,12 +124,13 @@ C
       CHARACTER*4 STRING
   
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
-      REAL SG(50),SH(50),LLGC(_PAR_BIJ)
+      REAL SG(50),SH(50),LLGC(SIZES_BLONP1xBLAT)
       INTEGER LSR(2,_PAR_MP1), LG(50), LH(50)
   
       COMPLEX SP
       COMMON /BLANCK/ SP  (_PAR_RL)
-      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (_PAR_BIJ),WRKL(SIZES_BLONP1+5) 
+      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (SIZES_BLONP1xBLAT),
+     & WRKL(SIZES_BLONP1+5) 
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
       COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM) 

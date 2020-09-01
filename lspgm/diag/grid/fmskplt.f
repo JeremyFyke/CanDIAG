@@ -1,9 +1,10 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM FMSKPLT
 C     PROGRAM FMSKPLT (IN,      OUT,      MSK,      INPUT,      OUTPUT, )       D2
 C    1           TAPE1=IN,TAPE2=OUT,TAPE3=MSK,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -98,13 +99,13 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/VAL(_PAR_BIJ),FMSK(_PAR_BIJ)
+      COMMON/BLANCK/VAL(SIZES_BLONP1xBLAT),FMSK(SIZES_BLONP1xBLAT)
 
       LOGICAL OK, SPEC, MSKTST
       CHARACTER*2 LOP,LOPN
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/,MAXXR/_PAR_BIJ/
+      DATA MAXX/_PAR_BIJV/,MAXXR/SIZES_BLONP1xBLAT/
       DATA SPVAL/1.E38/
 C---------------------------------------------------------------------
       NFF=5

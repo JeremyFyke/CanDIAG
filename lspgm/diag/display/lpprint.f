@@ -5,7 +5,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
@@ -65,7 +65,7 @@ C
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
      & RAD(SIZES_BLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      COMMON/FIELD/A(_PAR_BIJ)
+      COMMON/FIELD/A(SIZES_BLONP1xBLAT)
       COMMON/GRIDS/RLONG(SIZES_BLONP1),RLAT(SIZES_BLAT)
       DATA MAXX/_PAR_BIJV/
 C-------------------------------------------------------------------------

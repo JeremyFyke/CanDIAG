@@ -2,8 +2,8 @@ use diag_sizes
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LXBIBJ 
@@ -14,7 +14,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM STATSAV
 C     PROGRAM STATSAV (MSK,       X1,...,      GP,      XP,      STAT2ND,       C2
 C                                                                OUTPUT)        C2
@@ -60,8 +60,10 @@ C
       IMPLICIT NONE
 
       REAL XAVG(_PAR_LBIJ),XVAR(_PAR_LBIJ),FMSK(_PAR_LBIJ),
-     +     X(_PAR_BIJ),F(_PAR_BIJ),GAVG(SIZES_MAXLEV),GMSK(SIZES_MAXLEV),
-     +     ZX(_PAR_LXBIBJ),ZX2(_PAR_LXBIBJ),ZXV(_PAR_LXBIBJ)
+     &     X(SIZES_BLONP1xBLAT),F(SIZES_BLONP1xBLAT),
+     &     GAVG(SIZES_MAXLEV),GMSK(SIZES_MAXLEV),
+     &     ZX(_PAR_LXBIBJ),ZX2(_PAR_LXBIBJ),
+     &     ZXV(_PAR_LXBIBJ)
       REAL ZXJ,ZDJ,ZVJ
 
       INTEGER IARG,NARGS,I,J,I1,I2,IJ,IL,NINP,L,NLEV,NSETS,K,LEN,
@@ -93,7 +95,7 @@ C     * BE PROCESSED FROM THE COMMAND LINE.
 
       INTEGER MAXX,MAXG,MAXL,MAXRSZ
       DATA MAXX,MAXG,MAXL /_PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
-      DATA MAXRSZ /_PAR_BIJ/
+      DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
 C
 C     * DETERMINE THE MACHINE TYPE.

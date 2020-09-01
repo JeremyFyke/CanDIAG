@@ -10,10 +10,10 @@ use diag_sizes
 !!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1+5 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
@@ -137,8 +137,9 @@ C
       REAL LLGC
       COMPLEX SP
       COMMON /BLANCK/ SP  (_PAR_RL)
-      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (_PAR_BIJ),WRKL(SIZES_BLONP1+5)
-      COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC (_PAR_BIJ)
+      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (SIZES_BLONP1xBLAT),
+     & WRKL(SIZES_BLONP1+5)
+      COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC (SIZES_BLONP1xBLAT)
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
       COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM)
       COMMON /ALPCOM/ DELALP(_PAR_RPM),EPSI(_PAR_RPM)

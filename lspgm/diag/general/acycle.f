@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM ACYCLE
 C     PROGRAM ACYCLE(X,      AC,      ANO,      VAR,      INPUT,                C2
 C    1                                                   OUTPUT,        )       C2
@@ -56,7 +56,7 @@ C
       PARAMETER (MAXG=SIZES_LONP1xLAT*6*SIZES_MAXLEV)
 
       INTEGER NY(MAXG)
-      REAL X(_PAR_BIJ),AC(MAXG),VAR(MAXG)
+      REAL X(SIZES_BLONP1xBLAT),AC(MAXG),VAR(MAXG)
 
       LOGICAL OK,SPEC,LAC,LANO,LVAR,LACREAD
       REAL ACAVG,VARAVG
@@ -76,7 +76,8 @@ C
       COMMON /ICOM/IBUF(8),IDAT(_PAR_BIJV)
 
 
-      DATA MAXX,MAXL,MAXAC,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,366,_PAR_BIJ/
+      DATA MAXX,MAXL,MAXAC,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,
+     & 366,SIZES_BLONP1xBLAT/
       DATA SPVAL/1.E+38/,SPVALT/1.E+32/
 C---------------------------------------------------------------------------
       NF=6

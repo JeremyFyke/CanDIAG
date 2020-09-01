@@ -1,7 +1,8 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM TIMEGEN 
 C     PROGRAM TIMEGEN (X,       Z,       OUTPUT,                        )       B2
 C    1           TAPE1=X, TAPE2=Z, TAPE6=OUTPUT)
@@ -32,12 +33,12 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/A(_PAR_BIJ) 
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT) 
 C 
       LOGICAL OK,SPEC 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       DATA MAXX   /_PAR_BIJV/
-      DATA MAXRSZ /_PAR_BIJ/
+      DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
       NF=3
       CALL JCLPNT(NF,1,2,6) 

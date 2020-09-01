@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM RECMAX
@@ -38,7 +39,7 @@ C                                                                               
 C*RECMAX    4                                                                   C5
 C---------------------------------------------------------------------------
 C
-      REAL  A(_PAR_BIJ), B(_PAR_BIJ)
+      REAL  A(SIZES_BLONP1xBLAT), B(SIZES_BLONP1xBLAT)
       INTEGER NREC(700)
       LOGICAL OK,COMPLETE
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)

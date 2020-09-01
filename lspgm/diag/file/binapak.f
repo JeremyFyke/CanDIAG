@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM BINAPAK 
@@ -40,7 +41,7 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON // GG(_PAR_BIJ),G1(_PAR_BIJ) 
+      COMMON // GG(SIZES_BLONP1xBLAT),G1(SIZES_BLONP1xBLAT) 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
       DATA MAXX/_PAR_BIJV/
 C---------------------------------------------------------------------

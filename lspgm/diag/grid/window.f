@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM WINDOW
@@ -77,7 +78,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      COMMON /BLANCK/ G(_PAR_BIJ)
+      COMMON /BLANCK/ G(SIZES_BLONP1xBLAT)
       COMMON /ICOM/ IBUF(8),DAT(_PAR_BIJV)
 C
       DATA MAXDAT/_PAR_BIJV/, SMALL/1.E-12/

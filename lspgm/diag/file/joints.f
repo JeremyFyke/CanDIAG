@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM JOINTS
@@ -33,7 +34,7 @@ C-------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL F(_PAR_BIJ)
+      REAL F(SIZES_BLONP1xBLAT)
       COMMON/ICOM/IBUF(_PAR_BIJV)
       LOGICAL OK
       DATA MAXX/_PAR_BIJV/

@@ -1,7 +1,8 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM CHABIN
 C     PROGRAM CHABIN (CHAR,       BIN,       OUTPUT,                    )       B2
 C    1          TAPE1=CHAR, TAPE2=BIN, TAPE6=OUTPUT)
@@ -40,7 +41,7 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/LCM/F(_PAR_BIJ)
+      COMMON/LCM/F(SIZES_BLONP1xBLAT)
 C
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_BIJV)
       CHARACTER*80 ISUP
@@ -49,7 +50,7 @@ C
 C
       COMMON/MACHTYP/MACHINE,INTSIZE
       DATA MAXX/_PAR_BIJV/
-      DATA MAXRSZ /_PAR_BIJ/
+      DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C-----------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,-1,2,6)

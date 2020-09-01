@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM ADDCYC
 C     PROGRAM ADDCYC (X,       Y,       OUTPUT,                         )       D2
@@ -28,7 +29,7 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER(NWDSX=_PAR_BIJ,NWDSX2=_PAR_BIJV)
+      PARAMETER(NWDSX=SIZES_BLONP1xBLAT,NWDSX2=_PAR_BIJV)
       LOGICAL OK
 C
       REAL A(NWDSX),B(NWDSX)

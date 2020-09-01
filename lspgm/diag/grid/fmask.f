@@ -1,6 +1,7 @@
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
       PROGRAM FMASK
@@ -67,7 +68,8 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GG(_PAR_BIJ),GMSK(_PAR_BIJ),GMSKP(_PAR_BIJ)
+      COMMON/BLANCK/GG(SIZES_BLONP1xBLAT),GMSK(SIZES_BLONP1xBLAT),
+     & GMSKP(SIZES_BLONP1xBLAT)
 
       LOGICAL OK, SPEC, LCMASK
       CHARACTER*2 LOP

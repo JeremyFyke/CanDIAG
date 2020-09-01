@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
@@ -63,7 +63,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/JCLPNTR/STDOUT
-      COMMON/F/F(_PAR_BIJ)
+      COMMON/F/F(SIZES_BLONP1xBLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       REAL*8 DLAT,BLAT,SINL0,SINL1,SUMW,D,FN,DSH,DNH,DEQ,DGL,SUMWN
       REAL*8 WL(SIZES_BLAT)

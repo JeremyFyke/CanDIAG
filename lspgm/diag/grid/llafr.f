@@ -1,10 +1,10 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_2MP1J 
 !!--- NEW: #define 3*(SIZES_BLONP1+3) 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM LLAFR 
 C     PROGRAM LLAFR (LL,       FC,       INPUT,       OUTPUT,           )       D2
 C    1         TAPE1=LL, TAPE2=FC, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -47,13 +47,13 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GG(_PAR_BIJ),FC(_PAR_2MP1J) 
+      COMMON/BLANCK/GG(SIZES_BLONP1xBLAT),FC(_PAR_2MP1J) 
 C 
       LOGICAL OK
       REAL WRKS(3*(SIZES_BLONP1+3))
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
 C 
-      DATA MAXX,MAXG/_PAR_BIJV,_PAR_BIJ/
+      DATA MAXX,MAXG/_PAR_BIJV,SIZES_BLONP1xBLAT/
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

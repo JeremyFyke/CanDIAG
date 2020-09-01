@@ -1,6 +1,6 @@
 use diag_sizes
-!!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -64,7 +64,7 @@ C-----------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL OLDG(_PAR_BIJ),NEWG(_PAR_BIJ)
+      REAL OLDG(SIZES_BLONP1xBLAT),NEWG(SIZES_BLONP1xBLAT)
 
       LOGICAL OK,SHIFTIN,SHIFTOUT
       REAL NEWANG(SIZES_BLAT),OLDANG(SIZES_BLAT)

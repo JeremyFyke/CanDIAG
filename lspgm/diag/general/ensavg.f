@@ -1,7 +1,8 @@
+use diag_sizes
 !!--- NEW: #define _PAR_8L 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJ 
+!!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_LBIJ 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_LBIJ 
@@ -61,7 +62,7 @@ C
 C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
-      COMMON/BLANCK/A(_PAR_BIJ),G(_PAR_LBIJ)
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(_PAR_LBIJ)
 C
       DATA MAXX/_PAR_BIJV/
       DATA MAXLBIJ/_PAR_LBIJ/,MAX8L/_PAR_8L/ 
