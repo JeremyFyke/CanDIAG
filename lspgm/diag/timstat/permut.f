@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_40IJ 
+!!--- NEW: #define 40*SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -60,8 +60,9 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION X(SIZES_LONP1xLAT),POOL(_PAR_40IJ),XBAR(SIZES_LONP1xLAT),YBAR(SIZES_LONP1xLAT), 
-     1          SX(SIZES_LONP1xLAT), SY(SIZES_LONP1xLAT),IBUFX(8),IBUFY(8),J(40)
+      DIMENSION X(SIZES_LONP1xLAT),POOL(40*SIZES_LONP1xLAT),
+     &          XBAR(SIZES_LONP1xLAT), YBAR(SIZES_LONP1xLAT), 
+     &          SX(SIZES_LONP1xLAT), SY(SIZES_LONP1xLAT),IBUFX(8),IBUFY(8),J(40)
       LOGICAL    OK 
       DOUBLE PRECISION DSEED
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
