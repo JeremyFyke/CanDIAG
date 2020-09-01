@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_BIP3 
+!!--- NEW: #define SIZES_BLONP1+3 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GGSIGN
@@ -48,7 +48,7 @@ C
 C 
       LOGICAL OK
       INTEGER LABEL(10) 
-      CHARACTER*1 ROW(_PAR_BIP3)
+      CHARACTER*1 ROW(SIZES_BLONP1+3)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       DATA MAXX/_PAR_IJV/
 C---------------------------------------------------------------------

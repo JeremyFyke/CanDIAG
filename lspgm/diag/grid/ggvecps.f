@@ -3,8 +3,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_BIP3 
-!!--- NEW: #define _PAR_BIP3 
+!!--- NEW: #define SIZES_BLONP1+3 
+!!--- NEW: #define SIZES_BLONP1+3 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -46,10 +46,11 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT),UPS(SIZES_LONP1xLAT),VPS(SIZES_LONP1xLAT) 
+      COMMON/BLANCK/U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT),UPS(SIZES_LONP1xLAT),
+     & VPS(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
-      DIMENSION CLON(_PAR_BIP3),SLON(_PAR_BIP3),LEV(SIZES_MAXLEV)
+      DIMENSION CLON(SIZES_BLONP1+3),SLON(SIZES_BLONP1+3),LEV(SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
       DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
