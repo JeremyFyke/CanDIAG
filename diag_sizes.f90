@@ -47,7 +47,7 @@ module diag_sizes
     !=================
     ! number of tracers
     !   CSS NOTE: this should be set via cpp keys, no?
-    integer, parameter :: NTRAC = 10
+    integer, parameter :: SIZES_NTRAC = 10
 
     ! PLID minimum value
     real, parameter :: PTMIN = 1.E-10
@@ -67,9 +67,8 @@ module diag_sizes
     integer, parameter :: SIZES_BLONP1 	= SIZES_BLON + 1
 
     integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
-    integer, parameter :: x13LHI    = 13*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))
     integer, parameter :: x17LHI    = 17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))
-    integer, parameter :: LREC      = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)
+    integer, parameter :: LREC      = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)
     
     integer, parameter :: IJ        = SIZES_LONP1*SIZES_LAT
     integer, parameter :: x2IJ      = 2*IJ
@@ -176,7 +175,7 @@ module diag_sizes
     integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_MACH 
     integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_MACH 
     integer, parameter :: TSLV      = SIZES_TSL*SIZES_MACH
-    integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)*SIZES_MACH
+    integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_MACH
     integer, parameter :: XBIBJV    = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_MACH
     integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_MACH
 
