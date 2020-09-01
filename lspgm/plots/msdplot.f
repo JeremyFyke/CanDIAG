@@ -1,12 +1,6 @@
-use diag_sizes
-!!--- NEW: #define _PAR_26IJ 
-!!--- NEW: #define _PAR_26IJ 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_26IJ 
       PROGRAM MSDPLOT
 C     PROGRAM MSDPLOT (YAXIS,       XAXIS,       INPUT,       OUTPUT,   )       A2
 C    1           TAPE1=YAXIS, TAPE2=XAXIS, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -104,11 +98,15 @@ C     * GY - IS A TEMPORARY ARRAY WHICH Y VALUES ARE READ INTO
 C     * GR - IS A TEMPORARY ARRAY WHICH R VALUES ARE READ INTO
 
 
+C     Load diagnostic size values
+      use diag_sizes
+      integer :: LONP1xLATx26 = 26*SIZES_LONP1xLAT
+
       INTEGER MAXWND, MAXFRM
       PARAMETER (MAXWND = 4, MAXFRM = 4)
 
       LOGICAL XAXS,OK
-      REAL X(_PAR_26IJ), Y(_PAR_26IJ)
+      REAL X(LONP1xLATx26), Y(LONP1xLATx26)
       REAL FXLFT, FXRIT, FYLO, FYHI, YLO, YHI
       REAL UCOORD(4), NMLBDT(11), TCKDAT(3), FSCALE
       INTEGER IBUF(8),PTYPE,CBASE,CWDS,LNT(26),NGWND(4)
@@ -166,7 +164,7 @@ C
       EXTERNAL FILLCBBD
       EXTERNAL FILLPAT_BD
 
-      DATA MAXX/_PAR_IJV/, MAXWDS/_PAR_26IJ/
+      DATA MAXX/_PAR_IJV/, MAXWDS/LONP1xLATx26/
       DATA ICHR/'A','B','C','D','E','F','G','H','I','J',
      1          'K','L','M','N','O','P','Q','R','S','T',
      2          'U','V','W','X','Y','Z'/

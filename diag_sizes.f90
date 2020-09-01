@@ -67,7 +67,6 @@ module diag_sizes
     integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
     
     integer, parameter :: SIZES_LONP1xLAT 	= SIZES_LONP1*SIZES_LAT
-    integer, parameter :: x26IJ     = 26*SIZES_LONP1xLAT
     integer, parameter :: x40IJ     = 40*SIZES_LONP1xLAT
     integer, parameter :: HIJ       = int((SIZES_LONP1xLAT + 1)/2.e0)
     integer, parameter :: IJP10     = SIZES_LONP1xLAT + 10
