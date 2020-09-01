@@ -67,7 +67,6 @@ module diag_sizes
     integer, parameter :: SIZES_BLONP1 	= SIZES_BLON + 1
 
     integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
-    integer, parameter :: x17LHI    = 17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))
     integer, parameter :: LREC      = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)
     
     integer, parameter :: IJ        = SIZES_LONP1*SIZES_LAT
