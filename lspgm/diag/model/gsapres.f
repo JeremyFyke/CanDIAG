@@ -13,10 +13,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSAPRES
 C     PROGRAM GSAPRES (GSFLD,       GSLNSP,       GSPRES,        GSDPDE,        J2
@@ -67,10 +67,10 @@ C
       REAL PR   (SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)
       REAL DA   (SIZES_MAXLEV),DB   (SIZES_MAXLEV)
 
-      REAL PSL(SIZES_LONP1xLAT),F(_PAR_LIJ)
+      REAL PSL(SIZES_LONP1xLAT),F(SIZES_MAXLEVxLONP1xLAT)
       COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
 
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LIJ/, MAXLEV/SIZES_MAXLEV/, P0/101320.E0/
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVxLONP1xLAT/, MAXLEV/SIZES_MAXLEV/, P0/101320.E0/
 C---------------------------------------------------------------------
       NFIL=6
       CALL JCLPNT(NFIL,1,2,3,4,5,6)

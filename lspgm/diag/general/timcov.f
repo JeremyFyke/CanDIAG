@@ -1,12 +1,12 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM TIMCOV
@@ -51,7 +51,7 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/COV(_PAR_LIJ),X(SIZES_LONP1xLAT),Y(SIZES_LONP1xLAT)
+      COMMON/BLANCK/COV(SIZES_MAXLEVxLONP1xLAT),X(SIZES_LONP1xLAT),Y(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC,CV
       INTEGER LEV(SIZES_MAXLEV)
@@ -62,7 +62,7 @@ C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV /
+      DATA MAXX,MAXG,MAXL / _PAR_IJV,SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV /
       DATA MAXRSZ /SIZES_LONP1xLAT/
 C---------------------------------------------------------------------
       NF=4

@@ -3,9 +3,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COLAGG
 C     PROGRAM COLAGG (COLFIL,       GGFILE,       INPUT,       OUTPUT,  )       D2
@@ -67,11 +67,11 @@ C
       EQUIVALENCE (ICOL(1),ROW(1))
 C 
       COMMON/ICOM/ IBUF(8), IDAT(_PAR_IJV)
-      COMMON/BLANCK/ G(_PAR_LIJ) 
+      COMMON/BLANCK/ G(SIZES_MAXLEVxLONP1xLAT) 
 C 
       LOGICAL OK
 C 
-      DATA MAXPK,MAXDAT,NPACK,MAXL /_PAR_IJV,_PAR_LIJ, 2,SIZES_MAXLEV/
+      DATA MAXPK,MAXDAT,NPACK,MAXL /_PAR_IJV,SIZES_MAXLEVxLONP1xLAT, 2,SIZES_MAXLEV/
 C 
       NFIL=4
       CALL JCLPNT(NFIL,1,2,5,6) 

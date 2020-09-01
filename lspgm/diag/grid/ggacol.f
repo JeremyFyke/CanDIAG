@@ -2,9 +2,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGACOL
 C     PROGRAM GGACOL (GGFIL,       COLFIL,       OUTPUT,                )       D2
@@ -57,11 +57,11 @@ C
       EQUIVALENCE (LEV(1),COLUMN(1))
 C 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
-      COMMON /BLANCK/ G(_PAR_LIJ)
+      COMMON /BLANCK/ G(SIZES_MAXLEVxLONP1xLAT)
 C 
       LOGICAL OK
 C 
-      DATA MAXPK, MAXDAT, NPACK, MAXLEV /_PAR_IJV, _PAR_LIJ, 1, SIZES_MAXLEV/ 
+      DATA MAXPK, MAXDAT, NPACK, MAXLEV /_PAR_IJV, SIZES_MAXLEVxLONP1xLAT, 1, SIZES_MAXLEV/ 
 C 
       NFIL=3
       CALL JCLPNT(NFIL,1,2,6) 

@@ -1,11 +1,11 @@
 use diag_sizes
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -22,7 +22,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITGSH 
 C     PROGRAM INITGSH (ICTL,       GPINIT,       GSINIT,       OUTPUT,  )       I2
@@ -80,9 +80,9 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/ICOM/ IBUF(8), IDAT(_PAR_IJV)
-      COMMON/COM1/ U (_PAR_LIJ), GZS (SIZES_LONP1xLAT)
-      COMMON/COM2/ V (_PAR_LIJ), SP  (SIZES_LONP1xLAT)
-      REAL         T (_PAR_LIJ), ES (_PAR_LIJ)
+      COMMON/COM1/ U (SIZES_MAXLEVxLONP1xLAT), GZS (SIZES_LONP1xLAT)
+      COMMON/COM2/ V (SIZES_MAXLEVxLONP1xLAT), SP  (SIZES_LONP1xLAT)
+      REAL         T (SIZES_MAXLEVxLONP1xLAT), ES (SIZES_MAXLEVxLONP1xLAT)
       EQUIVALENCE  (U(1),T(1)), (V(1),ES(1))
   
       LOGICAL OK
@@ -93,7 +93,7 @@ C
       REAL SH(SIZES_MAXLEV), PR(SIZES_MAXLEV), SIG(SIZES_MAXLEV), PRLOG(SIZES_MAXLEV) 
       REAL FPCOL(SIZES_MAXLEV), DFDLNP(_PAR_LP1), DLNP(SIZES_MAXLEV) 
   
-      DATA IJ/_PAR_IJV/, IJK/_PAR_LIJ/, MAXLEV/SIZES_MAXLEV/
+      DATA IJ/_PAR_IJV/, IJK/SIZES_MAXLEVxLONP1xLAT/, MAXLEV/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT(NFIL,1,2,3,6) 

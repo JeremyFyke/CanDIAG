@@ -1,10 +1,10 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM SETADD
 C     PROGRAM SETADD (SERIES,       SET,       OUT,       OUTPUT,       )       C2
@@ -35,12 +35,12 @@ C----------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/SET(_PAR_LIJ),F(SIZES_LONP1xLAT)
+      COMMON/BLANCK/SET(SIZES_MAXLEVxLONP1xLAT),F(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV),KBUF(8)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV/
+      DATA MAXX,MAXG,MAXL / _PAR_IJV,SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV/
 C----------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,3,6)

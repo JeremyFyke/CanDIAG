@@ -6,7 +6,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_4LP3 
 !!--- NEW: #define _PAR_XIP1J 
@@ -113,7 +113,7 @@ C     * GGOM((ILG+1)*ILAT*ILEV)
   
       REAL*8 ALP(_PAR_RPM),DALP(_PAR_RPM),DELALP(_PAR_RPM),EPSI(_PAR_RPM
      & )  
-      COMMON/BLANCK/GGOM(_PAR_LIJ) 
+      COMMON/BLANCK/GGOM(SIZES_MAXLEVxLONP1xLAT) 
   
 C     * MULTILEVEL WORK ARRAY FOR SLICE VALUES OF PRESSG, P, C, 
 C     * PSDPG, UG, VG AND PSDLG, IN THAT ORDER IN SLICE.

@@ -1,10 +1,10 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM TIMDEV
@@ -42,12 +42,12 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/AVG(_PAR_LIJ),X(SIZES_LONP1xLAT)
+      COMMON/BLANCK/AVG(SIZES_MAXLEVxLONP1xLAT),X(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,_PAR_LIJ,SIZES_MAXLEV /
+      DATA MAXX,MAXG,MAXL / _PAR_IJV,SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV /
       DATA MAXRSZ /SIZES_LONP1xLAT/
 C---------------------------------------------------------------------
       NF=4

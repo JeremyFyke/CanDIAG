@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define _PAR_2RL 
-!!--- NEW: #define _PAR_LIJ 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define 2*SIZES_MAXLEV*(SIZES_LONP1+3) 
 !!--- NEW: #define 2*SIZES_MAXLEV*(SIZES_LONP1+3) 
 !!--- NEW: #define _PAR_XIP1J 
@@ -19,7 +19,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_LIJ 
+!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define _PAR_2RL 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GWTQD 
@@ -71,7 +71,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX DQ(_PAR_2RL) 
-      DIMENSION U(_PAR_LIJ),V(_PAR_LIJ),WRKL(2*SIZES_MAXLEV*(SIZES_LONP1+3)),
+      DIMENSION U(SIZES_MAXLEVxLONP1xLAT),V(SIZES_MAXLEVxLONP1xLAT),WRKL(2*SIZES_MAXLEV*(SIZES_LONP1+3)),
      & WRKS(2*SIZES_MAXLEV*(SIZES_LONP1+3))
       DIMENSION IFAX(10),TRIGS(_PAR_XIP1J) 
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
@@ -80,7 +80,7 @@ C
       LOGICAL OK
       INTEGER LSR(2,_PAR_MP1),IBU(8,SIZES_MAXLEV),IBV(8,SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXLG,MAXGG,MAXSP/_PAR_IJV,_PAR_XIP1J,_PAR_LIJ,_PAR_2RL/
+      DATA MAXX,MAXLG,MAXGG,MAXSP/_PAR_IJV,_PAR_XIP1J,SIZES_MAXLEVxLONP1xLAT,_PAR_2RL/
       DATA MAXL/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFF=6 
