@@ -55,7 +55,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_3BIP3 
+!!--- NEW: #define 3*(SIZES_BLONP1+3) 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define _PAR_2RV 
@@ -132,7 +132,7 @@ C
       REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),
      & WOCS(_PAR_J) 
       DIMENSION LRW(2,_PAR_MP1),LAX(2,_PAR_MP1),X(SIZES_MAXLONP1LAT,SIZES_MAXLEV),WRK
-     & S(_PAR_3BIP3) 
+     & S(3*(SIZES_BLONP1+3)) 
       INTEGER IFAX(10)
       REAL TRIGS(SIZES_MAXLONP1LAT)
 C

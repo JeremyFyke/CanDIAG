@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_BIJ 
 !!--- NEW: #define _PAR_2MP1J 
-!!--- NEW: #define _PAR_3BIP3 
+!!--- NEW: #define 3*(SIZES_BLONP1+3) 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJ 
@@ -49,7 +50,7 @@ C
       COMMON/BLANCK/GG(_PAR_BIJ),FC(_PAR_2MP1J) 
 C 
       LOGICAL OK
-      REAL WRKS(_PAR_3BIP3)
+      REAL WRKS(3*(SIZES_BLONP1+3))
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
 C 
       DATA MAXX,MAXG/_PAR_BIJV,_PAR_BIJ/

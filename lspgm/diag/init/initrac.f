@@ -9,8 +9,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_3BIP3 
-!!--- NEW: #define _PAR_2BIP3 
+!!--- NEW: #define 3*(SIZES_BLONP1+3) 
+!!--- NEW: #define 2*(SIZES_BLONP1+3) 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -69,12 +69,14 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),
+     & RAD(SIZES_LAT)
       REAL*8 ALP(_PAR_RPM),EPSI(_PAR_RPM)
       COMPLEX SSTRAC
       COMMON /SPECSIG/SSTRAC(SIZES_LA) 
       COMMON /GRIDSIG/TRAC(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT) 
-      COMMON /WRKSPAC/JBUF(8),WRKS(_PAR_3BIP3),WRKL(_PAR_2BIP3) 
+      COMMON /WRKSPAC/JBUF(8),WRKS(3*(SIZES_BLONP1+3)),
+     & WRKL(2*(SIZES_BLONP1+3)) 
       COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
 C 
       REAL RLON(SIZES_BLONP1) 
