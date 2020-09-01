@@ -14,7 +14,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define SIZES_LONP2 
@@ -81,7 +81,7 @@ C
       REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
      & AR_J) 
       DIMENSION LSR(2,_PAR_MP1),LRW(2,_PAR_MP1) 
-      DIMENSION PR(SIZES_MAXLEV),WRKS(_PAR_64IP1) 
+      DIMENSION PR(SIZES_MAXLEV),WRKS(64*SIZES_LONP2) 
   
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK

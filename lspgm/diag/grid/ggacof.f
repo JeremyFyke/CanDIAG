@@ -2,7 +2,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_WRKS 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_LIP3 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define SIZES_LAT 
@@ -19,7 +19,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_WRKS 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_64IP1P1 
+!!--- NEW: #define 64*SIZES_LONP2 + 1 
       PROGRAM GGACOF
 C     PROGRAM GGACOF (GGFILE,       SPFILE,       INPUT,       OUTPUT,  )       D2
 C    1          TAPE1=GGFILE, TAPE2=SPFILE, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -72,7 +72,7 @@ C
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
-      REAL TMPA(_PAR_WRKS),WRKS(_PAR_64IP1),WRKL(_PAR_LIP3),TRIGS(_PAR_X
+      REAL TMPA(_PAR_WRKS),WRKS(64*SIZES_LONP2),WRKL(_PAR_LIP3),TRIGS(_PAR_X
      & IP1J)  
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
@@ -83,7 +83,7 @@ C
       DATA MAXX,MAXW,MAXLG,MAXT/_PAR_IJV,_PAR_L2RAIP1J,SIZES_LONP2,_PAR_WRK
      & S/ 
       DATA MAXL/SIZES_MAXLEV/
-      EQUIVALENCE (TMPA(1),WRKS(1)),(TMPA(_PAR_64IP1P1),WRKL(1)) 
+      EQUIVALENCE (TMPA(1),WRKS(1)),(TMPA(64*SIZES_LONP2 + 1),WRKL(1)) 
 C
 C---------------------------------------------------------------------
       NF=4

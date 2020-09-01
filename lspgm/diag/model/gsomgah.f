@@ -41,7 +41,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_LXIP1J 
@@ -165,7 +165,7 @@ C     * TRIGS(MAXLG),LSR(2,LM+1),LETA(ILEV),...
 C     * WRKS((ILG+2)*64)
   
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RADL(SIZES_LAT)
-      COMMON/SCM1/ WRKS(_PAR_64IP1)
+      COMMON/SCM1/ WRKS(64*SIZES_LONP2)
       COMMON /PARAMS/ WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
       COMMON /PARAMS/ RGASV,CPRESV
       COMMON /HTCP/   T1S,T2S,AI,BI,AW,BW,SLP 

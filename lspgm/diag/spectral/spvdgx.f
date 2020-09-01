@@ -15,7 +15,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define SIZES_LONP2 
@@ -83,7 +83,7 @@ C
      & AR_J)  
       DIMENSION TRIGS(SIZES_LONP2)
       DIMENSION LSR(2,_PAR_MP1), LRW(2,_PAR_MP1),IB(8,_PAR_MP1) 
-      DIMENSION WRKS(_PAR_64IP1),IFAX(10)
+      DIMENSION WRKS(64*SIZES_LONP2),IFAX(10)
 C 
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK

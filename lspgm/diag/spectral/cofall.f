@@ -2,7 +2,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_LXIP1J 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_RP2M 
@@ -68,7 +68,7 @@ C
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
-      REAL WRKS(_PAR_64IP1),WRKL(_PAR_LXIP1J),TRIGS(_PAR_XIP1J)
+      REAL WRKS(64*SIZES_LONP2),WRKL(_PAR_LXIP1J),TRIGS(_PAR_XIP1J)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M) 
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),PI,THETA,DELTA 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

@@ -67,8 +67,6 @@ module diag_sizes
     integer, parameter :: SIZES_BLONP1 	= SIZES_BLON + 1
 
     integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
-    integer, parameter :: x64IP1    = 64*SIZES_LONP2
-    integer, parameter :: x64IP1P1  = x64IP1 + 1
     integer, parameter :: LIP3      = SIZES_MAXLEV*(SIZES_LONP1+3)
     integer, parameter :: x2LIP3    = 2*LIP3
     integer, parameter :: x13LHI    = 13*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))

@@ -16,7 +16,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_XIP1J 
 !!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_LIP3 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_LA 
@@ -103,7 +103,7 @@ C
      & R_J) 
       REAL*8 ALP(_PAR_RPM),DALP(_PAR_RPM),EPSI(_PAR_RPM)
       REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),TRIGS1(_PAR_XIP1J),TRIGS2(_PAR_XIP1J)
-      REAL WRK1(_PAR_64IP1),WRK2(_PAR_LIP3)
+      REAL WRK1(64*SIZES_LONP2),WRK2(_PAR_LIP3)
       INTEGER LSR(2,_PAR_MP1),IFAX1(10),IFAX2(10)
 
 C     * GG,GGX ARE WORK FIELDS FOR GAUSSIAN GRIDS (ILG1,ILAT).

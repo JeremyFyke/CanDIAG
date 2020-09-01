@@ -24,7 +24,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_64IP1 
+!!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -136,7 +136,7 @@ C     * WRKS((ILG+1)*64)
   
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RADL(SIZES_LAT)
      &   
-      COMMON/SCM1/ WRKS(_PAR_64IP1)
+      COMMON/SCM1/ WRKS(64*SIZES_LONP2)
       COMMON/PARAMS/ WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES 
   
 C     * WORKING ARRAYS NEEDED IN CALLING OMEGA2.
