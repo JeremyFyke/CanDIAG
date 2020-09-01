@@ -13,7 +13,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define _PAR_RL 
-!!--- NEW: #define _PAR_LREC 
+!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -94,7 +94,7 @@ C
       EQUIVALENCE (T(1),PHI(1),PEE(1))
 
 
-      COMMON/BLANCK/ F(_PAR_LREC)
+      COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
       COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
 
 C     DATA KT/4HSPEC,4HGRID,4HENRG/

@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_LREC 
-!!--- NEW: #define _PAR_LREC 
+!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
+!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define _PAR_LRECV 
       PROGRAM PAKGCM9                                                                                                               
@@ -54,7 +55,8 @@ C
                                                                                                                                     
       INTEGER KT(3),NREC(3),NPAK(3),IBUFS(8,3)                                                                                      
                                                                                                                                     
-      COMMON/BLANCK/ F(_PAR_LREC),G(_PAR_LREC)
+      COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)),
+     & G((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
       COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
                                            
       DATA MAXX/_PAR_LRECV/

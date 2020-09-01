@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_LREC 
+use diag_sizes
+!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define _PAR_LRECV 
       PROGRAM UNPAKRS
@@ -36,7 +37,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
 
-      COMMON/BLANCK/ F(_PAR_LREC)
+      COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
       COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
  
       DATA MAXX/_PAR_LRECV/
