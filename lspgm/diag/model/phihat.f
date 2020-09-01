@@ -5,10 +5,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PHIHAT
 C     PROGRAM PHIHAT (GSPHI,      GSPHIS,      GSTEMP,      OUTPUT,     )       J2
@@ -48,11 +48,11 @@ C
 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      COMMON/ A  / PHI(_PAR_LP1IJ)
-      COMMON/ B  /   T(_PAR_LP1IJ)
+      COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT)
+      COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT)
 
       DATA RGAS / 287.04/
-      DATA MAXX /_PAR_IJV/, MAXL /_PAR_LP1IJ/, MAXLEV /SIZES_MAXLEV/
+      DATA MAXX /_PAR_IJV/, MAXL /SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT(NFIL,1,2,3,6)        

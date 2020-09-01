@@ -5,12 +5,12 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -20,7 +20,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSATHLT                                                   
@@ -94,21 +94,20 @@ C
                                                                         
       REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV),TH(SIZES_MAXLEV)                   
      &   
-      REAL TEMP(_PAR_LP1IJ),PHI(_PAR_LP1IJ),RGASM(_PAR_LP1IJ),LNSP(_PAR_
-     & IJ) 
-      REAL PRES(_PAR_LP1IJ),DPDTH(_PAR_LP1IJ) 
+      REAL TEMP(SIZES_MAXLEVP1xLONP1xLAT),PHI(SIZES_MAXLEVP1xLONP1xLAT),
+     & RGASM(SIZES_MAXLEVP1xLONP1xLAT),LNSP(SIZES_LONP1xLAT) 
+      REAL PRES(SIZES_MAXLEVP1xLONP1xLAT),DPDTH(SIZES_MAXLEVP1xLONP1xLAT) 
 
 C     * WORKSPACE ARRAYS
 
       REAL TEMPSC(SIZES_MAXLEV),PHISC(SIZES_MAXLEV)
-      REAL TPRESS(SIZES_MAXLEV),TTHS(SIZES_MAXLEV),TRMEAN(_PAR_LP1),TGAMMA(_PAR_LP1)
-     & , 
-     1     TNU(_PAR_LP1)
+      REAL TPRESS(SIZES_MAXLEV),TTHS(SIZES_MAXLEV),
+     & TRMEAN(_PAR_LP1),TGAMMA(_PAR_LP1), TNU(_PAR_LP1)
                                                                         
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)                                
      &     
                                                                         
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/SIZES_MAXLEV/             
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/             
      &           
 C---------------------------------------------------------------------------------
       NFIL=10                                                           

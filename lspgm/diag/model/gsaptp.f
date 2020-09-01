@@ -17,10 +17,10 @@ use diag_sizes
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSAPTP
@@ -86,12 +86,12 @@ C
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      COMMON/ A  / PHI(_PAR_LP1IJ) 
-      COMMON/ B  /   T(_PAR_LP1IJ) 
+      COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT) 
+      COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT) 
   
       DATA GZUP /-6.8E04/ 
       DATA RGAS /   287.04/ 
-      DATA MAXX  /  _PAR_IJV/,  MAXL /_PAR_LP1IJ/,  MAXLEV /SIZES_MAXLEV/
+      DATA MAXX  /  _PAR_IJV/,  MAXL /SIZES_MAXLEVP1xLONP1xLAT/,  MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7
       CALL JCLPNT(NFIL, 11,12,13, 14,15, 5,6) 

@@ -10,10 +10,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSAPL 
@@ -71,10 +71,10 @@ C
       REAL SIG  (SIZES_MAXLEV),FSIG (SIZES_MAXLEV),DFLNSIG(_PAR_LP1),DLNSIG (SIZES_MAXLEV)
       REAL PR   (SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)
   
-      COMMON/BLANCK/F(_PAR_LP1IJ)
+      COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)
       COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
   
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/SIZES_MAXLEV/
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=5
       CALL JCLPNT(NFIL,1,2,3,5,6) 

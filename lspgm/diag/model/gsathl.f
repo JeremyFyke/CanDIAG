@@ -5,15 +5,15 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSATHL                                                    
@@ -76,18 +76,18 @@ C
                                                                         
       REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV),TH(SIZES_MAXLEV)                   
      &        
-      REAL TEMP(_PAR_LP1IJ)                                      
+      REAL TEMP(SIZES_MAXLEVP1xLONP1xLAT)                                      
 
 C     * WORKSPACE ARRAYS
 
       REAL FSIG(SIZES_MAXLEV),THS(SIZES_MAXLEV),DFDLNTH(_PAR_LP1),DLNTH(SIZES_MAXLEV)
                                                                         
-      COMMON/BLANCK/F(_PAR_LP1IJ)                                       
+      COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)                                       
      &     
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)                                
      &     
                                                                         
-      DATA MAXX/_PAR_IJV/, MAXL/_PAR_LP1IJ/, MAXLEV/SIZES_MAXLEV/             
+      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/             
      &           
 C---------------------------------------------------------------------------------
       NFIL=6                                                            

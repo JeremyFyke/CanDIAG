@@ -11,13 +11,13 @@ use diag_sizes
 !!--- NEW: #define _PAR_LP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_LP1IJ 
+!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM TAPHI 
@@ -68,14 +68,14 @@ C
       REAL SFM(_PAR_LP1),SHM(SIZES_MAXLEV),SFT(_PAR_LP1),SHT(SIZES_MAXLEV)
       REAL AFT(_PAR_LP1),BFT(_PAR_LP1),AHT(SIZES_MAXLEV),BHT(SIZES_MAXLEV)
       REAL SIGFT(_PAR_LP1),SIGHT(SIZES_MAXLEV),DLNSIGFT(SIZES_MAXLEV)
-      REAL RGASM(_PAR_LP1IJ)
+      REAL RGASM(SIZES_MAXLEVP1xLONP1xLAT)
 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      COMMON/ A  / PHI(_PAR_LP1IJ)
-      COMMON/ B  /   T(_PAR_LP1IJ)
+      COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT)
+      COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT)
 
-      DATA MAXX /_PAR_IJV/, MAXL /_PAR_LP1IJ/, MAXLEV /SIZES_MAXLEV/
+      DATA MAXX /_PAR_IJV/, MAXL /SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7
       CALL JCLPNT(NFIL,11,12,13,14,15,5,6)
