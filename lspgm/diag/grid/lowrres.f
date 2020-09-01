@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define (INT((SIZES_BLONP1+1)/2.E0)-1)*INT((SIZES_BLAT+1)/2.E0) 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_HBJ 
-!!--- NEW: #define _PAR_HBJ 
+!!--- NEW: #define INT((SIZES_BLAT+1)/2.E0) 
+!!--- NEW: #define INT((SIZES_BLAT+1)/2.E0) 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define _PAR_BIJV 
@@ -73,7 +73,8 @@ C
       COMMON/BLANCK/
      & H((INT((SIZES_BLONP1+1)/2.E0)-1)*INT((SIZES_BLAT+1)/2.E0)),
      & F(_PAR_BIJ)
-      REAL HALAT(_PAR_HBJ),HAREA(_PAR_HBJ),FALAT(SIZES_BLAT),FAREA(SIZES_BLAT)
+      REAL HALAT(INT((SIZES_BLAT+1)/2.E0)),HAREA(INT((SIZES_BLAT+1)/2.E0)),
+     & FALAT(SIZES_BLAT),FAREA(SIZES_BLAT)
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
       DATA MAXX/_PAR_BIJV/ 
