@@ -14,7 +14,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_BIP5 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_BIJ 
-!!--- NEW: #define _PAR_3HBIP3 
+!!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
@@ -140,7 +140,7 @@ C
       COMMON /BLANCK/ SP  (_PAR_RL)
       COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (_PAR_BIJ),WRKL(_PAR_BIP5)
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC (_PAR_BIJ)
-      COMMON /SCM   / WRKS(_PAR_3HBIP3,2)
+      COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
       COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM)
       COMMON /ALPCOM/ DELALP(_PAR_RPM),EPSI(_PAR_RPM)
       COMMON /GAUS  / SL,CL,WL,WOSSL
