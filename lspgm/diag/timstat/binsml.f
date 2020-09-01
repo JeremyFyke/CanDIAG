@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -88,7 +88,7 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=SIZES_LONP1,JM=SIZES_LAT,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=SIZES_LONP1,JM=SIZES_LAT,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
       PARAMETER (IJMLEV=IJM*SIZES_MAXLEV,MIDM=20)
 
       REAL A(IJMLEV),B(IJM)

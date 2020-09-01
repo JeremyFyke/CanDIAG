@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_V 
+use diag_sizes
+!!--- NEW: #define SIZES_MACH 
       PROGRAM JOINRTD
 C     PROGRAM JOINRTD (RTD1,       RTD2,       OUT,       OUTPUT,       )       B2
 C    1           TAPE1=RTD1, TAPE2=RTD2, TAPE3=OUT, TAPE6=OUTPUT)
@@ -28,7 +29,7 @@ C-------------------------------------------------------------------------------
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      PARAMETER (IJM=308321, IJMV=IJM*_PAR_V)
+      PARAMETER (IJM=308321, IJMV=IJM*SIZES_MACH)
       REAL X(IJM), Y(IJM)
       PARAMETER(NSPLMAX=100000)
       CHARACTER*53 SPRLAB1(NSPLMAX),SPRLAB2(NSPLMAX)

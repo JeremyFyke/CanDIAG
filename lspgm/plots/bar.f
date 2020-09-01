@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_V 
+use diag_sizes
+!!--- NEW: #define SIZES_MACH 
       PROGRAM BAR
 C     PROGRAM BAR (Y,           INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Y, TAPE5=INPUT, TAPE6=OUTPUT)                 
@@ -75,7 +76,7 @@ C
 C     * MAXIMUM NUMBER OF BARS IS IM
 C     * MAXIMUM NUMBER OF BARS ALLOWED IS BOUND BY "NDIM" VALUE.
 C                               
-      PARAMETER (IM=60,IM2=IM*_PAR_V)
+      PARAMETER (IM=60,IM2=IM*SIZES_MACH)
       PARAMETER ( NDIM=40, NCLS=40, NWRK=163 )
 
       LOGICAL OK

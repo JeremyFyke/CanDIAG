@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_1025TSL 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
 !!--- NEW: #define _PAR_TSL 
 !!--- NEW: #define _PAR_1025TSL 
 !!--- NEW: #define _PAR_TSL 
@@ -120,7 +121,7 @@ C
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (K025TSLV=_PAR_1025TSL*_PAR_V)
+      PARAMETER (K025TSLV=_PAR_1025TSL*SIZES_MACH)
       DIMENSION IBUF(8),JBUF(8),IDAT(K025TSLV)
       DIMENSION IBOUT(8),X(_PAR_TSL),TS(_PAR_1025TSL),
      1          XIN(_PAR_TSL),XOUT(_PAR_TSL),

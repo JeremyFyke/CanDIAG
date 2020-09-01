@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_V 
+use diag_sizes
+!!--- NEW: #define SIZES_MACH 
       PROGRAM INVNTRY 
 C     PROGRAM INVNTRY (IN,       INPUT,       OUTPUT,                   )       A2
 C    1           TAPE1=IN, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -35,7 +36,7 @@ C
 
 C     * MAXIMUM 2-D GRID SIZE: 4321 X 2161 --> IJM
 
-      PARAMETER (IM=4321,JM=2161,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=4321,JM=2161,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
 
       CHARACTER*64 SLABL
       LOGICAL OK

@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
       PROGRAM TSSUM
 C     PROGRAM TSSUM (X,       XB,        OUTPUT,             )                  H2
 C    1         TAPE1=X, TAPE2=XB,  TAPE6=OUTPUT)
@@ -26,7 +27,7 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (MAXT=_PAR_TSL, MAXTV=MAXT*_PAR_V)
+      PARAMETER (MAXT=_PAR_TSL, MAXTV=MAXT*SIZES_MACH)
       REAL X(MAXT)
 C
       LOGICAL OK,SPEC

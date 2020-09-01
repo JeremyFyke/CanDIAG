@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
       PROGRAM GGALL
 C     PROGRAM GGALL (GG,       VG,       LL,       VL,       FL,                D2
 C                                               INPUT,       OUTPUT,    )       D2
@@ -168,7 +168,7 @@ C      IMPLICIT REAL (A-H,O-Z),
 C     +INTEGER (I-N)
       IMPLICIT NONE
       INTEGER NLTX,NLGX,NWDSX,NWDSX2
-      PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=_PAR_V*
+      PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=SIZES_MACH*
      & NWDSX) 
       REAL GG(NWDSX),VG(NWDSX),GL(NWDSX),VL(NWDSX),FL(NWDSX)
       LOGICAL OK,LWGHT

@@ -3,7 +3,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define SIZES_LON 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
       PROGRAM ICNTRLD
 C     PROGRAM ICNTRLD (GPINIT,       SPPHIS,        ICTL,       INPUT,          I2
 C    1                                                          OUTPUT, )       I2
@@ -121,7 +121,7 @@ C     * ** HIGHER FUTURE RESOLUTIONS WILL REQUIRE CORRESPONDING CHANGES!! **
 C
       PARAMETER(LMTOTAL=SIZES_LMTP1, MAXLEV=_PAR_X50L, NLON=SIZES_LON, NLAT=SIZES_LAT,
      1     LMP=LMTOTAL+1, LATOTAL=(LMTOTAL*LMP)/2, IRAM=LATOTAL+LMTOTAL,
-     2     MAXLG=NLON+2, IGRID=(NLON+1)*NLAT, MAXX=IGRID*_PAR_V,
+     2     MAXLG=NLON+2, IGRID=(NLON+1)*NLAT, MAXX=IGRID*SIZES_MACH,
      3     IWRKL=(NLON+1)*MAXLEV, IWRKS=MAXLG)
 
       REAL*8 SL(NLAT),CL(NLAT),WL(NLAT),RAD(NLAT),WOSSL(NLAT)

@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
 !!--- NEW: #define _PAR_OL 
       PROGRAM GRIDO
 C     PROGRAM GRIDO(GRIDI,        BETA,          DA,           DX,              D2
@@ -54,7 +55,7 @@ C     * MAXIMUM NUMBER OF OCEAN DEPTH IS "KM".
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
       PARAMETER (KM=_PAR_OL)
 C
       LOGICAL OK,SPEC

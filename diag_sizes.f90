@@ -65,7 +65,6 @@ module diag_sizes
     integer, parameter :: SIZES_LRTP1  = SIZES_LRT + 1
     integer, parameter :: SIZES_NLM    = 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
     integer, parameter :: SIZES_BLONP1 = SIZES_BLON + 1
-    integer, parameter :: V         = SIZES_MACH
 
     integer, parameter :: IP1       = SIZES_LONP1 + 1
     integer, parameter :: x64IP1    = 64*IP1
@@ -167,23 +166,23 @@ module diag_sizes
     integer, parameter :: WRKS      = max((SIZES_LONP1+3)*SIZES_MAXLEV+64*(SIZES_LONP1+1),2*SIZES_LA)
 
     ! I/O buffers
-    integer, parameter :: JV        = SIZES_LAT*V
+    integer, parameter :: JV        = SIZES_LAT*SIZES_MACH
     integer, parameter :: IJV       = SIZES_LONP1*JV
-    integer, parameter :: XIJV      = max(SIZES_LONP1,SIZES_LAT)*V 
-    integer, parameter :: JLP2LP2V  = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*V 
-    integer, parameter :: BJV       = SIZES_BLAT*V
-    integer, parameter :: BIV       = SIZES_BLONP1*V
-    integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*V 
-    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*V 
-    integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*V 
-    integer, parameter :: x2MAXCV   = 2*MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))*V 
-    integer, parameter :: x2RV      = 2*SIZES_LA*V 
-    integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*V 
-    integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*V 
-    integer, parameter :: TSLV      = SIZES_TSL*V
-    integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)*V
-    integer, parameter :: XBIBJV    = max(SIZES_BLONP1,SIZES_BLAT)*V
-    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*V
+    integer, parameter :: XIJV      = max(SIZES_LONP1,SIZES_LAT)*SIZES_MACH 
+    integer, parameter :: JLP2LP2V  = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*SIZES_MACH 
+    integer, parameter :: BJV       = SIZES_BLAT*SIZES_MACH
+    integer, parameter :: BIV       = SIZES_BLONP1*SIZES_MACH
+    integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_MACH 
+    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_MACH 
+    integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_MACH 
+    integer, parameter :: x2MAXCV   = 2*MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))*SIZES_MACH 
+    integer, parameter :: x2RV      = 2*SIZES_LA*SIZES_MACH 
+    integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_MACH 
+    integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_MACH 
+    integer, parameter :: TSLV      = SIZES_TSL*SIZES_MACH
+    integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+NTRAC)*SIZES_MACH
+    integer, parameter :: XBIBJV    = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_MACH
+    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_MACH
 
     ! ocean params -> PROBABLY NOT NEEDED
     !   - WE SHOULD DELETE ALL THE FILES THAT NEED THESE
@@ -191,10 +190,10 @@ module diag_sizes
     integer, parameter :: OJ        = 384
     integer, parameter :: OL        = 200
     integer, parameter :: OIJ       = OI*OJ
-    integer, parameter :: OIJV      = OI*OJ*V
+    integer, parameter :: OIJV      = OI*OJ*SIZES_MACH
     integer, parameter :: OIP2      = OI+2
     integer, parameter :: OJP2      = OJ+2
     integer, parameter :: OIP2JP2   = (OI+2)*(OJ+2)
-    integer, parameter :: OIP2JP2V  = (OI+2)*(OJ+2)*V
+    integer, parameter :: OIP2JP2V  = (OI+2)*(OJ+2)*SIZES_MACH
 
 end module

@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_V 
+use diag_sizes
+!!--- NEW: #define SIZES_MACH 
       PROGRAM GGSTAT
 C     PROGRAM GGSTAT (GGA,       OUTPUT,                                )       A2
 C    1          TAPE1=GGA, TAPE6=OUTPUT)
@@ -42,7 +43,7 @@ C
 
 C     * MAXIMUM 2-D GRID SIZE: 4321 X 2161 --> IJM
 
-      PARAMETER (IM=4321,JM=2161,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=4321,JM=2161,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
 
 
       CHARACTER*64 SLABL

@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define _PAR_V 
+!!--- NEW: #define SIZES_MACH 
       PROGRAM A2OGRID
 C     PROGRAM A2OGRID(FIELDA,         LONO,        LATO,         DAO,           D2
 C    1                 BETAO,       FIELDO,       INPUT,       OUTPUT,  )       D2
@@ -69,7 +70,7 @@ C     * FOR MAX GRID SIZE OF I*J PLUS ONE MORE ON EACH SIDE.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*_PAR_V)
+      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
       REAL FIELDA(IJM)
       REAL AFIELD(IJM),LONO(IJM),LATO(IJM)
       REAL ELONA(IJM),ELATA(IJM)
