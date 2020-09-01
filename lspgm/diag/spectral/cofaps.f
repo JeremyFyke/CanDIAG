@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_HIJ 
+!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_RP2M 
@@ -84,7 +84,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX SP
-      COMMON/BLANCK/SP(_PAR_HIJ),PS(SIZES_LONP1xLAT)
+      COMMON/BLANCK/SP(int((SIZES_LONP1xLAT + 1)/2.e0)),PS(SIZES_LONP1xLAT)
 C
       LOGICAL OK, EX, STAT
       INTEGER LSR(2,_PAR_MP1)

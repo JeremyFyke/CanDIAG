@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_HIJ 
-!!--- NEW: #define _PAR_HIJ 
+use diag_sizes
+!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
+!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -36,7 +37,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX A,B 
-      COMMON/BLANCK/A(_PAR_HIJ),B(_PAR_HIJ) 
+      COMMON/BLANCK/A(int((SIZES_LONP1xLAT + 1)/2.e0)),B(int((SIZES_LONP1xLAT + 1)/2.e0)) 
 C 
       LOGICAL OK,SPEC 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
