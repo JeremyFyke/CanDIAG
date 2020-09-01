@@ -8,8 +8,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_JX100J 
-!!--- NEW: #define _PAR_JX100J 
+!!--- NEW: #define SIZES_LAT*MAX(100,SIZES_LAT) 
+!!--- NEW: #define SIZES_LAT*MAX(100,SIZES_LAT) 
 !!--- NEW: #define MAX(100,SIZES_LAT) 
 !!--- NEW: #define _PAR_JV 
 !!--- NEW: #define _PAR_JV 
@@ -57,8 +57,10 @@ C
 C 
       LOGICAL OK
       REAL F(SIZES_LAT),G(MAX(100,SIZES_LAT))
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
-      REAL*8 ALP(_PAR_JX100J),DALP(_PAR_JX100J),EPSI(MAX(100,SIZES_LAT))
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),
+     & RAD(SIZES_LAT)
+      REAL*8 ALP(SIZES_LAT*MAX(100,SIZES_LAT)),
+     & DALP(SIZES_LAT*MAX(100,SIZES_LAT)),EPSI(MAX(100,SIZES_LAT))
       COMMON/ICOM/IBUF(8),IDAT(_PAR_JV) 
       DATA MAXX/_PAR_JV/ 
 C---------------------------------------------------------------------
