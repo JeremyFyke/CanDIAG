@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define _PAR_2RPM2MP1 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_6MP1 
 !!--- NEW: #define _PAR_RP2MP1 
 !!--- NEW: #define _PAR_RP2MP1 
@@ -11,14 +11,14 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPM2MP1 
 !!--- NEW: #define _PAR_MP1 
       PROGRAM SPVDGX
@@ -77,17 +77,17 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX SP(_PAR_2RPM2MP1),F(_PAR_RPM) 
-      DIMENSION SLICE(_PAR_IP1,_PAR_6MP1) 
+      DIMENSION SLICE(SIZES_LONP2,_PAR_6MP1) 
       REAL*8    ALP(_PAR_RP2MP1),DALP(_PAR_RP2MP1),EPSI(_PAR_RP2MP1)
       REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
      & AR_J)  
-      DIMENSION TRIGS(_PAR_IP1)
+      DIMENSION TRIGS(SIZES_LONP2)
       DIMENSION LSR(2,_PAR_MP1), LRW(2,_PAR_MP1),IB(8,_PAR_MP1) 
       DIMENSION WRKS(_PAR_64IP1),IFAX(10)
 C 
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
-      DATA MAXX,MAXLG,MAXSC,MAXTMS/_PAR_2RPMV,_PAR_IP1,_PAR_2RPM2MP1,_PA
+      DATA MAXX,MAXLG,MAXSC,MAXTMS/_PAR_2RPMV,SIZES_LONP2,_PAR_2RPM2MP1,_PA
      & R_MP1/ 
 C-----------------------------------------------------------------------
       NFF=6 

@@ -59,15 +59,15 @@ module diag_sizes
     !   - These are mostly taken directly from calculations done in pgmparm and dimgt
 
     ! SET VARS TO MATCH THOSE SEEN IN PGMPARM - TRY TO CHANGE THESE
-    integer, parameter :: SIZES_MAXLEV = max(SIZES_ILEV, SIZES_PLEV)
-    integer, parameter :: SIZES_LONP1  = SIZES_LON + 1
-    integer, parameter :: SIZES_LMTP1  = SIZES_LMT + 1
-    integer, parameter :: SIZES_LRTP1  = SIZES_LRT + 1
-    integer, parameter :: SIZES_NLM    = 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
-    integer, parameter :: SIZES_BLONP1 = SIZES_BLON + 1
+    integer, parameter :: SIZES_MAXLEV 	= max(SIZES_ILEV, SIZES_PLEV)
+    integer, parameter :: SIZES_LONP1  	= SIZES_LON + 1
+    integer, parameter :: SIZES_LMTP1  	= SIZES_LMT + 1
+    integer, parameter :: SIZES_LRTP1  	= SIZES_LRT + 1
+    integer, parameter :: SIZES_NLM    	= 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
+    integer, parameter :: SIZES_BLONP1 	= SIZES_BLON + 1
 
-    integer, parameter :: IP1       = SIZES_LONP1 + 1
-    integer, parameter :: x64IP1    = 64*IP1
+    integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
+    integer, parameter :: x64IP1    = 64*SIZES_LONP2
     integer, parameter :: x64IP1P1  = x64IP1 + 1
     integer, parameter :: LIP3      = SIZES_MAXLEV*(SIZES_LONP1+3)
     integer, parameter :: x2LIP3    = 2*LIP3

@@ -16,7 +16,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_L2RAIP1J 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_WRKS 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_64IP1P1 
@@ -80,7 +80,7 @@ C
       COMMON/W/W(_PAR_L2RAIP1J)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
   
-      DATA MAXX,MAXW,MAXLG,MAXT/_PAR_IJV,_PAR_L2RAIP1J,_PAR_IP1,_PAR_WRK
+      DATA MAXX,MAXW,MAXLG,MAXT/_PAR_IJV,_PAR_L2RAIP1J,SIZES_LONP2,_PAR_WRK
      & S/ 
       DATA MAXL/SIZES_MAXLEV/
       EQUIVALENCE (TMPA(1),WRKS(1)),(TMPA(_PAR_64IP1P1),WRKL(1)) 

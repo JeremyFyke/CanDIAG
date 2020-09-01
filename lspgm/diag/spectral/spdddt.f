@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -17,7 +17,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_64IP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LAT 
@@ -77,7 +77,7 @@ C
       COMMON/LCM/SC,SL,ALP,DALP,EPSI
       COMPLEX SC(_PAR_6RPML),SL(_PAR_17LHI) 
       REAL*8    ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
-      DIMENSION TRIGS(_PAR_IP1),IFAX(10),LEV(SIZES_MAXLEV)
+      DIMENSION TRIGS(SIZES_LONP2),IFAX(10),LEV(SIZES_MAXLEV)
       REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
      & AR_J) 
       DIMENSION LSR(2,_PAR_MP1),LRW(2,_PAR_MP1) 
@@ -85,7 +85,7 @@ C
   
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
-      DATA MAXX,MAXLG,MAXSP / _PAR_2RPMV,_PAR_IP1,_PAR_6RPML / 
+      DATA MAXX,MAXLG,MAXSP / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
       DATA MAXL,MAXLT,MAXAM/ SIZES_MAXLEV,SIZES_LAT,_PAR_RPM /
 C-----------------------------------------------------------------------
       NFF=8 

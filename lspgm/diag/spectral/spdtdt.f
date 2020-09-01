@@ -60,7 +60,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IP1 
+!!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_XIP1J 
@@ -138,7 +138,7 @@ C
 C
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RV)
       LOGICAL OK
-      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/,  MAXLG/_PAR_IP1/, MAXR/SIZES_LA/
+      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/,  MAXLG/SIZES_LONP2/, MAXR/SIZES_LA/
       DATA MAXLT/SIZES_LAT/, MAXIJ/_PAR_XIP1J/, MAXM1/_PAR_MP1/
 C-----------------------------------------------------------------------
       NFF=7
