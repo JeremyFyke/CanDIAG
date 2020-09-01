@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -51,7 +51,7 @@ C
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
-      REAL TRIG(_PAR_XIP1J)
+      REAL TRIG(SIZES_MAXLONP1LAT)
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       CHARACTER*3 KTR
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 

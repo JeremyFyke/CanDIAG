@@ -2,8 +2,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -52,7 +52,7 @@ C
 C
       LOGICAL OK
       INTEGER IFAX(10)
-      REAL WRKS(64*SIZES_LONP2),WRKL(_PAR_XIP1J),TRIGS(_PAR_XIP1J)
+      REAL WRKS(64*SIZES_LONP2),WRKL(SIZES_MAXLONP1LAT),TRIGS(SIZES_MAXLONP1LAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C
       DATA MAXX,MAXG/_PAR_IJV,SIZES_LONP1xLAT/

@@ -7,12 +7,12 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_4LP3 
-!!--- NEW: #define _PAR_XIP1J 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_LXIP1J 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -44,7 +44,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define _PAR_RL 
@@ -120,14 +120,14 @@ C     * PSDPG, UG, VG AND PSDLG, IN THAT ORDER IN SLICE.
 C     * SLICE(MAXLG,(4*ILEV+3)) 
 C     * TG(MAXLG),ESG(MAXLG),OMEGAG(MAXLG*ILEV) 
   
-      COMMON /SLICE/ SLICE(_PAR_XIP1J,_PAR_4LP3)
-      COMMON /SLICE/ TG(_PAR_XIP1J),ESG(_PAR_XIP1J),OMEGAG(_PAR_LXIP1J)
+      COMMON /SLICE/ SLICE(SIZES_MAXLONP1LAT,_PAR_4LP3)
+      COMMON /SLICE/ TG(SIZES_MAXLONP1LAT),ESG(SIZES_MAXLONP1LAT),OMEGAG(_PAR_LXIP1J)
   
 C     * WORK FIELDS.
 C     * TRIGS(MAXLG),LSR(2,LM+1),LS(ILEV),... 
   
       LOGICAL OK,LVECT
-      REAL TRIGS(_PAR_XIP1J) 
+      REAL TRIGS(SIZES_MAXLONP1LAT) 
       INTEGER LSR(2,_PAR_MP1),LS(SIZES_MAXLEV),LH(SIZES_MAXLEV),LEVP(SIZES_MAXLEV), 
      1        LEVC(SIZES_MAXLEV),IFAX(10)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
@@ -158,7 +158,7 @@ C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
       DATA LVECT/.TRUE./
       DATA BETA,AVERT/ 1.E0, 0.25E0 /
 C     * MAXLG/ILG+1 OR ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/
-      DATA MAXLG/_PAR_XIP1J/, MAXX/_PAR_IJV/, MAXSP/SIZES_LA/, 
+      DATA MAXLG/SIZES_MAXLONP1LAT/, MAXX/_PAR_IJV/, MAXSP/SIZES_LA/, 
      & MAXMSP/_PAR_RL/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------

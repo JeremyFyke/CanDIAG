@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_LXIP1J 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define SIZES_LAT 
@@ -12,7 +12,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_L2RAIP1J 
-!!--- NEW: #define _PAR_XIP1J 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COFALL
 C     PROGRAM COFALL (SPFILE,       LLFILE,       INPUT,       OUTPUT,  )       E2
@@ -68,12 +68,12 @@ C
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
-      REAL WRKS(64*SIZES_LONP2),WRKL(_PAR_LXIP1J),TRIGS(_PAR_XIP1J)
+      REAL WRKS(64*SIZES_LONP2),WRKL(_PAR_LXIP1J),TRIGS(SIZES_MAXLONP1LAT)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M) 
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),PI,THETA,DELTA 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C 
-      DATA MAXX,MAXW,MAXLG,MAXL/_PAR_IJV,_PAR_L2RAIP1J,_PAR_XIP1J,SIZES_MAXLEV
+      DATA MAXX,MAXW,MAXLG,MAXL/_PAR_IJV,_PAR_L2RAIP1J,SIZES_MAXLONP1LAT,SIZES_MAXLEV
      & /  
 C---------------------------------------------------------------------
       NFF=4 
