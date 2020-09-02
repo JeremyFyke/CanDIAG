@@ -73,7 +73,6 @@ module diag_sizes
 
     integer, parameter :: SIZES_BLONP1xBLAT     = SIZES_BLONP1*SIZES_BLAT
     integer, parameter :: SIZES_MAXBLONP1BLAT   = MAX(SIZES_BLONP1,SIZES_BLAT)
-    integer, parameter :: BIJP10    = SIZES_BLONP1xBLAT+10
     integer, parameter :: LBJ       = SIZES_MAXLEV*SIZES_BLAT
     integer, parameter :: LBIJ      = SIZES_MAXLEV*SIZES_BLONP1xBLAT
     integer, parameter :: LXBIBJ    = SIZES_MAXLEV*SIZES_MAXBLONP1BLAT
