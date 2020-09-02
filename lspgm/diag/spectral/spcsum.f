@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
       PROGRAM SPCSUM
 C     PROGRAM SPCSUM (SP2DIN,   SP1DOUT,   SP2DOUT,   INPUT,    OUTPUT,   )     E2
 C    1                TAPE1=SP2DIN, TAPE2=SP1DOUT, TAPE3=SP2DOUT,
@@ -79,16 +79,16 @@ C
       LOGICAL OK
 C
       COMPLEX A,SUM
-      COMMON/BLANCK/A(_PAR_RPM),B(_PAR_NPM)
+      COMMON/BLANCK/A(_PAR_RPM),B(SIZES_LRTP1+SIZES_LMTP1)
       CHARACTER*80 LABEL
       CHARACTER*1  SUMTYP
       INTEGER LSR(2,SIZES_LMTP1+1)
-      DIMENSION SUM(_PAR_NPM)
+      DIMENSION SUM(SIZES_LRTP1+SIZES_LMTP1)
 C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      COMMON/JCOM/JBUF(8),G(_PAR_NPM)
+      COMMON/JCOM/JBUF(8),G(SIZES_LRTP1+SIZES_LMTP1)
 C
-      DATA MAXX,NAX/_PAR_2RPMV,_PAR_NPM/
+      DATA MAXX,NAX/_PAR_2RPMV,SIZES_LRTP1+SIZES_LMTP1/
 C-----------------------------------------------------------------------
       NF=5
       CALL JCLPNT(NF,1,2,3,5,6)

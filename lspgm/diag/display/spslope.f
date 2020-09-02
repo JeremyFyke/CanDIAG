@@ -2,7 +2,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPSLOPE 
@@ -58,7 +58,7 @@ C
       LOGICAL OK
       INTEGER LABEL(8)
       INTEGER LSR(2,SIZES_LMTP1+1)
-      COMPLEX SUM(_PAR_NPM)
+      COMPLEX SUM(SIZES_LRTP1+SIZES_LMTP1)
       REAL SLP(7) 
       INTEGER KI(7),KT(7) 
       CHARACTER*1 SPECTYP,WEIGHT

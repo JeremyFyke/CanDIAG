@@ -1,11 +1,10 @@
-use diag_sizes
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_NPMV 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_NPM 
-!!--- NEW: #define _PAR_NPM 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_NPMV 
       PROGRAM SPFLUX
@@ -65,16 +64,22 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX A,SUM1,SUM2 
       LOGICAL OK
       CHARACTER*1 FLUXTYP
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_NPMV) 
 C 
-      COMMON/BLANCK/A(_PAR_RPM),B(_PAR_NPM) 
+      COMMON/BLANCK/A(_PAR_RPM),
+     & B(SIZES_LRTP1+SIZES_LMTP1) 
       INTEGER LABEL(10) 
       INTEGER LSR(2,SIZES_LMTP1+1)
-      DIMENSION SUM1(_PAR_NPM),SUM2(_PAR_NPM) 
+      DIMENSION SUM1(SIZES_LRTP1+SIZES_LMTP1),
+     & SUM2(SIZES_LRTP1+SIZES_LMTP1) 
       DATA MAXX,NAX/_PAR_2RPMV,_PAR_NPMV/
 C-----------------------------------------------------------------------
       NFF=4 
