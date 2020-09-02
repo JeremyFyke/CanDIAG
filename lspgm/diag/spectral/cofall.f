@@ -1,5 +1,3 @@
-use diag_sizes
-!!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define 64*SIZES_LONP2 
@@ -11,7 +9,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COFALL
@@ -63,19 +60,27 @@ C---------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/W(_PAR_L2RAIP1J) 
+
+C     Load diag size values
+      use diag_sizes
+      integer, parameter :: 
+     & MAXW = SIZES_MAXLEV*
+     &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)
+      DATA MAXX,MAXLG,MAXL/_PAR_IJV,
+     & SIZES_MAXLONP1LAT,SIZES_MAXLEV/  
+
+      COMMON/BLANCK/W(MAXW) 
 C 
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
-      REAL WRKS(64*SIZES_LONP2),WRKL(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)),
+      REAL WRKS(64*SIZES_LONP2),
+     & WRKL(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)),
      & TRIGS(SIZES_MAXLONP1LAT)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M) 
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),PI,THETA,DELTA 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
 C 
-      DATA MAXX,MAXW,MAXLG,MAXL/_PAR_IJV,_PAR_L2RAIP1J,
-     & SIZES_MAXLONP1LAT,SIZES_MAXLEV/  
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

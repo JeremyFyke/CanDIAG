@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_WRKS 
@@ -12,10 +11,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_WRKS 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -69,20 +66,30 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+C     Load diag size values
+      use diag_sizes
+      integer, parameter :: 
+     & MAXW = SIZES_MAXLEV*
+     &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)
+
+      DATA MAXX,MAXLG,MAXT/_PAR_IJV,SIZES_LONP2,
+     & _PAR_WRKS/ 
+      DATA MAXL/SIZES_MAXLEV/
+
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,_PAR_MP1),IFAX(10) 
-      REAL TMPA(_PAR_WRKS),WRKS(64*SIZES_LONP2),WRKL(SIZES_MAXLEV*(SIZES_LONP1+3)),
+      REAL TMPA(_PAR_WRKS),WRKS(64*SIZES_LONP2),
+     & WRKL(SIZES_MAXLEV*(SIZES_LONP1+3)),
      & TRIGS(SIZES_MAXLONP1LAT)  
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
+     & WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
 
-      COMMON/W/W(_PAR_L2RAIP1J)
+      COMMON/W/W(MAXW)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
   
-      DATA MAXX,MAXW,MAXLG,MAXT/_PAR_IJV,_PAR_L2RAIP1J,SIZES_LONP2,_PAR_WRK
-     & S/ 
-      DATA MAXL/SIZES_MAXLEV/
       EQUIVALENCE (TMPA(1),WRKS(1)),(TMPA(64*SIZES_LONP2 + 1),WRKL(1)) 
 C
 C---------------------------------------------------------------------

@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_MP1 
@@ -21,13 +20,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_L2RAIP1J 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -135,11 +132,22 @@ C  10   20   30   50   70  100  150  200  250  300  400  500  600  700  850  925
 C1000                                                                           J5
 C (CONVERT SPECTRAL TRACER ON MODEL LEVELS TO MIXING RATIOS ON PRESSURE LEVELS) J5
 C------------------------------------------------------------------------
+
+C     Load diag size values
+      use diag_sizes
+      integer, parameter :: 
+     & MAXW = SIZES_MAXLEV*
+     &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)
+
+      DATA MAXX,MAXLG,MAXLEV/_PAR_IJV,
+     &  SIZES_MAXLONP1LAT,SIZES_MAXLEV/ 
+
       LOGICAL OK
       INTEGER LEVS(SIZES_MAXLEV),LEVP(SIZES_MAXLEV)
 
       INTEGER LSR(2,_PAR_MP1),IFAX(10)
-      REAL WRKS(64*SIZES_LONP2),WRKL(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)),
+      REAL WRKS(64*SIZES_LONP2),
+     & WRKL(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)),
      & TRIGS(SIZES_MAXLONP1LAT)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),
@@ -153,7 +161,8 @@ C------------------------------------------------------------------------
 C     * WORKING ARRAY (F) DIMENSION: NLEV*(NLG*NLAT+2*LA)
 C     * WORKING ARRAY (FP) DIMENSION: NLEV*NLG*NLAT
 
-      REAL F(_PAR_L2RAIP1J),FP(SIZES_MAXLEVxLONP1xLAT),GSLNSP(SIZES_LONP1xLAT),RHO(SIZES_LONP1xLAT)
+      REAL F(MAXW),FP(SIZES_MAXLEVxLONP1xLAT),GSLNSP(SIZES_LONP1xLAT),
+     & RHO(SIZES_LONP1xLAT)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
 C
@@ -161,8 +170,6 @@ C
       COMMON /JCLPNTU/ IUA,IUST
 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXW,MAXLG,MAXLEV/_PAR_IJV,_PAR_L2RAIP1J,SIZES_MAXLONP1LAT,_PAR
-     & _L/ 
 C---------------------------------------------------------------------
       NFIL = 7
       CALL JCLPNT (NFIL,11,12,13,14,15,5,6)
