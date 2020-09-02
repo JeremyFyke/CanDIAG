@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_BLAT 
@@ -101,7 +101,7 @@ C
       PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,NLOMAX=SIZES_LONP1xLAT,
      1           NHIMAX=NLG*NLAT)
 C
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
 C
       REAL GLL(NHIMAX),HRMASK(NHIMAX)
       REAL  GG(NLOMAX), GH(NLOMAX),  MASK(NLOMAX)

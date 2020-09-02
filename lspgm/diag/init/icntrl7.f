@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
@@ -125,7 +125,7 @@ C
   
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
       REAL SG(50),SH(50),LLGC(SIZES_BLONP1xBLAT)
-      INTEGER LSR(2,_PAR_MP1), LG(50), LH(50)
+      INTEGER LSR(2,SIZES_LMTP1+1), LG(50), LH(50)
   
       COMPLEX SP
       COMMON /BLANCK/ SP  (_PAR_RL)

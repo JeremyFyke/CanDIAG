@@ -1,8 +1,9 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_NPMV 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_NPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_NPM 
 !!--- NEW: #define _PAR_NPM 
 !!--- NEW: #define _PAR_2RPMV 
@@ -72,7 +73,7 @@ C
 C 
       COMMON/BLANCK/A(_PAR_RPM),B(_PAR_NPM) 
       INTEGER LABEL(10) 
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       DIMENSION SUM1(_PAR_NPM),SUM2(_PAR_NPM) 
       DATA MAXX,NAX/_PAR_2RPMV,_PAR_NPMV/
 C-----------------------------------------------------------------------

@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPRESOL 
@@ -54,7 +55,7 @@ C
       COMMON/BLANCK/F(_PAR_RPM)
 C 
       LOGICAL OK
-      DIMENSION LSRI(2,_PAR_MP1),LSRO(2,_PAR_MP1) 
+      DIMENSION LSRI(2,SIZES_LMTP1+1),LSRO(2,SIZES_LMTP1+1) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       DATA MAXX/_PAR_2RPMV/
 C-----------------------------------------------------------------------

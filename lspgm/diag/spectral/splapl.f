@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define _PAR_2RPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPLAPL
@@ -35,7 +36,7 @@ C
       CHARACTER*4 NAME
   
       LOGICAL OK
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
   
       COMMON /ICOM/ IBUF(8), IDAT(_PAR_2RPMV) 
       DATA MAXX / _PAR_2RPMV /, NAME / 'VORT' /, CONST / -2.464E-14 /

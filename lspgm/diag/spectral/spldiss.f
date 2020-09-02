@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_MP1 
+use diag_sizes
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -59,7 +60,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
 C 
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       COMMON/BLANCK/G(_PAR_2RPM) 
 C 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV) 

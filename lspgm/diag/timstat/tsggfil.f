@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
@@ -40,7 +40,7 @@ C                                                                               
 C      OUTFIL = A TIME SERIES OF GRIDS WITH THE TIMESERIES VALUE AT             H3
 C               ALL GRID POINTS                                                 H3
 C --------------------------------------------------------------------------------
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       LOGICAL OK
       CHARACTER STRING*4
       COMMON/BLANCK/ TS(SIZES_LONP1xLAT), G(SIZES_LONP1xLAT)

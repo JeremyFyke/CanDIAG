@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_2RPM 
 !!--- NEW: #define _PAR_2RPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_NPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -56,7 +57,7 @@ C
 C 
       LOGICAL OK
       INTEGER LABEL(8)
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       COMPLEX SUM(_PAR_NPM)
       REAL SLP(7) 
       INTEGER KI(7),KT(7) 

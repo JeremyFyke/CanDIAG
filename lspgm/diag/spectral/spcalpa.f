@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
       PROGRAM SPCALPA 
 C     PROGRAM SPCALPA (IN,       OUT,       OUTPUT,                     )       E2
 C    1           TAPE1=IN, TAPE2=OUT, TAPE6=OUTPUT) 
@@ -44,7 +44,7 @@ C
       COMMON/BLANCK/G(2*MAXC)
 C 
       LOGICAL OK
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       COMMON/ICOM/IBUF(8),F(MAXX)
 C-----------------------------------------------------------------------
       NFF=3 

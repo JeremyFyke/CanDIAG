@@ -1,6 +1,7 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_NPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_NPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_NPM 
@@ -81,7 +82,7 @@ C
       COMMON/BLANCK/A(_PAR_RPM),B(_PAR_NPM)
       CHARACTER*80 LABEL
       CHARACTER*1  SUMTYP
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       DIMENSION SUM(_PAR_NPM)
 C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)

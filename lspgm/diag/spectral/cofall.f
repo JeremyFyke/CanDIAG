@@ -1,5 +1,5 @@
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT) 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
@@ -73,7 +73,7 @@ C     Load diag size values
 C 
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
-      INTEGER LSR(2,_PAR_MP1),IFAX(10) 
+      INTEGER LSR(2,SIZES_LMTP1+1),IFAX(10) 
       REAL WRKS(64*SIZES_LONP2),
      & WRKL(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)),
      & TRIGS(SIZES_MAXLONP1LAT)

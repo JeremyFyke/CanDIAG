@@ -1,5 +1,6 @@
+use diag_sizes
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -37,7 +38,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       COMPLEX F(_PAR_RPM)
-      DIMENSION LSR(2,_PAR_MP1),SCAL(_PAR_RPM)
+      DIMENSION LSR(2,SIZES_LMTP1+1),SCAL(_PAR_RPM)
   
       COMMON /ICOM/IBUF(8),IDAT(_PAR_2RPMV) 
       DATA MAXX/_PAR_2RPMV/

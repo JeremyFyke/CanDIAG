@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define _PAR_TSL 
 !!--- NEW: #define _PAR_TSL 
@@ -89,11 +88,15 @@ C
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       LOGICAL OK,SPEC
 
-      INTEGER IBOUT(8), POSIT, T1, T2, LSR(2,_PAR_MP1)
+      INTEGER IBOUT(8), POSIT, T1, T2, LSR(2,SIZES_LMTP1+1)
       REAL    EVENT(SIZES_LONP1xLAT), TSIN(_PAR_TSL), M,
-     1        MAXL,           MASK(_PAR_TSL), ZERO
+     &        MAXL, MASK(_PAR_TSL), ZERO
  
       COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
  

@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define 17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1)) 
 !!--- NEW: #define _PAR_RP2M 
@@ -11,8 +10,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPMV 
@@ -74,19 +73,26 @@ C     *       SL = REAL (OR COMLEX) SLICE ARRAY (98GRID*15LEV*17VAR).
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMMON/LCM/SC,SL,ALP,DALP,EPSI
-      COMPLEX SC(_PAR_6RPML),SL(17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))) 
-      REAL*8    ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
+      COMPLEX SC(_PAR_6RPML),
+     & SL(17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))) 
+      REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       DIMENSION TRIGS(SIZES_LONP2),IFAX(10),LEV(SIZES_MAXLEV)
-      REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
-     & AR_J) 
-      DIMENSION LSR(2,_PAR_MP1),LRW(2,_PAR_MP1) 
+      REAL*8 S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),
+     & RAD(SIZES_LAT),WOCS(SIZES_LAT) 
+      DIMENSION LSR(2,SIZES_LMTP1+1),LRW(2,SIZES_LMTP1+1) 
       DIMENSION PR(SIZES_MAXLEV),WRKS(64*SIZES_LONP2) 
   
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
-      DATA MAXX,MAXLG,MAXSP / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
-      DATA MAXL,MAXLT,MAXAM/ SIZES_MAXLEV,SIZES_LAT,_PAR_RPM /
+      DATA MAXX,MAXLG,MAXSP 
+     & / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
+      DATA MAXL,MAXLT,MAXAM
+     & / SIZES_MAXLEV,SIZES_LAT,_PAR_RPM /
 C-----------------------------------------------------------------------
       NFF=8 
       CALL JCLPNT(NFF,11,12,13,14,15,16,5,6)

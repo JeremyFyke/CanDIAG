@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_2RPM2MP1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_LONP2 
@@ -12,15 +11,15 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define MAXTMS 
+!!--- NEW: #define MAXTMS 
+!!--- NEW: #define MAXTMS 
 !!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPM2MP1 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define MAXTMS 
       PROGRAM SPVDGX
 C     PROGRAM SPVDGX (SPU,        SPV,        SPX,          SPOUT,              E2
 C    1                                        INPUT,        OUTPUT,     )       E2
@@ -76,19 +75,26 @@ C     * XLAT, XLNG, X AND ANS IN A CONTIGUOUS MANNER.
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXTMS = SIZES_LMTP1+1
+      DATA MAXX,MAXLG,MAXSC
+     & /_PAR_2RPMV,SIZES_LONP2,_PAR_2RPM2MP1/ 
+
       COMPLEX SP(_PAR_2RPM2MP1),F(_PAR_RPM) 
       DIMENSION SLICE(SIZES_LONP2,_PAR_6MP1) 
-      REAL*8    ALP(_PAR_RP2MP1),DALP(_PAR_RP2MP1),EPSI(_PAR_RP2MP1)
-      REAL*8    S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(_P
-     & AR_J)  
+      REAL*8 ALP(_PAR_RP2MP1),DALP(_PAR_RP2MP1),
+     & EPSI(_PAR_RP2MP1)
+      REAL*8 S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),
+     & RAD(SIZES_LAT),WOCS(SIZES_LAT)  
       DIMENSION TRIGS(SIZES_LONP2)
-      DIMENSION LSR(2,_PAR_MP1), LRW(2,_PAR_MP1),IB(8,_PAR_MP1) 
+      DIMENSION LSR(2,MAXTMS),LRW(2,MAXTMS),
+     & IB(8,MAXTMS) 
       DIMENSION WRKS(64*SIZES_LONP2),IFAX(10)
 C 
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
-      DATA MAXX,MAXLG,MAXSC,MAXTMS/_PAR_2RPMV,SIZES_LONP2,_PAR_2RPM2MP1,_PA
-     & R_MP1/ 
 C-----------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,11,12,13,14,5,6)

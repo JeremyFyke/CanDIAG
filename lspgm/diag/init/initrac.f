@@ -14,7 +14,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITRAC 
@@ -81,7 +81,7 @@ C
 C 
       REAL RLON(SIZES_BLONP1) 
 C 
-      INTEGER LEV(SIZES_MAXLEV),LSR(2,_PAR_MP1) 
+      INTEGER LEV(SIZES_MAXLEV),LSR(2,SIZES_LMTP1+1) 
 C 
       LOGICAL OK
 C 

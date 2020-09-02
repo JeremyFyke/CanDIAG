@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_2MP1 
@@ -87,7 +87,7 @@ C
       COMMON/BLANCK/SP(int((SIZES_LONP1xLAT + 1)/2.e0)),PS(SIZES_LONP1xLAT)
 C
       LOGICAL OK, EX, STAT
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       REAL WRKL(_PAR_2MP1)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)

@@ -1,10 +1,10 @@
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -42,11 +42,15 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameter
+      use diag_sizes
+
       LOGICAL OK
       INTEGER P,Q 
-      DIMENSION LSR(2,_PAR_MP1),G(_PAR_MP1,_PAR_MP1),GT(_PAR_MP1,_PAR_MP
-     & 1), 
-     1          COSN(_PAR_MP1,_PAR_MP1) 
+      DIMENSION LSR(2,SIZES_LMTP1+1),G(SIZES_LMTP1+1,SIZES_LMTP1+1),
+     & GT(SIZES_LMTP1+1,SIZES_LMTP1+1), 
+     & COSN(SIZES_LMTP1+1,SIZES_LMTP1+1) 
       COMMON/LCM/F
       COMPLEX F(_PAR_RPM)
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)

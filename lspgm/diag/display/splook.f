@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LRTP1 
 !!--- NEW: #define SIZES_LRTP1 
 !!--- NEW: #define _PAR_2RPMV 
@@ -61,7 +61,7 @@ C
       COMMON/BLANCK/ SP2(_PAR_RPM) 
 C 
       LOGICAL OK
-      INTEGER IA(21), LSR(2,_PAR_MP1)
+      INTEGER IA(21), LSR(2,SIZES_LMTP1+1)
       REAL A(SIZES_LRTP1),PH(SIZES_LRTP1) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
   

@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define _PAR_LRECV 
@@ -48,7 +48,7 @@ C
       IMPLICIT REAL (A-H,O-Z),                                                                                                      
      +INTEGER (I-N)                                                                                                                 
 C                                                                                                                                   
-      INTEGER LSR(2,_PAR_MP1)                                           
+      INTEGER LSR(2,SIZES_LMTP1+1)                                           
      &                                                                    
 C                                                                                                                                   
       LOGICAL OK                                                                                                                    

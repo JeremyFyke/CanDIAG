@@ -9,7 +9,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
@@ -116,7 +116,7 @@ C
       REAL   SG(50),SH(50),LLGC(SIZES_BLONP1xBLAT),ANG(SIZES_BLAT),
      & DLON(SIZES_BLONP1)
       REAL*8 ALP(_PAR_RPM),EPSI(_PAR_RPM)
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
   
       COMPLEX SP
       COMMON /BLANCK/ SP  (_PAR_RL)

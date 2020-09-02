@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_MP1 
+use diag_sizes
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_HTSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
@@ -75,7 +76,7 @@ C* HARMONIC DIAL OF TEMPERATURE WAVE                                            
 C------------------------------------------------------------------------------
 C
       LOGICAL IEZ,OK,LAB
-      INTEGER LSR(2,_PAR_MP1), IHOLD(8)
+      INTEGER LSR(2,SIZES_LMTP1+1), IHOLD(8)
       CHARACTER ALABEL*83
       CHARACTER*1 LABEL(83)
       EQUIVALENCE (LABEL,ALABEL)

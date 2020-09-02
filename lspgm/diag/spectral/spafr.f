@@ -1,6 +1,6 @@
 !!--- NEW: #define _PAR_MP1J 
 !!--- NEW: #define _PAR_MP1J 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -10,8 +10,8 @@
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
+!!--- NEW: #define SIZES_LMTP1+1 
       PROGRAM SPAFR 
 C     PROGRAM SPAFR (SC,      FC,      DFDY,       INPUT,      OUTPUT,  )       E2
 C    1         TAPE1=SC,TAPE2=FC,TAPE3=DFDY, TAPE5=INPUT,TAPE6=OUTPUT)
@@ -71,10 +71,11 @@ C
       COMPLEX SC,FCO,DFCO 
 C 
       LOGICAL OK
-      DIMENSION LSR(2,_PAR_MP1)
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
+      DIMENSION LSR(2,SIZES_LMTP1+1)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
+     & WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
-      COMMON/LCM/SC(_PAR_RPM),FCO(_PAR_MP1),DFCO(_PAR_MP1) 
+      COMMON/LCM/SC(_PAR_RPM),FCO(SIZES_LMTP1+1),DFCO(SIZES_LMTP1+1) 
       COMMON/LCM/ALP,DALP,EPSI
       COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------

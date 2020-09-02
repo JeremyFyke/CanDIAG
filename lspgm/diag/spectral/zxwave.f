@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LAT 
@@ -10,7 +9,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RP2MP1 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -60,16 +59,20 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load size parameters
+      use diag_sizes
+
       COMPLEX F 
       COMMON/BLANCK/F(_PAR_RPM)
       COMMON/LCM/EPSI,ALP
 C 
       LOGICAL OK
       DIMENSION LEV(SIZES_MAXLEV)
-      REAL*8    S(SIZES_LAT),W(SIZES_LAT),SIA(SIZES_LAT),RAD(SIZES_LAT),WOCS(SIZES_LAT)
-     &   
-      REAL*8    EPSI(_PAR_RP2MP1),ALP(_PAR_RP2MP1) 
-      DIMENSION AMP(SIZES_LAT),PHASE(SIZES_LAT),LSR(2,_PAR_MP1)
+      REAL*8 S(SIZES_LAT),W(SIZES_LAT),SIA(SIZES_LAT),
+     & RAD(SIZES_LAT),WOCS(SIZES_LAT)
+      REAL*8 EPSI(_PAR_RP2MP1),ALP(_PAR_RP2MP1) 
+      DIMENSION AMP(SIZES_LAT),PHASE(SIZES_LAT),LSR(2,SIZES_LMTP1+1)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       DATA MAXX/_PAR_2RPMV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------

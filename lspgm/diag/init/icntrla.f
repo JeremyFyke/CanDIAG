@@ -3,7 +3,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
@@ -133,7 +133,7 @@ C     Load diag size parameters
 
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
       REAL SG(MAXLEV),SH(MAXLEV)
-      INTEGER LSR(2,_PAR_MP1), LG(MAXLEV), LH(MAXLEV)
+      INTEGER LSR(2,SIZES_LMTP1+1), LG(MAXLEV), LH(MAXLEV)
 
       REAL LLGC
       COMPLEX SP

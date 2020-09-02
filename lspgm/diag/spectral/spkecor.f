@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -50,7 +50,7 @@ C
       COMMON/BLANCK/Q(SIZES_LA),D(SIZES_LA),U(_PAR_RPM),V(_PAR_RPM),F(SIZES_LA
      & ) 
       LOGICAL OK
-      INTEGER LSR(2,_PAR_MP1)
+      INTEGER LSR(2,SIZES_LMTP1+1)
       REAL*8 EPSI(_PAR_RP2M)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_2RPMV)

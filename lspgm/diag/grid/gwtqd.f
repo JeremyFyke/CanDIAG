@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_2RL 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
@@ -13,7 +12,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
@@ -70,17 +69,29 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX DQ(_PAR_2RL) 
-      DIMENSION U(SIZES_MAXLEVxLONP1xLAT),V(SIZES_MAXLEVxLONP1xLAT),WRKL(2*SIZES_MAXLEV*(SIZES_LONP1+3)),
+      DIMENSION U(SIZES_MAXLEVxLONP1xLAT),
+     & V(SIZES_MAXLEVxLONP1xLAT),
+     & WRKL(2*SIZES_MAXLEV*(SIZES_LONP1+3)),
      & WRKS(2*SIZES_MAXLEV*(SIZES_LONP1+3))
       DIMENSION IFAX(10),TRIGS(SIZES_MAXLONP1LAT) 
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
-      REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
+     & WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
+      REAL*8 ALP(_PAR_RP2M),
+     & DALP(_PAR_RP2M),
+     & EPSI(_PAR_RP2M)
 C 
       LOGICAL OK
-      INTEGER LSR(2,_PAR_MP1),IBU(8,SIZES_MAXLEV),IBV(8,SIZES_MAXLEV)
+      INTEGER LSR(2,SIZES_LMTP1+1),IBU(8,SIZES_MAXLEV),
+     & IBV(8,SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXLG,MAXGG,MAXSP/_PAR_IJV,SIZES_MAXLONP1LAT,SIZES_MAXLEVxLONP1xLAT,_PAR_2RL/
+      DATA MAXX,MAXLG,MAXGG,MAXSP
+     & /_PAR_IJV,SIZES_MAXLONP1LAT,
+     & SIZES_MAXLEVxLONP1xLAT,_PAR_2RL/
       DATA MAXL/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFF=6 

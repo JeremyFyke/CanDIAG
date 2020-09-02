@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_MP1 
+use diag_sizes
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -33,7 +34,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      DIMENSION LSR(2,_PAR_MP1)
+      DIMENSION LSR(2,SIZES_LMTP1+1)
       COMPLEX F(_PAR_RPM)
       COMMON/LCM/F
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)

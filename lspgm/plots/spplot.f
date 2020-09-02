@@ -1,5 +1,5 @@
 !!--- NEW: #define 2*(SIZES_LMTP1**2) 
-!!--- NEW: #define _PAR_MP1 
+!!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_NLMNLM 
 !!--- NEW: #define _PAR_NLMNLM 
 !!--- NEW: #define 2*(SIZES_LMTP1**2) 
@@ -163,7 +163,7 @@ C
      ! load diag size parameters
      use diag_sizes
 
-      DIMENSION BOX(2*(SIZES_LMTP1**2)),LSR(2,_PAR_MP1),
+      DIMENSION BOX(2*(SIZES_LMTP1**2)),LSR(2,SIZES_LMTP1+1),
      & BOXNEW(_PAR_NLMNLM),DUM1(_PAR_NLMNLM) 
       DIMENSION DUM2(2*(SIZES_LMTP1**2)),DUM3(SIZES_NLM),
      & DUM4(2*(SIZES_LMTP1**2)), DUM5(SIZES_NLM) 
