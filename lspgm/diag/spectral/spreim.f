@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_2MAXCV 
-!!--- NEW: #define _PAR_2MAXCV 
       PROGRAM SPREIM
 C     PROGRAM SPREIM (X,       Y,       Z,       OUTPUT,                )       E2
 C    1          TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)
@@ -31,17 +29,18 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-C     Load diag size parameters
+      ! Load diag size parameters
       use diag_sizes
       integer, parameter :: 
      & MAXC=MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
-      DATA MAXX/_PAR_2MAXCV/
+      integer, parameter ::
+     & MAXX = 2*MAXC*SIZES_MACH ! defined as a max buffer size for I/O 
 
       COMPLEX A,B,C 
       COMMON/BLANCK/A(MAXC),B(MAXC),C(MAXC) 
 C 
       LOGICAL OK,SPEC 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2MAXCV) 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

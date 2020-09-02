@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_2MAXCV 
-!!--- NEW: #define _PAR_2MAXCV 
       PROGRAM SPCONJ
 C     PROGRAM SPCONJ (X,       Y,       OUTPUT,                         )       E2
 C    1          TAPE1=X, TAPE2=Y, TAPE6=OUTPUT) 
@@ -34,13 +32,14 @@ C     Load diag size parameters
       use diag_sizes
       integer, parameter :: 
      & MAXC=MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
-      DATA MAXX/_PAR_2MAXCV/ 
+      integer, parameter ::
+     & MAXX = 2*MAXC*SIZES_MACH ! defined as a max buffer size for I/O 
 
       COMPLEX A 
       COMMON/BLANCK/A(MAXC) 
 C 
       LOGICAL OK,SPEC 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2MAXCV) 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

@@ -39,7 +39,7 @@ module diag_sizes
     ! max time series length
     integer, parameter :: SIZES_TSL = _PAR_TSL
 
-    ! machine integer switch
+    ! machine integer switch, 1 = 32bit, 2 = 64bit
     integer, parameter :: SIZES_MACH = _PAR_MACH
 
     !=================
@@ -126,7 +126,6 @@ module diag_sizes
     integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_MACH 
     integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_MACH 
     integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_MACH 
-    integer, parameter :: x2MAXCV   = 2*MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))*SIZES_MACH 
     integer, parameter :: x2RV      = 2*SIZES_LA*SIZES_MACH 
     integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_MACH 
     integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_MACH 

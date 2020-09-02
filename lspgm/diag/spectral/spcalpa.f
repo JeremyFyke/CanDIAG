@@ -1,7 +1,4 @@
-!!--- NEW: #define _PAR_2MAXC 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_2MAXCV 
-!!--- NEW: #define _PAR_2MAXCV 
       PROGRAM SPCALPA 
 C     PROGRAM SPCALPA (IN,       OUT,       OUTPUT,                     )       E2
 C    1           TAPE1=IN, TAPE2=OUT, TAPE6=OUTPUT) 
@@ -37,17 +34,18 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-C     Load diag size parameters
+      ! Load diag size parameters
       use diag_sizes
       integer, parameter :: 
      & MAXC = MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
+      integer, parameter ::
+     & MAXX = 2*MAXC*SIZES_MACH ! defined as a max buffer size for I/O 
 
       COMMON/BLANCK/G(2*MAXC)
 C 
       LOGICAL OK
       INTEGER LSR(2,_PAR_MP1)
-      COMMON/ICOM/IBUF(8),F(_PAR_2MAXCV)
-      DATA MAXX/_PAR_2MAXCV/ 
+      COMMON/ICOM/IBUF(8),F(MAXX)
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

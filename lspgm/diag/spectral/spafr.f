@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_MP1J 
 !!--- NEW: #define _PAR_MP1J 
 !!--- NEW: #define _PAR_MP1 
@@ -13,8 +12,6 @@ use diag_sizes
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define _PAR_MP1 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_2MAXCV 
-!!--- NEW: #define _PAR_2MAXCV 
       PROGRAM SPAFR 
 C     PROGRAM SPAFR (SC,      FC,      DFDY,       INPUT,      OUTPUT,  )       E2
 C    1         TAPE1=SC,TAPE2=FC,TAPE3=DFDY, TAPE5=INPUT,TAPE6=OUTPUT)
@@ -62,6 +59,14 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! Load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXC = MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
+      integer, parameter ::
+     & MAXX = 2*MAXC*SIZES_MACH ! defined as a max buffer size for I/O 
+
       COMPLEX F(_PAR_MP1J),G(_PAR_MP1J)
       COMPLEX SC,FCO,DFCO 
 C 
@@ -71,8 +76,7 @@ C
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
       COMMON/LCM/SC(_PAR_RPM),FCO(_PAR_MP1),DFCO(_PAR_MP1) 
       COMMON/LCM/ALP,DALP,EPSI
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2MAXCV) 
-      DATA MAXX/_PAR_2MAXCV/ 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,5,6)
