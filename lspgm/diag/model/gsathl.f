@@ -8,7 +8,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define _PAR_IJV 
@@ -74,21 +74,22 @@ C
       INTEGER LEV(SIZES_MAXLEV),LEVTH(SIZES_MAXLEV),KBUF(8)                         
      &        
                                                                         
-      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV),TH(SIZES_MAXLEV)                   
-     &        
+      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),
+     & B(SIZES_MAXLEV),TH(SIZES_MAXLEV)                   
       REAL TEMP(SIZES_MAXLEVP1xLONP1xLAT)                                      
 
 C     * WORKSPACE ARRAYS
 
-      REAL FSIG(SIZES_MAXLEV),THS(SIZES_MAXLEV),DFDLNTH(_PAR_LP1),DLNTH(SIZES_MAXLEV)
+      REAL FSIG(SIZES_MAXLEV),THS(SIZES_MAXLEV),
+     & DFDLNTH(SIZES_MAXLEV+1),DLNTH(SIZES_MAXLEV)
                                                                         
       COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)                                       
      &     
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)                                
      &     
                                                                         
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/             
-     &           
+      DATA MAXX/_PAR_IJV/, 
+     & MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/             
 C---------------------------------------------------------------------------------
       NFIL=6                                                            
       CALL JCLPNT(NFIL,1,2,3,4,5,6)                                     

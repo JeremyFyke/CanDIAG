@@ -75,7 +75,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
-    integer, parameter :: LP1       = SIZES_MAXLEV+1
     integer, parameter :: LM1       = SIZES_MAXLEV-1
     integer, parameter :: LP2       = SIZES_MAXLEV+2
     integer, parameter :: LM3       = SIZES_MAXLEV-3

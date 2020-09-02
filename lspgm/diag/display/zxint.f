@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -64,7 +64,7 @@ C
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV),LABEL(10)
       REAL FL(SIZES_MAXLEV)
-      REAL PR(SIZES_MAXLEV),PRH(_PAR_LP1) 
+      REAL PR(SIZES_MAXLEV),PRH(SIZES_MAXLEV+1) 
       REAL F(SIZES_BLAT),G(SIZES_BLAT)
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
      & RAD(SIZES_BLAT)

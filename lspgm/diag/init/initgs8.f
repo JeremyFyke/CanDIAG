@@ -19,7 +19,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
@@ -89,7 +89,7 @@ C
   
       REAL AG(SIZES_MAXLEV), BG(SIZES_MAXLEV), AH(SIZES_MAXLEV), BH(SIZES_MAXLEV), SG(SIZES_MAXLEV)
       REAL SH(SIZES_MAXLEV), PR(SIZES_MAXLEV), SIG(SIZES_MAXLEV), PRLOG(SIZES_MAXLEV) 
-      REAL FPCOL(SIZES_MAXLEV), DFDLNP(_PAR_LP1), DLNP(SIZES_MAXLEV) 
+      REAL FPCOL(SIZES_MAXLEV), DFDLNP(SIZES_MAXLEV+1), DLNP(SIZES_MAXLEV) 
   
       DATA IJ/_PAR_IJV/, IJK/SIZES_MAXLEVxLONP1xLAT/, MAXLEV/SIZES_MAXLEV/
 C-----------------------------------------------------------------------

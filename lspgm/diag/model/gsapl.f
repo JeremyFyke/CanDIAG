@@ -6,7 +6,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -67,14 +67,22 @@ C
   
       INTEGER LEV(SIZES_MAXLEV),LEVP(SIZES_MAXLEV),KBUF(8)
   
-      REAL ETA  (SIZES_MAXLEV),A    (SIZES_MAXLEV),B      (SIZES_MAXLEV) 
-      REAL SIG  (SIZES_MAXLEV),FSIG (SIZES_MAXLEV),DFLNSIG(_PAR_LP1),DLNSIG (SIZES_MAXLEV)
-      REAL PR   (SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)
+      REAL ETA(SIZES_MAXLEV),
+     &     A  (SIZES_MAXLEV),
+     &     B  (SIZES_MAXLEV) 
+      REAL SIG (SIZES_MAXLEV),
+     &     FSIG(SIZES_MAXLEV),
+     &  DFLNSIG(SIZES_MAXLEV+1),
+     &   DLNSIG(SIZES_MAXLEV)
+      REAL PR(SIZES_MAXLEV),
+     &     PRLOG(SIZES_MAXLEV)
   
       COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)
       COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
   
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/
+      DATA MAXX/_PAR_IJV/, 
+     & MAXL/SIZES_MAXLEVP1xLONP1xLAT/, 
+     & MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=5
       CALL JCLPNT(NFIL,1,2,3,5,6) 

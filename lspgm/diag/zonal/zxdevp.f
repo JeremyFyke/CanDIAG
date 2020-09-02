@@ -3,7 +3,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define _PAR_XIJ 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_XIJV 
@@ -45,7 +45,7 @@ C
 C 
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
-      REAL PR(SIZES_MAXLEV),PRH(_PAR_LP1) 
+      REAL PR(SIZES_MAXLEV),PRH(SIZES_MAXLEV+1) 
       REAL G(_PAR_XIJ) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_XIJV) 
 C 

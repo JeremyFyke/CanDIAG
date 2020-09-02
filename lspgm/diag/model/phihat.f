@@ -1,7 +1,7 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -42,9 +42,9 @@ C
      +INTEGER (I-N)
       LOGICAL OK
 
-      INTEGER LG(_PAR_LP1), LH(SIZES_MAXLEV)
+      INTEGER LG(SIZES_MAXLEV+1), LH(SIZES_MAXLEV)
 
-      REAL    SG(_PAR_LP1), SH(SIZES_MAXLEV)                         
+      REAL    SG(SIZES_MAXLEV+1), SH(SIZES_MAXLEV)                         
 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)

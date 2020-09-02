@@ -1,19 +1,19 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
+!!--- NEW: #define SIZES_MAXLEV+1 
+!!--- NEW: #define SIZES_MAXLEV+1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_LP1 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
+!!--- NEW: #define SIZES_MAXLEV+1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LP1 
+!!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define _PAR_LP2 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -75,14 +75,15 @@ C
      +INTEGER (I-N)
       LOGICAL OK
   
-      INTEGER LH(_PAR_LP1),LP(_PAR_LP1) 
+      INTEGER LH(SIZES_MAXLEV+1),LP(SIZES_MAXLEV+1) 
   
-      REAL AG   (_PAR_LP1),BG   (_PAR_LP1),AH    (SIZES_MAXLEV),BH     (SIZES_MAXLEV
-     & )  
-      REAL SG   (SIZES_MAXLEV),SH   (SIZES_MAXLEV),SGB   (SIZES_MAXLEV),SHT    (_PAR_LP1) 
-      REAL SIG  (_PAR_LP1),FSIG (_PAR_LP1),PR    (SIZES_MAXLEV),PRLOG  (SIZES_MAXLEV
-     & )  
-      REAL DLNSIG(_PAR_LP1),DFLNSIG(_PAR_LP2) 
+      REAL AG(SIZES_MAXLEV+1),BG(SIZES_MAXLEV+1),
+     & AH(SIZES_MAXLEV),BH(SIZES_MAXLEV)  
+      REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),
+     & SGB(SIZES_MAXLEV),SHT(SIZES_MAXLEV+1) 
+      REAL SIG(SIZES_MAXLEV+1),FSIG(SIZES_MAXLEV+1),
+     & PR(SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)  
+      REAL DLNSIG(SIZES_MAXLEV+1),DFLNSIG(_PAR_LP2) 
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
@@ -91,7 +92,9 @@ C
   
       DATA GZUP /-6.8E04/ 
       DATA RGAS /   287.04/ 
-      DATA MAXX  /  _PAR_IJV/,  MAXL /SIZES_MAXLEVP1xLONP1xLAT/,  MAXLEV /SIZES_MAXLEV/
+      DATA MAXX  /  _PAR_IJV/,  
+     & MAXL /SIZES_MAXLEVP1xLONP1xLAT/,  
+     & MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7
       CALL JCLPNT(NFIL, 11,12,13, 14,15, 5,6) 
