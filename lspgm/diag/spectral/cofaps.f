@@ -1,10 +1,9 @@
-use diag_sizes
 !!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_2MP1 
+!!--- NEW: #define 2*(SIZES_LMTP1+1) 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM COFAPS
@@ -83,13 +82,18 @@ C--------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX SP
-      COMMON/BLANCK/SP(int((SIZES_LONP1xLAT + 1)/2.e0)),PS(SIZES_LONP1xLAT)
+      COMMON/BLANCK/SP(int((SIZES_LONP1xLAT + 1)/2.e0)),
+     & PS(SIZES_LONP1xLAT)
 C
       LOGICAL OK, EX, STAT
       INTEGER LSR(2,SIZES_LMTP1+1)
       REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
-      REAL WRKL(_PAR_2MP1)
+      REAL WRKL(2*(SIZES_LMTP1+1))
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       DATA MAXX/_PAR_IJV/
 C---------------------------------------------------------------------
