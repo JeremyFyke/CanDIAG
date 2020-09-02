@@ -1,6 +1,6 @@
-!!--- NEW: #define _PAR_MP1J 
-!!--- NEW: #define _PAR_MP1J 
-!!--- NEW: #define _PAR_MP1J 
+!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
+!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
+!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
 !!--- NEW: #define _PAR_2MP1JV 
 !!--- NEW: #define _PAR_2MP1JV 
       PROGRAM FRCOV 
@@ -37,8 +37,13 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX F,G,H 
-      COMMON/BLANCK/F(_PAR_MP1J),G(_PAR_MP1J),H(_PAR_MP1J) 
+      COMMON/BLANCK/F((SIZES_LMTP1+1)*SIZES_LAT),
+     & G((SIZES_LMTP1+1)*SIZES_LAT),H((SIZES_LMTP1+1)*SIZES_LAT) 
 C 
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2MP1JV) 

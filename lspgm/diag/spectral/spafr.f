@@ -1,5 +1,5 @@
-!!--- NEW: #define _PAR_MP1J 
-!!--- NEW: #define _PAR_MP1J 
+!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
+!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -67,7 +67,8 @@ C
       integer, parameter ::
      & MAXX = 2*MAXC*SIZES_MACH ! defined as a max buffer size for I/O 
 
-      COMPLEX F(_PAR_MP1J),G(_PAR_MP1J)
+      COMPLEX F((SIZES_LMTP1+1)*SIZES_LAT),
+     & G((SIZES_LMTP1+1)*SIZES_LAT)
       COMPLEX SC,FCO,DFCO 
 C 
       LOGICAL OK

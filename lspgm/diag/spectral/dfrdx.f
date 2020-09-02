@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_MP1J 
+use diag_sizes
+!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
 !!--- NEW: #define _PAR_2MP1JV 
 !!--- NEW: #define _PAR_2MP1JV 
       PROGRAM DFRDX 
@@ -30,7 +31,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX F 
-      COMMON/BLANCK/F(_PAR_MP1J) 
+      COMMON/BLANCK/F((SIZES_LMTP1+1)*SIZES_LAT) 
 C 
       COMPLEX A 
       LOGICAL OK
