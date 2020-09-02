@@ -76,7 +76,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
 
-    integer, parameter :: x2MM      = 2*SIZES_LMTP1*SIZES_LMTP1
     integer, parameter :: MP1       = SIZES_LMTP1+1 
     integer, parameter :: x2MP1     = 2*(SIZES_LMTP1+1)
     integer, parameter :: NLMNLM    = SIZES_NLM*SIZES_NLM
