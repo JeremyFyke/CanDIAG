@@ -3,11 +3,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_X50L 
-!!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define _PAR_MP1 
-!!--- NEW: #define _PAR_X50L 
-!!--- NEW: #define _PAR_X50L 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
@@ -24,7 +20,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_X50L 
       PROGRAM ICNTRLA
 C     PROGRAM ICNTRLA (GPINIT,  LLPHYS,  SPPHIS,      ICTL,      INPUT,         I2
 C    1                                                          OUTPUT, )       I2
@@ -127,12 +122,18 @@ C     LEAST 50.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+C     Load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXLEV = MAX(50,SIZES_MAXLEV)
+      DATA MAXX/_PAR_BIJV/
+
       LOGICAL OK
       CHARACTER*4 STRING
 
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
-      REAL SG(_PAR_X50L),SH(_PAR_X50L)
-      INTEGER LSR(2,_PAR_MP1), LG(_PAR_X50L), LH(_PAR_X50L)
+      REAL SG(MAXLEV),SH(MAXLEV)
+      INTEGER LSR(2,_PAR_MP1), LG(MAXLEV), LH(MAXLEV)
 
       REAL LLGC
       COMPLEX SP
@@ -165,7 +166,6 @@ C
       REAL VAL(NLG), DIST(NLG)
       INTEGER LOCAT(NLG), IVAL(NLG), LOCFST(NLG), NMAX(NLG)
 
-      DATA MAXX/_PAR_BIJV/, MAXLEV/_PAR_X50L/
 C----------------------------------------------------------------------
       NFIL=6
       CALL JCLPNT (NFIL,1,2,3,99,5,6)
