@@ -1,7 +1,7 @@
 !!--- NEW: #define _PAR_2RPM2MP1 
 !!--- NEW: #define _PAR_RPM 
 !!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define _PAR_6MP1 
+!!--- NEW: #define 6*(SIZES_LMTP1+1) 
 !!--- NEW: #define _PAR_RP2MP1 
 !!--- NEW: #define _PAR_RP2MP1 
 !!--- NEW: #define _PAR_RP2MP1 
@@ -83,7 +83,7 @@ C
      & /_PAR_2RPMV,SIZES_LONP2,_PAR_2RPM2MP1/ 
 
       COMPLEX SP(_PAR_2RPM2MP1),F(_PAR_RPM) 
-      DIMENSION SLICE(SIZES_LONP2,_PAR_6MP1) 
+      DIMENSION SLICE(SIZES_LONP2,6*(SIZES_LMTP1+1)) 
       REAL*8 ALP(_PAR_RP2MP1),DALP(_PAR_RP2MP1),
      & EPSI(_PAR_RP2MP1)
       REAL*8 S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),
