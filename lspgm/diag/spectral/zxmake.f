@@ -1,6 +1,3 @@
-use diag_sizes
-!!--- NEW: #define _PAR_MP1JL 
-!!--- NEW: #define _PAR_XIJ 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_2MP1JV 
 !!--- NEW: #define _PAR_2MP1JV 
@@ -37,12 +34,18 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX F 
       LOGICAL OK
-      COMMON/LCM/F(_PAR_MP1JL),G(_PAR_XIJ)
+      COMMON/LCM/F((SIZES_LMTP1+1)*SIZES_LAT*SIZES_MAXLEV),
+     & G(SIZES_MAXLONP1LAT)
       DIMENSION LEV(SIZES_MAXLEV)
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2MP1JV) 
-      DATA MAXX,MAX2,MAXL/_PAR_2MP1JV,_PAR_XIJ,SIZES_MAXLEV/ 
+      DATA MAXX,MAX2,MAXL
+     & /_PAR_2MP1JV,_PAR_XIJ,SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)
