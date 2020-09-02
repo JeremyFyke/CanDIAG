@@ -35,8 +35,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_LONP1 
-!!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_LP2 
+!!--- NEW: #define SIZES_MAXLEV+2 
+!!--- NEW: #define SIZES_MAXLEV+2 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1 
@@ -266,7 +266,7 @@ C     * VECTORS OR GRID SLICE FIELDS.
      & CG(SIZES_LONP1,2,SIZES_MAXLEV+1), 
      & DSHJ(SIZES_LONP1,SIZES_MAXLEV),
      & TAC(SIZES_LONP1,SIZES_MAXLEV+1),
-     & CMTX(SIZES_LONP1,_PAR_LP2,_PAR_LP2),
+     & CMTX(SIZES_LONP1,SIZES_MAXLEV+2,SIZES_MAXLEV+2),
      & SHJ(SIZES_LONP1,SIZES_MAXLEV),
      & SHTJ(SIZES_LONP1,SIZES_MAXLEV+1),
      & SHXKJ(SIZES_LONP1,SIZES_MAXLEV)

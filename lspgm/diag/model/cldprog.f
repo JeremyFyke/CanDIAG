@@ -28,10 +28,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_LONP1 
-!!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_LP2 
-!!--- NEW: #define _PAR_LP2 
+!!--- NEW: #define SIZES_MAXLEV+2 
+!!--- NEW: #define SIZES_MAXLEV+2 
+!!--- NEW: #define SIZES_MAXLEV+2 
+!!--- NEW: #define SIZES_MAXLEV+2 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1 
@@ -63,7 +63,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define _PAR_LP2 
+!!--- NEW: #define SIZES_MAXLEV+2 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
@@ -182,8 +182,8 @@ C     * VECTORS OR GRID SLICE FIELDS.
      & Q(SIZES_LONP1,SIZES_MAXLEV+1),
      & H(SIZES_LONP1,SIZES_MAXLEV+1),
      & TAC(SIZES_LONP1,SIZES_MAXLEV+1),
-     & CMTX(SIZES_LONP1,_PAR_LP2,_PAR_LP2),
-     & CZON(_PAR_LP2,_PAR_LP2),
+     & CMTX(SIZES_LONP1,SIZES_MAXLEV+2,SIZES_MAXLEV+2),
+     & CZON(SIZES_MAXLEV+2,SIZES_MAXLEV+2),
      & SHJ(SIZES_LONP1,SIZES_MAXLEV),
      & SHTJ(SIZES_LONP1,SIZES_MAXLEV+1)  
   
@@ -207,7 +207,8 @@ C     * THE FOLLOWING ARE WORK ARRAYS FOR SUBROUTINE CLOUDS3.
      & CVEC(SIZES_LONP1),HVEC(SIZES_LONP1),
      & DMIN(SIZES_LONP1), DMAX(SIZES_LONP1),
      & HAVE(SIZES_MAXLEV+1),TAVE(SIZES_MAXLEV+1),
-     & DLGSIG(_PAR_LP2), CREF(SIZES_LONP1),EREF(SIZES_LONP1),
+     & DLGSIG(SIZES_MAXLEV+2), 
+     & CREF(SIZES_LONP1),EREF(SIZES_LONP1),
      & EST(SIZES_LONP1),HT(SIZES_LONP1),ALWC(SIZES_LONP1), 
      & XLENGTH(SIZES_LONP1),H0(SIZES_LONP1),E(SIZES_LONP1),
      & ZRDM(SIZES_LONP1)

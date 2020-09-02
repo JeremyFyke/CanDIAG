@@ -12,7 +12,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define _PAR_LP2 
+!!--- NEW: #define SIZES_MAXLEV+2 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
@@ -92,7 +92,7 @@ C
       REAL SG(SIZES_MAXLEV+1),SH(SIZES_MAXLEV),
      & PR(SIZES_MAXLEV),PRLOG(SIZES_MAXLEV) 
       REAL SIG(SIZES_MAXLEV+1),FSIG(SIZES_MAXLEV+1),
-     & DLNSIG(SIZES_MAXLEV+1),DFLNSIG(_PAR_LP2)  
+     & DLNSIG(SIZES_MAXLEV+1),DFLNSIG(SIZES_MAXLEV+2)  
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
