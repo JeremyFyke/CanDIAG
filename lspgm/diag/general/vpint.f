@@ -2,7 +2,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define _PAR_PLP1 
+!!--- NEW: #define SIZES_PLEV+1 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -41,7 +41,7 @@ C
   
       LOGICAL OK,SPEC 
       INTEGER LEV(SIZES_PLEV) 
-      REAL PRH(_PAR_PLP1),PR(SIZES_PLEV)
+      REAL PRH(SIZES_PLEV+1),PR(SIZES_PLEV)
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
       DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/

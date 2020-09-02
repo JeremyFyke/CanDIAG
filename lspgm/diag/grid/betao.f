@@ -6,11 +6,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define _PAR_PLP1 
-!!--- NEW: #define _PAR_PLP1 
-!!--- NEW: #define _PAR_PLP1 
-!!--- NEW: #define _PAR_PLP1 
-!!--- NEW: #define _PAR_PLP1 
+!!--- NEW: #define SIZES_PLEV+1 
+!!--- NEW: #define SIZES_PLEV+1 
+!!--- NEW: #define SIZES_PLEV+1 
+!!--- NEW: #define SIZES_PLEV+1 
+!!--- NEW: #define SIZES_PLEV+1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_PLEV 
@@ -49,13 +49,14 @@ C-------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/PHIS(SIZES_LONP1xLAT),PHIM(SIZES_LONP1xLAT),PHI(SIZES_LONP1xLAT),
-     1              BETAM(SIZES_LONP1xLAT),BETA(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT)
+      COMMON/BLANCK/PHIS(SIZES_LONP1xLAT),PHIM(SIZES_LONP1xLAT),
+     & PHI(SIZES_LONP1xLAT),BETAM(SIZES_LONP1xLAT),
+     & BETA(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT)
   
       LOGICAL OK,SPEC 
       INTEGER LEV(SIZES_PLEV) 
-      REAL PRH(_PAR_PLP1),P(_PAR_PLP1),A(_PAR_PLP1),DP(_PAR_PLP1),DA(_PA
-     & R_PLP1) 
+      REAL PRH(SIZES_PLEV+1),P(SIZES_PLEV+1),A(SIZES_PLEV+1),
+     & DP(SIZES_PLEV+1),DA(SIZES_PLEV+1) 
   
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
       DATA MAXX/_PAR_IJV/
