@@ -1,4 +1,3 @@
-!!--- NEW: #define _PAR_MAXC 
 !!--- NEW: #define _PAR_2MAXCV 
 !!--- NEW: #define _PAR_2MAXCV 
       PROGRAM SPAMP 
@@ -29,12 +28,17 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      use diag_sizes
+      integer, parameter :: 
+     & MAXC=MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
+      DATA MAXX/_PAR_2MAXCV/ 
+
       COMPLEX A 
-      COMMON/BLANCK/A(_PAR_MAXC) 
+      COMMON/BLANCK/A(MAXC) 
   
       LOGICAL OK,SPEC 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2MAXCV) 
-      DATA MAXX/_PAR_2MAXCV/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)
