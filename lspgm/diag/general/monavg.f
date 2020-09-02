@@ -1,12 +1,12 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
       PROGRAM MONAVG
 C     PROGRAM MONAVG(XIN,       XOUT,       INPUT,       OUTPUT,        )       C2
 C    1         TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -40,14 +40,14 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      REAL A(_PAR_LBIJ),B(SIZES_BLONP1xBLAT)
+      REAL A(SIZES_MAXLEVxBLONP1xBLAT),B(SIZES_BLONP1xBLAT)
       CHARACTER*10 DATEFMT
 C
       LOGICAL OK,SPEC
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       INTEGER LEV(SIZES_MAXLEV)
       DATA MAXX,MAXL,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,SIZES_BLONP1xBLAT/
-      DATA MAXG/_PAR_LBIJ/
+      DATA MAXG/SIZES_MAXLEVxBLONP1xBLAT/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

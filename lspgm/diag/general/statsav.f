@@ -1,7 +1,7 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -12,7 +12,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM STATSAV
@@ -59,7 +59,8 @@ C
 
       IMPLICIT NONE
 
-      REAL XAVG(_PAR_LBIJ),XVAR(_PAR_LBIJ),FMSK(_PAR_LBIJ),
+      REAL XAVG(SIZES_MAXLEVxBLONP1xBLAT),XVAR(SIZES_MAXLEVxBLONP1xBLAT),
+     &     FMSK(SIZES_MAXLEVxBLONP1xBLAT),
      &     X(SIZES_BLONP1xBLAT),F(SIZES_BLONP1xBLAT),
      &     GAVG(SIZES_MAXLEV),GMSK(SIZES_MAXLEV),
      &     ZX(_PAR_LXBIBJ),ZX2(_PAR_LXBIBJ),
@@ -94,7 +95,8 @@ C     * BE PROCESSED FROM THE COMMAND LINE.
       COMMON /MACHTYP/ MACHINE,INTSIZE
 
       INTEGER MAXX,MAXG,MAXL,MAXRSZ
-      DATA MAXX,MAXG,MAXL /_PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
+      DATA MAXX,MAXG,MAXL /_PAR_BIJV,
+     & SIZES_MAXLEVxBLONP1xBLAT,SIZES_MAXLEV/
       DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
 C

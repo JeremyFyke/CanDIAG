@@ -1,10 +1,10 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
       PROGRAM ENSDEV
 C     PROGRAM ENSDEV (MERG,        AVG,       DEV,       OUTPUT,        )       C2
 C    1          TAPE1=MERG,  TAPE2=AVG, TAPE3=DEV, TAPE6=OUTPUT)
@@ -54,12 +54,12 @@ C
       INTEGER KBUF(8)
       INTEGER TIME,BASE
 C
-      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(_PAR_LBIJ)
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(SIZES_MAXLEVxBLONP1xBLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
       COMMON/MACHTYP/ MACHINE,INTSIZE
 C
-      DATA MAXX/_PAR_BIJV/,MAXLBIJ/_PAR_LBIJ/
+      DATA MAXX/_PAR_BIJV/,MAXLBIJ/SIZES_MAXLEVxBLONP1xBLAT/
 C-------------------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,3,6)

@@ -3,9 +3,9 @@ use diag_sizes
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define _PAR_8L 
       PROGRAM ENSAVG
 C     PROGRAM ENSAVG (MERG,       AVG,        OUTPUT,                   )       C2
@@ -62,10 +62,10 @@ C
 C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
-      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(_PAR_LBIJ)
+      COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(SIZES_MAXLEVxBLONP1xBLAT)
 C
       DATA MAXX/_PAR_BIJV/
-      DATA MAXLBIJ/_PAR_LBIJ/,MAX8L/_PAR_8L/ 
+      DATA MAXLBIJ/SIZES_MAXLEVxBLONP1xBLAT/,MAX8L/_PAR_8L/ 
 
 C-------------------------------------------------------------------------------
       NF=3

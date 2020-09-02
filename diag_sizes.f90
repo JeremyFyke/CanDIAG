@@ -71,9 +71,9 @@ module diag_sizes
     integer, parameter :: SIZES_MAXLEVP1xLONP1xLAT  = (SIZES_MAXLEV + 1)*SIZES_LONP1xLAT
     integer, parameter :: SIZES_MAXLONP1LAT         = MAX(SIZES_LONP1,SIZES_LAT)
 
-    integer, parameter :: SIZES_BLONP1xBLAT     = SIZES_BLONP1*SIZES_BLAT
-    integer, parameter :: SIZES_MAXBLONP1BLAT   = MAX(SIZES_BLONP1,SIZES_BLAT)
-    integer, parameter :: LBIJ      = SIZES_MAXLEV*SIZES_BLONP1xBLAT
+    integer, parameter :: SIZES_BLONP1xBLAT         = SIZES_BLONP1*SIZES_BLAT
+    integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
+    integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
     integer, parameter :: LXBIBJ    = SIZES_MAXLEV*SIZES_MAXBLONP1BLAT
     integer, parameter :: L2RAIP1J  = SIZES_MAXLEV*(2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)
 

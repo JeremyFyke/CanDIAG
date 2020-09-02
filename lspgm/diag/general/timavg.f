@@ -1,12 +1,12 @@
 use diag_sizes
-!!--- NEW: #define _PAR_LBIJ 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM TIMAVG
@@ -74,8 +74,9 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/AVG(_PAR_LBIJ),VAR(_PAR_LBIJ),
-     +              X(SIZES_BLONP1xBLAT),GAVG(SIZES_MAXLEV)
+      COMMON/BLANCK/AVG(SIZES_MAXLEVxBLONP1xBLAT),
+     &              VAR(SIZES_MAXLEVxBLONP1xBLAT),
+     &              X(SIZES_BLONP1xBLAT),GAVG(SIZES_MAXLEV)
 
       LOGICAL OK,SPEC,TIMDEV,TIMVAR
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
@@ -86,7 +87,8 @@ C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      DATA MAXX,MAXG,MAXL / _PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
+      DATA MAXX,MAXG,MAXL / _PAR_BIJV,
+     & SIZES_MAXLEVxBLONP1xBLAT,SIZES_MAXLEV/
       DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
       NF=16

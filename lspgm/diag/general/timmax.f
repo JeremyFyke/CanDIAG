@@ -1,10 +1,10 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_LBIJ 
+!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 C     PROGRAM TIMMAX (X1,       MAX,                                            C2
@@ -47,7 +47,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
-      COMMON/BLANCK/X(SIZES_BLONP1xBLAT),Y(_PAR_LBIJ)
+      COMMON/BLANCK/X(SIZES_BLONP1xBLAT),Y(SIZES_MAXLEVxBLONP1xBLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
@@ -55,7 +55,8 @@ C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      DATA MAXX,MAXG,MAXL / _PAR_BIJV,_PAR_LBIJ,SIZES_MAXLEV/
+      DATA MAXX,MAXG,MAXL / _PAR_BIJV,
+     & SIZES_MAXLEVxBLONP1xBLAT,SIZES_MAXLEV/
       DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C---------------------------------------------------------------------
       NF=14
