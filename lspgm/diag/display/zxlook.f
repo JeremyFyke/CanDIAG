@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV-3 
@@ -6,8 +5,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_X33L 
-!!--- NEW: #define _PAR_X33L 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -21,7 +18,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_X33L 
 !!--- NEW: #define SIZES_BLAT 
       PROGRAM ZXLOOK
 C     PROGRAM ZXLOOK (INZX,       INPUT,       OUTPUT,                  )       A2
@@ -87,12 +83,19 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+C     Load diag size values
+      use diag_sizes
+      integer, parameter :: MAXLX = MAX(33,SIZES_MAXLEV)
+      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, 
+     & MAXJ/SIZES_BLAT/
+
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV),IPR(SIZES_MAXLEV) 
       CHARACTER*8 LABEL(10)
       REAL DEN(4,SIZES_MAXLEV-3),ANG(SIZES_BLAT) 
       REAL PR(SIZES_MAXLEV),Y(SIZES_MAXLEV),F(SIZES_BLAT)
-      REAL PRX(_PAR_X33L),YX(_PAR_X33L) 
+      REAL PRX(MAXLX),YX(MAXLX) 
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
      & WOSSL(SIZES_BLAT), RAD(SIZES_BLAT)
 C 
@@ -101,8 +104,6 @@ C
       COMMON/BLANCK/GX(SIZES_BLAT,SIZES_MAXLEV),
      & XS(SIZES_MAXLEV,SIZES_BLAT),FXS(SIZES_BLONP1xBLAT)
 C 
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXLX/_PAR_X33L/, 
-     & MAXJ/SIZES_BLAT/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)
