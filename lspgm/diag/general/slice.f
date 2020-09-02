@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_XBIBJ 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -45,7 +45,7 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/ZM(_PAR_XBIBJ),F(SIZES_BLONP1xBLAT)
+      COMMON/BLANCK/ZM(SIZES_MAXBLONP1BLAT),F(SIZES_BLONP1xBLAT)
   
       LOGICAL OK
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_BIJV)

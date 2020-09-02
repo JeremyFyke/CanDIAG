@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_XBIBJ 
+use diag_sizes
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define _PAR_XBIBJV 
 !!--- NEW: #define _PAR_XBIBJV 
       PROGRAM BUDPLT6
@@ -117,7 +118,7 @@ C
 C
 C     * Define variables of the 21-word binary data and 8-word labels.
 C
-      COMMON/F/F(_PAR_XBIBJ)
+      COMMON/F/F(SIZES_MAXBLONP1BLAT)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_XBIBJV)
 C
 C     * Store data, position and title.

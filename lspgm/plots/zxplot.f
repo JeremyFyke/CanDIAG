@@ -1,17 +1,17 @@
 use diag_sizes
-!!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_XBIBJ 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XBIBJ 
-!!--- NEW: #define _PAR_XBIBJ 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXLEV 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define _PAR_LXBIBJV 
 !!--- NEW: #define _PAR_LXBIBJV 
 !!--- NEW: #define SIZES_BLAT 
@@ -19,11 +19,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_XBIBJ 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XBIBJ 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XBIBJ 
+!!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_LXBIBJV 
       PROGRAM ZXPLOT
@@ -488,7 +488,7 @@ C* LABEL LOWER/UPPER X-AXIS WITH 1 AND 32; LOG10  SPECTRUM VS WAVENUMBER N      
 C*                1.       32.        0.        0.    0    1                    A5
 C-----------------------------------------------------------------------------
 C
-      PARAMETER (LXPNLTP=_PAR_XBIBJ*_PAR_XBIBJ)
+      PARAMETER (LXPNLTP=SIZES_MAXBLONP1BLAT*SIZES_MAXBLONP1BLAT)
       LOGICAL OK,REW,SECOND,SUBAREA,LOVRLY,LLFLD,SHFT,LEAD,TRAIL
       LOGICAL LGND,CONT1,SHAD1,BOXSHD1,BOXDRW1,CLRPLT,PATPLT,NZERO1
       LOGICAL CONT2,SHAD2,BOXSHD2,BOXDRW2,NZERO2
@@ -502,10 +502,12 @@ C
       INTEGER MAJLW,MINLW,LOWMKR,HIMKR,INZERO 
       INTEGER IPAT(28), ITSIZ, ISIZ, IHGT
       INTEGER ISHADSPVAL,IREV
-      REAL PRX(_PAR_XBIBJ),VX(_PAR_XBIBJ),WX(_PAR_XBIBJ),YX(_PAR_XBIBJ)
-      REAL DEN(4,17),PR(SIZES_MAXLEV),V(SIZES_MAXLEV),W(SIZES_MAXLEV),Y(SIZES_MAXLEV)
+      REAL PRX(SIZES_MAXBLONP1BLAT),VX(SIZES_MAXBLONP1BLAT),
+     &     WX(SIZES_MAXBLONP1BLAT),YX(SIZES_MAXBLONP1BLAT)
+      REAL DEN(4,17),PR(SIZES_MAXLEV),V(SIZES_MAXLEV),
+     &     W(SIZES_MAXLEV),Y(SIZES_MAXLEV)
       REAL ZLEV(28),SPV(2),OLDY
-      REAL SLATP(_PAR_XBIBJ),SLAT(_PAR_XBIBJ)
+      REAL SLATP(SIZES_MAXBLONP1BLAT),SLAT(SIZES_MAXBLONP1BLAT)
       REAL HSVV(3, 16)
       REAL CHRATIO
       REAL SPVAL
@@ -582,10 +584,11 @@ C     * ITYPE is used by all plotting programs.
 C     COMMON /BLANCK/ XS($XBIBJ$,$L$),FXS($LXBIBJ$),F($LXBIBJ$),
 C    1                ZXV($LXBIBJ$),ZXW($LXBIBJ$)
 C     COMMON /WINDS/ VS($XBIBJ$,$L$),WS($XBIBJ$,$L$),VXS($LXBIBJ$),WXS($LXBIBJ$)
-      COMMON /BLANCK/ XS(_PAR_XBIBJ,SIZES_MAXLEV),FXS(LXPNLTP),F(LXPNLTP),
+      COMMON /BLANCK/ XS(SIZES_MAXBLONP1BLAT,SIZES_MAXLEV),FXS(LXPNLTP),F(LXPNLTP),
      1                ZXV(LXPNLTP),ZXW(LXPNLTP)
-      COMMON /WINDS/ VS(_PAR_XBIBJ,SIZES_MAXLEV),WS(_PAR_XBIBJ,SIZES_MAXLEV),
-     1               VXS(LXPNLTP),WXS(LXPNLTP)
+      COMMON /WINDS/ VS(SIZES_MAXBLONP1BLAT,SIZES_MAXLEV),
+     &               WS(SIZES_MAXBLONP1BLAT,SIZES_MAXLEV),
+     &               VXS(LXPNLTP),WXS(LXPNLTP)
       COMMON /CONCCC/MAJLW,MINLW,LOWMKR,HIMKR,INZERO
 C--------------------------------------------------------------------
 C     DASHLINE Common Block
