@@ -1,7 +1,7 @@
 !!--- NEW: #define 2*(SIZES_LMTP1**2) 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_NLMNLM 
-!!--- NEW: #define _PAR_NLMNLM 
+!!--- NEW: #define SIZES_NLM**2 
+!!--- NEW: #define SIZES_NLM**2 
 !!--- NEW: #define 2*(SIZES_LMTP1**2) 
 !!--- NEW: #define SIZES_NLM 
 !!--- NEW: #define 2*(SIZES_LMTP1**2) 
@@ -164,7 +164,7 @@ C
      use diag_sizes
 
       DIMENSION BOX(2*(SIZES_LMTP1**2)),LSR(2,SIZES_LMTP1+1),
-     & BOXNEW(_PAR_NLMNLM),DUM1(_PAR_NLMNLM) 
+     & BOXNEW(SIZES_NLM**2),DUM1(SIZES_NLM**2) 
       DIMENSION DUM2(2*(SIZES_LMTP1**2)),DUM3(SIZES_NLM),
      & DUM4(2*(SIZES_LMTP1**2)), DUM5(SIZES_NLM) 
 
