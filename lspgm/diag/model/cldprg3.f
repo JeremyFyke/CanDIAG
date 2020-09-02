@@ -147,7 +147,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
-!!--- NEW: #define _PAR_LM1 
+!!--- NEW: #define SIZES_MAXLEV-1 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -333,7 +333,7 @@ C
      & IVEC3(SIZES_LONP1),IVEC4(SIZES_LONP1),
      & IVEC5(SIZES_LONP1)
   
-      REAL VECST(SIZES_LONP1,_PAR_LM1,6) 
+      REAL VECST(SIZES_LONP1,SIZES_MAXLEV-1,6) 
 C 
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
       COMMON/JCOM/ JBUF(8),JDAT(_PAR_IJV) 
