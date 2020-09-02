@@ -1,6 +1,5 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_2MP1J 
+!!--- NEW: #define 2*(SIZES_LMTP1+1)*SIZES_LAT 
 !!--- NEW: #define 3*(SIZES_BLONP1+3) 
 !!--- NEW: #define _PAR_BIJV 
 !!--- NEW: #define _PAR_BIJV 
@@ -47,7 +46,12 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/GG(SIZES_BLONP1xBLAT),FC(_PAR_2MP1J) 
+
+      ! load diag size parameters
+      use diag_sizes
+
+      COMMON/BLANCK/GG(SIZES_BLONP1xBLAT),
+     & FC(2*(SIZES_LMTP1+1)*SIZES_LAT) 
 C 
       LOGICAL OK
       REAL WRKS(3*(SIZES_BLONP1+3))
