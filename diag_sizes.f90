@@ -58,15 +58,15 @@ module diag_sizes
     ! CSS NOTE: try to replace all variables that have _NUMBER
     !   - These are mostly taken directly from calculations done in pgmparm and dimgt
 
-    integer, parameter :: SIZES_MAXLEV 	= max(SIZES_ILEV, SIZES_PLEV)
-    integer, parameter :: SIZES_LONP1  	= SIZES_LON + 1
-    integer, parameter :: SIZES_LMTP1  	= SIZES_LMT + 1
-    integer, parameter :: SIZES_LRTP1  	= SIZES_LRT + 1
-    integer, parameter :: SIZES_NLM    	= 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
-    integer, parameter :: SIZES_BLONP1 	= SIZES_BLON + 1
-    integer, parameter :: SIZES_LONP2	= SIZES_LON + 2
+    integer, parameter :: SIZES_MAXLEV  = max(SIZES_ILEV, SIZES_PLEV)
+    integer, parameter :: SIZES_LONP1   = SIZES_LON + 1
+    integer, parameter :: SIZES_LMTP1   = SIZES_LMT + 1
+    integer, parameter :: SIZES_LRTP1   = SIZES_LRT + 1
+    integer, parameter :: SIZES_NLM     = 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
+    integer, parameter :: SIZES_BLONP1  = SIZES_BLON + 1
+    integer, parameter :: SIZES_LONP2   = SIZES_LON + 2
     
-    integer, parameter :: SIZES_LONP1xLAT 			= SIZES_LONP1*SIZES_LAT
+    integer, parameter :: SIZES_LONP1xLAT           = SIZES_LONP1*SIZES_LAT
     integer, parameter :: SIZES_MAXLEVxLONP1xLAT    = SIZES_MAXLEV*SIZES_LONP1xLAT
     integer, parameter :: SIZES_MAXLEVP1xLONP1xLAT  = (SIZES_MAXLEV + 1)*SIZES_LONP1xLAT
     integer, parameter :: SIZES_MAXLONP1LAT         = MAX(SIZES_LONP1,SIZES_LAT)
@@ -75,7 +75,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
-    integer, parameter :: x2MAXC    = 2*MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
 
     integer, parameter :: x2MM      = 2*SIZES_LMTP1*SIZES_LMTP1
     integer, parameter :: MP1       = SIZES_LMTP1+1 

@@ -36,7 +36,13 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/G(_PAR_2MAXC)
+
+C     Load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXC = MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
+
+      COMMON/BLANCK/G(2*MAXC)
 C 
       LOGICAL OK
       INTEGER LSR(2,_PAR_MP1)
