@@ -76,9 +76,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
 
-    ! work array size
-    integer, parameter :: WRKS      = max((SIZES_LONP1+3)*SIZES_MAXLEV+64*(SIZES_LONP1+1),2*SIZES_LA)
-
     ! I/O buffers
     integer, parameter :: JV        = SIZES_LAT*SIZES_MACH
     integer, parameter :: IJV       = SIZES_LONP1*JV
