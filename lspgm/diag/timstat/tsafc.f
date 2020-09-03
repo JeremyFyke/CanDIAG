@@ -1,11 +1,8 @@
-use diag_sizes
-!!--- NEW: #define _PAR_6TSL 
 !!--- NEW: #define _PAR_6TSLP18 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_6TSL 
       PROGRAM TSAFC
 C     PROGRAM TSAFC (TSER,       FCOEFS,       INPUT,       OUTPUT,     )       H2
 C    1         TAPE1=TSER, TAPE2=FCOEFS, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -77,13 +74,18 @@ C
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION X(_PAR_6TSL),IX(512),WORK(_PAR_6TSLP18),
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXW = 6*SIZES_TSL
+      DATA      MAXX/_PAR_TSLV/,MAXL/SIZES_TSL/,MAXS/64/,
+     &          LFAX / 6,8,5,4,3,2,1 /     
+
+      DIMENSION X(MAXW),IX(512),WORK(_PAR_6TSLP18),
      1          TRIGS(SIZES_TSL),IFAX(100),LFAX(7)
       INTEGER   ADD,BASE
       LOGICAL   OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
-      DATA      MAXX/_PAR_TSLV/,MAXL/SIZES_TSL/,MAXW/_PAR_6TSL/,MAXS/64/,
-     1          LFAX / 6,8,5,4,3,2,1 /     
 C     DATA      NFOUR/4HFOUR/,NTIME/4HTIME/,NSPEC/4HSPEC/,
 
 C     * MAXL = LONGEST TIME SERIES THAT CAN BE PROCESSED
