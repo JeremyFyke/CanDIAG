@@ -1,10 +1,8 @@
-!!--- NEW: #define _PAR_7TSL 
 !!--- NEW: #define _PAR_7TSLP1 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_7TSL 
       PROGRAM FCATS
 C     PROGRAM FCATS (FCOEFS,       TSER,       INPUT,       OUTPUT,     )       H2
 C    1         TAPE1=FCOEFS, TAPE2=TSER, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -78,15 +76,16 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: MAXW = 7*SIZES_TSL
+      DATA MAXX  /_PAR_TSLV/, MAXL /SIZES_TSL/
+     &     MAXS /64/, LFAX / 6,8,5,4,3,2,1 / 
       
-      DIMENSION X(_PAR_7TSL),IX(512),WORK(_PAR_7TSLP1),
+      DIMENSION X(MAXW),IX(512),WORK(MAXW+1),
      & TRIGS(SIZES_TSL),
      & IFAX(100),IBUF(8),IDAT(_PAR_TSLV),LFAX(7)
       INTEGER   ADD,BASE,RRR
       LOGICAL   OK
       COMMON/ICOM/IBUF,IDAT
-      DATA      MAXX  /_PAR_TSLV/, MAXL /SIZES_TSL/, MAXW /_PAR_7TSL/,
-     1          MAXS /64/, LFAX / 6,8,5,4,3,2,1 / 
 C     DATA      NFOUR/4HFOUR/,NTIME/4HTIME/
 
 C     * MAXL = LONGEST TIME SERIES THAT CAN BE PROCESSED
