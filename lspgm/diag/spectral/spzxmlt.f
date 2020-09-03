@@ -1,9 +1,7 @@
 !!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_XIJV 
       PROGRAM SPZXMLT 
 C     PROGRAM SPZXMLT (SPIN,       ZXIN,       SPOUT,       OUTPUT,     )       E2
 C    1           TAPE1=SPIN, TAPE2=ZXIN, TAPE3=SPOUT, TAPE6=OUTPUT) 
@@ -41,14 +39,16 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter ::
+     & MAXZ = max(SIZES_LONP1,SIZES_LAT)*SIZES_MACH 
+      DATA MAXX/_PAR_2RPMV/
 
       COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),
      & G(SIZES_MAXLONP1LAT)
 C 
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_XIJV) 
-      DATA MAXX/_PAR_2RPMV/, MAXZ/_PAR_XIJV/ 
+      COMMON/JCOM/JBUF(8),JDAT(MAXZ) 
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

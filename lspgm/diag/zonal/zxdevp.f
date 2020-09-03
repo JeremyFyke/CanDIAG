@@ -4,8 +4,6 @@
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define _PAR_XIJV 
-!!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
       PROGRAM ZXDEVP
@@ -43,6 +41,9 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter ::
+     & MAXX = max(SIZES_LONP1,SIZES_LAT)*SIZES_MACH 
+      DATA MAXL/SIZES_MAXLEV/, MAXJ/SIZES_MAXLONP1LAT/
 
       COMMON/XS/XA(SIZES_MAXLONP1LAT,SIZES_MAXLEV) 
 C 
@@ -50,10 +51,8 @@ C
       INTEGER LEV(SIZES_MAXLEV)
       REAL PR(SIZES_MAXLEV),PRH(SIZES_MAXLEV+1) 
       REAL G(SIZES_MAXLONP1LAT) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_XIJV) 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C 
-      DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/, 
-     & MAXJ/SIZES_MAXLONP1LAT/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)
