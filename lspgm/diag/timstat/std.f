@@ -1,8 +1,9 @@
+use diag_sizes
 !!--- NEW: #define _PAR_TSL 
 !!--- NEW: #define _PAR_TSL 
 !!--- NEW: #define _PAR_TSL 
 !!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_HTSL 
+!!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM STD 
@@ -64,7 +65,7 @@ C
   
       INTEGER  BC, CY, OPT, TYPE
       REAL TSMEAN(_PAR_TSL), TSIN  (_PAR_TSL), STDEV(_PAR_TSL),
-     1     W2STAT(_PAR_TSL), VALEUR( _PAR_HTSL) 
+     1     W2STAT(_PAR_TSL), VALEUR( int((SIZES_TSL+1)/2.E0)) 
   
       COMMON /ICOM/ IBUF(8), IDAT(_PAR_TSLV)
   

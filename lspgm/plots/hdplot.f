@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_HTSL 
+!!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM HDPLOT
@@ -89,7 +89,7 @@ C     logical unit numbers for saving card images, data, etc.
      1     LUNFIELD1=LUNOFFSET+1)
 
 C
-      COMMON/BLANCK/ F(_PAR_HTSL)
+      COMMON/BLANCK/ F(int((SIZES_TSL+1)/2.E0))
       COMPLEX F,CF
 C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
