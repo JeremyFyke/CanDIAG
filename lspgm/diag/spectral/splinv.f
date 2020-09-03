@@ -1,7 +1,7 @@
 use diag_sizes
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPLINV
@@ -37,8 +37,8 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      COMPLEX F(_PAR_RPM)
-      DIMENSION LSR(2,SIZES_LMTP1+1),SCAL(_PAR_RPM)
+      COMPLEX F(SIZES_LA+SIZES_LMTP1)
+      DIMENSION LSR(2,SIZES_LMTP1+1),SCAL(SIZES_LA+SIZES_LMTP1)
   
       COMMON /ICOM/IBUF(8),IDAT(_PAR_2RPMV) 
       DATA MAXX/_PAR_2RPMV/

@@ -11,8 +11,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -85,7 +85,7 @@ C
       COMMON /WRKSUP/WRK(SIZES_LONP1xLAT)
       COMMON /GAUSSGR/SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
      & WOSSL(SIZES_LAT), RAD(SIZES_LAT)
-      COMMON /ALPDATA/ALP(_PAR_RPM),EPSI(_PAR_RPM)
+      COMMON /ALPDATA/ALP(SIZES_LA+SIZES_LMTP1),EPSI(SIZES_LA+SIZES_LMTP1)
 C 
       REAL RLON(SIZES_BLONP1),PR(SIZES_MAXLEV) 
 C 

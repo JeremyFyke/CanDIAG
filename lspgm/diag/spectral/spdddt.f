@@ -20,7 +20,7 @@
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
       PROGRAM SPDDDT
 C     PROGRAM SPDDDT (SPU,          SPV,          SPOMEG ,       SPDIV,         E2
 C    1                SPVOR,        SPDDT,        INPUT,         OUTPUT,)       E2
@@ -92,7 +92,7 @@ C
       DATA MAXX,MAXLG,MAXSP 
      & / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
       DATA MAXL,MAXLT,MAXAM
-     & / SIZES_MAXLEV,SIZES_LAT,_PAR_RPM /
+     & / SIZES_MAXLEV,SIZES_LAT,SIZES_LA+SIZES_LMTP1 /
 C-----------------------------------------------------------------------
       NFF=8 
       CALL JCLPNT(NFF,11,12,13,14,15,16,5,6)

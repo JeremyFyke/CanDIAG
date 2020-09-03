@@ -1,6 +1,6 @@
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_NPMV 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
@@ -74,7 +74,7 @@ C
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_NPMV) 
 C 
-      COMMON/BLANCK/A(_PAR_RPM),
+      COMMON/BLANCK/A(SIZES_LA+SIZES_LMTP1),
      & B(SIZES_LRTP1+SIZES_LMTP1) 
       INTEGER LABEL(10) 
       INTEGER LSR(2,SIZES_LMTP1+1)

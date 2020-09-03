@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -34,7 +34,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX F 
-      COMMON/BLANCK/F(_PAR_RPM)
+      COMMON/BLANCK/F(SIZES_LA+SIZES_LMTP1)
 C 
       LOGICAL OK
       DIMENSION LSR(2,SIZES_LMTP1+1)

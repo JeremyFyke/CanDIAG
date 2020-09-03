@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -11,10 +10,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
@@ -123,7 +122,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-C     Load diag size parameters
+      ! Load diag size parameters
       use diag_sizes
       integer, parameter :: MAXLEV = MAX(50,SIZES_MAXLEV)
       DATA MAXX/_PAR_BIJV/
@@ -131,7 +130,8 @@ C     Load diag size parameters
       LOGICAL OK
       CHARACTER*4 STRING
 
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),
+     & WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
       REAL SG(MAXLEV),SH(MAXLEV)
       INTEGER LSR(2,SIZES_LMTP1+1), LG(MAXLEV), LH(MAXLEV)
 
@@ -142,10 +142,13 @@ C     Load diag size parameters
      & WRKL(SIZES_BLONP1+5)
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC (SIZES_BLONP1xBLAT)
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
-      COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM)
-      COMMON /ALPCOM/ DELALP(_PAR_RPM),EPSI(_PAR_RPM)
+      COMMON /ALPCOM/ 
+     & ALP(SIZES_LA+SIZES_LMTP1),DALP(SIZES_LA+SIZES_LMTP1)
+      COMMON /ALPCOM/
+     & DELALP(SIZES_LA+SIZES_LMTP1),EPSI(SIZES_LA+SIZES_LMTP1)
       COMMON /GAUS  / SL,CL,WL,WOSSL
-      COMMON /GAUS  / RAD(SIZES_BLAT),DLAT(SIZES_BLAT),DLON(SIZES_BLONP1)
+      COMMON /GAUS  / RAD(SIZES_BLAT),DLAT(SIZES_BLAT),
+     & DLON(SIZES_BLONP1)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV)
 
       PARAMETER (NLG=360,NLAT=180)

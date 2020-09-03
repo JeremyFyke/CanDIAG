@@ -4,8 +4,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -71,7 +71,7 @@ C
      +INTEGER (I-N)
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),
      & RAD(SIZES_LAT)
-      REAL*8 ALP(_PAR_RPM),EPSI(_PAR_RPM)
+      REAL*8 ALP(SIZES_LA+SIZES_LMTP1),EPSI(SIZES_LA+SIZES_LMTP1)
       COMPLEX SSTRAC
       COMMON /SPECSIG/SSTRAC(SIZES_LA) 
       COMMON /GRIDSIG/TRAC(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT) 

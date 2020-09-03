@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LRTP1 
 !!--- NEW: #define SIZES_LRTP1 
@@ -57,15 +56,19 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      DATA MAXX/_PAR_2RPMV/
+
       COMPLEX SP2 
-      COMMON/BLANCK/ SP2(_PAR_RPM) 
+      COMMON/BLANCK/ SP2(SIZES_LA+SIZES_LMTP1) 
 C 
       LOGICAL OK
       INTEGER IA(21), LSR(2,SIZES_LMTP1+1)
       REAL A(SIZES_LRTP1),PH(SIZES_LRTP1) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
   
-      DATA MAXX/_PAR_2RPMV/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPNEGM
@@ -35,7 +35,7 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       DIMENSION LSR(2,SIZES_LMTP1+1)
-      COMPLEX F(_PAR_RPM)
+      COMPLEX F(SIZES_LA+SIZES_LMTP1)
       COMMON/LCM/F
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       DATA MAXX/_PAR_2RPMV/

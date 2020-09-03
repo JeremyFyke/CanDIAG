@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+use diag_sizes
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -40,7 +41,7 @@ C
       COMPLEX F,G
 C
       LOGICAL OK,CV
-      COMMON/BLANCK/F(_PAR_RPM),G(_PAR_RPM)
+      COMMON/BLANCK/F(SIZES_LA+SIZES_LMTP1),G(SIZES_LA+SIZES_LMTP1)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       COMMON/NCOM/NBUF(8),NDAT(_PAR_2RPMV)
 

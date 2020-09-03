@@ -1,8 +1,7 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RP2M 
@@ -46,9 +45,14 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX Q,D,U,V,F 
-      COMMON/BLANCK/Q(SIZES_LA),D(SIZES_LA),U(_PAR_RPM),V(_PAR_RPM),F(SIZES_LA
-     & ) 
+      COMMON/BLANCK/Q(SIZES_LA),D(SIZES_LA),
+     & U(SIZES_LA+SIZES_LMTP1),V(SIZES_LA+SIZES_LMTP1),
+     & F(SIZES_LA) 
       LOGICAL OK
       INTEGER LSR(2,SIZES_LMTP1+1)
       REAL*8 EPSI(_PAR_RP2M)

@@ -20,7 +20,7 @@
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
       PROGRAM SPDVDT
 C     PROGRAM SPDVDT (SPU,          SPV,           SPOMEG,       SPVORT,        E2
 C    1                SPDIV,        SPDVDT,        INPUT,        OUTPUT,)       E2
@@ -74,6 +74,11 @@ C
 
       ! load diag sizes
       use diag_sizes
+      integer, parameter :: MAXAM = SIZES_LA+SIZES_LMTP1
+      DATA MAXX,MAXLG,MAXSP 
+     & / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
+      DATA MAXL,MAXLT
+     & / SIZES_MAXLEV,SIZES_LAT/
 
       COMMON/LCM/SC,SL,ALP,DALP,EPSI
       COMPLEX SC(_PAR_6RPML),
@@ -90,8 +95,6 @@ C
   
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
       LOGICAL OK
-      DATA MAXX,MAXLG,MAXSP / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
-      DATA MAXL,MAXLT,MAXAM/ SIZES_MAXLEV,SIZES_LAT,_PAR_RPM /
 C-----------------------------------------------------------------------
       NFF=8 
       CALL JCLPNT(NFF,11,12,13,14,15,16,5,6)

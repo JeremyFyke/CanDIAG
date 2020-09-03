@@ -9,7 +9,7 @@
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
 !!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LMTP1+1 
       PROGRAM SPAFR 
@@ -76,7 +76,7 @@ C
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
      & WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),EPSI(_PAR_RP2M)
-      COMMON/LCM/SC(_PAR_RPM),FCO(SIZES_LMTP1+1),DFCO(SIZES_LMTP1+1) 
+      COMMON/LCM/SC(SIZES_LA+SIZES_LMTP1),FCO(SIZES_LMTP1+1),DFCO(SIZES_LMTP1+1) 
       COMMON/LCM/ALP,DALP,EPSI
       COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------

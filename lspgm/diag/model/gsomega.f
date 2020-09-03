@@ -1,11 +1,10 @@
-use diag_sizes
 !!--- NEW: #define _PAR_R2LP1 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define 4*SIZES_MAXLEV+3 
@@ -104,6 +103,10 @@ C     * SP((1+2*ILEV)*LA),T(LA),ES(LA)
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       COMPLEX SP,T,ES 
       COMMON /SPEC/ SP(_PAR_R2LP1),T(SIZES_LA),ES(SIZES_LA)
   
@@ -111,8 +114,8 @@ C     * WORKS ARRAYS.
 C     * ALP(LA+LM),DALP(LA+LM),DELALP(LA+LM),EPSI(LA+LM), 
 C     * GGOM((ILG+1)*ILAT*ILEV) 
   
-      REAL*8 ALP(_PAR_RPM),DALP(_PAR_RPM),
-     & DELALP(_PAR_RPM),EPSI(_PAR_RPM)  
+      REAL*8 ALP(SIZES_LA+SIZES_LMTP1),DALP(SIZES_LA+SIZES_LMTP1),
+     & DELALP(SIZES_LA+SIZES_LMTP1),EPSI(SIZES_LA+SIZES_LMTP1)  
       COMMON/BLANCK/GGOM(SIZES_MAXLEVxLONP1xLAT) 
   
 C     * MULTILEVEL WORK ARRAY FOR SLICE VALUES OF PRESSG, P, C, 

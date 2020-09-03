@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -9,9 +8,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
@@ -96,13 +95,19 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! Load diag size params
+      use diag_sizes
+
       LOGICAL OK
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),
-     & RAD(SIZES_LAT) 
-      REAL*8 SL2(SIZES_LAT),CL2(SIZES_LAT),WL2(SIZES_LAT),WOSSL2(SIZES_LAT),
-     & RAD2(SIZES_LAT)  
-      REAL*8 ALP(_PAR_RPM),DALP(_PAR_RPM),EPSI(_PAR_RPM)
-      REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),TRIGS1(SIZES_MAXLONP1LAT),
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),
+     & WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
+      REAL*8 SL2(SIZES_LAT),CL2(SIZES_LAT),WL2(SIZES_LAT),
+     & WOSSL2(SIZES_LAT),RAD2(SIZES_LAT)  
+      REAL*8 ALP(SIZES_LA+SIZES_LMTP1),DALP(SIZES_LA+SIZES_LMTP1),
+     & EPSI(SIZES_LA+SIZES_LMTP1)
+      REAL SG(SIZES_MAXLEV),SH(SIZES_MAXLEV),
+     & TRIGS1(SIZES_MAXLONP1LAT),
      & TRIGS2(SIZES_MAXLONP1LAT)
       REAL WRK1(64*SIZES_LONP2),WRK2(SIZES_MAXLEV*(SIZES_LONP1+3))
       INTEGER LSR(2,SIZES_LMTP1+1),IFAX1(10),IFAX2(10)

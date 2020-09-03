@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -64,7 +64,7 @@ C
       use diag_sizes
 
       COMPLEX F 
-      COMMON/BLANCK/F(_PAR_RPM)
+      COMMON/BLANCK/F(SIZES_LA+SIZES_LMTP1)
       COMMON/LCM/EPSI,ALP
 C 
       LOGICAL OK

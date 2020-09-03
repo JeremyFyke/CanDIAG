@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -11,10 +10,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1+5 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
@@ -120,10 +119,15 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
+
       LOGICAL OK
       CHARACTER*4 STRING
   
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
+     & WOSSL(SIZES_BLAT)
       REAL SG(50),SH(50),LLGC(SIZES_BLONP1xBLAT)
       INTEGER LSR(2,SIZES_LMTP1+1), LG(50), LH(50)
   
@@ -133,10 +137,13 @@ C
      & WRKL(SIZES_BLONP1+5) 
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
-      COMMON /ALPCOM/ ALP   (_PAR_RPM),DALP(_PAR_RPM) 
-      COMMON /ALPCOM/ DELALP(_PAR_RPM),EPSI(_PAR_RPM) 
+      COMMON /ALPCOM/ ALP   (SIZES_LA+SIZES_LMTP1),
+     & DALP(SIZES_LA+SIZES_LMTP1) 
+      COMMON /ALPCOM/ DELALP(SIZES_LA+SIZES_LMTP1),
+     & EPSI(SIZES_LA+SIZES_LMTP1) 
       COMMON /GAUS  / SL,CL,WL,WOSSL
-      COMMON /GAUS  / RAD(SIZES_BLAT),ANG(SIZES_BLAT),DLON(SIZES_BLONP1)
+      COMMON /GAUS  / RAD(SIZES_BLAT),ANG(SIZES_BLAT),
+     & DLON(SIZES_BLONP1)
       COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV) 
   
       DATA MAXX/_PAR_BIJV/, MAXLEV/50/ 

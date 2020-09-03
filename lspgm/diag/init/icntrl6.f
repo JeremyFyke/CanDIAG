@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -7,8 +6,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_RL 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -108,19 +107,25 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
+
       LOGICAL OK
       CHARACTER*4 STRING
   
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),RAD(SIZES_BLAT),
-     & WOSSL(SIZES_BLAT)
-      REAL   SG(50),SH(50),LLGC(SIZES_BLONP1xBLAT),ANG(SIZES_BLAT),
-     & DLON(SIZES_BLONP1)
-      REAL*8 ALP(_PAR_RPM),EPSI(_PAR_RPM)
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
+     & RAD(SIZES_BLAT),WOSSL(SIZES_BLAT)
+      REAL   SG(50),SH(50),LLGC(SIZES_BLONP1xBLAT),
+     & ANG(SIZES_BLAT),DLON(SIZES_BLONP1)
+      REAL*8 ALP(SIZES_LA+SIZES_LMTP1),
+     & EPSI(SIZES_LA+SIZES_LMTP1)
       INTEGER LSR(2,SIZES_LMTP1+1)
   
       COMPLEX SP
-      COMMON /BLANCK/ SP  (_PAR_RL)
-      COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (SIZES_BLONP1xBLAT),
+      COMMON /BLANCK/ SP(_PAR_RL)
+      COMMON /BLANCK/ GG(SIZES_LONP1xLAT),
+     & GLL(SIZES_BLONP1xBLAT),
      & WRKL(SIZES_BLONP1+5) 
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
