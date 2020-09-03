@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -52,6 +51,11 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+      
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX = SIZES_LAT*SIZES_MACH
+
       COMMON/BLANCK/D(SIZES_LAT),DLAT(SIZES_LAT)
       COMMON/BLANCK/ALP,DALP,EPSI
 C 
@@ -61,8 +65,7 @@ C
      & RAD(SIZES_LAT)
       REAL*8 ALP(SIZES_LAT*MAX(100,SIZES_LAT)),
      & DALP(SIZES_LAT*MAX(100,SIZES_LAT)),EPSI(MAX(100,SIZES_LAT))
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_JV) 
-      DATA MAXX/_PAR_JV/ 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

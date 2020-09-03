@@ -77,8 +77,7 @@ module diag_sizes
 
 
     ! I/O buffers
-    integer, parameter :: JV        = SIZES_LAT*SIZES_MACH
-    integer, parameter :: IJV       = SIZES_LONP1*JV
+    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_MACH
     integer, parameter :: XIJV      = max(SIZES_LONP1,SIZES_LAT)*SIZES_MACH 
     integer, parameter :: JLP2LP2V  = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*SIZES_MACH 
     integer, parameter :: BJV       = SIZES_BLAT*SIZES_MACH
