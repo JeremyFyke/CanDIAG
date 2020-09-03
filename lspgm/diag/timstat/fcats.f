@@ -1,4 +1,3 @@
-!!--- NEW: #define _PAR_7TSLP1 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
