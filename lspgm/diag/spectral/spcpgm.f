@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_2RPM 
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -42,7 +42,7 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_2RPM) 
+      COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)) 
 C 
       LOGICAL OK
       DIMENSION TA(SIZES_MAXLEV),PRL(SIZES_MAXLEV),LEV(SIZES_MAXLEV),GAM(SIZES_MAXLEV)

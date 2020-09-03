@@ -1,6 +1,5 @@
-use diag_sizes
-!!--- NEW: #define _PAR_2RPM 
-!!--- NEW: #define _PAR_2RPM 
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -32,7 +31,12 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION ALPHA(_PAR_2RPM), G(_PAR_2RPM)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      DIMENSION ALPHA(2*(SIZES_LA+SIZES_LMTP1)), 
+     & G(2*(SIZES_LA+SIZES_LMTP1))
       CHARACTER*4 NAME
   
       LOGICAL OK

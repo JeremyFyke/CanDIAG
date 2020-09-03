@@ -1,6 +1,5 @@
-use diag_sizes
-!!--- NEW: #define _PAR_2RPM 
-!!--- NEW: #define _PAR_2RPM 
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
@@ -53,7 +52,12 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_2RPM),G(_PAR_2RPM) 
+
+      ! load diag size params
+      use diag_sizes
+
+      COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),
+     & G(2*(SIZES_LA+SIZES_LMTP1)) 
 C 
       LOGICAL OK
       INTEGER LABEL(8)

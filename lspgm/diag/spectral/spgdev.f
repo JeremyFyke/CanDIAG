@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_2RPM 
+use diag_sizes
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPGDEV
@@ -32,7 +33,7 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_2RPM) 
+      COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)) 
 C 
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)

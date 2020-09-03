@@ -6,8 +6,8 @@
 !!--- NEW: #define SIZES_NLM 
 !!--- NEW: #define 2*(SIZES_LMTP1**2) 
 !!--- NEW: #define SIZES_NLM 
-!!--- NEW: #define _PAR_RPM 
-!!--- NEW: #define _PAR_2RPM 
+!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPPLOT                                                              
@@ -223,7 +223,8 @@ C     logical unit numbers for saving card images, data, etc.
       PARAMETER (LUNOFFSET=10,
      1     LUNFIELD1=LUNOFFSET+1)
 
-      COMMON /BLANCK/SP(_PAR_RPM),SCOM(_PAR_2RPM)
+      COMMON /BLANCK/SP(SIZES_LA+SIZES_LMTP1),
+     & SCOM(2*(SIZES_LA+SIZES_LMTP1))
       COMMON /ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       COMMON /CONRE1/IOFFP,SPVAL
       COMMON /CONCCC/MAJLW,MINLW,LOWMKR,HIMKR,INZERO

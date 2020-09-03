@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_2RPM 
+use diag_sizes
+!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define _PAR_XIJ 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_XIJV 
@@ -38,7 +39,7 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(_PAR_2RPM),G(_PAR_XIJ)
+      COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),G(_PAR_XIJ)
 C 
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
