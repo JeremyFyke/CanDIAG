@@ -8,7 +8,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_TSL+1 
-!!--- NEW: #define _PAR_2TSLP1 
+!!--- NEW: #define 2*SIZES_TSL+1 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_1025TSL 
       PROGRAM GGATIM
@@ -135,7 +135,7 @@ C
 
       EQUIVALENCE (XIN (1),TS(    1)), 
      1            (XOUT(1),TS(SIZES_TSL+1)),
-     2            (XMSK(1),TS(_PAR_2TSLP1))
+     2            (XMSK(1),TS(2*SIZES_TSL+1))
       DATA MAXXS/ _PAR_TSLV/, MAXXL /K025TSLV/
       DATA NW   /_PAR_1025TSL/,MASK /.FALSE./
 
