@@ -1,8 +1,7 @@
-use diag_sizes
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
@@ -61,11 +60,15 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       LOGICAL OK, OPTION
   
       INTEGER  BC, CY, OPT, TYPE
-      REAL TSMEAN(_PAR_TSL), TSIN  (_PAR_TSL), STDEV(_PAR_TSL),
-     1     W2STAT(_PAR_TSL), VALEUR( int((SIZES_TSL+1)/2.E0)) 
+      REAL TSMEAN(SIZES_TSL), TSIN  (SIZES_TSL), STDEV(SIZES_TSL),
+     1     W2STAT(SIZES_TSL), VALEUR( int((SIZES_TSL+1)/2.E0)) 
   
       COMMON /ICOM/ IBUF(8), IDAT(_PAR_TSLV)
   

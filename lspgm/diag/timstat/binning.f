@@ -1,7 +1,8 @@
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
+use diag_sizes
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM BINNING 
@@ -55,8 +56,8 @@ C
      +INTEGER (I-N)
       LOGICAL OK
   
-      INTEGER CY, BC, OU(_PAR_TSL), TYPE 
-      REAL MEANTS(_PAR_TSL), TSIN(_PAR_TSL), COLAPSE(_PAR_TSL) 
+      INTEGER CY, BC, OU(SIZES_TSL), TYPE 
+      REAL MEANTS(SIZES_TSL), TSIN(SIZES_TSL), COLAPSE(SIZES_TSL) 
   
       COMMON /ICOM/ IBUF(8), IDAT(_PAR_TSLV)
   

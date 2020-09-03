@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -48,7 +48,7 @@ C
   
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION F(_PAR_TSL),X(SIZES_LONP1xLAT),DX(SIZES_LONP1xLAT),R(4)
+      DIMENSION F(SIZES_TSL),X(SIZES_LONP1xLAT),DX(SIZES_LONP1xLAT),R(4)
       DIMENSION DR(6),A(6),P(SIZES_LONP1xLAT,6),T(6) 
       COMMON /ICOM/ IBUF(8),IDAT(_PAR_TSLV) 
       LOGICAL OK

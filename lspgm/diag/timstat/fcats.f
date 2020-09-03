@@ -1,9 +1,9 @@
 !!--- NEW: #define _PAR_7TSL 
 !!--- NEW: #define _PAR_7TSLP1 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_7TSL 
       PROGRAM FCATS
 C     PROGRAM FCATS (FCOEFS,       TSER,       INPUT,       OUTPUT,     )       H2
@@ -75,12 +75,17 @@ C
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION X(_PAR_7TSL),IX(512),WORK(_PAR_7TSLP1),TRIGS(_PAR_TSL),
-     1          IFAX(100),IBUF(8),IDAT(_PAR_TSLV),LFAX(7)
+
+      ! load diag size parameters
+      use diag_sizes
+      
+      DIMENSION X(_PAR_7TSL),IX(512),WORK(_PAR_7TSLP1),
+     & TRIGS(SIZES_TSL),
+     & IFAX(100),IBUF(8),IDAT(_PAR_TSLV),LFAX(7)
       INTEGER   ADD,BASE,RRR
       LOGICAL   OK
       COMMON/ICOM/IBUF,IDAT
-      DATA      MAXX  /_PAR_TSLV/, MAXL /_PAR_TSL/, MAXW /_PAR_7TSL/,
+      DATA      MAXX  /_PAR_TSLV/, MAXL /SIZES_TSL/, MAXW /_PAR_7TSL/,
      1          MAXS /64/, LFAX / 6,8,5,4,3,2,1 / 
 C     DATA      NFOUR/4HFOUR/,NTIME/4HTIME/
 

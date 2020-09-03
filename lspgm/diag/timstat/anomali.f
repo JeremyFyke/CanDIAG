@@ -1,11 +1,11 @@
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
       PROGRAM ANOMALI
 C     PROGRAM ANOMALI (TSIN,       GGOUT,       MASK,       INPUT,              H2
 C    1                                                      OUTPUT,     )       H2
@@ -95,13 +95,13 @@ C
       LOGICAL OK,SPEC
 
       INTEGER IBOUT(8), POSIT, T1, T2, LSR(2,SIZES_LMTP1+1)
-      REAL    EVENT(SIZES_LONP1xLAT), TSIN(_PAR_TSL), M,
-     &        MAXL, MASK(_PAR_TSL), ZERO
+      REAL    EVENT(SIZES_LONP1xLAT), TSIN(SIZES_TSL), M,
+     &        MAXL, MASK(SIZES_TSL), ZERO
  
       COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
  
       DATA  MAXT /_PAR_TSLV/, MAXW /SIZES_LONP1xLAT/
-      DATA  MAXTSZ /_PAR_TSL/
+      DATA  MAXTSZ /SIZES_TSL/
       DATA  ZERO /   0.0E0/, UN   /   1.0E0/
 
 C---------------------------------------------------------------------

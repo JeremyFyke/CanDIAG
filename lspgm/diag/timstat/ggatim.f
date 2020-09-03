@@ -1,12 +1,12 @@
 use diag_sizes
 !!--- NEW: #define _PAR_1025TSL 
 !!--- NEW: #define SIZES_MACH 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_1025TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_TSL+1 
 !!--- NEW: #define _PAR_2TSLP1 
 !!--- NEW: #define _PAR_TSLV 
@@ -123,9 +123,9 @@ C
      +INTEGER (I-N)
       PARAMETER (K025TSLV=_PAR_1025TSL*SIZES_MACH)
       DIMENSION IBUF(8),JBUF(8),IDAT(K025TSLV)
-      DIMENSION IBOUT(8),X(_PAR_TSL),TS(_PAR_1025TSL),
-     1          XIN(_PAR_TSL),XOUT(_PAR_TSL),
-     2          XMSK(_PAR_TSL),MSK(_PAR_TSL)
+      DIMENSION IBOUT(8),X(SIZES_TSL),TS(_PAR_1025TSL),
+     1          XIN(SIZES_TSL),XOUT(SIZES_TSL),
+     2          XMSK(SIZES_TSL),MSK(SIZES_TSL)
 
       INTEGER  KIND, LEVEL, SIZEX, SIZEY
 

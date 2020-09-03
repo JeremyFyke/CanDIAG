@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_TSL 
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_TSLV 
@@ -74,7 +74,7 @@ C     SET THE OUTPUT FIELD ACCUMULATION ARRAY ("X") SIZE IN "NW".
       PARAMETER (NW=8000000)
 
       INTEGER   BASE,LSR(2,SIZES_LMTP1+1)
-      DIMENSION TS(_PAR_TSL),X(NW)
+      DIMENSION TS(SIZES_TSL),X(NW)
       LOGICAL   OK
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_TSLV)
       COMMON/JCOM/ IBOUT(8),IDOUT(_PAR_IJV)

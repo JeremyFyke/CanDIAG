@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
+use diag_sizes
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
       PROGRAM EGRAFS
 C     PROGRAM EGRAFS (NPAKEN,       INPUT,       OUTPUT,                )       A2
 C    1          TAPE1=NPAKEN, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -49,13 +50,13 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/ E(_PAR_TSL,7) 
+      COMMON/BLANCK/ E(SIZES_TSL,7) 
       COMMON/ICOM/   IBUF(8),IDAT(14)
 C 
       REAL EN(7)
       LOGICAL OK
 C 
-      DATA MAXL/14/, LI/_PAR_TSL/
+      DATA MAXL/14/, LI/SIZES_TSL/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

@@ -1,4 +1,5 @@
-!!--- NEW: #define _PAR_TSL 
+use diag_sizes
+!!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM HOVPLOT
@@ -203,7 +204,7 @@ C*               0.0      10.0                                                  
 C-----------------------------------------------------------------------------
 C
 C Setup "MAXSIZ" to handle up to 1000 records each with up to 360 elements.
-      PARAMETER ( MAXSIZ = 1000 * _PAR_TSL )
+      PARAMETER ( MAXSIZ = 1000 * SIZES_TSL )
       LOGICAL OK,TRAIL,LEAD,CLRPLT,PATPLT,NZERO
       INTEGER ADD,BASE,NPAT,IPAT(28),WHITFG,ITMP,MAXPAT,MAXCLRS
       INTEGER LXXX, LYYY, POSI

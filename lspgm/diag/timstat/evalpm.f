@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_TSL 
-!!--- NEW: #define _PAR_TSL 
+use diag_sizes
+!!--- NEW: #define SIZES_TSL 
+!!--- NEW: #define SIZES_TSL 
       PROGRAM EVALPM
 C     PROGRAM EVALPM (STATS,       INPUT,       OUTPUT,                 )       H2
 C    1          TAPE1=STATS, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -31,10 +32,10 @@ C------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION IBUF(8),IDAT(64),C(32),Z(_PAR_TSL) 
+      DIMENSION IBUF(8),IDAT(64),C(32),Z(SIZES_TSL) 
       LOGICAL OK
       COMMON/ICOM/IBUF,IDAT 
-      DATA MAXX/64/, MAXNPT/_PAR_TSL/ 
+      DATA MAXX/64/, MAXNPT/SIZES_TSL/ 
 C 
 C---------------------------------------------------------------------------
 C 
