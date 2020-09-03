@@ -1,8 +1,8 @@
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define 13*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1)) 
-!!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RP2M 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -83,8 +83,9 @@ C
       COMMON/LCM/SC,SL,ALP,DALP,EPSI
       COMPLEX SC(_PAR_6RPML),
      & SL(13*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))) 
-      REAL*8 ALP(_PAR_RP2M),DALP(_PAR_RP2M),
-     & EPSI(_PAR_RP2M)
+      REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),
+     & DALP(SIZES_LA+(2*SIZES_LMTP1)),
+     & EPSI(SIZES_LA+(2*SIZES_LMTP1))
       REAL*8 S(SIZES_LAT),WEIGHT(SIZES_LAT),
      & SIA(SIZES_LAT),RAD(SIZES_LAT),
      & WOCS(SIZES_LAT) 

@@ -1,8 +1,8 @@
 !!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RP2M 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define 2*(SIZES_LMTP1+1) 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
@@ -92,7 +92,8 @@ C
 C
       LOGICAL OK, EX, STAT
       INTEGER LSR(2,SIZES_LMTP1+1)
-      REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
+      REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),
+     & EPSI(SIZES_LA+(2*SIZES_LMTP1))
       REAL WRKL(2*(SIZES_LMTP1+1))
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       DATA MAXX/_PAR_IJV/

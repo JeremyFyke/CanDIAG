@@ -4,7 +4,7 @@
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_RP2M 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -55,7 +55,7 @@ C
      & F(SIZES_LA) 
       LOGICAL OK
       INTEGER LSR(2,SIZES_LMTP1+1)
-      REAL*8 EPSI(_PAR_RP2M)
+      REAL*8 EPSI(SIZES_LA+(2*SIZES_LMTP1))
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_2RPMV)
       COMMON/KCOM/KBUF(8),KDAT(_PAR_2RPMV)

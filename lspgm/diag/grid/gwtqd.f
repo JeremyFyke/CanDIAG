@@ -9,9 +9,9 @@
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RP2M 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -81,9 +81,9 @@ C
       DIMENSION IFAX(10),TRIGS(SIZES_MAXLONP1LAT) 
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
      & WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
-      REAL*8 ALP(_PAR_RP2M),
-     & DALP(_PAR_RP2M),
-     & EPSI(_PAR_RP2M)
+      REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),
+     & DALP(SIZES_LA+(2*SIZES_LMTP1)),
+     & EPSI(SIZES_LA+(2*SIZES_LMTP1))
 C 
       LOGICAL OK
       INTEGER LSR(2,SIZES_LMTP1+1),IBU(8,SIZES_MAXLEV),

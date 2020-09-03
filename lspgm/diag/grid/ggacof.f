@@ -9,8 +9,8 @@
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RP2M 
-!!--- NEW: #define _PAR_RP2M 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_LONP2 
@@ -85,12 +85,14 @@ C     Load diag size values
      & TRIGS(SIZES_MAXLONP1LAT)  
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
      & WOSSL(SIZES_LAT),RAD(SIZES_LAT)
-      REAL*8 ALP(_PAR_RP2M),EPSI(_PAR_RP2M)
+      REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),
+     & EPSI(SIZES_LA+(2*SIZES_LMTP1))
 
       COMMON/W/W(MAXW)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
   
-      EQUIVALENCE (TMPA(1),WRKS(1)),(TMPA(64*SIZES_LONP2 + 1),WRKL(1)) 
+      EQUIVALENCE (TMPA(1),WRKS(1)),
+     & (TMPA(64*SIZES_LONP2 + 1),WRKL(1)) 
 C
 C---------------------------------------------------------------------
       NF=4
