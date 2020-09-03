@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -10,9 +9,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_RL 
-!!--- NEW: #define _PAR_RL 
-!!--- NEW: #define _PAR_RL 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define _PAR_LRECV 
@@ -79,18 +78,22 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag sizes
+      use diag_sizes
+      DATA MAXX/_PAR_LRECV/, MAXL/SIZES_MAXLEV/
+
       LOGICAL OK
-
-
       INTEGER LSPHI(SIZES_MAXLEV)
       INTEGER KT(3),LEV(SIZES_MAXLEV),LS(SIZES_MAXLEV)
 
       REAL RLSPHI(SIZES_MAXLEV)
-      REAL TMEAN (SIZES_MAXLEV),TMEANH(SIZES_MAXLEV),PEEMN(SIZES_MAXLEV),SF(SIZES_MAXLEV),RLS(_P
-     & AR_L) 
+      REAL TMEAN (SIZES_MAXLEV),TMEANH(SIZES_MAXLEV),
+     & PEEMN(SIZES_MAXLEV),SF(SIZES_MAXLEV),RLS(SIZES_MAXLEV) 
 
-      COMPLEX PHIS(SIZES_LA),PS(SIZES_LA),T(_PAR_RL),PEE(_PAR_RL),
-     1        PHI(_PAR_RL)
+      COMPLEX PHIS(SIZES_LA),PS(SIZES_LA),
+     & T(SIZES_LA*SIZES_MAXLEV),PEE(SIZES_LA*SIZES_MAXLEV),
+     & PHI(SIZES_LA*SIZES_MAXLEV)
       EQUIVALENCE (T(1),PHI(1),PEE(1))
 
 
@@ -98,7 +101,6 @@ C
       COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
 
 C     DATA KT/4HSPEC,4HGRID,4HENRG/
-      DATA MAXX/_PAR_LRECV/, MAXL/SIZES_MAXLEV/
 C----------------------------------------------------------------------
       KT(1)=NC4TO8("SPEC")
       KT(2)=NC4TO8("GRID")

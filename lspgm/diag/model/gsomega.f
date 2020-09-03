@@ -46,7 +46,7 @@
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_RL 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSOMEGA 
 C     PROGRAM GSOMEGA (SSLNSP,       SSVORT,       SSDIV,       GSOMEG,         J2
@@ -165,7 +165,7 @@ C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
       DATA BETA,AVERT/ 1.E0, 0.25E0 /
 C     * MAXLG/ILG+1 OR ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/
       DATA MAXLG/SIZES_MAXLONP1LAT/, MAXX/_PAR_IJV/, MAXSP/SIZES_LA/, 
-     & MAXMSP/_PAR_RL/ 
+     & MAXMSP/SIZES_LA*SIZES_MAXLEV/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFF=6 

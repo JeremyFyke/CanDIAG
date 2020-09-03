@@ -1,7 +1,7 @@
 !!--- NEW: #define _PAR_R2LP1 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_RL 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
@@ -60,7 +60,7 @@
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define SIZES_LA 
-!!--- NEW: #define _PAR_RL 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSOMGAH 
@@ -130,10 +130,17 @@ C
       ! load diag zie parameters
       use diag_sizes
 
+      ! * MAXLG/ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
+      integer, parameter :: MAXMSP = SIZES_LA*SIZES_MAXLEV
+      DATA MAXLG/SIZES_MAXLONP1LAT/, MAXX/_PAR_IJV/, 
+     & MAXSP/SIZES_LA/
+      DATA MAXL/SIZES_MAXLEV/
+
       COMPLEX SP
 C     COMPLEX T,ES,TRAC 
       COMMON /SPEC/ SP(_PAR_R2LP1) 
-      DIMENSION T(SIZES_LA),ES(SIZES_LA),TRAC(_PAR_RL) 
+      DIMENSION T(SIZES_LA),ES(SIZES_LA),
+     & TRAC(MAXMSP) 
   
 C     * WORKS ARRAYS. 
 C     * ALP(LA+LM),DALP(LA+LM),DELALP(LA+LM),EPSI(LA+LM), 
@@ -210,11 +217,6 @@ C     * ALFMOD AND LVECT SHOULD BE THE SAME AS IN THE GCM.
       DATA ALFMOD/1.0E0/
       DATA LVECT/.TRUE./
   
-C     * MAXLG/ILG+2, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
-  
-      DATA MAXLG/SIZES_MAXLONP1LAT/, MAXX/_PAR_IJV/, 
-     & MAXSP/SIZES_LA/, MAXMSP/_PAR_RL/ 
-      DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFF=7 
       CALL JCLPNT(NFF,11,12,13,14,15,5,6) 

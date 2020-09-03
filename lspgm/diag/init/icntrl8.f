@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_RL 
+!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1+5 
@@ -126,7 +126,7 @@ C
 
       REAL LLGC
       COMPLEX SP
-      COMMON /BLANCK/ SP  (_PAR_RL)
+      COMMON /BLANCK/ SP  (SIZES_LA*SIZES_MAXLEV)
       COMMON /BLANCK/ GG  (SIZES_LONP1xLAT),GLL (SIZES_BLONP1xBLAT),WRKL(SIZES_BLONP1+5)
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC (SIZES_BLONP1xBLAT)
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
