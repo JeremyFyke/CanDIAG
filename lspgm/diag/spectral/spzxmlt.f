@@ -1,6 +1,5 @@
-use diag_sizes
 !!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_2RPMV 
@@ -39,7 +38,12 @@ C--------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),G(_PAR_XIJ)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),
+     & G(SIZES_MAXLONP1LAT)
 C 
       LOGICAL OK
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)

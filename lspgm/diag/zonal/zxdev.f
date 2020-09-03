@@ -1,10 +1,9 @@
-use diag_sizes
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -13,7 +12,7 @@ use diag_sizes
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
       PROGRAM ZXDEV 
 C     PROGRAM ZXDEV (ZXIN,       ZXOUT,       INPUT,       OUTPUT,      )       F2
 C    1         TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -45,14 +44,20 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/XS/XA(_PAR_XIJ,SIZES_MAXLEV),XB(_PAR_XIJ,SIZES_MAXLEV) 
+
+      ! load diag size parameters
+      use diag_sizes
+      COMMON/XS/XA(SIZES_MAXLONP1LAT,SIZES_MAXLEV),
+     & XB(SIZES_MAXLONP1LAT,SIZES_MAXLEV) 
 C 
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
-      REAL F(_PAR_XIJ) 
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
+      REAL F(SIZES_MAXLONP1LAT) 
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
+     & WOSSL(SIZES_LAT),RAD(SIZES_LAT) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_XIJV) 
-      DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/, MAXJ/_PAR_XIJ/ 
+      DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/,
+     & MAXJ/SIZES_MAXLONP1LAT/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

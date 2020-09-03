@@ -1,7 +1,7 @@
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_2MP1JV 
 !!--- NEW: #define _PAR_2MP1JV 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZXMAKE
 C     PROGRAM ZXMAKE (FC,       ZX,       INPUT,       OUTPUT,          )       E2
@@ -45,7 +45,7 @@ C
       DIMENSION LEV(SIZES_MAXLEV)
       COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2MP1JV) 
       DATA MAXX,MAX2,MAXL
-     & /_PAR_2MP1JV,_PAR_XIJ,SIZES_MAXLEV/ 
+     & /_PAR_2MP1JV,SIZES_MAXLONP1LAT,SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

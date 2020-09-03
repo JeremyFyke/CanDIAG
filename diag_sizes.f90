@@ -40,6 +40,7 @@ module diag_sizes
     integer, parameter :: SIZES_TSL = _PAR_TSL
 
     ! machine integer switch, 1 = 32bit, 2 = 64bit
+    !   CSS NOTE: this comment doesn't seem correct.. change this varname when you understand it
     integer, parameter :: SIZES_MACH = _PAR_MACH
 
     !=================
@@ -77,7 +78,7 @@ module diag_sizes
 
 
     ! I/O buffers
-    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_MACH
+    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_MACH  
     integer, parameter :: XIJV      = max(SIZES_LONP1,SIZES_LAT)*SIZES_MACH 
     integer, parameter :: JLP2LP2V  = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*SIZES_MACH 
     integer, parameter :: BJV       = SIZES_BLAT*SIZES_MACH

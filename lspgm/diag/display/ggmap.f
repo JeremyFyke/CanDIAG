@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_XIJ 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_IJV 
 !!--- NEW: #define _PAR_IJV 
       PROGRAM GGMAP 
@@ -71,9 +71,9 @@ C
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
-      INTEGER LABEL(10),ILHEAD(3,_PAR_XIJ) 
+      INTEGER LABEL(10),ILHEAD(3,SIZES_MAXLONP1LAT) 
       REAL BIN(10)
-      CHARACTER*1 ROW(_PAR_XIJ),CHAR(11)
+      CHARACTER*1 ROW(SIZES_MAXLONP1LAT),CHAR(11)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
       DATA MAXX/_PAR_IJV/
       DATA CHAR/'0','1','2','3','4','5','6','7','8','9','+'/

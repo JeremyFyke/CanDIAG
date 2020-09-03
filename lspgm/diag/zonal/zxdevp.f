@@ -1,14 +1,13 @@
-use diag_sizes
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define _PAR_XIJV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_XIJ 
+!!--- NEW: #define SIZES_MAXLONP1LAT 
       PROGRAM ZXDEVP
 C     PROGRAM ZXDEVP (ZXIN,       ZXOUT,       INPUT,       OUTPUT,     )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -41,15 +40,20 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/XS/XA(_PAR_XIJ,SIZES_MAXLEV) 
+
+      ! load diag size parameters
+      use diag_sizes
+
+      COMMON/XS/XA(SIZES_MAXLONP1LAT,SIZES_MAXLEV) 
 C 
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
       REAL PR(SIZES_MAXLEV),PRH(SIZES_MAXLEV+1) 
-      REAL G(_PAR_XIJ) 
+      REAL G(SIZES_MAXLONP1LAT) 
       COMMON/ICOM/IBUF(8),IDAT(_PAR_XIJV) 
 C 
-      DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/ , MAXJ/_PAR_XIJ/
+      DATA MAXX/_PAR_XIJV/, MAXL/SIZES_MAXLEV/, 
+     & MAXJ/SIZES_MAXLONP1LAT/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)
