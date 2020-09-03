@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_RLP1 
+!!--- NEW: #define SIZES_LA*(SIZES_MAXLEV+1) 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LMTP1+1 
@@ -44,7 +44,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX SP
-      COMMON/BLANCK/SP(_PAR_RLP1)
+      COMMON/BLANCK/SP(SIZES_LA*(SIZES_MAXLEV+1))
 C 
       LOGICAL OK
       INTEGER KBUF(8) 
