@@ -72,8 +72,13 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: MAXSP = 2*SIZES_LA*SIZES_MAXLEV
+      DATA MAXX,MAXLG,MAXGG
+     & /_PAR_IJV,SIZES_MAXLONP1LAT,
+     & SIZES_MAXLEVxLONP1xLAT/
+      DATA MAXL/SIZES_MAXLEV/
 
-      COMPLEX DQ(_PAR_2RL) 
+      COMPLEX DQ(MAXSP) 
       DIMENSION U(SIZES_MAXLEVxLONP1xLAT),
      & V(SIZES_MAXLEVxLONP1xLAT),
      & WRKL(2*SIZES_MAXLEV*(SIZES_LONP1+3)),
@@ -89,10 +94,6 @@ C
       INTEGER LSR(2,SIZES_LMTP1+1),IBU(8,SIZES_MAXLEV),
      & IBV(8,SIZES_MAXLEV)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXLG,MAXGG,MAXSP
-     & /_PAR_IJV,SIZES_MAXLONP1LAT,
-     & SIZES_MAXLEVxLONP1xLAT,_PAR_2RL/
-      DATA MAXL/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,1,2,3,4,5,6)
