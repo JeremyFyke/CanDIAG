@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_R2LP1 
+!!--- NEW: #define SIZES_LA*(2*SIZES_MAXLEV+1) 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
@@ -138,7 +138,7 @@ C
 
       COMPLEX SP
 C     COMPLEX T,ES,TRAC 
-      COMMON /SPEC/ SP(_PAR_R2LP1) 
+      COMMON /SPEC/ SP(SIZES_LA*(2*SIZES_MAXLEV+1)) 
       DIMENSION T(SIZES_LA),ES(SIZES_LA),
      & TRAC(MAXMSP) 
   

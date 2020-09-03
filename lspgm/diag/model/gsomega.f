@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_R2LP1 
+!!--- NEW: #define SIZES_LA*(2*SIZES_MAXLEV+1) 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
@@ -108,7 +108,8 @@ C
       use diag_sizes
 
       COMPLEX SP,T,ES 
-      COMMON /SPEC/ SP(_PAR_R2LP1),T(SIZES_LA),ES(SIZES_LA)
+      COMMON /SPEC/ SP(SIZES_LA*(2*SIZES_MAXLEV+1)),
+     & T(SIZES_LA),ES(SIZES_LA)
   
 C     * WORKS ARRAYS. 
 C     * ALP(LA+LM),DALP(LA+LM),DELALP(LA+LM),EPSI(LA+LM), 
