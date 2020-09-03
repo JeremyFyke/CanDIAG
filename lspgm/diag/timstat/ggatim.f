@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_1025TSL 
 !!--- NEW: #define SIZES_MACH 
 !!--- NEW: #define SIZES_TSL 
@@ -121,11 +120,20 @@ C
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (K025TSLV=_PAR_1025TSL*SIZES_MACH)
-      DIMENSION IBUF(8),JBUF(8),IDAT(K025TSLV)
-      DIMENSION IBOUT(8),X(SIZES_TSL),TS(_PAR_1025TSL),
-     1          XIN(SIZES_TSL),XOUT(SIZES_TSL),
-     2          XMSK(SIZES_TSL),MSK(SIZES_TSL)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & NW = min(1025*SIZES_TSL,max(13*SIZES_TSL,1025*10241))
+      integer, parameter :: 
+     & MAXXL = NW*SIZES_MACH
+      DATA MAXXS/ _PAR_TSLV/
+      DATA MASK /.FALSE./
+
+      DIMENSION IBUF(8),JBUF(8),IDAT(MAXXL)
+      DIMENSION IBOUT(8),X(SIZES_TSL),TS(NW),
+     &          XIN(SIZES_TSL),XOUT(SIZES_TSL),
+     &          XMSK(SIZES_TSL),MSK(SIZES_TSL)
 
       INTEGER  KIND, LEVEL, SIZEX, SIZEY
 
@@ -134,10 +142,8 @@ C
       COMMON/ICOM/IBUF,IDAT
 
       EQUIVALENCE (XIN (1),TS(    1)), 
-     1            (XOUT(1),TS(SIZES_TSL+1)),
-     2            (XMSK(1),TS(2*SIZES_TSL+1))
-      DATA MAXXS/ _PAR_TSLV/, MAXXL /K025TSLV/
-      DATA NW   /_PAR_1025TSL/,MASK /.FALSE./
+     &            (XOUT(1),TS(SIZES_TSL+1)),
+     &            (XMSK(1),TS(2*SIZES_TSL+1))
 
 C-----------------------------------------------------------------------
 

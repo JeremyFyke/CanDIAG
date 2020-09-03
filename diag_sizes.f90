@@ -75,7 +75,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
-    integer, parameter :: x1025TSL  = min(1025*SIZES_TSL,max(13*SIZES_TSL,1025*10241))
 
     ! work array size
     integer, parameter :: WRKS      = max((SIZES_LONP1+3)*SIZES_MAXLEV+64*(SIZES_LONP1+1),2*SIZES_LA)
