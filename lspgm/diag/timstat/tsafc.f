@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_6TSLP18 
+!!--- NEW: #define 6*SIZES_TSL+18 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
@@ -81,7 +81,7 @@ C
       DATA      MAXX/_PAR_TSLV/,MAXL/SIZES_TSL/,MAXS/64/,
      &          LFAX / 6,8,5,4,3,2,1 /     
 
-      DIMENSION X(MAXW),IX(512),WORK(_PAR_6TSLP18),
+      DIMENSION X(MAXW),IX(512),WORK(6*SIZES_TSL+18),
      1          TRIGS(SIZES_TSL),IFAX(100),LFAX(7)
       INTEGER   ADD,BASE
       LOGICAL   OK
