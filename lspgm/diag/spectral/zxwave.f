@@ -5,8 +5,8 @@
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_RP2MP1 
-!!--- NEW: #define _PAR_RP2MP1 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LMTP1+1 
@@ -71,8 +71,10 @@ C
       DIMENSION LEV(SIZES_MAXLEV)
       REAL*8 S(SIZES_LAT),W(SIZES_LAT),SIA(SIZES_LAT),
      & RAD(SIZES_LAT),WOCS(SIZES_LAT)
-      REAL*8 EPSI(_PAR_RP2MP1),ALP(_PAR_RP2MP1) 
-      DIMENSION AMP(SIZES_LAT),PHASE(SIZES_LAT),LSR(2,SIZES_LMTP1+1)
+      REAL*8 EPSI(SIZES_LA+(2*SIZES_LMTP1)+1),
+     & ALP(SIZES_LA+(2*SIZES_LMTP1)+1) 
+      DIMENSION AMP(SIZES_LAT),PHASE(SIZES_LAT),
+     & LSR(2,SIZES_LMTP1+1)
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
       DATA MAXX/_PAR_2RPMV/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------

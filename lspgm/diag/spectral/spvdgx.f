@@ -2,9 +2,9 @@
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define 6*(SIZES_LMTP1+1) 
-!!--- NEW: #define _PAR_RP2MP1 
-!!--- NEW: #define _PAR_RP2MP1 
-!!--- NEW: #define _PAR_RP2MP1 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
+!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -86,8 +86,9 @@ C
 
       COMPLEX SP(MAXSC),F(SIZES_LA+SIZES_LMTP1) 
       DIMENSION SLICE(SIZES_LONP2,6*MAXTMS) 
-      REAL*8 ALP(_PAR_RP2MP1),DALP(_PAR_RP2MP1),
-     & EPSI(_PAR_RP2MP1)
+      REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)+1),
+     & DALP(SIZES_LA+(2*SIZES_LMTP1)+1),
+     & EPSI(SIZES_LA+(2*SIZES_LMTP1)+1)
       REAL*8 S(SIZES_LAT),WEIGHT(SIZES_LAT),SIA(SIZES_LAT),
      & RAD(SIZES_LAT),WOCS(SIZES_LAT)  
       DIMENSION TRIGS(SIZES_LONP2)
