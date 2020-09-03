@@ -77,13 +77,15 @@ C
       ! load diag size parameters
       use diag_sizes
       integer, parameter :: MAXAM = SIZES_LA+SIZES_LMTP1
-      DATA MAXX,MAXLG,MAXSP 
-     & / _PAR_2RPMV,SIZES_LONP2,_PAR_6RPML / 
+      integer, parameter :: 
+     & MAXSP = 6*(SIZES_LA+SIZES_LMTP1)*SIZES_MAXLEV 
+      DATA MAXX,MAXLG
+     & / _PAR_2RPMV,SIZES_LONP2 / 
       DATA MAXL,MAXLT
      & / SIZES_MAXLEV,SIZES_LAT /
 
       COMMON/LCM/SC,SL,ALP,DALP,EPSI
-      COMPLEX SC(_PAR_6RPML),
+      COMPLEX SC(MAXSP),
      & SL(17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1))) 
       REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),
      & DALP(SIZES_LA+(2*SIZES_LMTP1)),EPSI(SIZES_LA+(2*SIZES_LMTP1))

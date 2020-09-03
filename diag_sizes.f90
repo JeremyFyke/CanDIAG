@@ -75,7 +75,6 @@ module diag_sizes
     integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
-    integer, parameter :: x6RPML    = 6*(SIZES_LA+SIZES_LMTP1)*SIZES_MAXLEV 
 
     integer, parameter :: TSLP1     = SIZES_TSL+1
     integer, parameter :: HTSL      = int(TSLP1/2.E0)
