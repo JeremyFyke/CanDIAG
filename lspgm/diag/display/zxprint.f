@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
@@ -7,12 +6,12 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIV 
+!!--- NEW: #define SIZES_BLONP1xNWORDIO 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BIV 
+!!--- NEW: #define SIZES_BLONP1xNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1 
       PROGRAM ZXPRINT 
@@ -55,17 +54,24 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV),LABEL(10),IPR(SIZES_MAXLEV) 
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),
+     & WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
      & RAD(SIZES_BLAT)
       REAL   ANG(SIZES_BLAT)
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xNWORDIO) 
 C 
-      COMMON/BLANCK/GX(SIZES_BLONP1,SIZES_MAXLEV),XS(SIZES_MAXLEV,SIZES_BLONP1) 
+      COMMON/BLANCK/GX(SIZES_BLONP1,SIZES_MAXLEV),
+     & XS(SIZES_MAXLEV,SIZES_BLONP1) 
 C 
-      DATA MAXX/_PAR_BIV/, MAXL/SIZES_MAXLEV/, MAXD/SIZES_BLONP1/ 
+      DATA MAXX/SIZES_BLONP1xNWORDIO/, 
+     & MAXL/SIZES_MAXLEV/, 
+     & MAXD/SIZES_BLONP1/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)
