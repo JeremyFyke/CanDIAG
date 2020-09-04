@@ -79,7 +79,7 @@ module diag_sizes
 
     ! I/O buffers
     integer, parameter :: SIZES_LONP1xLATxNWORDIO = SIZES_LONP1*SIZES_LAT*SIZES_NWORDIO
-    integer, parameter :: BJV       = SIZES_BLAT*SIZES_NWORDIO                 ! looks like we'll need a variable for this (for consistency)
+    integer, parameter :: SIZES_BLATxNWORDIO       = SIZES_BLAT*SIZES_NWORDIO 
     integer, parameter :: BIV       = SIZES_BLONP1*SIZES_NWORDIO               ! looks like we'll need a variable for this
     integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO    ! looks like we'll need a variable for this
     integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO ! use new variable for BIJV and replace

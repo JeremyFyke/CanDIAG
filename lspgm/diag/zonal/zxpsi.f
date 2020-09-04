@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
@@ -11,8 +10,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
       PROGRAM ZXPSI 
@@ -47,17 +46,23 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/BLANCK/XA(SIZES_BLAT,SIZES_MAXLEV), F(SIZES_BLAT),G(SIZES_BLAT,SIZES_MAXLEV) 
+
+      ! load diag size params
+      use diag_sizes
+      COMMON/BLANCK/XA(SIZES_BLAT,SIZES_MAXLEV), 
+     & F(SIZES_BLAT),G(SIZES_BLAT,SIZES_MAXLEV) 
 C 
       LOGICAL OK
       LOGICAL W 
       REAL PR(SIZES_MAXLEV)
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),
+     & WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
      & RAD(SIZES_BLAT)
       INTEGER LEV(SIZES_MAXLEV)
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, MAXJ/SIZES_BLAT/ 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLATxNWORDIO)
+      DATA MAXX/SIZES_BLATxNWORDIO/, MAXL/SIZES_MAXLEV/, 
+     & MAXJ/SIZES_BLAT/ 
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZDHDIV
 C     PROGRAM ZDHDIV (ZXIN,       ZDH,       ZXOUT,       OUTPUT,       )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZDH, TAPE3=ZXOUT, TAPE6=OUTPUT) 
@@ -36,9 +36,9 @@ C
       LOGICAL OK
       COMMON/BLANCK/F(SIZES_BLAT),DZM(SIZES_BLAT) 
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLATxNWORDIO)
+      DATA MAXX/SIZES_BLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

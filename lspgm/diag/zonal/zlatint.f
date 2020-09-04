@@ -7,8 +7,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZLATINT
 C     PROGRAM ZLATINT (ZXIN,          ZXOUT,       OUTPUT,              )       F2
 C    1           TAPE1=ZXIN,    TAPE2=ZXOUT, TAPE6=OUTPUT)
@@ -58,8 +58,8 @@ C
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),RAD(_PAR
      & _BJ),FNCT(SIZES_BLAT) 
       CHARACTER OPTFCT*3,OPTPOL*2
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLATxNWORDIO)
+      DATA MAXX/SIZES_BLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

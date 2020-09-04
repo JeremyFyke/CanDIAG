@@ -10,13 +10,13 @@
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLAT 
       PROGRAM ZXLOOK
@@ -87,7 +87,7 @@ C
 C     Load diag size values
       use diag_sizes
       integer, parameter :: MAXLX = MAX(33,SIZES_MAXLEV)
-      DATA MAXX/_PAR_BJV/, MAXL/SIZES_MAXLEV/, 
+      DATA MAXX/SIZES_BLATxNWORDIO/, MAXL/SIZES_MAXLEV/, 
      & MAXJ/SIZES_BLAT/
 
       LOGICAL OK
@@ -99,7 +99,7 @@ C     Load diag size values
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
      & WOSSL(SIZES_BLAT), RAD(SIZES_BLAT)
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLATxNWORDIO) 
 C 
       COMMON/BLANCK/GX(SIZES_BLAT,SIZES_MAXLEV),
      & XS(SIZES_MAXLEV,SIZES_BLAT),FXS(SIZES_BLONP1xBLAT)

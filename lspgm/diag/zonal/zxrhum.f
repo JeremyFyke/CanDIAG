@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZXRHUM
 C     PROGRAM ZXRHUM (ZXT,       ZXSH,       ZXRH,       OUTPUT,        )       F2
 C    1          TAPE1=ZXT, TAPE2=ZXSH, TAPE3=ZXRH, TAPE6=OUTPUT)
@@ -40,10 +40,10 @@ C
       COMMON/BLANCK/F(SIZES_BLAT),G(SIZES_BLAT) 
 C 
       LOGICAL OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLATxNWORDIO)
       DATA A,B,EPS1,EPS2/ 21.656E0, 5423.E0, 0.622E0, 0.378E0 / 
-      DATA MAXX/_PAR_BJV/
+      DATA MAXX/SIZES_BLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

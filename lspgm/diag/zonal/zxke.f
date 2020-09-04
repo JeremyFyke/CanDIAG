@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BJV 
-!!--- NEW: #define _PAR_BJV 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
+!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZXKE
 C     PROGRAM ZXKE (ZXU,       ZXV,       ZXKE,       OUTPUT,           )       F2
 C    1        TAPE1=ZXU, TAPE2=ZXV, TAPE3=ZXKE, TAPE6=OUTPUT) 
@@ -36,8 +36,8 @@ C
       LOGICAL OK
       INTEGER JBUF(8) 
       REAL U(SIZES_BLAT),V(SIZES_BLAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BJV)
-      DATA MAXX/_PAR_BJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLATxNWORDIO)
+      DATA MAXX/SIZES_BLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)
