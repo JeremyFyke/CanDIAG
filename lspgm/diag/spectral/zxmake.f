@@ -37,15 +37,17 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_NWORDIO 
+      DATA MAX2,MAXL
+     & /SIZES_MAXLONP1LAT,SIZES_MAXLEV/ 
 
       COMPLEX F 
       LOGICAL OK
       COMMON/LCM/F((SIZES_LMTP1+1)*SIZES_LAT*SIZES_MAXLEV),
      & G(SIZES_MAXLONP1LAT)
       DIMENSION LEV(SIZES_MAXLEV)
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2MP1JV) 
-      DATA MAXX,MAX2,MAXL
-     & /_PAR_2MP1JV,SIZES_MAXLONP1LAT,SIZES_MAXLEV/ 
+      COMMON/BUFCOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

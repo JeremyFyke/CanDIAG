@@ -40,14 +40,15 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_NWORDIO 
 
       COMPLEX F,G,H 
       COMMON/BLANCK/F((SIZES_LMTP1+1)*SIZES_LAT),
      & G((SIZES_LMTP1+1)*SIZES_LAT),H((SIZES_LMTP1+1)*SIZES_LAT) 
 C 
       LOGICAL OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2MP1JV) 
-      DATA MAXX/_PAR_2MP1JV/ 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,11,12,13,6) 
