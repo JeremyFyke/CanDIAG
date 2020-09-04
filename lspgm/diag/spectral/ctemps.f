@@ -1,12 +1,9 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LA*(SIZES_MAXLEV+1) 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_2RV 
-!!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM CTEMPS
 C     PROGRAM CTEMPS (SSPHIS,       SSPHI,        SSTEMP,       INPUT,          E2
@@ -43,6 +40,12 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX = 2*SIZES_LA*SIZES_MACH 
+      DATA MAXL/SIZES_MAXLEV/ 
+
       COMPLEX SP
       COMMON/BLANCK/SP(SIZES_LA*(SIZES_MAXLEV+1))
 C 
@@ -51,8 +54,7 @@ C
       INTEGER LEV(SIZES_MAXLEV),LEVH(SIZES_MAXLEV)
       INTEGER LSR(2,SIZES_LMTP1+1)
       REAL S(SIZES_MAXLEV),SF(SIZES_MAXLEV) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RV)
-      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/ 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

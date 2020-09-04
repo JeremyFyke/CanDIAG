@@ -56,9 +56,6 @@ module diag_sizes
     !===================
     ! Derived Variables
     !===================
-    ! CSS NOTE: try to replace all variables that have _NUMBER
-    !   - These are mostly taken directly from calculations done in pgmparm and dimgt
-
     integer, parameter :: SIZES_MAXLEV  = max(SIZES_ILEV, SIZES_PLEV)
     integer, parameter :: SIZES_LONP1   = SIZES_LON + 1
     integer, parameter :: SIZES_LMTP1   = SIZES_LMT + 1
@@ -78,13 +75,12 @@ module diag_sizes
 
 
     ! I/O buffers
-    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_MACH  
-    integer, parameter :: BJV       = SIZES_BLAT*SIZES_MACH
-    integer, parameter :: BIV       = SIZES_BLONP1*SIZES_MACH
-    integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_MACH 
-    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_MACH 
-    integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_MACH 
-    integer, parameter :: x2RV      = 2*SIZES_LA*SIZES_MACH 
+    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_MACH      ! looks like we'll need a variable for this
+    integer, parameter :: BJV       = SIZES_BLAT*SIZES_MACH                 ! looks like we'll need a variable for this (for consistency)
+    integer, parameter :: BIV       = SIZES_BLONP1*SIZES_MACH               ! looks like we'll need a variable for this
+    integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_MACH    ! looks like we'll need a variable for this
+    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_MACH ! use new variable for BIJV and replace
+    integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_MACH   ! maaay need a variable - I'd prefer to replace
     integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_MACH 
     integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_MACH 
     integer, parameter :: TSLV      = SIZES_TSL*SIZES_MACH

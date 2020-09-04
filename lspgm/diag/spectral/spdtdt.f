@@ -56,8 +56,6 @@
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define 3*(SIZES_BLONP1+3) 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define _PAR_2RV 
-!!--- NEW: #define _PAR_2RV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define SIZES_LA 
@@ -113,6 +111,11 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: MAXX = 2*SIZES_LA*SIZES_MACH 
+      DATA MAXL/SIZES_MAXLEV/, MAXLG/SIZES_LONP2/, 
+     & MAXR/SIZES_LA/
+      DATA MAXLT/SIZES_LAT/, MAXIJ/SIZES_MAXLONP1LAT/, 
+     & MAXM1/SIZES_LMTP1+1/
 
       COMMON/LCM/SCU,SCV,SCW,SCX,SCANS,UF,VF,WF,XF,
      & XFLNG,XFLAT,XFP,ANSF
@@ -147,12 +150,8 @@ C
       INTEGER IFAX(10)
       REAL TRIGS(SIZES_MAXLONP1LAT)
 C
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RV)
+      COMMON/BUFCOM/IBUF(8),IDAT(MAXX)
       LOGICAL OK
-      DATA MAXX/_PAR_2RV/, MAXL/SIZES_MAXLEV/,  
-     & MAXLG/SIZES_LONP2/, MAXR/SIZES_LA/
-      DATA MAXLT/SIZES_LAT/, MAXIJ/SIZES_MAXLONP1LAT/, 
-     & MAXM1/SIZES_LMTP1+1/
 C-----------------------------------------------------------------------
       NFF=7
       CALL JCLPNT(NFF,11,12,13,14,15,5,6)
