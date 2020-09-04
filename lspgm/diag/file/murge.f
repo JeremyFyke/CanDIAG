@@ -49,12 +49,16 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
+      integer, parameter :: LA = 10+SIZES_BLONP1xBLATxNWORDIO
+
       LOGICAL EOFA,EOFB,READA,READB
       INTEGER PSTEP,PNAME
 C
-      COMMON/ICOM/IBUF(_PAR_BIJP10V)
-      COMMON/JCOM/JBUF(_PAR_BIJP10V)
-      DATA LA/_PAR_BIJP10V/
+      COMMON/ICOM/IBUF(LA)
+      COMMON/JCOM/JBUF(LA)
 C
 C--------------------------------------------------------------------
       NFF=4

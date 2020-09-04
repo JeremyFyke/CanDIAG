@@ -31,8 +31,12 @@ C-------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/ICOM/IBUF(_PAR_BIJP10V)
-      DATA LMAX/_PAR_BIJP10V/
+
+      ! load diag size params
+      use diag_sizes
+      integer, parameter :: LMAX = 10+SIZES_BLONP1xBLATxNWORDIO
+
+      COMMON/ICOM/IBUF(LMAX)
 C
 C--------------------------------------------------------------------
       NF=90

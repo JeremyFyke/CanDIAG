@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_BIJP10V 
-!!--- NEW: #define _PAR_BIJP10V 
       PROGRAM RCOPY
 C     PROGRAM RCOPY(XIN,      XOUT,      YOUT,      INPUT,      OUTPUT,  )      B2
 C    1        TAPE1=XIN,TAPE2=XOUT,TAPE3=YOUT,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -41,8 +39,11 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/ICOM/IBUF(_PAR_BIJP10V)
-      DATA MAXX/_PAR_BIJP10V/
+
+      ! load diag size params
+      use diag_sizes
+      integer, parameter :: MAXX = 10+SIZES_BLONP1xBLATxNWORDIO 
+      COMMON/ICOM/IBUF(MAXX)
 C---------------------------------------------------------------------
       NFF=5
       CALL JCLPNT(NFF,1,2,3,5,6)

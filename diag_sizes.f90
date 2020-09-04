@@ -82,7 +82,6 @@ module diag_sizes
     integer, parameter :: SIZES_BLATxNWORDIO        = SIZES_BLAT*SIZES_NWORDIO 
     integer, parameter :: SIZES_BLONP1xNWORDIO      = SIZES_BLONP1*SIZES_NWORDIO ! only used in one file, but kept for consistency (with SIZES_BLATxNWORDIO)
     integer, parameter :: SIZES_BLONP1xBLATxNWORDIO = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO
-    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO ! use new variable for BIJV and replace
     integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO   ! maaay need a variable - I'd prefer to replace
     integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_NWORDIO 
     integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_NWORDIO 

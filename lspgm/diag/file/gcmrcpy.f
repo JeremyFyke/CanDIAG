@@ -44,11 +44,15 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
+      integer, parameter :: MAXX = 10+SIZES_BLONP1xBLATxNWORDIO
+
       CHARACTER*60 SPRLBL
       CHARACTER*64 SLABEL
-      COMMON/ICOM/IBUF(8),IDATA(_PAR_BIJP10V)
+      COMMON/ICOM/IBUF(8),IDATA(MAXX)
       EQUIVALENCE (IDATA,SLABEL)
-      DATA MAXX/_PAR_BIJP10V/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

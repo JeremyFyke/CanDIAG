@@ -38,8 +38,11 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/ICOM/IBUF(_PAR_BIJP10V)
-      DATA LA/_PAR_BIJP10V/ 
+
+      ! load diag size params
+      use diag_sizes
+      integer, parameter :: LA = 10+SIZES_BLONP1xBLATxNWORDIO
+      COMMON/ICOM/IBUF(LA)
 C
 C---------------------------------------------------------------------
       NFF=4 
