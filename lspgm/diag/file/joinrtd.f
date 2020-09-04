@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM JOINRTD
 C     PROGRAM JOINRTD (RTD1,       RTD2,       OUT,       OUTPUT,       )       B2
 C    1           TAPE1=RTD1, TAPE2=RTD2, TAPE3=OUT, TAPE6=OUTPUT)
@@ -29,7 +28,10 @@ C-------------------------------------------------------------------------------
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      PARAMETER (IJM=308321, IJMV=IJM*SIZES_MACH)
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER (IJM=308321, IJMV=IJM*SIZES_NWORDIO)
       REAL X(IJM), Y(IJM)
       PARAMETER(NSPLMAX=100000)
       CHARACTER*53 SPRLAB1(NSPLMAX),SPRLAB2(NSPLMAX)

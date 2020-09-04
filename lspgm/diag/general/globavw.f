@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM GLOBAVW
 C     PROGRAM GLOBAVW(FIELD,       WT,       AVG,        SUM,                   C2
 C    1                                       AVG1,       SUM1,      OUTPUT,)    C2
@@ -46,7 +45,11 @@ C     * FOR MAX GRID SIZE OF I*J PLUS ONE MORE ON EACH SIDE.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
       REAL AVG(IJM),WT(IJM),FIELD(IJM),GSUM(IJM)
       INTEGER IBUF3,IBUF3P,K,LEVEL,LEVELP,IBUF2,IBUF7,NWDS
 C

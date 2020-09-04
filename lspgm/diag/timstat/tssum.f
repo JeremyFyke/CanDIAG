@@ -1,6 +1,6 @@
 use diag_sizes
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM TSSUM
 C     PROGRAM TSSUM (X,       XB,        OUTPUT,             )                  H2
 C    1         TAPE1=X, TAPE2=XB,  TAPE6=OUTPUT)
@@ -27,7 +27,7 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (MAXT=SIZES_TSL, MAXTV=MAXT*SIZES_MACH)
+      PARAMETER (MAXT=SIZES_TSL, MAXTV=MAXT*SIZES_NWORDIO)
       REAL X(MAXT)
 C
       LOGICAL OK,SPEC

@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM BLT
 C     PROGRAM BLT(CORD21,       VARM1,       VARO1,                             A2
 C                 CORD22,       VARM2,       VARO2,                             A2
@@ -204,7 +204,7 @@ C
 C
 C     * INPUT/OUTPUT FILES PARAMETERS
 C
-      PARAMETER (IMX=300,JMX=7000,IJM=IMX*JMX,IJMV=IJM*SIZES_MACH)
+      PARAMETER (IMX=300,JMX=7000,IJM=IMX*JMX,IJMV=IJM*SIZES_NWORDIO)
       LOGICAL OK
       INTEGER IBUF,IDAT,MAXX
       COMMON/ICOM/IBUF(8),IDAT(IJMV)

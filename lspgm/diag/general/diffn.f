@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM DIFFN
 C     PROGRAM DFFFN(FIELD,      DD,      BETA,      DFIELD,      OUTPUT,)       C2
 C    1        TAPE1=FIELD,TAPE2=DD,TAPE3=BETA,TAPE4=DFIELD,TAPE6=OUTPUT)
@@ -36,7 +35,11 @@ C     * FOR MAX GRID SIZE OF I*J PLUS ONE MORE ON EACH SIDE.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
 C
       REAL DD(IJM),DFIELD(IJM),FIELD(IJM),BETA(IJM),ID,BETAS(IJM)
       REAL FIELD2(IJM),FIELD3(IJM),BETA2(IJM),BETA3(IJM)

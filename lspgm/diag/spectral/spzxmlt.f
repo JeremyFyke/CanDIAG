@@ -40,7 +40,7 @@ C
       ! load diag size parameters
       use diag_sizes
       integer, parameter ::
-     & MAXZ = max(SIZES_LONP1,SIZES_LAT)*SIZES_MACH 
+     & MAXZ = max(SIZES_LONP1,SIZES_LAT)*SIZES_NWORDIO 
       DATA MAXX/_PAR_2RPMV/
 
       COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),

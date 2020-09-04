@@ -39,9 +39,13 @@ module diag_sizes
     ! max time series length
     integer, parameter :: SIZES_TSL = _PAR_TSL
 
-    ! machine integer switch, 1 = 32bit, 2 = 64bit
-    !   CSS NOTE: this comment doesn't seem correct.. change this varname when you understand it
-    integer, parameter :: SIZES_MACH = _PAR_MACH
+    ! number of "words" required for each number in I/O - 1 or 2
+    !   - this is necessary as the files being read/written are done so in 64bit format
+    !     and as a result, if a program is compiled in 32bit, two "words" will be required
+    !     for each value that is read in.
+    !   - 1 : for 64bit compilation
+    !   - 2 : for 32bit compilation
+    integer, parameter :: SIZES_NWORDIO = _PAR_MACH
 
     !=================
     ! Constant Values (set in pgmparm)
@@ -75,18 +79,18 @@ module diag_sizes
 
 
     ! I/O buffers
-    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_MACH      ! looks like we'll need a variable for this
-    integer, parameter :: BJV       = SIZES_BLAT*SIZES_MACH                 ! looks like we'll need a variable for this (for consistency)
-    integer, parameter :: BIV       = SIZES_BLONP1*SIZES_MACH               ! looks like we'll need a variable for this
-    integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_MACH    ! looks like we'll need a variable for this
-    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_MACH ! use new variable for BIJV and replace
-    integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_MACH   ! maaay need a variable - I'd prefer to replace
-    integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_MACH 
-    integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_MACH 
-    integer, parameter :: TSLV      = SIZES_TSL*SIZES_MACH
-    integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_MACH
-    integer, parameter :: XBIBJV    = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_MACH
-    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_MACH
+    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_NWORDIO      ! looks like we'll need a variable for this
+    integer, parameter :: BJV       = SIZES_BLAT*SIZES_NWORDIO                 ! looks like we'll need a variable for this (for consistency)
+    integer, parameter :: BIV       = SIZES_BLONP1*SIZES_NWORDIO               ! looks like we'll need a variable for this
+    integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO    ! looks like we'll need a variable for this
+    integer, parameter :: BIJP10V   = 10+SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO ! use new variable for BIJV and replace
+    integer, parameter :: x2RPMV    = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO   ! maaay need a variable - I'd prefer to replace
+    integer, parameter :: x2MP1JV   = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_NWORDIO 
+    integer, parameter :: NPMV      = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_NWORDIO 
+    integer, parameter :: TSLV      = SIZES_TSL*SIZES_NWORDIO
+    integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
+    integer, parameter :: XBIBJV    = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
+    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 
     ! ocean params -> PROBABLY NOT NEEDED
     !   - WE SHOULD DELETE ALL THE FILES THAT NEED THESE
@@ -94,10 +98,10 @@ module diag_sizes
     integer, parameter :: OJ        = 384
     integer, parameter :: OL        = 200
     integer, parameter :: OIJ       = OI*OJ
-    integer, parameter :: OIJV      = OI*OJ*SIZES_MACH
+    integer, parameter :: OIJV      = OI*OJ*SIZES_NWORDIO
     integer, parameter :: OIP2      = OI+2
     integer, parameter :: OJP2      = OJ+2
     integer, parameter :: OIP2JP2   = (OI+2)*(OJ+2)
-    integer, parameter :: OIP2JP2V  = (OI+2)*(OJ+2)*SIZES_MACH
+    integer, parameter :: OIP2JP2V  = (OI+2)*(OJ+2)*SIZES_NWORDIO
 
 end module

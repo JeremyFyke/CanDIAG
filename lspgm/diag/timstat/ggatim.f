@@ -1,5 +1,5 @@
 !!--- NEW: #define _PAR_1025TSL 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_1025TSL 
 !!--- NEW: #define SIZES_TSL 
@@ -126,7 +126,7 @@ C
       integer, parameter :: 
      & NW = min(1025*SIZES_TSL,max(13*SIZES_TSL,1025*10241))
       integer, parameter :: 
-     & MAXXL = NW*SIZES_MACH
+     & MAXXL = NW*SIZES_NWORDIO
       DATA MAXXS/ _PAR_TSLV/
       DATA MASK /.FALSE./
 

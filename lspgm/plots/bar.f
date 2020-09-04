@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM BAR
 C     PROGRAM BAR (Y,           INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Y, TAPE5=INPUT, TAPE6=OUTPUT)                 
@@ -76,7 +76,7 @@ C
 C     * MAXIMUM NUMBER OF BARS IS IM
 C     * MAXIMUM NUMBER OF BARS ALLOWED IS BOUND BY "NDIM" VALUE.
 C                               
-      PARAMETER (IM=60,IM2=IM*SIZES_MACH)
+      PARAMETER (IM=60,IM2=IM*SIZES_NWORDIO)
       PARAMETER ( NDIM=40, NCLS=40, NWRK=163 )
 
       LOGICAL OK

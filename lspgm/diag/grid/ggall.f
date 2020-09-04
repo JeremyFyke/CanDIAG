@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM GGALL
 C     PROGRAM GGALL (GG,       VG,       LL,       VL,       FL,                D2
 C                                               INPUT,       OUTPUT,    )       D2
@@ -164,12 +163,13 @@ C OUTPUT PACKING DENSITY 1. PROPAGATE SUPERLABELS.                              
 C THE OUTPUT LAT-LON GRID DOES NOT HAVE CYCLIC LONGITUDE.)                      D5
 C----------------------------------------------------------------------------
 C
-C      IMPLICIT REAL (A-H,O-Z),
-C     +INTEGER (I-N)
       IMPLICIT NONE
+      ! load diag size parameters
+      use diag_sizes 
+
       INTEGER NLTX,NLGX,NWDSX,NWDSX2
-      PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=SIZES_MACH*
-     & NWDSX) 
+      PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,
+     & NWDSX2=SIZES_NWORDIO*NWDSX) 
       REAL GG(NWDSX),VG(NWDSX),GL(NWDSX),VL(NWDSX),FL(NWDSX)
       LOGICAL OK,LWGHT
       REAL SL(NLTX),CL(NLTX),WL(NLTX),WOSSL(NLTX),RAD(NLTX)

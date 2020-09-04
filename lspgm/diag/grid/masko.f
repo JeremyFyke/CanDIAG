@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define _PAR_OI 
 !!--- NEW: #define _PAR_OJ 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM MASKO  
 C     PROGRAM MASKO  (DDSCIN.       BETAOUT,      INPUT,       OUTPUT,  )       D2
 C    1          TAPE1=GRIDIN,TAPE11=BETAOUT,TAPE5=INPUT, TAPE6=OUTPUT)

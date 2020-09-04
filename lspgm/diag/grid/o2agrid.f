@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM O2AGRID
 C     PROGRAM O2AGRID(FIELDO,         LONO,         LATO,         DAO,          D2
 C    1                               BETAO,       FIELDA,       OUTPUT, )       D2
@@ -46,7 +45,12 @@ C     * MAXIMUM 2-D GRID SIZE (I+2)*(J+2)=IM*JM --> IJM
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,
+     & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
       REAL FIELDA(IJM),ELONA(IJM),ELATA(IJM)
       REAL FIELDO(IJM),LONO(IJM),LATO(IJM)
       REAL DAO(IJM),BETAO(IJM),DLON

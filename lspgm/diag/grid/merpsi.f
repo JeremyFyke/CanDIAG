@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define _PAR_OI 
 !!--- NEW: #define _PAR_OJ 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM MERPSI
 C     PROGRAM MERPSI(      V,        BETA,            DX,          DZ,          D2
 C    1                  ALAT,        PSIO,        PSIPLT,       INPUT,          D2
@@ -94,7 +94,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (IMAX=_PAR_OI,JMAX=_PAR_OJ,IJMAX=IMAX*JMAX,IJMAX2=IJMAX*
-     & SIZES_MACH) 
+     & SIZES_NWORDIO) 
       PARAMETER (SPVAL=1.0E38, SPMASK=1.0E35)
 C
       REAL      V(IJMAX), BETA(IJMAX)

@@ -39,7 +39,7 @@ C
       integer, parameter :: 
      & MAXC = MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
       integer, parameter ::
-     & MAXX = 2*MAXC*SIZES_MACH ! defined as a max buffer size for I/O 
+     & MAXX = 2*MAXC*SIZES_NWORDIO ! defined as a max buffer size for I/O 
 
       COMMON/BLANCK/G(2*MAXC)
 C 

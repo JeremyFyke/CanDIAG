@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM ZONINT
 C     PROGRAM ZONINT(FIELD,       DX,       INTZO,       OUTPUT           )     D2
 C    1         TAPE1=FIELD, TAPE2=DX, TAPE3=INTZO, TAPE6=OUTPUT)
@@ -33,7 +32,11 @@ C     * MAXIMUM 2D GRID SIZE IM*JM --> IJM
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER(IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER(IM=_PAR_OIP2,JM=_PAR_OJP2,
+     & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
 C
       LOGICAL OK,SPEC
       REAL FIELD(IJM),DX(IJM),INTZO(IJM)

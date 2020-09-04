@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM LLAGG
 C     PROGRAM LLAGG (GL,       VL,       GG,       VG,       FG,                D2
 C                                               INPUT,       OUTPUT,    )       D2
@@ -198,11 +197,12 @@ C PROPAGATE SUPERLABELS FROM INPUT FILE INTO OUTPUT FILE.                       
 C USE PACKING DENSITY OF INPUT FIELDS.)                                         D5
 C----------------------------------------------------------------------------
 C
-C      IMPLICIT REAL (A-H,O-Z),
-C     +INTEGER (I-N)
       IMPLICIT NONE
+      ! load diag size parameters
+      use diag_sizes
+
       INTEGER NLTX,NLGX,NWDSX,NWDSX2
-      PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=SIZES_MACH*
+      PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=SIZES_NWORDIO*
      & NWDSX) 
       REAL GG(NWDSX),VG(NWDSX),GL(NWDSX),VL(NWDSX),FG(NWDSX)
       LOGICAL OK,LWGHT

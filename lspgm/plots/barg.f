@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM BARG 
 C     PROGRAM BARG (INFILE,       INPUT,       OUTPUT,                  )       A2
 C              TAPE=INFILE, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -107,7 +107,7 @@ C
 C     * Store data, position and title.
 C
       INTEGER MOM,NMX
-      PARAMETER (NMX=400, NMXV=NMX*SIZES_MACH)
+      PARAMETER (NMX=400, NMXV=NMX*SIZES_NWORDIO)
       REAL VAL(NMX),YMAX
       CHARACTER*16 YTICK,YTICKMX,YTICKMN,YTICKZ
       CHARACTER*1 NYTICK(16),NYTICKMX(16),NYTICKMN(16),NYTICKZ(16)

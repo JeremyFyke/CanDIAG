@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define SIZES_MACH 
+!!--- NEW: #define SIZES_NWORDIO 
 !!--- NEW: #define _PAR_OL 
       PROGRAM VZINT
 C     PROGRAM VZINT(FIELD,       DZ,       INTDZ,       OUTPUT,         )       C2
@@ -39,7 +38,11 @@ C     * MAXIMUM NUMBER OF LEVELS IS SET IN "KM"
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_MACH)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
       PARAMETER (KM=_PAR_OL)
 C
       REAL FIELD(IJM),DZ(IJM),INTDZ(IJM)
