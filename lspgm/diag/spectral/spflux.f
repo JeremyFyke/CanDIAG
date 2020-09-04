@@ -67,12 +67,15 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: 
+     & NAX = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_NWORDIO
+      DATA MAXX/_PAR_2RPMV/
 
       COMPLEX A,SUM1,SUM2 
       LOGICAL OK
       CHARACTER*1 FLUXTYP
       COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_NPMV) 
+      COMMON/JCOM/JBUF(8),JDAT(NAX) 
 C 
       COMMON/BLANCK/A(SIZES_LA+SIZES_LMTP1),
      & B(SIZES_LRTP1+SIZES_LMTP1) 
@@ -80,7 +83,6 @@ C
       INTEGER LSR(2,SIZES_LMTP1+1)
       DIMENSION SUM1(SIZES_LRTP1+SIZES_LMTP1),
      & SUM2(SIZES_LRTP1+SIZES_LMTP1) 
-      DATA MAXX,NAX/_PAR_2RPMV,_PAR_NPMV/
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)
