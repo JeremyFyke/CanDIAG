@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -24,8 +23,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2) 
 !!--- NEW: #define SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2) 
 !!--- NEW: #define SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2) 
-!!--- NEW: #define _PAR_JLP2LP2V 
-!!--- NEW: #define _PAR_JLP2LP2V 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITCL6 
 C     PROGRAM INITCL6 (ICTL,       CLLX,       CLDTAC,       OUTPUT,    )       I2
@@ -80,6 +77,13 @@ C     *    TOP   =             TOP        DATA.
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)*SIZES_MACH 
+      DATA MAXL/SIZES_MAXLEV/
+
       LOGICAL OK
       CHARACTER*4 STRING
       INTEGER CB,RNDOFF 
@@ -111,7 +115,7 @@ C     * RESOLUTION.
      &  CCC(SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)),
      &  CCCM(SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2)),
      &  CCCP(SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2))  
-      COMMON /ICOM / IBUF(8),IDAT(_PAR_JLP2LP2V) 
+      COMMON /ICOM / IBUF(8),IDAT(MAXX) 
 C 
 C    **** TYPICAL LIQUID WATER CONTENT (LWC), EXCEPT FOR TYPE 1 (CI) AND
 C         4 (ST) TO ACCOUNT FOR ARTIFICIALLY REDUCED PHYSICAL THICKNESS.
@@ -121,7 +125,6 @@ C
       DATA NFDM /1,32,60,91,121,152,182,213,244,274,305,335/
       DATA AMT /108*0.E0/, BASE /108*0.E0/, TOP /108*0.E0/
       DATA CB,RNDOFF,NLAT,IFINE/1,1,18,110/ 
-      DATA MAXX/_PAR_JLP2LP2V/, MAXL/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT (NFIL,99,1,2,6) 
