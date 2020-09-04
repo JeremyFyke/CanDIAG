@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM INITOXI
 C     PROGRAM INITOXI (ICTL,       GPINIT,       GPOXI,       GSOXI,            I2
 C                                                            OUTPUT,    )       I2
@@ -59,9 +58,13 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       PARAMETER (NMO=12, NOXI=7, NOX1=5, NOX2=2, NLOMAX=SIZES_LONP1xLAT,
-     1           MAXLEV=SIZES_MAXLEV, NLDAT=SIZES_MAXLEVxLONP1xLAT, NDAT=SIZES_MAXLEV*_PAR_IJV,
-     2           MAXLVP1=MAXLEV+1)
+     &           MAXLEV=SIZES_MAXLEV, NLDAT=SIZES_MAXLEVxLONP1xLAT, 
+     &           NDAT=SIZES_MAXLEV*SIZES_LONP1xLATxNWORDIO,
+     &           MAXLVP1=MAXLEV+1)
 C
       COMMON/ICOM/ IBUF(8), IDAT(NDAT)
       COMMON/COM1/ X (NLDAT), Y(NLDAT)

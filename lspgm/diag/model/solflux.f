@@ -1,12 +1,11 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM SOLFLUX 
 C     PROGRAM SOLFLUX (FSG,       FSO,       INPUT,       OUTPUT,       )       J2
 C    1           TAPE2=FSG, TAPE1=FSO, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -48,15 +47,18 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       COMMON/BLANCK/ FSO(SIZES_LONP1xLAT)
 C 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 C 
       LOGICAL OK
-      REAL*8 W(SIZES_LAT),WOCS(SIZES_LAT),SINL(SIZES_LAT),COSL(SIZES_LAT),RAD(SIZES_LAT
-     & )  
+      REAL*8 W(SIZES_LAT),WOCS(SIZES_LAT),SINL(SIZES_LAT),
+     & COSL(SIZES_LAT),RAD(SIZES_LAT)  
 C 
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
       DATA S/1370.E0/,PI/3.141592654E0/ 
       DATA COSMIN/0.001E0/
 C-----------------------------------------------------------------------

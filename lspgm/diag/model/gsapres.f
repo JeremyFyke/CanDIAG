@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -14,8 +13,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSAPRES
@@ -58,6 +57,9 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK,LDPDE
 
       INTEGER LEV(SIZES_MAXLEV),LEVP(SIZES_MAXLEV),KBUF(8)
@@ -73,9 +75,10 @@ C
       REAL DA(SIZES_MAXLEV),DB   (SIZES_MAXLEV)
 
       REAL PSL(SIZES_LONP1xLAT),F(SIZES_MAXLEVxLONP1xLAT)
-      COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM  /IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVxLONP1xLAT/, 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, 
+     & MAXL/SIZES_MAXLEVxLONP1xLAT/, 
      & MAXLEV/SIZES_MAXLEV/, P0/101320.E0/
 C---------------------------------------------------------------------
       NFIL=6

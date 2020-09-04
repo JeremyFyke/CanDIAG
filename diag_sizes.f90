@@ -77,9 +77,8 @@ module diag_sizes
     integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
     integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
 
-
     ! I/O buffers
-    integer, parameter :: IJV       = SIZES_LONP1*SIZES_LAT*SIZES_NWORDIO      ! looks like we'll need a variable for this
+    integer, parameter :: SIZES_LONP1xLATxNWORDIO = SIZES_LONP1*SIZES_LAT*SIZES_NWORDIO
     integer, parameter :: BJV       = SIZES_BLAT*SIZES_NWORDIO                 ! looks like we'll need a variable for this (for consistency)
     integer, parameter :: BIV       = SIZES_BLONP1*SIZES_NWORDIO               ! looks like we'll need a variable for this
     integer, parameter :: BIJV      = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO    ! looks like we'll need a variable for this

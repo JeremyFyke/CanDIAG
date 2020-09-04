@@ -5,8 +5,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM PERMUT
 C     PROGRAM PERMUT (X,           Y,         XBAR,         SX,                 H2
 C    1                YBAR,        SY,        INPUT,        OUTPUT,     )       H2
@@ -65,8 +65,8 @@ C
      &          SX(SIZES_LONP1xLAT), SY(SIZES_LONP1xLAT),IBUFX(8),IBUFY(8),J(40)
       LOGICAL    OK 
       DOUBLE PRECISION DSEED
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA     MAXX/_PAR_IJV/,MPOOL/40/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA     MAXX/SIZES_LONP1xLATxNWORDIO/,MPOOL/40/
 C     DATA     NSPEC/4HSPEC/ 
 C---------------------------------------------------------------------------- 
 C 

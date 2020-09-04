@@ -6,8 +6,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_PLEV 
       PROGRAM GRSET 
 C     PROGRAM GRSET (GG,       INPUT,       OUTPUT,                     )       C2
@@ -66,9 +66,9 @@ C
 C 
       COMMON/BLANCK/G(SIZES_LONP1xLAT) 
 C 
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
+      COMMON /ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
 C 
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_PLEV/
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,11,5,6) 

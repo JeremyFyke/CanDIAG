@@ -1,7 +1,7 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGLOOK
 C     PROGRAM GGLOOK (GGIN,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=GGIN, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -65,9 +65,9 @@ C
      +INTEGER (I-N)
       LOGICAL LBL,OK
       INTEGER LABEL(10) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/BLANCK/ GG2(SIZES_LONP1xLAT)
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

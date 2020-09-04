@@ -2,9 +2,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM ZONCOV
 C     PROGRAM ZONCOV (DEVA,       DEVB,       COVAR,       OUTPUT,      )       D2
 C    1          TAPE1=DEVA, TAPE2=DEVB, TAPE3=COVAR, TAPE6=OUTPUT)
@@ -39,9 +39,9 @@ C
       COMMON/BLANCK/COV(SIZES_LAT),F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT)
 C 
       LOGICAL OK
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
-      COMMON/JCOM/ JBUF(8),JDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      COMMON/JCOM/ JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

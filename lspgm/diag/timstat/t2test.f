@@ -15,8 +15,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM T2TEST
 C     PROGRAM T2TEST (U1BAR, VU1, V1BAR, VV1, COV1,                             H2
@@ -223,7 +223,7 @@ C
       REAL S1P,S2P,ROP,SU,SV,SDIF,K(SIZES_LONP1xLAT) 
       COMMON/BLANCK/DU,DV,AMP,F,P,A1,FMASK
       COMMON/MACHTYP/MACHINE,INTSIZE
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       EQUIVALENCE (DU(1),WK1(1)),(DV(1),WK2(1)),
      1            (F(1),T22(1),A2(1),D(1)),(P(1),S2P2(1),K(1)), 
      2            (AMP(1),WK3(1),S1P2(1)) 
@@ -231,7 +231,7 @@ C
 C     DATA NGRID/4HGRID/,NZONL/4HZONL/,NDU/4H  DU/,NDV/4H  DV/
 C     DATA NAMP /4H AMP/,NF   /4H   F/,NK   /4H   K/
 C     DATA ND   /4H   D/,NMASK/4HMASK/
-      DATA NBW/64/, MAXX/_PAR_IJV/
+      DATA NBW/64/, MAXX/SIZES_LONP1xLATxNWORDIO/
       DATA MAXRSZ /SIZES_LONP1xLAT/
 C-------------------------------------------------------------------------------
 C 

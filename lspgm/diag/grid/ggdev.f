@@ -6,8 +6,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGDEV 
 C     PROGRAM GGDEV (GGIN,       GGOUT,       OUTPUT,                   )       D2
 C    1         TAPE1=GGIN, TAPE2=GGOUT, TAPE6=OUTPUT) 
@@ -42,8 +42,8 @@ C
       LOGICAL OK
       REAL ZM(SIZES_LAT)
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

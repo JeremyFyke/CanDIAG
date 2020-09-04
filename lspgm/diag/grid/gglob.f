@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGLOB 
 C     PROGRAM GGLOB (GGH,       GGG,       INPUT,       OUTPUT,         )       D2
 C    1         TAPE1=GGH, TAPE2=GGG, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -50,8 +50,8 @@ C
       LOGICAL GRID,ZONL 
       COMMON/BLANCK/GH(SIZES_LONP1xLAT),GG(SIZES_LONP1xLAT) 
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

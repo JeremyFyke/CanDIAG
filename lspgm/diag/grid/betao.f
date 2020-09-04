@@ -11,8 +11,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_PLEV+1 
 !!--- NEW: #define SIZES_PLEV+1 
 !!--- NEW: #define SIZES_PLEV+1 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_PLEV 
       PROGRAM BETAO 
 C     PROGRAM BETAO (GPHIS,      GPHI,      BETA,      PS,      OUTPUT, )       D2
@@ -58,8 +58,8 @@ C
       REAL PRH(SIZES_PLEV+1),P(SIZES_PLEV+1),A(SIZES_PLEV+1),
      & DP(SIZES_PLEV+1),DA(SIZES_PLEV+1) 
   
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
       DATA MAXLEV/SIZES_PLEV/,PHMAX/1013.0E0/ 
 C---------------------------------------------------------------------
       NFF=5 

@@ -6,8 +6,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGTRIG
 C     PROGRAM GGTRIG (GGIN,       GGOUT,       INPUT,       OUTPUT,     )       D2
 C    1          TAPE1=GGIN, TAPE2=GGOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -54,8 +54,8 @@ C
       REAL TRIG(SIZES_MAXLONP1LAT)
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RAD(SIZES_LAT)
       CHARACTER*3 KTR
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM ZONDEV
 C     PROGRAM ZONDEV (GGIN,       ZMIN,       GGDEV,       OUTPUT,      )       D2
 C    1          TAPE1=GGIN, TAPE2=ZMIN, TAPE3=GGDEV, TAPE6=OUTPUT)
@@ -36,8 +36,8 @@ C
       COMMON/BLANCK/ZM(SIZES_LAT),F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

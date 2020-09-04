@@ -1,13 +1,12 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PHIHAT
@@ -40,19 +39,24 @@ C---------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK
 
       INTEGER LG(SIZES_MAXLEV+1), LH(SIZES_MAXLEV)
 
       REAL    SG(SIZES_MAXLEV+1), SH(SIZES_MAXLEV)                         
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT)
       COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT)
 
       DATA RGAS / 287.04/
-      DATA MAXX /_PAR_IJV/, MAXL /SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV /SIZES_MAXLEV/
+      DATA MAXX /SIZES_LONP1xLATxNWORDIO/, 
+     & MAXL /SIZES_MAXLEVP1xLONP1xLAT/, 
+     & MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT(NFIL,1,2,3,6)        

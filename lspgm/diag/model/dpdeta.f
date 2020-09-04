@@ -8,8 +8,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM DPDETA
@@ -69,9 +69,9 @@ C
       REAL             PRESS(SIZES_LONP1xLAT)
       EQUIVALENCE     (PRESS,PSMBLN)
 
-      COMMON /ICOM  /IBUF(8),IDAT(_PAR_IJV)
+      COMMON /ICOM  /IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 
-      DATA MAXX/_PAR_IJV/, MAXLEV/SIZES_MAXLEV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXLEV/SIZES_MAXLEV/
 
       PARAMETER (P0=101320.E0)
 C---------------------------------------------------------------------

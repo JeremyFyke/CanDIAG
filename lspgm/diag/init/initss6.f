@@ -24,8 +24,8 @@
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 2*(SIZES_BLONP1+3) 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITSS6 
 C     PROGRAM INITSS6 (ICTL,       GSINIT,       START,       OUTPUT,   )       I2
@@ -119,9 +119,9 @@ C     * GG,GGX ARE WORK FIELDS FOR GAUSSIAN GRIDS (ILG1,ILAT).
       COMMON /BLANCK/ GG (SIZES_LONP1xLAT),GGX (SIZES_LONP1xLAT),
      & WRKL(2*(SIZES_BLONP1+3))
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
-      COMMON /ICOM  / IBUF(8),IDAT(_PAR_IJV)
+      COMMON /ICOM  / IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
   
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
       DATA NF1,NF2,NPACK/ 2,3, 2/ 
 C-----------------------------------------------------------------------
       NFIL=4

@@ -1,6 +1,6 @@
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM MSDPLOT
 C     PROGRAM MSDPLOT (YAXIS,       XAXIS,       INPUT,       OUTPUT,   )       A2
 C    1           TAPE1=YAXIS, TAPE2=XAXIS, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -137,8 +137,8 @@ C     logical unit numbers for saving card images, data, etc.
      1     LUNFIELD1=LUNOFFSET+1,
      2     LUNFIELD2=LUNOFFSET+2)
 
-      COMMON /ICOM/ IBUFX(8),IDATX(_PAR_IJV)
-      COMMON /JCOM/ IBUFY(8),IDATY(_PAR_IJV)
+      COMMON /ICOM/ IBUFX(8),IDATX(SIZES_LONP1xLATxNWORDIO)
+      COMMON /JCOM/ IBUFY(8),IDATY(SIZES_LONP1xLATxNWORDIO)
 
       COMMON/BLANCK/ GX(SIZES_LONP1xLAT),GY(SIZES_LONP1xLAT)
 
@@ -164,7 +164,7 @@ C
       EXTERNAL FILLCBBD
       EXTERNAL FILLPAT_BD
 
-      DATA MAXX/_PAR_IJV/, MAXWDS/LONP1xLATx26/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXWDS/LONP1xLATx26/
       DATA ICHR/'A','B','C','D','E','F','G','H','I','J',
      1          'K','L','M','N','O','P','Q','R','S','T',
      2          'U','V','W','X','Y','Z'/

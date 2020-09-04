@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGHEMS
 C     PROGRAM GGHEMS (GGL,       GGN,       GGS,       OUTPUT,          )       D2
 C    1          TAPE1=GGL, TAPE2=GGN, TAPE3=GGS, TAPE6=OUTPUT)
@@ -37,8 +37,8 @@ C
 C 
       LOGICAL OK
       LOGICAL GRID,ZONL 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

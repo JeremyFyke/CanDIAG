@@ -12,11 +12,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -73,12 +73,12 @@ C
      & DLNSIGFT(SIZES_MAXLEV)
       REAL RGASM(SIZES_MAXLEVP1xLONP1xLAT)
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT)
       COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT)
 
-      DATA MAXX /_PAR_IJV/, 
+      DATA MAXX /SIZES_LONP1xLATxNWORDIO/, 
      & MAXL /SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL=7

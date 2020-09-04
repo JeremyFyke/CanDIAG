@@ -6,9 +6,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1+3 
 !!--- NEW: #define SIZES_BLONP1+3 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGVECPS 
 C     PROGRAM GGVECPS (UIN,         VIN,           NUOUT,       NVOUT,          D2
@@ -51,9 +51,9 @@ C
 C 
       LOGICAL OK
       DIMENSION CLON(SIZES_BLONP1+3),SLON(SIZES_BLONP1+3),LEV(SIZES_MAXLEV)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
       DATA PI/3.141592654E0/
 C---------------------------------------------------------------
       NFF=7 

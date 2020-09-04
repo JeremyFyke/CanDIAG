@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -18,8 +17,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -87,6 +86,9 @@ C-------------------------------------------------------------------------------
 C                                                                                 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK                                                        
                                                                         
       INTEGER LEV(SIZES_MAXLEV),LEVTH(SIZES_MAXLEV),KBUF(8)                         
@@ -107,9 +109,10 @@ C     * WORKSPACE ARRAYS
      & TRMEAN(SIZES_MAXLEV+1),TGAMMA(SIZES_MAXLEV+1), 
      & TNU(SIZES_MAXLEV+1)
                                                                         
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)                                
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)                                
                                                                         
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEVP1xLONP1xLAT/, 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/,
+     & MAXL/SIZES_MAXLEVP1xLONP1xLAT/, 
      & MAXLEV/SIZES_MAXLEV/             
 C---------------------------------------------------------------------------------
       NFIL=10                                                           

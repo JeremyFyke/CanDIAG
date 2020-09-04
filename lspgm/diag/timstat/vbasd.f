@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM VBASD 
 C     PROGRAM VBASD (VBIAS,       SD,       OUTPUT,                     )       H2
 C    1         TAPE1=VBIAS, TAPE2=SD, TAPE6=OUTPUT) 
@@ -36,8 +36,8 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       DIMENSION X(SIZES_LONP1xLAT) 
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON /ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C     DATA NCOV/4H COV/,NSD/4H  SD/ 
 C-----------------------------------------------------------------------------
 C 

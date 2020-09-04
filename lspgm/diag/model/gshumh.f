@@ -10,8 +10,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSHUMH
 C     PROGRAM GSHUMH (GSES,       GSTEMP,       GSLNSP,       GSSHUM,           J2
@@ -100,10 +100,10 @@ C
       REAL            PRESS (SIZES_LONP1xLAT)
       EQUIVALENCE    (PRESS,PSMBLN)
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/EPS / A, B, EPS1, EPS2
 
-      DATA MAXX/_PAR_IJV/, MAXLEV/SIZES_MAXLEV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------
       NFIL = 7
       CALL JCLPNT (NFIL, 1,2,3, 8,9, 5,6)

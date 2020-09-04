@@ -10,8 +10,8 @@
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COFAGG
@@ -66,7 +66,7 @@ C     Load diag size values
       integer, parameter :: 
      & MAXW = SIZES_MAXLEV*
      &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)
-      DATA MAXX,MAXLG,MAXL/_PAR_IJV,
+      DATA MAXX,MAXLG,MAXL/SIZES_LONP1xLATxNWORDIO,
      & SIZES_MAXLONP1LAT,SIZES_MAXLEV/  
 
       LOGICAL OK
@@ -80,7 +80,7 @@ C     Load diag size values
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
      & WOSSL(SIZES_LAT),RAD(SIZES_LAT)
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/W/W(MAXW)
   
 C---------------------------------------------------------------------

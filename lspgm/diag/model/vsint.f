@@ -5,9 +5,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM VSINT 
 C     PROGRAM VSINT (XIN,       XOUT,       INPUT,       OUTPUT,        )       J2
@@ -54,9 +54,9 @@ C
       INTEGER LEV(SIZES_MAXLEV)
       REAL SF(SIZES_MAXLEV),SH(SIZES_MAXLEV),DS(SIZES_MAXLEV)
   
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

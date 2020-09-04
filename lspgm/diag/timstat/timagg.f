@@ -2,9 +2,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM TIMAGG
 C     PROGRAM TIMAGG (INFIL,       OUTFIL,       OUTPUT,                )       H2
 C    1          TAPE1=INFIL, TAPE2=OUTFIL, TAPE6=OUTPUT)
@@ -77,8 +77,8 @@ C     SET THE OUTPUT FIELD ACCUMULATION ARRAY ("X") SIZE IN "NW".
       DIMENSION TS(SIZES_TSL),X(NW)
       LOGICAL   OK
       COMMON/ICOM/ IBUF(8),IDAT(_PAR_TSLV)
-      COMMON/JCOM/ IBOUT(8),IDOUT(_PAR_IJV)
-      DATA      MAXT/_PAR_TSLV/, MAXX/_PAR_IJV/
+      COMMON/JCOM/ IBOUT(8),IDOUT(SIZES_LONP1xLATxNWORDIO)
+      DATA      MAXT/_PAR_TSLV/, MAXX/SIZES_LONP1xLATxNWORDIO/
 C-----------------------------------------------------------------------
 
       NF = 3

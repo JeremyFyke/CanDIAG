@@ -2,8 +2,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM ZONAVG
 C     PROGRAM ZONAVG (X,       ZX,       XS,       ZXS2,      OUTPUT,   )       D2
 C    1         TAPE11=X,TAPE12=ZX,TAPE13=XS,TAPE14=ZXS2,TAPE6=OUTPUT)           D2
@@ -52,14 +52,14 @@ C
 C
       LOGICAL OK,ZONDEV,ZONVAR
 C
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
 C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 C
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NF=5
       CALL JCLPNT(NF,11,12,13,14,6)

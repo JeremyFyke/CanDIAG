@@ -4,7 +4,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 3*(SIZES_BLONP1+3) 
 !!--- NEW: #define 2*(SIZES_BLONP1+3) 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -17,7 +17,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INTRAC2 
 C     PROGRAM INTRAC2 (ICTL,       GSINIT,       SSTRAC,       INPUT,           I2
@@ -81,7 +81,7 @@ C
       COMMON /GRIDSIG/TRAC(SIZES_LONP1xLAT),PS(SIZES_LONP1xLAT) 
       COMMON /WRKSPAC/JBUF(8),WRKS(3*(SIZES_BLONP1+3)),
      & WRKL(2*(SIZES_BLONP1+3)) 
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
+      COMMON /ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
       COMMON /WRKSUP/WRK(SIZES_LONP1xLAT)
       COMMON /GAUSSGR/SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
      & WOSSL(SIZES_LAT), RAD(SIZES_LAT)
@@ -94,7 +94,7 @@ C
       LOGICAL OK
 C 
       DATA PI/3.141592653589793E0/
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
 C-------------------------------------------------------------------------
       NF=5
       CALL JCLPNT(NF,99,1,2,5,6)

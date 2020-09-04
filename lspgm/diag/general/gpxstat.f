@@ -1,10 +1,9 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GPXSTAT
 C     PROGRAM GPXSTAT (BETA,       U,       V,       W,                         C2
 C    1                   X1,     ...,      GP,      XP,       OUTPUT)           C2
@@ -89,9 +88,10 @@ C*GPXSTAT     1    1    1    1    1    0     900.0                              
 C (COMPUTE ONLY TIME MEANS OF U,V,W,X1,... AND THEIR ZONAL AVERAGES)            C5
 C-----------------------------------------------------------------------------
 C
-C      IMPLICIT REAL (A-H,O-Z),
-C     +INTEGER (I-N)
       IMPLICIT NONE
+
+      ! load diag size params
+      use diag_sizes
 
 C     * ALLOCATABLE ARRAYS
 
@@ -164,10 +164,14 @@ C     *           =.FALSE. (DEFAULT STANDARD "OPEN" BEHAVIOUR)
       COMMON /JCLPNTP/ APPNDMD
 
       INTEGER MAXX,MAXG,MAXL,MAXRSZ
-      DATA MAXX,MAXG,MAXL,MAXRSZ /_PAR_IJV,SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV,SIZES_LONP1xLAT/
+      DATA MAXX,MAXG,MAXL,MAXRSZ 
+     & /SIZES_LONP1xLATxNWORDIO,
+     &  SIZES_MAXLEVxLONP1xLAT,
+     &  SIZES_MAXLEV,
+     &  SIZES_LONP1xLAT/
 
       INTEGER IBUF,IDAT
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 C---------------------------------------------------------------------
 
       NFF=88

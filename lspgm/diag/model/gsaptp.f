@@ -15,11 +15,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV+2 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -85,14 +85,14 @@ C
      & PR(SIZES_MAXLEV),PRLOG(SIZES_MAXLEV)  
       REAL DLNSIG(SIZES_MAXLEV+1),DFLNSIG(SIZES_MAXLEV+2) 
   
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT) 
       COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT) 
   
       DATA GZUP /-6.8E04/ 
       DATA RGAS /   287.04/ 
-      DATA MAXX  /  _PAR_IJV/,  
+      DATA MAXX  /  SIZES_LONP1xLATxNWORDIO/,  
      & MAXL /SIZES_MAXLEVP1xLONP1xLAT/,  
      & MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------

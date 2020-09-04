@@ -4,8 +4,8 @@
 !!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define 2*(SIZES_LMTP1+1) 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM COFAPS
 C     PROGRAM COFAPS (SPEC,       PSGRID,       INPUT,       OUTPUT,    )       E2
 C    1          TAPE1=SPEC, TAPE2=PSGRID, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -95,8 +95,8 @@ C
       REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),
      & EPSI(SIZES_LA+(2*SIZES_LMTP1))
       REAL WRKL(2*(SIZES_LMTP1+1))
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

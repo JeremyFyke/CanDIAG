@@ -11,8 +11,8 @@
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_WRKS 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -76,7 +76,7 @@ C     Load diag size values
      & MAXT = max((SIZES_LONP1+3)*SIZES_MAXLEV+64*(SIZES_LONP1+1),
      &            2*SIZES_LA)
 
-      DATA MAXX,MAXLG/_PAR_IJV,SIZES_LONP2/ 
+      DATA MAXX,MAXLG/SIZES_LONP1xLATxNWORDIO,SIZES_LONP2/ 
       DATA MAXL/SIZES_MAXLEV/
 
       LOGICAL OK
@@ -91,7 +91,7 @@ C     Load diag size values
      & EPSI(SIZES_LA+(2*SIZES_LMTP1))
 
       COMMON/W/W(MAXW)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
   
       EQUIVALENCE (TMPA(1),WRKS(1)),
      & (TMPA(64*SIZES_LONP2 + 1),WRKL(1)) 

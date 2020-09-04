@@ -2,9 +2,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM TSGGFIL
 C     PROGRAM TSGGFIL (INFIL,       OUTFIL,       OUTPUT,               )       H2
 C    1           TAPE1=INFIL, TAPE2=OUTFIL, TAPE6=OUTPUT)
@@ -44,10 +44,10 @@ C ------------------------------------------------------------------------------
       LOGICAL OK
       CHARACTER STRING*4
       COMMON/BLANCK/ TS(SIZES_LONP1xLAT), G(SIZES_LONP1xLAT)
-      COMMON /ICOM/ IBUF(8),DAT(_PAR_IJV)
-      COMMON/JCOM/ IBOUT(8),IDOUT(_PAR_IJV)
+      COMMON /ICOM/ IBUF(8),DAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/ IBOUT(8),IDOUT(SIZES_LONP1xLATxNWORDIO)
 C
-      DATA MAX/_PAR_IJV/
+      DATA MAX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NF = 3
       CALL JCLPNT(NF,1,2,6)

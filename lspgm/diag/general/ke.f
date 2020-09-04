@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM KE
 C     PROGRAM KE (UIN,       VIN,       KEOUT,       OUTPUT,            )       C2
 C    1      TAPE1=UIN, TAPE2=VIN, TAPE3=KEOUT, TAPE6=OUTPUT)
@@ -37,9 +37,9 @@ C
       LOGICAL OK,SPEC 
       COMMON/BLANCK/U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT) 
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

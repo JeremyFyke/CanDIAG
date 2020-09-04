@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGACOL
@@ -52,16 +51,21 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       INTEGER LEV(SIZES_MAXLEV)
       REAL COLUMN(SIZES_MAXLEV)
       EQUIVALENCE (LEV(1),COLUMN(1))
 C 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON /BLANCK/ G(SIZES_MAXLEVxLONP1xLAT)
 C 
       LOGICAL OK
 C 
-      DATA MAXPK, MAXDAT, NPACK, MAXLEV /_PAR_IJV, SIZES_MAXLEVxLONP1xLAT, 1, SIZES_MAXLEV/ 
+      DATA MAXPK, MAXDAT, NPACK, MAXLEV /
+     & SIZES_LONP1xLATxNWORDIO, 
+     & SIZES_MAXLEVxLONP1xLAT, 1, SIZES_MAXLEV/ 
 C 
       NFIL=3
       CALL JCLPNT(NFIL,1,2,6) 

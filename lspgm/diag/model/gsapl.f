@@ -11,8 +11,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -78,9 +78,9 @@ C
      &     PRLOG(SIZES_MAXLEV)
   
       COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)
-      COMMON/ICOM  /IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM  /IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
   
-      DATA MAXX/_PAR_IJV/, 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, 
      & MAXL/SIZES_MAXLEVP1xLONP1xLAT/, 
      & MAXLEV/SIZES_MAXLEV/
 C---------------------------------------------------------------------

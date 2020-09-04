@@ -4,8 +4,8 @@ use diag_sizes
 !!--- NEW: #define 64*SIZES_LONP2 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM FRALL
 C     PROGRAM FRALL (FC,       LL,       INPUT,       OUTPUT,           )       E2
@@ -53,9 +53,9 @@ C
       LOGICAL OK
       INTEGER IFAX(10)
       REAL WRKS(64*SIZES_LONP2),WRKL(SIZES_MAXLONP1LAT),TRIGS(SIZES_MAXLONP1LAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 C
-      DATA MAXX,MAXG/_PAR_IJV,SIZES_LONP1xLAT/
+      DATA MAXX,MAXG/SIZES_LONP1xLATxNWORDIO,SIZES_LONP1xLAT/
 C--------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

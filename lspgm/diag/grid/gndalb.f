@@ -3,8 +3,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GNDALB
 C     PROGRAM GNDALB (AL,      GC,      SNO,      ALFDBK,      OUTPUT,  )       D2
 C    1          TAPE1=AL,TAPE2=GC,TAPE3=SNO,TAPE4=ALFDBK,TAPE6=OUTPUT)
@@ -39,9 +39,9 @@ C
       LOGICAL OK
 C 
       COMMON/BLANCK/ A(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT),S(SIZES_LONP1xLAT),AOUT(SIZES_LONP1xLAT) 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 C 
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
       DATA SNOMAX/10.E0/,ALSNO/0.7E0/
 C-----------------------------------------------------------------------
       NFF=5 

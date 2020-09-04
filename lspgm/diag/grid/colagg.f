@@ -1,10 +1,9 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COLAGG
@@ -62,16 +61,21 @@ C-------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       INTEGER ILEVS(SIZES_MAXLEV), ICOL(SIZES_LONP1xLAT)
       REAL ROW(SIZES_LONP1xLAT) 
       EQUIVALENCE (ICOL(1),ROW(1))
 C 
-      COMMON/ICOM/ IBUF(8), IDAT(_PAR_IJV)
+      COMMON/ICOM/ IBUF(8), IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/BLANCK/ G(SIZES_MAXLEVxLONP1xLAT) 
 C 
       LOGICAL OK
 C 
-      DATA MAXPK,MAXDAT,NPACK,MAXL /_PAR_IJV,SIZES_MAXLEVxLONP1xLAT, 2,SIZES_MAXLEV/
+      DATA MAXPK,MAXDAT,NPACK,MAXL 
+     & /SIZES_LONP1xLATxNWORDIO,
+     & SIZES_MAXLEVxLONP1xLAT, 2,SIZES_MAXLEV/
 C 
       NFIL=4
       CALL JCLPNT(NFIL,1,2,5,6) 

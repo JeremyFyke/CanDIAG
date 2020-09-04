@@ -1,5 +1,5 @@
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM LLSSTA
 C     PROGRAM LLSSTA (LLPHYS,       INPUT,       OUTPUT,                )       D2
 C    1          TAPE1=LLPHYS, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -37,11 +37,15 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON /BUF/ IBUF(8),DATA(_PAR_IJV) 
+
+      ! load diag size params
+      use diag_sizes
+      COMMON /BUF/ IBUF(8),DATA(SIZES_LONP1xLATxNWORDIO) 
 C 
       COMMON/BLANCK/ GR(73,46)
 C 
-      DATA LON1/73/, LAT1/46/, MAXX/_PAR_IJV/, PI/3.1415926E0/ 
+      DATA LON1/73/, LAT1/46/, 
+     & MAXX/SIZES_LONP1xLATxNWORDIO/, PI/3.1415926E0/ 
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

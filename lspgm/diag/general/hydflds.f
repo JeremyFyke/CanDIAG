@@ -6,11 +6,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM HYDFLDS 
 C     PROGRAM HYDFLDS (PVEG,       SVEG,       SOIL,       GC,                  C2
 C    1                 WCAP,       ESLP,       SMSK,       OUTPUT,      )       C2
@@ -52,17 +52,17 @@ C
      1              SMSK(SIZES_LONP1xLAT)
 C 
       LOGICAL OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_IJV)
-      COMMON/KCOM/KBUF(8),KDAT(_PAR_IJV)
-      COMMON/LCOM/LBUF(8),LDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/KCOM/KBUF(8),KDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/LCOM/LBUF(8),LDAT(SIZES_LONP1xLATxNWORDIO)
 C 
 C     * PARAMETERS IN COMMON WITH SUBROUTINE HYDTABL... 
 C 
       COMMON /HYD/ HYDFACT(3,24)
       COMMON /WEIGHT/ WEIGHTP,WEIGHTS 
 C 
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=8 
       CALL JCLPNT(NFF,1,2,3,4,7,8,9,6)

@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM FPOW
 C     PROGRAM FPOW (XIN,       XOUT,       INPUT,       OUTPUT,         )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -43,8 +43,8 @@ C
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 
 C 
       LOGICAL OK,SPEC 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

@@ -1,8 +1,7 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GADD
 C     PROGRAM GADD (X,       Y,       Z,       OUTPUT,                  )       C2
 C    1        TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)
@@ -35,14 +34,17 @@ C
   
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       COMMON/BLANCK/ A(SIZES_LONP1xLAT), B(SIZES_LONP1xLAT) 
       CHARACTER*4 CTYP
       INTEGER TYPE
       LOGICAL OK
   
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
   
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
   
 C---------------------------------------------------------------------
       NF = 4

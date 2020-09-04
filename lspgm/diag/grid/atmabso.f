@@ -6,9 +6,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ATMABSO 
 C     PROGRAM ATMABSO (SFPR,       HRS,       ABS,       OUTPUT,        )       D2
@@ -53,10 +53,10 @@ C
 C 
 C 
       COMMON/BLANCK/ F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT),H(SIZES_LONP1xLAT)
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_IJV)
-      COMMON /JCOM/ JBUF(8),JDAT(_PAR_IJV)
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON /JCOM/ JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
 C 
-      DATA MAXX/_PAR_IJV/,MAXL/SIZES_MAXLEV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/,MAXL/SIZES_MAXLEV/
       DATA CP/1004.64E0/,GRAV/9.80616E0/,PAMB/100.E0/ 
 C-----------------------------------------------------------------------
       NFF=4 

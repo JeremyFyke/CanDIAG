@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM SETMLT
@@ -38,12 +37,18 @@ C----------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
       COMMON/BLANCK/SET(SIZES_MAXLEVxLONP1xLAT),F(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV),KBUF(8)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX,MAXG,MAXL / _PAR_IJV,SIZES_MAXLEVxLONP1xLAT,SIZES_MAXLEV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX,MAXG,MAXL / 
+     & SIZES_LONP1xLATxNWORDIO,
+     & SIZES_MAXLEVxLONP1xLAT,
+     & SIZES_MAXLEV/
 C----------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,3,6)

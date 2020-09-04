@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM POLOUT
 C     PROGRAM POLOUT (GGFULL,       GGZERO,       OUTPUT,               )       D2
 C    1          TAPE1=GGFULL, TAPE2=GGZERO, TAPE6=OUTPUT) 
@@ -30,8 +30,8 @@ C
      +INTEGER (I-N)
       COMMON/BLANK/GG(SIZES_LONP1xLAT) 
       LOGICAL OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------- 
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
@@ -21,7 +20,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV+1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITGS7
@@ -77,7 +76,10 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/ICOM/ IBUF(8), IDAT(_PAR_IJV)
+
+      ! load diag size params
+      use diag_sizes
+      COMMON/ICOM/ IBUF(8), IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/COM1/ U (SIZES_MAXLEVxLONP1xLAT), GZS (SIZES_LONP1xLAT)
       COMMON/COM2/ V (SIZES_MAXLEVxLONP1xLAT), SP  (SIZES_LONP1xLAT)
       REAL         T (SIZES_MAXLEVxLONP1xLAT), ES (SIZES_MAXLEVxLONP1xLAT)
@@ -94,7 +96,9 @@ C
      & PRLOG(SIZES_MAXLEV) 
       REAL FPCOL(SIZES_MAXLEV), DFDLNP(SIZES_MAXLEV+1), DLNP(SIZES_MAXLEV) 
   
-      DATA IJ/_PAR_IJV/, IJK/SIZES_MAXLEVxLONP1xLAT/, MAXLEV/SIZES_MAXLEV/
+      DATA IJ/SIZES_LONP1xLATxNWORDIO/, 
+     & IJK/SIZES_MAXLEVxLONP1xLAT/, 
+     & MAXLEV/SIZES_MAXLEV/
 C-----------------------------------------------------------------------
       NFIL=4
       CALL JCLPNT(NFIL,1,2,3,6)

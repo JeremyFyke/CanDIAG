@@ -4,8 +4,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define SIZES_PLEV+1 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_PLEV 
       PROGRAM BETA
 C     PROGRAM BETA (PSFC,       BETFIL,       INPUT,       OUTPUT,      )       D2
@@ -55,8 +55,8 @@ C
       LOGICAL OK
       INTEGER LEV(SIZES_PLEV) 
       REAL PR(SIZES_PLEV),PH(SIZES_PLEV+1)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
       DATA MAXLEV/SIZES_PLEV/,PHMAX/1013.0E0/ 
 C-------------------------------------------------------------------- 
       NFF=4 

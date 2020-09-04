@@ -6,12 +6,12 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
       PROGRAM GSMSLPH 
@@ -68,14 +68,14 @@ C
       REAL SH(SIZES_MAXLEV),SHB(SIZES_MAXLEV),ACH(SIZES_MAXLEV),BCH(SIZES_MAXLEV),AH(SIZES_MAXLEV),
      1     BH(SIZES_MAXLEV)
 C 
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
 C 
       COMMON/BLANCK/ T(SIZES_LONP1xLAT),RLNSP(SIZES_LONP1xLAT),PHIS(SIZES_LONP1xLAT) 
 C 
       REAL PMSL(SIZES_LONP1xLAT) 
       EQUIVALENCE (PMSL,T)
 C 
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_MAXLEV/ 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
       DATA RGAS/287.04/, GRAV/9.80616/
 C-----------------------------------------------------------------------
       NFF=6 

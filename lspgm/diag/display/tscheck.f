@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM TSCHECK 
 C     PROGRAM TSCHECK (IN,       OUTPUT,                                )       A2
 C    1           TAPE1=IN, TAPE6=OUTPUT)
@@ -34,10 +34,10 @@ C
       INTEGER DTNEW,DTOLD,JBUF(8) 
       LOGICAL OK,FIRST
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
       COMMON/MACHTYP/MACHINE,INTSIZE
 C 
-      DATA LA/_PAR_IJV/ 
+      DATA LA/SIZES_LONP1xLATxNWORDIO/ 
       DATA LHEAD/8/
 C     DATA ILABL/4HLABL/
 C-------------------------------------------------------------------- 

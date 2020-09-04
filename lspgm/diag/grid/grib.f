@@ -1,12 +1,11 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GRIB
 C     PROGRAM GRIB (GTGRND,      GTEMP,      GU,      GV,      GRIBLK,          D2
@@ -42,16 +41,22 @@ C----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
 C 
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
 C 
-      COMMON/BLANCK/ GT(SIZES_LONP1xLAT),T(SIZES_LONP1xLAT),U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT) 
+      COMMON/BLANCK/ GT(SIZES_LONP1xLAT),T(SIZES_LONP1xLAT),
+     & U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT) 
       REAL RIB(SIZES_LONP1xLAT)
       EQUIVALENCE (RIB,GT)
 C 
-      DATA MAXX/_PAR_IJV/, RGAS/287.04/, VMINSQ/4.E0/, MAXL/SIZES_MAXLEV/ 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, 
+     & RGAS/287.04/, VMINSQ/4.E0/, 
+     & MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,1,2,3,4,7,6)

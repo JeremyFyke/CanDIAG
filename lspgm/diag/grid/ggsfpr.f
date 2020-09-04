@@ -5,8 +5,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_PLEV 
 !!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_PLEV 
       PROGRAM GGSFPR
 C     PROGRAM GGSFPR (PHI,      PHIS,      PMSL,      SFPR,      OUTPUT,)       D2
@@ -48,8 +48,8 @@ C
       LOGICAL OK
       INTEGER LEV(SIZES_PLEV) 
       REAL PR(SIZES_PLEV) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
-      DATA MAXX/_PAR_IJV/, MAXL/SIZES_PLEV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_PLEV/
 C-----------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,4,6)

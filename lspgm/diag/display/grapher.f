@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GRAPHER 
 C     PROGRAM GRAPHER (C1,       C2,       C3,       C4,       INPUT,           A2
 C    1                                                         OUTPUT,  )       A2
@@ -48,9 +48,9 @@ C
       LOGICAL OK
       REAL G(SIZES_LONP1xLAT,4) 
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
 C 
-      DATA LMAX/_PAR_IJV/ 
+      DATA LMAX/SIZES_LONP1xLATxNWORDIO/ 
 C---------------------------------------------------------------------- 
       NFF=6 
       CALL JCLPNT(NFF,11,12,13,14,5,6)

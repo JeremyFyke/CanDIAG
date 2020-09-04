@@ -17,7 +17,7 @@
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -44,7 +44,7 @@
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -135,7 +135,7 @@ C     * TRIGS(MAXLG),LSR(2,LM+1),LS(ILEV),...
       REAL TRIGS(SIZES_MAXLONP1LAT) 
       INTEGER LSR(2,SIZES_LMTP1+1),LS(SIZES_MAXLEV),LH(SIZES_MAXLEV),
      & LEVP(SIZES_MAXLEV),LEVC(SIZES_MAXLEV),IFAX(10)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
   
 C     * WRKS((ILG+1)*64)
   
@@ -165,7 +165,9 @@ C     * BETA AND AVERT SHOULD BE THE SAME AS IN THE GCM.
       DATA LVECT/.TRUE./
       DATA BETA,AVERT/ 1.E0, 0.25E0 /
 C     * MAXLG/ILG+1 OR ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/
-      DATA MAXLG/SIZES_MAXLONP1LAT/, MAXX/_PAR_IJV/, MAXSP/SIZES_LA/, 
+      DATA MAXLG/SIZES_MAXLONP1LAT/, 
+     & MAXX/SIZES_LONP1xLATxNWORDIO/, 
+     & MAXSP/SIZES_LA/, 
      & MAXMSP/SIZES_LA*SIZES_MAXLEV/ 
       DATA MAXL/SIZES_MAXLEV/
 C---------------------------------------------------------------------

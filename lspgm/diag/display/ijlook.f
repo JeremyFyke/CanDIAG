@@ -1,7 +1,7 @@
 use diag_sizes
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM IJLOOK
 C     PROGRAM IJLOOK (GFILE,       INPUT,       OUTPUT,                 )       A2
 C    1          TAPE1=GFILE, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -47,12 +47,12 @@ C------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV) 
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
       COMMON// FIELD(SIZES_LONP1xLAT)
       LOGICAL OK, HIGH
       CHARACTER*2 IRES
 C 
-      DATA MAXX/_PAR_IJV/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C ------------------------------------------------------------------- 
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

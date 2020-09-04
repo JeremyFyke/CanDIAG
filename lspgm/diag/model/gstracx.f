@@ -23,8 +23,8 @@
 !!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -139,7 +139,7 @@ C     Load diag size values
      & MAXW = SIZES_MAXLEV*
      &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)
 
-      DATA MAXX,MAXLG,MAXLEV/_PAR_IJV,
+      DATA MAXX,MAXLG,MAXLEV/SIZES_LONP1xLATxNWORDIO,
      &  SIZES_MAXLONP1LAT,SIZES_MAXLEV/ 
 
       LOGICAL OK
@@ -170,7 +170,7 @@ C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_IJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
 C---------------------------------------------------------------------
       NFIL = 7
       CALL JCLPNT (NFIL,11,12,13,14,15,5,6)

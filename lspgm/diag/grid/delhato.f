@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM DELHATO 
 C     PROGRAM DELHATO (PHIS,       PHI,       DEL,       OUTPUT,        )       D2
 C    1           TAPE1=PHIS, TAPE2=PHI, TAPE3=DEL, TAPE6=OUTPUT)
@@ -39,8 +39,8 @@ C
 C 
       LOGICAL OK
       INTEGER KBUF(8) 
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_IJV) 
-      DATA MAXX/_PAR_IJV/
+      COMMON /ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

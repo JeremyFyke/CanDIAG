@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -8,7 +7,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM FTEST 
 C     PROGRAM FTEST (SDX,        SDY,          FRATIO,        KVALU,            H2
@@ -137,10 +136,14 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      DIMENSION IBUF(8),IDAT(_PAR_IJV),IBUFX(8),IBUFY(8),
-     1          WK(SIZES_LONP1xLAT),SX(SIZES_LONP1xLAT),SY(SIZES_LONP1xLAT),
-     2          F(SIZES_LONP1xLAT),P(SIZES_LONP1xLAT),D(SIZES_LONP1xLAT),
-     3          FMASK(SIZES_LONP1xLAT) 
+
+      ! load diag size params
+      use diag_sizes
+      DIMENSION IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO),
+     & IBUFX(8),IBUFY(8),
+     & WK(SIZES_LONP1xLAT),SX(SIZES_LONP1xLAT),SY(SIZES_LONP1xLAT),
+     & F(SIZES_LONP1xLAT),P(SIZES_LONP1xLAT),D(SIZES_LONP1xLAT),
+     & FMASK(SIZES_LONP1xLAT) 
       REAL K(SIZES_LONP1xLAT)
       COMMON/BLANCK/SX,SY,F,P,WK,FMASK
       COMMON/MACHTYP/MACHINE,INTSIZE
@@ -149,7 +152,7 @@ C
       LOGICAL OK,LNXNY,STD,NRMLXIT,MASK,MATCH 
 C     DATA NGRID/4HGRID/,NZONL/4HZONL/,NF/4H   F/
 C     DATA NK   /4H   K/,ND   /4H   D/,NMASK/4HMASK/
-      DATA MAXX,FMAX,NBW/_PAR_IJV,100.E0,64/ 
+      DATA MAXX,FMAX,NBW/SIZES_LONP1xLATxNWORDIO,100.E0,64/ 
       DATA MAXRSZ /SIZES_LONP1xLAT/
 C----------------------------------------------------
 C 

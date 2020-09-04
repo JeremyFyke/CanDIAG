@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -149,10 +148,10 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV-1 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
-!!--- NEW: #define _PAR_IJV 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
+!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define _PAR_PTMIN 
@@ -245,6 +244,9 @@ C     * ONE-LEVEL GRIDS.
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       COMMON/BLANCK/P(SIZES_LONP1xLAT),WF(SIZES_LONP1xLAT),
      & TC(SIZES_LONP1xLAT),PBLTOP(SIZES_LONP1xLAT),
      & TCONV(SIZES_LONP1xLAT),GCOVER(SIZES_LONP1xLAT)
@@ -337,9 +339,9 @@ C
 
       REAL VECST(SIZES_LONP1,SIZES_MAXLEV-1,6)
 C
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_IJV)
-      COMMON/JCOM/ JBUF(8),JDAT(_PAR_IJV)
-      COMMON/KCOM/ KBUF(8),KDAT(_PAR_IJV)
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/JCOM/ JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
+      COMMON/KCOM/ KBUF(8),KDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/ADJPCP/ HC,HF,HM,AA,DEPTH,LHEAT,MOIADJ,MOIFLX
       COMMON/EPS / A, B, EPS1, EPS2
       COMMON/EPSICE/ AICE,BICE,TICE,QMIN
@@ -350,7 +352,9 @@ C
 
       LOGICAL OK, SPEC
 
-      DATA MAXX,MAXI,MAXL,MAXLTP /_PAR_IJV,SIZES_LONP1,SIZES_MAXLEV,5/
+      DATA MAXX,MAXI,MAXL,MAXLTP /
+     & SIZES_LONP1xLATxNWORDIO,
+     & SIZES_LONP1,SIZES_MAXLEV,5/
 C----------------------------------------------------------------------
 
       M=20
