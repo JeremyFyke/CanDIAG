@@ -4,11 +4,11 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM LPPRINT
 C     PROGRAM LPPRINT (INLP,       INPUT,       OUTPUT,                 )       A2
 C    1           TAPE1=INLP, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -64,10 +64,10 @@ C
       CHARACTER*80 LABEL
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
      & RAD(SIZES_BLAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       COMMON/FIELD/A(SIZES_BLONP1xBLAT)
       COMMON/GRIDS/RLONG(SIZES_BLONP1),RLAT(SIZES_BLAT)
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C-------------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,1,5,6)

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SELLEV
 C     PROGRAM SELLEV (IN,       OUT,      INPUT,        OUTPUT,         )       B2
 C    1          TAPE1=IN, TAPE2=OUT,TAPE5=INPUT, TAPE6 =OUTPUT)
@@ -46,10 +47,10 @@ C----------------------------------------------------------------------------
 C
       LOGICAL OK
 C
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       INTEGER LEV(200),ISTATS
 C
-      DATA LA,MAXL/_PAR_BIJV,200/
+      DATA LA,MAXL/SIZES_BLONP1xBLATxNWORDIO,200/
 C---------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,5,6)

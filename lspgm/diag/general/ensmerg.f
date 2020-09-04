@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ENSMERG
 C     PROGRAM ENSMERG (MERG,        IN1,        IN2,        IN3,                C2
 C    1                 IN4,         IN5,        IN6,        IN7,                C2
@@ -98,10 +98,10 @@ C
       INTEGER KBUF(8)
 C
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT),B(SIZES_BLONP1xBLAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       COMMON/MACHTYP/ MACHINE,INTSIZE
 C
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C-------------------------------------------------------------------------------
       NF=12
       CALL JCLPNT(NF,20,21,22,23,24,25,26,27,28,29,30,6)

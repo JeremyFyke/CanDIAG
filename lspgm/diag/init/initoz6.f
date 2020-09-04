@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
@@ -11,9 +10,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_LAT 
       PROGRAM INITOZ6
 C     PROGRAM INITOZ6 (ICTL,       OZLX,       OZONE,       OUTPUT,     )       I2
@@ -76,17 +75,21 @@ C     *           RESPECTIVELY).
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       PARAMETER(LEVOZ=37,NLAT=19) 
       LOGICAL OK
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),RADL(SIZES_LAT)
+      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),
+     & WOSSL(SIZES_LAT),RADL(SIZES_LAT)
       REAL   DLAT(SIZES_LAT)
       REAL ALAT(NLAT),P(LEVOZ),OZZX(NLAT,LEVOZ),O3(SIZES_LAT,LEVOZ)
       INTEGER NFDM(12),LBL(SIZES_LAT)
 C
       COMMON/AOLD/G(SIZES_BLONP1xBLAT)
       COMMON/ANEW/H(SIZES_LAT),HM(SIZES_LAT),HP(SIZES_LAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
       EQUIVALENCE (G(1),OZZX(1,1))
 C
@@ -103,7 +106,7 @@ C
      &  5.00E0, 7.00E0, 10.0E0, 15.0E0,
      &  20.0E0, 31.0E0, 44.0E0, 88.0E0, 176.E0, 
      &  260.E0, 378.E0, 537.E0, 750.E0, 2000.E0/
-      DATA MAXX/_PAR_BIJV/, MAXLAT/SIZES_LAT/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, MAXLAT/SIZES_LAT/
 C-----------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,99,1,2,6)

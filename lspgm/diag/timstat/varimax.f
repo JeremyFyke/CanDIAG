@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM VARIMAX
 C     PROGRAM VARIMAX(X,       R,        INPUT,       OUTPUT,           )       H2
 C    1          TAPE1=X, TAPE5=R,  TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -56,13 +56,13 @@ C
       PARAMETER (LENMAX=SIZES_BLONP1xBLAT,NMAX=100,ITERMAX=1000,
      1           EPS=1.E-12)
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
 C     * ARRAY FOR INPUT FIELDS
 C
       REAL X(LENMAX,NMAX), H(LENMAX)
 C
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
       DATA PI/3.14159265358979E0/,SMALL/1.E-12/,BIG/1.E+39/
 C--------------------------------------------------------------------------
 C

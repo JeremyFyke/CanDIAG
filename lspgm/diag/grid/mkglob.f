@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM MKGLOB
 C     PROGRAM MKGLOB (TAPE1=X, TAPE2=Y,  INPUT,       OUTPUT,           )       D2
 C    1                             TAPE5=INPUT, TAPE6=OUTPUT)
@@ -58,9 +58,9 @@ C
      +INTEGER (I-N)
       REAL X(SIZES_BLONP1xBLAT),Y(SIZES_BLONP1xBLAT)
       LOGICAL OK
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C----------------------------------------------------------------------
 C
 C     * ASSIGN FILES TO FORTRAN UNITS

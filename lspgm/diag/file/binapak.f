@@ -1,8 +1,7 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM BINAPAK 
 C     PROGRAM BINAPAK (BIN,       PAK,       INPUT,       OUTPUT,       )       B2
 C    1           TAPE1=BIN, TAPE2=PAK, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -41,9 +40,12 @@ C-------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       COMMON // GG(SIZES_BLONP1xBLAT),G1(SIZES_BLONP1xBLAT) 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,5,6) 

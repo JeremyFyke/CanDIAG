@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XFIND
 C     PROGRAM XFIND (XFILE,       XOUT1,       XOUT2,...,       XOUT80,         B2
 C    1                                         INPUT,           OUTPUT, )       B2
@@ -72,10 +73,10 @@ C
       CHARACTER*64 LBLTAB(10000),NEWLAB
       CHARACTER SPRLBL*60,DUMMY*3
       INTEGER JBUF(8)
-      COMMON/ICOM/ IBUF(8),LABEL(_PAR_BIJV)
+      COMMON/ICOM/ IBUF(8),LABEL(SIZES_BLONP1xBLATxNWORDIO)
       EQUIVALENCE (LABEL,NEWLAB)
 C
-      DATA LA/_PAR_BIJV/
+      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
 C--------------------------------------------------------------------
       NF=83
       CALL JCLPNT(NF,1,

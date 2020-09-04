@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM BINACH
 C     PROGRAM BINACH (BIN,       CHAR,       OUTPUT,                    )       B2
 C    1          TAPE1=BIN, TAPE2=CHAR, TAPE6=OUTPUT)
@@ -40,14 +40,14 @@ C
      +INTEGER (I-N)
       COMMON/LCM/F(SIZES_BLONP1xBLAT)
 C
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/BUFCOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
       CHARACTER*80 LABEL
       CHARACTER*8  CBUF(1)
       EQUIVALENCE (LABEL,IDAT),(CBUF,IDAT)
 C
       LOGICAL OK
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C-----------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,1,-2,6)

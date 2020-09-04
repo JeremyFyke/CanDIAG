@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM TIMLAG
 C     PROGRAM TIMLAG (X,       Y,       RTX,       LTY,       INPUT,            C2
 C    1                                                        OUTPUT,   )       C2
@@ -48,8 +49,8 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXDAT/_PAR_BIJV/
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXDAT/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NFIL=6
       CALL JCLPNT(NFIL,1,2,3,4,5,6)

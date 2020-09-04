@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM JOINTS
 C     PROGRAM JOINTS (JOIN,         IN11,...        IN70,        OUTPUT,)       B2
 C    1          TAPE10=JOIN, TAPE21=IN11,...,TAPE50=IN70, TAPE6 =OUTPUT)
@@ -35,9 +35,9 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL F(SIZES_BLONP1xBLAT)
-      COMMON/ICOM/IBUF(_PAR_BIJV)
+      COMMON/ICOM/IBUF(SIZES_BLONP1xBLATxNWORDIO)
       LOGICAL OK
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C
 C--------------------------------------------------------------------
       NF=62

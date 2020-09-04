@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XJOIN
 C     PROGRAM XJOIN (OLD,      ADD,      NEW,       OUTPUT,             )       B2
 C    1         TAPE1=OLD,TAPE2=ADD,TAPE3=NEW, TAPE6=OUTPUT)
@@ -41,13 +42,13 @@ C     SUPERLABELLED SETS THAT CAN BE ADDED AT ONE TIME
       PARAMETER (MAXSETS=1000)
 
       CHARACTER*64 SPRLBL, RLABL2(MAXSETS)
-      COMMON/ICOM/ IBUF(8), LABEL(_PAR_BIJV)
+      COMMON/ICOM/ IBUF(8), LABEL(SIZES_BLONP1xBLATxNWORDIO)
       EQUIVALENCE (SPRLBL,LABEL)
 C
       LOGICAL COPY
       COMMON/MACHTYP/ MACHINE,INTSIZE
 C
-      DATA LA/_PAR_BIJV/
+      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
 C--------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,3,6)

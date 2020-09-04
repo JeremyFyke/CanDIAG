@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
@@ -40,13 +39,19 @@ C-----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       REAL A(SIZES_MAXLEVxBLONP1xBLAT),B(SIZES_BLONP1xBLAT)
       CHARACTER*10 DATEFMT
 C
       LOGICAL OK,SPEC
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       INTEGER LEV(SIZES_MAXLEV)
-      DATA MAXX,MAXL,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,SIZES_BLONP1xBLAT/
+      DATA MAXX,MAXL,MAXRSZ/
+     & SIZES_BLONP1xBLATxNWORDIO,
+     & SIZES_MAXLEV,
+     & SIZES_BLONP1xBLAT/
       DATA MAXG/SIZES_MAXLEVxBLONP1xBLAT/
 C---------------------------------------------------------------------
       NFF=4

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XLFIND
 C     PROGRAM XLFIND (XIN,        XOUT,       INPUT,       OUTPUT,      )       B2
 C    1         TAPE11=XIN, TAPE12=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -40,9 +41,9 @@ C
      +INTEGER (I-N)
       LOGICAL OK,LSAME
       INTEGER LABEL(10) 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
 C 
-      DATA MAXX/_PAR_BIJV/ 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/ 
 C------------------------------------------------------------------------ 
       NFF=4 
       CALL JCLPNT(NFF,11,12,5,6)

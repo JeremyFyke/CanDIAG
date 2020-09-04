@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM MKEOF
 C     PROGRAM MKEOF (X,       XEOFS,       INPUT,       OUTPUT,         )       H2
@@ -95,6 +94,9 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK
 C
 C     * LENMAX = MAX LENGTH OF A DATA RECORD.
@@ -108,7 +110,7 @@ C     * NBUF   = SIZE OF BUFFER USED FOR TIME/SPACE TRANSFORMATION
 C
       PARAMETER (NTMAX=SIZES_TSL,LENMAX=SIZES_BLONP1xBLAT,
      &  NMAX=12012,NEOFOUT=50, NBUF=NMAX*(NMAX+4)+NTMAX+LENMAX)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_TSLV)
 C
 C     * ARRAY FOR INPUT FIELDS
@@ -133,7 +135,8 @@ C
 C
       INTEGER MISSL(LENMAX),MISST(NTMAX),IVAL(LENMAX),INDX(NMAX)
 C
-      DATA MAXX/_PAR_BIJV/,MAXT/_PAR_TSLV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,
+     & MAXT/_PAR_TSLV/
 C--------------------------------------------------------------------------
 C
 C     * ASSIGN FILES TO FORTRAN UNITS

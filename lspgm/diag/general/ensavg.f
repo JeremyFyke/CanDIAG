@@ -1,8 +1,8 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
       PROGRAM ENSAVG
 C     PROGRAM ENSAVG (MERG,       AVG,        OUTPUT,                   )       C2
@@ -57,15 +57,15 @@ C
 C     Load diagnostic size variables
       use diag_sizes
       integer, parameter :: MAX8L = 8*SIZES_MAXLEV
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
       DATA MAXLBIJ/SIZES_MAXLEVxBLONP1xBLAT/
 
       INTEGER TIME,BASE,TTT
       INTEGER IBOUT(MAX8L)
       LOGICAL OK,SPEC,DUN
 C
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(SIZES_MAXLEVxBLONP1xBLAT)
 
 C-------------------------------------------------------------------------------

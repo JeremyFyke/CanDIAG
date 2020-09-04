@@ -8,8 +8,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM EXTFIL
 C     PROGRAM EXTFIL (INFIL,       OUTFIL,       INPUT,       OUTPUT,   )       D2
 C    1          TAPE1=INFIL, TAPE2=OUTFIL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -70,9 +70,9 @@ C
       REAL NEWANG(SIZES_BLAT),OLDANG(SIZES_BLAT)
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
      & RAD(SIZES_BLAT) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,5,6)

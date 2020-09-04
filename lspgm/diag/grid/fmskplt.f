@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM FMSKPLT
 C     PROGRAM FMSKPLT (IN,      OUT,      MSK,      INPUT,      OUTPUT, )       D2
@@ -103,9 +103,9 @@ C
 
       LOGICAL OK, SPEC, MSKTST
       CHARACTER*2 LOP,LOPN
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/,MAXXR/SIZES_BLONP1xBLAT/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,MAXXR/SIZES_BLONP1xBLAT/
       DATA SPVAL/1.E38/
 C---------------------------------------------------------------------
       NFF=5

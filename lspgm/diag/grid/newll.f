@@ -4,8 +4,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM NEWLL
 C     PROGRAM NEWLL (FCSTLL,        INITLL,        GC,           GT,            D2
 C    1               SNO,           WF,            WL,           SIC,           D2
@@ -93,11 +93,11 @@ C
 C
       LOGICAL OK
       INTEGER KBUF(8),NFDM(12),NMDM(12)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 
       DATA NFDM/  1, 32, 60, 91,121,152,182,213,244,274,305,335/
       DATA NMDM/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C--------------------------------------------------------------------
       NFF=10
       CALL JCLPNT(NFF,11,12,13,14,15,16,17,18,5,6)

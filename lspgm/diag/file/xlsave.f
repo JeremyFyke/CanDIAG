@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XLSAVE
 C     PROGRAM XLSAVE (OLD,        ADD,        NEW,       INPUT,                 B2
 C    1                                                   OUTPUT,        )       B2
@@ -45,13 +46,13 @@ C
      +INTEGER (I-N)
       CHARACTER LABEL*80,HLABL*80
       COMMON /LCOM/ ILBL(8),LABEL
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
       EQUIVALENCE (RLABL,LABEL), (HLABL,IDAT)
 C 
       LOGICAL OK,LCOPY
       COMMON /MACHTYP/ MACHINE,INTSIZE
 C 
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C     DATA ILBL/4HLABL,0,4HFILE,0,10,1,0,1/ 
 C------------------------------------------------------------------------ 
       CALL SETLAB(ILBL,NC4TO8("LABL"),0,NC4TO8("FILE"),0,10,1,0,1)

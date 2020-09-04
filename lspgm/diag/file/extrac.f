@@ -8,8 +8,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM EXTRAC
 C     PROGRAM EXTRAC (XIN,       XOUT,       INPUT,       OUTPUT,       )       B2
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -107,8 +107,8 @@ C
       COMMON/BLANCK/G(SIZES_BLONP1xBLAT)
 
       LOGICAL OK,SPEC,DEGCNV,LATLON
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C     DATA NSPEC/4HSPEC/, NFOUR/4HFOUR/ ,NGRID/4HGRID/
 C---------------------------------------------------------------------
       NSPEC=NC4TO8("SPEC")

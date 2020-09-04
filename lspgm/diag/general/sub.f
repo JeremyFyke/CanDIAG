@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SUB 
 C     PROGRAM SUB (X,       Y,       Z,       OUTPUT,                   )       C2
 C    1       TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT) 
@@ -38,9 +38,9 @@ C
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT),B(SIZES_BLONP1xBLAT) 
 C 
       LOGICAL OK,SPEC 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV) 
-      DATA MAXX/_PAR_BIJV/ 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO) 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/ 
 C---------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XDELET
 C     PROGRAM XDELET (OLD,       NEW,       INPUT,       OUTPUT,        )       B2
 C    1          TAPE1=OLD, TAPE2=NEW, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -45,10 +46,10 @@ C
      +INTEGER (I-N)
       LOGICAL COPY
       CHARACTER*64 LABLD(100),SLABL
-      COMMON/ICOM/ IBUF(8),LABEL(_PAR_BIJV) 
+      COMMON/ICOM/ IBUF(8),LABEL(SIZES_BLONP1xBLATxNWORDIO) 
       EQUIVALENCE (SLABL,LABEL)
 C 
-      DATA LA/_PAR_BIJV/
+      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

@@ -1,8 +1,7 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM RECMIN
 C     PROGRAM RECMIN (X,      Y,      INPUT,      OUTPUT,               )       C2
 C    1          TAPE1=X,TAPE2=Y,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -41,10 +40,13 @@ C---------------------------------------------------------------------------
 C
       REAL  A(SIZES_BLONP1xBLAT), B(SIZES_BLONP1xBLAT)
       INTEGER NREC(700)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK,COMPLETE
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/,COMPLETE/.FALSE./,SPVAL/1.E+38/,SPVALT/1.E+32
-     & / 
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,COMPLETE/.FALSE./,
+     & SPVAL/1.E+38/,SPVALT/1.E+32/ 
 
 C---------------------------------------------------------------------
       NF = 4

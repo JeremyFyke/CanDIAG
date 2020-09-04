@@ -11,9 +11,9 @@ use diag_sizes
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
 !!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_LAT 
       PROGRAM INITOZ8
 C     PROGRAM INITOZ8 (ICTL,       OZFK,       OZONE,       OUTPUT,     )       I2
@@ -80,8 +80,8 @@ C
 C
       COMMON/AOLD/G(SIZES_BLONP1xBLAT)
       COMMON/ANEW/H(SIZES_LAT),HM(SIZES_LAT),HP(SIZES_LAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
       EQUIVALENCE (G(1),OZZX(1,1))
 C
@@ -98,7 +98,7 @@ C
      &  700., 1000., 2000., 3000., 5000., 7000., 10000., 15000.,
      &  20000., 30000., 50000., 70000., 100000./
 
-      DATA MAXX/_PAR_BIJV/, MAXLAT/SIZES_LAT/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, MAXLAT/SIZES_LAT/
 C-----------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,99,1,2,6)

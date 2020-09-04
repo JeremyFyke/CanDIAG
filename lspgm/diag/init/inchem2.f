@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
@@ -7,8 +6,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM INCHEM2
 C     PROGRAM INCHEM2 (ICTL,        MASK,       LLPHYS,       LLCHEM,           I2
 C    1                                          GGCHEM,        OUTPUT,  )       I2
@@ -139,14 +138,18 @@ C     * GH IS GENERALLY THE RESULTING OUTPUT FIELD ARRAY FOR ALL FIELDS.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,NLOMAX=SIZES_LONP1xLAT,
-     1           NHIMAX=NLG*NLAT,NLEV=6)
+
+      ! load diag size params
+      use diag_sizes
+      PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,
+     & NLOMAX=SIZES_LONP1xLAT,
+     & NHIMAX=NLG*NLAT,NLEV=6)
 C
       REAL GLL(NHIMAX),HRMASK(NHIMAX)
       REAL GG(NLOMAX),  GH(NLOMAX),  MASK(NLOMAX)
       REAL DLAT(SIZES_BLAT), DLON(SIZES_BLONP1)
-      REAL*8 SL(SIZES_BLAT), CL(SIZES_BLAT), WL(SIZES_BLAT), WOSSL(SIZES_BLAT), RAD(
-     & SIZES_BLAT) 
+      REAL*8 SL(SIZES_BLAT), CL(SIZES_BLAT), 
+     & WL(SIZES_BLAT), WOSSL(SIZES_BLAT), RAD(SIZES_BLAT) 
 C
       INTEGER NFDM(NM),MMD(NM), LEVC(NLEV)
 
@@ -173,12 +176,12 @@ C
       INTEGER LOCAT(NLG), IVAL(NLG), LOCFST(NLG), NMAX(NLG)
 
 C
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 
       DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335/
       DATA  MMD/16,46,75,106,136,167,197,228,259,289,320,350/
       DATA LEVC/ 100,500,1000,2000,3000,6000/
-      DATA MAXX,NPGG/_PAR_BIJV,+1/
+      DATA MAXX,NPGG/SIZES_BLONP1xBLATxNWORDIO,+1/
 C---------------------------------------------------------------------
       NFF=6
       CALL JCLPNT(NFF,99,88,77,1,2,6)

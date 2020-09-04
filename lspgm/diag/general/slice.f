@@ -1,8 +1,8 @@
 use diag_sizes
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SLICE 
 C     PROGRAM SLICE (IN,       SLOUT,       INPUT,       OUTPUT,        )       C2
 C    1         TAPE1=IN, TAPE2=SLOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -48,8 +48,8 @@ C
       COMMON/BLANCK/ZM(SIZES_MAXBLONP1BLAT),F(SIZES_BLONP1xBLAT)
   
       LOGICAL OK
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/ 
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/ 
 C---------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,5,6) 

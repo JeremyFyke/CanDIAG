@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM CHABIN
 C     PROGRAM CHABIN (CHAR,       BIN,       OUTPUT,                    )       B2
@@ -41,15 +40,18 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       COMMON/LCM/F(SIZES_BLONP1xBLAT)
 C
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/BUFCOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       CHARACTER*80 ISUP
       CHARACTER*8  CBUF(1)
       EQUIVALENCE (IDAT,ISUP),(IDAT,CBUF)
 C
       COMMON/MACHTYP/MACHINE,INTSIZE
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
       DATA MAXRSZ /SIZES_BLONP1xBLAT/
 C-----------------------------------------------------------------------
       NFF=3

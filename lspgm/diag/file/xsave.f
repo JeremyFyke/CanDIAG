@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XSAVE
 C     PROGRAM XSAVE (OLD,        ADD1,        ADD2, ...,      ADD80,            B2
 C    1               NEW,       INPUT,      OUTPUT,                     )       B2
@@ -84,13 +85,13 @@ C
       CHARACTER*4 SNAME(80)
       INTEGER IBL(28)
       CHARACTER SLABL*80,RLABL*64,NAME*4
-      COMMON/ICOM/ IBUF(8),LABEL(_PAR_BIJV)
+      COMMON/ICOM/ IBUF(8),LABEL(SIZES_BLONP1xBLATxNWORDIO)
       EQUIVALENCE (RLABL,LABEL),(IBL(9),SLABL),(NAME,IBUF(3))
 C
       LOGICAL COPY,DELETE,RENAME
       COMMON/MACHTYP/ MACHINE,INTSIZE
 C
-      DATA LA/_PAR_BIJV/
+      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
 C     DATA (IBL(I),I=1,8)/4HLABL,0,4HLABL,0,10,1,0,1/
 C--------------------------------------------------------------------
 C     CALL SETLAB(IBL,NC4TO8("LABL"),0,NC4TO8("LABL"),0,10,1,0,1)

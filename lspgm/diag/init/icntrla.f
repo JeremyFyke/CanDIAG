@@ -17,8 +17,8 @@
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ICNTRLA
 C     PROGRAM ICNTRLA (GPINIT,  LLPHYS,  SPPHIS,      ICTL,      INPUT,         I2
 C    1                                                          OUTPUT, )       I2
@@ -125,7 +125,7 @@ C
       ! Load diag size parameters
       use diag_sizes
       integer, parameter :: MAXLEV = MAX(50,SIZES_MAXLEV)
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 
       LOGICAL OK
       CHARACTER*4 STRING
@@ -149,7 +149,7 @@ C
       COMMON /GAUS  / SL,CL,WL,WOSSL
       COMMON /GAUS  / RAD(SIZES_BLAT),DLAT(SIZES_BLAT),
      & DLON(SIZES_BLONP1)
-      COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV)
+      COMMON /ICOM  / IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 
       PARAMETER (NLG=360,NLAT=180)
 C

@@ -14,8 +14,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM INITGG9
 C     PROGRAM INITGG9 (ICTL,       LLPHYS,       GGPHYS,       OUTPUT,  )       I2
 C    1          TAPE99=ICTL, TAPE1=LLPHYS, TAPE2=GGPHYS, TAPE6=OUTPUT)
@@ -203,7 +203,7 @@ C
       REAL VAL(NLG), DIST(NLG) 
       INTEGER LOCAT(NLG), IVAL(NLG), LOCFST(NLG), NMAX(NLG)       
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
 C     LOOK-UP TABLE VALUES FOR SOIL FIELD DECOMPOSITION.
 C
@@ -239,7 +239,7 @@ C
      . 213, 113, 333 /
 
       DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,0/
-      DATA MAXX,NPGG/_PAR_BIJV,+1/
+      DATA MAXX,NPGG/SIZES_BLONP1xBLATxNWORDIO,+1/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,99,1,2,6)

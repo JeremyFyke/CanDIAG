@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM JOINPIO
 C     PROGRAM JOINPIO(JOIN,        IN11, ...        IN70,        OUTPUT,)       J2
@@ -34,7 +33,11 @@ C-------------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (MAXX  = _PAR_BIJV , MAXXR = SIZES_BLONP1xBLAT )
+
+      ! load diag size params
+      use diag_sizes
+      PARAMETER (MAXX  = SIZES_BLONP1xBLATxNWORDIO , 
+     & MAXXR = SIZES_BLONP1xBLAT )
       REAL A(MAXXR)
       LOGICAL OK,SPEC
       COMMON/ICOM/IBUF(8),IDAT(MAXX)

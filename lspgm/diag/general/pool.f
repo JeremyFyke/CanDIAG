@@ -3,8 +3,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM POOL
 C     PROGRAM POOL(TAVG,       STDV,       COVD,       COVM,                    C2
 C    1             INP1,       INP2,        ...,       INP50,                   C2
@@ -149,13 +149,13 @@ C
       INTEGER NP(NINPMAX)
       REAL    WNP(NINPMAX),WNP1(NINPMAX)
 
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       EQUIVALENCE (IDAT,NEWLAB)
 
       INTEGER IABORT
       INTEGER IFD
 
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C--------------------------------------------------------------------
       NFF=56
       CALL JCLPNT(NFF,11,12,13,14,

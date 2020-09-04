@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM RELABL
 C     PROGRAM RELABL (OLD,       NEW,       INPUT,       OUTPUT,        )       B2
 C    1          TAPE1=OLD, TAPE2=NEW, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -89,8 +89,8 @@ C
       CHARACTER JSTR*80, KSTR*80
       CHARACTER BLANK4*4,BLANK5*5,BLANKX*10
       COMMON G(SIZES_BLONP1xBLAT)
-      COMMON /BUFCOM/ IBUF(8), IDAT(_PAR_BIJV)
-      DATA MAXX /_PAR_BIJV/
+      COMMON /BUFCOM/ IBUF(8), IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX /SIZES_BLONP1xBLATxNWORDIO/
       DATA BLANK4,BLANK5,BLANKX/'    ','     ','          '/
 C-----------------------------------------------------------------------
       NFF=4

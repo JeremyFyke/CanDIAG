@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM MAG2D
 C     PROGRAM MAG2D (U,       V,       S,       A,       OUTPUT,        )       C2
 C    1         TAPE1=U, TAPE2=V, TAPE3=S, TAPE4=A, TAPE6=OUTPUT)
@@ -37,9 +37,9 @@ C
       LOGICAL OK
       COMMON/BLANCK/ U(SIZES_BLONP1xBLAT),V(SIZES_BLONP1xBLAT)
 C
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_BIJV)
-      COMMON /JCOM/ JBUF(8),JDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/
+      COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON /JCOM/ JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 
 C---------------------------------------------------------------------
       NFF=5

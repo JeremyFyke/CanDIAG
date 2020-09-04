@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM GSPLIT
 C     PROGRAM GSPLIT (IN,       S1,       S2,       S3,      OUTPUT,    )       B2
 C    1          TAPE1=IN,TAPE11=S1,TAPE12=S2,TAPE13=S3,TAPE6=OUTPUT)
@@ -42,8 +43,8 @@ C
       INTEGER INAM1(MAXTMP),IVAL1(MAXTMP)
       CHARACTER*4 NAM
 C
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NF=5
       CALL JCLPNT(NF,1,11,12,13,6)

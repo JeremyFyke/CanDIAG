@@ -1,13 +1,12 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLAT 
       PROGRAM GLOBAVG
 C     PROGRAM GLOBAVG (CHAMP,       SINT,       SINT1,       GMASK,             C2
@@ -77,11 +76,15 @@ C-----------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       COMMON/JCLPNTR/STDOUT
       COMMON/F/F(SIZES_BLONP1xBLAT),GMASK(SIZES_BLONP1xBLAT)
       INTEGER JBUF(8)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      REAL*8 SL(SIZES_BLAT),WL(SIZES_BLAT),CL(SIZES_BLAT),RADL(SIZES_BLAT),
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      REAL*8 SL(SIZES_BLAT),WL(SIZES_BLAT),
+     & CL(SIZES_BLAT),RADL(SIZES_BLAT),
      & WOSSL(SIZES_BLAT)
 C
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
@@ -90,7 +93,8 @@ C
       COMMON /JCLPNTU/ IUA,IUST
 C
       LOGICAL OK,LISTCV,STDOUT,LMASK
-      DATA MAXX/_PAR_BIJV/,SPVAL/1.E+38/,SPVALT/1.E+32/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,
+     & SPVAL/1.E+38/,SPVALT/1.E+32/
       DATA MAXLAT /SIZES_BLAT/
 C-------------------------------------------------------------------
 

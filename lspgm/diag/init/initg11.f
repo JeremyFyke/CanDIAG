@@ -1,7 +1,6 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1 
 !!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM INITG11
 C     PROGRAM INITG11 (ICTL,        MASK,       OROGWD,       LLPHYS,           I2
 C    1                                          GGPHYS,        OUTPUT,  )       I2
@@ -183,10 +182,15 @@ C     * THE TEMPERATURE OF THE FIRST SOIL LAYER.
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,NLOMAX=18528,
-     1           NHIMAX=NLG*NLAT)
+
+      ! load diag size params
+      use diag_sizes
+      PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,
+     & NLOMAX=18528,
+     & NHIMAX=NLG*NLAT)
       INTEGER BI,BJ,BIJV
-      PARAMETER ( BI=SIZES_BLONP1, BJ=SIZES_BLAT, BIJV=_PAR_BIJV )
+      PARAMETER ( BI=SIZES_BLONP1, BJ=SIZES_BLAT, 
+     & BIJV=SIZES_BLONP1xBLATxNWORDIO )
 C
       REAL GLL(NHIMAX),HRMASK(NHIMAX),GWH(NHIMAX),GWA(NHIMAX),
      1     GHR(NHIMAX),DLAY(NHIMAX,3)

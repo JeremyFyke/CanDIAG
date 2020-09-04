@@ -2,8 +2,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PSMLT 
 C     PROGRAM PSMLT (IN1,       IN2,       OUT,       OUTPUT,           )       C2
@@ -43,8 +43,8 @@ C
 C 
       LOGICAL OK,SPEC 
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/, MAXL/SIZES_MAXLEV/ 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

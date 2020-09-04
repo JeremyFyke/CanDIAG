@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XLFILE
 C     PROGRAM XLFILE (FILE,       XLFIL,       INPUT,       OUTPUT,     )       B2
 C    1          TAPE1=FILE, TAPE2=XLFIL, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -45,14 +46,14 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       INTEGER LBUF(28) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
       CHARACTER LABEL*80,LABLRD*64 
       EQUIVALENCE (LBUF(9),LABEL)
 C 
       LOGICAL OK
       COMMON/MACHTYP/MACHINE,INTSIZE
 C 
-      DATA MAXX/_PAR_BIJV/ 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/ 
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

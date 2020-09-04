@@ -15,8 +15,8 @@
 !!--- NEW: #define SIZES_BLONP1+5 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ICNTRL6 
 C     PROGRAM ICNTRL6 (GPINIT,       LLMTNS,        ICTL,       INPUT,          I2
 C    1                                                          OUTPUT, )       I2
@@ -129,9 +129,9 @@ C
      & WRKL(SIZES_BLONP1+5) 
       COMMON /BLANCK/ GC  (SIZES_LONP1xLAT),LLGC
       COMMON /SCM   / WRKS(3*INT((SIZES_BLONP1+4)/2.E0),2)
-      COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON /ICOM  / IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
   
-      DATA MAXX/_PAR_BIJV/, MAXLEV/50/ 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, MAXLEV/50/ 
 C---------------------------------------------------------------------- 
       NFIL=5
       CALL JCLPNT (NFIL,1,2,99,5,6) 

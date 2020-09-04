@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SPLTSLB
 C     PROGRAM SPLTSLB (FILELIST,       VARLIST,      OUTPUT,            )       B2
 C    1           TAPE1=FILELIST, TAPE2=VARLIST,TAPE6=OUTPUT)                    B2
@@ -106,7 +106,7 @@ C
 C
       REAL X(SIZES_BLONP1xBLAT)
       INTEGER IBUF,IDAT,MAXX
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       EQUIVALENCE (SLABL,IDAT)
 
       INTEGER JBUF,JDAT
@@ -115,7 +115,7 @@ C
 
       EQUIVALENCE (NAME,IBUF(3))
 
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,-1,-2,5,6)

@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SPLTALL
 C     PROGRAM SPLTALL (IN1,...,      IN3,      IN4,...,       IN31,             B2
 C    1                                                         OUTPUT,  )       B2
@@ -67,8 +68,8 @@ C
       CHARACTER*4 NAME
 C
       COMMON /MACHTYP/ MACHINE,INTSIZE
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 
 C---------------------------------------------------------------------
       NF=32

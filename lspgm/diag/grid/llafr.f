@@ -1,8 +1,8 @@
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define 2*(SIZES_LMTP1+1)*SIZES_LAT 
 !!--- NEW: #define 3*(SIZES_BLONP1+3) 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM LLAFR 
 C     PROGRAM LLAFR (LL,       FC,       INPUT,       OUTPUT,           )       D2
@@ -55,9 +55,9 @@ C
 C 
       LOGICAL OK
       REAL WRKS(3*(SIZES_BLONP1+3))
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
 C 
-      DATA MAXX,MAXG/_PAR_BIJV,SIZES_BLONP1xBLAT/
+      DATA MAXX,MAXG/SIZES_BLONP1xBLATxNWORDIO,SIZES_BLONP1xBLAT/
 C-------------------------------------------------------------------- 
       NFF=4 
       CALL JCLPNT(NFF,1,2,5,6)

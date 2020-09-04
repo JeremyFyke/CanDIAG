@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM COMLEV
 C     PROGRAM COMLEV(XIN,      YIN,      XOUT,        YOUT,                     B2
 C                                       XOUT2,       YOUT2,      OUTPUT,)       B2
@@ -36,8 +37,8 @@ C
       LOGICAL OK
 
       INTEGER LEVS1(200),LEVS2(200),LOUT(200)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      DATA MAXX/_PAR_BIJV/,MAXL/200/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,MAXL/200/
 C---------------------------------------------------------------------
       NFF=7
       CALL JCLPNT(NFF,1,2,3,4,13,14,6)

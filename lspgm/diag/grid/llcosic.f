@@ -3,8 +3,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM LLCOSIC 
 C     PROGRAM LLCOSIC (TS,       GC,       SIC,       OUTPUT,           )       D2
 C    1           TAPE1=TS, TAPE2=GC, TAPE3=SIC, TAPE6=OUTPUT) 
@@ -116,9 +116,9 @@ C
      &     TGC(12), TTS(12), TSIC(12), TAVG(12) 
       INTEGER NDAT(SIZES_BLONP1xBLAT), ITIM(12), IWTR(12) 
       LOGICAL OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
 C 
-      DATA MAXX/_PAR_BIJV/ 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/ 
 C 
 C     * INITIALIZE T0 AND R VALUES. 
 C 

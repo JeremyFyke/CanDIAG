@@ -17,8 +17,8 @@
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ICNTRL7 
 C     PROGRAM ICNTRL7 (GPINIT,       LLMTNS,        ICTL,       INPUT,          I2
 C    1                                                          OUTPUT, )       I2
@@ -144,9 +144,9 @@ C
       COMMON /GAUS  / SL,CL,WL,WOSSL
       COMMON /GAUS  / RAD(SIZES_BLAT),ANG(SIZES_BLAT),
      & DLON(SIZES_BLONP1)
-      COMMON /ICOM  / IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON /ICOM  / IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
   
-      DATA MAXX/_PAR_BIJV/, MAXLEV/50/ 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, MAXLEV/50/ 
 C---------------------------------------------------------------------- 
       NFIL=5
       CALL JCLPNT (NFIL,1,2,99,5,6) 

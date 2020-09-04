@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define _PAR_TSLV 
       PROGRAM CANCOR
 C     PROGRAM CANCOR(X,       Y,       XEOF,       YEOF,        CCA,            H2
@@ -74,6 +73,9 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK
 C
 C     * LENMAX = MAX LENGTH OF A DATA RECORD.
@@ -83,7 +85,7 @@ C              THE NUMBER OF EOFS USED FOR BOTH VARIABLES MUST BE
 C              SMALLER THAN OR EQUALS TO NMAX.
 C
       PARAMETER (NTMAX=SIZES_TSL,LENMAX=SIZES_BLONP1xBLAT,NMAX=100)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       COMMON/JCOM/JBUF(8),JDAT(_PAR_TSLV)
 C
 C     * ARRAYS FOR INPUT FIELDS
@@ -111,7 +113,8 @@ C
       REAL  COV(NMAX,NMAX),SNGX(NMAX,NMAX),SNGY(NMAX,NMAX)
       INTEGER NORDX(NMAX),NORDY(NMAX)
 C
-      DATA MAXX/_PAR_BIJV/, MAXT/_PAR_TSLV/, SMALL/1.E-12/,BIG/1.E+39/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, 
+     & MAXT/_PAR_TSLV/, SMALL/1.E-12/,BIG/1.E+39/
 C--------------------------------------------------------------------------
 C
 C     * ASSIGN FILES TO FORTRAN UNITS

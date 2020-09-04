@@ -1,7 +1,7 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM RMAX
 C     PROGRAM RMAX (XIN,       MAX,       OUTPUT,                       )       C2
 C    1        TAPE1=XIN, TAPE2=MAX, TAPE6=OUTPUT)                               C2
@@ -40,9 +40,9 @@ C
       REAL AMAXVAL,CMAXVAL(2)
 C
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
-      DATA MAXX/_PAR_BIJV/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,1,2,6)

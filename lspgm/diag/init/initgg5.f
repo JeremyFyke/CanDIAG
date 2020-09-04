@@ -13,8 +13,8 @@ use diag_sizes
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM INITGG5 
 C     PROGRAM INITGG5 (ICTL,       LLPHYS,       GGPHYS,       OUTPUT,  )       I2
 C    1          TAPE99=ICTL, TAPE1=LLPHYS, TAPE2=GGPHYS, TAPE6=OUTPUT)
@@ -197,7 +197,7 @@ C
   
       INTEGER ISOIL(0:32),NFDM(13)
   
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
   
       DATA     ISOIL /
      .   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
@@ -205,7 +205,7 @@ C
      . 232, 222, 212, 131, 121, 111, 132, 122, 112, 313,
      . 213, 113, 333 /
       DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,0/ 
-      DATA MAXX,NPGG/_PAR_BIJV,+1/ 
+      DATA MAXX,NPGG/SIZES_BLONP1xBLATxNWORDIO,+1/ 
   
 C---------------------------------------------------------------------
       NFF=4 

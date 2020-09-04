@@ -1,9 +1,9 @@
 use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XYLIN 
 C     PROGRAM XYLIN (XIN,      YIN,      XYOUT,      INPUT,      OUTPUT,)       C2
 C    1         TAPE1=XIN,TAPE2=YIN,TAPE3=XYOUT,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -49,9 +49,9 @@ C
       LOGICAL OK,SPEC 
       COMMON/BLANCK/G(SIZES_BLONP1xBLAT),H(SIZES_BLONP1xBLAT) 
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV) 
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV) 
-      DATA MAXX/_PAR_BIJV/ 
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO) 
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO) 
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/ 
 C---------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,5,6)

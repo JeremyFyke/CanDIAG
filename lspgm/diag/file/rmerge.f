@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM RMERGE
 C     PROGRAM RMERGE (OUT,       IN1,...,       IN88,      OUTPUT,      )       B2
 C    1          TAPE1=OUT,TAPE11=IN1,...,TAPE98=IN88,TAPE6=OUTPUT)
@@ -28,9 +29,9 @@ C--------------------------------------------------------------------------
 C
       LOGICAL OK
 C
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C
-      DATA LA/_PAR_BIJV/
+      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NF=90
       CALL JCLPNT(NF,1,11,12,13,14,15,16,17,18,19,20,

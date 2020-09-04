@@ -1,9 +1,8 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
       PROGRAM ENSDEV
 C     PROGRAM ENSDEV (MERG,        AVG,       DEV,       OUTPUT,        )       C2
@@ -50,16 +49,20 @@ C-------------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size params
+      use diag_sizes
       LOGICAL OK,DUN,SPEC
       INTEGER KBUF(8)
       INTEGER TIME,BASE
 C
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT),G(SIZES_MAXLEVxBLONP1xBLAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_BIJV)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
       COMMON/MACHTYP/ MACHINE,INTSIZE
 C
-      DATA MAXX/_PAR_BIJV/,MAXLBIJ/SIZES_MAXLEVxBLONP1xBLAT/
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,
+     & MAXLBIJ/SIZES_MAXLEVxBLONP1xBLAT/
 C-------------------------------------------------------------------------------
       NF=4
       CALL JCLPNT(NF,1,2,3,6)

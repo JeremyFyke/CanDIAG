@@ -1,6 +1,5 @@
-use diag_sizes
 !!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ADDCYC
 C     PROGRAM ADDCYC (X,       Y,       OUTPUT,                         )       D2
 C    1          TAPE1=X, TAPE2=Y, TAPE6=OUTPUT)
@@ -29,7 +28,12 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER(NWDSX=SIZES_BLONP1xBLAT,NWDSX2=_PAR_BIJV)
+
+      ! load diag size params
+      use diag_sizes
+      PARAMETER(
+     & NWDSX=SIZES_BLONP1xBLAT,
+     & NWDSX2=SIZES_BLONP1xBLATxNWORDIO)
       LOGICAL OK
 C
       REAL A(NWDSX),B(NWDSX)

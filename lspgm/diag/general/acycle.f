@@ -1,10 +1,9 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM ACYCLE
@@ -51,6 +50,9 @@ C---------------------------------------------------------------------------
 C
       IMPLICIT NONE
 
+      ! load diag size params
+      use diag_sizes
+
       INTEGER MAXG
 
       PARAMETER (MAXG=SIZES_LONP1xLAT*6*SIZES_MAXLEV)
@@ -73,10 +75,11 @@ C
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
 
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_BIJV)
+      COMMON /ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 
 
-      DATA MAXX,MAXL,MAXAC,MAXRSZ/_PAR_BIJV,SIZES_MAXLEV,
+      DATA MAXX,MAXL,MAXAC,MAXRSZ/
+     & SIZES_BLONP1xBLATxNWORDIO,SIZES_MAXLEV,
      & 366,SIZES_BLONP1xBLAT/
       DATA SPVAL/1.E+38/,SPVALT/1.E+32/
 C---------------------------------------------------------------------------

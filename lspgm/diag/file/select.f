@@ -1,5 +1,6 @@
-!!--- NEW: #define _PAR_BIJV 
-!!--- NEW: #define _PAR_BIJV 
+use diag_sizes
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
+!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SELECT
 C     PROGRAM SELECT (IN,        S1,       ...,           S86,                  B2
 C    1                                      INPUT,        OUTPUT,       )       B2
@@ -167,8 +168,8 @@ C     *  LENDIR = NUMBER OF CHARACTERS IN THE DIRECTORY NAME.
       COMMON /JCLPNTD/ LDIR,LENDIR,DIRNAM
       COMMON /MACHTYP/ MACHINE,INTSIZE
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_BIJV)
-      DATA LA/_PAR_BIJV/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
       DATA NUM /'0','1','2','3','4','5','6','7','8','9'/
       DATA LSEL/NFOUTMX*.TRUE./,LMISS/.FALSE./,LINF/.FALSE./,
      +     LSPL/.FALSE./
