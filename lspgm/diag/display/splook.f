@@ -59,7 +59,8 @@ C
 
       ! load diag size parameters
       use diag_sizes
-      DATA MAXX/_PAR_2RPMV/
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       COMPLEX SP2 
       COMMON/BLANCK/ SP2(SIZES_LA+SIZES_LMTP1) 
@@ -67,7 +68,7 @@ C
       LOGICAL OK
       INTEGER IA(21), LSR(2,SIZES_LMTP1+1)
       REAL A(SIZES_LRTP1),PH(SIZES_LRTP1) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
   
 C---------------------------------------------------------------------
       NFF=3 

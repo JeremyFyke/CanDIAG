@@ -69,12 +69,13 @@ C
       use diag_sizes
       integer, parameter :: 
      & NAX = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_NWORDIO
-      DATA MAXX/_PAR_2RPMV/
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       COMPLEX A,SUM1,SUM2 
       LOGICAL OK
       CHARACTER*1 FLUXTYP
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
       COMMON/JCOM/JBUF(8),JDAT(NAX) 
 C 
       COMMON/BLANCK/A(SIZES_LA+SIZES_LMTP1),

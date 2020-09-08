@@ -4,9 +4,6 @@
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM CWINDS
 C     PROGRAM CWINDS (SSVORT,   SSDIV,      SSU,      SSV,      OUTPUT, )       E2
 C    1       TAPE1=SSVORT,TAPE2=SSDIV,TAPE3=SSU,TAPE4=SSV,TAPE6=OUTPUT) 
@@ -45,6 +42,8 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       COMPLEX Q,D,U,V 
       COMMON/BLANCK/ Q(SIZES_LA),D(SIZES_LA),
@@ -55,9 +54,8 @@ C
       INTEGER LSR(2,SIZES_LMTP1+1)
       REAL*8 EPSI(SIZES_LA+SIZES_LMTP1)
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
+      COMMON/JCOM/JBUF(8),JDAT(MAXX)
 C---------------------------------------------------------------------
       NFF=5 
       CALL JCLPNT(NFF,1,2,3,4,6)

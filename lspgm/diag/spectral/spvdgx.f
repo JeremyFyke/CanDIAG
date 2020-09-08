@@ -15,8 +15,6 @@
 !!--- NEW: #define MAXTMS 
 !!--- NEW: #define MAXTMS 
 !!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_2RPM2MP1 
 !!--- NEW: #define MAXTMS 
@@ -81,8 +79,9 @@ C
       integer, parameter :: MAXTMS = SIZES_LMTP1+1
       integer, parameter :: 
      & MAXSC = min(2*(SIZES_LA+SIZES_LMTP1)*2*MAXTMS, 6000000)
-      DATA MAXX,MAXLG
-     & /_PAR_2RPMV,SIZES_LONP2/
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+      DATA MAXLG /SIZES_LONP2/
 
       COMPLEX SP(MAXSC),F(SIZES_LA+SIZES_LMTP1) 
       DIMENSION SLICE(SIZES_LONP2,6*MAXTMS) 
@@ -96,7 +95,7 @@ C
      & IB(8,MAXTMS) 
       DIMENSION WRKS(64*SIZES_LONP2),IFAX(10)
 C 
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
+      COMMON/BUFCOM/IBUF(8),IDAT(MAXX)
       LOGICAL OK
 C-----------------------------------------------------------------------
       NFF=6 

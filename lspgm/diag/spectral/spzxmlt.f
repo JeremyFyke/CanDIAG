@@ -41,13 +41,14 @@ C
       use diag_sizes
       integer, parameter ::
      & MAXZ = max(SIZES_LONP1,SIZES_LAT)*SIZES_NWORDIO 
-      DATA MAXX/_PAR_2RPMV/
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),
      & G(SIZES_MAXLONP1LAT)
 C 
       LOGICAL OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
       COMMON/JCOM/JBUF(8),JDAT(MAXZ) 
 C-----------------------------------------------------------------------
       NFF=4 

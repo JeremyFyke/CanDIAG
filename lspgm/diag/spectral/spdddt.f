@@ -14,8 +14,6 @@
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
 !!--- NEW: #define SIZES_LONP2 
 !!--- NEW: #define _PAR_6RPML 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -79,8 +77,10 @@ C
       integer, parameter :: MAXAM = SIZES_LA+SIZES_LMTP1
       integer, parameter :: 
      & MAXSP = 6*(SIZES_LA+SIZES_LMTP1)*SIZES_MAXLEV 
-      DATA MAXX,MAXLG
-     & / _PAR_2RPMV,SIZES_LONP2 / 
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+      DATA MAXLG
+     & / SIZES_LONP2 / 
       DATA MAXL,MAXLT
      & / SIZES_MAXLEV,SIZES_LAT /
 
@@ -95,7 +95,7 @@ C
       DIMENSION LSR(2,SIZES_LMTP1+1),LRW(2,SIZES_LMTP1+1) 
       DIMENSION PR(SIZES_MAXLEV),WRKS(64*SIZES_LONP2) 
   
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
+      COMMON/BUFCOM/IBUF(8),IDAT(MAXX)
       LOGICAL OK
 C-----------------------------------------------------------------------
       NFF=8 

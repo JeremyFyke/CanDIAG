@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -42,12 +41,18 @@ C---------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+      DATA MAXL/SIZES_MAXLEV/ 
+
       COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)) 
 C 
       LOGICAL OK
       DIMENSION TA(SIZES_MAXLEV),PRL(SIZES_MAXLEV),LEV(SIZES_MAXLEV),GAM(SIZES_MAXLEV)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/, MAXL/SIZES_MAXLEV/ 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C-----------------------------------------------------------------------
       NFF=4 
       CALL JCLPNT(NFF,1,2,3,6)

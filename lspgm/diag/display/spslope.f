@@ -2,8 +2,6 @@
 !!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPSLOPE 
 C     PROGRAM SPSLOPE (IN,       INPUT,       OUTPUT,                   )       A2
 C    1           TAPE1=IN, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -55,6 +53,8 @@ C
 
       ! load diag size params
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)),
      & G(2*(SIZES_LA+SIZES_LMTP1)) 
@@ -67,8 +67,7 @@ C
       INTEGER KI(7),KT(7) 
       CHARACTER*1 SPECTYP,WEIGHT
 C 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,5,6)

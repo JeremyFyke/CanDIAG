@@ -34,6 +34,8 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       DIMENSION ALPHA(2*(SIZES_LA+SIZES_LMTP1)), 
      & G(2*(SIZES_LA+SIZES_LMTP1))
@@ -42,8 +44,8 @@ C
       LOGICAL OK
       INTEGER LSR(2,SIZES_LMTP1+1)
   
-      COMMON /ICOM/ IBUF(8), IDAT(_PAR_2RPMV) 
-      DATA MAXX / _PAR_2RPMV /, NAME / 'VORT' /, CONST / -2.464E-14 /
+      COMMON /ICOM/ IBUF(8), IDAT(MAXX) 
+      DATA NAME / 'VORT' /, CONST / -2.464E-14 /
   
 C-----------------------------------------------------------------------
       NF = 2

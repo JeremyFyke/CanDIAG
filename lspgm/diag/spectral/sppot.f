@@ -6,8 +6,6 @@
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPPOT 
 C     PROGRAM SPPOT (SPIN,       SPOUT,       OUTPUT,                   )       E2
 C    1         TAPE1=SPIN, TAPE2=SPOUT, TAPE6=OUTPUT) 
@@ -45,6 +43,8 @@ C
 
       ! load diag size parameter
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       LOGICAL OK
       INTEGER P,Q 
@@ -53,8 +53,7 @@ C
      & COSN(SIZES_LMTP1+1,SIZES_LMTP1+1) 
       COMMON/LCM/F
       COMPLEX F(SIZES_LA+SIZES_LMTP1)
-      COMMON/BUFCOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/
+      COMMON/BUFCOM/IBUF(8),IDAT(MAXX)
 C-----------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

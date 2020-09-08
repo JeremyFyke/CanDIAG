@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define _PAR_2RPMV 
@@ -38,18 +37,22 @@ C----------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+
       COMPLEX F,G
 C
       LOGICAL OK,CV
       COMMON/BLANCK/F(SIZES_LA+SIZES_LMTP1),G(SIZES_LA+SIZES_LMTP1)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      COMMON/NCOM/NBUF(8),NDAT(_PAR_2RPMV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
+      COMMON/NCOM/NBUF(8),NDAT(MAXX)
 
 C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
       INTEGER IUA(100),IUST(100)
       COMMON /JCLPNTU/ IUA,IUST
-
-      DATA MAXX/_PAR_2RPMV/
 C-----------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,3,6)

@@ -62,6 +62,9 @@ C
 
       ! load size parameters
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+      DATA MAXL/SIZES_MAXLEV/ 
 
       COMPLEX F 
       COMMON/BLANCK/F(SIZES_LA+SIZES_LMTP1)
@@ -75,8 +78,7 @@ C
      & ALP(SIZES_LA+(2*SIZES_LMTP1)+1) 
       DIMENSION AMP(SIZES_LAT),PHASE(SIZES_LAT),
      & LSR(2,SIZES_LMTP1+1)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/, MAXL/SIZES_MAXLEV/ 
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C-----------------------------------------------------------------------
 C 
       NFF=5 

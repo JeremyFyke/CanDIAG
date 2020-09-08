@@ -8,8 +8,6 @@
 !!--- NEW: #define SIZES_NLM 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPPLOT                                                              
 C     PROGRAM SPPLOT (SPEC,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=SPEC, TAPE5=INPUT, TAPE6=OUTPUT,                            
@@ -162,6 +160,8 @@ C-----------------------------------------------------------------------------
 C
      ! load diag size parameters
      use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       DIMENSION BOX(2*(SIZES_LMTP1**2)),LSR(2,SIZES_LMTP1+1),
      & BOXNEW(SIZES_NLM**2),DUM1(SIZES_NLM**2) 
@@ -225,7 +225,7 @@ C     logical unit numbers for saving card images, data, etc.
 
       COMMON /BLANCK/SP(SIZES_LA+SIZES_LMTP1),
      & SCOM(2*(SIZES_LA+SIZES_LMTP1))
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_2RPMV)
+      COMMON /ICOM/IBUF(8),IDAT(MAXX)
       COMMON /CONRE1/IOFFP,SPVAL
       COMMON /CONCCC/MAJLW,MINLW,LOWMKR,HIMKR,INZERO
 
@@ -267,7 +267,6 @@ C     * BY MULTIPLYING BY THE RATIO 32/21 = 1.52381
 C
       DATA ITSIZ /18/, ISIZ /14/, CHRATIO /1.52381/
 
-      DATA MAXX/_PAR_2RPMV/
       DATA LWN/'0 ','10','20','30','40','50','60'/
 C--------------------------------------------------------------
       CSPPL='SPPL'

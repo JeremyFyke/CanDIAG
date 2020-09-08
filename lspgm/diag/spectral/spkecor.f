@@ -48,6 +48,8 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       COMPLEX Q,D,U,V,F 
       COMMON/BLANCK/Q(SIZES_LA),D(SIZES_LA),
@@ -56,11 +58,10 @@ C
       LOGICAL OK
       INTEGER LSR(2,SIZES_LMTP1+1)
       REAL*8 EPSI(SIZES_LA+(2*SIZES_LMTP1))
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_2RPMV)
-      COMMON/KCOM/KBUF(8),KDAT(_PAR_2RPMV)
-      COMMON/LCOM/LBUF(8),LDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
+      COMMON/JCOM/JBUF(8),JDAT(MAXX)
+      COMMON/KCOM/KBUF(8),KDAT(MAXX)
+      COMMON/LCOM/LBUF(8),LDAT(MAXX)
 C-----------------------------------------------------------------------
       NFF=6 
       CALL JCLPNT(NFF,11,12,13,14,15,6) 

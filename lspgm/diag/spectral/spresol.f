@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LMTP1+1 
@@ -51,13 +50,18 @@ C------------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+
       COMPLEX F 
       COMMON/BLANCK/F(SIZES_LA+SIZES_LMTP1)
 C 
       LOGICAL OK
       DIMENSION LSRI(2,SIZES_LMTP1+1),LSRO(2,SIZES_LMTP1+1) 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_2RPMV)
-      DATA MAXX/_PAR_2RPMV/
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C-----------------------------------------------------------------------
 C 
       NFF=4 

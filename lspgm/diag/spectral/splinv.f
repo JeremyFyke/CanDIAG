@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_LA+SIZES_LMTP1 
@@ -36,13 +35,17 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
+
       LOGICAL OK
       COMPLEX F(SIZES_LA+SIZES_LMTP1)
       DIMENSION LSR(2,SIZES_LMTP1+1),SCAL(SIZES_LA+SIZES_LMTP1)
   
-      COMMON /ICOM/IBUF(8),IDAT(_PAR_2RPMV) 
-      DATA MAXX/_PAR_2RPMV/
-  
+      COMMON /ICOM/IBUF(8),IDAT(MAXX) 
 C-----------------------------------------------------------------------
       NF   = 3
       CALL JCLPNT(NF,1,2,6) 
