@@ -3,8 +3,6 @@
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM STD 
 C     PROGRAM STD (TSIN,       TSMEAN,       STDEV,       W2STAT,               H2
 C    1                                       INPUT,       OUTPUT,       )       H2
@@ -63,6 +61,8 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter ::
+     & MAXX = SIZES_TSL*SIZES_NWORDIO 
 
       LOGICAL OK, OPTION
   
@@ -70,9 +70,8 @@ C
       REAL TSMEAN(SIZES_TSL), TSIN  (SIZES_TSL), STDEV(SIZES_TSL),
      1     W2STAT(SIZES_TSL), VALEUR( int((SIZES_TSL+1)/2.E0)) 
   
-      COMMON /ICOM/ IBUF(8), IDAT(_PAR_TSLV)
+      COMMON /ICOM/ IBUF(8), IDAT(MAXX)
   
-      DATA  MAXX   / _PAR_TSLV / 
       DATA  ZERO  /   0.0E0   /, UN / 1.0E0 /, DEUX / 2.0E0 / 
       DATA OPTION / .FALSE. / 
   

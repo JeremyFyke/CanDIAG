@@ -1,7 +1,5 @@
 !!--- NEW: #define 6*SIZES_TSL+18 
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_TSL 
       PROGRAM TSAFC
 C     PROGRAM TSAFC (TSER,       FCOEFS,       INPUT,       OUTPUT,     )       H2
@@ -78,14 +76,15 @@ C
       ! load diag size parameters
       use diag_sizes
       integer, parameter :: MAXW = 6*SIZES_TSL
-      DATA      MAXX/_PAR_TSLV/,MAXL/SIZES_TSL/,MAXS/64/,
+      integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
+      DATA      MAXL/SIZES_TSL/,MAXS/64/,
      &          LFAX / 6,8,5,4,3,2,1 /     
 
       DIMENSION X(MAXW),IX(512),WORK(6*SIZES_TSL+18),
      1          TRIGS(SIZES_TSL),IFAX(100),LFAX(7)
       INTEGER   ADD,BASE
       LOGICAL   OK
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C     DATA      NFOUR/4HFOUR/,NTIME/4HTIME/,NSPEC/4HSPEC/,
 
 C     * MAXL = LONGEST TIME SERIES THAT CAN BE PROCESSED

@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLAT 
@@ -48,12 +47,16 @@ C
   
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
+      
       DIMENSION F(SIZES_TSL),X(SIZES_LONP1xLAT),DX(SIZES_LONP1xLAT),R(4)
       DIMENSION DR(6),A(6),P(SIZES_LONP1xLAT,6),T(6) 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_TSLV) 
+      COMMON /ICOM/ IBUF(8),IDAT(MAXX) 
       LOGICAL OK
   
-      DATA MAXX/_PAR_TSLV/ 
 C-------------------------------------------------------------- 
   
       NF = 3

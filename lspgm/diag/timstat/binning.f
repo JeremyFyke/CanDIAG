@@ -1,10 +1,3 @@
-use diag_sizes
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM BINNING 
 C     PROGRAM BINNING (TSIN,      MEANTS,      COLAPSE,      INPUT,             H2
 C    1                                                       OUTPUT,    )       H2
@@ -54,14 +47,19 @@ C-----------------------------------------------------------------------------
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = SIZES_TSL*SIZES_NWORDIO
+
       LOGICAL OK
   
       INTEGER CY, BC, OU(SIZES_TSL), TYPE 
       REAL MEANTS(SIZES_TSL), TSIN(SIZES_TSL), COLAPSE(SIZES_TSL) 
   
-      COMMON /ICOM/ IBUF(8), IDAT(_PAR_TSLV)
+      COMMON /ICOM/ IBUF(8), IDAT(MAXX)
   
-      DATA  MAXX / _PAR_TSLV / 
       DATA ZERO /   0.0E0 / 
   
 C---------------------------------------------------------------------

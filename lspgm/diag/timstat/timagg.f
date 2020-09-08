@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
@@ -71,14 +70,19 @@ C
 C     SET THE OUTPUT FIELD ACCUMULATION ARRAY ("X") SIZE IN "NW".
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
+
       PARAMETER (NW=8000000)
 
       INTEGER   BASE,LSR(2,SIZES_LMTP1+1)
       DIMENSION TS(SIZES_TSL),X(NW)
       LOGICAL   OK
-      COMMON/ICOM/ IBUF(8),IDAT(_PAR_TSLV)
-      COMMON/JCOM/ IBOUT(8),IDOUT(SIZES_LONP1xLATxNWORDIO)
-      DATA      MAXT/_PAR_TSLV/, MAXX/SIZES_LONP1xLATxNWORDIO/
+      COMMON/ICOM/ IBUF(8),IDAT(MAXT)
+      COMMON/JCOM/ IBOUT(8),IDOUT(MAXX)
 C-----------------------------------------------------------------------
 
       NF = 3

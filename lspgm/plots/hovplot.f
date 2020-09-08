@@ -1,7 +1,4 @@
-use diag_sizes
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM HOVPLOT
 C     PROGRAM HOVPLOT (Z,       INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Z, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -204,6 +201,11 @@ C*               0.0      10.0                                                  
 C-----------------------------------------------------------------------------
 C
 C Setup "MAXSIZ" to handle up to 1000 records each with up to 360 elements.
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
+
       PARAMETER ( MAXSIZ = 1000 * SIZES_TSL )
       LOGICAL OK,TRAIL,LEAD,CLRPLT,PATPLT,NZERO
       INTEGER ADD,BASE,NPAT,IPAT(28),WHITFG,ITMP,MAXPAT,MAXCLRS
@@ -230,7 +232,7 @@ C     logical unit numbers for saving card images, data, etc.
 
       COMMON /CONCCC/MAJLW,MINLW,LOWMKR,HIMKR,INZERO
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 
       COMMON /FILLCO/ LAN,LSP,LPA,LCH,LDP(8,8)
 
@@ -275,7 +277,6 @@ C Publication common block
 
       EQUIVALENCE (CHOVP,IHOVP)
 
-      DATA MAXX/_PAR_TSLV/
 C
 C
 C     * DECLARE NCAR PLUGINS EXTERNAL, SO CORRECT VERSION ON SGI

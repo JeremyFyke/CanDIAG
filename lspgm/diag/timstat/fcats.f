@@ -1,6 +1,4 @@
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_TSL 
       PROGRAM FCATS
 C     PROGRAM FCATS (FCOEFS,       TSER,       INPUT,       OUTPUT,     )       H2
@@ -76,12 +74,13 @@ C
       ! load diag size parameters
       use diag_sizes
       integer, parameter :: MAXW = 7*SIZES_TSL
-      DATA MAXX  /_PAR_TSLV/, MAXL /SIZES_TSL/
+      integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
+      DATA MAXL /SIZES_TSL/
      &     MAXS /64/, LFAX / 6,8,5,4,3,2,1 / 
       
       DIMENSION X(MAXW),IX(512),WORK(MAXW+1),
      & TRIGS(SIZES_TSL),
-     & IFAX(100),IBUF(8),IDAT(_PAR_TSLV),LFAX(7)
+     & IFAX(100),IBUF(8),IDAT(MAXX),LFAX(7)
       INTEGER   ADD,BASE,RRR
       LOGICAL   OK
       COMMON/ICOM/IBUF,IDAT

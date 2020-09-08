@@ -1,9 +1,7 @@
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_BLONP1xBLAT 
 !!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM SVDANA
 C     PROGRAM SVDANA(X,        Y,        XEOF,        YEOF,        SVD,         H2
 C    1                                               INPUT,     OUTPUT, )       H2
@@ -76,6 +74,9 @@ C
 
       ! load diag size params
       use diag_sizes
+      DATA MAXX/SIZES_BLONP0xBLATxNWORDIO/
+      integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
+
       LOGICAL OK
 C
 C     * LENMAX = MAX LENGTH OF A DATA RECORD.
@@ -86,8 +87,8 @@ C              SMALLER THAN OR EQUALS TO NMAX.
 C
       PARAMETER (NTMAX=SIZES_TSL,LENMAX=SIZES_BLONP1xBLAT,
      & NMAX=100,NSVDOUT=25)
-      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_TSLV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
+      COMMON/JCOM/JBUF(8),JDAT(MAXT)
 C
 C     * ARRAYS FOR INPUT FIELDS
 C
@@ -113,8 +114,7 @@ C
       REAL  COV(NMAX,NMAX),SNGX(NMAX,NMAX),SNGY(NMAX,NMAX)
       INTEGER NORDX(NMAX),NORDY(NMAX)
 C
-      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/, 
-     & MAXT/_PAR_TSLV/, SMALL/1.E-12/,BIG/1.E+39/
+      DATA SMALL/1.E-12/,BIG/1.E+39/
 C--------------------------------------------------------------------------
 C
 C     * ASSIGN FILES TO FORTRAN UNITS

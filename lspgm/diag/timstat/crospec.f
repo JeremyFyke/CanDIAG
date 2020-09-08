@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_TSLV 
@@ -130,9 +129,13 @@ C*CROSPEC          2        11       95.    1       0.1                         
 C(THE SAME AS ABOVE BUT FOR DANIELL ESTIMATOR WITH 11-POINT MOVING AVG. FILTER) H5
 C--------------------------------------------------------------------------
 C
-C      IMPLICIT REAL (A-H,O-Z),
-C     +INTEGER (I-N)
       IMPLICIT NONE
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = SIZES_TSL*SIZES_NWORDIO
+
       LOGICAL OK
 C
 C     * NTMAX  = MAX LENGTH OF TIME SERIES.
@@ -182,8 +185,8 @@ C
 C
       CHARACTER*1 SGNF
 C
-      INTEGER IBUF,IDAT,MAXX
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
+      INTEGER IBUF,IDAT
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C
 C     UA/UST  - ARRAYS FOR KEEPING TRACK OF UNITS ASSIGNED/STATUS.
 C
@@ -199,7 +202,7 @@ C
       INTEGER NTIME,NTIME1,I,J,N,N0,N1,NFR,LFLT,LCH,NTAPER,NR,I1,I2,
      1     ID,JJ,MCUT,NTYPE,LTREND,NFF,NFOUT
       INTEGER NC4TO8
-      DATA MAXX/_PAR_TSLV/,EPS/1.E-12/
+      DATA EPS/1.E-12/
 C--------------------------------------------------------------------------
       PI=4.E0*ATAN(1.E0)
       PI2=2.E0*PI

@@ -2,8 +2,6 @@
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_TSL 
       PROGRAM ANOMALI
@@ -91,6 +89,9 @@ C
 
       ! load diag size parameters
       use diag_sizes
+      integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
+      DATA  MAXW /SIZES_LONP1xLAT/
+      DATA  MAXTSZ /SIZES_TSL/
 
       LOGICAL OK,SPEC
 
@@ -98,10 +99,8 @@ C
       REAL    EVENT(SIZES_LONP1xLAT), TSIN(SIZES_TSL), M,
      &        MAXL, MASK(SIZES_TSL), ZERO
  
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXT)
  
-      DATA  MAXT /_PAR_TSLV/, MAXW /SIZES_LONP1xLAT/
-      DATA  MAXTSZ /SIZES_TSL/
       DATA  ZERO /   0.0E0/, UN   /   1.0E0/
 
 C---------------------------------------------------------------------

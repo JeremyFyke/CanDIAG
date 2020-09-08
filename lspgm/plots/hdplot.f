@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
 !!--- NEW: #define _PAR_TSLV 
@@ -75,6 +74,10 @@ C*  HDPLOT         0        96    1 TEMP  500  6 6    1.  -1.0  +1.0  -1.0  +1.0
 C* HARMONIC DIAL OF TEMPERATURE WAVE                                            A5
 C------------------------------------------------------------------------------
 C
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
+
       LOGICAL IEZ,OK,LAB
       INTEGER LSR(2,SIZES_LMTP1+1), IHOLD(8)
       CHARACTER ALABEL*83
@@ -92,7 +95,7 @@ C
       COMMON/BLANCK/ F(int((SIZES_TSL+1)/2.E0))
       COMPLEX F,CF
 C
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_TSLV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 
 C
 C     * COMMON BLOCK FOR PWRITY - NEEDED TO CHANGE FONTS
@@ -115,7 +118,7 @@ C     * COMMON BLOCK FOR EZXY AND PWRITY - NEEDED TO CHANGE LINE THICKNESS
 C
       COMMON /AGLW/ LWBG, LWMJ, LWMN
 C
-      DATA MAXPTS/100/, MAXX/_PAR_TSLV/
+      DATA MAXPTS/100/
       DATA LBLX/'REAL#'/, LBLY/'-IMAG#'/
 
 C

@@ -8,7 +8,6 @@
 !!--- NEW: #define SIZES_TSL 
 !!--- NEW: #define SIZES_TSL+1 
 !!--- NEW: #define 2*SIZES_TSL+1 
-!!--- NEW: #define _PAR_TSLV 
 !!--- NEW: #define _PAR_1025TSL 
       PROGRAM GGATIM
 C     PROGRAM GGATIM (INFIL,       OUTFIL,       MASK,       INPUT,             H2
@@ -127,7 +126,8 @@ C
      & NW = min(1025*SIZES_TSL,max(13*SIZES_TSL,1025*10241))
       integer, parameter :: 
      & MAXXL = NW*SIZES_NWORDIO
-      DATA MAXXS/ _PAR_TSLV/
+      integer, parameter :: 
+     & MAXXS = SIZES_TSL*SIZES_NWORDIO
       DATA MASK /.FALSE./
 
       DIMENSION IBUF(8),JBUF(8),IDAT(MAXXL)

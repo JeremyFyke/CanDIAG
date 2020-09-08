@@ -82,7 +82,6 @@ module diag_sizes
     integer, parameter :: SIZES_BLATxNWORDIO        = SIZES_BLAT*SIZES_NWORDIO 
     integer, parameter :: SIZES_BLONP1xNWORDIO      = SIZES_BLONP1*SIZES_NWORDIO ! only used in one file, but kept for consistency (with SIZES_BLATxNWORDIO)
     integer, parameter :: SIZES_BLONP1xBLATxNWORDIO = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO
-    integer, parameter :: TSLV      = SIZES_TSL*SIZES_NWORDIO
     integer, parameter :: LRECV     = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
     integer, parameter :: XBIBJV    = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
     integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
