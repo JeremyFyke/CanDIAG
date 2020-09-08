@@ -1,5 +1,3 @@
-use diag_sizes
-!!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
       PROGRAM PAKTND
 C     PROGRAM PAKTND (OUTEND,      NPAKTD,      OUTPUT,                 )       J2
@@ -33,8 +31,12 @@ C-------------------------------------------------------------------------
 
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 
-      INTEGER, PARAMETER :: MAXX  = _PAR_LRECV
-      INTEGER, PARAMETER :: MAXXR = (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)
+      ! load diag size parameters
+      use diag_sizes
+      INTEGER, PARAMETER :: MAXX =
+     & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
+      INTEGER, PARAMETER :: MAXXR = 
+     & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)
       INTEGER, PARAMETER :: IUIN  = 1
       INTEGER, PARAMETER :: IUOUT = 2
 

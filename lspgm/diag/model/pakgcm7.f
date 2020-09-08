@@ -1,7 +1,4 @@
-use diag_sizes
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
-!!--- NEW: #define _PAR_LRECV 
-!!--- NEW: #define _PAR_LRECV 
       PROGRAM PAKGCM7
 C     PROGRAM PAKGCM7 (OUTGCM,       NPAKSS,       NPAKGS,       NPAKEN,        J2
 C    1                                                           OUTPUT,)       J2
@@ -55,15 +52,20 @@ C-------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX =
+     & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
+
       LOGICAL OK
 
       INTEGER KT(3),NREC(3),NPAK(3),IBUFS(8,3)
 
       COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
-      COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
+      COMMON/BUFCOM/ IBUF(8),IDAT(MAXX)
 
 C     DATA KT/4HSPEC,4HGRID,4HENRG/
-      DATA MAXX/_PAR_LRECV/
 C----------------------------------------------------------------------
       KT(1)=NC4TO8("SPEC")
       KT(2)=NC4TO8("GRID")

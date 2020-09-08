@@ -13,8 +13,6 @@
 !!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
-!!--- NEW: #define _PAR_LRECV 
-!!--- NEW: #define _PAR_LRECV 
 !!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PAKGCMH
 C     PROGRAM PAKGCMH (OUTGCM,       NPAKSS,       NPAKGS,       NPAKEN,        J2
@@ -81,7 +79,9 @@ C
 
       ! load diag sizes
       use diag_sizes
-      DATA MAXX/_PAR_LRECV/, MAXL/SIZES_MAXLEV/
+      integer, parameter :: MAXX =
+     & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
+      DATA MAXL/SIZES_MAXLEV/
 
       LOGICAL OK
       INTEGER LSPHI(SIZES_MAXLEV)
@@ -98,7 +98,7 @@ C
 
 
       COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
-      COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
+      COMMON/BUFCOM/ IBUF(8),IDAT(MAXX)
 
 C     DATA KT/4HSPEC,4HGRID,4HENRG/
 C----------------------------------------------------------------------

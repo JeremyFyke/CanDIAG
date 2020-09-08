@@ -1,7 +1,4 @@
-use diag_sizes
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
-!!--- NEW: #define _PAR_LRECV 
-!!--- NEW: #define _PAR_LRECV 
       PROGRAM UNPAKRS
 C     PROGRAM UNPAKRS (OLDRS,       NEWRS,       OUTPUT,                    )   J2
 C    1           TAPE1=OLDRS, TAPE2=NEWRS, TAPE6=OUTPUT)
@@ -35,12 +32,17 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX =
+     & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
+
       LOGICAL OK
 
       COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
-      COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
+      COMMON/BUFCOM/ IBUF(8),IDAT(MAXX)
  
-      DATA MAXX/_PAR_LRECV/
 C----------------------------------------------------------------------
       NFIL=3
       CALL JCLPNT (NFIL,1,2,6)

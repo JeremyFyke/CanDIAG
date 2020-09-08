@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_LMTP1+1 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
 !!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
@@ -40,6 +39,10 @@ C--------------------------------------------------------------------------
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: MAXX =
+     & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
 C
       INTEGER LSR(2,SIZES_LMTP1+1)
 C
@@ -47,9 +50,8 @@ C
 
       COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)),
      & G((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
-      COMMON/BUFCOM/ IBUF(8),IDAT(_PAR_LRECV)
+      COMMON/BUFCOM/ IBUF(8),IDAT(MAXX)
 
-      DATA MAXX/_PAR_LRECV/
 C----------------------------------------------------------------------
       NFIL=3
       CALL JCLPNT (NFIL,1,2,6)
