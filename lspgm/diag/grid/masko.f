@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define _PAR_OI 
 !!--- NEW: #define _PAR_OJ 
 !!--- NEW: #define SIZES_NWORDIO 
@@ -100,8 +99,12 @@ C     MAXIMUM 2-D GRID SIZE IMC X JMC -> IJMAX
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IMC=_PAR_OI,JMC=_PAR_OJ,IJMAX=IMC*JMC,IJMAX2=IJMAX*_PAR
-     & _V) 
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: IMC = SIZES_OLON
+
+      PARAMETER (JMC=_PAR_OJ,IJMAX=IMC*JMC,IJMAX2=IJMAX*SIZES_NWORDIO) 
       PARAMETER (NMAX=10,NREGMX=100)
 C
       REAL    BASN(IJMAX),  BETA(IJMAX)

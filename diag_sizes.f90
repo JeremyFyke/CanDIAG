@@ -82,11 +82,9 @@ module diag_sizes
     integer, parameter :: SIZES_BLATxNWORDIO        = SIZES_BLAT*SIZES_NWORDIO 
     integer, parameter :: SIZES_BLONP1xNWORDIO      = SIZES_BLONP1*SIZES_NWORDIO ! only used in one file, but kept for consistency (with SIZES_BLATxNWORDIO)
     integer, parameter :: SIZES_BLONP1xBLATxNWORDIO = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO
-    integer, parameter :: LXBIBJV   = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 
-    ! ocean params -> PROBABLY NOT NEEDED
-    !   - WE SHOULD DELETE ALL THE FILES THAT NEED THESE
-    integer, parameter :: OI        = 769
+    ! ocean params -> probably not needed, but will be kept to support legacy compilation
+    integer, parameter :: SIZES_OLON = 769
     integer, parameter :: OJ        = 384
     integer, parameter :: OL        = 200
     integer, parameter :: OIJ       = OI*OJ

@@ -1,4 +1,3 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -12,8 +11,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define _PAR_LXBIBJV 
-!!--- NEW: #define _PAR_LXBIBJV 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
 !!--- NEW: #define SIZES_BLAT 
@@ -25,7 +22,6 @@ use diag_sizes
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_LXBIBJV 
       PROGRAM ZXPLOT
 C     PROGRAM ZXPLOT (ZXIN,      ZXV,      ZXW,      ZXIN2,      INPUT,         A2
 C    1                                                           OUTPUT,)       A2
@@ -488,6 +484,11 @@ C* LABEL LOWER/UPPER X-AXIS WITH 1 AND 32; LOG10  SPECTRUM VS WAVENUMBER N      
 C*                1.       32.        0.        0.    0    1                    A5
 C-----------------------------------------------------------------------------
 C
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
+
       PARAMETER (LXPNLTP=SIZES_MAXBLONP1BLAT*SIZES_MAXBLONP1BLAT)
       LOGICAL OK,REW,SECOND,SUBAREA,LOVRLY,LLFLD,SHFT,LEAD,TRAIL
       LOGICAL LGND,CONT1,SHAD1,BOXSHD1,BOXDRW1,CLRPLT,PATPLT,NZERO1
@@ -554,8 +555,8 @@ C     * COLour CONtour plotting routine.
       REAL XWRK(NWRK), YWRK(NWRK)
       INTEGER IAREA(NOGRPS), IGRP(NOGRPS)
 
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_LXBIBJV)
-      COMMON/JCOM/JBUF(8),JDAT(_PAR_LXBIBJV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
+      COMMON/JCOM/JBUF(8),JDAT(MAXX)
 C     * DEBUG
       CHARACTER*15 DPAT,LLT
       REAL DPV,DPS
@@ -611,7 +612,7 @@ C     * THE ACTUAL HEGHT FOR A GIVEN CHARACTER SIZE CAN BE DETERMINED
 C     * BY MULTIPLYING BY THE RATIO 32/21 = 1.52381
       DATA ITSIZ /18/, ISIZ /14/, CHRATIO /1.52381/
 
-      DATA MAXX/_PAR_LXBIBJV/,SPV/0.0,0.0/
+      DATA SPV/0.0,0.0/
       DATA FSCAL/0.87/
       DATA REW/.TRUE./,LEAD/.TRUE./,TRAIL/.TRUE./
 
