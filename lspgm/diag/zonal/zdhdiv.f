@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZDHDIV
 C     PROGRAM ZDHDIV (ZXIN,       ZDH,       ZXOUT,       OUTPUT,       )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZDH, TAPE3=ZXOUT, TAPE6=OUTPUT) 

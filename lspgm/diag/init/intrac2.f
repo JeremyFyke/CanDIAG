@@ -1,24 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define 3*(SIZES_BLONP1+3) 
-!!--- NEW: #define 2*(SIZES_BLONP1+3) 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INTRAC2 
 C     PROGRAM INTRAC2 (ICTL,       GSINIT,       SSTRAC,       INPUT,           I2
 C    1                                                         OUTPUT,  )       I2

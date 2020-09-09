@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM WINDOW
 C     PROGRAM WINDOW (GIN,       GOUT,       INPUT,       OUTPUT,       )       D2
 C    1          TAPE5=GIN, TAPE2=GOUT, TAPE5=INPUT, TAPE6=OUTPUT)

@@ -1,10 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM FMSKPLT
 C     PROGRAM FMSKPLT (IN,      OUT,      MSK,      INPUT,      OUTPUT, )       D2
 C    1           TAPE1=IN,TAPE2=OUT,TAPE3=MSK,TAPE5=INPUT,TAPE6=OUTPUT)

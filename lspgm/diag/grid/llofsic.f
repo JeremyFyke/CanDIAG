@@ -1,16 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM LLOFSIC
 C     PROGRAM LLOFSIC (TS,    ZSNO,    GC,       SIC,       OUTPUT,     )       D2
 C    1           TAPE1=TS, TAPE2=ZSNO, TAPE3=GC, TAPE4=SIC, TAPE6=OUTPUT)

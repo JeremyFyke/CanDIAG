@@ -1,11 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM MSLPR 
 C     PROGRAM MSLPR (GPTEMP,       GPPHI,       GPMSL,       OUTPUT,    )       D2
 C    1         TAPE1=GPTEMP, TAPE2=GPPHI, TAPE3=GPMSL, TAPE6=OUTPUT)

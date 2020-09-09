@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM RECMIN
 C     PROGRAM RECMIN (X,      Y,      INPUT,      OUTPUT,               )       C2
 C    1          TAPE1=X,TAPE2=Y,TAPE5=INPUT,TAPE6=OUTPUT)

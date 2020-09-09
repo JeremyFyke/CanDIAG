@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XFIND
 C     PROGRAM XFIND (XFILE,       XOUT1,       XOUT2,...,       XOUT80,         B2
 C    1                                         INPUT,           OUTPUT, )       B2

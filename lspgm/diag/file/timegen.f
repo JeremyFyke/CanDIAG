@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM TIMEGEN 
 C     PROGRAM TIMEGEN (X,       Z,       OUTPUT,                        )       B2
 C    1           TAPE1=X, TAPE2=Z, TAPE6=OUTPUT)

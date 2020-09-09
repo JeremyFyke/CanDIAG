@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SELECT
 C     PROGRAM SELECT (IN,        S1,       ...,           S86,                  B2
 C    1                                      INPUT,        OUTPUT,       )       B2

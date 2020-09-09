@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM GGSTAT
 C     PROGRAM GGSTAT (GGA,       OUTPUT,                                )       A2
 C    1          TAPE1=GGA, TAPE6=OUTPUT)

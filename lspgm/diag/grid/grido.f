@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define SIZES_OLEV 
       PROGRAM GRIDO
 C     PROGRAM GRIDO(GRIDI,        BETA,          DA,           DX,              D2
 C    1                 DY,          DZ,         OUTPUT,                )        D2

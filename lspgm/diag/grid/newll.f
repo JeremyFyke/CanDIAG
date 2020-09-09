@@ -1,11 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM NEWLL
 C     PROGRAM NEWLL (FCSTLL,        INITLL,        GC,           GT,            D2
 C    1               SNO,           WF,            WL,           SIC,           D2

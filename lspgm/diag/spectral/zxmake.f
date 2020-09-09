@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_2MP1JV 
-!!--- NEW: #define _PAR_2MP1JV 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZXMAKE
 C     PROGRAM ZXMAKE (FC,       ZX,       INPUT,       OUTPUT,          )       E2
 C    1          TAPE1=FC, TAPE2=ZX, TAPE5=INPUT, TAPE6=OUTPUT)

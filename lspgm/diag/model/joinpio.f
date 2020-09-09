@@ -1,5 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM JOINPIO
 C     PROGRAM JOINPIO(JOIN,        IN11, ...        IN70,        OUTPUT,)       J2
 C    1         TAPE10=JOIN, TAPE21=IN11, ...,TAPE50=IN70, TAPE6 =OUTPUT)

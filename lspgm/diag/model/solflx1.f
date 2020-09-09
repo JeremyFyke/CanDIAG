@@ -1,11 +1,3 @@
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM SOLFLX1 
 C     PROGRAM SOLFLX1 (INFIL,       FSO,       INPUT,       OUTPUT,     )       J2
 C    1           TAPE1=INFIL, TAPE2=FSO, TAPE5=INPUT, TAPE6=OUTPUT) 

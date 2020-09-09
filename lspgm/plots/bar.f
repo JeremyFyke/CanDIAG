@@ -1,5 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM BAR
 C     PROGRAM BAR (Y,           INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Y, TAPE5=INPUT, TAPE6=OUTPUT)                 

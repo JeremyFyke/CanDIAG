@@ -1,32 +1,3 @@
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define SIZES_MAXLEV*(SIZES_LONP1+3) 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define 2*(SIZES_BLONP1+3) 
-!!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITSS6 
 C     PROGRAM INITSS6 (ICTL,       GSINIT,       START,       OUTPUT,   )       I2
 C    1          TAPE99=ICTL, TAPE2=GSINIT, TAPE3=START, TAPE6=OUTPUT) 

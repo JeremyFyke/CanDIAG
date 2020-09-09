@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
       PROGRAM SPCALPA 
 C     PROGRAM SPCALPA (IN,       OUT,       OUTPUT,                     )       E2
 C    1           TAPE1=IN, TAPE2=OUT, TAPE6=OUTPUT) 

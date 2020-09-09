@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM DIV 
 C     PROGRAM DIV (X,       Y,       Z,       OUTPUT,                   )       C2
 C    1       TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT) 

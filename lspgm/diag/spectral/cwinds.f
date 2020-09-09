@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
       PROGRAM CWINDS
 C     PROGRAM CWINDS (SSVORT,   SSDIV,      SSU,      SSV,      OUTPUT, )       E2
 C    1       TAPE1=SSVORT,TAPE2=SSDIV,TAPE3=SSU,TAPE4=SSV,TAPE6=OUTPUT) 

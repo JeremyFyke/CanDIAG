@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GSCOPY
 C     PROGRAM GSCOPY (IN,       OUT,       INPUT,       OUTPUT,         )       B2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE5=INPUT, TAPE6=OUTPUT) 

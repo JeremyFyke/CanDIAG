@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SELECT2 
 C     PROGRAM SELECT2 (IN,       S1,       S2,      INPUT,      OUTPUT, )       B2
 C    1           TAPE1=IN,TAPE11=S1,TAPE12=S2,TAPE5=INPUT,TAPE6=OUTPUT) 

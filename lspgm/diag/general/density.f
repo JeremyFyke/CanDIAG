@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM DENSITY
 C     PROGRAM DENSITY(T,       S,       ODENSE,       INPUT,        OUTPUT )    C2
 C    1          TAPE1=T, TAPE2=S, TAPE3=ODENSE, TAPE5=INPUT,  TAPE6=OUTPUT)       

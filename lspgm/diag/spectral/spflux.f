@@ -1,12 +1,3 @@
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_NPMV 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_NPMV 
       PROGRAM SPFLUX
 C     PROGRAM SPFLUX (IN,       OUT,       INPUT,       OUTPUT,         )       E2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE5=INPUT, TAPE6=OUTPUT) 

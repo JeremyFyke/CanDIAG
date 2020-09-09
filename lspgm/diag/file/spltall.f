@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SPLTALL
 C     PROGRAM SPLTALL (IN1,...,      IN3,      IN4,...,       IN31,             B2
 C    1                                                         OUTPUT,  )       B2

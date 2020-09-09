@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SVDANA
 C     PROGRAM SVDANA(X,        Y,        XEOF,        YEOF,        SVD,         H2
 C    1                                               INPUT,     OUTPUT, )       H2

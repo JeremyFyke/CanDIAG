@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM FMASK
 C     PROGRAM FMASK (GG,      MASK,      CMASK,      INPUT,      OUTPUT,)       D2
 C    1         TAPE1=GG,TAPE2=MASK,TAPE3=CMASK,TAPE5=INPUT,TAPE6=OUTPUT)

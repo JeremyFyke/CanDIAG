@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GADD
 C     PROGRAM GADD (X,       Y,       Z,       OUTPUT,                  )       C2
 C    1        TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)

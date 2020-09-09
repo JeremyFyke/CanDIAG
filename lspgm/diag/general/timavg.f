@@ -1,14 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM TIMAVG
 C     PROGRAM TIMAVG (X1,       AVG,       DEV,       VAR,                      C2
 C    1                X2,       ...,       X12,                OUTPUT,  )       C2

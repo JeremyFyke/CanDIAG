@@ -1,14 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM GRSET 
 C     PROGRAM GRSET (GG,       INPUT,       OUTPUT,                     )       C2
 C    1        TAPE11=GG, TAPE5=INPUT, TAPE6=OUTPUT) 

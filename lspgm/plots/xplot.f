@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
       PROGRAM XPLOT
 C     PROGRAM XPLOT (XIN,       INPUT,       OUTPUT,                    )       A2
 C    1         TAPE1=XIN, TAPE5=INPUT, TAPE6=OUTPUT,

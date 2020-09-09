@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM POLOUT
 C     PROGRAM POLOUT (GGFULL,       GGZERO,       OUTPUT,               )       D2
 C    1          TAPE1=GGFULL, TAPE2=GGZERO, TAPE6=OUTPUT) 

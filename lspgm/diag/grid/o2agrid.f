@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM O2AGRID
 C     PROGRAM O2AGRID(FIELDO,         LONO,         LATO,         DAO,          D2
 C    1                               BETAO,       FIELDA,       OUTPUT, )       D2

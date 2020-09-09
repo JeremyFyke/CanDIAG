@@ -1,22 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_WRKS 
-!!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define SIZES_MAXLEV*(SIZES_LONP1+3) 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define _PAR_WRKS 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define 64*SIZES_LONP2 + 1 
       PROGRAM GGACOF
 C     PROGRAM GGACOF (GGFILE,       SPFILE,       INPUT,       OUTPUT,  )       D2
 C    1          TAPE1=GGFILE, TAPE2=SPFILE, TAPE5=INPUT, TAPE6=OUTPUT)

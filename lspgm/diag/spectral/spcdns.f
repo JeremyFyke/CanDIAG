@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPCDNS
 C     PROGRAM SPCDNS (ALPHA,       BETA,       ANS,       OUTPUT,       )       E2
 C    1          TAPE1=ALPHA, TAPE2=BETA, TAPE3=ANS, TAPE6=OUTPUT)

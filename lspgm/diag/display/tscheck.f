@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM TSCHECK 
 C     PROGRAM TSCHECK (IN,       OUTPUT,                                )       A2
 C    1           TAPE1=IN, TAPE6=OUTPUT)

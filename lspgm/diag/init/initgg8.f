@@ -1,21 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM INITGG8
 C     PROGRAM INITGG8 (ICTL,       LLPHYS,       GGPHYS,       OUTPUT,  )       I2
 C    1          TAPE99=ICTL, TAPE1=LLPHYS, TAPE2=GGPHYS, TAPE6=OUTPUT)

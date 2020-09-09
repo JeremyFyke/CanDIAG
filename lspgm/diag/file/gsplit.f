@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM GSPLIT
 C     PROGRAM GSPLIT (IN,       S1,       S2,       S3,      OUTPUT,    )       B2
 C    1          TAPE1=IN,TAPE11=S1,TAPE12=S2,TAPE13=S3,TAPE6=OUTPUT)

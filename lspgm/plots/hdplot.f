@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM HDPLOT
 C     PROGRAM HDPLOT (IN,       INPUT,       OUTPUT,                    )       A2
 C    1         TAPE10=IN, TAPE5=INPUT, TAPE6=OUTPUT,

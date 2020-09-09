@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
       PROGRAM EVALPM
 C     PROGRAM EVALPM (STATS,       INPUT,       OUTPUT,                 )       H2
 C    1          TAPE1=STATS, TAPE5=INPUT, TAPE6=OUTPUT) 

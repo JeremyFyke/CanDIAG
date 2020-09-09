@@ -1,15 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM MOVAVG
 C     PROGRAM MOVAVG (XIN,      XMA,      INPUT,      OUTPUT,           )       C2
 C    1          TAPE1=XIN,TAPE2=XMA,TAPE5=INPUT,TAPE6=OUTPUT)

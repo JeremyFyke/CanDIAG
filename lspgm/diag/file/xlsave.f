@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XLSAVE
 C     PROGRAM XLSAVE (OLD,        ADD,        NEW,       INPUT,                 B2
 C    1                                                   OUTPUT,        )       B2

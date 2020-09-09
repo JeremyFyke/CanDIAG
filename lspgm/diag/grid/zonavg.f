@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM ZONAVG
 C     PROGRAM ZONAVG (X,       ZX,       XS,       ZXS2,      OUTPUT,   )       D2
 C    1         TAPE11=X,TAPE12=ZX,TAPE13=XS,TAPE14=ZXS2,TAPE6=OUTPUT)           D2

@@ -1,11 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM DELHAT
 C     PROGRAM DELHAT (PSFIL,       DHFIL,       INPUT,       OUTPUT,    )       D2
 C    1          TAPE1=PSFIL, TAPE2=DHFIL, TAPE5=INPUT, TAPE6=OUTPUT)

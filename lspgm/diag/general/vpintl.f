@@ -1,10 +1,3 @@
-!!--- NEW: #define 2*SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM VPINTL
 C     PROGRAM VPINTL (XIN,       XOUT,       OUTPUT,                    )       C2
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)

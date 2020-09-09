@@ -1,4 +1,3 @@
-!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
       PROGRAM PAKTND
 C     PROGRAM PAKTND (OUTEND,      NPAKTD,      OUTPUT,                 )       J2
 C               TAPE1=OUTGCM,TAPE2=NPAKTD,TAPE6=OUTPUT)

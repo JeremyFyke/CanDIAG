@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM KE
 C     PROGRAM KE (UIN,       VIN,       KEOUT,       OUTPUT,            )       C2
 C    1      TAPE1=UIN, TAPE2=VIN, TAPE3=KEOUT, TAPE6=OUTPUT)

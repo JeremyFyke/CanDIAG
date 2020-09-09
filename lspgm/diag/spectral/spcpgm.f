@@ -1,11 +1,3 @@
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM SPCPGM
 C     PROGRAM SPCPGM (SPT,       SPX,       SPOUT,       INPUT,                 E2
 C    1                                                   OUTPUT,        )       E2

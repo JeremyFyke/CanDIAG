@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define 2*(SIZES_LMTP1+1)*SIZES_LAT 
-!!--- NEW: #define 3*(SIZES_BLONP1+3) 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM LLAFR 
 C     PROGRAM LLAFR (LL,       FC,       INPUT,       OUTPUT,           )       D2
 C    1         TAPE1=LL, TAPE2=FC, TAPE5=INPUT, TAPE6=OUTPUT) 

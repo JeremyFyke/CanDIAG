@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ENSMERG
 C     PROGRAM ENSMERG (MERG,        IN1,        IN2,        IN3,                C2
 C    1                 IN4,         IN5,        IN6,        IN7,                C2

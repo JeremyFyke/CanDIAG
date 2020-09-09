@@ -1,12 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV+1 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM BETA
 C     PROGRAM BETA (PSFC,       BETFIL,       INPUT,       OUTPUT,      )       D2
 C    1        TAPE1=PSFC, TAPE2=BETFIL, TAPE5=INPUT, TAPE6=OUTPUT)

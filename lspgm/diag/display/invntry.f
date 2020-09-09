@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM INVNTRY 
 C     PROGRAM INVNTRY (IN,       INPUT,       OUTPUT,                   )       A2
 C    1           TAPE1=IN, TAPE5=INPUT, TAPE6=OUTPUT) 

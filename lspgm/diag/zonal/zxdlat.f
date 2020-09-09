@@ -1,17 +1,3 @@
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define MAX(100,SIZES_LAT) 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT*MAX(100,SIZES_LAT) 
-!!--- NEW: #define SIZES_LAT*MAX(100,SIZES_LAT) 
-!!--- NEW: #define MAX(100,SIZES_LAT) 
-!!--- NEW: #define _PAR_JV 
-!!--- NEW: #define _PAR_JV 
       PROGRAM ZXDLAT
 C     PROGRAM ZXDLAT (ZXIN,       ZXOUT,       INPUT,       OUTPUT,     )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT) 

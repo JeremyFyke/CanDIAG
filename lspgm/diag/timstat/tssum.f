@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM TSSUM
 C     PROGRAM TSSUM (X,       XB,        OUTPUT,             )                  H2
 C    1         TAPE1=X, TAPE2=XB,  TAPE6=OUTPUT)

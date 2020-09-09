@@ -1,21 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSAPL 
 C     PROGRAM  GSAPL (GSFLD,       GSLNSP,       GPFLD,       INPUT,            J2
 C    1                                                        OUTPUT,   )       J2

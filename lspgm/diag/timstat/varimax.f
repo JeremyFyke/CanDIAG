@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM VARIMAX
 C     PROGRAM VARIMAX(X,       R,        INPUT,       OUTPUT,           )       H2
 C    1          TAPE1=X, TAPE5=R,  TAPE5=INPUT, TAPE6=OUTPUT) 

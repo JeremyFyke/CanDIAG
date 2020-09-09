@@ -1,18 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSTMTD
 C     PROGRAM GSTMTD (GSES,       GSTEMP,       GSLNSP,       GSTSTD,           I2
 C    1                                          INPUT,        OUTPUT,   )       I2

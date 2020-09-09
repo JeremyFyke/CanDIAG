@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM MAG2D
 C     PROGRAM MAG2D (U,       V,       S,       A,       OUTPUT,        )       C2
 C    1         TAPE1=U, TAPE2=V, TAPE3=S, TAPE4=A, TAPE6=OUTPUT)

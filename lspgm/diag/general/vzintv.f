@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define SIZES_OLEV 
       PROGRAM VZINTV
 C     PROGRAM VZINTV(FIELD,       DZ,       FIELDZ,       INPUT,                C2
 C    1                                                   OUTPUT,        )       C2

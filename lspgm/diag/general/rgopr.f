@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM RGOPR 
 C     PROGRAM RGOPR (GGIN,       GGOUT,       OUTPUT,                   )       C2
 C    1         TAPE1=GGIN, TAPE2=GGOUT, TAPE6=OUTPUT) 

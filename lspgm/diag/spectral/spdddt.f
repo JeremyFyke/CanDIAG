@@ -1,24 +1,3 @@
-!!--- NEW: #define _PAR_6RPML 
-!!--- NEW: #define 17*SIZES_MAXLEV*int(0.5e0*(SIZES_LONP1+1)) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define _PAR_6RPML 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
       PROGRAM SPDDDT
 C     PROGRAM SPDDDT (SPU,          SPV,          SPOMEG ,       SPDIV,         E2
 C    1                SPVOR,        SPDDT,        INPUT,         OUTPUT,)       E2

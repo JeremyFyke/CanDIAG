@@ -1,15 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_BLONP1+3 
-!!--- NEW: #define SIZES_BLONP1+3 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGVECPS 
 C     PROGRAM GGVECPS (UIN,         VIN,           NUOUT,       NVOUT,          D2
 C    1                 SUOUT,        SVOUT,        INPUT,       OUTPUT, )       D2

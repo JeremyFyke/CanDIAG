@@ -1,6 +1,3 @@
-!!--- NEW: #define _PAR_BIJP10V 
-!!--- NEW: #define _PAR_BIJP10V 
-!!--- NEW: #define _PAR_BIJP10V 
       PROGRAM MURGE
 C     PROGRAM MURGE (INA,       INB,       MERG,       OUTPUT,          )       B2
 C    1         TAPE1=INA, TAPE2=INB, TAPE3=MERG, TAPE6=OUTPUT)

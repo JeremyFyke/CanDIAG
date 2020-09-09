@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM IJLOOK
 C     PROGRAM IJLOOK (GFILE,       INPUT,       OUTPUT,                 )       A2
 C    1          TAPE1=GFILE, TAPE5=INPUT, TAPE6=OUTPUT) 

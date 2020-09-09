@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM BINS
 C     PROGRAM BINS (X,       XB,       INPUT,       OUTPUT,             )       H2
 C    1        TAPE1=X, TAPE2=XB, TAPE5=INPUT, TAPE6=OUTPUT) 

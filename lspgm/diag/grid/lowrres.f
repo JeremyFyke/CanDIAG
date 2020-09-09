@@ -1,12 +1,4 @@
 use diag_sizes
-!!--- NEW: #define (INT((SIZES_BLONP1+1)/2.E0)-1)*INT((SIZES_BLAT+1)/2.E0) 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define INT((SIZES_BLAT+1)/2.E0) 
-!!--- NEW: #define INT((SIZES_BLAT+1)/2.E0) 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM LOWRRES 
 C     PROGRAM LOWRRES (LL,       HFLL,       INPUT,       OUTPUT,       )       D2
 C    1           TAPE1=LL, TAPE2=HFLL, TAPE5=INPUT, TAPE6=OUTPUT) 

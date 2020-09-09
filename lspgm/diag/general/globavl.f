@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLAT 
       PROGRAM GLOBAVL
 C     PROGRAM GLOBAVL (LL,       AVG,       INPUT,    OUTPUT,           )       C2
 C    1           TAPE1=LL, TAPE2=AVG, TAPE5=INPUT, TAPE6=OUTPUT)

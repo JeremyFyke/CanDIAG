@@ -1,10 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PSMLT 
 C     PROGRAM PSMLT (IN1,       IN2,       OUT,       OUTPUT,           )       C2
 C    1         TAPE1=IN1, TAPE2=IN2, TAPE3=OUT, TAPE6=OUTPUT) 

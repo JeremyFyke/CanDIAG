@@ -1,29 +1,3 @@
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_MAXLEV*SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2) 
-!!--- NEW: #define SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2) 
-!!--- NEW: #define SIZES_LAT*(SIZES_MAXLEV+2)*(SIZES_MAXLEV+2) 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM INITCL6 
 C     PROGRAM INITCL6 (ICTL,       CLLX,       CLDTAC,       OUTPUT,    )       I2
 C    1          TAPE99=ICTL, TAPE1=CLLX, TAPE2=CLDTAC, TAPE6=OUTPUT)

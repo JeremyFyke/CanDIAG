@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM LLALL
 C     PROGRAM LLALL (LLOLD,       LLNEW,       INPUT,       OUTPUT,     )       D2
 C    1         TAPE1=LLOLD, TAPE2=LLNEW, TAPE5=INPUT, TAPE6=OUTPUT)

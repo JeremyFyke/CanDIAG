@@ -1,11 +1,3 @@
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM SOLFLUX 
 C     PROGRAM SOLFLUX (FSG,       FSO,       INPUT,       OUTPUT,       )       J2
 C    1           TAPE2=FSG, TAPE1=FSO, TAPE5=INPUT, TAPE6=OUTPUT) 

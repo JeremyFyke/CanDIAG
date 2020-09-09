@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
       PROGRAM HOVPLOT
 C     PROGRAM HOVPLOT (Z,       INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Z, TAPE5=INPUT, TAPE6=OUTPUT)

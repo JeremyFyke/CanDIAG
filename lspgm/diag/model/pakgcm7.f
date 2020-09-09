@@ -1,4 +1,3 @@
-!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
       PROGRAM PAKGCM7
 C     PROGRAM PAKGCM7 (OUTGCM,       NPAKSS,       NPAKGS,       NPAKEN,        J2
 C    1                                                           OUTPUT,)       J2

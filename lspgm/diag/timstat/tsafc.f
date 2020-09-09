@@ -1,6 +1,3 @@
-!!--- NEW: #define 6*SIZES_TSL+18 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
       PROGRAM TSAFC
 C     PROGRAM TSAFC (TSER,       FCOEFS,       INPUT,       OUTPUT,     )       H2
 C    1         TAPE1=TSER, TAPE2=FCOEFS, TAPE5=INPUT, TAPE6=OUTPUT)

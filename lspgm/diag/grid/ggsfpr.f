@@ -1,13 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_PLEV*SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM GGSFPR
 C     PROGRAM GGSFPR (PHI,      PHIS,      PMSL,      SFPR,      OUTPUT,)       D2
 C    1          TAPE1=PHI,TAPE2=PHIS,TAPE3=PMSL,TAPE4=SFPR,TAPE6=OUTPUT)

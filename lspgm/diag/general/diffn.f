@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM DIFFN
 C     PROGRAM DFFFN(FIELD,      DD,      BETA,      DFIELD,      OUTPUT,)       C2
 C    1        TAPE1=FIELD,TAPE2=DD,TAPE3=BETA,TAPE4=DFIELD,TAPE6=OUTPUT)

@@ -1,11 +1,3 @@
-!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define 2*(SIZES_LMTP1+1) 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM COFAPS
 C     PROGRAM COFAPS (SPEC,       PSGRID,       INPUT,       OUTPUT,    )       E2
 C    1          TAPE1=SPEC, TAPE2=PSGRID, TAPE5=INPUT, TAPE6=OUTPUT)

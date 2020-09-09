@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_TSL 
       PROGRAM ANOMALI
 C     PROGRAM ANOMALI (TSIN,       GGOUT,       MASK,       INPUT,              H2
 C    1                                                      OUTPUT,     )       H2

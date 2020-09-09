@@ -1,10 +1,3 @@
-!!--- NEW: #define SIZES_LA*(SIZES_MAXLEV+1) 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM CTEMPS
 C     PROGRAM CTEMPS (SSPHIS,       SSPHI,        SSTEMP,       INPUT,          E2
 C    1                                                          OUTPUT, )       E2

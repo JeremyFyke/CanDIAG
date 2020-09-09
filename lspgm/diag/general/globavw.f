@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM GLOBAVW
 C     PROGRAM GLOBAVW(FIELD,       WT,       AVG,        SUM,                   C2
 C    1                                       AVG1,       SUM1,      OUTPUT,)    C2

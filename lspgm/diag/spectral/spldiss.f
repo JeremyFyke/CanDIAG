@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPLDISS 
 C     PROGRAM SPLDISS (IN,       OUT,       INPUT,       OUTPUT,        )       E2
 C    1           TAPE1=IN, TAPE2=OUT, TAPE5=INPUT, TAPE6=OUTPUT)

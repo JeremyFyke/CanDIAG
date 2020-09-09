@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM JOINER
 C     PROGRAM JOINER (INA,       INB,       OUT,       OUTPUT,          )       B2
 C    1          TAPE1=INA, TAPE2=INB, TAPE3=OUT, TAPE6=OUTPUT)

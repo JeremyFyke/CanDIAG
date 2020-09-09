@@ -1,10 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM SETSUB
 C     PROGRAM SETSUB (SERIES,       SET,       OUT,       OUTPUT,       )       C2
 C    1          TAPE1=SERIES, TAPE2=SET, TAPE3=OUT, TAPE6=OUTPUT)                

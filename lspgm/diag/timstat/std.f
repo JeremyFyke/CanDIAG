@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define int((SIZES_TSL+1)/2.E0) 
       PROGRAM STD 
 C     PROGRAM STD (TSIN,       TSMEAN,       STDEV,       W2STAT,               H2
 C    1                                       INPUT,       OUTPUT,       )       H2

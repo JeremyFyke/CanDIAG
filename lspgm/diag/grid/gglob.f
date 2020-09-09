@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGLOB 
 C     PROGRAM GGLOB (GGH,       GGG,       INPUT,       OUTPUT,         )       D2
 C    1         TAPE1=GGH, TAPE2=GGG, TAPE5=INPUT, TAPE6=OUTPUT) 

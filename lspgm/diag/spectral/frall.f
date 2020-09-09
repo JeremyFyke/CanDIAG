@@ -1,12 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM FRALL
 C     PROGRAM FRALL (FC,       LL,       INPUT,       OUTPUT,           )       E2
 C    1         TAPE1=FC, TAPE2=LL, TAPE5=INPUT, TAPE6=OUTPUT)

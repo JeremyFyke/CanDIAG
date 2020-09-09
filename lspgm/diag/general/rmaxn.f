@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM RMAXN
 C     PROGRAM RMAXN (XIN,       MAX,       INPUT,       OUTPUT,         )       C2
 C    1         TAPE1=XIN, TAPE2=MAX, TAPE5=INPUT, TAPE6=OUTPUT)                 C2

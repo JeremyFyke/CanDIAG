@@ -1,13 +1,3 @@
-!!--- NEW: #define 2*(SIZES_LMTP1**2) 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_NLM**2 
-!!--- NEW: #define SIZES_NLM**2 
-!!--- NEW: #define 2*(SIZES_LMTP1**2) 
-!!--- NEW: #define SIZES_NLM 
-!!--- NEW: #define 2*(SIZES_LMTP1**2) 
-!!--- NEW: #define SIZES_NLM 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
       PROGRAM SPPLOT                                                              
 C     PROGRAM SPPLOT (SPEC,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=SPEC, TAPE5=INPUT, TAPE6=OUTPUT,                            

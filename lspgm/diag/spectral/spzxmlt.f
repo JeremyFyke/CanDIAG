@@ -1,7 +1,3 @@
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPZXMLT 
 C     PROGRAM SPZXMLT (SPIN,       ZXIN,       SPOUT,       OUTPUT,     )       E2
 C    1           TAPE1=SPIN, TAPE2=ZXIN, TAPE3=SPOUT, TAPE6=OUTPUT) 

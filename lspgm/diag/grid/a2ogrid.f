@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM A2OGRID
 C     PROGRAM A2OGRID(FIELDA,         LONO,        LATO,         DAO,           D2
 C    1                 BETAO,       FIELDO,       INPUT,       OUTPUT,  )       D2

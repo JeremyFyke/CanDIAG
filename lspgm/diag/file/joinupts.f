@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_BIJP10V 
-!!--- NEW: #define _PAR_BIJP10V 
       PROGRAM JOINUPTS
 C     PROGRAM JOINUPTS(JOIN,        IN11,...        IN98,        OUTPUT,)       B2
 C    1          TAPE10=JOIN, TAPE21=IN11,...,TAPE50=IN98, TAPE6 =OUTPUT)

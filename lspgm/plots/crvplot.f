@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM CRVPLOT
 C     PROGRAM CRVPLOT (YAXIS,       XAXIS,       INPUT,       OUTPUT,   )       A2
 C    1           TAPE1=YAXIS, TAPE2=XAXIS, TAPE5=INPUT, TAPE6=OUTPUT,

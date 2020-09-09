@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XLFILE
 C     PROGRAM XLFILE (FILE,       XLFIL,       INPUT,       OUTPUT,     )       B2
 C    1          TAPE1=FILE, TAPE2=XLFIL, TAPE5=INPUT, TAPE6=OUTPUT) 

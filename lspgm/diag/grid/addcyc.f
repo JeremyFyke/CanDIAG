@@ -1,5 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ADDCYC
 C     PROGRAM ADDCYC (X,       Y,       OUTPUT,                         )       D2
 C    1          TAPE1=X, TAPE2=Y, TAPE6=OUTPUT)

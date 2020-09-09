@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
       PROGRAM ENSDEV
 C     PROGRAM ENSDEV (MERG,        AVG,       DEV,       OUTPUT,        )       C2
 C    1          TAPE1=MERG,  TAPE2=AVG, TAPE3=DEV, TAPE6=OUTPUT)

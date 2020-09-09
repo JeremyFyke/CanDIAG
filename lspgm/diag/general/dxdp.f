@@ -1,12 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_PLEV*SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM DXDP
 C     PROGRAM DXDP (XIN,       XOUT,       OUTPUT,                      )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)

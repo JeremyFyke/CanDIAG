@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LMTP1 
-!!--- NEW: #define SIZES_LON 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM ICNTRLD
 C     PROGRAM ICNTRLD (GPINIT,       SPPHIS,        ICTL,       INPUT,          I2
 C    1                                                          OUTPUT, )       I2

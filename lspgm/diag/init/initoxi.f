@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM INITOXI
 C     PROGRAM INITOXI (ICTL,       GPINIT,       GPOXI,       GSOXI,            I2
 C                                                            OUTPUT,    )       I2

@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZXKE
 C     PROGRAM ZXKE (ZXU,       ZXV,       ZXKE,       OUTPUT,           )       F2
 C    1        TAPE1=ZXU, TAPE2=ZXV, TAPE3=ZXKE, TAPE6=OUTPUT) 

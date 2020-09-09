@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LRTP1 
-!!--- NEW: #define SIZES_LRTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPLOOK
 C     PROGRAM SPLOOK (OUTSP,       INPUT,       OUTPUT,                 )       A2
 C    1          TAPE1=OUTSP, TAPE5=INPUT, TAPE6=OUTPUT) 

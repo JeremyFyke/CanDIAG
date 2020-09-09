@@ -1,19 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1xNWORDIO 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_BLONP1xNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1 
       PROGRAM ZXPRINT 
 C     PROGRAM ZXPRINT (INZX,       INPUT,       OUTPUT,                 )       A2
 C    1           TAPE1=INZX, TAPE5=INPUT, TAPE6=OUTPUT) 

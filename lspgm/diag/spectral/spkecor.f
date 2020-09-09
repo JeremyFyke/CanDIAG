@@ -1,15 +1,3 @@
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPKECOR 
 C     PROGRAM SPKECOR (SPVORT,        SPDIV,        SPU,         SPV,           E2
 C    1                                SPCOR,        INPUT,       OUTPUT,)       E2

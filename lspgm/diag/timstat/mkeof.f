@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM MKEOF
 C     PROGRAM MKEOF (X,       XEOFS,       INPUT,       OUTPUT,         )       H2
 C    1         TAPE1=X, TAPE2=XEOFS, TAPE5=INPUT, TAPE6=OUTPUT)

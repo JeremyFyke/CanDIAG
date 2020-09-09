@@ -1,10 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GNDALB
 C     PROGRAM GNDALB (AL,      GC,      SNO,      ALFDBK,      OUTPUT,  )       D2
 C    1          TAPE1=AL,TAPE2=GC,TAPE3=SNO,TAPE4=ALFDBK,TAPE6=OUTPUT)

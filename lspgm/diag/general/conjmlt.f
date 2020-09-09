@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
-!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM CONJMLT 
 C     PROGRAM CONJMLT (CA,       CB,       CC,       OUTPUT,            )       C2
 C    1           TAPE1=CA, TAPE2=CB, TAPE3=CC, TAPE6=OUTPUT)

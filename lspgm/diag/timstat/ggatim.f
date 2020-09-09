@@ -1,14 +1,3 @@
-!!--- NEW: #define _PAR_1025TSL 
-!!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_1025TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL+1 
-!!--- NEW: #define 2*SIZES_TSL+1 
-!!--- NEW: #define _PAR_1025TSL 
       PROGRAM GGATIM
 C     PROGRAM GGATIM (INFIL,       OUTFIL,       MASK,       INPUT,             H2
 C    1                                                       OUTPUT,    )       H2

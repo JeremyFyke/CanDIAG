@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GMLOOK
 C     PROGRAM GMLOOK (GG,       MASK,       INPUT,       OUTPUT,        )       A2
 C    1          TAPE1=GG, TAPE2=MASK, TAPE5=INPUT, TAPE6=OUTPUT)

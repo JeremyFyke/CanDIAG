@@ -1,10 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM BINSML
 C     PROGRAM BINSML(X,       XB,       INPUT,       OUTPUT,            )       H2
 C    1         TAPE1=X, TAPE2=XB, TAPE5=INPUT, TAPE6=OUTPUT)

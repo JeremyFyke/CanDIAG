@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM PGEN
 C     PROGRAM PGEN (INF,       POUT,       OUTPUT,                      )       C2
 C    1        TAPE1=INF, TAPE2=POUT, TAPE6=OUTPUT)

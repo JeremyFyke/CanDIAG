@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LMTP1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LON 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM INITSS8
 C     PROGRAM INITSS8 (ICTL,       SPPHIS,       GSINIT,       START,           I2
 C    1                                                         OUTPUT,  )       I2

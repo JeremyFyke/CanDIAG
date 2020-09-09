@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM BINACH
 C     PROGRAM BINACH (BIN,       CHAR,       OUTPUT,                    )       B2
 C    1          TAPE1=BIN, TAPE2=CHAR, TAPE6=OUTPUT)

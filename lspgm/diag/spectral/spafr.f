@@ -1,17 +1,3 @@
-!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
-!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
       PROGRAM SPAFR 
 C     PROGRAM SPAFR (SC,      FC,      DFDY,       INPUT,      OUTPUT,  )       E2
 C    1         TAPE1=SC,TAPE2=FC,TAPE3=DFDY, TAPE5=INPUT,TAPE6=OUTPUT)

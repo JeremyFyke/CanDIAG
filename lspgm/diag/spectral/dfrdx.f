@@ -1,6 +1,3 @@
-!!--- NEW: #define (SIZES_LMTP1+1)*SIZES_LAT 
-!!--- NEW: #define _PAR_2MP1JV 
-!!--- NEW: #define _PAR_2MP1JV 
       PROGRAM DFRDX 
 C     PROGRAM DFRDX (FC,       DFDX,       INPUT,       OUTPUT,         )       E2
 C    1         TAPE1=FC, TAPE2=DFDX, TAPE5=INPUT, TAPE6=OUTPUT) 

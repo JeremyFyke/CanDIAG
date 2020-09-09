@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM LLAGG
 C     PROGRAM LLAGG (GL,       VL,       GG,       VG,       FG,                D2
 C                                               INPUT,       OUTPUT,    )       D2

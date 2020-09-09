@@ -1,13 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM TIMCOV
 C     PROGRAM TIMCOV (DEVX,       DEVY,       COV,      OUTPUT,         )       C2
 C    1         TAPE11=DEVX,TAPE12=DEVY,TAPE13=COV,TAPE6=OUTPUT)                 C2

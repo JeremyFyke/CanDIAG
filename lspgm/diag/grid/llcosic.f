@@ -1,10 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM LLCOSIC 
 C     PROGRAM LLCOSIC (TS,       GC,       SIC,       OUTPUT,           )       D2
 C    1           TAPE1=TS, TAPE2=GC, TAPE3=SIC, TAPE6=OUTPUT) 

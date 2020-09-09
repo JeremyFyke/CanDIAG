@@ -1,18 +1,3 @@
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZXWAVE
 C     PROGRAM ZXWAVE (MEAN,       AMPS,       PHASES,       INPUT,              E2
 C    1                                                      OUTPUT,     )       E2

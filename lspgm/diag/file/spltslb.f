@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SPLTSLB
 C     PROGRAM SPLTSLB (FILELIST,       VARLIST,      OUTPUT,            )       B2
 C    1           TAPE1=FILELIST, TAPE2=VARLIST,TAPE6=OUTPUT)                    B2

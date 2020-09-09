@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_BIJP10V 
-!!--- NEW: #define _PAR_BIJP10V 
       PROGRAM NEWNAM
 C     PROGRAM NEWNAM (IN,       OUT,       INPUT,       OUTPUT,         )       B2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE5=INPUT, TAPE6=OUTPUT) 

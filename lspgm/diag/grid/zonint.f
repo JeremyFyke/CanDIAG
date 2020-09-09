@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM ZONINT
 C     PROGRAM ZONINT(FIELD,       DX,       INTZO,       OUTPUT           )     D2
 C    1         TAPE1=FIELD, TAPE2=DX, TAPE3=INTZO, TAPE6=OUTPUT)

@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM CHABIN2 
 C     PROGRAM CHABIN2 (CHAR,        BIN,       OUTPUT,                  )       B2
 C    1          TAPE11=CHAR, TAPE12=BIN, TAPE6=OUTPUT)

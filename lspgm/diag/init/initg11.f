@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM INITG11
 C     PROGRAM INITG11 (ICTL,        MASK,       OROGWD,       LLPHYS,           I2
 C    1                                          GGPHYS,        OUTPUT,  )       I2

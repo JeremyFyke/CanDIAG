@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
       PROGRAM BUDPLOT
 C     PROGRAM BUDPLOT (I1,        I2,       I3,                                 A2
 C                      I4,        I5,       I6,                                 A2

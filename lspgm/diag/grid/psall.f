@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM PSALL 
 C     PROGRAM PSALL (PSGRID,       LLGRID,       INPUT,       OUTPUT,   )       D2
 C    1         TAPE1=PSGRID, TAPE2=LLGRID, TAPE5=INPUT, TAPE6=OUTPUT) 

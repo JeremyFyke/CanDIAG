@@ -1,11 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COLAGG
 C     PROGRAM COLAGG (COLFIL,       GGFILE,       INPUT,       OUTPUT,  )       D2
 C    1          TAPE1=COLFIL, TAPE2=GGFILE, TAPE5=INPUT, TAPE6=OUTPUT)

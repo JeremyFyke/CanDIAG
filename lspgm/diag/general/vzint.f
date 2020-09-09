@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define SIZES_OLEV 
       PROGRAM VZINT
 C     PROGRAM VZINT(FIELD,       DZ,       INTDZ,       OUTPUT,         )       C2
 C    1        TAPE1=FIELD, TAPE2=DZ, TAPE3=INTDZ, TAPE6=OUTPUT)

@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM TIMLAG
 C     PROGRAM TIMLAG (X,       Y,       RTX,       LTY,       INPUT,            C2
 C    1                                                        OUTPUT,   )       C2

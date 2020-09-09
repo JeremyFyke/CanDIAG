@@ -1,16 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT) 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM COFALL
 C     PROGRAM COFALL (SPFILE,       LLFILE,       INPUT,       OUTPUT,  )       E2
 C    1          TAPE1=SPFILE, TAPE2=LLFILE, TAPE5=INPUT, TAPE6=OUTPUT)

@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1 
-!!--- NEW: #define SIZES_LON 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM ICNTRLB
 C     PROGRAM ICNTRLB (GPINIT,  LLPHYS,  SPPHIS,      ICTL,      INPUT,         I2
 C    1                                                          OUTPUT, )       I2

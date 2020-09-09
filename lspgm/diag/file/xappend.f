@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XAPPEND
 C     PROGRAM XAPPEND (OLD,      ADD,      NEW,       OUTPUT,           )       B2
 C    1           TAPE1=OLD,TAPE2=ADD,TAPE3=NEW, TAPE6=OUTPUT)

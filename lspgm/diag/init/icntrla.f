@@ -1,24 +1,3 @@
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1+5 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define 3*INT((SIZES_BLONP1+4)/2.E0) 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM ICNTRLA
 C     PROGRAM ICNTRLA (GPINIT,  LLPHYS,  SPPHIS,      ICTL,      INPUT,         I2
 C    1                                                          OUTPUT, )       I2

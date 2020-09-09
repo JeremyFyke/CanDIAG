@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SELRANG
 C     PROGRAM SELRANG (IN,      OUT1,      OUT2,      INPUT,     OUTPUT,)       B2
 C    1           TAPE1=IN,TAPE2=OUT1,TAPE2=OUT2,TAPE5=INPUT,TAPE6=OUTPUT)

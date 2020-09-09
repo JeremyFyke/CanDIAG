@@ -1,11 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLAT 
       PROGRAM TIMSUM
 C     PROGRAM TIMSUM (SERA,        SUMA,       OUTPUT,                  )       C2
 C    1         TAPE11=SERA, TAPE12=SUMA, TAPE6=OUTPUT)

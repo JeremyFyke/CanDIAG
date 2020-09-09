@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XYLIN 
 C     PROGRAM XYLIN (XIN,      YIN,      XYOUT,      INPUT,      OUTPUT,)       C2
 C    1         TAPE1=XIN,TAPE2=YIN,TAPE3=XYOUT,TAPE5=INPUT,TAPE6=OUTPUT)

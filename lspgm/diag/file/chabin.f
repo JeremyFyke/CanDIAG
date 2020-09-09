@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM CHABIN
 C     PROGRAM CHABIN (CHAR,       BIN,       OUTPUT,                    )       B2
 C    1          TAPE1=CHAR, TAPE2=BIN, TAPE6=OUTPUT)

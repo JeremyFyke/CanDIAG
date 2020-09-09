@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPNEGM
 C     PROGRAM SPNEGM (SPIN,       SPOUT,       INPUT,       OUTPUT,     )       E2
 C    1          TAPE1=SPIN, TAPE2=SPOUT, TAPE5=INPUT, TAPE6=OUTPUT) 

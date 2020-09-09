@@ -1,5 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM BLT
 C     PROGRAM BLT(CORD21,       VARM1,       VARO1,                             A2
 C                 CORD22,       VARM2,       VARO2,                             A2

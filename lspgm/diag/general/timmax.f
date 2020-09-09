@@ -1,12 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
 C     PROGRAM TIMMAX (X1,       MAX,                                            C2
 C    1                X2,       ...,       X12,                 OUTPUT, )       C2
 C    2          TAPE1=X1, TAPE2=MAX, 

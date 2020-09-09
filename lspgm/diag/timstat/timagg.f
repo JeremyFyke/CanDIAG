@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM TIMAGG
 C     PROGRAM TIMAGG (INFIL,       OUTFIL,       OUTPUT,                )       H2
 C    1          TAPE1=INFIL, TAPE2=OUTFIL, TAPE6=OUTPUT)

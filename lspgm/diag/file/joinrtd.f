@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM JOINRTD
 C     PROGRAM JOINRTD (RTD1,       RTD2,       OUT,       OUTPUT,       )       B2
 C    1           TAPE1=RTD1, TAPE2=RTD2, TAPE3=OUT, TAPE6=OUTPUT)

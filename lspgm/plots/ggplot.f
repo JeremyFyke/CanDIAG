@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM GGPLOT
 C     PROGRAM GGPLOT ( Z,       U,       V,       X,       INPUT,               A2
 C    1                                                     OUTPUT,      )       A2

@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define SIZES_OLEV 
       PROGRAM COLOCAT
 C     PROGRAM COLOCAT(INF,      DATAD,      BETA,      COF,      OUTPUT,)       D2
 C    1          TAPE1=INF,TAPE2=DATAD,TAPE3=BETA,TAPE4=COF,TAPE6=OUTPUT)

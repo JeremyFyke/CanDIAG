@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM FIT 
 C     PROGRAM FIT (SERIES,       INPUT,       OUTPUT,                   )       H2
 C    1       TAPE1=SERIES, TAPE5=INPUT, TAPE6=OUTPUT) 

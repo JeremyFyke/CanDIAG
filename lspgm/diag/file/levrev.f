@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM LEVREV
 C     PROGRAM LEVREV (SERA,       AVGA,       OUTPUT,                   )       B2
 C    1          TAPE1=SERA, TAPE2=AVGA, TAPE6=OUTPUT) 

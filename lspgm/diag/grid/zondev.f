@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM ZONDEV
 C     PROGRAM ZONDEV (GGIN,       ZMIN,       GGDEV,       OUTPUT,      )       D2
 C    1          TAPE1=GGIN, TAPE2=ZMIN, TAPE3=GGDEV, TAPE6=OUTPUT)

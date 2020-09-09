@@ -1,8 +1,3 @@
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SPLINV
 C     PROGRAM SPLINV (SPIN,       SPOUT,       OUTPUT,                  )       E2
 C    1          TAPE1=SPIN, TAPE2=SPOUT, TAPE6=OUTPUT)

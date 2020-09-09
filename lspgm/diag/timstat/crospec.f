@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define _PAR_TSLV 
-!!--- NEW: #define _PAR_TSLV 
       PROGRAM CROSPEC
 C     PROGRAM CROSPEC (X,       Y,       SPEC,       INPUT,      OUTPUT,)       H2
 C    1           TAPE1=X, TAPE2=Y, TAPE3=SPEC, TAPE5=INPUT,TAPE6=OUTPUT)

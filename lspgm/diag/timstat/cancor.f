@@ -1,7 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM CANCOR
 C     PROGRAM CANCOR(X,       Y,       XEOF,       YEOF,        CCA,            H2
 C    1                                             INPUT,       OUTPUT, )       H2

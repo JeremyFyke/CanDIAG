@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM MKGLOB
 C     PROGRAM MKGLOB (TAPE1=X, TAPE2=Y,  INPUT,       OUTPUT,           )       D2
 C    1                             TAPE5=INPUT, TAPE6=OUTPUT)

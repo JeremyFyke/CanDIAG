@@ -1,26 +1,3 @@
-!!--- NEW: #define _PAR_2RL 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define 2*SIZES_MAXLEV*(SIZES_LONP1+3) 
-!!--- NEW: #define 2*SIZES_MAXLEV*(SIZES_LONP1+3) 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define _PAR_2RL 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GWTQD 
 C     PROGRAM GWTQD (GGBIGU,       GGBIGV,       SPVORT,       SPDIV,           D2
 C    1                                           INPUT,        OUTPUT,  )       D2

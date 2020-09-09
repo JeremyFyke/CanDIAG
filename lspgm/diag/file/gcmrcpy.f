@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_BIJP10V 
-!!--- NEW: #define _PAR_BIJP10V 
       PROGRAM GCMRCPY
 C     PROGRAM GCMRCPY(XIN,       XOUT,       INPUT,       OUTPUT,        )      B2
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)

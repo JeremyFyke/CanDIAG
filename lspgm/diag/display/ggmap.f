@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GGMAP 
 C     PROGRAM GGMAP (GGIN,       INPUT,       OUTPUT,                   )       A2
 C    1         TAPE1=GGIN, TAPE5=INPUT, TAPE6=OUTPUT) 

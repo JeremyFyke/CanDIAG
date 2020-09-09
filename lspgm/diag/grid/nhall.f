@@ -1,9 +1,3 @@
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_MAXLONP1LAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM NHALL 
 C     PROGRAM NHALL (GIN,       GOUT,       INPUT,       OUTPUT,        )       D2
 C    1         TAPE1=GIN, TAPE2=GOUT, TAPE5=INPUT, TAPE6=OUTPUT)

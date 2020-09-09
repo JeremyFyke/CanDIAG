@@ -1,13 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZXTRIG
 C     PROGRAM ZXTRIG (ZXIN,       ZXOUT,       INPUT,       OUTPUT,     )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT) 

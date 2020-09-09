@@ -1,5 +1,3 @@
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
       PROGRAM FCATS
 C     PROGRAM FCATS (FCOEFS,       TSER,       INPUT,       OUTPUT,     )       H2
 C    1         TAPE1=FCOEFS, TAPE2=TSER, TAPE5=INPUT, TAPE6=OUTPUT)

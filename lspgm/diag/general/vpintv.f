@@ -1,14 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_PLEV*SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_PLEV 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_PLEV 
       PROGRAM VPINTV
 C     PROGRAM VPINTV (XIN,       XOUT,       PSURF,       INPUT,                C2
 C    1                                                    OUTPUT,       )       C2

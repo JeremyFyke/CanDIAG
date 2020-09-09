@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_TSL 
-!!--- NEW: #define SIZES_TSL 
       PROGRAM EGRAFS
 C     PROGRAM EGRAFS (NPAKEN,       INPUT,       OUTPUT,                )       A2
 C    1          TAPE1=NPAKEN, TAPE5=INPUT, TAPE6=OUTPUT)

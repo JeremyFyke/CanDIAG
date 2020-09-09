@@ -1,5 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM BARG 
 C     PROGRAM BARG (INFILE,       INPUT,       OUTPUT,                  )       A2
 C              TAPE=INFILE, TAPE5=INPUT, TAPE6=OUTPUT)

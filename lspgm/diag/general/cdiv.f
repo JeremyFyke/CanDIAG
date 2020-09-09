@@ -1,9 +1,4 @@
 use diag_sizes
-!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
-!!--- NEW: #define int((SIZES_LONP1xLAT + 1)/2.e0) 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM CDIV
 C     PROGRAM CDIV (X,       Y,       Z,       OUTPUT,                  )       C2
 C    1        TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)

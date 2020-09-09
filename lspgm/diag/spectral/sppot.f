@@ -1,11 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
       PROGRAM SPPOT 
 C     PROGRAM SPPOT (SPIN,       SPOUT,       OUTPUT,                   )       E2
 C    1         TAPE1=SPIN, TAPE2=SPOUT, TAPE6=OUTPUT) 

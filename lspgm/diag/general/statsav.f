@@ -1,20 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV*SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV*SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV*SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxBLONP1xBLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
       PROGRAM STATSAV
 C     PROGRAM STATSAV (MSK,       X1,...,      GP,      XP,      STAT2ND,       C2
 C                                                                OUTPUT)        C2

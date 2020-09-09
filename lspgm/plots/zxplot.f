@@ -1,27 +1,3 @@
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZXPLOT
 C     PROGRAM ZXPLOT (ZXIN,      ZXV,      ZXW,      ZXIN2,      INPUT,         A2
 C    1                                                           OUTPUT,)       A2

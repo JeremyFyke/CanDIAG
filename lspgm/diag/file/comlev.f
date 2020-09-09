@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM COMLEV
 C     PROGRAM COMLEV(XIN,      YIN,      XOUT,        YOUT,                     B2
 C                                       XOUT2,       YOUT2,      OUTPUT,)       B2

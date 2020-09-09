@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM VBASD 
 C     PROGRAM VBASD (VBIAS,       SD,       OUTPUT,                     )       H2
 C    1         TAPE1=VBIAS, TAPE2=SD, TAPE6=OUTPUT) 

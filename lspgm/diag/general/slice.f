@@ -1,8 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_BLONP1xBLAT 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM SLICE 
 C     PROGRAM SLICE (IN,       SLOUT,       INPUT,       OUTPUT,        )       C2
 C    1         TAPE1=IN, TAPE2=SLOUT, TAPE5=INPUT, TAPE6=OUTPUT)

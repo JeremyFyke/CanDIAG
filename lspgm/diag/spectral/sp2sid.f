@@ -1,6 +1,3 @@
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define _PAR_2RPMV 
       PROGRAM SP2SID
 C     PROGRAM SP2SID (SPIN,       SPOUT,       OUTPUT,                  )       E2
 C    1          TAPE1=SPIN, TAPE2=SPOUT, TAPE6=OUTPUT)

@@ -1,22 +1,3 @@
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM ZLNPLOT
 C     PROGRAM ZLNPLOT (ZXIN,      ZXU,      ZXW,      ZXIN2,      INPUT,        A2
 C    1                                                           OUTPUT,)       A2

@@ -1,14 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV+1 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PHIHAT
 C     PROGRAM PHIHAT (GSPHI,      GSPHIS,      GSTEMP,      OUTPUT,     )       J2
 C    1          TAPE1=GSPHI,TAPE2=GSPHIS,TAPE3=GSTEMP,TAPE6=OUTPUT)              

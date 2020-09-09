@@ -1,7 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_LONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM GRAPHER 
 C     PROGRAM GRAPHER (C1,       C2,       C3,       C4,       INPUT,           A2
 C    1                                                         OUTPUT,  )       A2

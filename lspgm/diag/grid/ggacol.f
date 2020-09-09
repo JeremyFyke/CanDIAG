@@ -1,10 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_MAXLEVxLONP1xLAT 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM GGACOL
 C     PROGRAM GGACOL (GGFIL,       COLFIL,       OUTPUT,                )       D2
 C    1          TAPE1=GGFIL, TAPE2=COLFIL, TAPE6=OUTPUT)

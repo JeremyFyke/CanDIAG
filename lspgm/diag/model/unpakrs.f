@@ -1,4 +1,3 @@
-!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
       PROGRAM UNPAKRS
 C     PROGRAM UNPAKRS (OLDRS,       NEWRS,       OUTPUT,                    )   J2
 C    1           TAPE1=OLDRS, TAPE2=NEWRS, TAPE6=OUTPUT)

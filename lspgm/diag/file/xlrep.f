@@ -1,6 +1,4 @@
 use diag_sizes
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
-!!--- NEW: #define SIZES_BLONP1xBLATxNWORDIO 
       PROGRAM XLREP 
 C     PROGRAM XLREP (XIN,        XOUT,       INPUT,       OUTPUT,       )       B2
 C    1        TAPE11=XIN, TAPE12=XOUT, TAPE5=INPUT, TAPE6=OUTPUT) 

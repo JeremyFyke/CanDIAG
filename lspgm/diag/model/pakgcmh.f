@@ -1,19 +1,3 @@
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA 
-!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
-!!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
-!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
-!!--- NEW: #define SIZES_MAXLEV 
       PROGRAM PAKGCMH
 C     PROGRAM PAKGCMH (OUTGCM,       NPAKSS,       NPAKGS,       NPAKEN,        J2
 C    1                                                           OUTPUT,)       J2

@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLONP1 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM GGALL
 C     PROGRAM GGALL (GG,       VG,       LL,       VL,       FL,                D2
 C                                               INPUT,       OUTPUT,    )       D2

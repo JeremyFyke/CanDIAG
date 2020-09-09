@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
-!!--- NEW: #define (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC) 
       PROGRAM PAKGCM8
 C     PROGRAM PAKGCM8 (OUTGCM,       NPAKSS,       NPAKGS,       NPAKEN,        J2
 C    1                                                           OUTPUT,)       J2

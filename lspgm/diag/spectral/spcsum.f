@@ -1,11 +1,3 @@
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
-!!--- NEW: #define _PAR_2RPMV 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
       PROGRAM SPCSUM
 C     PROGRAM SPCSUM (SP2DIN,   SP1DOUT,   SP2DOUT,   INPUT,    OUTPUT,   )     E2
 C    1                TAPE1=SP2DIN, TAPE2=SP1DOUT, TAPE3=SP2DOUT,

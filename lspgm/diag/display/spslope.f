@@ -1,7 +1,3 @@
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define 2*(SIZES_LA+SIZES_LMTP1) 
-!!--- NEW: #define SIZES_LMTP1+1 
-!!--- NEW: #define SIZES_LRTP1+SIZES_LMTP1 
       PROGRAM SPSLOPE 
 C     PROGRAM SPSLOPE (IN,       INPUT,       OUTPUT,                   )       A2
 C    1           TAPE1=IN, TAPE5=INPUT, TAPE6=OUTPUT) 

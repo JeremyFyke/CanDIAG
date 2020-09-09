@@ -1,6 +1,3 @@
-!!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define SIZES_OLAT+2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM A2OGRDS
 C     PROGRAM A2OGRDS (FIELDA,         LONO,         LATO,          DAO,        D2
 C    1                                BETAO,       FIELDO,       OUTPUT,)       D2

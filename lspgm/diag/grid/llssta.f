@@ -1,5 +1,3 @@
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
-!!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
       PROGRAM LLSSTA
 C     PROGRAM LLSSTA (LLPHYS,       INPUT,       OUTPUT,                )       D2
 C    1          TAPE1=LLPHYS, TAPE5=INPUT, TAPE6=OUTPUT)

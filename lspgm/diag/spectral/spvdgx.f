@@ -1,23 +1,3 @@
-!!--- NEW: #define _PAR_2RPM2MP1 
-!!--- NEW: #define SIZES_LA+SIZES_LMTP1 
-!!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define 6*(SIZES_LMTP1+1) 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
-!!--- NEW: #define SIZES_LA+(2*SIZES_LMTP1)+1 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LAT 
-!!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define MAXTMS 
-!!--- NEW: #define MAXTMS 
-!!--- NEW: #define MAXTMS 
-!!--- NEW: #define 64*SIZES_LONP2 
-!!--- NEW: #define SIZES_LONP2 
-!!--- NEW: #define _PAR_2RPM2MP1 
-!!--- NEW: #define MAXTMS 
       PROGRAM SPVDGX
 C     PROGRAM SPVDGX (SPU,        SPV,        SPX,          SPOUT,              E2
 C    1                                        INPUT,        OUTPUT,     )       E2

@@ -1,4 +1,3 @@
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM MERPSI
 C     PROGRAM MERPSI(      V,        BETA,            DX,          DZ,          D2
 C    1                  ALAT,        PSIO,        PSIPLT,       INPUT,          D2
