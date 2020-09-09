@@ -62,7 +62,7 @@
 !!--- NEW: #define SIZES_LA 
 !!--- NEW: #define SIZES_LA*SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSOMGAH 
 C     PROGRAM GSOMGAH (SSLNSP,       SSTEMP,       SSVORT,       SSDIV,         J2
 C    1                               GSOMEG,       INPUT,       OUTPUT, )       J2
@@ -232,7 +232,7 @@ C     * READ-IN DIRECTIVE CARD.
       IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
         PTOIT=MAX(PTOIT,0.00E0) 
       ELSE
-        PTOIT=MAX(PTOIT,_PAR_PTMIN)
+        PTOIT=MAX(PTOIT,SIZES_PTMIN)
       ENDIF 
       ILG1=ILG+1
       ILH=MAXLG/2 

@@ -15,7 +15,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSATHL                                                    
 C     PROGRAM GSATHL (GSFLD,       GSLNSP,       GSTEMP,       GTHFLD,          J2
 C    1                                            INPUT,       OUTPUT,  )       J2
@@ -103,7 +103,7 @@ C     * READ THE CONTROL CARDS.
       IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
         PTOIT=MAX(PTOIT,0.00E0)                                         
       ELSE                                                              
-        PTOIT=MAX(PTOIT,_PAR_PTMIN)                                     
+        PTOIT=MAX(PTOIT,SIZES_PTMIN)                                     
      &     
       ENDIF                                                             
       IF(NTHL.GT.MAXLEV) CALL                      XIT('GSATHL',-1)     

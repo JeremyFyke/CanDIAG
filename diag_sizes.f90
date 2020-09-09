@@ -55,7 +55,7 @@ module diag_sizes
     integer, parameter :: SIZES_NTRAC = 10
 
     ! PLID minimum value
-    real, parameter :: PTMIN = 1.E-10
+    real, parameter :: SIZES_PTMIN = 1.E-10
 
     !===================
     ! Derived Variables

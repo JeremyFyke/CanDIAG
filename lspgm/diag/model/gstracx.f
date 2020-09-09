@@ -27,7 +27,7 @@
 !!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLONP1LAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSTRACX
 C     PROGRAM GSTRACX (TRAC,       X,       LNSP,      RHO,       XM,           J2
 C                                                    INPUT,      OUTPUT)        J2
@@ -265,7 +265,7 @@ C     * READ IN INPUT CARD FOR PRESSURE-LEVEL INTERPOLATION.
         IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
           PTOIT=MAX(PTOIT,0.00E0)
         ELSE
-          PTOIT=MAX(PTOIT,_PAR_PTMIN)
+          PTOIT=MAX(PTOIT,SIZES_PTMIN)
         ENDIF
         IF(NPL.GT.MAXLEV) CALL                     XIT('GSTRACX',-7)
         READ(5,5020,END=914) (LEVP(I),I=1,NPL)                                  J4

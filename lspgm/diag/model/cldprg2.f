@@ -155,7 +155,7 @@
 !!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_LONP1 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
       PROGRAM CLDPRG2 
 C     PROGRAM CLDPRG2(T,Q,LNSP,W,PBLT,TCV,GSTCLD,GSCLD,GSTLWC,                  J2
 C    1               GSEMI,GSTAC,GSZTAC,GSLWCD,GSRADE,RH,CX,TX,EX,              J2
@@ -390,7 +390,7 @@ C
       IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
         PLID=MAX(PLID,0.00E0) 
       ELSE
-        PLID=MAX(PLID,_PAR_PTMIN)
+        PLID=MAX(PLID,SIZES_PTMIN)
       ENDIF 
       IF(NBLKS.GT.MAXLTP) CALL                     XIT('CLDPRG2',-3)
   

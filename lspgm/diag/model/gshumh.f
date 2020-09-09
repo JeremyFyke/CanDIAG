@@ -1,5 +1,5 @@
 use diag_sizes
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
 !!--- NEW: #define SIZES_MAXLEV 
@@ -87,7 +87,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL PTMIN
-      PARAMETER (PTMIN=_PAR_PTMIN)
+      PARAMETER (PTMIN=SIZES_PTMIN)
 
       LOGICAL OK
 

@@ -13,7 +13,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLAT 
 !!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSMSLPH 
 C     PROGRAM GSMSLPH (GSTEMP,       GLNSP,      GPHIS,        GPMSL,           J2
 C    1                                           INPUT,       OUTPUT,   )       J2
@@ -88,7 +88,7 @@ C-----------------------------------------------------------------------
       IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
         PLID=MAX(PLID,0.00E0) 
       ELSE
-        PLID=MAX(PLID,_PAR_PTMIN)
+        PLID=MAX(PLID,SIZES_PTMIN)
       ENDIF 
       WRITE(6,6000)GAM,NLVLUP 
       WRITE(6,6010)LAY,ICOORD,PLID

@@ -22,7 +22,7 @@ use diag_sizes
 !!--- NEW: #define SIZES_LONP1xLATxNWORDIO 
 !!--- NEW: #define SIZES_MAXLEVP1xLONP1xLAT 
 !!--- NEW: #define SIZES_MAXLEV 
-!!--- NEW: #define _PAR_PTMIN 
+!!--- NEW: #define SIZES_PTMIN 
       PROGRAM GSAPTP
 C     PROGRAM GSAPTP (GSTEMP,      GSPHIS,       GSLNSP,       GPPHI,           J2
 C    1                             GPTEMP,       INPUT,        OUTPUT,  )       J2
@@ -108,7 +108,7 @@ C     * READ-IN DIRECTIVE CARDS.
       IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
         PTOIT=MAX(PTOIT,0.00E0) 
       ELSE
-        PTOIT=MAX(PTOIT,_PAR_PTMIN)
+        PTOIT=MAX(PTOIT,SIZES_PTMIN)
       ENDIF 
       WRITE(6,6010) RLUP,GAMMA,ICOORD,LAY,PTOIT 
       IF(NPL.GT.MAXLEV) CALL                       XIT('GSAPTP ',-1)
