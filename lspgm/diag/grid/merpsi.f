@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_OI 
-!!--- NEW: #define _PAR_OJ 
 !!--- NEW: #define SIZES_NWORDIO 
       PROGRAM MERPSI
 C     PROGRAM MERPSI(      V,        BETA,            DX,          DZ,          D2
@@ -96,8 +94,9 @@ C
       ! load diag size parameters
       use diag_sizes
       integer, parameter :: IMAX = SIZES_OLON
+      integer, parameter :: JMAX = SIZES_OLAT
 
-      PARAMETER (JMAX=_PAR_OJ,IJMAX=IMAX*JMAX,IJMAX2=IJMAX*SIZES_NWORDIO) 
+      PARAMETER (IJMAX=IMAX*JMAX,IJMAX2=IJMAX*SIZES_NWORDIO) 
       PARAMETER (SPVAL=1.0E38, SPMASK=1.0E35)
 C
       REAL      V(IJMAX), BETA(IJMAX)

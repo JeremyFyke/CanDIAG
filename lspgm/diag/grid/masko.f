@@ -1,5 +1,3 @@
-!!--- NEW: #define _PAR_OI 
-!!--- NEW: #define _PAR_OJ 
 !!--- NEW: #define SIZES_NWORDIO 
       PROGRAM MASKO  
 C     PROGRAM MASKO  (DDSCIN.       BETAOUT,      INPUT,       OUTPUT,  )       D2
@@ -103,8 +101,9 @@ C
       ! load diag size parameters
       use diag_sizes
       integer, parameter :: IMC = SIZES_OLON
+      integer, parameter :: JMC = SIZES_OLAT
 
-      PARAMETER (JMC=_PAR_OJ,IJMAX=IMC*JMC,IJMAX2=IJMAX*SIZES_NWORDIO) 
+      PARAMETER (IJMAX=IMC*JMC,IJMAX2=IJMAX*SIZES_NWORDIO) 
       PARAMETER (NMAX=10,NREGMX=100)
 C
       REAL    BASN(IJMAX),  BETA(IJMAX)

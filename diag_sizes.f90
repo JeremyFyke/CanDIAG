@@ -84,8 +84,8 @@ module diag_sizes
     integer, parameter :: SIZES_BLONP1xBLATxNWORDIO = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO
 
     ! ocean params -> probably not needed, but will be kept to support legacy compilation
-    integer, parameter :: SIZES_OLON = 769
-    integer, parameter :: OJ        = 384
+    integer, parameter :: SIZES_OLON    = 769
+    integer, parameter :: SIZES_OLAT    = 384
     integer, parameter :: OL        = 200
     integer, parameter :: OIJ       = OI*OJ
     integer, parameter :: OIJV      = OI*OJ*SIZES_NWORDIO
