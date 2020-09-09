@@ -1,14 +1,3 @@
-use diag_sizes
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLAT 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
-!!--- NEW: #define SIZES_BLATxNWORDIO 
       PROGRAM ZLATINT
 C     PROGRAM ZLATINT (ZXIN,          ZXOUT,       OUTPUT,              )       F2
 C    1           TAPE1=ZXIN,    TAPE2=ZXOUT, TAPE6=OUTPUT)
@@ -53,10 +42,14 @@ C
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      ! load diag size parameters
+      use diag_sizes
+
       LOGICAL OK
       REAL ZX(SIZES_BLAT),FINTL(SIZES_BLAT)
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),RAD(_PAR
-     & _BJ),FNCT(SIZES_BLAT) 
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
+     & WOSSL(SIZES_BLAT),RAD(SIZES_BLAT),FNCT(SIZES_BLAT) 
       CHARACTER OPTFCT*3,OPTPOL*2
       COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLATxNWORDIO)
       DATA MAXX/SIZES_BLATxNWORDIO/
