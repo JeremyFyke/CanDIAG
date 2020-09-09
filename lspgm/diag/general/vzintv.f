@@ -1,7 +1,7 @@
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
 !!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define _PAR_OL 
+!!--- NEW: #define SIZES_OLEV 
       PROGRAM VZINTV
 C     PROGRAM VZINTV(FIELD,       DZ,       FIELDZ,       INPUT,                C2
 C    1                                                   OUTPUT,        )       C2
@@ -63,7 +63,7 @@ C
       use diag_sizes
 
       PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
-      PARAMETER (KM=_PAR_OL)
+      PARAMETER (KM=SIZES_OLEV)
       REAL FIELD(IJM),DZ(IJM),DZS(IJM),FIELDZ(IJM),INTDZ(IJM)
       INTEGER NLON,NLAT,LEVEL,NLEV,FLABEL,LEVELP
       INTEGER BOT,TOP,L,IBOT,ITOP,LEV(KM)

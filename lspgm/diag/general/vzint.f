@@ -1,7 +1,7 @@
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
 !!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define _PAR_OL 
+!!--- NEW: #define SIZES_OLEV 
       PROGRAM VZINT
 C     PROGRAM VZINT(FIELD,       DZ,       INTDZ,       OUTPUT,         )       C2
 C    1        TAPE1=FIELD, TAPE2=DZ, TAPE3=INTDZ, TAPE6=OUTPUT)
@@ -43,7 +43,7 @@ C
       use diag_sizes
 
       PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
-      PARAMETER (KM=_PAR_OL)
+      PARAMETER (KM=SIZES_OLEV)
 C
       REAL FIELD(IJM),DZ(IJM),INTDZ(IJM)
       INTEGER LEV(KM)

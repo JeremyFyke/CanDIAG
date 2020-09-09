@@ -1,7 +1,7 @@
 !!--- NEW: #define _PAR_OIP2 
 !!--- NEW: #define _PAR_OJP2 
 !!--- NEW: #define SIZES_NWORDIO 
-!!--- NEW: #define _PAR_OL 
+!!--- NEW: #define SIZES_OLEV 
       PROGRAM GRIDO
 C     PROGRAM GRIDO(GRIDI,        BETA,          DA,           DX,              D2
 C    1                 DY,          DZ,         OUTPUT,                )        D2
@@ -60,7 +60,7 @@ C
 
       PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,
      & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
-      PARAMETER (KM=_PAR_OL)
+      PARAMETER (KM=SIZES_OLEV)
 C
       LOGICAL OK,SPEC
 C
