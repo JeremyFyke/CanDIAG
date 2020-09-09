@@ -1,5 +1,5 @@
 !!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define _PAR_OJP2 
+!!--- NEW: #define SIZES_OLAT+2 
 !!--- NEW: #define SIZES_NWORDIO 
       PROGRAM O2AGRID
 C     PROGRAM O2AGRID(FIELDO,         LONO,         LATO,         DAO,          D2
@@ -49,7 +49,7 @@ C
       ! load diag size parameters
       use diag_sizes
 
-      PARAMETER (IM=SIZES_OLON+2,JM=_PAR_OJP2,
+      PARAMETER (IM=SIZES_OLON+2,JM=SIZES_OLAT+2,
      & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
       REAL FIELDA(IJM),ELONA(IJM),ELATA(IJM)
       REAL FIELDO(IJM),LONO(IJM),LATO(IJM)

@@ -38,7 +38,7 @@ C
 
       PARAMETER(
      & IM=SIZES_OLON+2,
-     & JM=_PAR_OJP2,
+     & JM=SIZES_OLAT+2,
      & IJM=IM*JM,
      & IJMV=IJM*SIZES_NWORDIO)
 C

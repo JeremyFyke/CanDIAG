@@ -1,5 +1,5 @@
 !!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define _PAR_OJP2 
+!!--- NEW: #define SIZES_OLAT+2 
 !!--- NEW: #define SIZES_NWORDIO 
 !!--- NEW: #define SIZES_OLEV 
       PROGRAM VZINT
@@ -44,7 +44,7 @@ C
 
       PARAMETER (
      & IM=SIZES_OLON+2,
-     & JM=_PAR_OJP2,
+     & JM=SIZES_OLAT+2,
      & IJM=IM*JM,
      & IJMV=IJM*SIZES_NWORDIO)
       PARAMETER (KM=SIZES_OLEV)

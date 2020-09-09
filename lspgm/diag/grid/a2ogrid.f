@@ -1,5 +1,5 @@
 !!--- NEW: #define SIZES_OLON+2 
-!!--- NEW: #define _PAR_OJP2 
+!!--- NEW: #define SIZES_OLAT+2 
 !!--- NEW: #define SIZES_NWORDIO 
       PROGRAM A2OGRID
 C     PROGRAM A2OGRID(FIELDA,         LONO,        LATO,         DAO,           D2
@@ -74,7 +74,7 @@ C
       use diag_sizes
 
       PARAMETER (IM=SIZES_OLON+2,
-     & JM=_PAR_OJP2,
+     & JM=SIZES_OLAT+2,
      & IJM=IM*JM,
      & IJMV=IJM*SIZES_NWORDIO)
       REAL FIELDA(IJM)
