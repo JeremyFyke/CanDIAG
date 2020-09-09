@@ -87,8 +87,7 @@ module diag_sizes
     integer, parameter :: SIZES_OLON    = 769   ! previously OI
     integer, parameter :: SIZES_OLAT    = 384   ! previously OJ
     integer, parameter :: SIZES_OLEV    = 200   ! previous OL
-    integer, parameter :: OIP2      = OI+2
-    integer, parameter :: OJP2      = OJ+2
+    integer, parameter :: OJP2      = SIZES_OLAT+2
     integer, parameter :: OIP2JP2   = (OI+2)*(OJ+2)
     integer, parameter :: OIP2JP2V  = (OI+2)*(OJ+2)*SIZES_NWORDIO
 

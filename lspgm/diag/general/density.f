@@ -1,5 +1,4 @@
-use diag_sizes
-!!--- NEW: #define _PAR_OIP2 
+!!--- NEW: #define SIZES_OLON+2 
 !!--- NEW: #define _PAR_OJP2 
 !!--- NEW: #define SIZES_NWORDIO 
       PROGRAM DENSITY
@@ -34,7 +33,15 @@ C     * MAXIMUM 2D GRID SIZE IM*JM --> IJM
 C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
+
+      ! load diag size parameters
+      use diag_sizes
+
+      PARAMETER(
+     & IM=SIZES_OLON+2,
+     & JM=_PAR_OJP2,
+     & IJM=IM*JM,
+     & IJMV=IJM*SIZES_NWORDIO)
 
 C     * G    = GRAVITY = 9.806 M/S**2
 C     * DC   = CONSTANT DENSITY = 1025 KG/M**3

@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_OIP2 
+!!--- NEW: #define SIZES_OLON+2 
 !!--- NEW: #define _PAR_OJP2 
 !!--- NEW: #define SIZES_NWORDIO 
 !!--- NEW: #define SIZES_OLEV 
@@ -58,8 +58,10 @@ C
       ! load diag size parameters
       use diag_sizes
 
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,
-     & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
+      PARAMETER (IM=SIZES_OLON+2,
+     & JM=_PAR_OJP2,
+     & IJM=IM*JM,
+     & IJMV=IJM*SIZES_NWORDIO)
       PARAMETER (KM=SIZES_OLEV)
 C
       LOGICAL OK,SPEC

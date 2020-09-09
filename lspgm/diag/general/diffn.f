@@ -1,4 +1,4 @@
-!!--- NEW: #define _PAR_OIP2 
+!!--- NEW: #define SIZES_OLON+2 
 !!--- NEW: #define _PAR_OJP2 
 !!--- NEW: #define SIZES_NWORDIO 
       PROGRAM DIFFN
@@ -39,7 +39,10 @@ C
       ! load diag size parameters
       use diag_sizes
 
-      PARAMETER (IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
+      PARAMETER (IM=SIZES_OLON+2,
+     & JM=_PAR_OJP2,
+     & IJM=IM*JM,
+     & IJMV=IJM*SIZES_NWORDIO)
 C
       REAL DD(IJM),DFIELD(IJM),FIELD(IJM),BETA(IJM),ID,BETAS(IJM)
       REAL FIELD2(IJM),FIELD3(IJM),BETA2(IJM),BETA3(IJM)

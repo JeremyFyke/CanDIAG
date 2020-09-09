@@ -1,6 +1,3 @@
-!!--- NEW: #define _PAR_OIP2 
-!!--- NEW: #define _PAR_OJP2 
-!!--- NEW: #define SIZES_NWORDIO 
       PROGRAM MERCINT
 C     PROGRAM MERCINT(FIELD,       DY,       INTMER,       OUTPUT         )     C2
 C    1          TAPE1=FIELD, TAPE2=DY, TAPE3=INTMER, TAPE6=OUTPUT)
@@ -39,7 +36,11 @@ C
       ! load diag size parameters
       use diag_sizes
 
-      PARAMETER(IM=_PAR_OIP2,JM=_PAR_OJP2,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
+      PARAMETER(
+     & IM=SIZES_OLON+2,
+     & JM=_PAR_OJP2,
+     & IJM=IM*JM,
+     & IJMV=IJM*SIZES_NWORDIO)
 C
       LOGICAL OK,SPEC
       REAL FIELD(IJM),DY(IJM),INTMER(IJM)
