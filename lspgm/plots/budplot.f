@@ -1,7 +1,4 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define _PAR_XBIBJV 
-!!--- NEW: #define _PAR_XBIBJV 
       PROGRAM BUDPLOT
 C     PROGRAM BUDPLOT (I1,        I2,       I3,                                 A2
 C                      I4,        I5,       I6,                                 A2
@@ -111,6 +108,11 @@ C
 C     * Font size for the numbers in the boxes and beside the arrows
 C     * and for the characters beside the boxes and arrows
 C
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
+      
       PARAMETER (BOXNO=.018, ARRNO=.014, BCHAR=.027, SCHAR=.016)
       PARAMETER (TCHAR=.017)
       PARAMETER (RBM=0.40)
@@ -126,7 +128,7 @@ C
 C     * Define variables of binary data and 8-word labels.
 C
       COMMON/F/F(SIZES_MAXBLONP1BLAT)
-      COMMON/ICOM/IBUF(8),IDAT(_PAR_XBIBJV)
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C
 C     * Store global average data and title.
 C
@@ -149,7 +151,6 @@ C
       REAL HSVV(3,25)
 C
       EQUIVALENCE(TITLE,NTIT),(MT,NT)
-      DATA MAXX/_PAR_XBIBJV/
 C
 C     * Color value array.
 C

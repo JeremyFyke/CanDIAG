@@ -1,9 +1,6 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define _PAR_XBIBJV 
-!!--- NEW: #define _PAR_XBIBJV 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
       PROGRAM XMPLOT
 C     PROGRAM XMPLOT (XIN,       INPUT,       OUTPUT,                   )       A2
@@ -106,6 +103,12 @@ C* FJ - JAN Z(500) - 12W TO 21W                                                 
 C             2  100  120                                                       A5
 C-----------------------------------------------------------------------------
 C
+
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
+
       LOGICAL OK,LAT
       CHARACTER*63 ALABEL
       CHARACTER*1 LABEL(63),JAX(23)
@@ -146,7 +149,7 @@ C     logical unit numbers for saving card images, data, etc.
      1     LUNFIELD1=LUNOFFSET+1)
 
       COMMON/BLANCK/ G(SIZES_MAXBLONP1BLAT)
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_XBIBJV)
+      COMMON /ICOM/ IBUF(8),IDAT(MAXX)
 C
 C     *NCAR COMMON WHICH CONTROLS SMOOTHING PARAMETERS INCLUDING TENSION
 C
@@ -192,8 +195,7 @@ C     * THESE VARIABLES ARE FOR DRAWING THE ZERO LINE.
       EQUIVALENCE (UCOORD(1), FXLO), (UCOORD(2), FXHI)
       EQUIVALENCE (UCOORD(3), FYLO), (UCOORD(4), FYHI)
 
-      DATA MAXX/_PAR_XBIBJV/,
-     & IMAXX/SIZES_MAXBLONP1BLAT/,MAXCRV/26/
+      DATA IMAXX/SIZES_MAXBLONP1BLAT/,MAXCRV/26/
 C
 C     * SET TRESHOLD FOR THE MINIMUM NUMBER OF POINTS
 C     * PASSED TO NCAR PLOTTING ROUTINES.

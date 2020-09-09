@@ -1,9 +1,6 @@
-use diag_sizes
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
 !!--- NEW: #define SIZES_MAXBLONP1BLAT 
-!!--- NEW: #define _PAR_XBIBJV 
-!!--- NEW: #define _PAR_XBIBJV 
       PROGRAM XPLOT
 C     PROGRAM XPLOT (XIN,       INPUT,       OUTPUT,                    )       A2
 C    1         TAPE1=XIN, TAPE5=INPUT, TAPE6=OUTPUT,
@@ -86,6 +83,11 @@ C* XPLOT         182  SUB    1   -5.0E-5    5.0E-5    1   -1.0E-4    0          
 C* JUL ZONALLY AVERAGED E-P (KG M-2 S-1), SHUTZ AND GATES.                      A5
 C----------------------------------------------------------------------------
 C
+      ! load diag size parameters
+      use diag_sizes
+      integer, parameter :: 
+     & MAXX = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
+
       LOGICAL OK,LAT
       CHARACTER*83 ALABEL
       CHARACTER*1 LABEL(83)
@@ -143,7 +145,7 @@ C
       COMMON/BLANCK/ G(SIZES_MAXBLONP1BLAT),
      &               Y(SIZES_MAXBLONP1BLAT)
 
-      COMMON /ICOM/ IBUF(8),IDAT(_PAR_XBIBJV)
+      COMMON /ICOM/ IBUF(8),IDAT(MAXX)
 
 C
 C     *NCAR COMMON WHICH CONTROLS SMOOTHING PARAMETERS INCLUDING TENSION
@@ -156,7 +158,6 @@ C
 C     * COMMON BLOCK FOR PCHIQU - NEEDED TO CHANGE FONTS
       COMMON /PUSER/ MODE
 
-      DATA MAXX/_PAR_XBIBJV/
 
       DATA NCURV / 1 /
 
