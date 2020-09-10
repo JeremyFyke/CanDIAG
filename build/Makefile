@@ -7,33 +7,43 @@ FFLAGS = -fpic
 
 LIB_DIR = ./lib
 BIN_DIR = ./bin
-BUILD_DIR = ./build
+BUILD_DIR = .
 
-LIB_SOURCE = $(shell find lssub/ -type f -name '*.f')
-LIB_OBJECT = $(LIB_SOURCE:%.f=$(BUILD_DIR)/%.o)
+# define directories to search for source files
+#	Note: TEST THIS TO SEE IF WE CAN SPEED IT UP, this requires searching which
+#		  ultimately results in a slowdown
+VPATH = $(shell find ../lssub -type d)
 
-DIAG_BIN_SOURCE = $(shell find lspgm/f_r8i8_linux/ -type f -name '*.f')
-DIAG_BIN_SOURCE += $(shell find lspgm/asis/ -type f -name '*.f')
-DIAG_BIN_NAMES = $(notdir $(basename $(DIAG_BIN_SOURCE)))
+# find all Fortran subroutine files in ../lssub and define object targets in the LIB_DIR
+LIB_SOURCE = $(shell find ../lssub/ -type f -name '*.f')
+LIB_OBJECT = $(patsubst %.f, $(LIB_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 
+# find all Fortran program files in ../lspgm
+DIAG_BIN_SOURCE = $(shell find ../lspgm/ -type f -name '*.f')
+
+.PHONY: clean dummy all_64bit all_32bit
+
+# define function to create rules for each binary
 define BIN_RULE
-bin/$(1): $(2) libcandiag
-	$(FC) $(FFLAGS) -o $(BIN_DIR)/$(1) $(2) lib/libcandiag.a
+bin/$(1): $(2) libcandiag diag_sizes
+	mkdir -p $(BIN_DIR)
+	$(FC) $(FFLAGS) -o $(BIN_DIR)/$(1) $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
 endef
 $(foreach bin_source,$(DIAG_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source))))
 
-$(BUILD_DIR)/%.o : %.f
+# generic lib object rule (for subroutines)
+$(LIB_DIR)/%.o : $(notdir %.f)
 	mkdir -p $(dir $@)
 	$(FC) $(FFLAGS) -c $< -o $@
 
+# subroutine library
 libcandiag: $(LIB_OBJECT)
+	mkdir -p $(LIB_DIR)
 	ar rc $(LIB_DIR)/$@.a $(LIB_OBJECT)
 
-clean:
-	rm -f lib/libcandiag.a $(LIB_OBJECT)
-
-dummy:
-	echo $(DIAG_BIN_NAMES)
+# sizes module
+diag_sizes: ../diag_sizes.f90
+	$(FC) $(FFLAGS) -fpp -c $< -o $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
 
 all_64bit: \
 		bin/add          \
@@ -123,5 +133,12 @@ all_32bit: \
 		bin/sub           \
 		bin/unpakrs
 
-not_working_64bit:  recmax			\
-					 					recmin
+not_working_64bit:  recmax	\
+					recmin
+
+clean:
+	rm -rf lib bin
+
+dummy:
+	echo $(LIB_OBJECT)
+
