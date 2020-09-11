@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM EVALPM
 C     PROGRAM EVALPM (STATS,       INPUT,       OUTPUT,                 )       H2
 C    1          TAPE1=STATS, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -28,6 +27,9 @@ C                REMAINDER OF THE REALIZATIONS ARE THE RESULT OF PERMUTING      
 C                OBSERVATIONS WITHIN AND BETWEEN SAMPLES.                       H3
 C------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION IBUF(8),IDAT(64),C(32),Z(SIZES_TSL) 

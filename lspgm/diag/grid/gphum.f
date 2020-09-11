@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GPHUM 
 C     PROGRAM GPHUM (GPES,       GPTEMP,       GPSHUM,       GPRHUM,            D2
 C    1                                         INPUT,        OUTPUT,    )       D2
@@ -32,6 +31,9 @@ C      GPSHUM = PRESSURE LEVEL GRIDS OF SPECIFIC HUMIDITY.                      
 C      GPRHUM = PRESSURE LEVEL GRIDS OF RELATIVE HUMIDITY.                      D3
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT) 

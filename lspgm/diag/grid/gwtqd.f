@@ -44,11 +44,12 @@ C                                                                               
 C*   GWTQD   20   20    2    0                                                  D5
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXSP = 2*SIZES_LA*SIZES_MAXLEV
       DATA MAXX,MAXLG,MAXGG
      & /SIZES_LONP1xLATxNWORDIO,SIZES_MAXLONP1LAT,

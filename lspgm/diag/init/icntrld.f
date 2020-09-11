@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ICNTRLD
 C     PROGRAM ICNTRLD (GPINIT,       SPPHIS,        ICTL,       INPUT,          I2
 C    1                                                          OUTPUT, )       I2
@@ -103,6 +102,9 @@ C     IN ORDER TO MAINTAIN UPWARD COMPABILITY, THE DIMENSION FOR
 C     THE LEVEL DEPENDENT ARRAYS (IE. SG,SH...) HAS TO BE AT
 C     LEAST 50.
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 

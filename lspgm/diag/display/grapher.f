@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GRAPHER 
 C     PROGRAM GRAPHER (C1,       C2,       C3,       C4,       INPUT,           A2
 C    1                                                         OUTPUT,  )       A2
@@ -40,6 +39,9 @@ C                                                                               
 C* GRAPHER  120    3    1        0.        0.                                   A5
 C-----------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

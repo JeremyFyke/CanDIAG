@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSMSLP
 C     PROGRAM GSMSLP (GSTEMP,       GLNSP,       GPHIS,       GPMSL,            J2
 C    1                                           INPUT,       OUTPUT,   )       J2
@@ -42,6 +41,9 @@ C                                                                               
 C* GSMSLP      .0065    1                                                       J5
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

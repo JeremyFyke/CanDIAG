@@ -40,11 +40,12 @@ C
 C     * MAXIMUM 2-D GRID SIZE 388X194 -> 75272
 C     * MAXIMUM 2-D GRID SIZE (I+2)*(J+2)=IM*JM --> IJM
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       PARAMETER (IM=SIZES_OLON+2,JM=SIZES_OLAT+2,
      & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)

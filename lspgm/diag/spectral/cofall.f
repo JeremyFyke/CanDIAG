@@ -45,11 +45,13 @@ C                                                                               
 CNOTE THAT THE EQUATOR IS INCLUDED HERE.                                        E5
 C---------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
 C     Load diag size values
-      use diag_sizes
       integer, parameter :: 
      & MAXW = SIZES_MAXLEV*
      &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM  TSTEP
 C     PROGRAM  TSTEP (XIN,       XOUT,       INPUT,       OUTPUT,       )       B2
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -148,6 +147,9 @@ C*TSTEP                   1900       YYMMDDHH      FIXY2KBUG                    
 C      ADD 1900 TO YY IN TIMESTEPS AND MAKE YEARS MONOTONICALLY INCREASING.     B5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION MINMON(12),MONTH(12),MONTHD(12)

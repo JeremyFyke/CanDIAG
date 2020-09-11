@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM T2TEST
 C     PROGRAM T2TEST (U1BAR, VU1, V1BAR, VV1, COV1,                             H2
 C    1                U2BAR, VU2, V2BAR, VV2, COV2,                             H2
@@ -194,6 +193,9 @@ C                                                                               
 C*T2TEST.      5.E-2  10.   5.    1                                             H5
 C-------------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION IBUF1(8),IBUF2(8),A1(SIZES_LONP1xLAT),A2(SIZES_LONP1xLAT),

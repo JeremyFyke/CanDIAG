@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INITSS8
 C     PROGRAM INITSS8 (ICTL,       SPPHIS,       GSINIT,       START,           I2
 C    1                                                         OUTPUT,  )       I2
@@ -67,6 +66,9 @@ C                        LR, LM, AND KTR).                                      
 C                                                                               I3
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C

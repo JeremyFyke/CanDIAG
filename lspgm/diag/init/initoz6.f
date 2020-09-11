@@ -57,11 +57,12 @@ C     *           OZONE DATA (THE VALUES AT -90. AND 90. WERE ADDED FOR
 C     *           COMPLETENESS BY COPYING THE ADJACENT VALUES AT -80. AND 80.,
 C     *           RESPECTIVELY).
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       PARAMETER(LEVOZ=37,NLAT=19) 
       LOGICAL OK
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),

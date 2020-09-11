@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSATHL                                                    
 C     PROGRAM GSATHL (GSFLD,       GSLNSP,       GSTEMP,       GTHFLD,          J2
 C    1                                            INPUT,       OUTPUT,  )       J2
@@ -50,6 +49,9 @@ C*GSATHL.     5        0.        0.  SIG        0.                              
 C*850  700  550  400  330                                                       J5
 C---------------------------------------------------------------------------------
 C                                                                                 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK                                                        

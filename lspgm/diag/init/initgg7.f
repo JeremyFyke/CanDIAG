@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INITGG7 
 C     PROGRAM INITGG7 (ICTL,       LLPHYS,       GGPHYS,       OUTPUT,  )       I2
 C    1          TAPE99=ICTL, TAPE1=LLPHYS, TAPE2=GGPHYS, TAPE6=OUTPUT)
@@ -225,6 +224,9 @@ C     *           DIGIT, AND DRAINAGE AS THE UNITS DIGIT.
 C     * 
 C     * IPROP   - PROPERTY LIST FOR CURRENT HI-RES GRID POINT 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL GLL(SIZES_BLONP1xBLAT),LLGC(SIZES_BLONP1xBLAT),GWH(SIZES_BLONP1xBLAT)

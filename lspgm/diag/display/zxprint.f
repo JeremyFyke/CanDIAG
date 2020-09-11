@@ -36,11 +36,12 @@ C*ZXPRINT  TEMP    0    0                                                       
 C* TEMPERATURE ZONAL CROSS SECTION                                              A5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV),LABEL(10),IPR(SIZES_MAXLEV) 
       REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),

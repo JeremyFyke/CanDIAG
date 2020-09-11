@@ -48,11 +48,12 @@ C     * FOR MAX GRID SIZE OF I*J PLUS ONE MORE ON EACH SIDE.
 C
 C     * MAXIMUM NUMBER OF OCEAN DEPTH IS "KM".
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       PARAMETER (IM=SIZES_OLON+2,
      & JM=SIZES_OLAT+2,

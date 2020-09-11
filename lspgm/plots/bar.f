@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BAR
 C     PROGRAM BAR (Y,           INPUT,       OUTPUT,                    )       A2
 C    1           TAPE1=Y, TAPE5=INPUT, TAPE6=OUTPUT)                 
@@ -75,6 +74,9 @@ C
 C     * MAXIMUM NUMBER OF BARS IS IM
 C     * MAXIMUM NUMBER OF BARS ALLOWED IS BOUND BY "NDIM" VALUE.
 C                               
+      ! load diag sizes
+      use diag_sizes
+
       PARAMETER (IM=60,IM2=IM*SIZES_NWORDIO)
       PARAMETER ( NDIM=40, NCLS=40, NWRK=163 )
 

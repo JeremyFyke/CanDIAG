@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM VARIMAX
 C     PROGRAM VARIMAX(X,       R,        INPUT,       OUTPUT,           )       H2
 C    1          TAPE1=X, TAPE5=R,  TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -41,6 +40,9 @@ C                                                                               
 C (VARIMAX ROTATION OF THE FIRST 5 VECTORS WITH KAISER NORMALIZATION)           H5
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

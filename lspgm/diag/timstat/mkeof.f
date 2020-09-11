@@ -86,11 +86,12 @@ C  IF THE PERCENTAGE OF NON-MISSING DATA AT A GRID POINT                        
 C  IS LESS THAN 75% THAN THIS GRID POINT IS IGNORED.                            H5
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
       DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
       LOGICAL OK

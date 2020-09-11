@@ -37,11 +37,12 @@ C                                                                               
 C* RCOPY          10        23 NAME                                             B5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: MAXX = 10+SIZES_BLONP1xBLATxNWORDIO 
       COMMON/ICOM/IBUF(MAXX)
 C---------------------------------------------------------------------

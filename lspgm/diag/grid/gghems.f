@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGHEMS
 C     PROGRAM GGHEMS (GGL,       GGN,       GGS,       OUTPUT,          )       D2
 C    1          TAPE1=GGL, TAPE2=GGN, TAPE3=GGS, TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C      GGN = NORTHERN HEMISPHERE GRIDS OR CROSS-SECTIONS                        
 C      GGS = SOUTHERN HEMISPHERE GRIDS OR CROSS-SECTIONS                        D3
 C---------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GG(SIZES_LONP1xLAT)

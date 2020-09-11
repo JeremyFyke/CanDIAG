@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM WINDOW
 C     PROGRAM WINDOW (GIN,       GOUT,       INPUT,       OUTPUT,       )       D2
 C    1          TAPE5=GIN, TAPE2=GOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -72,6 +71,9 @@ C (SELECT WINDOW AND PROPAGATE SUPERLABELS)                                     
 C                                                                               D5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

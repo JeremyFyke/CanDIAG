@@ -46,11 +46,12 @@ C     * THE WORKING FIELD ARRAYS SC AND SL ARE DIMENSIONED AS:
 C     *       SC = SPECTRAL ACCUMULATION ARRAY CMPLX (T30*15LEV*6VAR),
 C     *       SL = REAL SLICE ARRAY (98GRID*15LEV*13VAR). 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag sizes
-      use diag_sizes
       integer, parameter :: MAXAM = SIZES_LA+SIZES_LMTP1
       integer, parameter :: 
      & MAXSP = 6*(SIZES_LA+SIZES_LMTP1)*SIZES_MAXLEV 

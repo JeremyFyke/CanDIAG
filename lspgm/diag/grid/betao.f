@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BETAO 
 C     PROGRAM BETAO (GPHIS,      GPHI,      BETA,      PS,      OUTPUT, )       D2
 C    1         TAPE1=GPHIS,TAPE2=GPHI,TAPE3=BETA,TAPE4=PS,TAPE6=OUTPUT) 
@@ -32,6 +31,9 @@ C               PRESSURE GRID.                                                  
 C      PS     = OUTPUT SERIES OF INFERRED SURFACE PRESSURE                      D3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/PHIS(SIZES_LONP1xLAT),PHIM(SIZES_LONP1xLAT),

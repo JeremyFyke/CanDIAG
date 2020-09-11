@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TAPHI 
 C     PROGRAM TAPHI (GSTEMP,       GSPHIS,       GSLNSP,       GSRGASM,         J2
 C    1                             GSPHI,         INPUT,        OUTPUT, )       J2
@@ -38,6 +37,9 @@ C                                                                               
 C*TAPHI.    ET15    3        0.                                                 J5
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

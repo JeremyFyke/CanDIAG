@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM DELHAT
 C     PROGRAM DELHAT (PSFIL,       DHFIL,       INPUT,       OUTPUT,    )       D2
 C    1          TAPE1=PSFIL, TAPE2=DHFIL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -44,6 +43,9 @@ C*  DELHAT   10                                                                 
 C* 50  150  250  350  450  550  650  750  850  950                              D5
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/PSBAR(SIZES_LONP1xLAT),DELTA(SIZES_LONP1xLAT) 

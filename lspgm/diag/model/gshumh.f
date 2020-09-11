@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSHUMH
 C     PROGRAM GSHUMH (GSES,       GSTEMP,       GSLNSP,       GSSHUM,           J2
 C    1                            GSRHUM,       INPUT,        OUTPUT,   )       J2
@@ -70,6 +69,9 @@ C------------------------------------------------------------------------
 C
 C     * SET IN "PTMIN" PLID MINIMUM VALUE ...
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL PTMIN

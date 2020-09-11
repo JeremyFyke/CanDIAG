@@ -27,11 +27,12 @@ C                                                                               
 C      JOIN = FILE CONTAINING ALL OF THE ABOVE FILES JOINED.                    B3
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: LMAX = 10+SIZES_BLONP1xBLATxNWORDIO
 
       COMMON/ICOM/IBUF(LMAX)

@@ -51,11 +51,12 @@ C*COLAGG     10                                                                 
 C* 10   32   80  150  235  360  550  750  880  970                              D5
 C-------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       INTEGER ILEVS(SIZES_MAXLEV), ICOL(SIZES_LONP1xLAT)
       REAL ROW(SIZES_LONP1xLAT) 
       EQUIVALENCE (ICOL(1),ROW(1))

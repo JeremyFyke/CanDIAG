@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INITRAC 
 C     PROGRAM INITRAC (ICTL,       GSINIT,       SSTRAC,       INPUT,           I2
 C    1                                                         OUTPUT,  )       I2
@@ -49,6 +48,9 @@ C                                                                               
 C*INITRAC.    1       20.      235.       40.       20.       10.               I5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT),WOSSL(SIZES_LAT),

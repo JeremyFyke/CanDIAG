@@ -1,4 +1,3 @@
-use diag_sizes
 C     PROGRAM TIMMAX (X1,       MAX,                                            C2
 C    1                X2,       ...,       X12,                 OUTPUT, )       C2
 C    2          TAPE1=X1, TAPE2=MAX, 
@@ -35,6 +34,9 @@ C     MAX = MAXIMUM FOR EACH DATA POINT FOR THE PERIOD OF THE INPUT.            
 C--------------------------------------------------------------------------
 C
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,SPEC

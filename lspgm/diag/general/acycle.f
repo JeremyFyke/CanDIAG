@@ -40,10 +40,11 @@ C                                                                               
 C*ACYCLE          12        10                                                  C5
 C---------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT NONE
 
-      ! load diag size params
-      use diag_sizes
 
       INTEGER MAXG
 

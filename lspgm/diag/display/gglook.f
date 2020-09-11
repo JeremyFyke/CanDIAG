@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGLOOK
 C     PROGRAM GGLOOK (GGIN,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=GGIN, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -58,6 +57,9 @@ C*GGLOOK           6  PHI  500     1.2E2   1.02E-1   22    1    1   65   52     
 C*        500 MB GEOPOTENTIAL                                                   A5
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL LBL,OK

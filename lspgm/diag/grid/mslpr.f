@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM MSLPR 
 C     PROGRAM MSLPR (GPTEMP,       GPPHI,       GPMSL,       OUTPUT,    )       D2
 C    1         TAPE1=GPTEMP, TAPE2=GPPHI, TAPE3=GPMSL, TAPE6=OUTPUT)
@@ -31,6 +30,9 @@ C                                                                               
 C      GPMSL  = GRIDS OF MEAN-SEA-LEVEL PRESSURE (MB)                           D3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/T(SIZES_LONP1xLAT),GZ(SIZES_LONP1xLAT),PMSL(SIZES_LONP1xLAT) 

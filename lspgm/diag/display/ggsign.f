@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGSIGN
 C     PROGRAM GGSIGN (GGIN,       INPUT,       OUTPUT,                  )       A2
 C    1          TAPE1=GGIN, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -38,6 +37,9 @@ C*  GGSIGN         6  PHI  500                                                  
 C*        500 MB GEOPOTENTIAL                                                   A5
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 

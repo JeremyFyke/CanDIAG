@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SPLTSLB
 C     PROGRAM SPLTSLB (FILELIST,       VARLIST,      OUTPUT,            )       B2
 C    1           TAPE1=FILELIST, TAPE2=VARLIST,TAPE6=OUTPUT)                    B2
@@ -81,6 +80,9 @@ C     MAXUN  = MAXIMAL NUMBER OF ALLOWED I/O UNITS.
 C
 C      IMPLICIT REAL (A-H,O-Z),
 C     +INTEGER (I-N)
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT NONE
       INTEGER MAXSL
       PARAMETER (MAXSL=2000)

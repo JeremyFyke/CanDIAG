@@ -78,11 +78,12 @@ C*ANOMALI.        1.    1    0                                                  
 C----------------------------------------------------------------------------
 C
 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
       DATA  MAXW /SIZES_LONP1xLAT/
       DATA  MAXTSZ /SIZES_TSL/

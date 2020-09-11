@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGAPS
 C     PROGRAM GGAPS (GG,       PS,       INPUT,       OUTPUT,           )       D2
 C    1         TAPE1=GG, TAPE2=PS, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -73,6 +72,9 @@ C                                                                               
 C THIS CARD WILL PRODUCE THE STANDARD NH POLAR STEREOGRAPHIC GRID.              D5
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GPS(SIZES_LONP1xLAT),GG(SIZES_LONP1xLAT)

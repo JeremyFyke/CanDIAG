@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TSGGFIL
 C     PROGRAM TSGGFIL (INFIL,       OUTFIL,       OUTPUT,               )       H2
 C    1           TAPE1=INFIL, TAPE2=OUTFIL, TAPE6=OUTPUT)
@@ -34,6 +33,9 @@ C                                                                               
 C      OUTFIL = A TIME SERIES OF GRIDS WITH THE TIMESERIES VALUE AT             H3
 C               ALL GRID POINTS                                                 H3
 C --------------------------------------------------------------------------------
+      ! load diag sizes
+      use diag_sizes
+
       INTEGER LSR(2,SIZES_LMTP1+1)
       LOGICAL OK
       CHARACTER STRING*4

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM STATSAV
 C     PROGRAM STATSAV (MSK,       X1,...,      GP,      XP,      STAT2ND,       C2
 C                                                                OUTPUT)        C2
@@ -40,6 +39,9 @@ C     statsav  x1 x2 gp xp timmax                                               
 C     statsav  x1 x2 gp xp timmin                                               C3
 C-----------------------------------------------------------------------------
 C
+
+      ! load diag sizes
+      use diag_sizes
 
       IMPLICIT NONE
 

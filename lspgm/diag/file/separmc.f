@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SEPARMC 
 C     PROGRAM SEPARMC (IN,        REST,        PARM,        PARC,               B2
 C    1                                                      OUTPUT,     )       B2
@@ -30,6 +29,9 @@ C      PARM = "CHAR" KIND RECORDS WITH "PARM" NAME. (MAY BE EMPTY)              
 C      PARC = "CHAR" KIND RECORDS WITH "PARC" NAME. (MAY BE EMPTY)              B3
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

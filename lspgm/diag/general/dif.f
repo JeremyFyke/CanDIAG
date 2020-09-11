@@ -47,11 +47,12 @@ C                                                                               
 C*DIF       PCP         0        72     1800.                                   C5
 C----------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       COMMON /T1/ G1(SIZES_LONP1xLAT)
       COMMON /T2/ G2(SIZES_LONP1xLAT)

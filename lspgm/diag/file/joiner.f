@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM JOINER
 C     PROGRAM JOINER (INA,       INB,       OUT,       OUTPUT,          )       B2
 C    1          TAPE1=INA, TAPE2=INB, TAPE3=OUT, TAPE6=OUTPUT)
@@ -32,6 +31,9 @@ C                                                                               
 C      OUT = FILE OF INA,INB JOINED                                             B3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BUFCOM/IBUF(SIZES_BLONP1xBLATxNWORDIO)

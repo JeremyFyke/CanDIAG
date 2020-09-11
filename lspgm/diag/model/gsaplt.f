@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSAPLT
 C     PROGRAM GSAPLT (GSTEMP,       GSPHI,       GSRGASM,      GSLNSP,          J2
 C    1                GPTEMP,       GPPHI,       INPUT,        OUTPUT,  )       J2
@@ -49,6 +48,9 @@ C*GSAPLT.     5        0.        0.  SIG        0.                              
 C*100  300  500  850 1000                                                       J5
 C---------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

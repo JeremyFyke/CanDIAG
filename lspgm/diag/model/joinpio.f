@@ -29,11 +29,12 @@ C                                                                               
 C      JOIN = FILE CONTAINING ALL OF THE CORRESPONDING INPUT RECORDS JOINED.    J3
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       PARAMETER (MAXX  = SIZES_BLONP1xBLATxNWORDIO , 
      & MAXXR = SIZES_BLONP1xBLAT )
       REAL A(MAXXR)

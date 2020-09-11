@@ -37,11 +37,12 @@ C                                                                               
 C*  NHALL.    0    1                                                            D5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
 
       DIMENSION F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT),
      & D(SIZES_MAXLONP1LAT)

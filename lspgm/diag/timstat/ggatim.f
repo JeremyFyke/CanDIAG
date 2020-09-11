@@ -106,11 +106,12 @@ C*GGATIM     24   44   27   47    0                                             
 C------------------------------------------------------------------------
 C
 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: 
      & NW = min(1025*SIZES_TSL,max(13*SIZES_TSL,1025*10241))
       integer, parameter :: 

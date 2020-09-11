@@ -34,11 +34,12 @@ C                                                                               
 C*RECMIN    4                                                                   C5
 C---------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       REAL  A(SIZES_BLONP1xBLAT), B(SIZES_BLONP1xBLAT)
       INTEGER NREC(700)
 
-      ! load diag size params
-      use diag_sizes
       LOGICAL OK,COMPLETE
       COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,COMPLETE/.FALSE./,

@@ -38,11 +38,12 @@ C                                                                               
 C        COV = MULTI-LEVEL SET OF THE (CO)VARIANCE.                             C3
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/BLANCK/COV(SIZES_MAXLEVxLONP1xLAT),X(SIZES_LONP1xLAT),Y(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC,CV

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM VPINTV
 C     PROGRAM VPINTV (XIN,       XOUT,       PSURF,       INPUT,                C2
 C    1                                                    OUTPUT,       )       C2
@@ -57,6 +56,9 @@ C  IN THIS CASE VPINTV WILL INTEGRATE FROM 850 TO 100 MB WITHOUT                
 C  CONSIDERING LNSP.                                                            C5
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/GG/GG(SIZES_PLEV*SIZES_LONP1xLAT)

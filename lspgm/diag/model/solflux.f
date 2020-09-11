@@ -37,11 +37,12 @@ C                                                                               
 C*SOLFLUX   182   12      1800    1                                             J5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/BLANCK/ FSO(SIZES_LONP1xLAT)
 C 
       COMMON /ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)

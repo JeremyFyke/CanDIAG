@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM LEVREV
 C     PROGRAM LEVREV (SERA,       AVGA,       OUTPUT,                   )       B2
 C    1          TAPE1=SERA, TAPE2=AVGA, TAPE6=OUTPUT) 
@@ -25,6 +24,9 @@ C                                                                               
 C      AVGA = COPY OF FILE SERA WITH LEVELS REVERSED.                           B3
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_MAXLEVxBLONP1xBLAT)

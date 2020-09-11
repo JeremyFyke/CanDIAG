@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RMAXN
 C     PROGRAM RMAXN (XIN,       MAX,       INPUT,       OUTPUT,         )       C2
 C    1         TAPE1=XIN, TAPE2=MAX, TAPE5=INPUT, TAPE6=OUTPUT)                 C2
@@ -41,6 +40,9 @@ C*  RMAXN    31                                                                 
 C   .    :    .    :    .    :    .    :    .    :    .    :    .    :    .    :
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,CPLXFLD

@@ -29,11 +29,12 @@ C                                                                               
 C*MONAVG  YYYYMMDDHH                                                            C5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       REAL A(SIZES_MAXLEVxBLONP1xBLAT),B(SIZES_BLONP1xBLAT)
       CHARACTER*10 DATEFMT
 C

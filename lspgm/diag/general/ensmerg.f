@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ENSMERG
 C     PROGRAM ENSMERG (MERG,        IN1,        IN2,        IN3,                C2
 C    1                 IN4,         IN5,        IN6,        IN7,                C2
@@ -87,6 +86,9 @@ C                   NO LEADING ZEROS ARE DISPLAYED IF 'TTT' IS NOT A 3 DIGIT    
 C                   NUMBER.                                                     C3
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

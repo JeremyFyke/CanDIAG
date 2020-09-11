@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM POLOUT
 C     PROGRAM POLOUT (GGFULL,       GGZERO,       OUTPUT,               )       D2
 C    1          TAPE1=GGFULL, TAPE2=GGZERO, TAPE6=OUTPUT) 
@@ -23,6 +22,9 @@ C                                                                               
 C      GGZERO = GAUSSIAN GRID FILE WITH THE TOP AND BOTTOM ROWS SET TO ZERO     D3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANK/GG(SIZES_LONP1xLAT) 

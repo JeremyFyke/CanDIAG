@@ -60,11 +60,13 @@ C*  ZXLOOK TEMP    0      1.E1      1.E0   22   33    1    1    0               
 C* TIME AND ZONALLY AVERAGED TEMPERATURE.                                       A5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
 C     Load diag size values
-      use diag_sizes
       integer, parameter :: MAXLX = MAX(33,SIZES_MAXLEV)
       DATA MAXX/SIZES_BLATxNWORDIO/, MAXL/SIZES_MAXLEV/, 
      & MAXJ/SIZES_BLAT/

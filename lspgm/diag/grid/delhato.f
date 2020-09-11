@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM DELHATO 
 C     PROGRAM DELHATO (PHIS,       PHI,       DEL,       OUTPUT,        )       D2
 C    1           TAPE1=PHIS, TAPE2=PHI, TAPE3=DEL, TAPE6=OUTPUT)
@@ -29,6 +28,9 @@ C                                                                               
 C      DEL  = OUTPUT SET OF THE DELTA-HAT FUNCTION                              D3
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/PHIS(SIZES_LONP1xLAT),X(SIZES_LONP1xLAT)

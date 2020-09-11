@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM VSINTH
 C     PROGRAM VSINTH (XIN,     LNSP,      XOUT,      INPUT,      OUTPUT,)       J2
 C    1         TAPE1=XIN,TAPE2=LNSP,TAPE3=XOUT,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -51,6 +50,9 @@ C                                                                               
 C*VSINTH.  HALF        1.    0  SIG  -1.        0.                              J5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,SPEC 

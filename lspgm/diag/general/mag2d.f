@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM MAG2D
 C     PROGRAM MAG2D (U,       V,       S,       A,       OUTPUT,        )       C2
 C    1         TAPE1=U, TAPE2=V, TAPE3=S, TAPE4=A, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C      S = OUTPUT FILE WHOSE CONTENT IS: SQRT(U**2+V**2).                       
 C      A = (OPTIONAL) OUTPUT FILE WHOSE CONTENT IS: ATAN2(V,U).                 C3
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

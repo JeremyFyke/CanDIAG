@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INTCHMO
 C     PROGRAM INTCHMO (ICTL,        MASK,       LLPHYS,       LLCHEM,           I2
 C    1                                          GGCHEM,        OUTPUT,  )       I2
@@ -85,6 +84,9 @@ C     * (READ IN).
 
 C     * GH IS GENERALLY THE RESULTING OUTPUT FIELD ARRAY FOR ALL FIELDS.
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,NLOMAX=SIZES_LONP1xLAT,

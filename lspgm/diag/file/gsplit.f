@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSPLIT
 C     PROGRAM GSPLIT (IN,       S1,       S2,       S3,      OUTPUT,    )       B2
 C    1          TAPE1=IN,TAPE11=S1,TAPE12=S2,TAPE13=S3,TAPE6=OUTPUT)
@@ -33,6 +32,9 @@ C
 C     SET THE DIMENSION "MAXTMP" OF THE ARRAYS USED FOR IDENTIFING SINGLE
 C     VERSUS MULTI-LEVEL FIELDS.
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER ( MAXTMP = 1000)

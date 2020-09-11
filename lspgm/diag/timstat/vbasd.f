@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM VBASD 
 C     PROGRAM VBASD (VBIAS,       SD,       OUTPUT,                     )       H2
 C    1         TAPE1=VBIAS, TAPE2=SD, TAPE6=OUTPUT) 
@@ -29,6 +28,9 @@ C              UNBIASED ESTIMATES OF THE VARIANCE (IE, THE SQUARE ROOT          
 C              OF THE SUM OF SQUARED DEVIATIONS DIVIDED BY N-1)                 H3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

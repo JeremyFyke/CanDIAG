@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XLFIND
 C     PROGRAM XLFIND (XIN,        XOUT,       INPUT,       OUTPUT,      )       B2
 C    1         TAPE11=XIN, TAPE12=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -35,6 +34,9 @@ C                                                                               
 C*ARD007 M1A11SS                                                                B5
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,LSAME

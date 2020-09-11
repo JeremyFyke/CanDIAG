@@ -24,11 +24,12 @@ C     RTDM = MERGED SET OF TWO INPUT RTD FILES (START WITH RTD2 AND THEN ADD    
 C            REMAINING FIELDS FROM RTD1)                                        B3
 C-------------------------------------------------------------------------------
 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       PARAMETER (IJM=308321, IJMV=IJM*SIZES_NWORDIO)
       REAL X(IJM), Y(IJM)

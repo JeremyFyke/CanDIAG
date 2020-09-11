@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZXDLATF 
 C     PROGRAM ZXDLATF (ZXIN,       ZXOUT,       INPUT,       OUTPUT,    )       F2
 C    1           TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C                                                                               
 C      ZXOUT = LAT DERIVATIVES                                                  F3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/D(SIZES_BLAT),DLAT(SIZES_BLAT)

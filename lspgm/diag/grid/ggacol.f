@@ -42,11 +42,12 @@ C                     ZONAL PROFILE. IBUF(7)=IBUF(5)*1000+IBUF(6)               
 C            IBUF(8): NPACK=1 (COLUMN NOT PACKED.)                              D3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       INTEGER LEV(SIZES_MAXLEV)
       REAL COLUMN(SIZES_MAXLEV)
       EQUIVALENCE (LEV(1),COLUMN(1))

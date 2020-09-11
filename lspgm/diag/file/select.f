@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SELECT
 C     PROGRAM SELECT (IN,        S1,       ...,           S86,                  B2
 C    1                                      INPUT,        OUTPUT,       )       B2
@@ -132,6 +131,10 @@ C----------------------------------------------------------------------------
 C
 C     * NFOUTMX - MAXIMAL NUMBER OF OUTPUT FILES
 C
+
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (NFOUTMX=86)

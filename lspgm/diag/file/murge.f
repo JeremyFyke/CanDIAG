@@ -44,11 +44,12 @@ C                                                                               
 C      MERG = FILE OF INA AND INB MERGED BY TIMESTEP NUMBER.                    B3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: LA = 10+SIZES_BLONP1xBLATxNWORDIO
 
       LOGICAL EOFA,EOFB,READA,READB

@@ -126,10 +126,11 @@ C*CROSPEC          2        11       95.    1       0.1                         
 C(THE SAME AS ABOVE BUT FOR DANIELL ESTIMATOR WITH 11-POINT MOVING AVG. FILTER) H5
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT NONE
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: 
      & MAXX = SIZES_TSL*SIZES_NWORDIO
 

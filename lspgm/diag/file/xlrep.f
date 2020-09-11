@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XLREP 
 C     PROGRAM XLREP (XIN,        XOUT,       INPUT,       OUTPUT,       )       B2
 C    1        TAPE11=XIN, TAPE12=XOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -43,6 +42,9 @@ C000000 123456                                                                  
 C  NOTE THE ABOVE EXAMPLE MUST BE SHIFTED ONE CHARACTER TO THE LEFT 
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

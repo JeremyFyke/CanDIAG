@@ -36,11 +36,12 @@ C                                                                               
 C      GGA = INPUT FILE (REAL OR COMPLEX)                                       A3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
 C     * MAXIMUM 2-D GRID SIZE: 4321 X 2161 --> IJM
 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM LPPRINT
 C     PROGRAM LPPRINT (INLP,       INPUT,       OUTPUT,                 )       A2
 C    1           TAPE1=INLP, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -48,6 +47,9 @@ C*LPPRINT.    0       1.0                                                       
 C* LLPHYS=IPHS1LP.  GROUND TEMPERATURE FOR DECEMBER. UNITS DEC C.               A5
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

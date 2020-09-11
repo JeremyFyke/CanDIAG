@@ -89,11 +89,12 @@ C-----------------------------------------------------------------------------
   
 C     * ONE-LEVEL GRIDS.
   
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/BLANCK/P(SIZES_LONP1xLAT),WF(SIZES_LONP1xLAT),
      & TC(SIZES_LONP1xLAT),PBLTOP(SIZES_LONP1xLAT),
      & TCONV(SIZES_LONP1xLAT)

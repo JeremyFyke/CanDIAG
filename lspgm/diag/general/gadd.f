@@ -28,11 +28,12 @@ C      Z = OUTPUT FILE WHOSE CONTENT IS: X + (FIRST REC. OF) Y                  
 C---------------------------------------------------------------------------
 C 
   
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/BLANCK/ A(SIZES_LONP1xLAT), B(SIZES_LONP1xLAT) 
       CHARACTER*4 CTYP
       INTEGER TYPE

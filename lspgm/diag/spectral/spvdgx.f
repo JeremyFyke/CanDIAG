@@ -51,11 +51,12 @@ C     * U, V, X AND ANS IN A CONTIGUOUS MANNER.
 C     * ALL SLICES ARRAYS ARE IN SLICE, THEIR ORDER BEING U, V, 
 C     * XLAT, XLNG, X AND ANS IN A CONTIGUOUS MANNER. 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXTMS = SIZES_LMTP1+1
       integer, parameter :: 
      & MAXSC = min(2*(SIZES_LA+SIZES_LMTP1)*2*MAXTMS, 6000000)

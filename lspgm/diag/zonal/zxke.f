@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZXKE
 C     PROGRAM ZXKE (ZXU,       ZXV,       ZXKE,       OUTPUT,           )       F2
 C    1        TAPE1=ZXU, TAPE2=ZXV, TAPE3=ZXKE, TAPE6=OUTPUT) 
@@ -27,6 +26,9 @@ C                                                                               
 C      ZXKE = THE RESULTANT KINETIC ENERGY                                      F3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

@@ -25,11 +25,12 @@ C      OUT    = ADDITION RESULT                                                 
 C                                                                               C3
 C----------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       COMMON/BLANCK/SET(SIZES_MAXLEVxLONP1xLAT),F(SIZES_LONP1xLAT)
 
       LOGICAL OK,SPEC

@@ -24,10 +24,12 @@ C                                                                               
 C      Y = COMPLEX AMPLITUDE OF FILE X                                          E3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      use diag_sizes
       integer, parameter :: 
      & MAXC=MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
       integer, parameter ::

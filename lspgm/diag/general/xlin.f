@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XLIN
 C     PROGRAM XLIN (XIN,       XOUT,       INPUT,       OUTPUT,         )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -53,6 +52,9 @@ C*XLIN           1.0   -273.16              1                                   
 C (SUBTRACT 273.16 AND SKIP SUPERLABELS)                                        C5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/G(SIZES_BLONP1xBLAT)

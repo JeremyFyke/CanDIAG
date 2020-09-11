@@ -43,11 +43,12 @@ C                                                                               
 C*VEINT    HALF 10.197671    3  ETA-1.00       50.                              J5
 C------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       LOGICAL OK,SPEC
 
       INTEGER LEV(SIZES_MAXLEV)

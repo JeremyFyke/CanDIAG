@@ -30,11 +30,12 @@ C                                                                               
 C      SPOUT = SPECTRAL FILE OF SPIN MULTIPLIED BY ZXIN.                        E3
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter ::
      & MAXZ = max(SIZES_LONP1,SIZES_LAT)*SIZES_NWORDIO 
       integer, parameter :: 

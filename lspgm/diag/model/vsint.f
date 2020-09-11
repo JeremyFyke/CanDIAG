@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM VSINT 
 C     PROGRAM VSINT (XIN,       XOUT,       INPUT,       OUTPUT,        )       J2
 C    1         TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -36,6 +35,9 @@ C*VSINT    FULL       1.0                                                       
 C---------------------------------------------------------------------------
 C 
   
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GG(SIZES_LONP1xLAT),ACC(SIZES_LONP1xLAT)

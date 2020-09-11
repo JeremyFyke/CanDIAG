@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BINS
 C     PROGRAM BINS (X,       XB,       INPUT,       OUTPUT,             )       H2
 C    1        TAPE1=X, TAPE2=XB, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -37,6 +36,9 @@ C----------------------------------------------------------------------------
 C 
 C 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/A(SIZES_LONP1xLAT),B(SIZES_LONP1xLAT) 

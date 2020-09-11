@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RMIN
 C     PROGRAM RMIN (XIN,       MIN,       OUTPUT,                       )       C2
 C    1        TAPE1=XIN, TAPE2=MIN, TAPE6=OUTPUT)                               C2
@@ -31,6 +30,9 @@ C      MIN = OUTPUT FILE OF MINIMUM VALUES. "LABL" AND/OR "CHAR" KIND RECORDS   
 C            ARE COPIED FROM THE INPUT FILE.                                    C3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,CPLXFLD

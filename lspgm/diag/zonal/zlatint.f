@@ -40,11 +40,12 @@ C*ZLATINT   COS   NP                                                            
 C------------------------------------------------------------------------------
 C
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       LOGICAL OK
       REAL ZX(SIZES_BLAT),FINTL(SIZES_BLAT)

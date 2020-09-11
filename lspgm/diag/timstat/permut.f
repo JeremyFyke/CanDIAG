@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM PERMUT
 C     PROGRAM PERMUT (X,           Y,         XBAR,         SX,                 H2
 C    1                YBAR,        SY,        INPUT,        OUTPUT,     )       H2
@@ -50,6 +49,9 @@ C                                                                               
 C*PERMUT.  1000    12345.                                                       H5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION X(SIZES_LONP1xLAT),POOL(40*SIZES_LONP1xLAT),

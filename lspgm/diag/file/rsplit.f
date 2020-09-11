@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RSPLIT
 C     PROGRAM RSPLIT (IN,       OUT1,...,       OUT88,      OUTPUT,     )       B2
 C    1          TAPE1=IN,TAPE11=OUT1,...,TAPE98=OUT88,TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C          WHERE N IS THE NUMBER OF OUTPUT FILES.                               
 C
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       LOGICAL OK
 C
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)

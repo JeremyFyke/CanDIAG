@@ -51,11 +51,12 @@ C                                                                               
 C* STD        5    0                                                            H5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter ::
      & MAXX = SIZES_TSL*SIZES_NWORDIO 
 

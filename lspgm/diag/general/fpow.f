@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM FPOW
 C     PROGRAM FPOW (XIN,       XOUT,       INPUT,       OUTPUT,         )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -35,6 +34,9 @@ C                                                                               
 C*    FPOW       2.5                                                            C5
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 

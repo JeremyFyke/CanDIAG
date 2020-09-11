@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSUB
 C     PROGRAM GSUB (X,       Y,       Z,       OUTPUT,                  )       C2
 C    1        TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)
@@ -29,6 +28,9 @@ C      Z = OUTPUT FILE WHOSE CONTENT IS: X - (FIRST REC. OF) Y                  
 C---------------------------------------------------------------------------
 C 
   
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/ A(SIZES_LONP1xLAT), B(SIZES_LONP1xLAT) 

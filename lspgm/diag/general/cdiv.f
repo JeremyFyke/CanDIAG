@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM CDIV
 C     PROGRAM CDIV (X,       Y,       Z,       OUTPUT,                  )       C2
 C    1        TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)
@@ -29,6 +28,9 @@ C      Z = COMPLEX QUOTIENT X/Y  (X/0=0)                                        
 C-------------------------------------------------------------------- 
   
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX A,B 

@@ -58,11 +58,12 @@ C                     SEPARATED INTO THEM.                                      
 C                     (IF NOT EMPTY, ANY EXISTING RECORDS WILL GET OVERWRITTEN) J3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag sizes
-      use diag_sizes
       integer, parameter :: MAXX =
      & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
       DATA MAXL/SIZES_MAXLEV/

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BETA
 C     PROGRAM BETA (PSFC,       BETFIL,       INPUT,       OUTPUT,      )       D2
 C    1        TAPE1=PSFC, TAPE2=BETFIL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -40,6 +39,9 @@ C*BETA       10                                                                 
 C*50. 150. 250. 350. 450. 650. 750. 850. 900. 950.                              D5
 C-------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/PS(SIZES_LONP1xLAT),BET(SIZES_LONP1xLAT)

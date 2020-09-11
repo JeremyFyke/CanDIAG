@@ -64,11 +64,12 @@ C              IF NONE OF SINT OR SINT1 ARE SPECIFIED,                          
 C              THE COMPUTED AVG VALUES ARE PRINTED OUT ONLY.                    C3
 C-----------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/JCLPNTR/STDOUT
       COMMON/F/F(SIZES_BLONP1xBLAT),GMASK(SIZES_BLONP1xBLAT)
       INTEGER JBUF(8)

@@ -59,11 +59,12 @@ C     * COMPLEX MULTILEVEL ARRAY FOR SURFACE PRESSURE,VORTICITY AND
 C     * DIVERGENCE SPECTRAL COEFFICIENTS, IN THAT ORDER IN SP.
 C     * SP((1+2*ILEV)*LA),T(LA),ES(LA),TRAC(LA*ILEV)
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag zie parameters
-      use diag_sizes
 
       ! * MAXLG/ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
       integer, parameter :: MAXMSP = SIZES_LA*SIZES_MAXLEV

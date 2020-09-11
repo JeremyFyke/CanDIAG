@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TTESTE
 C     PROGRAM TTESTE (XBAR,        VX,            YBAR,          VY,            H2
 C    1                MDIF,        TVALUE,        KVALUE,        DVALUE,        H2
@@ -149,6 +148,9 @@ C                                                                               
 C*TTESTE.      5.E-2  10.   5.    0    1                                        H5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION IBUFX(8),IBUFY(8),XBAR(SIZES_LONP1xLAT),YBAR(SIZES_LONP1xLAT),

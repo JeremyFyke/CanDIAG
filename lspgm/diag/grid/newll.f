@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM NEWLL
 C     PROGRAM NEWLL (FCSTLL,        INITLL,        GC,           GT,            D2
 C    1               SNO,           WF,            WL,           SIC,           D2
@@ -78,6 +77,9 @@ C     * GTX AND GLL ARE WORK ARRAYS. GTX IS ONLY USED FOR LINEAR INTERPOLATION
 C     * OF GROUND TEMPERATURE/SEA ICE AMOUNT IN THE NON-INTERACTIVE OCEAN/ICE
 C     * CASE. GL IS GLACIER FIELD.
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GC(SIZES_BLONP1xBLAT),GTSIC(SIZES_BLONP1xBLAT),

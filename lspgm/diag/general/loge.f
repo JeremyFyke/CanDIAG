@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM LOGE
 C     PROGRAM LOGE (XIN,       XOUT,       OUTPUT,                      )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)
@@ -26,6 +25,9 @@ C                                                                               
 C      XOUT = LN(XIN)                                                           C3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_BLONP1xBLAT)

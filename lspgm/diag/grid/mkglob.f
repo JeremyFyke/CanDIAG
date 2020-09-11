@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM MKGLOB
 C     PROGRAM MKGLOB (TAPE1=X, TAPE2=Y,  INPUT,       OUTPUT,           )       D2
 C    1                             TAPE5=INPUT, TAPE6=OUTPUT)
@@ -50,6 +49,9 @@ C (EXTEND NORTHERN HEMISPHERE TO GLOBAL 96X48 GRID BY FILLING 1.E+38 AND        
 C  ADD CYCLIC LONGITUDE)                                                        D5
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL X(SIZES_BLONP1xBLAT),Y(SIZES_BLONP1xBLAT)

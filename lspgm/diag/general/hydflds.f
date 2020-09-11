@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM HYDFLDS 
 C     PROGRAM HYDFLDS (PVEG,       SVEG,       SOIL,       GC,                  C2
 C    1                 WCAP,       ESLP,       SMSK,       OUTPUT,      )       C2
@@ -32,6 +31,9 @@ C      ESLP = EVAPOTRANSPIRATION SLOPE                                          
 C      SMSK = SNOW MASKING DEPTH (METRES)                                       C3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/PVEG(SIZES_LONP1xLAT),SVEG(SIZES_LONP1xLAT),

@@ -26,11 +26,12 @@ C                                                                               
 C      GSTEMP = ETA LEVEL TEMPERATURES.                                         J3
 C---------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       LOGICAL OK
 
       INTEGER LG(SIZES_MAXLEV+1), LH(SIZES_MAXLEV)

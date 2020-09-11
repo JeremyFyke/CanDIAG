@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XLFILE
 C     PROGRAM XLFILE (FILE,       XLFIL,       INPUT,       OUTPUT,     )       B2
 C    1          TAPE1=FILE, TAPE2=XLFIL, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -41,6 +40,9 @@ C*  XLFILE    GROUND COVER (DAY 00032)                                          
 C*  XLFILE    GROUND COVER (DAY 00182)                                          B5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       INTEGER LBUF(28) 

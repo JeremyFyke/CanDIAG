@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INITOZ7
 C     PROGRAM INITOZ7 (ICTL,       OZLX,       OZONE,       OUTPUT,     )       I2
 C    1          TAPE99=ICTL, TAPE1=OZLX, TAPE2=OZONE, TAPE6=OUTPUT)
@@ -47,6 +46,9 @@ C     *           ORIGINAL OZONE DATA (THE VALUES AT -90. AND 90. WERE ADDED
 C     *           FOR COMPLETENESS BY COPYING THE ADJACENT VALUES AT BOTH 
 C     *           POLES).
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER(LEVOZ=59,NLATG=64,NLAT=NLATG+2) 

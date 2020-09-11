@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM FINDER
 C     PROGRAM FINDER (IN,       OUT,       INPUT,       OUTPUT,         )       B2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -42,6 +41,9 @@ C                                                                               
 CTHIS COPIES ONE MULTI-LEVEL SET OF TEMP AT TIMESTEP 36.                        B5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM FMASK
 C     PROGRAM FMASK (GG,      MASK,      CMASK,      INPUT,      OUTPUT,)       D2
 C    1         TAPE1=GG,TAPE2=MASK,TAPE3=CMASK,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -61,6 +60,9 @@ C*FMASK           -1 NEXT   GT       2.2    1     1.E38    1                    
 C (USE 1.E+38 INSTEAD OF 1. AND KEEP THE ORIGINAL NAMES)                        D5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GG(SIZES_BLONP1xBLAT),GMSK(SIZES_BLONP1xBLAT),

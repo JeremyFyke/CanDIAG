@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGMAP 
 C     PROGRAM GGMAP (GGIN,       INPUT,       OUTPUT,                   )       A2
 C    1         TAPE1=GGIN, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -61,6 +60,9 @@ C*    0.     1.5     2.5     3.5     4.5     5.5     6.5     7.5     8.5     9.5
 C*  FILE=MINFZGS.   CCRN PRIMARY VEGETATION FIELD.                              A5
 C-------------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 

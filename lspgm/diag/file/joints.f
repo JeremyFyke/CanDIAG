@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM JOINTS
 C     PROGRAM JOINTS (JOIN,         IN11,...        IN70,        OUTPUT,)       B2
 C    1          TAPE10=JOIN, TAPE21=IN11,...,TAPE50=IN70, TAPE6 =OUTPUT)
@@ -29,6 +28,9 @@ C             THE LENGTH OF TIME SERIES IS THE SUM OF RECORD LENGTHS IN ALL     
 C             INPUT FILES.
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL F(SIZES_BLONP1xBLAT)

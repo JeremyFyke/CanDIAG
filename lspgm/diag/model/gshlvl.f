@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSHLVL
 C     PROGRAM GSHLVL (IN,       OUT,       OUTPUT,                      )       J2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE6=OUTPUT)
@@ -26,6 +25,9 @@ C                                                                               
 C      OUT = FILE IN INTERPOLATED TO HALF SIGMA LEVELS.                         J3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/G(SIZES_LONP1xLAT,SIZES_MAXLEV) 

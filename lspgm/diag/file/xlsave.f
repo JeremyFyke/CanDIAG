@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XLSAVE
 C     PROGRAM XLSAVE (OLD,        ADD,        NEW,       INPUT,                 B2
 C    1                                                   OUTPUT,        )       B2
@@ -40,6 +39,9 @@ C                                                                               
 C*ARD007 M1A11GS                                                                B5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       CHARACTER LABEL*80,HLABL*80

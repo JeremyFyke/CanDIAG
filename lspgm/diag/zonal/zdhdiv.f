@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZDHDIV
 C     PROGRAM ZDHDIV (ZXIN,       ZDH,       ZXOUT,       OUTPUT,       )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZDH, TAPE3=ZXOUT, TAPE6=OUTPUT) 
@@ -26,6 +25,9 @@ C                                                                               
 C      ZXOUT = THE QUOTIENT ZXIN/ZDH  (ZXIN/0=0)                                F3
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

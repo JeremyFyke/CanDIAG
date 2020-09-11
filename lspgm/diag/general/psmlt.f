@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM PSMLT 
 C     PROGRAM PSMLT (IN1,       IN2,       OUT,       OUTPUT,           )       C2
 C    1         TAPE1=IN1, TAPE2=IN2, TAPE3=OUT, TAPE6=OUTPUT) 
@@ -31,6 +30,9 @@ C                                                                               
 C      OUT = THE PRODUCT.                                                       C3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_BLONP1xBLAT),G(SIZES_BLONP1xBLAT) 

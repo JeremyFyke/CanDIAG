@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM LLALL
 C     PROGRAM LLALL (LLOLD,       LLNEW,       INPUT,       OUTPUT,     )       D2
 C    1         TAPE1=LLOLD, TAPE2=LLNEW, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -138,6 +137,9 @@ C                                                                               
 C* LLALL.     1   73   37       0.0       0.0    1  -72  -36   ST    1          D5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 

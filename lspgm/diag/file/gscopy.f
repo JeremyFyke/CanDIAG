@@ -37,11 +37,12 @@ C                                                                               
 C*  GSCOPY    6  100  200  500  700  850  900                                   B5
 C------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/BLANCK/F(SIZES_BLONP1xBLAT) 
 C 
       LOGICAL OK

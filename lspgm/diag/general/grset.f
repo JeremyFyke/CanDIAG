@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GRSET 
 C     PROGRAM GRSET (GG,       INPUT,       OUTPUT,                     )       C2
 C    1        TAPE11=GG, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -48,6 +47,9 @@ C*  5   10   30   70  100  150  200  250  300  400  500  700  850  900  950 1000
 C*(THIS WILL PRODUCE 10 SETS OF 16 LEVEL 128X64 GRIDS WITH NAME 4HTEMP)         C5
 C-------------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       INTEGER LVL(SIZES_PLEV) 

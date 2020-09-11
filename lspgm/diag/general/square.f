@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SQUARE
 C     PROGRAM SQUARE (GGIN,       GGOUT,       INPUT,       OUTPUT,     )       C2
 C    1          TAPE1=GGIN, TAPE2=GGOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -26,6 +25,9 @@ C                                                                               
 C      GGOUT = FILE CONTAINING THE SQUARE OF GGIN                               C3
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_BLONP1xBLAT)

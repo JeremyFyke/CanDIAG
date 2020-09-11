@@ -51,11 +51,12 @@ C                    V   WIND COMPONENT   1./SEC     ILEV   SG                  
 C                   ES   MOISTURE VARIABLE           ILEV   SH                  I3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/ICOM/ IBUF(8), IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/COM1/ U (SIZES_MAXLEVxLONP1xLAT), GZS (SIZES_LONP1xLAT)
       COMMON/COM2/ V (SIZES_MAXLEVxLONP1xLAT), SP  (SIZES_LONP1xLAT)

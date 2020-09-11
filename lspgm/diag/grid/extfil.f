@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM EXTFIL
 C     PROGRAM EXTFIL (INFIL,       OUTFIL,       INPUT,       OUTPUT,   )       D2
 C    1          TAPE1=INFIL, TAPE2=OUTFIL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -51,6 +50,9 @@ C                                                                               
 C*EXTFIL    360  180    4       0.5       0.5                                   D5
 C-----------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL OLDG(SIZES_BLONP1xBLAT),NEWG(SIZES_BLONP1xBLAT)

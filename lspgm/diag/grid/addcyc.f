@@ -24,11 +24,12 @@ C      Y = OUTPUT CCRN FILE WITH A CYCLIC LONGITUDE.                            
 C                                                                               D3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       PARAMETER(
      & NWDSX=SIZES_BLONP1xBLAT,
      & NWDSX2=SIZES_BLONP1xBLATxNWORDIO)

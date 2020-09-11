@@ -65,11 +65,12 @@ C*DISPLAY LABEL GOES HERE                                                       
 C*                36 VORT  500    1    0    1    1                              E5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: 
      & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
       DATA NAX/SIZES_LRTP1+SIZES_LMTP1/

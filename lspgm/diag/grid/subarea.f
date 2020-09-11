@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SUBAREA
 C     PROGRAM SUBAREA (XIN,       XOUT,       INPUT,       OUTPUT,      )       D2
 C    1           TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT,
@@ -144,6 +143,9 @@ C*SUBAREA   125   95   38  105    5.00E4                                        
 C(CUSTOM NH POLAR STEREOGRAPHIC, CANADA)                                        D5
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GPS(SIZES_BLONP1xBLAT),GG(SIZES_BLONP1xBLAT)

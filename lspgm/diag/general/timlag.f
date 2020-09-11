@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TIMLAG
 C     PROGRAM TIMLAG (X,       Y,       RTX,       LTY,       INPUT,            C2
 C    1                                                        OUTPUT,   )       C2
@@ -44,6 +43,9 @@ C                                                                               
 C*TIMLAG          10                                                            C5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

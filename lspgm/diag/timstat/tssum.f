@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TSSUM
 C     PROGRAM TSSUM (X,       XB,        OUTPUT,             )                  H2
 C    1         TAPE1=X, TAPE2=XB,  TAPE6=OUTPUT)
@@ -23,6 +22,9 @@ C      XB = OUTPUT TIMESERIES CUMULATIVE SUM OF INPUT VALUES                    
 C
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (MAXT=SIZES_TSL, MAXTV=MAXT*SIZES_NWORDIO)

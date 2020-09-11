@@ -60,11 +60,12 @@ C*GSATHLT.    5        0.   6.5E-03  ETA        0.                              
 C*850  700  550  400  330                                                       J5
 C---------------------------------------------------------------------------------
 C                                                                                 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       LOGICAL OK                                                        
                                                                         
       INTEGER LEV(SIZES_MAXLEV),LEVTH(SIZES_MAXLEV),KBUF(8)                         

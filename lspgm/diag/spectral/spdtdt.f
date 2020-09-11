@@ -42,11 +42,12 @@ C                                                                               
 C*  SPDTDT   52   64                                                            E5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXX = 2*SIZES_LA*SIZES_NWORDIO 
       DATA MAXL/SIZES_MAXLEV/, MAXLG/SIZES_LONP2/, 
      & MAXR/SIZES_LA/

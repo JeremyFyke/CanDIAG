@@ -32,10 +32,11 @@ C                                                                               
 C      NEWRS        = FILE CONTAINING PORTABLE DATA TO RESTART THE MODEL        J3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXX =
      & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
 C

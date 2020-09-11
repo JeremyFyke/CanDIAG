@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GSTMTD
 C     PROGRAM GSTMTD (GSES,       GSTEMP,       GSLNSP,       GSTSTD,           I2
 C    1                                          INPUT,        OUTPUT,   )       I2
@@ -43,6 +42,9 @@ C                                                                               
 C*GSTMTD.   SIG    Q        0.                                                  I5
 C------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

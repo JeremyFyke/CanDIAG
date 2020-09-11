@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SUB 
 C     PROGRAM SUB (X,       Y,       Z,       OUTPUT,                   )       C2
 C    1       TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT) 
@@ -28,6 +27,9 @@ C                                                                               
 C      Z = DIFFERENCE X-Y                                                       C3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT),B(SIZES_BLONP1xBLAT) 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ATMABSO 
 C     PROGRAM ATMABSO (SFPR,       HRS,       ABS,       OUTPUT,        )       D2
 C    1           TAPE1=SFPR, TAPE2=HRS, TAPE3=ABS, TAPE6=OUTPUT)
@@ -32,6 +31,9 @@ C     * NOTE - THE FOLLOWING DATA ARE READ
 C     *            ILEV = NUMBER OF MODEL LEVELS. 
 C     *            S    = POSITION OF LEVELS IN SIGMA COORDINATES.
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

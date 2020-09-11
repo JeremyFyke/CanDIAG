@@ -31,11 +31,12 @@ C                                                                               
 C      SSTEMP = OUTPUT FILE OF SPECTRAL TEMPERATURES ON HALF LEVELS.            E3
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXX = 2*SIZES_LA*SIZES_NWORDIO 
       DATA MAXL/SIZES_MAXLEV/ 
 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGDLON
 C     PROGRAM GGDLON (GGIN,       GGOUT,       OUTPUT,                  )       D2
 C    1          TAPE1=GGIN, TAPE2=GGOUT, TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C                                                                               
 C      GGOUT = LONGITUDE DERIVATIVES.                                           D3
 C---------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/D(SIZES_LONP1xLAT),DLAT(SIZES_LONP1xLAT)

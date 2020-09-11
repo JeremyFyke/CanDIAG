@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM IJLOOK
 C     PROGRAM IJLOOK (GFILE,       INPUT,       OUTPUT,                 )       A2
 C    1          TAPE1=GFILE, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -42,6 +41,9 @@ C*  IJLOOK             24        48    1       100  850      VORT               
 C* 24   30   24   32 HI                                                         A5
 C------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 

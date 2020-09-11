@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XFIND
 C     PROGRAM XFIND (XFILE,       XOUT1,       XOUT2,...,       XOUT80,         B2
 C    1                                         INPUT,           OUTPUT, )       B2
@@ -65,6 +64,9 @@ C-----------------------------------------------------------------------------
 C
 C     * NLABF = FLAG ARRAY FOR THE FOUND SUPERLABELS
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       INTEGER NLABF(10000),ISWTAB(10000)

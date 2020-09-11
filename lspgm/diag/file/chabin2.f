@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM CHABIN2 
 C     PROGRAM CHABIN2 (CHAR,        BIN,       OUTPUT,                  )       B2
 C    1          TAPE11=CHAR, TAPE12=BIN, TAPE6=OUTPUT)
@@ -38,6 +37,9 @@ C                                                                               
 C      BIN = BINARY (PACKED) STANDARD CCRN FILE.                                B3
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/LCM/F(SIZES_BLONP1xBLAT) 

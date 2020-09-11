@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RMERGE
 C     PROGRAM RMERGE (OUT,       IN1,...,       IN88,      OUTPUT,      )       B2
 C    1          TAPE1=OUT,TAPE11=IN1,...,TAPE98=IN88,TAPE6=OUTPUT)
@@ -25,6 +24,9 @@ C               IN1(1),IN2(1),...,INN(1),IN1(2),...                             
 C
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       LOGICAL OK
 C
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)

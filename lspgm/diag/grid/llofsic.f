@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM LLOFSIC
 C     PROGRAM LLOFSIC (TS,    ZSNO,    GC,       SIC,       OUTPUT,     )       D2
 C    1           TAPE1=TS, TAPE2=ZSNO, TAPE3=GC, TAPE4=SIC, TAPE6=OUTPUT)
@@ -114,6 +113,9 @@ C      SIC = CONTAINS MONTHLY COMPUTED SEA-ICE AMOUNTS (KG/M**2)                
 C----------------------------------------------------------------------------
 C
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL TS(SIZES_BLONP1xBLAT,12), GC(SIZES_BLONP1xBLAT,12), 

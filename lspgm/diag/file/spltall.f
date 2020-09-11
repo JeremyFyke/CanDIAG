@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SPLTALL
 C     PROGRAM SPLTALL (IN1,...,      IN3,      IN4,...,       IN31,             B2
 C    1                                                         OUTPUT,  )       B2
@@ -50,6 +49,9 @@ C     MAXVAR = MAXIMAL NUMBER OF VARIABLES IN INPUT FILES.
 C     MAXUN  = MAXIMAL NUMBER OF ALLOWED I/O UNITS.
 C              (PREVIOUSLY SET TO "99" DUE TO THE LIMIT ON NEC SX[4,5] PLATFORMS)
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER ( MAXVAR=2000)

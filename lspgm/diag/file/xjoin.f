@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XJOIN
 C     PROGRAM XJOIN (OLD,      ADD,      NEW,       OUTPUT,             )       B2
 C    1         TAPE1=OLD,TAPE2=ADD,TAPE3=NEW, TAPE6=OUTPUT)
@@ -34,6 +33,9 @@ C
 
 C     PARAMETER MAXSETS REFERS TO THE MAXIMUM NUMBER OF
 C     SUPERLABELLED SETS THAT CAN BE ADDED AT ONE TIME
+
+      ! load diag sizes
+      use diag_sizes
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

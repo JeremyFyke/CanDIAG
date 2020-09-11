@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GMLOOK
 C     PROGRAM GMLOOK (GG,       MASK,       INPUT,       OUTPUT,        )       A2
 C    1          TAPE1=GG, TAPE2=MASK, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -67,6 +66,9 @@ C*GMLOOK           6  PHI  500     1.2E2   1.02E-1   22    1    1   65   52     
 C*        500 MB GEOPOTENTIAL                                                   A5
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GG(SIZES_LONP1xLAT),GMSK(SIZES_LONP1xLAT) 

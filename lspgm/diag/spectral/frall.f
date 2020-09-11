@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM FRALL
 C     PROGRAM FRALL (FC,       LL,       INPUT,       OUTPUT,           )       E2
 C    1         TAPE1=FC, TAPE2=LL, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -38,6 +37,9 @@ C                                                                               
 C*   FRALL   96                                                                 E5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GG(SIZES_LONP1xLAT),FC(SIZES_LONP1xLAT)

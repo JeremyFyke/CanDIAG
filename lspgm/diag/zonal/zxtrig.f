@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZXTRIG
 C     PROGRAM ZXTRIG (ZXIN,       ZXOUT,       INPUT,       OUTPUT,     )       F2
 C    1          TAPE1=ZXIN, TAPE2=ZXOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -40,6 +39,9 @@ C                                                                               
 C*  ZXTRIG      1.E0  COS    2                                                  F5
 C-------------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/XR(SIZES_BLAT)

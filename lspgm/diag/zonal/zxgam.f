@@ -31,11 +31,12 @@ C                                                                               
 C      ZXOUT = GAMMA CROSS-SECTION                                              F3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/XS/ T(SIZES_BLAT,SIZES_MAXLEV),
      & GM(SIZES_BLAT,SIZES_MAXLEV) 
 C 

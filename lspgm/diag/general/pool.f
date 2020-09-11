@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM POOL
 C     PROGRAM POOL(TAVG,       STDV,       COVD,       COVM,                    C2
 C    1             INP1,       INP2,        ...,       INP50,                   C2
@@ -102,6 +101,9 @@ C CHECKING. USEFUL FOR SEASONAL POOLING OF DIAGNOSTIC FILES)                    
 C                                                                               C5
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,CALC,LABX,LABMAX,LABMIN,LABXY,LABXY1,LABAXY,LABAXY1,

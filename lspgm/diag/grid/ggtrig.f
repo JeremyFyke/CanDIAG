@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGTRIG
 C     PROGRAM GGTRIG (GGIN,       GGOUT,       INPUT,       OUTPUT,     )       D2
 C    1          TAPE1=GGIN, TAPE2=GGOUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -37,6 +36,9 @@ C                                                                               
 C*  GGTRIG      1.E0  COS    2                                                  D5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RZONAVG
 C     PROGRAM RZONAVG (X,       D,       RZX,       XS,       RZXS2,            D2
 C    1                                                        OUTPUT,   )       D2
@@ -47,6 +46,9 @@ C                             # VARIANCE OF STATIONARY EDDIES.                  
 C    rzonavg x d rzx _  rzxs2 # CALCULATE REPR. ZONAL AVERAGE AND STAT. EDDIES. D3
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/ X(SIZES_LONP1xLAT),D(SIZES_LONP1xLAT),RZX(SIZES_LAT),RZXS2(SIZES_LAT)

@@ -26,11 +26,12 @@ C      Y = COMPLEX FIELD CONTAINING (REAL(X),0.)                                
 C      Z = COMPLEX FIELD CONTAINING (IMAG(X),0.)                                E3
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! Load diag size parameters
-      use diag_sizes
       integer, parameter :: 
      & MAXC=MAX((SIZES_LMTP1+1)*SIZES_LAT,(SIZES_LA+SIZES_LMTP1))
       integer, parameter ::

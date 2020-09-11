@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BINSML
 C     PROGRAM BINSML(X,       XB,       INPUT,       OUTPUT,            )       H2
 C    1         TAPE1=X, TAPE2=XB, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -80,6 +79,9 @@ C  THE FIRST 2 (MULTI-LEVEL) RECORDS ARE SKIPPED.                               
 C  DON'T SAVE THE LAST INCOMPLETE BIN.)                                         H5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (IM=SIZES_LONP1,JM=SIZES_LAT,IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)

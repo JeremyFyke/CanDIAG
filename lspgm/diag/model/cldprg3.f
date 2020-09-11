@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM CLDPRG3 
 C     PROGRAM CLDPRG3(T,Q,LNSP,PBLT,TCV,GC,GSTCLD,GSCLD,GSTLWC,                 J2
 C    1               GSEMI,GSTAC,GSZTAC,GSLWCD,GSRADE,RH,CX,TX,EX,              J2
@@ -89,6 +88,9 @@ C-----------------------------------------------------------------------------
   
 C     * ONE-LEVEL GRIDS.
   
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/P(SIZES_LONP1xLAT),WF(SIZES_LONP1xLAT),

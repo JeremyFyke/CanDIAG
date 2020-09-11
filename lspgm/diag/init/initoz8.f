@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INITOZ8
 C     PROGRAM INITOZ8 (ICTL,       OZFK,       OZONE,       OUTPUT,     )       I2
 C    1          TAPE99=ICTL, TAPE1=OZFK, TAPE2=OZONE, TAPE6=OUTPUT)
@@ -53,6 +52,9 @@ C     *           OZONE DATA (THE VALUES AT -90. AND 90. WERE ADDED FOR
 C     *           COMPLETENESS BY COPYING THE ADJACENT VALUES AT -80. AND 80.,
 C     *           RESPECTIVELY).
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER(LEVOZ=28,NLAT=19)

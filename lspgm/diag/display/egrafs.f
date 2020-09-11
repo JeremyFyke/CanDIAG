@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM EGRAFS
 C     PROGRAM EGRAFS (NPAKEN,       INPUT,       OUTPUT,                )       A2
 C    1          TAPE1=NPAKEN, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -46,6 +45,9 @@ C*  6    1    1                                                                 
 C*  1   -1    1                                                                 A5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/ E(SIZES_TSL,7) 

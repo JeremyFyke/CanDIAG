@@ -28,11 +28,12 @@ C                                                                               
 C      SUMA = CONTAINS PARTIAL SUMS OF SETS IN FILE SERA.                       C3
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
 
       COMMON/BLANCK/AVG(SIZES_MAXLEVxLONP1xLAT),F(SIZES_LONP1xLAT)
   

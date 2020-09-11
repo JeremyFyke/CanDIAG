@@ -38,11 +38,12 @@ C                                                                               
 C*   LLAFR   20                                                                 D5
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       COMMON/BLANCK/GG(SIZES_BLONP1xBLAT),
      & FC(2*(SIZES_LMTP1+1)*SIZES_LAT) 

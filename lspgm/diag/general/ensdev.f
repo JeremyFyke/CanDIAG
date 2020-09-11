@@ -41,11 +41,12 @@ C                FFF = ORIGINAL FILE NUMBER                                     
 C                NNN = THE TOTAL NUMBER OF ORIGINAL FILES                       C3
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       LOGICAL OK,DUN,SPEC
       INTEGER KBUF(8)
       INTEGER TIME,BASE

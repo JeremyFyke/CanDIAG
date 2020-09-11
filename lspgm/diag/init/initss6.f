@@ -64,11 +64,12 @@ C                        LR, LM, AND KTR).                                      
 C                                                                               I3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! Load diag size params
-      use diag_sizes
 
       LOGICAL OK
       REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),

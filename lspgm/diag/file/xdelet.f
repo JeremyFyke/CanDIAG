@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XDELET
 C     PROGRAM XDELET (OLD,       NEW,       INPUT,       OUTPUT,        )       B2
 C    1          TAPE1=OLD, TAPE2=NEW, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -40,6 +39,9 @@ C                                                                               
 C*  XDELET    OBSERVED TEMPERATURE CROSS-SECTION (JAN)                          B5
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL COPY

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGLOB 
 C     PROGRAM GGLOB (GGH,       GGG,       INPUT,       OUTPUT,         )       D2
 C    1         TAPE1=GGH, TAPE2=GGG, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -40,6 +39,9 @@ C                                                                               
 C*GGLOB       1                                                                 D5
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

@@ -28,11 +28,12 @@ C                                                                               
 C      ZXOUT = DEVIATION CROSS-SECTIONS                                         F3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter ::
      & MAXX = max(SIZES_LONP1,SIZES_LAT)*SIZES_NWORDIO 
       DATA MAXL/SIZES_MAXLEV/, MAXJ/SIZES_MAXLONP1LAT/

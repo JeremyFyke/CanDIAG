@@ -72,11 +72,12 @@ C      GREENWICH MERIDIAN IS -10 DEGREES. IT IS A N.HEM. GRID.                  
 C      THIS IS ACTUALLY THE STANDARD CMC GRID).                                 E5
 C--------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
 
       COMPLEX SP
       COMMON/BLANCK/SP(int((SIZES_LONP1xLAT + 1)/2.e0)),

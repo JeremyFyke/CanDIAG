@@ -66,11 +66,12 @@ C*FCATS    9732                                                                 
 C----------------------------------------------------------------------------
 C
 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXW = 7*SIZES_TSL
       integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
       DATA MAXL /SIZES_TSL/

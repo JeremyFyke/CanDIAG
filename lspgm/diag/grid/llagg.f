@@ -194,9 +194,10 @@ C PROPAGATE SUPERLABELS FROM INPUT FILE INTO OUTPUT FILE.                       
 C USE PACKING DENSITY OF INPUT FIELDS.)                                         D5
 C----------------------------------------------------------------------------
 C
-      IMPLICIT NONE
-      ! load diag size parameters
+      ! load diag sizes
       use diag_sizes
+
+      IMPLICIT NONE
 
       INTEGER NLTX,NLGX,NWDSX,NWDSX2
       PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,NWDSX2=SIZES_NWORDIO*

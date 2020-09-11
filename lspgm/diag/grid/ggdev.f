@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGDEV 
 C     PROGRAM GGDEV (GGIN,       GGOUT,       OUTPUT,                   )       D2
 C    1         TAPE1=GGIN, TAPE2=GGOUT, TAPE6=OUTPUT) 
@@ -26,6 +25,9 @@ C                                                                               
 C      GGOUT = DEVIATIONS FROM THE GLOBAL MEANS.                                D3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT) 

@@ -94,11 +94,12 @@ C-------------------------------------------------------------------------------
 C
 C     MAXIMUM 2-D GRID SIZE IMC X JMC -> IJMAX
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: IMC = SIZES_OLON
       integer, parameter :: JMC = SIZES_OLAT
 

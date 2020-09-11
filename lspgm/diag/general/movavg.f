@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM MOVAVG
 C     PROGRAM MOVAVG (XIN,      XMA,      INPUT,      OUTPUT,           )       C2
 C    1          TAPE1=XIN,TAPE2=XMA,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -51,6 +50,9 @@ C (5-TIMESTEP MOVING AVERAGE. OUTPUT FILE WILL BE OF THE SAME SIZE AS INPUT     
 C  FILE BY APPENDING MISSING VALUES AT BOTH ENDS.                               C5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL A(SIZES_MAXLEVxLONP1xLAT),B(SIZES_BLONP1xBLAT),

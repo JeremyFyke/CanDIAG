@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM FMSKPLT
 C     PROGRAM FMSKPLT (IN,      OUT,      MSK,      INPUT,      OUTPUT, )       D2
 C    1           TAPE1=IN,TAPE2=OUT,TAPE3=MSK,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -91,6 +90,9 @@ C                                                                               
 C* FMSKPLT        -1 NEXT   GT        0.                                        D5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/VAL(SIZES_BLONP1xBLAT),FMSK(SIZES_BLONP1xBLAT)

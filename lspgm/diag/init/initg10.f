@@ -270,11 +270,12 @@ C     * VISIBLE AND NEAR-IR ALBEDOES OF EACH CANOPY TYPE.
 C     * GT IS A LOW-RESOLUTION WORK FIELD USED FOR INTERIM STORAGE OF
 C     * THE TEMPERATURE OF THE FIRST SOIL LAYER.
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       PARAMETER (NLG=360,NLAT=180,IGND=3,NM=12,NM1=NM+1,
      & NLOMAX=18528,
      & NHIMAX=NLG*NLAT)

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM CMLT
 C     PROGRAM CMLT (X,       Y,       Z,       OUTPUT,                  )       C2
 C    1        TAPE1=X, TAPE2=Y, TAPE3=Z, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C                                                                               
 C      Z = COMPLEX PRODUCT X*Y                                                  C3
 C---------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX A,B 

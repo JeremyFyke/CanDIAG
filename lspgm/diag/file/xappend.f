@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XAPPEND
 C     PROGRAM XAPPEND (OLD,      ADD,      NEW,       OUTPUT,           )       B2
 C    1           TAPE1=OLD,TAPE2=ADD,TAPE3=NEW, TAPE6=OUTPUT)
@@ -33,6 +32,9 @@ C------------------------------------------------------------------------------
 
 C     PARAMETER "MAXSETS" REFERS TO THE MAXIMUM NUMBER OF SUPERLABELLED
 C     SETS WHICH CAN BE PROCESSED FROM FILE 'ADD'
+
+      ! load diag sizes
+      use diag_sizes
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

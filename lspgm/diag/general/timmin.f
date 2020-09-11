@@ -36,11 +36,13 @@ C
 C
 
 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
 C     Load diagnostic size values
-      use diag_sizes
 
       LOGICAL OK,SPEC
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TIMEGEN 
 C     PROGRAM TIMEGEN (X,       Z,       OUTPUT,                        )       B2
 C    1           TAPE1=X, TAPE2=Z, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C      Z = FILE OF THE SAME KIND AS X BUT IT'S VALUES ARE SET EQUAL TO          
 C          THE VALUE FOUND IN IBUF(2)                                           B3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/A(SIZES_BLONP1xBLAT) 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZONCOV
 C     PROGRAM ZONCOV (DEVA,       DEVB,       COVAR,       OUTPUT,      )       D2
 C    1          TAPE1=DEVA, TAPE2=DEVB, TAPE3=COVAR, TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C      COVAR = ZONAL COVARIANCE WITH EACH RECORD CONSISTING OF A                
 C              VECTOR RUNNING NORTH TO SOUTH.                                   D3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/COV(SIZES_LAT),F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT)

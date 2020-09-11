@@ -160,9 +160,10 @@ C OUTPUT PACKING DENSITY 1. PROPAGATE SUPERLABELS.                              
 C THE OUTPUT LAT-LON GRID DOES NOT HAVE CYCLIC LONGITUDE.)                      D5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT NONE
-      ! load diag size parameters
-      use diag_sizes 
 
       INTEGER NLTX,NLGX,NWDSX,NWDSX2
       PARAMETER(NLTX=SIZES_BLAT,NLGX=SIZES_BLONP1,NWDSX=NLTX*NLGX,

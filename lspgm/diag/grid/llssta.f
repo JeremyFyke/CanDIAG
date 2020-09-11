@@ -33,11 +33,12 @@ C                                                                               
 C* LLSSTA     "AMP"    "DELX"    "DELY"      "X0"      "Y0"                     D5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON /BUF/ IBUF(8),DATA(SIZES_LONP1xLATxNWORDIO) 
 C 
       COMMON/BLANCK/ GR(73,46)

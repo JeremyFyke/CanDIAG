@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM PSALL 
 C     PROGRAM PSALL (PSGRID,       LLGRID,       INPUT,       OUTPUT,   )       D2
 C    1         TAPE1=PSGRID, TAPE2=LLGRID, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -43,6 +42,9 @@ C                                                                               
 C* PSALL.    47   51    3.81E6      -10.   73   15        5.                    D5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION PS(SIZES_LONP1xLAT),GL(SIZES_LONP1xLAT) 

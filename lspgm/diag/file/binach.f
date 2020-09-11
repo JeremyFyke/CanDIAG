@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BINACH
 C     PROGRAM BINACH (BIN,       CHAR,       OUTPUT,                    )       B2
 C    1          TAPE1=BIN, TAPE2=CHAR, TAPE6=OUTPUT)
@@ -33,6 +32,9 @@ C             OF LENGTH 80.  UNDER SCOPE,  THE JCL FOR THIS IS...               
 C             FILE(CHAR,BT=K,RT=F,RB=200,FL=80,MBL=16000,CM=YES,PD=OUTPUT)      B3
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/LCM/F(SIZES_BLONP1xBLAT)

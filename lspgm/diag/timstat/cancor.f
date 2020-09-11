@@ -65,11 +65,12 @@ C (PERFORM CCA FOR THE FIRST 5 EOFS/PCS OF THE FIRST VARIABLE                   
 C  AND FOR THE FIRST 3 EOFS/PCS OF THE SECOND VARIABLE.)                        H5
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
       DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
       LOGICAL OK

@@ -96,11 +96,12 @@ C*  0    0    0    0    0    0    0    0    0    0                              
 C*  0    0    0    0    0    0    0    0    0    0                              I5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
 
       LOGICAL OK
       CHARACTER*4 STRING

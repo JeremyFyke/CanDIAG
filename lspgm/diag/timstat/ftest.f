@@ -123,11 +123,12 @@ C                                                                               
 C*FTEST.       5.E-2  10.   5.    1                                             H5
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       DIMENSION IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO),
      & IBUFX(8),IBUFY(8),
      & WK(SIZES_LONP1xLAT),SX(SIZES_LONP1xLAT),SY(SIZES_LONP1xLAT),

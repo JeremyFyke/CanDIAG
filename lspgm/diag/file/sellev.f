@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SELLEV
 C     PROGRAM SELLEV (IN,       OUT,      INPUT,        OUTPUT,         )       B2
 C    1          TAPE1=IN, TAPE2=OUT,TAPE5=INPUT, TAPE6 =OUTPUT)
@@ -43,6 +42,9 @@ C*SELLEV    700  850  925 1000                                                  
 C(17 STANDARD WMO LEVELS. KEEP SUPERLABELS)                                     B5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       LOGICAL OK
 C
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)

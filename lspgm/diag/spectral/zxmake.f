@@ -27,11 +27,12 @@ C                                                                               
 C      ZX = ONE CROSS SECTION FOR EACH WAVENUMBER IN FC.                        E3
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: 
      & MAXX = 2*(SIZES_LMTP1+1)*SIZES_LAT*SIZES_NWORDIO 
       DATA MAX2,MAXL

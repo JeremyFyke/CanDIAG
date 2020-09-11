@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INITGG8
 C     PROGRAM INITGG8 (ICTL,       LLPHYS,       GGPHYS,       OUTPUT,  )       I2
 C    1          TAPE99=ICTL, TAPE1=LLPHYS, TAPE2=GGPHYS, TAPE6=OUTPUT)
@@ -153,6 +152,9 @@ C     *
 C     *
 C     * IPROP   - PROPERTY LIST FOR CURRENT HI-RES GRID POINT
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       PARAMETER (NLG=360,NLAT=180)

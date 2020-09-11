@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM EXTRAC
 C     PROGRAM EXTRAC (XIN,       XOUT,       INPUT,       OUTPUT,       )       B2
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -86,6 +85,9 @@ C*         -330   20  -90   90    1    0                                        
 C*            1   46  171  180                                                  B5
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       REAL MASK(SIZES_BLONP1xBLAT),ALON(SIZES_BLONP1),ALAT(SIZES_BLAT),

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GPDPD 
 C     PROGRAM GPDPD (GPSHUM,       GPTEMP,       GPES,      INPUT,              D2
 C    1                                                      OUTPUT,     )       D2
@@ -29,6 +28,9 @@ C                                                                               
 C      GPES   = PRESSURE LEVEL GRIDS OF DEW POINT DEPRESSION.                   D3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_LONP1xLAT),G(SIZES_LONP1xLAT) 

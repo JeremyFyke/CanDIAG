@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM CONJMLT 
 C     PROGRAM CONJMLT (CA,       CB,       CC,       OUTPUT,            )       C2
 C    1           TAPE1=CA, TAPE2=CB, TAPE3=CC, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C                                                                               
 C      CC = CA*CONJG(CB)                                                        C3
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX CA,CB 

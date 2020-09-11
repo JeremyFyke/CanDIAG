@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SELRANG
 C     PROGRAM SELRANG (IN,      OUT1,      OUT2,      INPUT,     OUTPUT,)       B2
 C    1           TAPE1=IN,TAPE2=OUT1,TAPE2=OUT2,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -71,6 +70,9 @@ C (SELECT OR EXCLUDE FEBRUARY 29)                                               
 C
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       LOGICAL OK,LCMPL,LOUT1,LOUT2
 C
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGVECPS 
 C     PROGRAM GGVECPS (UIN,         VIN,           NUOUT,       NVOUT,          D2
 C    1                 SUOUT,        SVOUT,        INPUT,       OUTPUT, )       D2
@@ -33,6 +32,9 @@ C      SUOUT = FILE OF U WINDS TO BE USED FOR S.H. P.S. MAPS                    
 C      SVOUT = FILE OF V WINDS TO BE USED FOR S.H. P.S. MAPS                    D3
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/U(SIZES_LONP1xLAT),V(SIZES_LONP1xLAT),UPS(SIZES_LONP1xLAT),

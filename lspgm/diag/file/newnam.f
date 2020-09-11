@@ -34,11 +34,12 @@ C                                                                               
 C*  NEWNAM VORT                                                                 B5
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: LA = 10+SIZES_BLONP1xBLATxNWORDIO
       COMMON/ICOM/IBUF(LA)
 C

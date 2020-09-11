@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZONAVG
 C     PROGRAM ZONAVG (X,       ZX,       XS,       ZXS2,      OUTPUT,   )       D2
 C    1         TAPE11=X,TAPE12=ZX,TAPE13=XS,TAPE14=ZXS2,TAPE6=OUTPUT)           D2
@@ -41,6 +40,9 @@ C                         # VARIANCE OF STATIONARY EDDIES.                      
 C     zonavg x zx _  zxs2 # CALCULATE ZONAL AVERAGE AND STAT. EDDIES.           D3
 C-------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/X(SIZES_LONP1xLAT),ZX(SIZES_LAT),ZXS2(SIZES_LAT)

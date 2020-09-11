@@ -34,11 +34,12 @@ C                                                                               
 C      BIN = BINARY (PACKED) STANDARD CCRN FILE.                                B3
 C--------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/LCM/F(SIZES_BLONP1xBLAT)
 C
       COMMON/BUFCOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)

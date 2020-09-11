@@ -45,11 +45,13 @@ C                                                                               
 C*  GGACOF   20   20    2    1    2                                             D5
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
 C     Load diag size values
-      use diag_sizes
       integer, parameter :: 
      & MAXW = SIZES_MAXLEV*
      &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)

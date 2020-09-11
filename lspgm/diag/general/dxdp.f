@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM DXDP
 C     PROGRAM DXDP (XIN,       XOUT,       OUTPUT,                      )       C2
 C    1        TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C      XOUT = PRESSURE DERIVATIVES AT THE SAME LEVELS AS THE DATA               
 C             IN FILE XIN                                                       C3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/GG(SIZES_PLEV*SIZES_LONP1xLAT)

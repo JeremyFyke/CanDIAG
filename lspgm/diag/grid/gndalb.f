@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GNDALB
 C     PROGRAM GNDALB (AL,      GC,      SNO,      ALFDBK,      OUTPUT,  )       D2
 C    1          TAPE1=AL,TAPE2=GC,TAPE3=SNO,TAPE4=ALFDBK,TAPE6=OUTPUT)
@@ -28,6 +27,9 @@ C                                                                               
 C      ALFDBK = ALBEDO FEED BACK                                                D3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK

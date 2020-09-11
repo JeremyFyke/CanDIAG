@@ -35,11 +35,12 @@ C                                                                               
 C*  ZXDLAT   26                                                                 F5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXX = SIZES_LAT*SIZES_NWORDIO
 
       COMMON/BLANCK/D(SIZES_LAT),DLAT(SIZES_LAT)

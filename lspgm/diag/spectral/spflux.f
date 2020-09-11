@@ -53,11 +53,12 @@ C* LABEL CARD GOES HERE                                                         
 C*                36 VORT  500                                                  E5
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: 
      & NAX = (SIZES_LRTP1+SIZES_LMTP1)*SIZES_NWORDIO
       integer, parameter :: 

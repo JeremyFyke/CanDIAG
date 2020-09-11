@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ENLEVE
 C     PROGRAM ENLEVE (IN,       OUT,       INPUT,       OUTPUT,         )       B2
 C    1          TAPE1=IN, TAPE2=OUT, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -39,6 +38,9 @@ C                                                                               
 C*ENLEVE STEP           0        24    6 LEVS  100  950 NAME VORT  DIV          B5
 C-------------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/ICOM/IBUF(8),F(SIZES_BLONP1xBLATxNWORDIO) 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BARG 
 C     PROGRAM BARG (INFILE,       INPUT,       OUTPUT,                  )       A2
 C              TAPE=INFILE, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -105,6 +104,9 @@ C-------------------------------------------------------------------------------
 C
 C     * Store data, position and title.
 C
+      ! load diag sizes
+      use diag_sizes
+
       INTEGER MOM,NMX
       PARAMETER (NMX=400, NMXV=NMX*SIZES_NWORDIO)
       REAL VAL(NMX),YMAX

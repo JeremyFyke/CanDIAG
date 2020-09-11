@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM MKWGHT
 C     PROGRAM MKWGHT (W,      MASK,      INPUT,      OUTPUT,            )       D2
 C    1          TAPE1=W,TAPE2=MASK,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -104,6 +103,9 @@ C(CANADA 125X95 POLAR STEREOGRAPHIC)                                            
 
 C-------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       LOGICAL OK, MSKTST, COND
       CHARACTER*2 LOP
 C

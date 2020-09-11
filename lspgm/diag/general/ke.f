@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM KE
 C     PROGRAM KE (UIN,       VIN,       KEOUT,       OUTPUT,            )       C2
 C    1      TAPE1=UIN, TAPE2=VIN, TAPE3=KEOUT, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C                                                                               
 C      KEOUT = (UIN**2 + VIN**2)/2.                                             C3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,SPEC 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZXRHUM
 C     PROGRAM ZXRHUM (ZXT,       ZXSH,       ZXRH,       OUTPUT,        )       F2
 C    1          TAPE1=ZXT, TAPE2=ZXSH, TAPE3=ZXRH, TAPE6=OUTPUT)
@@ -30,6 +29,9 @@ C                                                                               
 C      ZXRH = RELATIVE HUMIDITY CROSS-SECTIONS                                  F3
 C-----------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/F(SIZES_BLAT),G(SIZES_BLAT) 

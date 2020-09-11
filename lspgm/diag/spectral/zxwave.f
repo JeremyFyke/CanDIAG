@@ -42,11 +42,12 @@ C                                                                               
 C*  ZXWAVE   52    6                                                            E5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load size parameters
-      use diag_sizes
       integer, parameter :: 
      & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
       DATA MAXL/SIZES_MAXLEV/ 

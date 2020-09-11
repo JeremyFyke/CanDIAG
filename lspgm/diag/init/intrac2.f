@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM INTRAC2 
 C     PROGRAM INTRAC2 (ICTL,       GSINIT,       SSTRAC,       INPUT,           I2
 C    1                                                         OUTPUT,  )       I2
@@ -53,6 +52,9 @@ C                                                                               
 C*INTRAC2.    1 RLNQ       20.      235.       40.       20.       10.          I5
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMPLEX SSTRAC

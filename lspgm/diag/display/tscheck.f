@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TSCHECK 
 C     PROGRAM TSCHECK (IN,       OUTPUT,                                )       A2
 C    1           TAPE1=IN, TAPE6=OUTPUT)
@@ -25,6 +24,9 @@ C                                                                               
 C      IN = ANY DATA FILE WITH CCRN LABEL                                       A3
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       DIMENSION F(SIZES_LONP1xLAT)

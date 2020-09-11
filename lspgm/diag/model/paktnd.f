@@ -28,10 +28,11 @@ C      NPAKTD = NEW PACKED TENDENCY FILE CONSISTING OF ANY EXISTING             
 C               RECORDS WITH NEW RECORDS FROM OUTEND APPENDED.                  J3
 C-------------------------------------------------------------------------
 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       INTEGER, PARAMETER :: MAXX =
      & (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
       INTEGER, PARAMETER :: MAXXR = 

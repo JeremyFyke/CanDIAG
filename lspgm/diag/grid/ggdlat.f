@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM GGDLAT
 C     PROGRAM GGDLAT (GGIN,       GGOUT,       OUTPUT,                  )       D2
 C    1          TAPE1=GGIN, TAPE2=GGOUT, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C                                                                               
 C      GGOUT = LATITUDE DERIVATIVES.                                            D3
 C------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/D(SIZES_LONP1xLAT),DLON(SIZES_LONP1xLAT)

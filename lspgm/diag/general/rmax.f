@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RMAX
 C     PROGRAM RMAX (XIN,       MAX,       OUTPUT,                       )       C2
 C    1        TAPE1=XIN, TAPE2=MAX, TAPE6=OUTPUT)                               C2
@@ -31,6 +30,9 @@ C      MAX = OUTPUT FILE OF MAXIMUM VALUES. "LABL" AND/OR "CHAR" KIND RECORDS   
 C            ARE COPIED FROM THE INPUT FILE.                                    C3
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,CPLXFLD

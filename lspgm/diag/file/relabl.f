@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RELABL
 C     PROGRAM RELABL (OLD,       NEW,       INPUT,       OUTPUT,        )       B2
 C    1          TAPE1=OLD, TAPE2=NEW, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -79,6 +78,9 @@ C  RRR=096 IS NLAT, K=2 IS PACKING DENSITY, Q=1 INDICATES GRID.                 
 C  SEE LBL2T.F AND T2LBL.F FOR INFORMATION ON THE CODING.)                      B5
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       INTEGER JNOTB(8),KNOTB(8),JBUF(8),KBUF(8)

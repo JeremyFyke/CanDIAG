@@ -62,11 +62,12 @@ C               IKIND=Q=1 IS GRID, Q=2 IS ZONL, Q=9 IS SUBA AND Q=3 IS SPEC     
 C----------------------------------------------------------------------------
 C
 C     SET THE OUTPUT FIELD ACCUMULATION ARRAY ("X") SIZE IN "NW".
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
       DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 

@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM RGOPR 
 C     PROGRAM RGOPR (GGIN,       GGOUT,       OUTPUT,                   )       C2
 C    1         TAPE1=GGIN, TAPE2=GGOUT, TAPE6=OUTPUT) 
@@ -29,6 +28,9 @@ C                                                                               
 C      GGOUT = COPY OF FILE GGIN MULTIPLIED BY (RGAS/PRESSURE).                 C3
 C---------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/G(SIZES_LONP1xLAT) 

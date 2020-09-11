@@ -34,11 +34,12 @@ C                                                                               
 C*BINAPAK  GRID         0 INCR         0       193        96         1         2B5
 C-------------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON // GG(SIZES_BLONP1xBLAT),G1(SIZES_BLONP1xBLAT) 
       COMMON /ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/

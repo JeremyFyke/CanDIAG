@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM DPDETA
 C     PROGRAM DPDETA(XIN,      LNSP,      XOUT,      INPUT,      OUTPUT,)       J2
 C    1         TAPE1=XIN,TAPE2=LNSP,TAPE3=XOUT,TAPE5=INPUT,TAPE6=OUTPUT)
@@ -42,6 +41,9 @@ C                                                                               
 C*DPDETA   HALF              3 ET15-1.00       50.                              J5
 C------------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       LOGICAL OK,SPEC

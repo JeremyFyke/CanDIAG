@@ -54,11 +54,12 @@ C* GLOBAVL       2.5         1                                                  
 C                                                                               C5
 C-----------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/JCLPNTR/STDOUT
       COMMON/F/F(SIZES_BLONP1xBLAT)
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)

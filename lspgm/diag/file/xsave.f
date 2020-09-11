@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM XSAVE
 C     PROGRAM XSAVE (OLD,        ADD1,        ADD2, ...,      ADD80,            B2
 C    1               NEW,       INPUT,      OUTPUT,                     )       B2
@@ -77,6 +76,9 @@ C     * SPRLBL = TABLE OF SUPERLABES READ FROM THE INPUT CARD
 C     * SNAME  = TABLE OF FIELD NAMES READ FROM THE INPUT CARD
 C     * NFU    = UNIT NUMBER TABLE
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       CHARACTER*64 SPRLBL(80)

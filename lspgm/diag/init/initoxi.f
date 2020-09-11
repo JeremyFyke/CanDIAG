@@ -51,11 +51,12 @@ C                  NH3   NH3               VMR                                  
 C                  NH4   NH4               VMR                                  I3
 C----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       PARAMETER (NMO=12, NOXI=7, NOX1=5, NOX2=2, NLOMAX=SIZES_LONP1xLAT,
      &           MAXLEV=SIZES_MAXLEV, NLDAT=SIZES_MAXLEVxLONP1xLAT, 
      &           NDAT=SIZES_MAXLEV*SIZES_LONP1xLATxNWORDIO,

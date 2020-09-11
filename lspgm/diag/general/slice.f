@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM SLICE 
 C     PROGRAM SLICE (IN,       SLOUT,       INPUT,       OUTPUT,        )       C2
 C    1         TAPE1=IN, TAPE2=SLOUT, TAPE5=INPUT, TAPE6=OUTPUT)
@@ -39,6 +38,9 @@ C                                                                               
 C*   SLICE   25    1                                                            C5
 C-------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/ZM(SIZES_MAXBLONP1BLAT),F(SIZES_BLONP1xBLAT)

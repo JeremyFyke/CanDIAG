@@ -40,11 +40,12 @@ C*GCMRCPY     DATA DESCRIPTION                                                  
 C
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       integer, parameter :: MAXX = 10+SIZES_BLONP1xBLATxNWORDIO
 
       CHARACTER*60 SPRLBL

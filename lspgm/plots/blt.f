@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BLT
 C     PROGRAM BLT(CORD21,       VARM1,       VARO1,                             A2
 C                 CORD22,       VARM2,       VARO2,                             A2
@@ -186,6 +185,9 @@ C------------------------------------------------------------------------------
 C
 C     * DEFINE ERROR FILE, FORTRAN UNIT NUMBER AND WORKSTATION TYPE AND ID.
 C
+      ! load diag sizes
+      use diag_sizes
+
       PARAMETER (IERRF=6, LUNIT=2, IWTYPE=1, IWKID=1)
 C
 C     * GRAPHIC PARAMETERS AND ARRAYS

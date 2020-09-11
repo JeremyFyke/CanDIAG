@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM LOWRRES 
 C     PROGRAM LOWRRES (LL,       HFLL,       INPUT,       OUTPUT,       )       D2
 C    1           TAPE1=LL, TAPE2=HFLL, TAPE5=INPUT, TAPE6=OUTPUT) 
@@ -60,6 +59,9 @@ C* LOWRRES    3   -1                                                            
 C                                                                               D5
 C---------------------------------------------------------------------------- 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/

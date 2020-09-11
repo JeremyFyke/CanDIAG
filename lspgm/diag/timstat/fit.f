@@ -39,11 +39,12 @@ C*FIT         3  365                                                            
 C-------------------------------------------------------------------------
 C 
   
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size parameters
-      use diag_sizes
       integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
       
       DIMENSION F(SIZES_TSL),X(SIZES_LONP1xLAT),DX(SIZES_LONP1xLAT),R(4)

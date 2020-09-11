@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM ZONDEV
 C     PROGRAM ZONDEV (GGIN,       ZMIN,       GGDEV,       OUTPUT,      )       D2
 C    1          TAPE1=GGIN, TAPE2=ZMIN, TAPE3=GGDEV, TAPE6=OUTPUT)
@@ -27,6 +26,9 @@ C                                                                               
 C      GGDEV = GAUSSIAN GRIDS OF DEVIATIONS FROM THE ZONAL MEANS.               D3
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/ZM(SIZES_LAT),F(SIZES_LONP1xLAT) 

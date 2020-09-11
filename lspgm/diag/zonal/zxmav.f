@@ -29,11 +29,12 @@ C      ZXOUT = ONE CROSS-SECTION WHERE EACH LEVEL IS SET TO THE MERIDIONAL      
 C              AVERAGE OF THE CORRESPONDING LEVEL OF ZXIN.                      F3
 C------------------------------------------------------------------------------ 
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      ! load diag size params
-      use diag_sizes
       COMMON/XS/XA(SIZES_BLAT,SIZES_MAXLEV),F(SIZES_BLAT)
 C 
       LOGICAL OK

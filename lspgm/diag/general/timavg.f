@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM TIMAVG
 C     PROGRAM TIMAVG (X1,       AVG,       DEV,       VAR,                      C2
 C    1                X2,       ...,       X12,                OUTPUT,  )       C2
@@ -62,6 +61,9 @@ C     timavg x1 tx _ _ x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12                      
 C     (CALCULATE MULTI-LEVEL TIME AVERAGE OF ALL INPUT FILES x1,...,x12         C3
 C-----------------------------------------------------------------------------
 C
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/BLANCK/AVG(SIZES_MAXLEVxBLONP1xBLAT),

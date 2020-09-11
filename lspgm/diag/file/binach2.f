@@ -1,4 +1,3 @@
-use diag_sizes
       PROGRAM BINACH2 
 C     PROGRAM BINACH2 (BIN,        CHAR,       OUTPUT,                  )       B2
 C    1          TAPE11=BIN, TAPE12=CHAR, TAPE6=OUTPUT)
@@ -36,6 +35,9 @@ C                                                                               
 C      CHAR = CODED CHARACTER FILE.                                             B3
 C-------------------------------------------------------------------------
 C 
+      ! load diag sizes
+      use diag_sizes
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON/LCM/F(SIZES_BLONP1xBLAT) 
