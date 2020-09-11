@@ -1,3 +1,7 @@
+# TODO:
+#	- mess with the module flag.. I'm not sure I'm using it the best
+#	- try to remove the reliance on VPATH, as it slows things down due to the searching
+
 FC = ftn
 LD = ftn
 FFLAGS_OPT = -02
@@ -10,8 +14,6 @@ BIN_DIR = ./bin
 BUILD_DIR = .
 
 # define directories to search for source files
-#	Note: TEST THIS TO SEE IF WE CAN SPEED IT UP, this requires searching which
-#		  ultimately results in a slowdown
 VPATH = $(shell find ../lssub -type d)
 
 # find all Fortran subroutine files in ../lssub and define object targets in the LIB_DIR
