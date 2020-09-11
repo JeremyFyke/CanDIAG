@@ -43,7 +43,7 @@ C ------------------------------------------------------------------------------
       COMMON /ICOM/ IBUF(8),DAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/JCOM/ IBOUT(8),IDOUT(SIZES_LONP1xLATxNWORDIO)
 C
-      DATA MAX/SIZES_LONP1xLATxNWORDIO/
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/
 C---------------------------------------------------------------------
       NF = 3
       CALL JCLPNT(NF,1,2,6)
@@ -52,7 +52,7 @@ C---------------------------------------------------------------------
 C
 C     * CHECK THE INPUT FILE
 C
-      CALL GETFLD2(1,TS,-1,-1,-1,-1,IBUF,MAX,OK)
+      CALL GETFLD2(1,TS,-1,-1,-1,-1,IBUF,MAXX,OK)
       IF (.NOT.OK) THEN
          CALL                                      XIT('TSGGFIL',-1)
       ENDIF
@@ -82,7 +82,7 @@ C
             G(I)=TS(J)
   210       CONTINUE
 C
-       CALL PUTFLD2(2,G,IBOUT,MAX)
+       CALL PUTFLD2(2,G,IBOUT,MAXX)
   200  CONTINUE
 C
            WRITE(6,6060)
