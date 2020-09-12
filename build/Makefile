@@ -22,12 +22,13 @@ LIB_OBJECT = $(patsubst %.f, $(LIB_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 
 # find all Fortran program files in ../lspgm
 DIAG_BIN_SOURCE = $(shell find ../lspgm/ -type f -name '*.f')
+DIAG_BIN_TARGETS= $(addprefix bin/, $(notdir $(basename $(DIAG_BIN_SOURCE))))
 
 .PHONY: clean dummy all_64bit all_32bit
 
 # define function to create rules for each binary
 define BIN_RULE
-bin/$(1): $(2) libcandiag diag_sizes
+bin/$(1): $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
 	mkdir -p $(BIN_DIR)
 	$(FC) $(FFLAGS) -o $(BIN_DIR)/$(1) $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
 endef
@@ -39,13 +40,16 @@ $(LIB_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS) -c $< -o $@
 
 # subroutine library
-libcandiag: $(LIB_OBJECT)
+$(LIB_DIR)/libcandiag.a: $(LIB_OBJECT)
 	mkdir -p $(LIB_DIR)
-	ar rc $(LIB_DIR)/$@.a $(LIB_OBJECT)
+	ar rc $@ $(LIB_OBJECT)
 
 # sizes module
-diag_sizes: ../diag_sizes.f90
+$(LIB_DIR)/diag_sizes.o: ../diag_sizes.f90
 	$(FC) $(FFLAGS) -fpp -c $< -o $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
+
+# All binaries
+all: $(DIAG_BIN_TARGETS)
 
 all_64bit: \
 		bin/add          \
@@ -141,6 +145,6 @@ not_working_64bit:  recmax	\
 clean:
 	rm -rf lib bin
 
-dummy:
-	echo $(LIB_OBJECT)
+dummy: 
+	echo $(DIAG_BIN_TARGETS)
 
