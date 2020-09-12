@@ -72,7 +72,7 @@ C
      +INTEGER (I-N)
 
       integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
-      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
+      integer, parameter :: MAXX = SIZES_BLONP1xBLATxNWORDIO
       LOGICAL OK
 C
 C     * LENMAX = MAX LENGTH OF A DATA RECORD.

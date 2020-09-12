@@ -37,7 +37,7 @@ module diag_sizes
     integer, parameter :: SIZES_BLAT = _PAR_BLAT   ! includes equator
 
     ! max time series length
-    integer, parameter :: SIZES_TSL = _PAR_TSL
+    integer, parameter :: SIZES_TSL = _PAR_TSL          ! used to be $TSL$
 
     ! number of "words" required for each number in I/O - 1 or 2
     !   - this is necessary as the files being read/written are done so in 64bit format
@@ -45,7 +45,7 @@ module diag_sizes
     !     for each value that is read in.
     !   - 1 : for 64bit compilation
     !   - 2 : for 32bit compilation
-    integer, parameter :: SIZES_NWORDIO = _PAR_MACH
+    integer, parameter :: SIZES_NWORDIO = _PAR_NWORDIO ! used to be $V$
 
     !=================
     ! Constant Values (set in pgmparm)

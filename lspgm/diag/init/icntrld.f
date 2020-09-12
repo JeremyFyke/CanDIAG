@@ -108,9 +108,6 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-C     Load diag size parameters
-      use diag_sizes
-C
 C     * THE FOLLOWING PARAMETER STATEMENTS ARE SET UP FOR A T$M$ MODEL
 C     * RESOLUTION IN SPECTRAL SPACE AND A $I$X$J$ INPUT ANALYSIS SIZE
 C     * WITH $X50L$ LEVELS.
