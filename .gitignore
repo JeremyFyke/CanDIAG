@@ -1,6 +1,11 @@
-# Ignore anything related to RCS
-RCS/
 *,v
 *~
 .#*
 \#*#
+*.swp
+
+# Ignore anything related to RCS
+RCS/
+
+build/*
+!build/Makefile
