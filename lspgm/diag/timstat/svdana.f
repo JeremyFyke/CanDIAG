@@ -71,7 +71,7 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      DATA MAXX/SIZES_BLONP0xBLATxNWORDIO/
+      integer, parameter :: MAXX = SIZES_BLONP1xBLATxNWORDIO
       integer, parameter :: MAXT = SIZES_TSL*SIZES_NWORDIO
 
       LOGICAL OK
