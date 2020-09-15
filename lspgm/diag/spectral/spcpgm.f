@@ -39,12 +39,13 @@ C
 
       integer, parameter :: 
      & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
-      DATA MAXL/SIZES_MAXLEV/ 
+      integer, parameter :: MAXL = SIZES_MAXLEV
 
       COMMON/BLANCK/F(2*(SIZES_LA+SIZES_LMTP1)) 
 C 
       LOGICAL OK
-      DIMENSION TA(SIZES_MAXLEV),PRL(SIZES_MAXLEV),LEV(SIZES_MAXLEV),GAM(SIZES_MAXLEV)
+      DIMENSION TA(MAXL),PRL(MAXL),
+     & LEV(MAXL),GAM(MAXL)
       COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C-----------------------------------------------------------------------
       NFF=4 
