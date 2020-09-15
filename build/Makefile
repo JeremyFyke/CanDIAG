@@ -21,7 +21,8 @@ LIB_SOURCE = $(shell find ../lssub/ -type f -name '*.f')
 LIB_OBJECT = $(patsubst %.f, $(LIB_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 
 # find all Fortran program files in ../lspgm
-DIAG_BIN_SOURCE = $(shell find ../lspgm/ -type f -name '*.f')
+DIAG_BIN_SOURCE = $(shell find ../lspgm/ -path ../lspgm/plots -prune -false -o -type f -name '*.f')
+PLOT_BIN_SOURCE = $(shell find ../lspgm/plots -type f -name '*.f')
 DIAG_BIN_TARGETS= $(addprefix bin/, $(notdir $(basename $(DIAG_BIN_SOURCE))))
 
 .PHONY: clean dummy all_64bit all_32bit
@@ -146,5 +147,5 @@ clean:
 	rm -rf lib bin
 
 dummy: 
-	echo $(DIAG_BIN_TARGETS)
+	echo $(DIAG_BIN_SOURCE)
 
