@@ -32,13 +32,15 @@ C
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
+
+      integer, parameter :: MAXX = SIZES_BLATxNWORDIO
+
       COMMON/BLANCK/D(SIZES_BLAT),DLAT(SIZES_BLAT)
 C 
       LOGICAL OK
-      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),WOSSL(SIZES_BLAT),
-     &  RAD(SIZES_BLAT)  
-      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLATxNWORDIO)
-      DATA MAXX/SIZES_BLATxNWORDIO/
+      REAL*8 SL(SIZES_BLAT),CL(SIZES_BLAT),WL(SIZES_BLAT),
+     & WOSSL(SIZES_BLAT), RAD(SIZES_BLAT)  
+      COMMON/ICOM/IBUF(8),IDAT(MAXX)
 C---------------------------------------------------------------------
       NFF=3 
       CALL JCLPNT(NFF,1,2,6)

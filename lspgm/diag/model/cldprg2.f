@@ -196,7 +196,8 @@ C
   
       LOGICAL OK, SPEC
   
-      DATA MAXX,MAXI,MAXL,MAXLTP /SIZES_LONP1xLATxNWORDIO,SIZES_LONP1,SIZES_MAXLEV,5/
+      DATA MAXX,MAXI,MAXL,MAXLTP 
+     & /SIZES_LONP1xLATxNWORDIO,SIZES_LONP1,SIZES_MAXLEV,5/
 C---------------------------------------------------------------------- 
   
       M=20
