@@ -20,8 +20,9 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
 #  --------------------------------- Access executables,etc
 
-# access AN   ${start}an  nocp=off
-access GCM  ${start}ab  nocp=off
+# Copy in AGCM exec
+cp $CCRNSRC/executables/mc_${runid}_ab GCM
+
 access PAR  ${start}par nocp=off
 
 # The new physical namelist
@@ -336,14 +337,12 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# save executables files for the next chunk
-
-touch GCM
-save  GCM ${model_rs}ab
-if [ "$use_cancpl" = "on" ]; then
-  touch cpl_main
-  save  cpl_main ${model_rs}cpl.exe
-fi
+# tar up AGCM and coupler executables
+# CSS: question.. doesn't cpl_postlude do some storage of the cplr exec?
+cp GCM exetar_GCM
+cp cpl_main exetar_cpl_main
+tar -czvf ${model_rs}exetar.tar.gz exetar_GCM exetar_cpl_main
+save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
