@@ -6,19 +6,19 @@ module diag_sizes
     ! CPP Replacements
     !==================
     ! number of model levels
-    integer, parameter :: SIZES_ILEV = _PAR_ILEV
+    integer, parameter :: SIZES_ILEV = _PAR_ILEV    ! historically $L$
 
     ! number of grid longitudes 
-    integer, parameter :: SIZES_LON = _PAR_LON    ! I = SIZES_LON+1
+    integer, parameter :: SIZES_LON = _PAR_LON      ! historically $I$ = SIZES_LON + 1
 
     ! number of grid latitudes
-    integer, parameter :: SIZES_LAT = _PAR_LAT    ! J 
+    integer, parameter :: SIZES_LAT = _PAR_LAT      ! historically $J$
 
     ! n spectral truncation wave number
-    integer, parameter :: SIZES_LRT = _PAR_LRT    ! N=LRT+1 (lrt -> lrlmt -> dimgt -> LR=lrt+1)
+    integer, parameter :: SIZES_LRT = _PAR_LRT      ! historically $N$ = SIZES_LRT + 1
 
     ! m spectral truncation wave number
-    integer, parameter :: SIZES_LMT = _PAR_LMT    ! M=LMT+1 (lmt -> lrlmt -> dimgt -> LM=lmt+1)
+    integer, parameter :: SIZES_LMT = _PAR_LMT      ! historically $M$ = SIZE_LMT + 1
     
     ! spectral truncation type (0 = rhomboidal, 2 = triangular)
     integer, parameter :: SIZES_TYP = _PAR_TYP
@@ -26,18 +26,18 @@ module diag_sizes
     ! total number of complex elements in the spectral triangle
     ! CSS NOTE: this depends on LRT, LMT, and TYP, so we may want to calculate it in the code
     !           - See dimgt.f to determine how this is calculated, along with setting LRT, and LMT
-    integer, parameter :: SIZES_LA = _PAR_LA 
+    integer, parameter :: SIZES_LA = _PAR_LA        ! historically $R$
 
     ! number of pressure levels
-    integer, parameter :: SIZES_PLEV = _PAR_PLEV
+    integer, parameter :: SIZES_PLEV = _PAR_PLEV    ! historically $PL$
 
     ! number of lons/lat for a subset of the program lib which 
     !   handle large record fields (1x1 grid) 
-    integer, parameter :: SIZES_BLON = _PAR_BLON
-    integer, parameter :: SIZES_BLAT = _PAR_BLAT   ! includes equator
+    integer, parameter :: SIZES_BLON = _PAR_BLON    ! historically $BI$ = SIZES_BLON + 1
+    integer, parameter :: SIZES_BLAT = _PAR_BLAT    ! includes equator - historically $BJ$
 
     ! max time series length
-    integer, parameter :: SIZES_TSL = _PAR_TSL          ! used to be $TSL$
+    integer, parameter :: SIZES_TSL = _PAR_TSL      ! historically $TSL$
 
     ! number of "words" required for each number in I/O - 1 or 2
     !   - this is necessary as the files being read/written are done so in 64bit format
@@ -45,7 +45,7 @@ module diag_sizes
     !     for each value that is read in.
     !   - 1 : for 64bit compilation
     !   - 2 : for 32bit compilation
-    integer, parameter :: SIZES_NWORDIO = _PAR_NWORDIO ! used to be $V$
+    integer, parameter :: SIZES_NWORDIO = _PAR_NWORDIO ! historically $V$
 
     !=================
     ! Constant Values (set in pgmparm)
@@ -55,7 +55,7 @@ module diag_sizes
     integer, parameter :: SIZES_NTRAC = 10
 
     ! PLID minimum value
-    real, parameter :: SIZES_PTMIN = 1.E-10
+    real, parameter :: SIZES_PTMIN = 1.E-10         ! historically $PTMIN$
 
     !===================
     ! Derived Variables
