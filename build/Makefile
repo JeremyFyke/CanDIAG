@@ -1,6 +1,7 @@
 # TODO:
 #	- mess with the module flag.. I'm not sure I'm using it the best
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
+#	- remove use of '-module'
 
 FC = ftn
 LD = ftn
@@ -51,97 +52,6 @@ $(LIB_DIR)/diag_sizes.o: ../diag_sizes.f90
 
 # All binaries
 all: $(DIAG_BIN_TARGETS)
-
-all_64bit: \
-		bin/add          \
-		bin/beta         \
-		bin/bin2txt      \
-		bin/bins         \
-		bin/binsml       \
-		bin/chabin       \
-		bin/cofagg       \
-		bin/cwinds       \
-		bin/delhat       \
-		bin/div          \
-		bin/epflux_cmip6 \
-		bin/expone       \
-		bin/fmask        \
-		bin/fmskplt      \
-		bin/frall        \
-		bin/gadd         \
-		bin/gdiv         \
-		bin/ggacof       \
-		bin/ggstat       \
-		bin/globavg      \
-		bin/globavl      \
-		bin/globavw      \
-		bin/gmlt         \
-		bin/gpxstat      \
-		bin/gsapl        \
-		bin/gsapl_lnsp   \
-		bin/gsaplt       \
-		bin/gsapres      \
-		bin/gshumh       \
-		bin/gsmslph      \
-		bin/gstracx      \
-		bin/gsub         \
-		bin/gwtqd        \
-		bin/joinup       \
-		bin/mag2d        \
-		bin/mkwght       \
-		bin/mlt          \
-		bin/mstrfcn      \
-		bin/newnam       \
-		bin/rcopy        \
-		bin/relabl       \
-		bin/rmax         \
-		bin/rmerge       \
-		bin/rmin         \
-		bin/rsplit       \
-		bin/rzonavg      \
-		bin/select       \
-		bin/sellev       \
-		bin/separmc      \
-		bin/spltall      \
-		bin/spltslb      \
-		bin/sqroot       \
-		bin/square       \
-		bin/statsav      \
-		bin/sub          \
-		bin/taphi        \
-		bin/timavg       \
-		bin/timmax       \
-		bin/timmin       \
-		bin/tstep        \
-		bin/window       \
-		bin/xfind        \
-		bin/xjoin        \
-		bin/xlin         \
-		bin/xsave        \
-		bin/xylin        \
-		bin/zonavg				\
-
-all_32bit: \
-		bin/gcmrcpy       \
-		bin/ggstat        \
-		bin/joinpio       \
-		bin/joinup        \
-		bin/murge         \
-		bin/newnam        \
-		bin/pakgcm9       \
-		bin/pakrs2        \
-		bin/paktnd        \
-		bin/perturb       \
-		bin/perturb_winds \
-		bin/rcopy         \
-		bin/rstime        \
-		bin/select        \
-		bin/separmc       \
-		bin/sub           \
-		bin/unpakrs
-
-not_working_64bit:  recmax	\
-					recmin
 
 clean:
 	rm -rf lib bin
