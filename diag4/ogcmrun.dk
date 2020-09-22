@@ -105,7 +105,10 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# save some static files for the next chunk
+# store exec in tar file for archiving
+nemo.exe && cp nemo.exe exetar_nemo.exe
+tar -czvf ${model_rs}exetar.tar.gz exetar_*
+save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
