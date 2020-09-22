@@ -106,7 +106,7 @@ for month_counter in `seq $nruns -1 1` ; do
 done
 
 # store exec in tar file for archiving
-nemo.exe && cp nemo.exe exetar_nemo.exe
+cp nemo.exe exetar_nemo.exe
 tar -czvf ${model_rs}exetar.tar.gz exetar_*
 save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
 
