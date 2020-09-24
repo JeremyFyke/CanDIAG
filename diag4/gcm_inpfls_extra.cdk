@@ -2,50 +2,10 @@
 #
 # Add "em_config" for surface anthropogenic emissions.
 # Based on original "gcm_inpfls_extra" with different entries in COSP_NL.
-#                                                       
+#
 #            gcm_inpfls_extra2         FM,JCL,ML - Feb 25/15 - gcm_inpfls_extra2
 
 #  ----------------------------------- Create extra GCM input files.
-
-if [ ! -s nl_coupler_par ]; then
-  touch nl_coupler_par
-  [ -n "$atm_grid_desc" ]                 && echo "  atm_grid_desc = '$atm_grid_desc'" >> nl_coupler_par
-  [ -n "$ocn_grid_desc" ]                 && echo "  ocn_grid_desc = '$ocn_grid_desc'" >> nl_coupler_par
-  [ -n "$ice_grid_desc" ]                 && echo "  ice_grid_desc = '$ice_grid_desc'" >> nl_coupler_par
-  [ -n "$canom4_grid_desc" ]              && echo "  canom4_grid_desc = '$canom4_grid_desc'" >> nl_coupler_par
-  [ -n "$canesm4_cpl_restart" ]           && echo "  canesm4_cpl_restart = '$canesm4_cpl_restart'" >> nl_coupler_par
-  [ -n "$cpl_rs_file_name" ]              && echo "  cpl_rs_file_name = '$cpl_rs_file_name'" >> nl_coupler_par
-  [ -n "$cpl_hist_file_name" ]            && echo "  cpl_hist_file_name = '$cpl_hist_file_name'" >> nl_coupler_par
-  [ -n "$windstress_remap" ]              && echo "  windstress_remap = '$windstress_remap'" >> nl_coupler_par
-  [ -n "$landfrac_bug" ]                  && echo "  landfrac_bug= $landfrac_bug" >> nl_coupler_par
-  [ -n "$model" ]                         && echo "  env_model = '$model'" >> nl_coupler_par
-  [ -n "$start" ]                         && echo "  env_start = '$start'" >> nl_coupler_par
-  [ -n "$runid" ]                         && echo "  env_runid = '$runid'" >> nl_coupler_par
-  [ -n "$cpl_rs_abort_if_missing_field" ] && echo "  cpl_rs_abort_if_missing_field = $cpl_rs_abort_if_missing_field" >> nl_coupler_par
-  [ -n "$cpl_use_initial_conditions" ]    && echo "  cpl_use_initial_conditions = $cpl_use_initial_conditions" >> nl_coupler_par
-  [ -n "$bulk_in_cpl" ]                   && echo "  bulk_in_cpl = $bulk_in_cpl" >> nl_coupler_par
-  [ -n "$couple_serial" ]                 && echo "  couple_serial = $couple_serial" >> nl_coupler_par
-  [ -n "$specified_bc_year_offset" ]      && echo "  specified_bc_year_offset = $specified_bc_year_offset" >> nl_coupler_par
-  [ -n "$specified_bc_years_in_loop" ]    && echo "  specified_bc_years_in_loop = $specified_bc_years_in_loop" >> nl_coupler_par
-  [ -n "$months" ]          && [ x`echo $months|sed -n '/^[0-9][0-9]*$/p'`          != x ] && echo "  env_months = $months" >> nl_coupler_par
-  [ -n "$run_start_year" ]  && [ x`echo $run_start_year|sed -n '/^[0-9][0-9]*$/p'`  != x ] && echo "  env_run_start_year = $run_start_year" >> nl_coupler_par
-  [ -n "$run_start_month" ] && [ x`echo $run_start_month|sed -n '/^[0-9][0-9]*$/p'` != x ] && echo "  env_run_start_month = $run_start_month" >> nl_coupler_par
-  [ -n "$run_stop_year" ]   && [ x`echo $run_stop_year|sed -n '/^[0-9][0-9]*$/p'`   != x ] && echo "  env_run_stop_year = $run_stop_year" >> nl_coupler_par
-  [ -n "$run_stop_month" ]  && [ x`echo $run_stop_month|sed -n '/^[0-9][0-9]*$/p'`  != x ] && echo "  env_run_stop_month = $run_stop_month" >> nl_coupler_par
-  if [ -s nl_coupler_par ]; then
-    # There was at least 1 variable written to the namelist file
-    # Add the namelist delimiter lines
-    echo "&coupler_par" |cat - nl_coupler_par > nl_coupler_par_$$
-    mv nl_coupler_par_$$ nl_coupler_par
-    echo "/" >> nl_coupler_par
-
-    echo "Created namelist file nl_coupler_par"
-    cat nl_coupler_par
-  else
-    # Remove any empty file so that it does not get read at run time
-    rm -f nl_coupler_par
-  fi
-fi
 
 if [ ! -s "GHG_CONFIG" ] ; then
 cat > GHG_CONFIG << end_GHG_CONFIG
