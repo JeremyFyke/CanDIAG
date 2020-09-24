@@ -10,8 +10,8 @@ FFLAGS_DEBUG = -O0 -g
 
 FFLAGS = -fpic
 
-LIB_DIR = ./lib
-BIN_DIR = ./bin
+LIB_DIR = lib
+BIN_DIR = bin
 BUILD_DIR = .
 
 # define directories to search for source files
@@ -24,17 +24,22 @@ LIB_OBJECT = $(patsubst %.f, $(LIB_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 # find all Fortran program files in ../lspgm
 DIAG_BIN_SOURCE = $(shell find ../lspgm/ -path ../lspgm/plots -prune -false -o -type f -name '*.f')
 PLOT_BIN_SOURCE = $(shell find ../lspgm/plots -type f -name '*.f')
-DIAG_BIN_TARGETS= $(addprefix bin/, $(notdir $(basename $(DIAG_BIN_SOURCE))))
+
+# filter out special cases
+FILTERED_DIAG_BIN_SOURCE = $(filter-out %/bin2txt.f, $(DIAG_BIN_SOURCE)) 
+
+# create target list
+DIAG_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DIAG_BIN_SOURCE))))
 
 .PHONY: clean dummy all_64bit all_32bit
 
 # define function to create rules for each binary
 define BIN_RULE
-bin/$(1): $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
+$(BIN_DIR)/$(1): $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
 	mkdir -p $(BIN_DIR)
 	$(FC) $(FFLAGS) -o $(BIN_DIR)/$(1) $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
 endef
-$(foreach bin_source,$(DIAG_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source))))
+$(foreach bin_source,$(FILTERED_DIAG_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source))))
 
 # generic lib object rule (for subroutines)
 $(LIB_DIR)/%.o : $(notdir %.f)
@@ -50,6 +55,11 @@ $(LIB_DIR)/libcandiag.a: $(LIB_OBJECT)
 $(LIB_DIR)/diag_sizes.o: ../diag_sizes.f90
 	$(FC) $(FFLAGS) -fpp -c $< -o $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
 
+# bin2txt, which must be in 64bit
+$(BIN_DIR)/bin2txt: $(filter %/bin2txt.f, $(DIAG_BIN_SOURCE)) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
+	mkdir -p $(BIN_DIR)
+	$(FC) $(FFLAGS) -r8 -i8 -o $@ $^ -module $(LIB_DIR)
+
 # All binaries
 all: $(DIAG_BIN_TARGETS)
 
@@ -57,5 +67,5 @@ clean:
 	rm -rf lib bin
 
 dummy: 
-	echo $(DIAG_BIN_SOURCE)
+	@echo $(FILTERED_DIAG_BIN_SOURCE)
 
