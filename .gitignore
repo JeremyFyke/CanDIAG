@@ -9,3 +9,5 @@ RCS/
 
 build/*
 !build/Makefile
+!build/comp_env
+
