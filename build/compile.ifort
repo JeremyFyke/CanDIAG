@@ -1,0 +1,6 @@
+# Make variables for ifort compiler
+FFLAGS_OPT = -02
+FFLAGS_DEBUG = -O0 -g
+FFLAGS_64BIT = -fpic -r8 -i8
+FFLAGS_32BIT = -fpic
+MOD_FLAG = -module

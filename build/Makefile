@@ -1,16 +1,16 @@
 # TODO:
-#	- mess with the module flag.. I'm not sure I'm using it the best
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
-#	- remove use of '-module'
+CPP_SIZES_FILE		?= $(abspath include/.defaults/cppdef_sizes.h)
+COMPILER_TEMPLATE 	?= compile.ifort
 
+# define compiler
 FC = ftn
-LD = ftn
-FFLAGS_OPT = -02
-FFLAGS_DEBUG = -O0 -g
 
-FFLAGS = -fpic
+# bring in compiler specific flags
+include $(COMPILER_TEMPLATE)
 
-LIB_DIR = lib
+LIB64_DIR = lib64
+LIB32_DIR = lib32
 BIN_DIR = bin
 BUILD_DIR = .
 
@@ -19,53 +19,85 @@ VPATH = $(shell find ../lssub -type d)
 
 # find all Fortran subroutine files in ../lssub and define object targets in the LIB_DIR
 LIB_SOURCE = $(shell find ../lssub/ -type f -name '*.f')
-LIB_OBJECT = $(patsubst %.f, $(LIB_DIR)/%.o, $(notdir $(LIB_SOURCE)))
+LIB_64BIT_OBJECTS = $(patsubst %.f, $(LIB64_DIR)/%.o, $(notdir $(LIB_SOURCE)))
+LIB_32BIT_OBJECTS = $(patsubst %.f, $(LIB32_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 
 # find all Fortran program files in ../lspgm
 DIAG_BIN_SOURCE = $(shell find ../lspgm/ -path ../lspgm/plots -prune -false -o -type f -name '*.f')
 PLOT_BIN_SOURCE = $(shell find ../lspgm/plots -type f -name '*.f')
 
-# filter out special cases
-FILTERED_DIAG_BIN_SOURCE = $(filter-out %/bin2txt.f, $(DIAG_BIN_SOURCE)) 
+# define target/source lists for 64bit programs
+DIAG_64BIT_BIN_SOURCE  = $(DIAG_BIN_SOURCE)
+DIAG_64BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DIAG_64BIT_BIN_SOURCE))))
 
-# create target list
-DIAG_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DIAG_BIN_SOURCE))))
+# create 32bit target list
+PGMS_32BIT = "unpakrs rcopy newnam murge pakrs pakgcm9 perturb select separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy"
+TMP_DIAG_32BIT_BIN_SOURCE = $(addsuffix .f, $(PGMS_32BIT))
+DIAG_32BIT_BIN_SOURCE = $(filter $(addprefix %/, $(TMP_DIAG_32BIT_BIN_SOURCE)), DIAG_BIN_SOURCE)
+DIAG_32BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(addsuffix _float1, $(notdir $(basename $(DIAG_32BIT_BIN_SOURCE)))))
 
-.PHONY: clean dummy all_64bit all_32bit
+.PHONY: folders clean dummy 
 
-# define function to create rules for each binary
+# create function to create rules
+#	arg1 : target name
+#	arg2 : program source file
+#	arg3 : compilation flags
+#	arg4 : lib directory
 define BIN_RULE
-$(BIN_DIR)/$(1): $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
-	mkdir -p $(BIN_DIR)
-	$(FC) $(FFLAGS) -o $(BIN_DIR)/$(1) $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
+$(BIN_DIR)/$(1): $(2) $(4)/libcandiag.a $(4)/diag_sizes.o
+	$(FC) $(3) -o $(BIN_DIR)/$(1) $(2) $(4)/libcandiag.a $(4)/diag_sizes.o $(MOD_FLAG) $(4)
 endef
-$(foreach bin_source,$(FILTERED_DIAG_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source))))
 
+# create folders
+folders:
+	mkdir -p $(BIN_DIR)
+	mkdir -p $(LIB64_DIR)
+	mkdir -p $(LIB32_DIR)
+
+# get sizes file
+include/cppdef_sizes.h: $(CPP_SIZES_FILE)
+	ln -sf $< $@
+	
+#================
+# 64 Bit targets
+#================
 # generic lib object rule (for subroutines)
-$(LIB_DIR)/%.o : $(notdir %.f)
-	mkdir -p $(dir $@)
-	$(FC) $(FFLAGS) -c $< -o $@
+$(LIB64_DIR)/%.o : $(notdir %.f)
+	$(FC) $(FFLAGS_64BIT) -c $< -o $@
 
 # subroutine library
-$(LIB_DIR)/libcandiag.a: $(LIB_OBJECT)
-	mkdir -p $(LIB_DIR)
-	ar rc $@ $(LIB_OBJECT)
+$(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
+	ar rc $@ $(LIB_64BIT_OBJECTS)
 
 # sizes module
-$(LIB_DIR)/diag_sizes.o: ../diag_sizes.f90
-	$(FC) $(FFLAGS) -fpp -c $< -o $(LIB_DIR)/diag_sizes.o -module $(LIB_DIR)
+$(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90 folders include/cppdef_sizes.h
+	$(FC) $(FFLAGS_64BIT) -fpp -c $< -o $(LIB64_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB64_DIR) -I include
 
-# bin2txt, which must be in 64bit
-$(BIN_DIR)/bin2txt: $(filter %/bin2txt.f, $(DIAG_BIN_SOURCE)) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
-	mkdir -p $(BIN_DIR)
-	$(FC) $(FFLAGS) -r8 -i8 -o $@ $^ -module $(LIB_DIR)
+$(foreach bin_source,$(DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source), $(FFLAGS_64BIT), $(LIB64_DIR))))
+
+#================
+# 32 Bit targets
+#================
+# generic lib object rule (for subroutines)
+$(LIB32_DIR)/%.o : $(notdir %.f)
+	$(FC) $(FFLAGS_32BIT) -c $< -o $@
+
+# subroutine library
+$(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
+	ar rc $@ $(LIB_32BIT_OBJECTS)
+
+# sizes module
+$(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90 folders include/cppdef_sizes.h
+	$(FC) $(FFLAGS_32BIT) -fpp -c $< -o $(LIB32_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB32_DIR) -I include
+
+$(foreach bin_source,$(DIAG_32BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source), $(FFLAGS_32BIT), $(LIB32_DIR))))
 
 # All binaries
-all: $(DIAG_BIN_TARGETS)
+all: folders $(DIAG_64BIT_BIN_TARGETS) $(DIAG_32BIT_BIN_TARGETS)
 
 clean:
-	rm -rf lib bin
+	rm -rf lib* bin
 
 dummy: 
-	@echo $(FILTERED_DIAG_BIN_SOURCE)
+	@echo $(MOD_FLAG)
 
