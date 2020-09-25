@@ -33,7 +33,7 @@ DIAG_64BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DIAG_64B
 # create 32bit target list
 PGMS_32BIT = "unpakrs rcopy newnam murge pakrs pakgcm9 perturb select separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy"
 TMP_DIAG_32BIT_BIN_SOURCE = $(addsuffix .f, $(PGMS_32BIT))
-DIAG_32BIT_BIN_SOURCE = $(filter $(addprefix %/, $(TMP_DIAG_32BIT_BIN_SOURCE)), DIAG_BIN_SOURCE)
+DIAG_32BIT_BIN_SOURCE = $(filter $(addprefix %/, $(TMP_DIAG_32BIT_BIN_SOURCE)), $(DIAG_BIN_SOURCE))
 DIAG_32BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(addsuffix _float1, $(notdir $(basename $(DIAG_32BIT_BIN_SOURCE)))))
 
 .PHONY: folders clean dummy 
@@ -99,5 +99,5 @@ clean:
 	rm -rf lib* bin
 
 dummy: 
-	@echo $(MOD_FLAG)
+	@echo $(DIAG_32BIT_BIN_TARGETS)
 
