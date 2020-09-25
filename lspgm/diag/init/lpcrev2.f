@@ -49,13 +49,11 @@ C------------------------------------------------------------------------
 C
       PARAMETER(LON=4320, LAT=2160, IGRID=LON*LAT, IGRIDP=IGRID,
      1          NCLASSV=18, NCLASST=22, ICAN=4, ICANP1=ICAN+1)
-C
-      REAL GC(IGRID), FRAC(IGRID), LICN(IGRID), FRACSUM(IGRID)
-C
-      REAL FCAN(IGRID,ICANP1),LNZ0(IGRID,ICANP1)
-      REAL AVW (IGRID,ICANP1),AIW (IGRID,ICANP1)
-      REAL LAIMAX(IGRID,ICAN),LAIMIN(IGRID,ICAN)
-      REAL CMASS (IGRID,ICAN),ZROOT (IGRID,ICAN)
+
+      real, dimension (:),   allocatable :: GC, FRAC, LICN, FRACSUM
+      real, dimension (:,:), allocatable :: FCAN, LNZ0, AVW, AIW, 
+     &                                      LAIMAX, LAIMIN, CMASS, ZROOT
+
 C
       COMMON/ICOM/IBUF(8),IDAT(IGRIDP)
 C
@@ -260,6 +258,9 @@ C
      I      0.00,   1.00,   2.00,   1.00/
 C
       DATA MAXX/IGRIDP/
+
+
+
 C=====================================================================
 C     * HERE ARE THE GLC2000 CLASSES:
 C
@@ -287,6 +288,14 @@ C 20   "Water Bodies"
 C 21   "Snow and Ice"
 C 22   "Artificial surfaces and associated areas"
 C====================================================================
+
+      ! Allocate large arrays
+      allocate(GC(IGRID), FRAC(IGRID), LICN(IGRID), FRACSUM(IGRID))
+      allocate(   FCAN(IGRID,ICANP1),   LNZ0(IGRID,ICANP1), 
+     &             AVW(IGRID,ICANP1),    AIW(IGRID,ICANP1),
+     &          LAIMAX(IGRID,ICAN  ), LAIMIN(IGRID,ICAN  ),
+     &           CMASS(IGRID,ICAN  ),  ZROOT(IGRID,ICAN  ))
+
       NLU=12
       CALL JCLPNT(NLU,12,13,14,15,16,17,18,19,20,21,22,6)
       DO I=12,22
