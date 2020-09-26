@@ -1,10 +1,8 @@
 module rebuild
   ! TODO:
-  ! - allow ccc_data_array to grow dynamically.
-  ! - rebuild all fields, not just one
-  ! - re-write pak in more modern way
-  ! - pass ccc data structures between join and pak, and
-  !   eliminate intermediate file i/o
+  ! - allow ccc_data_array to grow dynamically (e.g. to rebuild unknown # of fields).
+  ! - rebuild all fields, not just selected ones
+  ! - Remove vestigule f66 code; improve some naming etc.
   
   use ccc_data, only: ccc_data_array
   use diag_sizes
@@ -32,10 +30,22 @@ contains
 !           Many simplifications for a minimal working example
 !           Not necessarily functional for all fields and cases.
 !
-         
-      IMPLICIT REAL (A-H,O-Z)
-      IMPLICIT INTEGER (I-N)
-
+!      IMPLICIT REAL (A-H,O-Z)  !< BAD DOG!
+!      IMPLICIT INTEGER (I-N)   !< NO!
+    
+      ! So easy, why not do it?
+      integer maxx, maxxr
+      integer ibuf, jbuf
+      integer i, k, n
+      integer idat, jdat
+      integer idummy
+      integer intsize
+      integer nc4to8
+      integer me32o64, machine
+      integer inteflt
+      integer num_infiles
+      integer nwds, nrecs, nr, nf, noffst
+    
       PARAMETER (MAXX = SIZES_BLONP1xBLATxNWORDIO , MAXXR = SIZES_BLONP1xBLAT )
       REAL A(MAXXR), B(MAXXR)
       LOGICAL OK,SPEC, record_loop, parse_tiles
@@ -62,8 +72,8 @@ contains
       ! This should be improved, but is much simpler than jclpnt and 30x shorter!
 
       ! output file in 10. Should use a name for the output unit.
-      open(unit=10, file='GCM', form='UNFORMATTED')
-      rewind 10
+      !open(unit=10, file='GCM', form='UNFORMATTED')
+      !rewind 10
       
       ! Loop over the input tiles / files and open on units from 11 up,
       ! following the existing convention (again should use named variables).
@@ -108,7 +118,7 @@ contains
                 include_var=.TRUE.
                 current_var = variables(ivar)
                 cccdat_index = ivar
-                write(*,*) 'ncs joinpio', current_var, cccdat_index
+                write(*,*) 'joinpio: ', current_var, cccdat_index
                 exit
              end if   
           end do
@@ -193,7 +203,7 @@ contains
       do i=1, num_infiles
          close(10+i)
       end do
-      write(*,*) 'NCS exit joinpio'
+      write(*,*) 'Completed joining of tiles.'
   end subroutine joinpio_inline
 
 !==========================================================================
@@ -203,27 +213,28 @@ contains
     !          - radically simplified for MWE. Might not support some fields
     !             and packing densities etc. Tested with packing density 0.
     !-------------------------------------------------------------------------
-    IMPLICIT REAL (A-H,O-Z)
-    implicit INTEGER (I-N)
-    integer, parameter :: MAXX = &
-         (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
-    !
-    INTEGER LSR(2,SIZES_LMTP1+1)
-    !
-    LOGICAL OK
-
-    INTEGER KT(3),NREC(3),NPAK(3),IBUFS(8,3)
-
+    implicit none
+    
+    integer LSR(2,SIZES_LMTP1+1)
+    logical OK
+    integer KT(3),NREC(3),NPAK(3),IBUFS(8,3)
+    integer i, iloop, jloop
+    integer nc4to8
+    integer nrecs
+    integer nsp
+    integer name
+    integer npack, nkind
+    integer la, lr, lm, ktr, n
+    integer ibuf
+    real F, G
     COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)), &
          G((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
-    COMMON/BUFCOM/ IBUF(8),IDAT(MAXX)
-    COMMON /MACHTYP/ MACHINE,INTSIZE ! Needed to avoid calling jclpnt
+    COMMON/BUFCOM/ IBUF(8)
+
     type(ccc_data_array), intent(inout), dimension(:) :: cccdata
     type(ccc_data_array) :: cccdata_instance
-    
-    write(*,*) "ncs enter pakgcm_inline"
     !----------------------------------------------------------------------
-    !
+    write(*,*) "Starting re-packing"
     KT(1)=NC4TO8("SPEC")
     KT(2)=NC4TO8("GRID")
     KT(3)=NC4TO8("ENRG") ! probably obsolete?
@@ -236,19 +247,6 @@ contains
     NPAK(1) = 21 ! output file 1 unit
     NPAK(2) = 22 ! output file 2 unit
     NREC(:) = 0  ! number of records in each 
-    !open(unit=1, file='GCM', form='UNFORMATTED', action='READ')
-    !rewind(1)
-    !open(unit=NPAK(1), file='ss', form='UNFORMATTED', action='WRITE')
-    !open(unit=NPAK(2), file='gs', form='UNFORMATTED', action='WRITE')
-    !rewind(NPAK(1))
-    !rewind(NPAK(2))
-
-    ! DETERMINE THE MACHINE TYPE. This is used below for determing
-    ! lengths / sizes of input. In calls to recget/rdbuf.
-    MACHINE = ME32O64(IDUMMY)
-    INTSIZE = INTEFLT(IDUMMY)
-
-    write(*,*) "ncs in rebuild / pakgcm 232"
     !--------------------------------------------------------------------
     NRECS = 0
     NSP=0
@@ -263,20 +261,6 @@ contains
        IBUF = cccdata_instance%IBUF(1:8)
        do jloop = 1, cccdata_instance%nt
           IBUF(2) = cccdata_instance%time(jloop)
-       !do while(.TRUE.)
-       !    call RECGET(1,-1,-1,-1,-1,IBUF,MAXX,OK) ! read from file
-
-       !    ! Abort if the input fails on first read
-       !    if(.not.OK) then
-       !       if(NRECS.EQ.0) THEN
-       !          WRITE(6,*) 'Empty input file to pakgcm...'
-       !          CALL                                   XIT('PAKGCM9',-2)
-       !       else
-       !          ! This means the file is empty so exit loop
-       !          exit
-       !       endif
-       !    end if
-
           NRECS=NRECS+1
 
           ! SKIP "DATA" NAMED RECORDS.
@@ -416,7 +400,6 @@ contains
           ! PRESERVE THE LABEL OF THE FIRST MATCHING RECORD
           ! TO BE DISPLAYED AT THE END TO THE STANDARD OUTPUT
           ! FILE.
-
           IF(NREC(N).EQ.1 ) THEN
              DO I=1,8
                 IBUFS(I,N)=IBUF(I)
@@ -424,20 +407,11 @@ contains
           ENDIF
 
           ! update the cccdata object with repacked data
-
           cccdata_instance%data(:,jloop) = F(1:cccdata_instance%np)
-     !     CALL PUTFLD2 (NPAK(N),F,IBUF,MAXX)
        end do ! j-loop (time)
-       ! update the array
-
-       cccdata(iloop) = cccdata_instance
+       cccdata(iloop) = cccdata_instance   ! update the array
     end do ! i-loop (variables)
-
-    ! close opened files
-    close(1)
-    close(21)
-    close(22)
-    write(*,*) 'NCS exit pakgcm_inline'
+    write(*,*) 'Completed repacking'
   end subroutine pakgcm_inline
 !============================================================================
 end module rebuild
