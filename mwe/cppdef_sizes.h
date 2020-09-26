@@ -1,0 +1,12 @@
+#define _PAR_ILEV       100
+#define _PAR_LON        192
+#define _PAR_LAT        96
+#define _PAR_LRT        64
+#define _PAR_LMT        64
+#define _PAR_TYP        2
+#define _PAR_LA         2145
+#define _PAR_PLEV       100
+#define _PAR_BLON       360
+#define _PAR_BLAT       181
+#define _PAR_TSL        18528
+#define _PAR_NWORDIO    2
