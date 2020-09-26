@@ -22,19 +22,18 @@ PROGRAM candiag_mwe
   use operations, only: apply_processing
   
   implicit none
-  character (len=4), dimension(3)                 :: variables        ! variables to process
+  character (len=4), dimension(2)                 :: variables        ! variables to process
   type(ccc_data_array), dimension(:), allocatable :: cccd_rebuild_array  ! for rebuilding
   type(ccc_data_array), dimension(:), allocatable :: cccd_ops_array      ! for operations
   type(ccc_data_array), dimension(:), allocatable :: cccd_out_array      ! for outputting  
   
   ! List of variables to process (only x-y-t grid variables currently work)
-  variables = (/'  ST', ' PCP', 'OUFS'/)
+  variables = (/'  ST', 'TEMP'/)
   
   allocate(cccd_rebuild_array(size(variables)))
     
   call rebuild_gcm(file_prefix='OUTGCM555001', num_tiles=16, &
                    variables=variables, cccdata=cccd_rebuild_array)
-  
   call apply_processing(cccdata_input=cccd_rebuild_array, &
                         cccdata_output=cccd_ops_array)
 

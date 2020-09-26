@@ -22,6 +22,7 @@ module ccc_data
   !
   ! TODO
   ! - Introduce a function to grow ccc_data_array dynamically on demand
+  !   as in the dimension of the containing array, not the x-y-z-t which is already dynamic. 
   ! - Check that subsequent "adds" of data have a consistent IBUF.
   ! - Introduce functions to transform data, e.g. from 1D to 2D.
   ! - Update to handle multiple levels
@@ -35,16 +36,16 @@ module ccc_data
   
   type, public :: ccc_data_array
   ! This is the definition of the data type   
-    character(len=4)                          :: name=''
-    real(kind=4), allocatable, dimension(:,:) :: data
-    integer, allocatable, dimension(:)        :: time    ! array of times
-    integer, allocatable, dimension(:)        :: level   ! array of levels
-    integer, dimension(8)                     :: IBUF    ! First IBUF 
-    integer                                   :: nt      ! number of timesteps
-    integer                                   :: nlev    ! number of levels    
-    integer                                   :: np      ! number of grid-points per lev/time
-    integer                                   :: nlat    ! number of lats
-    integer                                   :: nlon    ! number of lons    
+    character(len=4)                            :: name=''
+    real(kind=4), allocatable, dimension(:,:, :)   :: data
+    integer, allocatable, dimension(:)          :: time    ! array of times
+    integer, allocatable, dimension(:)          :: level   ! array of levels
+    integer, dimension(8)                       :: IBUF    ! First IBUF 
+    integer                                     :: nt      ! number of timesteps
+    integer                                     :: nlev    ! number of levels    
+    integer                                     :: np      ! number of grid-points p lev/time
+    integer                                     :: nlat   ! number of lats
+    integer                                     :: nlon    ! number of lons    
   contains
     procedure :: add_data  => add_data  ! constructor that initializes and/or grows type
     procedure :: clear     => clear     ! reset / clear instance
@@ -78,58 +79,129 @@ contains
     ! infers it properties in part from input  IBUF
     ! The can be mulitple calls to this routine, which will dynamically
     ! grow the data by time and/or level (only time currently supported)
+    implicit none
     
     class(ccc_data_array), intent(inout)   :: self
     character(len=*)  , intent(in)         :: varname       !< Name of the variable
     real, dimension(:), intent(in)         :: input_data    !> Data for the array
-    real, dimension(:,:), allocatable      :: data2         !> Used to grow data dynamically
+    real, dimension(:,:,:), allocatable    :: data2         !> Used to grow data dynamically
     integer                                :: tsize         !> num of existing time indices
     integer, dimension(8), intent(in)      :: IBUF          !< Regular CCCma IBUF
     integer, dimension(:), allocatable     :: time2         !? used to grow time
     integer, dimension(:), allocatable     :: level2        !? used to grow level
     integer                                :: grid_size
-    
-    grid_size = IBUF(5) * IBUF(6)
+    integer                                :: ii,il,it
+    integer                                :: np, nt, nlev
+    logical                                :: grow_time, grow_level, fill_level
+    integer                                :: nc4to8
+    integer                                :: this_level
     
     if(.not. allocated(self%data)) then
-        ! If unallocated, allocate with size 1 for time    
-        allocate(self%data(grid_size,1))
+        ! If unallocated, allocate with size 1 for time
+        np = IBUF(6) * IBUF(5)                   ! number of lat-lon grid points
+        if (IBUF(1) == nc4to8('SPEC')) np = np*2  ! 2x larger for spectral
+!        write(*,*) 'allocating first', size(input_data), np
+        allocate(self%data(np,1,1))
         allocate(self%time(1))
         allocate(self%level(1))        
         self%time = IBUF(2)
         self%level = IBUF(4)
-        self%data(:,1) = input_data(1:grid_size)
+        self%data(1:np,1,1) = input_data(1:np)
         self%name = trim(varname)
         self%IBUF = IBUF
         self%nt = 1
-        self%np = grid_size
+        self%np = np
         self%nlev = 1
         self%nlat = IBUF(6)
         self%nlon = IBUF(5)
     else
-        ! If already allocated, allocate data2 growing time dimension by 1
-        ! Then swap the data from self into data2, and add the incoming data
-        tsize = size(self%data(0,:))          ! size of existing time dim
-        allocate(data2(grid_size,tsize+1))    ! grow data2
-        data2(:,1:tsize) = self%data          ! swap in data from self
-        data2(:,tsize+1) = input_data(1:grid_size)         ! add new, incoming data
-        deallocate(self%data)                 ! Swap new larger array back into self
-        call move_alloc(data2, self%data)
+        ! If already allocated, grow the time or level dimension if needed, else fill.
+        nt = self%nt
+        np = self%np
+        nlev = self%nlev
 
-        ! increment the timestep array
-        allocate(time2(tsize+1))
-        time2(1:tsize) = self%time
-        time2(tsize+1) = IBUF(2)
-        deallocate(self%time)
-        call move_alloc(time2, self%time)
-        self%nt = self%nt + 1 ! increase the time-dimension count
+        ! Decide if we need to grow the level or time dimension.
+        ! If either the timestep or the level do not already exist, then grow that
+        ! dimension by 1. If both already exist, fill data.
+        grow_time = .TRUE.
+        grow_level = .FALSE.
+        do it = 1,nt
+           if(self%time(it) == IBUF(2)) then
+              grow_time = .FALSE.
+              grow_level = .TRUE.
+           end if   
+        end do   
+        do il = 1,nlev
+           if(self%level(il) == IBUF(4)) then
+              grow_level = .FALSE.
+              this_level = il
+           end if   
+        end do
+        
+        fill_level = .FALSE.
+        if(.not. grow_time .and. .not. grow_level) then
+           ! check if we just need to fill the level
+           if(nlev>1) fill_level = .TRUE.
+        endif   
+        
+        if (grow_time) then
+ !           write(*,*) 'growing time', nlev, nt           
+            ! Grow data in time dimension
+            allocate(data2(np,nlev,nt+1))    ! new larger array larger in time dim
+            do it = 1, nt
+               do il = 1,nlev
+                  do ii = 1,np
+                     data2(ii,il,it) = self%data(ii, il, it) ! swap old data into new
+                  end do
+               end do
+            end do
+            data2(:,this_level, nt+1) = input_data(1:np)   ! add new, incoming data
+            deallocate(self%data)                 
+            call move_alloc(data2, self%data)     ! Return larger array to old name
 
-        ! increment the level array
-        allocate(level2(tsize+1))
-        level2(1:tsize) = self%level
-        level2(tsize+1) = IBUF(4)
-        deallocate(self%level)
-        call move_alloc(level2, self%level)
+            ! increment the timestep array
+            allocate(time2(nt+1))
+            time2(1:nt) = self%time
+            time2(nt+1) = IBUF(2)
+            deallocate(self%time)
+            call move_alloc(time2, self%time)
+            self%nt = self%nt + 1 ! increase the time-dimension count
+         elseif (grow_level) then
+ !          write(*,*) 'growing levels', nlev, nt   
+           ! grow data in level dimension
+            allocate(data2(np,nlev+1,nt))      ! new array larger in level dimension
+            do it = 1, nt
+               do il = 1,nlev
+                  do ii = 1,np
+                     data2(ii,il,it) = self%data(ii, il, it) ! swap old data into new
+                  end do
+               end do
+            end do
+            data2(:,nlev+1, nt) = input_data(1:np)   ! add new, incoming data
+            deallocate(self%data)                 
+            call move_alloc(data2, self%data)     ! Return larger array to old name
+
+            ! increment level array
+            allocate(level2(nlev+1))
+            level2(1:nlev) = self%level
+            level2(nlev+1) = IBUF(4)
+            deallocate(self%level)
+            call move_alloc(level2, self%level)
+            self%nlev = self%nlev + 1 ! increase the time-dimension count
+         else if (fill_level) then
+            ! In this case, the time has already been grown, and all levels exist
+            ! so just fill the level. This happens for timestep 2 and on for 3d fields
+            !write(*,*) data2(:,nlev, nt)
+            self%data(:,nlev, nt) = input_data(1:np)   ! add new, incoming data
+         else
+            write(*,*) 'Repeated record'
+            write(*,*) self%time
+            write(*,*) self%level
+            !write(*,*) self%time(it), IBUF(2), self%name, self%level, IBUF(4)
+            call prtlab(IBUF)
+            write(*,*) ' '
+         end if
+         ! no need to deallocate data2, time2, level2, as they have been moved.
     end if
   end subroutine add_data
 
@@ -197,10 +269,10 @@ contains
     end do
 
     ! reshape to an assumed dimension (needs to be generalized for levels).
-    allocate(reshaped_data(nlons, nlats, nrecs))
-    do rec = 1,nrecs
-       reshaped_data(:,:,rec) = reshape(self%data(:,rec),(/nlons,nlats/))
-    end do
+!    allocate(reshaped_data(nlons, nlats, nrecs))
+!    do rec = 1,nrecs
+!       reshaped_data(:,:,rec) = reshape(self%data(:,1,rec),(/nlons,nlats/))
+!    end do
 
     ! Create the file. 
     call check( nf90_create(FILE_NAME, nf90_clobber, ncid) )
@@ -255,7 +327,7 @@ contains
     ! a real :: application, the data would change between timesteps.
     do rec = 1, NRECS
        start(3) = rec
-       call check( nf90_put_var(ncid, varid, self%data(:,rec), start = start, &
+       call check( nf90_put_var(ncid, varid, self%data(:,1, rec), start = start, &
             count = count) )
     end do
 
@@ -293,7 +365,7 @@ contains
     INTEGER IBUF,IDAT
     real output_array(SIZES_MAXLEVxBLONP1xBLAT)
     COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
-    integer i
+    integer it, il
     
     ! open the output file for writing
     output_funit=1
@@ -307,10 +379,13 @@ contains
     INTSIZE = INTEFLT(IDUMMY)
     MAXX=SIZES_BLONP1xBLATxNWORDIO
 
-    do i = 1, self%nt
-       output_array(:) = 0
-       output_array(1:self%np) = self%data(:,i)
-       CALL PUTFLD2(output_funit, output_array, IBUF, MAXX)
+    do it = 1, self%nt
+       do il = 1, self%nlev
+           output_array(:) = 0
+           output_array(1:self%np) = self%data(:,il, it)
+           IBUF(4) = self%level(il)
+           CALL PUTFLD2(output_funit, output_array, IBUF, MAXX)
+       end do    
     end do
     
     close(output_funit)
