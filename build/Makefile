@@ -48,9 +48,11 @@ DIAG_32BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(addsuffix _float1, $(notdir 
 #	arg2 : program source file
 #	arg3 : compilation flags
 #	arg4 : lib directory
+#
+# Note: -Wl,rpath is used to store the path to the shared object file, within the executable
 define BIN_RULE
-$(BIN_DIR)/$(1): $(2) $(4)/libcandiag.a $(4)/diag_sizes.o
-	$(FC) $(3) -o $(BIN_DIR)/$(1) $(2) $(4)/libcandiag.a $(4)/diag_sizes.o $(MOD_FLAG) $(4)
+$(BIN_DIR)/$(1): $(2) $(4)/libcandiag.so $(4)/diag_sizes.o
+	$(FC) -shared $(3) -o $(BIN_DIR)/$(1) $(2) $(4)/diag_sizes.o $(MOD_FLAG) $(4) $(LINK_FLAGS) -L$(4) -lcandiag -Wl,-rpath,$(shell pwd)/$(4)
 endef
 
 # create folders
@@ -67,14 +69,14 @@ $(LIB64_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS_64BIT) -c $< -o $@
 
 # subroutine library
-$(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
-	ar rc $@ $(LIB_64BIT_OBJECTS)
+$(LIB64_DIR)/libcandiag.so: $(LIB_64BIT_OBJECTS)
+	$(FC) -shared -o $@ $(LIB_64BIT_OBJECTS)
 
 # sizes module
 $(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90 folders
 	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) -fpp -c $< -o $(LIB64_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB64_DIR)
 
-$(foreach bin_source,$(DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source), $(FFLAGS_64BIT), $(LIB64_DIR))))
+$(foreach bin_source,$(DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source),$(FFLAGS_64BIT),$(LIB64_DIR))))
 
 #================
 # 32 Bit targets
@@ -84,14 +86,14 @@ $(LIB32_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS_32BIT) -c $< -o $@
 
 # subroutine library
-$(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
-	ar rc $@ $(LIB_32BIT_OBJECTS)
+$(LIB32_DIR)/libcandiag.so: $(LIB_32BIT_OBJECTS)
+	$(FC) -shared -o $@ $(LIB_32BIT_OBJECTS)
 
 # sizes module
 $(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90 folders
 	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) -fpp -c $< -o $(LIB32_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB32_DIR)
 
-$(foreach bin_source,$(DIAG_32BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source), $(FFLAGS_32BIT), $(LIB32_DIR))))
+$(foreach bin_source,$(DIAG_32BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source),$(FFLAGS_32BIT),$(LIB32_DIR))))
 
 # All binaries
 all: folders $(DIAG_64BIT_BIN_TARGETS) $(DIAG_32BIT_BIN_TARGETS)
