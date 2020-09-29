@@ -1,6 +1,5 @@
 # TODO:
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
-CPP_SIZES_FILE		?= $(abspath include/.defaults/cppdef_sizes.h)
 COMPILER_TEMPLATE 	?= compile.ifort
 
 # define compiler
@@ -9,6 +8,12 @@ FC = ftn
 # bring in compiler specific flags
 include $(COMPILER_TEMPLATE)
 
+# define specific CPP directives
+CPPDEFS = 
+CPPDEFS_32BIT =$(CPPDEFS) -D_PAR_NWORDIO=2
+CPPDEFS_64BIT =$(CPPDEFS) -D_PAR_NWORDIO=1
+
+# define pertinent directories
 LIB64_DIR = lib64
 LIB32_DIR = lib32
 BIN_DIR = bin
@@ -54,10 +59,6 @@ folders:
 	mkdir -p $(LIB64_DIR)
 	mkdir -p $(LIB32_DIR)
 
-# get sizes file
-include/cppdef_sizes.h: $(CPP_SIZES_FILE)
-	ln -sf $< $@
-	
 #================
 # 64 Bit targets
 #================
@@ -70,8 +71,8 @@ $(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
 	ar rc $@ $(LIB_64BIT_OBJECTS)
 
 # sizes module
-$(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90 folders include/cppdef_sizes.h
-	$(FC) $(FFLAGS_64BIT) -fpp -c $< -o $(LIB64_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB64_DIR) -I include
+$(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90 folders
+	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) -fpp -c $< -o $(LIB64_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB64_DIR)
 
 $(foreach bin_source,$(DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source), $(FFLAGS_64BIT), $(LIB64_DIR))))
 
@@ -87,8 +88,8 @@ $(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
 	ar rc $@ $(LIB_32BIT_OBJECTS)
 
 # sizes module
-$(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90 folders include/cppdef_sizes.h
-	$(FC) $(FFLAGS_32BIT) -fpp -c $< -o $(LIB32_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB32_DIR) -I include
+$(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90 folders
+	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) -fpp -c $< -o $(LIB32_DIR)/diag_sizes.o $(MOD_FLAG) $(LIB32_DIR)
 
 $(foreach bin_source,$(DIAG_32BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source), $(FFLAGS_32BIT), $(LIB32_DIR))))
 

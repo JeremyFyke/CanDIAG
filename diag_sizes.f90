@@ -1,4 +1,3 @@
-# include "cppdef_sizes.h"
 module diag_sizes
     implicit none
 
@@ -6,38 +5,38 @@ module diag_sizes
     ! CPP Replacements
     !==================
     ! number of model levels
-    integer, parameter :: SIZES_ILEV = _PAR_ILEV    ! historically $L$
+    integer, parameter :: SIZES_ILEV = 100    ! historically $L$
 
     ! number of grid longitudes 
-    integer, parameter :: SIZES_LON = _PAR_LON      ! historically $I$ = SIZES_LON + 1
+    integer, parameter :: SIZES_LON = 192      ! historically $I$ = SIZES_LON + 1
 
     ! number of grid latitudes
-    integer, parameter :: SIZES_LAT = _PAR_LAT      ! historically $J$
+    integer, parameter :: SIZES_LAT = 96      ! historically $J$
 
     ! n spectral truncation wave number
-    integer, parameter :: SIZES_LRT = _PAR_LRT      ! historically $N$ = SIZES_LRT + 1
+    integer, parameter :: SIZES_LRT = 64      ! historically $N$ = SIZES_LRT + 1
 
     ! m spectral truncation wave number
-    integer, parameter :: SIZES_LMT = _PAR_LMT      ! historically $M$ = SIZE_LMT + 1
+    integer, parameter :: SIZES_LMT = 64      ! historically $M$ = SIZE_LMT + 1
     
     ! spectral truncation type (0 = rhomboidal, 2 = triangular)
-    integer, parameter :: SIZES_TYP = _PAR_TYP
+    integer, parameter :: SIZES_TYP = 2
 
     ! total number of complex elements in the spectral triangle
     ! CSS NOTE: this depends on LRT, LMT, and TYP, so we may want to calculate it in the code
     !           - See dimgt.f to determine how this is calculated, along with setting LRT, and LMT
-    integer, parameter :: SIZES_LA = _PAR_LA        ! historically $R$
+    integer, parameter :: SIZES_LA = 2145        ! historically $R$
 
     ! number of pressure levels
-    integer, parameter :: SIZES_PLEV = _PAR_PLEV    ! historically $PL$
+    integer, parameter :: SIZES_PLEV = 100    ! historically $PL$
 
     ! number of lons/lat for a subset of the program lib which 
     !   handle large record fields (1x1 grid) 
-    integer, parameter :: SIZES_BLON = _PAR_BLON    ! historically $BI$ = SIZES_BLON + 1
-    integer, parameter :: SIZES_BLAT = _PAR_BLAT    ! includes equator - historically $BJ$
+    integer, parameter :: SIZES_BLON = 360    ! historically $BI$ = SIZES_BLON + 1
+    integer, parameter :: SIZES_BLAT = 181    ! includes equator - historically $BJ$
 
     ! max time series length
-    integer, parameter :: SIZES_TSL = _PAR_TSL      ! historically $TSL$
+    integer, parameter :: SIZES_TSL = 18528      ! historically $TSL$
 
     ! number of "words" required for each number in I/O - 1 or 2
     !   - this is necessary as the files being read/written are done so in 64bit format
