@@ -1,6 +1,6 @@
 # Make variables for ifort compiler
 FFLAGS_OPT = -O2
-FFLAGS_DEBUG = -O0 -g
+FFLAGS_DEBUG = -O0 -g -traceback
 FFLAGS_32BIT = -fpic -mp1 -fp-model strict $(FFLAGS_OPT)
 FFLAGS_64BIT = $(FFLAGS_32BIT) -r8 -i8
 MOD_FLAG = -module

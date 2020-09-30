@@ -22,8 +22,12 @@ BUILD_DIR = .
 # define directories to search for source files
 VPATH = $(shell find ../lssub -type d)
 
-# find all Fortran subroutine files in ../lssub and define object targets in the LIB_DIR
-LIB_SOURCE = $(shell find ../lssub/ -type f -name '*.f')
+# find all Fortran subroutine files in ../lssub, ignoring the lssub/plots directory except two
+#	routines that must be included in the libraries
+LIB_SOURCE =  $(shell find ../lssub/ -path ../lssub/plots -prune -false -o -type f -name '*.f')
+LIB_SOURCE += $(shell find ../lssub -regex '.*\(readpltinfo.f\|writepltinfo.f\)') 
+
+# create object files
 LIB_64BIT_OBJECTS = $(patsubst %.f, $(LIB64_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 LIB_32BIT_OBJECTS = $(patsubst %.f, $(LIB32_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 
@@ -52,7 +56,7 @@ DIAG_32BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(addsuffix _float1, $(notdir 
 # Note: -Wl,rpath is used to store the path to the shared object file, within the executable
 define BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(4)/libcandiag.so $(4)/diag_sizes.o
-	$(FC) -shared $(3) -o $(BIN_DIR)/$(1) $(2) $(4)/diag_sizes.o $(MOD_FLAG) $(4) $(LINK_FLAGS) -L$(4) -lcandiag -Wl,-rpath,$(shell pwd)/$(4)
+	$(FC) $(3) -o $(BIN_DIR)/$(1) $(2) $(4)/diag_sizes.o $(MOD_FLAG) $(4) -L$(4) -lcandiag -dynamic -Wl,-rpath,$(shell pwd)/$(4)
 endef
 
 # create folders
