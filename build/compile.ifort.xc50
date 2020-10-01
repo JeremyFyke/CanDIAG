@@ -1,4 +1,5 @@
-# Make variables for ifort compiler
+# Make variables for ifort compiler on the Cray XC50
+FC = ftn
 FFLAGS_OPT = -O2
 FFLAGS_DEBUG = -O0 -g -traceback
 FFLAGS_32BIT = -fpic -mp1 -fp-model strict $(FFLAGS_OPT)
