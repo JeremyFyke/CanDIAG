@@ -41,11 +41,11 @@ C                                                                               
 C      CARD 1-                                                                  A5
 C      -------                                                                  A5
 C                                                                               A5
-C      READ(5,5010,END=900)NT1,NT2,INT,NAME,LVL,MW,NW,SCALF,XLO,XHI,YLO,YHI     A5
+C      READ(5,5010,END=900)NT1,NT2,INTERV,NAME,LVL,MW,NW,SCALF,XLO,XHI,YLO,YHI  A5
 C 5010 FORMAT(10X,2I10,I5,1X,A4,I5,1X,2I2,5F6.0)                                A5
 C                                                                               A5
 C      NT1,NT2 = FIRST AND LAST STEP NUMBERS IN THE TIME SERIES                 A5
-C      INT     = GRAPHING INTERVAL (IN TIME)                                    A5
+C      INTERV  = GRAPHING INTERVAL (IN TIME)                                    A5
 C      NAME    = NAME  OF FIELD TO BE PLOTTED                                   A5
 C      LVL     = LEVEL OF FIELD TO BE PLOTTED                                   A5
 C      MW      = THE FOURIER WAVE NUMBER.                                       A5
@@ -148,9 +148,9 @@ C
 C     * READ IN CONTROL INFORMATION AND TITLE FROM CARD.
 C
   050 REWIND LUNFIELD1
-      READ(5,5010,END=900)NT1,NT2,INT,NAME,LVL,MW,NW,SCALF,XLO,XHI,YLO,
-     1                                                             YHI
-      WRITE(6,6010)NT1,NT2,INT,NAME,LVL,MW,NW,SCALF,XLO,XHI,YLO,YHI
+      READ(5,5010,END=900)NT1,NT2,INTERV,NAME,LVL,MW,NW,SCALF,XLO,XHI,
+     & YLO,YHI
+      WRITE(6,6010)NT1,NT2,INTERV,NAME,LVL,MW,NW,SCALF,XLO,XHI,YLO,YHI
       LAB=.FALSE.
       DO 070 I=1,80
   070    LABEL(I)=' '
@@ -171,7 +171,7 @@ C
         GO TO 500
       ENDIF
       IF (NT.LT.NT1)GO TO 100
-      IF(MOD(NT-NT1,INT).NE.0)GO TO 100
+      IF(MOD(NT-NT1,INTERV).NE.0)GO TO 100
 C
 C     * FORM TIME SERIES.
 C
