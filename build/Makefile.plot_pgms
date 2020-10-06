@@ -1,0 +1,65 @@
+# Makefile for compiling the plotting programs
+#	- Must be done on machines with NCAR graphics libraries (currently ppp3/ppp4).
+#	  LDFLAGS is defined in the compiler template and must point to the NCAR graphics lib
+COMPILER_TEMPLATE ?= compile.intel.ppp.plt_pgms
+
+# bring in compiler/machine specific flags
+include $(COMPILER_TEMPLATE)
+
+# define pertinent directories
+LIB_DIR = lib64
+BIN_DIR = bin
+BUILD_DIR = .
+
+# define specific CPP directives
+CPPDEFS = -D_PAR_NWORDIO=1
+
+# define directories to search for source archive source files
+VPATH = $(shell find ../lssub -type d)
+
+# find all subroutine files in ../lssub and define lib ojects
+LIB_SOURCE		= $(shell find ../lssub -type f -name '*.f' -o -name '*.c')
+TMP_LIB_OBJECTS = $(notdir $(patsubst %.c, %.o, $(patsubst %.f, %.o, $(LIB_SOURCE))))
+LIB_OBJECTS		= $(addprefix $(LIB_DIR)/, $(TMP_LIB_OBJECTS))
+
+# find plotting program source codes
+PLOT_BIN_SOURCE  = $(shell find ../lspgm/plots -type f -name '*.f')
+PLOT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(PLOT_BIN_SOURCE))))
+
+.PHONY: plot_pgms folders dummy
+.DEFAULT_GOAL := plot_pgms
+
+# create function to create rules
+#	arg1 : target name
+#	arg2 : program source file
+#
+define BIN_RULE
+$(BIN_DIR)/$(1): $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
+	$(FC) $(FFLAGS) -o $$@ $$? $(MOD_FLAG) $(LIB_DIR) $(LDFLAGS)
+endef
+
+# create folders
+folders:
+	mkdir -p $(BIN_DIR)
+	mkdir -p $(LIB_DIR)
+
+# generic lib object rules (for subroutines)
+$(LIB_DIR)/%.o : $(notdir %.f)
+	$(FC) $(FFLAGS) -c $< -o $@
+$(LIB_DIR)/%.o : $(notdir %.c)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# subroutine library
+$(LIB_DIR)/libcandiag.a: $(LIB_OBJECTS) 
+	ar rc $@ $^
+
+# sizes module
+$(LIB_DIR)/diag_sizes.o: ../diag_sizes.f90
+	$(FC) $(FFLAGS) $(CPPDEFS) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB_DIR)
+
+# create bin rules
+$(foreach bin_source,$(PLOT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source))))
+plot_pgms: folders $(PLOT_BIN_TARGETS) 
+
+dummy:
+	@echo $(LIB_OBJECTS)

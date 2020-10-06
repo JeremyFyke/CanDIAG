@@ -1,6 +1,6 @@
 # TODO:
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
-COMPILER_TEMPLATE 	?= compile.ifort.xc50
+COMPILER_TEMPLATE 	?= compile.intel.xc50
 
 # bring in compiler flags
 include $(COMPILER_TEMPLATE)
@@ -16,7 +16,7 @@ LIB32_DIR = lib32
 BIN_DIR = bin
 BUILD_DIR = .
 
-# define directories to search for source files
+# define directories to search for source archive source files
 VPATH = $(shell find ../lssub -type d)
 
 # find all Fortran subroutine files in ../lssub
@@ -28,7 +28,6 @@ LIB_32BIT_OBJECTS = $(patsubst %.f, $(LIB32_DIR)/%.o, $(notdir $(LIB_SOURCE)))
 
 # find all source program files in ../lspgm
 DIAG_BIN_SOURCE = $(shell find ../lspgm/ -path ../lspgm/plots -prune -false -o -type f -name '*.f')
-PLOT_BIN_SOURCE = $(shell find ../lspgm/plots -type f -name '*.f')
 
 # define target/source lists for ALL 64bit programs
 #	NOTE: generally, we don't build all the targets and this is included for legacy support
