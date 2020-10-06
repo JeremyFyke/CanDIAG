@@ -97,7 +97,7 @@ C     * GR - IS A TEMPORARY ARRAY WHICH R VALUES ARE READ INTO
 
 C     Load diagnostic size values
       use diag_sizes
-      integer :: LONP1xLATx26 = 26*SIZES_LONP1xLAT
+      integer, parameter :: LONP1xLATx26 = 26*SIZES_LONP1xLAT
 
       INTEGER MAXWND, MAXFRM
       PARAMETER (MAXWND = 4, MAXFRM = 4)
