@@ -7,7 +7,7 @@ COMPILER_TEMPLATE ?= compile.intel.ppp.plt_pgms
 include $(COMPILER_TEMPLATE)
 
 # define pertinent directories
-LIB_DIR = lib64
+LIB_DIR = lib32
 BIN_DIR = bin
 BUILD_DIR = .
 
