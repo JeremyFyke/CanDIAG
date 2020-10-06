@@ -71,7 +71,7 @@ folders:
 # 64 Bit targets
 #================
 # generic lib object rule (for subroutines)
-$(LIB64_DIR)/%.o : $(notdir %.f) folders
+$(LIB64_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS_64BIT) -c $< -o $@
 
 # subroutine library
@@ -79,7 +79,7 @@ $(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
 	ar rc $@ $^
 
 # sizes module
-$(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90 folders
+$(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90
 	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB64_DIR)
 
 # build rules for ALL 64bit targets
@@ -89,7 +89,7 @@ $(foreach bin_source,$(ALL_DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdi
 # 32 Bit targets
 #================
 # generic lib object rule (for subroutines)
-$(LIB32_DIR)/%.o : $(notdir %.f) folders
+$(LIB32_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS_32BIT) -c $< -o $@
 
 # subroutine library
@@ -97,17 +97,17 @@ $(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
 	ar rc $@ $^
 
 # sizes module
-$(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90 folders
+$(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90
 	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB32_DIR)
 
 # here we only create rules for the default targets, but it could easily be expanded
 $(foreach bin_source,$(DEFAULT_DIAG_32BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source),$(FFLAGS_32BIT),$(LIB32_DIR))))
 
 # ALL binaries
-all: $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
+all: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
 
 # DEFAULT binaries only
-default_bins: $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
+default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
 
 clean:
 	rm -rf lib* bin
