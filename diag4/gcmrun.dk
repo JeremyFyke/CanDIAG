@@ -11,14 +11,19 @@ event_mon=`echo $mon | awk '{printf "%02d",$1}'`
 [ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
 strict_check $flgs $runid model-run-${event_year}m${event_mon}
 
-#-----------------------------------
+#----------------------------------- Setup needed variables.
 
 pakrs=${pakrs:='pakrs2'}
 HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
-#  --------------------------------- Access executables,etc
+#  --------------------------------- Create initial conditions files
+#                                    conditional on proper setting of
+#                                    start/model/initsp env. variables.
+if [ "$initsp" = "on" ] ; then 
+. gcminit.cdk
+fi
 
 # Copy in AGCM exec
 cp $CCRNSRC/executables/mc_${runid}_ab GCM
@@ -215,6 +220,7 @@ for month_counter in `seq $nruns -1 1` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
+  kfinal=`echo $kfinal| awk '{printf"%010d",$1}'`
   echo "kfinal=$kfinal"
   sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
   cat modl.dat

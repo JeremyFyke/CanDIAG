@@ -42,10 +42,12 @@ access ssti_lr $ssti
 access gp $gpinit
 access spphis $mtnfile
 access mask $maskfile
+ggstat mask
 access sub $subfle
 access soci_in $soci
 access flakr $flakr
 access flaku $flaku
+ggstat flaku
 
 # Run look-up table program on high-res veg data.
 
@@ -65,5 +67,6 @@ cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn >> ground_in
 rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn
 #
 icntrld gp spphis control input=icntrl.dat   
-echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr ground_in AN 
+echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr fwat ground_in AN
+
 
