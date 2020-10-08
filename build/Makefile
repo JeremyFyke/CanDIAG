@@ -58,7 +58,7 @@ DEFAULT_DIAG_32BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(addsuffix _float1, 
 #
 define BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(4)/libcandiag.a $(4)/diag_sizes.o
-	$(FC) $(3) -o $$@ $$? $(MOD_FLAG) $(4)
+	$(FC) $(3) -o $$@ $$^ $(MOD_FLAG) $(4)
 endef
 
 # create folders

@@ -35,7 +35,7 @@ PLOT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(PLOT_BIN_SOURC
 #
 define BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(LIB_DIR)/libcandiag.a $(LIB_DIR)/diag_sizes.o
-	$(FC) $(FFLAGS) -o $$@ $$? $(MOD_FLAG) $(LIB_DIR) $(LDFLAGS)
+	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG) $(LIB_DIR) $(LDFLAGS)
 endef
 
 # create folders
