@@ -223,8 +223,8 @@ pardef(){
       fi
     fi
 #                                      new rtd file
-    year_rtdiag_start=`echo $year_rtdiag_start | $AWK '{printf "%03s", $0}'`;
-    year=`echo $year | $AWK '{printf "%03s", $0}'`;
+    year_rtdiag_start=`echo $year_rtdiag_start | $AWK '{printf "%04d", $0}'`;
+    year=`echo $year | $AWK '{printf "%04d", $0}'`;
 #                                      starting year of rtdiag.
     if [ -z "${uxxx_rtd}" ] ; then
       if [ -z "${uxxx}" ] ; then
@@ -236,9 +236,9 @@ pardef(){
     rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${year}_rtd"
 
 #                                      rtd file for the last 3 previous years
-    yearm1=`expr $year - 1 | $AWK '{printf "%03s", $0}'`;
-    yearm2=`expr $year - 2 | $AWK '{printf "%03s", $0}'`;
-    yearm3=`expr $year - 3 | $AWK '{printf "%03s", $0}'`;
+    yearm1=`expr $year - 1 | $AWK '{printf "%04d", $0}'`;
+    yearm2=`expr $year - 2 | $AWK '{printf "%04d", $0}'`;
+    yearm3=`expr $year - 3 | $AWK '{printf "%04d", $0}'`;
     rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm1}_rtd"
     rtdfile2="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm2}_rtd"
     rtdfile3="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm3}_rtd"
@@ -1097,7 +1097,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
             cp gs${x}01.day1 gs${x}${m}.lastm1
           else
 #                                      use the last day of the previous year
-            yearm1=`expr $year - 1 | $AWK '{printf "%03s", $0}'`;
+            yearm1=`expr $year - 1 | $AWK '{printf "%04d", $0}'`;
             access gs${m}.yrm1 ${uxxx}_${runid}_${yearm1}_m${m}_gs
             echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $x" | ccc select gs${m}.yrm1 gs${x}${m}.yrm1
             echo "   RCOPY          31        31" | ccc rcopy gs${x}${m}.yrm1 gs${x}${m}.lastm1

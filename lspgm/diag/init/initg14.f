@@ -1,14 +1,22 @@
       PROGRAM INITG14                                                   
-C     PROGRAM INITG14 (ICTL,        FWAT,        OROGWD,        SOCI,           I2                                                  
-C    1                 FLKU,        FLKR,        LLPHYS,      GGPHYS,           I2
-C    2                 INPUT,       OUTPUT                              )       I2                                                  
-C    2          TAPE99=ICTL, TAPE88=FWAT, TAPE77=OROGWD, TAPE66=SOCI,                                                               
-C    3          TAPE55=FLKU, TAPE44=FLKR, TAPE1=LLPHYS,TAPE2=GGPHYS,  
-C    4          TAPE5=INPUT, TAPE6=OUTPUT)                                                             
+C     PROGRAM INITG14 (ICTL,   FWAT,   OROGWD,  SOCI,                           I2                                                  
+C    1                 FLKU,   FLKR,   FWATN,   LLPHYS,       GGPHYS,           I2
+C    2                 INPUT,  OUTPUT                                   )       I2                                                  
+C    2        TAPE99=ICTL, TAPE88=FWAT, TAPE77=OROGWD, TAPE66=SOCI,                                                               
+C    3        TAPE55=FLKU, TAPE44=FLKR, TAPE33=FWATN,  TAPE1=LLPHYS, TAPE2=GGPHYS,  
+C    4        TAPE5=INPUT, TAPE6=OUTPUT)                                                             
 C     ----------------------------------------------------------------          I2                                                  
 C
-C     AUG 14/18 - M. LAZARE. - REMOVES MASK AND IFLM.                           I2
-C                              REMOVE 12-MONTH BOUNDARY FORCING SECTION.        I2
+C     FEB 15/20 - M. LAZARE. - POST CMIP6 REVISED VERSION:                      I2
+C                              - MODIFIED WATER FRATION WRITTEN OUT ("FWATN").  I2
+C                              - REMOVED MONTHLY {GT,SICN,SIC} (NOW DONE IN     I2
+C                                COUPLER).                                      I2
+C                              - ADD IN CAPABILITY OF REDEFINING LAND POINTS    I2      
+C                                AS ROCK FOR ISLANDS NOT IN GLC2000 DATASET.    I2
+C                              - GETS "NLPTS" FROM GGFILL->HRTOLR5 AND USES     I2
+C                                THIS INSTEAD OF "NBADPTS".                     I2
+C                              - HRTOLR4->HRTOLR5 WITH EXTRA ARGUMENTS.         I2
+C                              - {LONBAD,LATBAD} REMOVED.                       I2
 C     NOV 29/16 - M. LAZARE. - NEW VERSION FOR GCM19:                           I2
 C                              - READS IN INLAND LAKE INFORMATION FROM FILE     I2
 C                                "FLKU" (UNIT 55) AND "FLKR" (UNIT 44).         I2
@@ -289,7 +297,7 @@ C     * THE TEMPERATURE OF THE FIRST SOIL LAYER.
 C                                                                                                                                   
       IMPLICIT REAL (A-H,O-Z),                                          
      +INTEGER (I-N)                                                     
-      PARAMETER (NLGX=360*12,NLATX=180*12,IGND=3,NM=12,NM1=NM+1,        
+      PARAMETER (NLGX=360*12,NLATX=180*12,IGND=3,
      1           NLOMAX=64980,NHIMAX=NLGX*NLATX,IJB=NHIMAX)             
       INTEGER BI,BJ                                                     
       PARAMETER ( BI=360, BJ=181)                                       
@@ -311,11 +319,17 @@ C
                                                                         
       LOGICAL OK                                                        
                                                                         
-C     * WORK ARRAYS FOR SUBROUTINE GGFILL CALLED IN HRTOLR4.                                                                        
+C     * WORK ARRAYS FOR SUBROUTINE GGFILL CALLED IN HRTOLR5.                                                                        
                                                                         
-      INTEGER LONB(NLOMAX), LATB(NLOMAX)                                
+      INTEGER LONB(NLOMAX), LATB(NLOMAX)
+
+C     * WORK ARRAYS FOR WATER-SURROUNDED LAND POINTS WHICH ARE
+C     * TO BE "TURNED INTO ROCK". "ZERO_ROCK" IS USED FOR
+C     * WATER/LAKE CASES.      
+
+      REAL MASK_ROCK(NLOMAX), ZERO_ROCK(NLOMAX)
 C                                                                                                                                   
-C     * WORK ARRAYS FOR SUBROUTINE HRTOLR4.                                                                                         
+C     * WORK ARRAYS FOR SUBROUTINE HRTOLR5.                                                                                         
 C     * NOTE THAT THE SIZES OF ARRAYS VAL,DIST,LOCAT,IVAL,LOCFST AND                                                                
 C     * NMAX REALLY REPRESENT THE NUMBER OF HIGH-RESOLUTION GRID                                                                    
 C     * POINTS WITHIN A LOW-RESOLUTION GRID SQUARE. FOR CONVENIENCE                                                                 
@@ -330,7 +344,6 @@ C
                                                                         
       REAL VAL(NLGX), DIST(NLGX)                                        
       INTEGER LOCAT(NLGX), IVAL(NLGX), LOCFST(NLGX), NMAX(NLGX)         
-                                                                        
 C                                                                                                                                   
       COMMON/ICOM/IBUF(8),IDAT(IJB)                                     
                                                                         
@@ -340,15 +353,8 @@ C
       DATA MAXX,NPGG/IJB,+1/                                            
       DATA RLIM /1.E-8/                                                 
 C---------------------------------------------------------------------                                                              
-C                                                                                                                                   
-c$$$C     * INITIALIZE "SICMO" ARRAY PASSED TO CLMMOD TO ZERO                                                                           
-c$$$                                                                        
-c$$$      DO I =1,NLOMAX*NM                                                 
-c$$$       SICMO(I)=0.0                                                     
-c$$$      ENDDO                                                             
-                                                                        
       NFF=10                                                             
-      CALL JCLPNT(NFF,99,88,77,66,55,44,1,2,5,6)                                
+      CALL JCLPNT(NFF,99,88,77,66,55,44,33,1,2,5,6)                                
                                                                         
       REWIND 2                                                          
       INTERP=1                             
@@ -389,15 +395,17 @@ C     * DEFINE LONGITUDE VECTOR FOR GAUSSIAN GRID.
                                                                         
       NDAY=0                                                            
 C                                                                                                                                   
-C     * READ-IN THE STANDARD LAND MASK ON THE MODEL GAUSSIAN GRID.                                                                  
-C     * IN CASE IT CONTAINS INFORMATION ON LAKES (GC=+2) AND IS PACKED,                                                             
-C     * PROCESS THE FIELD TO GET ONLY VALUES OF (-1/0) FOR (LAND/NOLAND)                                                            
-C     * BEFORE PROCESSING FURTHER.                                                                                                  
-C     * THIS PROGRAM ALSO SUPPORTS THE NEW NEMO FRACTIONAL WATER AS INPUT.
+C     * READ-IN THE NEMO FRACTIONAL WATER ON THE MODEL GAUSSIAN GRID.                                                                  
 C                                                                                                                                   
-      CALL GETFLD2(88,FWAT,-1,-1,-1,-1,IBUF,MAXX,OK)                  
-      IF(.NOT.OK) CALL                                XIT('INITG14',-1)   
+      CALL GETFLD2(88,MASK,-1,-1,-1,-1,IBUF,MAXX,OK)                  
+      IF(.NOT.OK) CALL                                XIT('INITG14',-2)   
       WRITE(6,6025) IBUF                                                
+C
+      IF(IBUF(3).EQ.NC4TO8("SRCF")) THEN
+        IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL XIT('INITG14',-3) 
+      ELSE
+        CALL                                          XIT('INITG14',-4)
+      ENDIF      
 C---------------------------------------------------------------------
 C     * GET HIGH-RES GLC2000 LAND MASK (-1./0.) INTO ARRAY "HRMASK", FOR USE                                                        
 C     * IN PROCESSING SUBSEQUENT FIELDS.                                                                                            
@@ -410,6 +418,22 @@ C
       NLAT=IBUF(6)                                                      
       LLL=NLG*NLAT    
 C---------------------------------------------------------------------                                                              
+C
+C     * RENAME MASK TO FWAT, SINCE MASK WILL BE SUBSEQUENTLY
+C     * REDEFINED. VALUES VERY CLOSE TO UNITY OR ZERO ARE SET TO THESE
+C     * TO AVOID SMALL LAND OR WATER FRACTIONS BEING DONE IN THE MODEL.
+C
+      FLIMIT=0.01
+      DO I=1,LGG
+        IF(MASK(I).GE.(1.-FLIMIT)) THEN
+          FWAT(I)=1.
+        ELSE IF(MASK(I).LE.FLIMIT) THEN
+          FWAT(I)=0.
+        ELSE
+          FWAT(I)=MASK(I)
+        ENDIF
+      ENDDO
+C
 C     * REMOVE INLAND LAKES IN HR MASK FIELD (TREATED AS WATER) FOR FURTHER
 C     * PROCESSING OF **LAND-ONLY** FIELDS.
 C
@@ -496,7 +520,20 @@ C
           BLAK(I)=0.
         ENDIF 
       ENDDO
-C-------------------------------------------------------------------
+C---------------------------------------------------------------------
+C     * OUTPUT THE OCEAN FRACTION FOR USE.
+C     * THIS IS NECESSARY BECAUSE IT LIKELY HAS BEEN REVISED FOR TOLERANCE
+C     * LIMITS.      
+C
+      IBUF(2)=0                                                         
+      IBUF(3)=NC4TO8("SRCF")                                            
+      IBUF(4)=1                                                         
+      IBUF(5)=ILG1
+      IBUF(6)=ILAT
+      IBUF(8)=1                                                         
+      CALL PUTFLD2(33,FWAT,IBUF,MAXX)                                    
+      WRITE(6,6026) IBUF                                                      
+C---------------------------------------------------------------------  
 C     * "FRACLMT" IS THE VALUE BELOW WHICH FRACTIONAL COVER IS IGNORED,                                                              
 C     * DUE TO PROBLEMS WITH MIS-MATCHED LAND/OCEAN HIGH-RES MASKS                                                                  
 C     * (IE AMIP BC AND IMPLICIT SOILS MASK).                                                                                       
@@ -529,37 +566,80 @@ C
       ENDDO                                                           
 C---------------------------------------------------------------------                                                              
 C     * CALCULATE FRACTION OF GLACIER.                                                                                              
-C     * FIRST CREATE FIELD OF {0.,1.} VALUES.                                                                                       
 C                                                                                                                                   
       CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("LICN"),1,            
      +                                         IBUF,MAXX,OK)            
       IF(.NOT.OK) CALL                              XIT('INITG14',-14)  
       IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-15)  
-      WRITE(6,6025) IBUF                                                
-C                                                                                                                                   
-      IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GICN,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+      WRITE(6,6025) IBUF
+c
+c     * initialize array for land grid points which are 
+c     * surrounded by water and which will be "turned into rock" are
+c     * initialized to be subsequently filled.
+c      
+      do i=1,lgg
+        mask_rock(i)=0.
+        zero_rock(i)=0.
+      enddo
+C
+C     * FIRST CALL TO HRTOLR5 HERE IS USED TO GET THE "MASK_ROCK"
+C     * ARRAY DEFINED, IF SUCH POINTS EXIST. A DUMMY VALUE FOR
+C     * "ROCK_SPVAL" IS USED.
+C
+      IOPTION=1
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(GICN,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1             LONM,LONP,LATM,LATP,                                 
      2             GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-16)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c     
+c     * impose rock values for land points which were turned to rock.
+c     * abort if there are other trouble points.            
+c      
+      if(nbadpts.gt.0)                              then
+        nbadrock=0
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          ij=(j-1)*ilg1+i
+          if(maskl(ij).eq.-1.) then
+            nbadrock=nbadrock+1
+            mask_rock(ij)=1.
+            gicn(ij)=0.
+            print *, '0land turned to rock: lon,lat = ',i,j
+          else
+            write(6,6030) i,j
+            CALL                                     XIT('INITG14',-16)  
+          endif
+        enddo
+        if(nbadrock.gt.0) print *,nbadrock, ' land pts turned to rock'
+      endif  
+c      
+c     * add in cyclic longitude. This would have been done in
+c     * hrtolr5 if it had completed successfully.
+c     * we need to do it here regardless if gll has changed (ie
+c     * nbadrock.gt.0).
+c
+      do j=1,ilat
+        jstart=(j-1)*ilg1+1
+        jend  = j*ilg1
+        gicn(jend)=gicn(jstart)
+        mask_rock(jend)=mask_rock(jstart)
+        zero_rock(jend)=zero_rock(jstart)
+      enddo
 C=====================================================================                                                              
 C     * SOIL COLOUR INDEX AND MASK.                                                                                                 
 C                                                                                                                                   
       CALL GETFLD2(-66,HRMASKS,NC4TO8("GRID"),1,NC4TO8("LNDM"),1,       
      +                                              IBUF,MAXX,OK)       
-      IF(.NOT.OK) CALL                              XIT('INITG14',-17)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-17)  
       WRITE(6,6025) IBUF                                                
       CALL GETFLD2(66, GLL,    NC4TO8("GRID"),1,NC4TO8("SOCI"),1,       
      +                                              IBUF,MAXX,OK)       
-      IF(.NOT.OK) CALL                              XIT('INITG14',-18)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-18)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
 C     * CONVERT TO USUAL MASK DEFINITION.                                                                                           
@@ -570,20 +650,27 @@ C
       DO I=1,LLLS                                                       
         HRMASKS(I)=-1.*HRMASKS(I)                                       
       ENDDO                                                             
-C                                                                                                                                   
+C
       IOPTION=3                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(SOCI,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(SOCI,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1             LONM,LONP,LATM,LATP,                                 
      2             GLL,HRMASKS,MLG,MLAT,IOPTION,ICHOICE,                
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c     * abort if there are other trouble points.      
+c
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
         CALL                                        XIT('INITG14',-19)  
-      ENDIF                                                             
+      endif
 C=====================================================================                                                              
 C     * FIELDS FOR IDAY:                                                                                                            
 C---------------------------------------------------------------------                                                              
@@ -592,8 +679,8 @@ C     * SEA-ICE CONCENTRATION (IDAY ONLY).
                                                                         
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("SICN"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-29)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-30)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-20)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-21)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO 256 I=1,LLL                                                    
@@ -603,17 +690,24 @@ C
 C                                                                                                                                   
       IOPTION=2                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKW,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GH,MASKW,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
 C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-31)  
-      ENDIF                                                             
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-22)  
+      endif
 C                                                                                                                                   
       DO 257 I=1,LGG                                                    
         GH(I) = MAX (MIN (GH(I), 1.0E0), 0.0E0)                         
@@ -629,8 +723,8 @@ C     * SEA-ICE MASS (IDAY ONLY).
                                                                         
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8(" SIC"),           
      +                                        1,IBUF,MAXX,OK)           
-      IF(.NOT.OK) CALL                              XIT('INITG14',-32)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-33)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-23)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-24)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO 258 I=1,LLL                                                    
@@ -640,17 +734,24 @@ C
 C                                                                                                                                   
       IOPTION=2                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKW,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GH,MASKW,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
 C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-34)  
-      ENDIF                                                             
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-25)  
+      endif
 C                                                                                                                                   
       DO 259 I=1,LGG                                                    
         GH(I) = MERGE(0.E0, MAX(0.E0,GH(I)), MASKW(I).EQ.-1.E0)         
@@ -665,8 +766,8 @@ C     * UNRESOLVED LAKE-ICE CONCENTRATION (IDAY ONLY).
                                                                         
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("SICN"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-35)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-36)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-26)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-27)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO I=1,LLL                                                    
@@ -675,17 +776,23 @@ C
 C                                                                                                                                   
       IOPTION=0                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKKU,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GH,MASKKU,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-37)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-28)  
+      endif
 C                                                                                                                                   
       DO I=1,LGG                                                    
         GH(I) = MAX (MIN (GH(I), 1.0E0), 0.0E0)                         
@@ -696,8 +803,8 @@ C     * UNRESOLVED LAKE-ICE MASS (IDAY ONLY).
 C                                                                        
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8(" SIC"),           
      +                                        1,IBUF,MAXX,OK)           
-      IF(.NOT.OK) CALL                              XIT('INITG14',-38)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-39)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-29)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-30)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO I=1,LLL                                                    
@@ -706,44 +813,56 @@ C
 C                                                                                                                                   
       IOPTION=0                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GL,MASKKU,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GL,MASKKU,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-40)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-31)  
+      endif
 C                                                                                                                                   
       DO I=1,LGG                                                    
         GL(I) = MERGE(0.E0, GL(I), MASKKU(I).EQ.-1.E0)                   
       ENDDO
 C                                                                                                                                   
-C     * LAKE TEMPERATURE (IDAY ONLY).                                                                                             
+C     * UNRESOLVED LAKE TEMPERATURE (IDAY ONLY).                                                                                             
 C     * ONLY USED FOR CONSISTENCY CHECK FOR {LICRN,LICR}, **NOT** OUTPUT!
 C                                                                                                                                   
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("  GT"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-41)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-42)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-32)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-33)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       IOPTION=0                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GWL,MASKKU,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GWL,MASKKU,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-43)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-34)  
+      endif
 C
       DO I=1,LGG                                                    
         GWL(I) = MERGE(0.E0, GWL(I), MASKKU(I).EQ.-1.E0)         
@@ -796,8 +915,8 @@ C     * RESOLVED LAKE-ICE CONCENTRATION (IDAY ONLY).
                                                                         
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("SICN"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-44)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-45)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-35)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-36)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO I=1,LLL                                                    
@@ -806,17 +925,23 @@ C
 C                                                                                                                                   
       IOPTION=0                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKKR,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GH,MASKKR,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-46)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-37)  
+      endif
 C                                                                                                                                   
       DO I=1,LGG                                                    
         GH(I) = MAX (MIN (GH(I), 1.0E0), 0.0E0)                         
@@ -827,8 +952,8 @@ C     * RESOLVED LAKE-ICE MASS (IDAY ONLY).
 C                                                                        
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8(" SIC"),           
      +                                        1,IBUF,MAXX,OK)           
-      IF(.NOT.OK) CALL                              XIT('INITG14',-47)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-48)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-38)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-39)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO I=1,LLL                                                    
@@ -837,44 +962,56 @@ C
 C                                                                                                                                   
       IOPTION=0                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GL,MASKKR,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GL,MASKKR,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-49)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-40)  
+      endif
 C                                                                                                                                   
       DO I=1,LGG                                                    
         GL(I) = MERGE(0.E0, GL(I), MASKKR(I).EQ.-1.E0)                   
       ENDDO
 C                                                                                                                                   
-C     * LAKE TEMPERATURE (IDAY ONLY).                                                                                             
+C     * RESOLVED LAKE TEMPERATURE (IDAY ONLY).                                                                                             
 C     * ONLY USED FOR CONSISTENCY CHECK FOR {LICRN,LICR}, **NOT** OUTPUT!
 C                                                                                                                                   
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("  GT"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-50)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-51)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-41)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-42)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       IOPTION=0                                                         
       ICHOICE=1                                                         
-      CALL HRTOLR4(GWL,MASKKR,ILG1,ILAT,DLON,DLAT,ILG,                    
+      CALL HRTOLR5(GWL,MASKKR,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,ZERO_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-52)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-43)  
+      endif
 C
       DO I=1,LGG                                                    
         GWL(I) = MERGE(0.E0, GWL(I), MASKKR(I).EQ.-1.E0)         
@@ -927,23 +1064,30 @@ C     * GROUND TEMPERATURE (IDAY ONLY).
 C                                                                                                                                   
       CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("  GT"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-53)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-54)  
-      WRITE(6,6025) IBUF                                                
+      IF(.NOT.OK) CALL                              XIT('INITG14',-44)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-45)  
+      WRITE(6,6025) IBUF
 C                                                                                                                                   
       IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
+      ICHOICE=1
+      ROCK_SPVAL=273.16
+      CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-55)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                        XIT('INITG14',-46)  
+      endif
 C                                                                                                                                   
       CALL SETLAB(IBUF,NC4TO8("GRID"),IDAY,NC4TO8("  GT"),1,            
      +                                     ILG1,ILAT,0,NPGG)            
@@ -956,27 +1100,34 @@ C     * IDAY ONLY.
                                                                         
       CALL GETFLD2(-1,GLL,NC4TO8("GRID"),IDAY,NC4TO8(" SNO"),1,         
      +                                            IBUF,MAXX,OK)         
-      IF(.NOT.OK) CALL                              XIT('INITG14',-56)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-57)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-47)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-48)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO 261 I=1,LLL                                                    
         GLL(I)=MAX(0.0E0,GLL(I))                                        
-  261 CONTINUE                                                          
+ 261  CONTINUE
 C                                                                                                                                   
       IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-58)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-49)  
+      endif
 C                                                                                                                                   
       DO 262 I=1,LGG                                                    
         GH(I)=MAX(0.0E0,GH(I))                                          
@@ -995,73 +1146,94 @@ C
       DO 269 L=1,IGND                                                   
           CALL GETFLD2(-1,GHR,NC4TO8("GRID"),IDAY,NC4TO8("TBAR"),       
      +                                            L,IBUF,MAXX,OK)       
-          IF(.NOT.OK) CALL                           XIT('INITG14',-59)  
-          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-60) 
-          WRITE(6,6025) IBUF                                            
+          IF(.NOT.OK) CALL                           XIT('INITG14',-50)  
+          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-51) 
+          WRITE(6,6025) IBUF
 C                                                                                                                                   
           IOPTION=1                                                     
-          ICHOICE=1                                                     
-          CALL HRTOLR4(GT,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                
+          ICHOICE=1
+          ROCK_SPVAL=273.16
+          CALL HRTOLR5(GT,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                
      1                 LONM,LONP,LATM,LATP,                             
      2                 GHR,HRMASK,NLG,NLAT,IOPTION,ICHOICE,             
-     3                 OK,LONBAD,LATBAD,                                
+     3                 OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                
      4                 GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,   
-     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)       
-C                                                                                                                                   
-          IF(.NOT.OK)THEN                                               
-            WRITE(6,6030) LONBAD,LATBAD                                 
-            CALL                                     XIT('INITG14',-61)  
-          ENDIF                                                         
+     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)       
+c
+c         * abort if there are other trouble points.      
+c          
+          if(.not.ok)                     then
+            do n=1,nbadpts
+              i=lonb(n)
+              j=latb(n)
+              write(6,6030) i,j
+            enddo  
+            CALL                                     XIT('INITG14',-52)  
+          endif
 C                                                                                                                                   
           CALL GETFLD2(-1,GWH,NC4TO8("GRID"),IDAY,NC4TO8("THLQ"),       
      +                                            L,IBUF,MAXX,OK)       
-          IF(.NOT.OK) CALL                           XIT('INITG14',-62)  
-          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-63) 
+          IF(.NOT.OK) CALL                           XIT('INITG14',-53)  
+          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-54) 
           WRITE(6,6025) IBUF                                            
 C                                                                                                                                   
           DO 266 I=1,LLL                                                
             GWH(I)=MAX(0.0E0,GWH(I))                                    
             IF(HRMASK(I).NE.-1.E0) GWH(I)=0.E0                          
-  266     CONTINUE                                                      
+ 266      CONTINUE
 C                                                                                                                                   
           IOPTION=1                                                     
-          ICHOICE=1                                                     
-          CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                
+          ICHOICE=1
+          ROCK_SPVAL=0.
+          CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                
      1                 LONM,LONP,LATM,LATP,                             
      2                 GWH,HRMASK,NLG,NLAT,IOPTION,ICHOICE,             
-     3                 OK,LONBAD,LATBAD,                                
+     3                 OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                
      4                 GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,   
-     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)       
-C                                                                                                                                   
-          IF(.NOT.OK)THEN                                               
-            WRITE(6,6030) LONBAD,LATBAD                                 
-            CALL                                     XIT('INITG14',-64)  
-          ENDIF                                                         
+     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)       
+c
+c         * abort if there are other trouble points.      
+c
+          if(.not.ok)                     then
+            do n=1,nbadpts
+              i=lonb(n)
+              j=latb(n)
+              write(6,6030) i,j
+            enddo  
+            CALL                                     XIT('INITG14',-55)  
+          endif
 C                                                                                                                                   
           CALL GETFLD2(-1,GWA,NC4TO8("GRID"),IDAY,NC4TO8("THIC"),       
      +                                            L,IBUF,MAXX,OK)       
-          IF(.NOT.OK) CALL                           XIT('INITG14',-65)  
-          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-66) 
+          IF(.NOT.OK) CALL                           XIT('INITG14',-56)  
+          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-57) 
           WRITE(6,6025) IBUF                                            
 C                                                                                                                                   
           DO 267 I=1,LLL                                                
             GWA(I)=MAX(0.0E0,GWA(I))                                    
             IF(HRMASK(I).NE.-1.E0) GWA(I)=0.E0                          
-  267     CONTINUE                                                      
+ 267      CONTINUE
 C                                                                                                                                   
           IOPTION=1                                                     
-          ICHOICE=1                                                     
-          CALL HRTOLR4(GL,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                
+          ICHOICE=1
+          ROCK_SPVAL=0.
+          CALL HRTOLR5(GL,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                
      1                 LONM,LONP,LATM,LATP,                             
      2                 GWA,HRMASK,NLG,NLAT,IOPTION,ICHOICE,             
-     3                 OK,LONBAD,LATBAD,                                
+     3                 OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                
      4                 GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,   
-     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)       
-C                                                                                                                                   
-          IF(.NOT.OK)THEN                                               
-            WRITE(6,6030) LONBAD,LATBAD                                 
-            CALL                                     XIT('INITG14',-67)  
-          ENDIF                                                         
+     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)       
+c
+c         * abort if there are other trouble points.
+c          
+          if(.not.ok)                     then
+            do n=1,nbadpts
+              i=lonb(n)
+              j=latb(n)
+              write(6,6030) i,j
+            enddo  
+            CALL                                    XIT('INITG14',-58)  
+          endif
 C                                                                                                                                   
           THLMIN=0.04E0                                                 
           DO 268 I=1,LGG                                                
@@ -1069,7 +1241,8 @@ C
                 GT(I)=0.E0                                              
                 GH(I)=0.E0                                              
                 GL(I)=0.E0                                              
-              ELSE                                                      
+             ELSE
+                GT(I)=MAX(GT(I),273.16)
                 GH(I)=MAX(GH(I),THLMIN)                                 
                 GL(I)=MAX(GL(I),THLMIN)                                 
               ENDIF                                                     
@@ -1099,8 +1272,8 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
                                                                         
       CALL GETFLD2(-77,GH,NC4TO8("GRID"),0,NC4TO8("  SD"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-68)  
-      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT)  CALL XIT('INITG14',-69)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-59)  
+      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT)  CALL XIT('INITG14',-60)  
       WRITE(6,6025) IBUF                                                
       CALL SETLAB(IBUF,NC4TO8("GRID"),0,NC4TO8("  SD"),1,               
      +                                  ILG1,ILAT,0,NPGG)               
@@ -1109,7 +1282,7 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
                                                                         
       CALL GETFLD2(-77,GH,NC4TO8("GRID"),0,NC4TO8(" GAM"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-70)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-61)  
       WRITE(6,6025) IBUF                                                
       CALL SETLAB(IBUF,NC4TO8("GRID"),0,NC4TO8(" GAM"),1,               
      +                                  ILG1,ILAT,0,NPGG)               
@@ -1118,8 +1291,8 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
                                                                         
       CALL GETFLD2(-77,GH,NC4TO8("GRID"),0,NC4TO8(" PSI"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-71)  
-      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-72)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-62)  
+      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-63)  
       WRITE(6,6025) IBUF                                                
       CALL SETLAB(IBUF,NC4TO8("GRID"),0,NC4TO8(" PSI"),1,               
      +                                  ILG1,ILAT,0,NPGG)               
@@ -1128,8 +1301,8 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
                                                                         
       CALL GETFLD2(-77,GH,NC4TO8("GRID"),0,NC4TO8("ALPH"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-73)  
-      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-74)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-64)  
+      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-65)  
       WRITE(6,6025) IBUF                                                
       CALL SETLAB(IBUF,NC4TO8("GRID"),0,NC4TO8("ALPH"),1,               
      +                                  ILG1,ILAT,0,NPGG)               
@@ -1138,8 +1311,8 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
                                                                         
       CALL GETFLD2(-77,GH,NC4TO8("GRID"),0,NC4TO8("DELT"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-75)  
-      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-76)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-66)  
+      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-67)  
       WRITE(6,6025) IBUF                                                
       CALL SETLAB(IBUF,NC4TO8("GRID"),0,NC4TO8("DELT"),1,               
      +                                  ILG1,ILAT,0,NPGG)               
@@ -1148,8 +1321,8 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
                                                                         
       CALL GETFLD2(-77,GH,NC4TO8("GRID"),0,NC4TO8("SIGX"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-77)  
-      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-78)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-68)  
+      IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL  XIT('INITG14',-69)  
       WRITE(6,6025) IBUF                                                
       CALL SETLAB(IBUF,NC4TO8("GRID"),0,NC4TO8("SIGX"),1,               
      +                                  ILG1,ILAT,0,NPGG)               
@@ -1158,7 +1331,7 @@ C     * JUST READ IN PARAMETERS FOR SUB-GRID TOPOG DIRECTLY
 C---------------------------------------------------------------------                                                              
 C     * CREATE A HIGH-RES MASK OF DISCRETE-VALUED FLAGS (-4=GLACIER,                                                                
 C     * -3=ROCK, -2=ORGANIC, -1=WATER, OTHERWISE ZERO) FROM DATA IN                                                                 
-C     * HIGH-RES SANDINESS FIELD (STORE IN "GWA") AND USER HRTOLR4 TO PRODUCE                                                       
+C     * HIGH-RES SANDINESS FIELD (STORE IN "GWA") AND USER HRTOLR5 TO PRODUCE                                                       
 C     * THE RESULTING LOW-RES DISCRETE-VALUED FIELD ("GL") WHICH IS                                                                 
 C     * SUBSEQUENTLY INSERTED BACK INTO THE AREA-AVERAGED SAND/CLAY.                                                                
 C******************************************************************                                                                 
@@ -1177,8 +1350,8 @@ C
       CALL GETFLD2(-1,GWA,NC4TO8("GRID"),0,NC4TO8("SAND"),1,            
      +                                         IBUF,MAXX,OK)            
       WRITE(6,6025) IBUF                                                
-      IF(.NOT.OK) CALL                               XIT('INITG14',-79)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT)  CALL  XIT('INITG14',-80)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-70)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT)  CALL  XIT('INITG14',-71)  
 C                                                                                                                                   
       DO 555 I=1,LLL                                                    
         GWA(I)=MIN(GWA(I),0.E0)                                         
@@ -1194,38 +1367,28 @@ C ************************************************************
            GHR(I)=-1.E0                                                 
         ENDIF                                                           
   555 CONTINUE 
-      if(imask.ne.0)                                       then   
-c
-c       * initialize lat/lon identification arrays for trouble points.
-c
-        do i=1,lgg
-          lonb(i)=0
-          latb(i)=0
-        enddo
-      endif
 C                                                                                                                                   
       IOPTION=1                                                         
-      ICHOICE=0                                                         
-      CALL HRTOLR4(GL,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
+      ICHOICE=0
+      ROCK_SPVAL=-3.
+      CALL HRTOLR5(GL,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GWA,GHR,NLG,NLAT,IOPTION,ICHOICE,                    
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        if(imask.ne.0)                                     then
-          nbadpts=0
-          do ij=1,lgg
-            if(lonb(ij).ne.0 .and. latb(ij).ne.0) then
-              nbadpts=nbadpts+1
-            else if ( (lonb(ij).ne.0 .and. latb(ij).eq.0) .or.
-     1                (lonb(ij).eq.0 .and. latb(ij).ne.0) ) then
-              print *, '0ij,lonb,latb = ',ij,lonb(ij),latb(ij)
-              call xit('initg14',-64)
-            endif
-          enddo
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
 c
+c     * abort if there are other trouble points.
+c      
+c     if(.not.ok)                     then
+c       do n=1,nbadpts
+c         i=lonb(n)
+c         j=latb(n)
+c         write(6,6030) i,j
+c       enddo  
+c       CALL                                      XIT('INITG14',-19)  
+c     endif
+      if(.not.ok)                     then
           do n=1,nbadpts
             i=lonb(n)
             j=latb(n)
@@ -1239,20 +1402,16 @@ c
             endif
           enddo
 c
-c         * add in cyclic longitude, which would have been done in
-c         * hrtolr4 if it had completed successfully.
-c
+c         * add in cyclic longitude, which would have been done in                                                                                                  
+c         * hrtolr4 if it had completed successfully.                                                                                                                
+c                                                                                                                                                                       
           do j=1,ilat
             jstart=(j-1)*ilg1+1
             jend  = j*ilg1
             gl(jend)=gl(jstart)
-          enddo
-        else  
-          WRITE(6,6030) LONBAD,LATBAD                                   
-          CALL                                       XIT('INITG14',-81)  
-        endif
-      ENDIF                                                             
-C                                                                                                                                   
+         enddo
+      endif         
+C                                                                                                                                  
 C     * THIS IS NEW: SET GL=-4. IF GICN>0.4. ALSO, IF GICN SAYS                                                                     
 C     * IT IS NON-GLACIER BUT THE OLD GLACIER MASK FROM THE SAND                                                                    
 C     * FIELD SAYS IT IS, WE SET THESE POINTS TO ROCK (GL=-3.).                                                                     
@@ -1281,9 +1440,9 @@ C     * WE ENSURE LOOP 558 DOES NOT VECTORIZE, BECAUSE THE
 C     * COMPILER HAS PROBLEMS WITH RANGE OF "DLAT"'                                                                                 
 C                                                                                                                                   
 *vdir novector                                                          
-      DO 558 I=1,LGG                                                    
-        IF(MASKL(I).EQ.0.E0) GL(I)=-1.E0                                
-        IF(GICN(I).GE.0.4)   GL(I)=-4.E0                                
+      DO 558 I=1,LGG
+        IF(MASKL(I).EQ.0.E0) GL(I)=-1.E0
+        IF(GICN(I).GE.0.4)   GL(I)=-4.E0         
         LAT=(I-1)/ILG1+1                                                
         LON=I-(LAT-1)*ILG1                                              
         IF(GL(I).EQ.-4. .AND. GICN(I).LT.0.4) THEN                      
@@ -1320,8 +1479,8 @@ C     * TO RE-SET CONSISTENT ROCK FLAG (-3) USED IN MODEL.
                                                                         
       CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("DPTH"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                               XIT('INITG14',-82)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL   XIT('INITG14',-83)  
+      IF(.NOT.OK) CALL                               XIT('INITG14',-72)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL   XIT('INITG14',-73)  
       WRITE(6,6025) IBUF                                                
 C                                                                                                                                   
       DO 560 I=1,LLL                                                    
@@ -1332,122 +1491,95 @@ C
           GWH(I)=1.E0                                                   
         ENDIF                                                           
   560 CONTINUE 
-      if(imask.ne.0)                                       then                                                         
-c
-c       * initialize lat/lon identification arrays for trouble points.
-c
-        do i=1,lgg
-          lonb(i)=0
-          latb(i)=0
-        enddo
-      endif
 C
       IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GH,GLR,ILG1,ILAT,DLON,DLAT,ILG,                      
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(GH,GLR,ILG1,ILAT,DLON,DLAT,ILG,                      
      1             LONM,LONP,LATM,LATP,                                 
      2             GLL,GHR,NLG,NLAT,IOPTION,ICHOICE,                    
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        if(imask.ne.0)                                     then
-          nbadpts=0
-          do ij=1,lgg
-            if(lonb(ij).ne.0 .and. latb(ij).ne.0) then
-              nbadpts=nbadpts+1
-            else if ( (lonb(ij).ne.0 .and. latb(ij).eq.0) .or.
-     1                (lonb(ij).eq.0 .and. latb(ij).ne.0) ) then
-              print *, '0ij,lonb,latb = ',ij,lonb(ij),latb(ij)
-              call xit('initg14',-67)
-            endif
-          enddo
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
 c
-          do n=1,nbadpts
-            i=lonb(n)
-            j=latb(n)
-            ij=(j-1)*ilg1+i
-            if(gicn(ij).gt.0.4) then
-             gh(ij)=-4.
-            else if(maskl(ij).eq.0.) then
-             gh(ij)=0.
-            else
-             gh(ij)=1.00
-            endif
-          enddo
-c
-c         * add in cyclic longitude, which would have been done in
-c         * hrtolr4 if it had completed successfully.
-c
-          do j=1,ilat
-            jstart=(j-1)*ilg1+1
-            jend  = j*ilg1
-            gh(jend)=gh(jstart)
-          enddo
-        else  
-          WRITE(6,6030) LONBAD,LATBAD                                   
-          CALL                                       XIT('INITG14',-84)  
-        endif
-      ENDIF    
-      if(imask.ne.0)                                       then                                                         
-c
-c       * initialize lat/lon identification arrays for trouble points.
-c
-        do i=1,lgg
-          lonb(i)=0
-          latb(i)=0
+c     * abort if there are other trouble points.
+c      
+c     if(.not.ok)                     then
+c       do n=1,nbadpts
+c         i=lonb(n)
+c         j=latb(n)
+c         write(6,6030) i,j
+c       enddo  
+c       CALL                                         XIT('INITG14',-74)  
+c     endif
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          ij=(j-1)*ilg1+i
+          if(gicn(ij).gt.0.4) then
+            gh(ij)=-4.
+          else if(maskl(ij).eq.0.) then
+            gh(ij)=0.
+          else
+            gh(ij)=0.
+          endif
         enddo
-      endif
+c
+c       * add in cyclic longitude, which would have been done in
+c       * hrtolr4 if it had completed successfully.                                                                                                                
+c                                                                                                                                                                       
+        do j=1,ilat
+          jstart=(j-1)*ilg1+1
+          jend  = j*ilg1
+          gh(jend)=gh(jstart)
+        enddo
+      endif  
 C
       IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GWL,GLR,ILG1,ILAT,DLON,DLAT,ILG,                     
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(GWL,GLR,ILG1,ILAT,DLON,DLAT,ILG,                     
      1             LONM,LONP,LATM,LATP,                                 
      2             GWH,GHR,NLG,NLAT,IOPTION,ICHOICE,                    
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        if(imask.ne.0)                                     then
-          nbadpts=0
-          do ij=1,lgg
-            if(lonb(ij).ne.0 .and. latb(ij).ne.0) then
-              nbadpts=nbadpts+1
-            else if ( (lonb(ij).ne.0 .and. latb(ij).eq.0) .or.
-     1                (lonb(ij).eq.0 .and. latb(ij).ne.0) ) then
-              print *, '0ij,lonb,latb = ',ij,lonb(ij),latb(ij)
-              call xit('initg14',-68)
-            endif
-          enddo
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
 c
-          do n=1,nbadpts
-            i=lonb(n)
-            j=latb(n)
-            ij=(j-1)*ilg1+i
-            if(gicn(ij).gt.0.4) then
-             gwl(ij)=-4.
-            else if(maskl(ij).eq.0.) then
-             gwl(ij)=0.
-            else
-             gwl(ij)=0.
-            endif
-          enddo
+c     * abort if there are other trouble points.      
 c
-c         * add in cyclic longitude, which would have been done in
-c         * hrtolr4 if it had completed successfully.
+c     if(.not.ok)                     then
+c       do n=1,nbadpts
+c         i=lonb(n)
+c         j=latb(n)
+c         write(6,6030) i,j
+c       enddo  
+c       CALL                                         XIT('INITG14',-75)  
+c     endif
+      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          ij=(j-1)*ilg1+i
+          if(gicn(ij).gt.0.4) then
+            gwl(ij)=-4.
+          else if(maskl(ij).eq.0.) then
+            gwl(ij)=0.
+          else
+            gwl(ij)=0.
+          endif
+        enddo
 c
-          do j=1,ilat
-            jstart=(j-1)*ilg1+1
-            jend  = j*ilg1
-            gwl(jend)=gwl(jstart)
-          enddo
-        else  
-          WRITE(6,6030) LONBAD,LATBAD                                   
-          CALL                                       XIT('INITG14',-85)  
-        endif
-      ENDIF                                                             
+c       * add in cyclic longitude, which would have been done in                                                                                                  
+c       * hrtolr4 if it had completed successfully.                                                                                                                
+c                                                                                                                                                                       
+        do j=1,ilat
+          jstart=(j-1)*ilg1+1
+          jend  = j*ilg1
+          gwl(jend)=gwl(jstart)
+        enddo
+      endif 
 C                                                                                                                                   
       DO 570 I=1,LGG                                                    
         IF(GL(I).LT.0.E0) THEN                                          
@@ -1521,82 +1653,69 @@ C
 C                                                                                                                                   
 C         * FIRST AREA-AVERAGE THE SOIL DEPTH FOR THE LAYER.                                                                        
 C
-          if(imask.ne.0)                                       then
-c
-c           * initialize lat/lon identification arrays for trouble points.
-c
-            do i=1,lgg
-              lonb(i)=0
-              latb(i)=0
-            enddo
-          endif
 C                                                                                                                                   
           IOPTION=1                                                     
-          ICHOICE=1                                                     
-          CALL HRTOLR4(GT,GLR,ILG1,ILAT,DLON,DLAT,ILG,                  
+          ICHOICE=1
+          ROCK_SPVAL=0.
+          CALL HRTOLR5(GT,GLR,ILG1,ILAT,DLON,DLAT,ILG,                  
      1                 LONM,LONP,LATM,LATP,                             
      2                 DLAY(1,K),GHR,NLG,NLAT,IOPTION,ICHOICE,          
-     3                 OK,LONBAD,LATBAD,                                
+     3                 OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                
      4                 GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,   
-     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)       
-C                                                                                                                                   
-          IF(.NOT.OK) THEN                                              
-            if(imask.ne.0)                                     then
-              nbadpts=0
-              do ij=1,lgg
-                if(lonb(ij).ne.0 .and. latb(ij).ne.0) then
-                  nbadpts=nbadpts+1
-                else if ( (lonb(ij).ne.0 .and. latb(ij).eq.0) .or.
-     1                    (lonb(ij).eq.0 .and. latb(ij).ne.0) ) then
-                  print *, '0ij,lonb,latb = ',ij,lonb(ij),latb(ij)
-                  call xit('initg14',-69)
-                endif
-              enddo
+     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)       
 c
-              do n=1,nbadpts
-                i=lonb(n)
-                j=latb(n)
-                ij=(j-1)*ilg1+i
-                if(gicn(ij).gt.0.4) then
-                 gt(ij)=0.
-                else if(maskl(ij).eq.0.) then
-                 gt(ij)=0.
+c         * abort if there are other trouble points.
+c
+c         if(.not.ok)                     then
+c           do n=1,nbadpts
+c             i=lonb(n)
+c             j=latb(n)
+c             write(6,6030) i,j
+c           enddo  
+c           CALL                                     XIT('INITG14',-76)  
+c         endif
+c
+          if(.not.ok)                     then
+            do n=1,nbadpts
+              i=lonb(n)
+              j=latb(n)
+              ij=(j-1)*ilg1+i
+              if(gicn(ij).gt.0.4) then
+                gt(ij)=-4.
+              else if(maskl(ij).eq.0.) then
+                gt(ij)=0.
+              else
+                if(k.eq.1) then
+                  gt(ij)=0.10
+                else if(k.eq.2) then
+                  gt(ij)=0.25
                 else
-                 if(k.eq.1) then
-                   gt(ij)=0.10
-                 else if(k.eq.2) then
-                   gt(ij)=0.25
-                 else
-                   gt(ij)=0.65
-                 endif
+                  gt(ij)=0.65
                 endif
-              enddo
+              endif
+            enddo
 c
-c             * add in cyclic longitude, which would have been done in
-c             * hrtolr4 if it had completed successfully.
-c
-              do j=1,ilat
-                jstart=(j-1)*ilg1+1
-                jend  = j*ilg1
-                gt(jend)=gt(jstart)
-              enddo
-            else  
-              WRITE(6,6030) LONBAD,LATBAD                                   
-              CALL                                   XIT('INITG14',-86)  
-            endif
-          ENDIF                                                         
+c           * add in cyclic longitude, which would have been done in                                                                                                  
+c           * hrtolr4 if it had completed successfully.                                                                                                                
+c                                                                                                                                                                       
+            do j=1,ilat
+              jstart=(j-1)*ilg1+1
+              jend  = j*ilg1
+              gt(jend)=gt(jstart)
+            enddo
+          endif          
 C                                                                                                                                   
 C         * FIRST GET HIGH-RES FIELDS.                                                                                              
 C                                                                                                                                   
           CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("SAND"),K,        
      +                                             IBUF,MAXX,OK)        
-          IF(.NOT.OK) CALL                           XIT('INITG14',-87)  
-          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-88)  
+          IF(.NOT.OK) CALL                           XIT('INITG14',-74)  
+          IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL XIT('INITG14',-75)  
           WRITE(6,6025) IBUF                                            
                                                                         
           CALL GETFLD2(-1,GWH,NC4TO8("GRID"),0,NC4TO8("CLAY"),K,        
      +                                             IBUF,MAXX,OK)        
-          IF(.NOT.OK) CALL                           XIT('INITG14',-89)  
+          IF(.NOT.OK) CALL                           XIT('INITG14',-76)  
           WRITE(6,6025) IBUF                                            
 C                                                                                                                                   
 C         * MULTIPLY THE ABOVE FIELDS BY THE HIGH-RES DEPTH TO BE                                                                   
@@ -1611,135 +1730,107 @@ C
 C                                                                                                                                   
 C         * DO THE AREA-AVERAGING.                                                                                                  
 C
-          if(imask.ne.0)                                       then
-c
-c           * initialize lat/lon identification arrays for trouble points.
-c
-            do i=1,lgg
-              lonb(i)=0
-              latb(i)=0
-            enddo
-          endif
-C                                                                                                                                   
           IOPTION=1                                                     
-          ICHOICE=1                                                     
-          CALL HRTOLR4(GH,GLR,ILG1,ILAT,DLON,DLAT,ILG,                  
+          ICHOICE=1
+          ROCK_SPVAL=0.
+          CALL HRTOLR5(GH,GLR,ILG1,ILAT,DLON,DLAT,ILG,                  
      1                 LONM,LONP,LATM,LATP,                             
      2                 GLL,GHR,NLG,NLAT,IOPTION,ICHOICE,                
-     3                 OK,LONBAD,LATBAD,                                
+     3                 OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                
      4                 GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,   
-     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)       
-C                                                                                                                                   
-          IF(.NOT.OK)THEN                                               
-            if(imask.ne.0)                                     then
-              nbadpts=0
-              do ij=1,lgg
-                if(lonb(ij).ne.0 .and. latb(ij).ne.0) then
-                  nbadpts=nbadpts+1
-                else if ( (lonb(ij).ne.0 .and. latb(ij).eq.0) .or.
-     1                    (lonb(ij).eq.0 .and. latb(ij).ne.0) ) then
-                  print *, '0ij,lonb,latb = ',ij,lonb(ij),latb(ij)
-                  call xit('initg14',-73)
-                endif
-              enddo
+     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c          
+c         * use default if there are other trouble points.
 c
-              do n=1,nbadpts
-                i=lonb(n)
-                j=latb(n)
-                ij=(j-1)*ilg1+i
-                if(gicn(ij).gt.0.4) then
-                 gh(ij)=-4.
-                else if(maskl(ij).eq.0.) then
-                 gh(ij)=0.
+c         if(.not.ok)                     then
+c           do n=1,nbadpts
+c             i=lonb(n)
+c             j=latb(n)
+c             write(6,6030) i,j
+c           enddo  
+c           CALL                                     XIT('INITG14',-76)  
+c         endif
+c
+          if(.not.ok)                     then
+            do n=1,nbadpts
+              i=lonb(n)
+              j=latb(n)
+              ij=(j-1)*ilg1+i
+              if(gicn(ij).gt.0.4) then
+                gh(ij)=-4.
+              else if(maskl(ij).eq.0.) then
+                gh(ij)=0.
+              else
+                if(k.eq.1) then
+                  gh(ij)=0.5*0.10
+                else if(k.eq.2) then
+                  gh(ij)=0.5*0.25
                 else
-                 if(k.eq.1) then
-                   gh(ij)=0.5*0.10
-                 else if(k.eq.2) then
-                   gh(ij)=0.5*0.25
-                 else
-                   gh(ij)=0.5*0.65
-                 endif
+                  gh(ij)=0.5*0.65
                 endif
-              enddo
-c
-c             * add in cyclic longitude, which would have been done in
-c             * hrtolr4 if it had completed successfully.
-c
-              do j=1,ilat
-                jstart=(j-1)*ilg1+1
-                jend  = j*ilg1
-                gh(jend)=gh(jstart)
-              enddo
-            else  
-              WRITE(6,6030) LONBAD,LATBAD                                   
-              CALL                                   XIT('INITG14',-91)  
-            endif
-          ENDIF                                                         
-C
-          if(imask.ne.0)                                       then
-c
-c           * initialize lat/lon identification arrays for trouble points.
-c
-            do i=1,lgg
-              lonb(i)=0
-              latb(i)=0
+              endif
             enddo
-          endif
-C                                                                                                                                   
+c
+c           * add in cyclic longitude, which would have been done in                                                                                                  
+c           * hrtolr4 if it had completed successfully.                                                                                                                
+c                                                                                                                                                                       
+            do j=1,ilat
+              jstart=(j-1)*ilg1+1
+              jend  = j*ilg1
+              gh(jend)=gh(jstart)
+            enddo
+          endif          
+C
           IOPTION=1                                                     
-          ICHOICE=1                                                     
-          CALL HRTOLR4(GWL,GLR,ILG1,ILAT,DLON,DLAT,ILG,                 
+          ICHOICE=1
+          ROCK_SPVAL=0.
+          CALL HRTOLR5(GWL,GLR,ILG1,ILAT,DLON,DLAT,ILG,                 
      1                 LONM,LONP,LATM,LATP,                             
      2                 GWH,GHR,NLG,NLAT,IOPTION,ICHOICE,                
-     3                 OK,LONBAD,LATBAD,                                
+     3                 OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                
      4                 GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,   
-     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)       
-C                                                                                                                                   
-          IF(.NOT.OK)THEN                                               
-            if(imask.ne.0)                                     then
-              nbadpts=0
-              do ij=1,lgg
-                if(lonb(ij).ne.0 .and. latb(ij).ne.0) then
-                  nbadpts=nbadpts+1
-                else if ( (lonb(ij).ne.0 .and. latb(ij).eq.0) .or.
-     1                    (lonb(ij).eq.0 .and. latb(ij).ne.0) ) then
-                  print *, '0ij,lonb,latb = ',ij,lonb(ij),latb(ij)
-                  call xit('initg14',-74)
-                endif
-              enddo
+     5                 VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c          
+c         * use default if there are other trouble points.
 c
-              do n=1,nbadpts
-                i=lonb(n)
-                j=latb(n)
-                ij=(j-1)*ilg1+i
-                if(gicn(ij).gt.0.4) then
-                 gwl(ij)=-4.
-                else if(maskl(ij).eq.0.) then
-                 gwl(ij)=0.
+c         if(.not.ok)                     then
+c           do n=1,nbadpts
+c             i=lonb(n)
+c             j=latb(n)
+c             write(6,6030) i,j
+c           enddo  
+c           CALL                                     XIT('INITG14',-76)  
+c         endif
+c
+          if(.not.ok)                     then
+            do n=1,nbadpts
+              i=lonb(n)
+              j=latb(n)
+              ij=(j-1)*ilg1+i
+              if(gicn(ij).gt.0.4) then
+                gwl(ij)=-4.
+              else if(maskl(ij).eq.0.) then
+                gwl(ij)=-0.
+              else
+                if(k.eq.1) then
+                  gwl(ij)=0.5*0.10
+                else if(k.eq.2) then
+                  gwl(ij)=0.5*0.25
                 else
-                 if(k.eq.1) then
-                   gwl(ij)=0.5*0.10
-                 else if(k.eq.2) then
-                   gwl(ij)=0.5*0.25
-                 else
-                   gwl(ij)=0.5*0.65
-                 endif
+                  gwl(ij)=0.5*0.65
                 endif
-              enddo
-c
-c             * add in cyclic longitude, which would have been done in
-c             * hrtolr4 if it had completed successfully.
-c
-              do j=1,ilat
-                jstart=(j-1)*ilg1+1
-                jend  = j*ilg1
-                gwl(jend)=gwl(jstart)
-              enddo
-            else  
-              WRITE(6,6030) LONBAD,LATBAD                                   
-              CALL                                   XIT('INITG14',-92)  
-            endif
-          ENDIF                                                         
+              endif
+            enddo
+ 
+c           * add in cyclic longitude, which would have been done in                                                                                                  
+c           * hrtolr4 if it had completed successfully.                                                                                                                
+c                                                                                                                                                                       
+            do j=1,ilat
+              jstart=(j-1)*ilg1+1
+              jend  = j*ilg1
+              gwl(jend)=gwl(jstart)
+            enddo
+          endif          
 C                                                                                                                                   
 C         * DIVIDE THE ABOVE FIELDS BY THE AVERAGE LAYER DEPTH TO                                                                   
 C         * COMPLETE THE NORMALIZATION.                                                                                             
@@ -1823,23 +1914,30 @@ C       * ICE AND WITH GROUND COVER OVER OTHER NON-LAND POINTS.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("FCAN"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-93)  
-        IF(IBUF(5).NE.NLG .OR.IBUF(6).NE.NLAT) CALL  XIT('INITG14',-94)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-77)  
+        IF(IBUF(5).NE.NLG .OR.IBUF(6).NE.NLAT) CALL  XIT('INITG14',-78)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
         IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GWL,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                 
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GWL,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                 
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-          WRITE(6,6030) LONBAD,LATBAD                                   
-          CALL                                       XIT('INITG14',-95)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                       XIT('INITG14',-79)  
+        endif
 C                                                                                                                                   
 C       * SET CANOPY FRACTIONS TO ZERO OVER ROCK AND GLACIER, AS                                                                    
 C       * WELL AS OPEN WATER.                                                                                                       
@@ -1866,23 +1964,30 @@ C       * CALCULATION OVER CANOPY TYPES.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8(" AVW"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-96)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-97)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-80)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-81)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
         IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-98)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                      XIT('INITG14',-82)  
+        endif
 C                                                                                                                                   
         DO 735 I=1,LGG                                                  
             IF(GWL(I).GT.0.0E0) THEN                                    
@@ -1906,23 +2011,30 @@ C       * CALCULATION OVER CANOPY TYPES.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8(" AIW"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-99)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-82)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-83)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-84)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
         IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-83)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                       XIT('INITG14',-85)  
+        endif
 C                                                                                                                                   
         DO 740 I=1,LGG                                                  
           IF(GWL(I).GT.0.0E0) THEN                                      
@@ -1944,23 +2056,30 @@ C       * LN OF ROUGHNESS LENGTH OF EACH CANOPY TYPE.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("LNZ0"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-84)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-85)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-86)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-87)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
         IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-86)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c     
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                       XIT('INITG14',-88)  
+        endif
 C                                                                                                                                   
         DO 745 I=1,LGG                                                  
           IF(GWL(I).GT.0.0E0) THEN                                      
@@ -1987,23 +2106,30 @@ C       * MAXIMUM LEAF AREA INDEX OF EACH CANOPY TYPE.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("LAMX"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-87)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-88)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-89)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-90)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
         IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-89)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)         
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                       XIT('INITG14',-91)  
+        endif
 C                                                                                                                                   
         DO 750 I=1,LGG                                                  
           IF(GWL(I).GT.0.0E0) THEN                                      
@@ -2025,23 +2151,30 @@ C       * MINIMUM LEAF AREA INDEX OF EACH CANOPY TYPE.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("LAMN"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-90)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-91)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-92)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-93)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
-        IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        IOPTION=1
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-92)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                       XIT('INITG14',-94)  
+        endif      
 C                                                                                                                                   
         DO 755 I=1,LGG                                                  
           IF(GWL(I).GT.0.0E0) THEN                                      
@@ -2063,23 +2196,30 @@ C       * CANOPY MASS OF EACH CANOPY TYPE.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("CMAS"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-93)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-94)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-95)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-96)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
-        IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        IOPTION=1
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-95)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                       XIT('INITG14',-97)  
+        endif
 C                                                                                                                                   
         DO 760 I=1,LGG                                                  
           IF(GWL(I).GT.0.0E0) THEN                                      
@@ -2101,23 +2241,30 @@ C       * ROOTING DEPTH OF EACH CANOPY TYPE.
                                                                         
         CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("ROOT"),IC,         
      +                                            IBUF,MAXX,OK)         
-        IF(.NOT.OK) CALL                             XIT('INITG14',-96)  
-        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-97)  
-        WRITE(6,6025) IBUF                                              
+        IF(.NOT.OK) CALL                             XIT('INITG14',-98)  
+        IF(IBUF(5).NE.NLG.OR.IBUF(6).NE.NLAT) CALL   XIT('INITG14',-99)  
+        WRITE(6,6025) IBUF
 C                                                                                                                                   
         IOPTION=1                                                       
-        ICHOICE=1                                                       
-        CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
+        ICHOICE=1
+        ROCK_SPVAL=0.
+        CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                  
      1               LONM,LONP,LATM,LATP,                               
      2               GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,               
-     3               OK,LONBAD,LATBAD,                                  
+     3               OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                  
      4               GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,     
-     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)         
-C                                                                                                                                   
-        IF(.NOT.OK)THEN                                                 
-        WRITE(6,6030) LONBAD,LATBAD                                     
-          CALL                                       XIT('INITG14',-98)  
-        ENDIF                                                           
+     5               VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c       * abort if there are other trouble points.
+c      
+        if(.not.ok)                     then
+          do n=1,nbadpts
+            i=lonb(n)
+            j=latb(n)
+            write(6,6030) i,j
+          enddo  
+          CALL                                        XIT('INITG14',-6)  
+        endif
 C                                                                                                                                   
         DO 765 I=1,LGG                                                  
           IF(GWL(I).GT.0.0E0) THEN                                      
@@ -2140,23 +2287,30 @@ C     * VISIBLE ALBEDO (CONVERT FROM PER-CENT TO FRACTION 0. TO 1.)
 C                                                                                                                                   
       CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("ALSW"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                              XIT('INITG14',-86)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-87)  
-      WRITE(6,6025) IBUF                                                
-C                                                                                                                                   
+      IF(.NOT.OK) CALL                               XIT('INITG14',-22)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL   XIT('INITG14',-23)  
+      WRITE(6,6025) IBUF
+C      
       IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-88)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)           
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-24)  
+      endif
 C                                                                                                                                   
       DO 920 I=1,LGG                                                    
         GH(I) = GH(I)*0.01E0                                            
@@ -2171,23 +2325,30 @@ C     * NEAR-IR ALBEDO (CONVERT FROM PERCENT TO FRACTION 0. TO 1.)
 C                                                                                                                                   
       CALL GETFLD2(-1,GLL,NC4TO8("GRID"),0,NC4TO8("ALLW"),1,            
      +                                         IBUF,MAXX,OK)            
-      IF(.NOT.OK) CALL                              XIT('INITG14',-89)  
-      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL  XIT('INITG14',-90)  
-      WRITE(6,6025) IBUF                                                
+      IF(.NOT.OK) CALL                               XIT('INITG14',-25)  
+      IF(IBUF(5).NE.NLG .OR. IBUF(6).NE.NLAT) CALL   XIT('INITG14',-26)  
+      WRITE(6,6025) IBUF
 C                                                                                                                                   
-      IOPTION=1                                                         
-      ICHOICE=1                                                         
-      CALL HRTOLR4(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
+      IOPTION=1
+      ICHOICE=1
+      ROCK_SPVAL=0.
+      CALL HRTOLR5(GH,MASKL,ILG1,ILAT,DLON,DLAT,ILG,                    
      1             LONM,LONP,LATM,LATP,                                 
      2             GLL,HRMASK,NLG,NLAT,IOPTION,ICHOICE,                 
-     3             OK,LONBAD,LATBAD,                                    
+     3             OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,                                    
      4             GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,       
-     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NMAX)           
-C                                                                                                                                   
-      IF(.NOT.OK)THEN                                                   
-        WRITE(6,6030) LONBAD,LATBAD                                     
-        CALL                                        XIT('INITG14',-91)  
-      ENDIF                                                             
+     5             VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,NLOMAX,NMAX)
+c
+c     * abort if there are other trouble points.
+c      
+      if(.not.ok)                     then
+        do n=1,nbadpts
+          i=lonb(n)
+          j=latb(n)
+          write(6,6030) i,j
+        enddo  
+        CALL                                         XIT('INITG14',-27)  
+      endif
 C                                                                                                                                   
       DO 930 I=1,LGG                                                    
         GH(I) = GH(I)*0.01E0                                            
@@ -2244,7 +2405,7 @@ C---------------------------------------------------------------------
 C     * SURFACE GEOPOTENTIAL ON MODEL GRID (FROM CONTROL FILE).                                                                     
                                                                         
       CALL GETFLD2(99,GL,NC4TO8("GRID"),0,NC4TO8("PHIM"),1,IBUF,MAXX,OK)
-      IF(.NOT.OK) CALL                              XIT('INITG14',-95)  
+      IF(.NOT.OK) CALL                              XIT('INITG14',-28)  
       IBUF(3)=NC4TO8("PHIS")                                            
       CALL PUTFLD2(2,GL,IBUF,MAXX)                                      
       WRITE(6,6026) IBUF                                                
@@ -2255,12 +2416,12 @@ C
 C                                                                                                                                    
 C     * E.O.F. ENCOUNTERED WHILE READING INPUT.                                                                                     
 C                                                                                                                                    
-  905 CALL                                          XIT('INITG14',-3)                                                                 
+  905 CALL                                          XIT('INITG14',-1)                                                                 
 C                                                                        
 C     * E.O.F. ON FILE ICTL.                                                                                                        
 C                                                                        
-  910 CALL                                          XIT('INITG14',-96)  
-  911 CALL                                          XIT('INITG14',-97)  
+  910 CALL                                          XIT('INITG14',-29)  
+  911 CALL                                          XIT('INITG14',-30)  
 C---------------------------------------------------------------------                                                    
  5010 FORMAT(10X,F10.2)                                                         I4                                                            
  6010 FORMAT('0IDAY,ILG1,ILAT =',3I6)                                   
@@ -2275,4 +2436,900 @@ C---------------------------------------------------------------------
      1        2(1X,F3.0))                                               
  6050 FORMAT('0SURFACE ROCK    POINT:  I,LON,LAT,MASK,GL = ',3I5,       
      1        2(1X,F3.0))                                               
+      END                                                               
+
+      SUBROUTINE HRTOLR5(GLR,GCLR,ILG1,ILAT,DLON,DLAT,ILG,
+     1                   LONM,LONP,LATM,LATP,
+     2                   GHR,GCHR,NLG,NLAT,IOPTION,ICHOICE,
+     3                   OK,NBADPTS,MASK_ROCK,ROCK_SPVAL,
+     4                   GCLRTMP,GCHRTMP,RLON,RLAT,LATL,LATH,LONL,LONH,
+     5                   VAL,DIST,LOCAT,IVAL,LOCFST,LONB,LATB,
+     6                   NLOMAX,NMAX)
+
+C     * FEB 16/20 - M. LAZARE. NEW ROUTINE REPLACING HRTOLR4 WITH:
+C     *                        - LONB AND LATB INITIALIZED INSIDE NOW.      
+C     *                        - NBADPTS,MASK_ROCK,ROCK_SPVAL ADDED TO CALL.
+C     *                        - NLOMAX PASSED IN AND USED TO EXPLICITLY
+C     *                          DIMENSION {LONB,LATB}.
+C     *                        - LONBAD,LATBAD REMOVED.      
+C     * SEP 30/14 - M. LAZARE. ADD NEW IOPTION=3 FOR PROCESSING SOIL
+C     *                        COLOUR INDEX FIELD (UPWARDLY COMPATIBLE).
+C     * FEB 06/08 - M. LAZARE. NEW VERSION FOR USE WITH INITG12/INCHEM3
+C     *                        AND SUBSEQUENT VERSIONS:
+C     *                        - ONLY IGRID=0 SUPPORTED; THUS IGRID REMOVED.
+C     *                        - LONM,LONP,LATM,LATP PROMOTED TO ARRAYS
+C     *                          AND USED TO CORRECT ERROR IN PREVIOUS
+C     *                          VERSIONS FOR CONTRIBUTIONS OF HIGH-RES
+C     *                          BOXES AT EDGES OF LOW-RES GRID SQUARE
+C     *                          TO AREA-WEIGHTED AVERAGE. THUS, THEY
+C     *                          MUST BE PASSED IN FROM CALLING PROGRAMS
+C     *                          AND THESE (INITG12,INCHEM3) MUST ALSO
+C     *                          BE REVISED ACCORDINGLY.   
+C     * APR 26/07 - X. MA.     PREVIOUS FINAL VERSION FOR HRTOLR3.
+C     *                        ADD ICHOICE=4 FOR VOLCANIC HEIGHT
+C     * MAY 14/04 - M. LAZARE. CHANGE THE DIMENSION OF "LONB(ILG), 
+C     *                        LATB(ILAT)" TO "*".
+C     * DEC 29/98 - M. LAZARE. ADD IOPTION.EQ.2.
+C     * OCT 10/96 - M. LAZARE. ADD CALL TO NEW SUBROUTINE "GGFILL" AT
+C     *                         THE END, TO ATTEMPT TO BORROW FROM
+C     *                         NEAREST NEIGHBOURS IF NO HIGH-RES
+C     *                         POINTS OF THE APPROPRIATE LAND TYPE
+C     *                         ARE AVAILABLE (FIRST N/S/E/W, THEN, IFF
+C     *                         NECESSARY, NE/SE/NW/SW). 
+C     * APR 26/96 - M. LAZARE. PREVIOUS VERSION HRTOLR2.
+C 
+C     * TRANSFORMS DATA FROM AN OFFSET HIGH RESOLUTION GRID(NLG X NLAT)
+C     * TO A LOWER RESOLUTION GRID(ILG X ILAT), BY TAKING INTO ACCOUNT 
+C     * ALL THE HIGH-RESOLUTION GRID POINTS IN EACH LOWER-RESOLUTION
+C     * GRID SQUARE.
+C 
+C     * THE LONGITUDES AND LATITUDES OF THE HIGH-RESOLUTION FIELD GHR ARE 
+C     * CONTAINED IN THE ARRAYS RLON AND RLAT RESPECTIVELY, WHILE THOSE OF THE
+C     * LOW-RESOLUTION FIELD GLR ARE CONTAINED IN DLON AND DLAT RESPECTIVELY. 
+C 
+C     * IF IOPTION.EQ.1: ONLY THOSE HIGH-RESOLUTION POINTS WITH LAND MASK 
+C     *              IS THE SAME AS THE LOW-RESOLUTION MASK ARE PROCESSED
+C     *              (LIKE FORMER ROUTINE HRALR).
+C     * IF IOPTION.EQ.0: THE RESPECTIVE LAND MASKS ARE NOT TAKEN INTO 
+C     *              ACCOUNT (LIKE FORMER ROUTINE HRTOLR).
+C     * IF IOPTION.EQ.2: THE RESPECTIVE LAND MASKS ARE NOT TAKEN INTO 
+C     *              ACCOUNT FOR LOW-RES LAND POINTS BUT ARE FOR LOW-RES
+C     *              WATER/ICE POINTS. THIS IS USED TO PROCESS AMIP2
+C     *              HIGH-RES DATA FOR OCEANS WHERE LAND VALUES ARE
+C     *              NOT CRITICAL FOR {GT,SICN,SIC} BUT UNUSUAL
+C     *              HIGH-RES AMIP2 LAND MASK CAUSES PROBLEMS OVER
+C     *              LAND IN REDUCING TO THE MODEL GAUSSIAN GRID.     
+C     * IF IOPTION.EQ.3: THE RESPECTIVE LAND MASKS ARE NOT TAKEN INTO
+C     *              ACCOUNT FOR LOW-RES WATER POINTS BUT ARE FOR LOW-RES
+C     *              LAND POINTS. THIS IS USED TO PROCESS THE SOIL COLOUR
+C     *              INDEX FIELD WHERE PROBLEMS AROSE FOR BIG INLAND LAKES
+C     *              DEFINED IN OUR MASK DATASET BUT NOT IN THE INPUT DATASET.
+C
+C     * IF ICHOICE.EQ.0: THE MOST FREQUENT VALUE IN THE SQUARE IS RETURNED. IF
+C     *              THERE IS A TIE, THE VALUE OF THE POINT CLOSEST TO THE
+C     *              LOW-RESOLUTION GRID POINT IS RETURNED. 
+C     * IF ICHOICE.EQ.1: THE PARTIAL BOX AREA-AVERAGED VALUE IS RETURNED. 
+C     * IF ICHOICE.EQ.2: THE FIELD BEING SMOOTHED IS THE GROUND COVER FIELD.
+C     *              THIS IS HANDLED AS IN ICHOICE=0, EXCEPT THAT A DECISION
+C     *              IS MADE FIRST ON THE MOST FREQUENT VALUE BEING LAND OR 
+C     *              WATER (FROZEN OR OPEN). FOR RESULTING NON-LAND POINTS, 
+C     *              A FINAL DECISION IS MADE ON WHETHER THE MOST FREQUENT
+C     *              VALUE IS WATER OR SEA-ICE. 
+C     * IF ICHOICE.EQ.3: THE SIMPLE SUM OF THE CONTRIBUTIONS FROM EACH OF 
+C     *              THE HIGH-RESOLUTION VALUES WITHIN THE LOW-RESOLUTION
+C     *              GRID SQUARE IS RETURNED.
+C     * IF ICHOICE.EQ.4: AREA-AVERAGED ONLY FOR NON-ZEROES (FOR VOLCANIC HEIGHTS).
+C
+C     * IF NO HIGH-RESOLUTION POINTS ARE FOUND WITHIN THE LOW-RESOLUTION GRID 
+C     * SQUARE, THE SUBROUTINE RETURNS WITH OK=.FALSE. AND PASSES BACK THE
+C     * LOCATION OF THE BAD POINT IN (I,J) COORDINATES.
+C------------------------------------------------------------------------------ 
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+      REAL GLR(ILG1,ILAT),GHR(NLG,NLAT),GCLR(ILG1,ILAT),GCHR(NLG,NLAT)
+      REAL LONM(ILG),LONP(ILG),LATM(ILAT),LATP(ILAT)
+      REAL DLON(ILG),DLAT(ILAT)
+      REAL MASK_ROCK(ILG1,ILAT)
+C
+C     * OUTPUT ARRAYS FOR SUBROUTINE GGFILL.
+C
+      INTEGER LONB(NLOMAX), LATB(NLOMAX)
+C
+C     * WORK ARRAYS FOR SUBROUTINE GGFILL.
+C
+      INTEGER LONBX(NLOMAX), LATBX(NLOMAX)      
+C
+C     * WORK ARRAYS FOR SUBROUTINE HRTOLR5.
+C     * NOTE THAT THE SIZES OF ARRAYS VAL,DIST,LOCAT,IVAL,LOCFST AND
+C     * NMAX REALLY REPRESENT THE NUMBER OF HIGH-RESOLUTION GRID 
+C     * POINTS WITHIN A LOW-RESOLUTION GRID SQUARE. FOR CONVENIENCE
+C     * SAKE, THEY ARE DIMENSIONED WITH SIZE "NLG" AND AN ABORT 
+C     * CONDITION IS GENERATED WITHIN THE SUBROUTINE.
+C
+      REAL GCHRTMP(NLG,NLAT)
+      REAL RLON(NLG), RLAT(NLAT)
+
+      REAL GCLRTMP(ILG,ILAT)
+      INTEGER LATL(ILAT), LATH(ILAT), LONL(ILG), LONH(ILG)
+
+      REAL VAL(NLG), DIST(NLG) 
+      INTEGER LOCAT(NLG), IVAL(NLG), LOCFST(NLG), NMAX(NLG)       
+
+C 
+      LOGICAL OK
+C 
+      DATA PI/3.1415926535898E0/
+      DATA SPVAL/1.E38/
+C-------------------------------------------------------------------------------
+      OK=.TRUE. 
+C    
+C     * ABORT IF NUMBER OF HIGH-RESOLUTION POINTS WITHIN LOW-RESOLUTION
+C     * GRID SQUARE EXCEEDS THAT DIMENSIONED IN MAIN PROGRAM ("NLG").
+C
+      NPOINTS=(NLG*NLAT)/(ILG*ILAT)
+      IF(NPOINTS.GT.NLG)                     CALL XIT('HRTOLR5',-1)
+C
+C     * DISALLOWED COMBINATION OF OPTIONS:
+C
+      IF(IOPTION.GE.1 .AND. ICHOICE.EQ.2)    CALL XIT('HRTOLR5',-2)
+      IF(IOPTION.LT.0 .OR.  IOPTION.GT.3)    CALL XIT('HRTOLR5',-3)
+      IF(ICHOICE.LT.0 .OR.  ICHOICE.GT.4)    CALL XIT('HRTOLR5',-4)
+C 
+C     * DEFINE LONGITUDE AND LATITUDE VECTORS FOR HIGH-RESOLUTION GRID. 
+C 
+      DEGHX=360.E0/(FLOAT(NLG)) 
+      DEGHY=180.E0/(FLOAT(NLAT)) 
+      DEGHXST=DEGHX*0.5E0
+      DEGHYST=DEGHY*0.5E0
+C 
+      DO  10 I=1,NLG  
+   10 RLON(I)=DEGHXST+DEGHX*FLOAT(I-1) 
+      DO  20 J=1,NLAT 
+   20 RLAT(J)=(-90.E0+DEGHYST)+DEGHY*FLOAT(J-1)
+C 
+C     * FIND HIGH-RESOLUTION GRID POINTS WITHIN EACH LOW-RESOLUTION GRID SQUARE.
+C     * THIS REQUIRES SPECIAL HANDLING OF POINTS NEAR THE POLES OR AT THE 
+C     * GREENWICH MERIDIAN. 
+C
+      DO 40 J=1,ILAT
+        IF(J.EQ.ILAT) THEN
+          LATP(J)=90.E0
+        ELSE
+          LATP(J)=0.5E0*(DLAT(J+1)+DLAT(J))
+        ENDIF 
+        IF(J.EQ.1) THEN 
+          LATM(J)=-90.E0 
+        ELSE
+          LATM(J)=0.5E0*(DLAT(J-1)+DLAT(J))
+        ENDIF 
+        DO 30 JJ=1,NLAT 
+          IF(JJ.NE.1) THEN
+            IF(RLAT(JJ-1).LT.LATM(J).AND.RLAT(JJ).GE.LATM(J)) LATL(J)=JJ
+          ELSE
+            IF(RLAT(JJ).GE.LATM(J)) LATL(J)=JJ 
+          ENDIF 
+          IF(JJ.NE.NLAT) THEN 
+            IF(RLAT(JJ).LE.LATP(J).AND.RLAT(JJ+1).GT.LATP(J)) LATH(J)=JJ
+          ELSE
+            IF(RLAT(JJ).LE.LATP(J)) LATH(J)=JJ 
+          ENDIF 
+   30   CONTINUE
+   40 CONTINUE
+C 
+      DO 75 I=1,ILG 
+        IF(I.EQ.ILG) THEN
+          LONP(I)=0.5E0*(360.E0+DLON(ILG))
+        ELSE
+          LONP(I)=0.5E0*(DLON(I+1)+DLON(I))
+        ENDIF
+        IF(I.EQ.1) THEN 
+          LONM(I)=0.5E0*(360.E0+DLON(ILG))
+        ELSE
+          LONM(I)=0.5E0*(DLON(I-1)+DLON(I))
+        ENDIF 
+        DO 50 II=1,NLG
+          IF(II.NE.1) THEN
+            IF(RLON(II-1).LT.LONM(I).AND.RLON(II).GE.LONM(I)) LONL(I)=II
+          ELSE
+            IF(RLON(II).GE.LONM(I)) LONL(I)=II 
+          ENDIF 
+          IF(II.NE.NLG) THEN
+            IF(RLON(II).LE.LONP(I).AND.RLON(II+1).GT.LONP(I)) LONH(I)=II
+          ELSE
+            IF(RLON(II).LE.LONP(I)) LONH(I)=II         
+          ENDIF
+   50   CONTINUE
+        IF(LONL(I).GT.LONH(I))       LONH(I)=LONH(I)+NLG
+   75 CONTINUE
+C
+C     * DEFINE WORK ARRAYS FOR POSSIBLE SUBSEQUENT USE OF LAND MASK
+C     * INFORMATION TO DO "REDUCING". IF IOPTION.EQ.0, THIS INFO IS
+C     * NOT USED AND THIS IS DONE TRANSPARENTLY BY SETTING BOTH THE
+C     * LOW AND HIGH RESOLUTION TEMPORARY MASKS TO ZERO, IN THAT
+C     * THESE WILL AGREE FOR ALL POINTS REGARDLESS OF THEIR VALUE.
+C     * IF IOPTION.EQ.{1,2,3}, THESE TEMPORARY ARRAYS WILL CONTAIN THE
+C     * NECESSARY LAND MASK INFORMATION TO PROPERLY "REDUCE".
+C
+      DO 85 J=1,ILAT
+        DO 80 I=1,ILG
+          IF(IOPTION.EQ.0) THEN
+            GCLRTMP(I,J)=0.E0 
+          ELSE
+            GCLRTMP(I,J)=GCLR(I,J)
+          ENDIF
+   80   CONTINUE
+   85 CONTINUE     
+C
+      DO 95 JJ=1,NLAT
+        DO 90 II=1,NLG
+          IF(IOPTION.EQ.0) THEN
+            GCHRTMP(II,JJ)=0.E0 
+          ELSE
+            GCHRTMP(II,JJ)=GCHR(II,JJ)
+          ENDIF
+   90   CONTINUE
+   95 CONTINUE     
+C  
+C     * LOOP OVER POINTS IN THE LOW-RESOLUTION FIELD, KEEPING TRACK OF ALL
+C     * HIGH-RESOLUTION POINTS WITHIN EACH LOW-RESOLUTION GRID SQUARE 
+C     * HAVING THE SAME GROUND COVER AS THE LOW-RESOLUTION GRID SQUARE. 
+C
+      NBADPTSX=0
+      DO I=1,NLOMAX
+        LONBX(I)=0
+        LATBX(I)=0
+      ENDDO
+      
+C      
+      DO 900 J=1,ILAT 
+        FACTL=(COS(DLAT(J)*PI/180.E0))**2 
+        DO 800 I=1,ILG
+          NLPTS=0 
+          IF(ICHOICE.EQ.1 .OR. ICHOICE.EQ.4) THEN 
+C 
+C           * FOR CONTINUOUS FIELDS, AREA-AVERAGE THESE POINTS, IF ICHOICE.EQ.1. 
+C           * AREA-AVERAGE THOSE NON-ZERO POINTS ONLY, IF ICHOICE.EQ.4. 
+C 
+            BIGAREA=0.E0
+            SUM=0.E0
+            DO 200 JJ=LATL(J),LATH(J) 
+              IF(JJ.EQ.NLAT) THEN 
+                SLATP=90.E0 
+              ELSE IF(JJ.EQ.LATH(J)) THEN
+                SLATP=LATP(J)
+              ELSE
+                SLATP=0.5E0*(RLAT(JJ+1)+RLAT(JJ)) 
+              ENDIF 
+              IF(JJ.EQ.1) THEN
+                SLATM=-90.E0
+              ELSE IF(JJ.EQ.LATL(J)) THEN
+                SLATM=LATM(J)
+              ELSE
+                SLATM=0.5E0*(RLAT(JJ-1)+RLAT(JJ)) 
+              ENDIF 
+              FACTLAT=(COS(RLAT(JJ)*PI/180.E0))*(SLATP-SLATM)*PI/180.E0 
+              DO 100 LL=LONL(I),LONH(I) 
+                IF(LL.GT.(NLG+1))THEN
+                  II=LL-NLG
+                  IIP1=II+1
+                  IIM1=II-1
+                  SLONP=0.5E0*(RLON(IIP1)+RLON(II))
+                  SLONM=0.5E0*(RLON(IIM1)+RLON(II))
+                ELSE IF(LL.EQ.(NLG+1) .OR. LL.EQ.1)THEN
+                  II=1
+                  IIP1=2
+                  SLONP=0.5E0*(RLON(IIP1)+RLON(II))
+                  SLONM=0.E0
+                ELSE IF(LL.EQ.NLG)THEN
+                  II=LL
+                  IIM1=II-1
+                  SLONP=360.E0
+                  SLONM=0.5E0*(RLON(IIM1)+RLON(II))
+                ELSE 
+                  II=LL
+                  IIP1=II+1
+                  IIM1=II-1
+                  SLONP=0.5E0*(RLON(IIP1)+RLON(II))
+                  SLONM=0.5E0*(RLON(IIM1)+RLON(II))
+                ENDIF
+                IF(LL.EQ.LONL(I))                           THEN
+                  SLONM=LONM(I)
+                ENDIF
+                IF(LL.EQ.LONH(I))                           THEN
+                  SLONP=LONP(I)
+                  IF(SLONM.GT.SLONP) SLONP=SLONP+360.
+                ENDIF
+C
+                IF(GCHRTMP(II,JJ).EQ.GCLRTMP(I,J)
+     1        .OR. (IOPTION.EQ.2 .AND. GCLRTMP(I,J).EQ.-1.E0)
+     2        .OR. (IOPTION.EQ.3 .AND. GCLRTMP(I,J).EQ.0.)) THEN
+
+                 IF(ICHOICE.EQ.4) THEN
+                  IF(GHR(II,JJ).GT.0.) THEN
+                   NLPTS=NLPTS+1
+                   AREA=FACTLAT*((SLONP-SLONM)*PI/180.E0)
+                   SUM=SUM+AREA*GHR(II,JJ) 
+                   BIGAREA=BIGAREA+AREA
+                  ENDIF
+                 ELSE
+                   NLPTS=NLPTS+1
+                   AREA=FACTLAT*((SLONP-SLONM)*PI/180.E0)
+                   SUM=SUM+AREA*GHR(II,JJ)
+                   BIGAREA=BIGAREA+AREA
+                 ENDIF
+                ENDIF
+  100         CONTINUE
+  200       CONTINUE
+            IF(NLPTS.NE.0) THEN 
+              GLR(I,J)=SUM/BIGAREA
+            ELSE
+             IF(ICHOICE.EQ.4) THEN
+              GLR(I,J)=0.
+             ENDIF
+            ENDIF 
+C
+          ELSE IF(ICHOICE.EQ.3) THEN
+C
+C         * RETURN THE SIMPLE SUM OF ALL CONTRIBUTIONS OF HIGH-
+C         * RESOLUTION GRID POINTS WITHIN LOW-RESOLUTION GRID
+C         * SQUARE.
+C
+            SUM=0.E0
+            DO 275 JJ=LATL(J),LATH(J) 
+              DO 250 LL=LONL(I),LONH(I) 
+                IF(LL.GT.NLG) THEN
+                  II=LL-NLG 
+                ELSE
+                  II=LL 
+                ENDIF 
+                IF(GCHRTMP(II,JJ).EQ.GCLRTMP(I,J)
+     1        .OR. (IOPTION.EQ.2 .AND. GCLRTMP(I,J).EQ.-1.E0)
+     2        .OR. (IOPTION.EQ.3 .AND. GCLRTMP(I,J).EQ.0.)) THEN
+                  NLPTS=NLPTS+1
+                  SUM=SUM+GHR(II,JJ) 
+                ENDIF
+ 250          CONTINUE
+ 275        CONTINUE   
+            IF(NLPTS.NE.0) THEN 
+              GLR(I,J)=SUM
+            ENDIF 
+C
+          ELSE
+C 
+C           * FOR DISCRETE-VALUED FIELDS, KEEP TRACK OF EACH QUALIFYING HIGH- 
+C           * RESOLUTION POINT VALUE IN ARRAY VAL, AND THEIR DISTANCE FROM THE
+C           * LOW-RESOLUTION GRID POINT IN ARRAY DIST.
+C 
+            DO 400 JJ=LATL(J),LATH(J) 
+              DISTLAT=DLAT(J)-RLAT(JJ)
+              DO 300 LL=LONL(I),LONH(I) 
+                IF(LL.GT.NLG) THEN
+                  II=LL-NLG 
+                ELSE
+                  II=LL 
+                ENDIF 
+                IF(GCHRTMP(II,JJ).EQ.GCLRTMP(I,J) 
+     1        .OR. (IOPTION.EQ.2 .AND. GCLRTMP(I,J).EQ.-1.E0)
+     2        .OR. (IOPTION.EQ.3 .AND. GCLRTMP(I,J).EQ.0.)) THEN
+                  NLPTS=NLPTS+1
+                  VAL(NLPTS)=GHR(II,JJ) 
+                  DISTRY=ABS(DLON(I)-RLON(II))
+                  DISTLON=MIN(DISTRY,(360.E0-DISTRY)) 
+                  DIST(NLPTS)=(FACTL*(DISTLON**2)+DISTLAT**2)*
+     1                        ((PI/180.E0)**2)
+                ENDIF
+  300         CONTINUE
+  400       CONTINUE
+          ENDIF
+C 
+C         * SKIP TO "GGFILL" SUBROUTINE IF NO HIGH-RESOLUTION POINTS IN
+C         * LOW-RESOLUTION GRID SQUARE DEFINED BY (I,J).
+C 
+          IF(NLPTS.EQ.0 .AND. ICHOICE.NE.4) THEN
+            IF(MASK_ROCK(I,J).EQ.1.)                         THEN
+C
+C             * THIS IS A LAND POINT TURNED TO ROCK, SO USE SPECIAL
+C             * SPECIAL VALUE.
+C
+              GLR(I,J)=ROCK_SPVAL
+            ELSE   
+              PRINT *, '0NO HIGH-RESOLUTION INFORMATION FOR:'
+              PRINT *, ' I,J,GCLR = ',I,J,GCLRTMP(I,J)
+              PRINT *, ' LATL,LATH,LONL,LONH = ',LATL(J),LATH(J),
+     1                   LONL(I),LONH(I)
+              DO 475 JJ=LATL(J),LATH(J) 
+                DO 450 LL=LONL(I),LONH(I) 
+                  IF(LL.GT.NLG) THEN
+                    II=LL-NLG 
+                  ELSE
+                    II=LL 
+                  ENDIF 
+                  PRINT *, ' II,JJ,GCHR = ',II,JJ,GCHRTMP(II,JJ)
+  450           CONTINUE
+  475         CONTINUE   
+              NBADPTSX=NBADPTSX+1
+              LONBX(NBADPTSX)=I
+              LATBX(NBADPTSX)=J
+              GLR(I,J)=SPVAL
+              GO TO 800
+            ENDIF  
+          ENDIF 
+C 
+C         * THE REST OF DO-LOOP 800 IS CONCERNED WITH THE MOST FREQUENTLY-
+C         * OCCURRING CASES.
+C 
+          IF(ICHOICE.NE.1 .AND. ICHOICE.NE.3 .AND. ICHOICE.NE.4) THEN
+            IF(NLPTS.EQ.1) THEN
+C
+C             * IF ONLY ONE HIGH-RESOLUTION GRID POINT EXISTS, RETURN ITS VALUE.
+C
+              GLR(I,J)=VAL(1) 
+            ELSE
+C 
+C             * CALCULATE NUMBER OF DISTINCT-VALUED POINTS (DEFINED BY NT), THEIR 
+C             * FIRST-OCCURRING LOCATION (DEFINED BY ARRAY LOCFST) AND THE
+C             * ASSOCIATED LOCATIONS WHERE THEY OCCUR IN ARRAY VAL (DEFINED BY
+C             * ARRAY NMAX).
+C 
+              NEWMAX=0
+              IF(ICHOICE.EQ.2) THEN 
+C 
+C               * THE FIELD BEING SMOOTHED IS GROUND COVER AND REQUIRES SPECIAL 
+C               * TREATMENT FOR LOW-RESOLUTION GRID SQUARES HAVING ALL THREE TYPES
+C               * OF GROUND COVER. IF THE MOST FREQUENTLY-OCCURRING VALUE IS LAND 
+C               * BUT THERE ARE MORE (WATER+ICE) POINTS THAN LAND, THE RESULTING
+C               * LOW-RESOLUTION POINT SHOULD BE RETURNED AS THE MORE FREQUENT
+C               * VALUE OF WATER VERSUS ICE.
+C 
+                NT=0
+                CALL WHENEQ(NLPTS,VAL,1, 0.E0,IVAL,NVALW) 
+                IF(NVALW.NE.0) THEN 
+                  NT=NT+1 
+                  NMAX(NT)=NVALW
+                  LOCFST(NT)=IVAL(1)
+                ENDIF 
+                CALL WHENEQ(NLPTS,VAL,1,+1.E0,IVAL,NVALI) 
+                IF(NVALI.NE.0) THEN 
+                  NT=NT+1 
+                  NMAX(NT)=NVALI
+                  LOCFST(NT)=IVAL(1)
+                ENDIF 
+                CALL WHENEQ(NLPTS,VAL,1,-1.E0,IVAL,NVALL) 
+                IF(NVALL.NE.0) THEN 
+                  NT=NT+1 
+                  NMAX(NT)=NVALL
+                  LOCFST(NT)=IVAL(1)
+                ENDIF 
+                MAXINT=MAX(NVALL,NVALW)
+                NEWMAX=MAX(MAXINT,NVALI) 
+                IF(NT.EQ.3.AND.(NVALL.LT.(NVALW+NVALI)).AND.NVALL.EQ. 
+     1             NEWMAX) THEN 
+                  NT=2
+                  NEWMAX=MAX(NVALW,NVALI)
+                ELSE IF(NT.EQ.3.AND.(NVALL.EQ.(NVALW+NVALI)).AND.
+     1             NVALL.EQ.NEWMAX) THEN 
+                  NT=3
+                  NMAX(1)=NVALL 
+                  NMAX(2)=NVALL 
+                  NMAX(3)=NVALL 
+                ENDIF 
+              ELSE  
+C 
+C               * DO THE GENERAL CALCULATION. 
+C 
+                DO 500 N=1,NLPTS
+                  IF(N.EQ.1) THEN 
+                    NT=0
+                    NUM=0 
+                  ELSE
+                    CALL WHENEQ(N-1,VAL,1,VAL(N),IVAL,NUM)
+                  ENDIF 
+                  IF(NUM.EQ.0) THEN 
+                    NT=NT+1 
+                    CALL WHENEQ(NLPTS,VAL,1,VAL(N),IVAL,NVAL) 
+                    LOCFST(NT)=N
+                    NMAX(NT)=NVAL 
+                    IF(NVAL.GT.NEWMAX) NEWMAX=NVAL
+                  ENDIF 
+  500           CONTINUE
+              ENDIF 
+C 
+C             * IF ONLY ONE VALUE EXISTS IN THE LOW-RESOLUTION GRID SQUARE, 
+C             * RETURN ITS VALUE. 
+C 
+              IF(NT.EQ.1) THEN
+                GLR(I,J)=VAL(LOCFST(1)) 
+              ELSE
+C 
+C               * IF ONLY ONE UNIQUE-VALUED POINT HAS THE MOST FREQUENT OCCURRENCE
+C               * NEWMAX, RETURN ITS VALUE. 
+C 
+                CALL WHENEQI(NT,NMAX,1,NEWMAX,IVAL,NVAL) 
+                IF(NVAL.EQ.1) THEN
+                  GLR(I,J)=VAL(LOCFST(IVAL(1))) 
+                ELSE
+C 
+C                 * OTHERWISE, SEARCH THROUGH THE UNIQUE-VALUED POINTS TO 
+C                 * DETERMINE THE VALUES HAVING THE MOST FREQUENT OCCURRENCE AS 
+C                 * NEWMAX AND THEIR LOCATION IN ARRAY VAL (DEFINED BY ARRAY
+C                 * LOCAT). 
+C 
+                  NPP=0 
+                  DO 600 N=1,NT 
+                    IF(NMAX(N).EQ.NEWMAX) THEN
+                      TEMP=VAL(LOCFST(N)) 
+                      CALL WHENEQ(NLPTS,VAL,1,TEMP,IVAL,NVAL) 
+                      DO 550 IJK=1,NVAL 
+                        NPP=NPP+1 
+                        LOCAT(NPP)=IVAL(IJK)
+  550                 CONTINUE
+                    ENDIF 
+  600             CONTINUE
+C 
+C                 * CHOOSE THE CLOSEST POINT TO THE TARGET HAVING THAT MAXIMUM- 
+C                 * OCCURRING VALUE.
+C 
+                  DISTMIN=1.E20 
+                  DO 700 N=1,NPP
+                    IF(DIST(LOCAT(N)).LT.DISTMIN) THEN
+                      DISTMIN=DIST(LOCAT(N))
+                      NCHOICE=LOCAT(N)
+                    ENDIF 
+  700             CONTINUE
+                  GLR(I,J)=VAL(NCHOICE) 
+                ENDIF 
+              ENDIF 
+            ENDIF
+          ENDIF
+  800   CONTINUE
+ 900  CONTINUE
+C
+C     * FOR TROUBLE POINTS WITH NO HIGH-RES CONTRIBUTION, TRY
+C     * USING NEAREST-NEIGHBOUR INFORMATION.
+C
+      NBADPTS=0
+      DO I=1,NLOMAX
+         LONB(I)=0.
+         LATB(I)=0.
+      ENDDO    
+      IF(NBADPTSX.NE.0)                                 THEN
+         CALL  GGFILL(GLR,GCLR,DLON,DLAT,LONB,LATB,LONBX,LATBX,
+     1                ILG,ILG1,ILAT,NBADPTS,NBADPTSX,
+     2                NLOMAX,ICHOICE,PI,SPVAL,OK)
+      ENDIF
+C
+C     * REPEAT GREENWICH MERIDIAN AS EXTRA CYCLIC LONGITUDE.
+C
+      DO 950 J=1,ILAT
+        GLR(ILG+1,J)=GLR(1,J)
+  950 CONTINUE
+C
+      RETURN
+      END
+      SUBROUTINE GGFILL(GLR,MASK,DLON,DLAT,LONB,LATB,LONBX,LATBX,
+     1                  ILG,ILG1,ILAT,NBADPTS,NBADPTSX,
+     2                  NLOMAX,ICHOICE,PI,SPVAL,OK)
+c      
+C     * FEB 18/20 - M.LAZARE. PASS IN/OUT NBADPTSX,LONBX,LATBX,NLOMAX ALSO.
+C     * MAR 07/08 - M.LAZARE. (MODIFIED TO ADD IF/ENDIF ON NLPTS.GT.0
+C     *                        WHEN ICHOICE=0, ELSE GETS MEMORY FAULT).
+C     * SEP 18/06 - F.MAJAESS (MODIFIED FOR TOLERANCE IN SPVAL)
+C     * MAY 28/04 - M. LAZARE. BUGFIX TO INITIALIZE NEWMAX TO ZERO BEFORE
+C     *                        LOOP 150.
+C     * MAY 14/04 - M. LAZARE. CHANGE THE DIMENSION OF "LONB(1),
+C     *                        LATB(1)" TO "*".
+C     * OCT 30/97 - M. LAZARE.
+
+C     * SUBROUTINE TO TRY AND "BORROW" INFORMATION FROM SURROUNDING LOW-
+C     * RESOLUTION GRID POINTS TO DEFINE INITIAL FIELDS AT POINTS WHERE
+C     * THERE IS NO HIGH-RESOLUTION INFORMATION AVAILABLE. 
+C
+C     * COMPASS DIRECTIONS N,NE,E,SE,S,SW,W,NW ARE CONSIDERED (NDIR=8).
+C     * ANY OF THESE POINTS WHOSE LAND MASK MATCHES THAT OF THE POINT
+C     * IN QUESTION ARE USED IN AN AREA-AVERAGED SENSE. THE SUBROUTINE
+C     * ABORTS IF THIS IS NOT AN AREA-AVERAGING CASE (ICHOICE=1).
+C
+C     * NOTE THAT IF THE VALUE OF THE SURROUNDING POINT FIELD IS "SPVAL"
+C     * THIS POINT IS NOT USED IN THE CALCULATION, SINCE THIS SPECIAL
+C     * VALUE IS THE ONE INITIALLY STORED IN THE FIRST PASS THROUGH
+C     * THE DATA, I.E. IT HAS NOT BEEN PROCESSED YET (I.E. NORTH AND/OR
+C     * EAST OF THE CURRENT PROBLEM POINT).
+C
+C     * IF THIS IS STILL NOT SUCCESSFUL, THE ROUTINE PASSES "OK=.FALSE."
+C     * BACK UP THROUGH "HRTOLR3" TO THE PHYSICS INITIALIZATION
+C     * PROGRAM, WHICH SUBSEQUENTLY ABORTS.
+
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+      PARAMETER (NDIR=8)
+C
+C     * INPUT/OUTPUT FIELDS:
+C
+      REAL GLR(ILG1,ILAT), MASK(ILG1,ILAT)
+      REAL DLON(ILG), DLAT(ILAT)
+      INTEGER LONB (NLOMAX), LATB (NLOMAX)
+      INTEGER LONBX(NLOMAX), LATBX(NLOMAX)
+C
+C     * INTERNAL ARRAYS:
+C
+      REAL VAL(NDIR), DIST(NDIR)
+      INTEGER NMAX(NDIR), LOCFST(NDIR), IVAL(NDIR), LOCAT(NDIR)
+      INTEGER LON(NDIR), LAT(NDIR) 
+C
+      LOGICAL OK
+C===========================================================================
+C     * FIRST ABORT IF NOT AREA-AVERAGING.
+C
+      IF(ICHOICE.NE.0 .AND. ICHOICE.NE.1)     CALL XIT('GGFILL',-1)
+
+C     * SETUP IN "SPVALT" THE TOLERANCE TO CHECK "SPVAL" AGAINST.
+
+      SPVALT=1.E-6*SPVAL
+C
+C     * LOOP OVER BAD POINTS.
+C
+      OK=.TRUE.
+      DO 300 NN=1,NBADPTSX
+          I=LONBX(NN)
+          J=LATBX(NN)
+C
+C         * DEFINE LAT/LON INDICES OF SURROUNDING POINTS IN A CLOCKWISE
+C         * SENSE (NORTH=1,NE=2,EAST=3,...NW=8).
+C
+          IF(J.EQ.1)            THEN
+              NPTS=5   
+              LAT(1)=2
+              LAT(2)=2
+              LAT(3)=1
+              LAT(4)=1
+              LAT(5)=2    
+              LON(1)=I 
+              IF(I.EQ.1)               THEN   
+                  LON(2)=2
+                  LON(3)=2   
+                  LON(4)=ILG1-1
+                  LON(5)=ILG1-1     
+              ELSE IF(I.EQ.ILG1-1)     THEN  
+                  LON(2)=1
+                  LON(3)=1   
+                  LON(4)=ILG1-2
+                  LON(5)=ILG1-2     
+              ELSE
+                  LON(2)=I+1
+                  LON(3)=I+1   
+                  LON(4)=I-1
+                  LON(5)=I-1     
+              ENDIF
+          ELSE IF(J.EQ.ILAT)    THEN
+              NPTS=5
+              LAT(1)=ILAT
+              LAT(2)=ILAT-1
+              LAT(3)=ILAT-1
+              LAT(4)=ILAT-1
+              LAT(5)=ILAT
+              LON(3)=I 
+              IF(I.EQ.1)               THEN   
+                  LON(1)=2
+                  LON(2)=2   
+                  LON(4)=ILG
+                  LON(5)=ILG     
+              ELSE IF(I.EQ.ILG)     THEN  
+                  LON(1)=1
+                  LON(2)=1   
+                  LON(4)=ILG-1
+                  LON(5)=ILG-1     
+              ELSE
+                  LON(1)=I+1
+                  LON(2)=I+1   
+                  LON(4)=I-1
+                  LON(5)=I-1     
+              ENDIF
+          ELSE      
+              NPTS=8
+              LAT(1)=J+1
+              LAT(2)=J+1
+              LAT(3)=J
+              LAT(4)=J-1
+              LAT(5)=J-1
+              LAT(6)=J-1
+              LAT(7)=J
+              LAT(8)=J+1          
+              LON(1)=I 
+              LON(5)=I 
+              IF(I.EQ.1)               THEN   
+                  LON(2)=2
+                  LON(3)=2   
+                  LON(4)=2
+                  LON(6)=ILG
+                  LON(7)=ILG     
+                  LON(8)=ILG
+              ELSE IF(I.EQ.ILG)     THEN  
+                  LON(2)=1
+                  LON(3)=1   
+                  LON(4)=1
+                  LON(6)=ILG-1
+                  LON(7)=ILG-1     
+                  LON(8)=ILG-1 
+              ELSE
+                  LON(2)=I+1
+                  LON(3)=I+1   
+                  LON(4)=I+1
+                  LON(6)=I-1     
+                  LON(7)=I-1
+                  LON(8)=I-1
+              ENDIF     
+          ENDIF
+C   
+          IF(ICHOICE.EQ.0 )                                   THEN
+C
+C 
+C           * FOR DISCRETE-VALUED FIELDS, KEEP TRACK OF EACH QUALIFYING HIGH- 
+C           * RESOLUTION POINT VALUE IN ARRAY VAL, AND THEIR DISTANCE FROM THE
+C           * LOW-RESOLUTION GRID POINT IN ARRAY DIST.
+C 
+            NLPTS=0
+            DO 100 ID=1,NPTS
+              II=LON(ID)
+              JJ=LAT(ID)
+              DISTLAT=DLAT(J)-DLAT(JJ)
+              FACTL=(COS(DLAT(J)*PI/180.E0))**2 
+              IF(MASK(II,JJ).EQ.MASK(I,J) .AND. 
+     1              ABS(GLR(II,JJ)-SPVAL).GT.SPVALT)THEN
+                NLPTS=NLPTS+1
+                VAL(NLPTS)=GLR(II,JJ) 
+                DISTRY=ABS(DLON(I)-DLON(II))
+                DISTLON=MIN(DISTRY,(360.E0-DISTRY)) 
+                DIST(NLPTS)=(FACTL*(DISTLON**2)+DISTLAT**2)*
+     1                      ((PI/180.E0)**2)
+              ENDIF
+  100       CONTINUE
+C
+C           * NOW DO THE REMAINING CALCULATION. 
+C 
+            IF(NLPTS.GT.0)                              THEN
+             NEWMAX=0
+             DO 150 N=1,NLPTS
+              IF(N.EQ.1) THEN 
+                NT=0
+                NUM=0 
+              ELSE
+                CALL WHENEQ(N-1,VAL,1,VAL(N),IVAL,NUM)
+              ENDIF 
+              IF(NUM.EQ.0) THEN 
+                NT=NT+1 
+                CALL WHENEQ(NLPTS,VAL,1,VAL(N),IVAL,NVAL) 
+                LOCFST(NT)=N
+                NMAX(NT)=NVAL 
+                IF(NVAL.GT.NEWMAX) NEWMAX=NVAL
+              ENDIF 
+  150        CONTINUE
+C 
+C            * IF ONLY ONE VALUE EXISTS IN THE LOW-RESOLUTION GRID SQUARE, 
+C            * RETURN ITS VALUE. 
+C 
+             IF(NT.EQ.1) THEN
+              GLR(I,J)=VAL(LOCFST(1)) 
+             ELSE
+C 
+C             * IF ONLY ONE UNIQUE-VALUED POINT HAS THE MOST FREQUENT 
+C             * OCCURRENCE (NEWMAX), RETURN ITS VALUE. 
+C 
+              CALL WHENEQI(NT,NMAX,1,NEWMAX,IVAL,NVAL) 
+              IF(NVAL.EQ.1) THEN
+                GLR(I,J)=VAL(LOCFST(IVAL(1))) 
+              ELSE
+C 
+C               * OTHERWISE, SEARCH THROUGH THE UNIQUE-VALUED POINTS TO 
+C               * DETERMINE THE VALUES HAVING THE MOST FREQUENT OCCURRENCE AS 
+C               * NEWMAX AND THEIR LOCATION IN ARRAY VAL (DEFINED BY ARRAY
+C               * LOCAT). 
+C 
+                NPP=0 
+                DO 175 N=1,NT 
+                  IF(NMAX(N).EQ.NEWMAX) THEN
+                    TEMP=VAL(LOCFST(N)) 
+                    CALL WHENEQ(NLPTS,VAL,1,TEMP,IVAL,NVAL) 
+                    DO 170 IJK=1,NVAL 
+                      NPP=NPP+1 
+                      LOCAT(NPP)=IVAL(IJK)
+  170               CONTINUE
+                  ENDIF 
+  175           CONTINUE
+C 
+C               * CHOOSE THE CLOSEST POINT TO THE TARGET HAVING THAT MAXIMUM- 
+C               * OCCURRING VALUE.
+C 
+                DISTMIN=1.E20 
+                DO 180 N=1,NPP
+                  IF(DIST(LOCAT(N)).LT.DISTMIN) THEN
+                    DISTMIN=DIST(LOCAT(N))
+                    NCHOICE=LOCAT(N)
+                  ENDIF 
+  180           CONTINUE
+                GLR(I,J)=VAL(NCHOICE) 
+              ENDIF 
+             ENDIF 
+            ENDIF
+
+          ELSE
+C 
+C           * FOR CONTINUOUS FIELDS, AREA-AVERAGE THESE POINTS. 
+C 
+            BIGAREA=0.E0
+            SUM=0.E0
+            NLPTS=0     
+C
+            DO 200 ID=1,NPTS
+              II=LON(ID)
+              JJ=LAT(ID)
+C
+              IF(JJ.EQ.ILAT) THEN 
+                  SLATP=90.E0 
+              ELSE
+                  SLATP=0.5E0*(DLAT(JJ+1)+DLAT(JJ)) 
+              ENDIF 
+              IF(JJ.EQ.1) THEN
+                  SLATM=-90.E0
+              ELSE
+                  SLATM=0.5E0*(DLAT(JJ-1)+DLAT(JJ)) 
+              ENDIF 
+              FACTLAT=(COS(DLAT(JJ)*PI/180.E0))*(SLATP-SLATM)*PI/180.E0 
+C
+              IF(II.EQ.ILG)     THEN
+                  IIM1=II-1
+                  SLONP=0.5E0*(DLON(II)+360.E0)
+                  SLONM=0.5E0*(0.E0-DLON(ILG))
+              ELSE IF(II.EQ.1)THEN
+                  IIP1=II+1
+                  SLONP=0.5E0*(DLON(IIP1)+DLON(II))
+                  SLONM=0.5E0*(DLON(II)+0.E0)
+              ELSE 
+                  IIP1=II+1
+                  IIM1=II-1
+                  SLONP=0.5E0*(DLON(IIP1)+DLON(II))
+                  SLONM=0.5E0*(DLON(IIM1)+DLON(II))
+              ENDIF
+C
+              IF(MASK(II,JJ).EQ.MASK(I,J) .AND. 
+     1              ABS(GLR(II,JJ)-SPVAL).GT.SPVALT)THEN
+                  NLPTS=NLPTS+1
+                  AREA=FACTLAT*((SLONP-SLONM)*PI/180.E0)
+                  SUM=SUM+AREA*GLR(II,JJ) 
+                  BIGAREA=BIGAREA+AREA
+              ENDIF
+  200       CONTINUE     
+C
+            IF(NLPTS.NE.0) THEN 
+              GLR(I,J)=SUM/BIGAREA
+            ENDIF
+          ENDIF
+C
+C         * FINALLY, PRINT OUT RESULTS OF CALCULATION OR WARNING
+C         * MESSAGE.
+C
+          IF(NLPTS.NE.0) THEN
+              PRINT *, '0SUCCESSFUL FILL! I,J,MASK,GLR = ',I,J,
+     1                   MASK(I,J),GLR(I,J)
+              PRINT *, ' SURROUNDING POINTS USED WERE:'
+              DO 250 ID=1,NPTS
+                  II=LON(ID)
+                  JJ=LAT(ID) 
+                  IF(MASK(II,JJ).EQ.MASK(I,J) .AND. 
+     1              ABS(GLR(II,JJ)-SPVAL).GT.SPVALT)THEN
+                      PRINT *, ' I,J,MASK,GLR = ',II,JJ,
+     1                           MASK(II,JJ),GLR(II,JJ)
+                  ENDIF
+  250         CONTINUE
+          ELSE
+              OK=.FALSE.
+              NBADPTS=NBADPTS+1
+              LONB(NBADPTS)=I
+              LATB(NBADPTS)=J
+              PRINT *, '0UNSUCCESSFUL FILL! NO VALID SURROUNDING PTS!'
+              PRINT *, ' NO POINTS FOUND WITHIN GRID SQUARE CENTRED AT',
+     1                 ' I,J = ',I,J
+           ENDIF
+  300 CONTINUE
+C
+      RETURN
       END
