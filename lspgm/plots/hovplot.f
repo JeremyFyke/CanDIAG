@@ -201,8 +201,8 @@ C-----------------------------------------------------------------------------
 C
 C Setup "MAXSIZ" to handle up to 1000 records each with up to 360 elements.
 
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO,
+     &                       SIZES_TSL
       integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
 
       PARAMETER ( MAXSIZ = 1000 * SIZES_TSL )

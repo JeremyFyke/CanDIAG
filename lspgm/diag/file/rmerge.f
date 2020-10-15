@@ -24,8 +24,7 @@ C               IN1(1),IN2(1),...,INN(1),IN1(2),...                             
 C
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       LOGICAL OK
 C

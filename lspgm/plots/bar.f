@@ -74,8 +74,7 @@ C
 C     * MAXIMUM NUMBER OF BARS IS IM
 C     * MAXIMUM NUMBER OF BARS ALLOWED IS BOUND BY "NDIM" VALUE.
 C                               
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO
 
       PARAMETER (IM=60,IM2=IM*SIZES_NWORDIO)
       PARAMETER ( NDIM=40, NCLS=40, NWRK=163 )

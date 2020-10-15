@@ -33,8 +33,9 @@ C                                                                               
 C      OUTFIL = A TIME SERIES OF GRIDS WITH THE TIMESERIES VALUE AT             H3
 C               ALL GRID POINTS                                                 H3
 C --------------------------------------------------------------------------------
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LMTP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       INTEGER LSR(2,SIZES_LMTP1+1)
       LOGICAL OK

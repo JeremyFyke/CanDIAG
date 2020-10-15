@@ -65,8 +65,10 @@ C  AND FOR THE FIRST 10 EOFS/PCS OF THE SECOND VARIABLE. THE SVD PATTERNS       
 C  ARE NORMALIZED BY THE SIGNAL AMPLITUDE).                                     H5
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_NWORDIO,
+     &                       SIZES_TSL
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

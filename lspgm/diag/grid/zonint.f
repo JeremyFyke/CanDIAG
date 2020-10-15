@@ -27,8 +27,9 @@ C-------------------------------------------------------------------------------
 C
 C     * MAXIMUM 2D GRID SIZE IM*JM --> IJM
 C
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO,
+     &                       SIZES_OLAT,
+     &                       SIZES_OLON
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

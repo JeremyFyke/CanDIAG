@@ -126,8 +126,8 @@ C*CROSPEC          2        11       95.    1       0.1                         
 C(THE SAME AS ABOVE BUT FOR DANIELL ESTIMATOR WITH 11-POINT MOVING AVG. FILTER) H5
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO,
+     &                       SIZES_TSL
 
       IMPLICIT NONE
 

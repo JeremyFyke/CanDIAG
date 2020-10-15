@@ -28,8 +28,8 @@ C                                                                               
 C      DEL  = OUTPUT SET OF THE DELTA-HAT FUNCTION                              D3
 C---------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

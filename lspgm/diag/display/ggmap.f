@@ -60,8 +60,9 @@ C*    0.     1.5     2.5     3.5     4.5     5.5     6.5     7.5     8.5     9.5
 C*  FILE=MINFZGS.   CCRN PRIMARY VEGETATION FIELD.                              A5
 C-------------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLONP1LAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -76,8 +76,7 @@ C     * SPRLBL = TABLE OF SUPERLABES READ FROM THE INPUT CARD
 C     * SNAME  = TABLE OF FIELD NAMES READ FROM THE INPUT CARD
 C     * NFU    = UNIT NUMBER TABLE
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -64,8 +64,7 @@ C-----------------------------------------------------------------------------
 C
 C     * NLABF = FLAG ARRAY FOR THE FOUND SUPERLABELS
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

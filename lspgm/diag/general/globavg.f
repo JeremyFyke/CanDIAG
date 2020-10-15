@@ -64,8 +64,9 @@ C              IF NONE OF SINT OR SINT1 ARE SPECIFIED,                          
 C              THE COMPUTED AVG VALUES ARE PRINTED OUT ONLY.                    C3
 C-----------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -194,8 +194,9 @@ C PROPAGATE SUPERLABELS FROM INPUT FILE INTO OUTPUT FILE.                       
 C USE PACKING DENSITY OF INPUT FIELDS.)                                         D5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT NONE
 

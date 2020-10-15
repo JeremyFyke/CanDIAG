@@ -80,8 +80,8 @@ C     MAXUN  = MAXIMAL NUMBER OF ALLOWED I/O UNITS.
 C
 C      IMPLICIT REAL (A-H,O-Z),
 C     +INTEGER (I-N)
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT NONE
       INTEGER MAXSL

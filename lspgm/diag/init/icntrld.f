@@ -103,8 +103,11 @@ C     IN ORDER TO MAINTAIN UPWARD COMPABILITY, THE DIMENSION FOR
 C     THE LEVEL DEPENDENT ARRAYS (IE. SG,SH...) HAS TO BE AT
 C     LEAST 50.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LON,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

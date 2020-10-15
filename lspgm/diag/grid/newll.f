@@ -77,8 +77,8 @@ C     * GTX AND GLL ARE WORK ARRAYS. GTX IS ONLY USED FOR LINEAR INTERPOLATION
 C     * OF GROUND TEMPERATURE/SEA ICE AMOUNT IN THE NON-INTERACTIVE OCEAN/ICE
 C     * CASE. GL IS GLACIER FIELD.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

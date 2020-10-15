@@ -34,8 +34,8 @@ C                                                                               
 C*BINAPAK  GRID         0 INCR         0       193        96         1         2B5
 C-------------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

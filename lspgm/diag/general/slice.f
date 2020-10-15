@@ -38,8 +38,9 @@ C                                                                               
 C*   SLICE   25    1                                                            C5
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_MAXBLONP1BLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

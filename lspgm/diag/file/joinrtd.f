@@ -24,8 +24,7 @@ C     RTDM = MERGED SET OF TWO INPUT RTD FILES (START WITH RTD2 AND THEN ADD    
 C            REMAINING FIELDS FROM RTD1)                                        B3
 C-------------------------------------------------------------------------------
 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

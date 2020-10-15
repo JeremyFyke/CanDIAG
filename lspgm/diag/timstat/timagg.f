@@ -62,8 +62,10 @@ C               IKIND=Q=1 IS GRID, Q=2 IS ZONL, Q=9 IS SUBA AND Q=3 IS SPEC     
 C----------------------------------------------------------------------------
 C
 C     SET THE OUTPUT FIELD ACCUMULATION ARRAY ("X") SIZE IN "NW".
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LMTP1,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_NWORDIO,
+     &                       SIZES_TSL
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

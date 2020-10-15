@@ -28,8 +28,9 @@ C                                                                               
 C      ZXOUT = THE MERIDIONAL STREAM FUNCTION CROSS-SECTION                     F3
 C-------------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLATxNWORDIO,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

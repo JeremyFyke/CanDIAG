@@ -42,8 +42,8 @@ C                                                                               
 C* PSALL.    47   51    3.81E6      -10.   73   15        5.                    D5
 C---------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

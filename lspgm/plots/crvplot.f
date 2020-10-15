@@ -287,8 +287,7 @@ C     * GY - IS A TEMPORARY ARRAY WHICH Y VALUES ARE READ INTO
 C     * NMLBDT - HOLDS DATA ABOUT NUMERIC LABELS ON LEFT AXIS
 C     * TCKDAT - HOLDS DATA ABOUT TICK MARKS ON THE LEFT AXIS
 
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO
 
       INTEGER MAXWND, MAXFRM
       PARAMETER (MAXWND = 4, MAXFRM = 4)

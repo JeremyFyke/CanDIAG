@@ -70,8 +70,9 @@ C*  HDPLOT         0        96    1 TEMP  500  6 6    1.  -1.0  +1.0  -1.0  +1.0
 C* HARMONIC DIAL OF TEMPERATURE WAVE                                            A5
 C------------------------------------------------------------------------------
 C
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_LMTP1,
+     &                       SIZES_NWORDIO,
+     &                       SIZES_TSL
       integer, parameter :: MAXX = SIZES_TSL*SIZES_NWORDIO
 
       LOGICAL IEZ,OK,LAB

@@ -36,8 +36,7 @@ C                                                                               
 C      GGA = INPUT FILE (REAL OR COMPLEX)                                       A3
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

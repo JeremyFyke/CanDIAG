@@ -104,7 +104,17 @@ C (CONVERT SPECTRAL TRACER ON MODEL LEVELS TO MIXING RATIOS ON PRESSURE LEVELS) 
 C------------------------------------------------------------------------
 
 C     Load diag size values
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LAT,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LONP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_LONP2,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxLONP1xLAT,
+     &                       SIZES_MAXLONP1LAT,
+     &                       SIZES_PTMIN
       integer, parameter :: 
      & MAXW = SIZES_MAXLEV*
      &  (2*(SIZES_LA+SIZES_LMTP1)+(SIZES_LONP1+1)*SIZES_LAT)

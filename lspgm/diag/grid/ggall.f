@@ -160,8 +160,9 @@ C OUTPUT PACKING DENSITY 1. PROPAGATE SUPERLABELS.                              
 C THE OUTPUT LAT-LON GRID DOES NOT HAVE CYCLIC LONGITUDE.)                      D5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT NONE
 

@@ -30,8 +30,8 @@ C      POUT = FILE OF THE SAME TYPE AS INF WITH THE VALUE(S) OF EACH RECORD     
 C             SET EQUAL TO THE PRESSURE LEVEL VALUE (MB) FOUND IN IBUF(4).      C3
 C---------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

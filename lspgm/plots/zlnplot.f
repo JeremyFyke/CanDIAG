@@ -355,8 +355,11 @@ C*                  1.        0.       10.    3    3                            
 C*SUBAREA VECPLOT OF EVERY THIRD (U,W) VECTOR.                                  A5
 C-----------------------------------------------------------------------------
 C
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_MAXBLONP1BLAT,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NWORDIO
       integer, parameter :: 
      & MAXX = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 

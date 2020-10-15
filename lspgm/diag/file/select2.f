@@ -71,8 +71,7 @@ C WHICH ARE MULTIPLES OF 72 OR IF ANY OBSERVATIONS ARE MISSING OR OUT OF        
 C TIME SEQUENCE.                                                                B5
 C-------------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

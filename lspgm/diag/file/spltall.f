@@ -49,8 +49,7 @@ C     MAXVAR = MAXIMAL NUMBER OF VARIABLES IN INPUT FILES.
 C     MAXUN  = MAXIMAL NUMBER OF ALLOWED I/O UNITS.
 C              (PREVIOUSLY SET TO "99" DUE TO THE LIMIT ON NEC SX[4,5] PLATFORMS)
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

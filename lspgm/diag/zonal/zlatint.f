@@ -40,8 +40,8 @@ C*ZLATINT   COS   NP                                                            
 C------------------------------------------------------------------------------
 C
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

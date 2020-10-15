@@ -70,8 +70,7 @@ C (SELECT OR EXCLUDE FEBRUARY 29)                                               
 C
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       LOGICAL OK,LCMPL,LOUT1,LOUT2
 C

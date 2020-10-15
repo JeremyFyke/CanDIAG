@@ -34,8 +34,8 @@ C                                                                               
 C*RECMIN    4                                                                   C5
 C---------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       REAL  A(SIZES_BLONP1xBLAT), B(SIZES_BLONP1xBLAT)
       INTEGER NREC(700)

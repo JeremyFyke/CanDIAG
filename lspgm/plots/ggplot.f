@@ -503,8 +503,9 @@ C
 C
 C     MAXIMUM GRID SIZE
 C
-      ! load diag size params
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_NWORDIO
       PARAMETER (IM=SIZES_BLONP1,JM=SIZES_BLAT,
      & IJM=IM*JM,IJMV=IJM*SIZES_NWORDIO)
 

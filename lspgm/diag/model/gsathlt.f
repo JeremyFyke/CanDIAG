@@ -60,8 +60,11 @@ C*GSATHLT.    5        0.   6.5E-03  ETA        0.                              
 C*850  700  550  400  330                                                       J5
 C---------------------------------------------------------------------------------
 C                                                                                 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVP1xLONP1xLAT,
+     &                       SIZES_PTMIN
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

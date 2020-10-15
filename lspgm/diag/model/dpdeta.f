@@ -41,8 +41,10 @@ C                                                                               
 C*DPDETA   HALF              3 ET15-1.00       50.                              J5
 C------------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_PTMIN
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

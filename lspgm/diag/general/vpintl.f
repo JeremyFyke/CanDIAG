@@ -29,8 +29,9 @@ C      XOUT = OUTPUT SERIES OF MULTI-LEVEL PRESSURE SETS WITH EACH LEVEL        
 C             CONTAINING THE INTEGRAL OF XIN FROM 0 TO THAT LEVEL.              C3
 C------------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_PLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

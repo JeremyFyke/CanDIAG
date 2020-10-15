@@ -38,8 +38,7 @@ C                                                                               
 C*ENLEVE STEP           0        24    6 LEVS  100  950 NAME VORT  DIV          B5
 C-------------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

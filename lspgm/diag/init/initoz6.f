@@ -57,8 +57,9 @@ C     *           OZONE DATA (THE VALUES AT -90. AND 90. WERE ADDED FOR
 C     *           COMPLETENESS BY COPYING THE ADJACENT VALUES AT -80. AND 80.,
 C     *           RESPECTIVELY).
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_LAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

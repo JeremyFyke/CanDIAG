@@ -460,8 +460,11 @@ C* LABEL LOWER/UPPER X-AXIS WITH 1 AND 32; LOG10  SPECTRUM VS WAVENUMBER N      
 C*                1.       32.        0.        0.    0    1                    A5
 C-----------------------------------------------------------------------------
 C
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_MAXBLONP1BLAT,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NWORDIO
       integer, parameter :: 
      & MAXX = SIZES_MAXLEV*max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 

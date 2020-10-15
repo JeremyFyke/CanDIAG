@@ -42,8 +42,7 @@ C000000 123456                                                                  
 C  NOTE THE ABOVE EXAMPLE MUST BE SHIFTED ONE CHARACTER TO THE LEFT 
 C---------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

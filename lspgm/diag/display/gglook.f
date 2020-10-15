@@ -57,8 +57,8 @@ C*GGLOOK           6  PHI  500     1.2E2   1.02E-1   22    1    1   65   52     
 C*        500 MB GEOPOTENTIAL                                                   A5
 C---------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

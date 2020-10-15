@@ -37,8 +37,9 @@ C                                                                               
 C*  GSCOPY    6  100  200  500  700  850  900                                   B5
 C------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

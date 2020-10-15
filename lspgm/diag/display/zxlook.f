@@ -60,8 +60,10 @@ C*  ZXLOOK TEMP    0      1.E1      1.E0   22   33    1    1    0               
 C* TIME AND ZONALLY AVERAGED TEMPERATURE.                                       A5
 C------------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLATxNWORDIO,
+     &                       SIZES_BLONP1xBLAT,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

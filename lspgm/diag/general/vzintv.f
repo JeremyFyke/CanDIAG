@@ -52,8 +52,10 @@ C     * FOR MAX GRID SIZE OF I*J PLUS ONE MORE ON EACH SIDE.
 C
 C     * MAXIMUM NUMBER OF LEVELS IS SET IN "KM"
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO,
+     &                       SIZES_OLAT,
+     &                       SIZES_OLEV,
+     &                       SIZES_OLON
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

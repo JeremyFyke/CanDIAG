@@ -44,8 +44,14 @@ C                                                                               
 C*   GWTQD   20   20    2    0                                                  D5
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LAT,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LONP1,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxLONP1xLAT,
+     &                       SIZES_MAXLONP1LAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

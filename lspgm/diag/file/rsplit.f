@@ -27,8 +27,7 @@ C          WHERE N IS THE NUMBER OF OUTPUT FILES.                               
 C
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       LOGICAL OK
 C

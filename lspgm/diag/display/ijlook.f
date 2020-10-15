@@ -41,8 +41,8 @@ C*  IJLOOK             24        48    1       100  850      VORT               
 C* 24   30   24   32 HI                                                         A5
 C------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -39,8 +39,9 @@ C                                                                               
 C*SOLFLX1   182   12      1800    1                                             J5
 C---------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

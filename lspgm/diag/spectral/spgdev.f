@@ -27,8 +27,9 @@ C      SPOUT = DEVIATION OF SPECTRAL FIELDS                                     
 C                                                                               E3
 C-----------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LMTP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

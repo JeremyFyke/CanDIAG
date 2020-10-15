@@ -40,8 +40,10 @@ C                                                                               
 C*ACYCLE          12        10                                                  C5
 C---------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_MAXLEV
 
       IMPLICIT NONE
 

@@ -48,8 +48,13 @@ C     * THE WORKING FIELDS ARRAYS SC AND SL ARE
 C     *       SC = SPECTRAL ACCUMULATION ARRAY (T30*15LEV*6VAR),
 C     *       SL = REAL (OR COMLEX) SLICE ARRAY (98GRID*15LEV*17VAR). 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LAT,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LONP1,
+     &                       SIZES_LONP2,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

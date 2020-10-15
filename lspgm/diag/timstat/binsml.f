@@ -79,8 +79,10 @@ C  THE FIRST 2 (MULTI-LEVEL) RECORDS ARE SKIPPED.                               
 C  DON'T SAVE THE LAST INCOMPLETE BIN.)                                         H5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_LONP1,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

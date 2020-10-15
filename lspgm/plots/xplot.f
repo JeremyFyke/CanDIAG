@@ -80,8 +80,10 @@ C* XPLOT         182  SUB    1   -5.0E-5    5.0E-5    1   -1.0E-4    0          
 C* JUL ZONALLY AVERAGED E-P (KG M-2 S-1), SHUTZ AND GATES.                      A5
 C----------------------------------------------------------------------------
 C
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_MAXBLONP1BLAT,
+     &                       SIZES_NWORDIO
       integer, parameter :: 
      & MAXX = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 

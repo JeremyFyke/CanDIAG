@@ -27,8 +27,9 @@ C      XOUT = PRESSURE DERIVATIVES AT THE SAME LEVELS AS THE DATA               
 C             IN FILE XIN                                                       C3
 C-----------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_PLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

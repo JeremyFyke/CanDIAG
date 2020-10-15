@@ -56,8 +56,8 @@ C  IN THIS CASE VPINTV WILL INTEGRATE FROM 850 TO 100 MB WITHOUT                
 C  CONSIDERING LNSP.                                                            C5
 C-----------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_PLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

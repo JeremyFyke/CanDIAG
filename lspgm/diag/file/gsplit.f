@@ -32,8 +32,7 @@ C
 C     SET THE DIMENSION "MAXTMP" OF THE ARRAYS USED FOR IDENTIFING SINGLE
 C     VERSUS MULTI-LEVEL FIELDS.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

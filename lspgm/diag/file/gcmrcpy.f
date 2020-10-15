@@ -40,8 +40,7 @@ C*GCMRCPY     DATA DESCRIPTION                                                  
 C
 C-----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

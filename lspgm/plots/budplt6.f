@@ -101,8 +101,10 @@ C     * Font size for the numbers in the boxes and beside the arrows
 C     * and for the characters beside the boxes and arrows  
 C
 
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_MAXBLONP1BLAT,
+     &                       SIZES_NWORDIO
       integer, parameter :: MAXX 
      & = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 

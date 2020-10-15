@@ -48,8 +48,10 @@ C                                                                               
 C*  SPLOOK        25 VORT    3   12   12    1        0.                         A5
 C-----------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LRTP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -49,8 +49,10 @@ C     *    AMT   = BASIC CLOUD NEBULOSITY DATA.
 C     *    BASE  =             BASE       DATA. 
 C     *    TOP   =             TOP        DATA. 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLONP1LAT,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

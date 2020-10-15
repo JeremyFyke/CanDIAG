@@ -38,8 +38,11 @@ C                                                                               
 C*   LLAFR   20                                                                 D5
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1,
+     &                       SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_LAT,
+     &                       SIZES_LMTP1
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

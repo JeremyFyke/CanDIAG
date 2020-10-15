@@ -24,8 +24,9 @@ C                                                                               
 C      AVGA = COPY OF FILE SERA WITH LEVELS REVERSED.                           B3
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxBLONP1xBLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

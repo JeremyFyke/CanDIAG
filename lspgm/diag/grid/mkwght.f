@@ -103,8 +103,8 @@ C(CANADA 125X95 POLAR STEREOGRAPHIC)                                            
 
 C-------------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       LOGICAL OK, MSKTST, COND
       CHARACTER*2 LOP

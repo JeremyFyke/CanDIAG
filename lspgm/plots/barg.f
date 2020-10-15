@@ -104,8 +104,7 @@ C-------------------------------------------------------------------------------
 C
 C     * Store data, position and title.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO
 
       INTEGER MOM,NMX
       PARAMETER (NMX=400, NMXV=NMX*SIZES_NWORDIO)

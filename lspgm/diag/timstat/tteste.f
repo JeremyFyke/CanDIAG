@@ -148,8 +148,8 @@ C                                                                               
 C*TTESTE.      5.E-2  10.   5.    0    1                                        H5
 C---------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      &INTEGER (I-N)

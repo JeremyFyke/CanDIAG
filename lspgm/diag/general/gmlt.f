@@ -28,8 +28,8 @@ C      Z = OUTPUT FILE WHOSE CONTENT IS: X * (FIRST REC. OF) Y                  
 C---------------------------------------------------------------------------
 C 
   
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

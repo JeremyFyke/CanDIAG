@@ -32,8 +32,11 @@ C                                                                               
 C      NEWRS        = FILE CONTAINING PORTABLE DATA TO RESTART THE MODEL        J3
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LMTP1,
+     &                       SIZES_LONP1,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NTRAC,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

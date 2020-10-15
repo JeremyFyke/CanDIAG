@@ -43,8 +43,9 @@ C     THIS EXTRACTS SPECTRAL FIELDS WITH 14 WAVES IN THE M AND N                
 C     DIRECTIONS AND WITH TRIANGULAR TRUNCATION.                                E5
 C------------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LMTP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

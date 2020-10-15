@@ -61,8 +61,10 @@ C     timavg x1 tx _ _ x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12                      
 C     (CALCULATE MULTI-LEVEL TIME AVERAGE OF ALL INPUT FILES x1,...,x12         C3
 C-----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxBLONP1xBLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

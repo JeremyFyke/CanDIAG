@@ -42,8 +42,14 @@ C                                                                               
 C*COFAGG     64   32    0    4                                                  E5
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LAT,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LONP1,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_LONP2,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLONP1LAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -26,8 +26,8 @@ C      Z = FILE OF THE SAME KIND AS X BUT IT'S VALUES ARE SET EQUAL TO          
 C          THE VALUE FOUND IN IBUF(2)                                           B3
 C---------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

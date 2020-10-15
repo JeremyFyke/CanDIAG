@@ -35,8 +35,8 @@ C                                                                               
 C*  ZXDLAT   26                                                                 F5
 C------------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

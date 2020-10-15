@@ -84,8 +84,10 @@ C     * (READ IN).
 
 C     * GH IS GENERALLY THE RESULTING OUTPUT FIELD ARRAY FOR ALL FIELDS.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_LONP1xLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

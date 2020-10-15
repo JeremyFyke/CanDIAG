@@ -45,8 +45,10 @@ C                                                                               
 C* GSMSLPH     .0065    1    3  ETA      500.                                   J5
 C-------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_PTMIN
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

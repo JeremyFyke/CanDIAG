@@ -100,8 +100,10 @@ C             2  100  120                                                       
 C-----------------------------------------------------------------------------
 C
 
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_MAXBLONP1BLAT,
+     &                       SIZES_NWORDIO
       integer, parameter :: 
      & MAXX = max(SIZES_BLONP1,SIZES_BLAT)*SIZES_NWORDIO
 

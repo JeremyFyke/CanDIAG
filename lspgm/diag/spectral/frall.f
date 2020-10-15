@@ -37,8 +37,10 @@ C                                                                               
 C*   FRALL   96                                                                 E5
 C-----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_LONP2,
+     &                       SIZES_MAXLONP1LAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

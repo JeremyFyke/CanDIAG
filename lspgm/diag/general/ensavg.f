@@ -45,8 +45,10 @@ C                      OF THE MERGED FILE. (SEE THE ENSMERG PROGRAM)            
 C                NNN = THE NUMBER OF ORIGINAL FILES THAT ARE ENSEMBLE AVERAGED  C3
 C-------------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxBLONP1xBLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

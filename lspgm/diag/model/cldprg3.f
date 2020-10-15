@@ -88,8 +88,12 @@ C-----------------------------------------------------------------------------
   
 C     * ONE-LEVEL GRIDS.
   
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_LONP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_PTMIN
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

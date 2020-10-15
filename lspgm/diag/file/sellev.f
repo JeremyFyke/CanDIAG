@@ -42,8 +42,7 @@ C*SELLEV    700  850  925 1000                                                  
 C(17 STANDARD WMO LEVELS. KEEP SUPERLABELS)                                     B5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       LOGICAL OK
 C

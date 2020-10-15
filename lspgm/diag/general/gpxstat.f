@@ -82,8 +82,10 @@ C*GPXSTAT     1    1    1    1    1    0     900.0                              
 C (COMPUTE ONLY TIME MEANS OF U,V,W,X1,... AND THEIR ZONAL AVERAGES)            C5
 C-----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxLONP1xLAT
 
       IMPLICIT NONE
 

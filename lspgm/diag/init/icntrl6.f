@@ -86,8 +86,14 @@ C.0   .0   .0   .0   .0   .0   .0   .0   .0   .0                                
 C.0   .0   .0   .0   .0   .0   .0   .0   .0   .0                                I5
 C------------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_LA,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -33,8 +33,7 @@ C------------------------------------------------------------------------------
 C     PARAMETER "MAXSETS" REFERS TO THE MAXIMUM NUMBER OF SUPERLABELLED
 C     SETS WHICH CAN BE PROCESSED FROM FILE 'ADD'
 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

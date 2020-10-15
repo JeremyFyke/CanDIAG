@@ -185,8 +185,7 @@ C------------------------------------------------------------------------------
 C
 C     * DEFINE ERROR FILE, FORTRAN UNIT NUMBER AND WORKSTATION TYPE AND ID.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO
 
       PARAMETER (IERRF=6, LUNIT=2, IWTYPE=1, IWKID=1)
 C

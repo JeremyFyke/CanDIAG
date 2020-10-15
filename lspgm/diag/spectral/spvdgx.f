@@ -51,8 +51,11 @@ C     * U, V, X AND ANS IN A CONTIGUOUS MANNER.
 C     * ALL SLICES ARRAYS ARE IN SLICE, THEIR ORDER BEING U, V, 
 C     * XLAT, XLNG, X AND ANS IN A CONTIGUOUS MANNER. 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LAT,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LONP2,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -29,8 +29,7 @@ C      XOUT2= (OPTIONAL) REMAINING LEVELS FROM 1ST FILE                         
 C      YOUT2= (OPTIONAL) REMAINING LEVELS FROM 2ND FILE                         B3
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -37,8 +37,9 @@ C*  GGSIGN         6  PHI  500                                                  
 C*        500 MB GEOPOTENTIAL                                                   A5
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

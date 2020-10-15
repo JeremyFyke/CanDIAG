@@ -137,8 +137,9 @@ C                                                                               
 C* LLALL.     1   73   37       0.0       0.0    1  -72  -36   ST    1          D5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

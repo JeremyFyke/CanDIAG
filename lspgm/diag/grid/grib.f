@@ -30,8 +30,9 @@ C                                                                               
 C      GRIBLK = SERIES OF BULK RICHARDSONS"S NUMBER FIELDS                      D3
 C---------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

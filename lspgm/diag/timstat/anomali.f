@@ -78,8 +78,10 @@ C*ANOMALI.        1.    1    0                                                  
 C----------------------------------------------------------------------------
 C
 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LMTP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_NWORDIO,
+     &                       SIZES_TSL
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

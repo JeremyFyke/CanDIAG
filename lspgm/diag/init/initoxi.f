@@ -51,8 +51,10 @@ C                  NH3   NH3               VMR                                  
 C                  NH4   NH4               VMR                                  I3
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxLONP1xLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

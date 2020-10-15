@@ -31,8 +31,9 @@ C     * NOTE - THE FOLLOWING DATA ARE READ
 C     *            ILEV = NUMBER OF MODEL LEVELS. 
 C     *            S    = POSITION OF LEVELS IN SIGMA COORDINATES.
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -193,8 +193,11 @@ C     *           DIGIT, AND DRAINAGE AS THE UNITS DIGIT.
 C     * 
 C     * IPROP   - PROPERTY LIST FOR CURRENT HI-RES GRID POINT 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_LONP1xLAT
 
       IMPLICIT REAL (A-H,O-Z),
      & INTEGER (I-N)

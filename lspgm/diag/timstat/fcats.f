@@ -66,8 +66,8 @@ C*FCATS    9732                                                                 
 C----------------------------------------------------------------------------
 C
 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO,
+     &                       SIZES_TSL
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

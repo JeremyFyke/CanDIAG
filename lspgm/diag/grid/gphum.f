@@ -31,8 +31,9 @@ C      GPSHUM = PRESSURE LEVEL GRIDS OF SPECIFIC HUMIDITY.                      
 C      GPRHUM = PRESSURE LEVEL GRIDS OF RELATIVE HUMIDITY.                      D3
 C---------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_PLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -53,8 +53,10 @@ C* LABEL CARD GOES HERE                                                         
 C*                36 VORT  500                                                  E5
 C-----------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LMTP1,
+     &                       SIZES_LRTP1,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

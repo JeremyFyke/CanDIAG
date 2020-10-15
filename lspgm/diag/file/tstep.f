@@ -147,8 +147,7 @@ C*TSTEP                   1900       YYMMDDHH      FIXY2KBUG                    
 C      ADD 1900 TO YY IN TIMESTEPS AND MAKE YEARS MONOTONICALLY INCREASING.     B5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

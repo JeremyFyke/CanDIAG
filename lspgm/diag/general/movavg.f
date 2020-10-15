@@ -50,8 +50,10 @@ C (5-TIMESTEP MOVING AVERAGE. OUTPUT FILE WILL BE OF THE SAME SIZE AS INPUT     
 C  FILE BY APPENDING MISSING VALUES AT BOTH ENDS.                               C5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxLONP1xLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

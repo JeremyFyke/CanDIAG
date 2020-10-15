@@ -35,8 +35,8 @@ C*RECMAX    4                                                                   
 C---------------------------------------------------------------------------
 C
 
-      ! load diag size params
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       REAL  A(SIZES_BLONP1xBLAT), B(SIZES_BLONP1xBLAT)
       INTEGER NREC(700)

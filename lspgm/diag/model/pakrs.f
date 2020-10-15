@@ -27,8 +27,10 @@ C      NEWRS        = CONVERTED RESTART FILE WITH FIELDS PACKED USING           
 C                     PACKING DENSITIES OTHER THAN 0.                           J3
 C--------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NTRAC,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

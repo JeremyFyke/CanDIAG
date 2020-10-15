@@ -86,8 +86,8 @@ C                   NO LEADING ZEROS ARE DISPLAYED IF 'TTT' IS NOT A 3 DIGIT    
 C                   NUMBER.                                                     C3
 C-------------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -32,8 +32,10 @@ C      SUOUT = FILE OF U WINDS TO BE USED FOR S.H. P.S. MAPS                    
 C      SVOUT = FILE OF V WINDS TO BE USED FOR S.H. P.S. MAPS                    D3
 C-------------------------------------------------------------------------- 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

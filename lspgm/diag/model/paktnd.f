@@ -28,8 +28,10 @@ C      NPAKTD = NEW PACKED TENDENCY FILE CONSISTING OF ANY EXISTING             
 C               RECORDS WITH NEW RECORDS FROM OUTEND APPENDED.                  J3
 C-------------------------------------------------------------------------
 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_NTRAC,
+     &                       SIZES_NWORDIO
 
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 

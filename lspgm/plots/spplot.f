@@ -148,8 +148,10 @@ C*  SPPLOT  79010100 TEMP 1000        1.        0.      300.       10.   -2  0  
 C*  JANUARY FIRST PLOT OF LOG SCALE OF TEMPERATURE AT 1000MB                    A5
 C-----------------------------------------------------------------------------
 C
-      ! load diag size parameters
-      use diag_sizes
+      use diag_sizes, only : SIZES_LA,
+     &                       SIZES_LMTP1,
+     &                       SIZES_NLM,
+     &                       SIZES_NWORDIO
       integer, parameter :: 
      & MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 

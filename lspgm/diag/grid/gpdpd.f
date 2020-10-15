@@ -28,8 +28,9 @@ C                                                                               
 C      GPES   = PRESSURE LEVEL GRIDS OF DEW POINT DEPRESSION.                   D3
 C-------------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_PLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

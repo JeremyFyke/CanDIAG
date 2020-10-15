@@ -51,8 +51,10 @@ C*COLAGG     10                                                                 
 C* 10   32   80  150  235  360  550  750  880  970                              D5
 C-------------------------------------------------------------------
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO,
+     &                       SIZES_MAXLEV,
+     &                       SIZES_MAXLEVxLONP1xLAT
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

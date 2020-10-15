@@ -27,8 +27,7 @@ C                REMAINDER OF THE REALIZATIONS ARE THE RESULT OF PERMUTING      
 C                OBSERVATIONS WITHIN AND BETWEEN SAMPLES.                       H3
 C------------------------------------------------------------------------ 
 C 
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_TSL
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

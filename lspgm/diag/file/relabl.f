@@ -78,8 +78,8 @@ C  RRR=096 IS NLAT, K=2 IS PACKING DENSITY, Q=1 INDICATES GRID.                 
 C  SEE LBL2T.F AND T2LBL.F FOR INFORMATION ON THE CODING.)                      B5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

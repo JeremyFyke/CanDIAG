@@ -72,8 +72,9 @@ C                                                                               
 C THIS CARD WILL PRODUCE THE STANDARD NH POLAR STEREOGRAPHIC GRID.              D5
 C-------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_LAT,
+     &                       SIZES_LONP1xLAT,
+     &                       SIZES_LONP1xLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -60,8 +60,8 @@ C*FMASK           -1 NEXT   GT       2.2    1     1.E38    1                    
 C (USE 1.E+38 INSTEAD OF 1. AND KEEP THE ORIGINAL NAMES)                        D5
 C----------------------------------------------------------------------------
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_BLONP1xBLAT,
+     &                       SIZES_BLONP1xBLATxNWORDIO
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

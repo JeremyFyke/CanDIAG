@@ -40,8 +40,9 @@ C
 C     * MAXIMUM 2-D GRID SIZE (I+2)*(J+2)=IM*JM --> IJM
 C     * FOR MAX GRID SIZE OF I*J PLUS ONE MORE ON EACH SIDE.
 C
-      ! load diag sizes
-      use diag_sizes
+      use diag_sizes, only : SIZES_NWORDIO,
+     &                       SIZES_OLAT,
+     &                       SIZES_OLON
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
