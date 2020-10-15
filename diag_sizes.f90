@@ -1,3 +1,4 @@
+! This module is used to set various size parameters in CanDIAG fortran programs
 module diag_sizes
     implicit none
 
