@@ -1,5 +1,7 @@
 # TODO:
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
+
+# default compiler template
 COMPILER_TEMPLATE 	?= compile.intel.xc50
 
 # bring in compiler flags
@@ -7,27 +9,37 @@ include $(COMPILER_TEMPLATE)
 
 # define specific CPP directives
 CPPDEFS = 
-CPPDEFS_32BIT =$(CPPDEFS) -D_PAR_NWORDIO=2
-CPPDEFS_64BIT =$(CPPDEFS) -D_PAR_NWORDIO=1
+CPPDEFS_32BIT = $(CPPDEFS) -D_PAR_NWORDIO=2
+CPPDEFS_64BIT = $(CPPDEFS) -D_PAR_NWORDIO=1
 
 # define pertinent directories
-LIB64_DIR = lib64
-LIB32_DIR = lib32
-BIN_DIR = bin
-BUILD_DIR = .
+LIB64_DIR	= lib64
+LIB32_DIR	= lib32
+BIN_DIR		= bin
+BUILD_DIR	= .
+
+# define plotting program specific settings
+PLT_LIB_DIR = $(LIB32_DIR)
+PLT_CPPDEFS = $(CPPDEFS_32BIT)
+PLT_FFLAGS	= $(FFLAGS_32BIT)
 
 # define directories to search for source archive source files
 VPATH = $(shell find ../lssub -type d)
 
-# find all Fortran subroutine files in ../lssub
-LIB_SOURCE = $(shell find ../lssub -type f -name '*.f')
+# find all subroutine files in ../lssub
+LIB_SOURCE = $(shell find ../lssub -type f -name '*.f' -o -name '*.c')
 
 # create object file lists for the libraries
-LIB_64BIT_OBJECTS = $(patsubst %.f, $(LIB64_DIR)/%.o, $(notdir $(LIB_SOURCE)))
-LIB_32BIT_OBJECTS = $(patsubst %.f, $(LIB32_DIR)/%.o, $(notdir $(LIB_SOURCE)))
+TMP_LIB_OBJECTS		= $(notdir $(patsubst %.c, %.o, $(patsubst %.f, %.o, $(LIB_SOURCE))))
+LIB_64BIT_OBJECTS	= $(addprefix $(LIB64_DIR)/, $(TMP_LIB_OBJECTS))
+LIB_32BIT_OBJECTS	= $(addprefix $(LIB32_DIR)/, $(TMP_LIB_OBJECTS))
 
 # find all source program files in ../lspgm
 DIAG_BIN_SOURCE = $(shell find ../lspgm/ -path ../lspgm/plots -prune -false -o -type f -name '*.f')
+
+# find plotting program files in ../lspgm
+PLOT_BIN_SOURCE  = $(shell find ../lspgm/plots -type f -name '*.f')
+PLOT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(PLOT_BIN_SOURCE))))
 
 # define target/source lists for ALL 64bit programs
 #	NOTE: generally, we don't build all the targets and this is included for legacy support
@@ -47,18 +59,27 @@ TMP_DEFAULT_DIAG_32BIT_BIN_SOURCE	= $(addsuffix .f, $(DEFAULT_DIAG_32BIT_PGMS))
 DEFAULT_DIAG_32BIT_BIN_SOURCE		= $(filter $(addprefix %/, $(TMP_DEFAULT_DIAG_32BIT_BIN_SOURCE)), $(DIAG_BIN_SOURCE))
 DEFAULT_DIAG_32BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(addsuffix _float1, $(notdir $(basename $(DEFAULT_DIAG_32BIT_BIN_SOURCE)))))
 
-.PHONY: all default_bins folders clean dummy 
+.PHONY: all_diag_bins default_bins folders clean plot_pgms dummy 
 .DEFAULT_GOAL := default_bins
 
-# create function to create rules
+# create function to create rules diagnostic binaries (not ploting pgms)
 #	arg1 : target name
 #	arg2 : program source file
 #	arg3 : compilation flags
 #	arg4 : lib directory
 #
-define BIN_RULE
+define DIAG_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(4)/libcandiag.a $(4)/diag_sizes.o
 	$(FC) $(3) -o $$@ $$^ $(MOD_FLAG) $(4)
+endef
+
+# create function to create rules for plotting programs
+#	arg1 : target name
+#	arg2 : program source file
+#
+define PLOT_BIN_RULE
+$(BIN_DIR)/$(1): $(2) $(PLT_LIB_DIR)/libcandiag.a $(PLT_LIB_DIR)/diag_sizes.o
+	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG) $(PLT_LIB_DIR) $(PLT_LDFLAGS)
 endef
 
 # create folders
@@ -70,9 +91,11 @@ folders:
 #================
 # 64 Bit targets
 #================
-# generic lib object rule (for subroutines)
+# generic lib object rules (for subroutines)
 $(LIB64_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS_64BIT) -c $< -o $@
+$(LIB64_DIR)/%.o : $(notdir %.c)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # subroutine library
 $(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS) 
@@ -82,8 +105,8 @@ $(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
 $(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90
 	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB64_DIR)
 
-# build rules for ALL 64bit targets
-$(foreach bin_source,$(ALL_DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source),$(FFLAGS_64BIT),$(LIB64_DIR))))
+# build rules for ALL non-plotting 64bit targets
+$(foreach bin_source,$(ALL_DIAG_64BIT_BIN_SOURCE),$(eval $(call DIAG_BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source),$(FFLAGS_64BIT),$(LIB64_DIR))))
 
 #================
 # 32 Bit targets
@@ -91,6 +114,8 @@ $(foreach bin_source,$(ALL_DIAG_64BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdi
 # generic lib object rule (for subroutines)
 $(LIB32_DIR)/%.o : $(notdir %.f)
 	$(FC) $(FFLAGS_32BIT) -c $< -o $@
+$(LIB32_DIR)/%.o : $(notdir %.c)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # subroutine library
 $(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
@@ -100,11 +125,17 @@ $(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
 $(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90
 	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB32_DIR)
 
-# here we only create rules for the default targets, but it could easily be expanded
-$(foreach bin_source,$(DEFAULT_DIAG_32BIT_BIN_SOURCE),$(eval $(call BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source),$(FFLAGS_32BIT),$(LIB32_DIR))))
+# here we only create rules for the default non-plotting targets, but it could easily be expanded
+$(foreach bin_source,$(DEFAULT_DIAG_32BIT_BIN_SOURCE),$(eval $(call DIAG_BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source),$(FFLAGS_32BIT),$(LIB32_DIR))))
 
-# ALL binaries
-all: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
+# create rules for plotting programs, which are always in 32bit mode
+$(foreach bin_source,$(PLOT_BIN_SOURCE),$(eval $(call PLOT_BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source))))
+
+# build the plotting programs
+plot_pgms: folders $(PLOT_BIN_TARGETS) 
+
+# ALL binaries (excluding plotting programs)
+all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
 
 # DEFAULT binaries only
 default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
