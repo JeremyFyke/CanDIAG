@@ -2609,13 +2609,13 @@ month_kount(){
     run_stop_month=${TS_run_stop_month:=$run_stop_month}
 
     # format these variables appropriately
-    xxx=`echo $run_start_year|awk '{printf "%3.3d",$1}' -`
+    xxx=`echo $run_start_year|awk '{printf "%04d",$1}' -`
     eval run_start_year\=$xxx
-    xxx=`echo $run_start_month|awk '{printf "%2.2d",$1}' -`
+    xxx=`echo $run_start_month|awk '{printf "%02d",$1}' -`
     eval run_start_month\=$xxx
-    xxx=`echo $run_stop_year|awk '{printf "%3.3d",$1}' -`
+    xxx=`echo $run_stop_year|awk '{printf "%04d",$1}' -`
     eval run_stop_year\=$xxx
-    xxx=`echo $run_stop_month|awk '{printf "%2.2d",$1}' -`
+    xxx=`echo $run_stop_month|awk '{printf "%02d",$1}' -`
     eval run_stop_month\=$xxx
 
 #   ymrange will be a string containing a year/month range based on

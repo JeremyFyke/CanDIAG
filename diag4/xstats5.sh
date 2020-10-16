@@ -202,14 +202,12 @@ $p97$p98$p99$p100" > .gsapl_input_card
 #                                      spectral sigma case
         if [ "$datatype" = "specsig" ] ; then
 .         spfiles.cdk
-          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" > .select_input_card
-ccc       select npaksp sslnsp sstemp input=.select_input_card
+          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" | ccc select npaksp sslnsp sstemp
           cofagg sslnsp gslnsp input=.cofagg_input_card
           cofagg sstemp gstemp input=.cofagg_input_card
 #                                      grid sigma case
         elif [ "$datatype" = "gridsig" ] ; then
-          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" > .select_input_card
-ccc       select npakgg gslnsp gstemp input=.select_input_card
+          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" | ccc select npakgg gslnsp gstemp
         fi
 #                                      calculate pressure at eta levels
         echo "GSAPRES   $coord$plid" | ccc gsapres gstemp gslnsp gspres
@@ -221,14 +219,12 @@ ccc       select npakgg gslnsp gstemp input=.select_input_card
 #   ---------------------------------- get the tracer on pressure levels
 #                                      (process only advective tracers)
 
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $NAME" > .select_input_card
-
 #                                      spectral-sigma and adv=1 case.
 
       if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
         rm -f sstrac
-ccc     select npaksp sstrac input=.select_input_card || true
+	echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $NAME" | ccc select npaksp sstrac || true
         if [ ! -s sstrac ] ; then
           echo "Warning: **** spectral tracer $NAME is not found in the model ss file. ***"
         else
@@ -252,7 +248,7 @@ ccc     select npaksp sstrac input=.select_input_card || true
       else
 #                                      gridded tracer
         rm -f gstrac
-ccc     select npakgg gstrac input=.select_input_card || true
+	echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $NAME" | ccc select npakgg gstrac || true
         if [ ! -s gstrac ] ; then
           echo "Warning: **** gridded tracer $NAME is not found in the model gs file. ****"
         else
@@ -280,8 +276,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
       xknn="XK$i2"
       xlnn="XL$i2"
       rm -f $vinn $xfnn $xlnn $xknn
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" > .select_input_card
-ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
+      echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" | ccc select npakgg $vinn $xfnn $xlnn $xknn || true
 #                                      check for VInn
       if [ -s $vinn ] ; then
         vin="$vin $vinn"
@@ -314,8 +309,7 @@ ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
       vfnn="VF$i2"
       vtnn="VT$i2"
       rm -f $vmnn $vhnn $vfnn $vtnn
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
-ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
+      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" | ccc select npakgg $vmnn $vhnn $vfnn $vtnn || true
 #                                      check for VMnn
       if [ -s $vmnn ] ; then
         vmn="$vmn $vmnn"
