@@ -4,7 +4,8 @@ C    1                                                          OUTPUT, )       
 C    2           TAPE1=GPINIT, TAPE2=SPPHIS, TAPE99=ICTL, TAPE5=INPUT,
 C    3                                                    TAPE6=OUTPUT)
 C     -----------------------------------------------------------------         I2
-C     AUG 14/18 - M.LAZARE. NEW VERSION FOR CMIP6: REMOVE UNUSED IFLM.          I2
+C     APR 29/20 - M.LAZARE. CORRECT BUG IN 6024 FORMAT STATEMENT.               I2
+C     AUG 14/18 - M.LAZARE. NEW VERSION FOR CMIP6: REMOVE UNUSED IFLM.
 C     FEB 10/14 - M.LAZARE. NEW VERSION BASED ON ICNTRLC, WITH:                   
 C                           NOW READS 4 EXTRA PARAMETERS:                       
 C                           {NTLD,NTLK,NTWT,IFLM} AND WRITES THEM               

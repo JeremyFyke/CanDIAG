@@ -80,8 +80,8 @@
     if [ -z "$year_offset" ] ; then
       year_offset=0
     fi
-    time_start_year_off=`expr $time_start_year + $year_offset | $AWK '{printf "%03d",$1}'` # at least 3 digits
-    time_stop_year_off=`expr $time_stop_year + $year_offset | $AWK '{printf "%03d",$1}'` # at least 3 digits
+    time_start_year_off=`expr $time_start_year + $year_offset | $AWK '{printf "%04d",$1}'` # at least 3 digits
+    time_stop_year_off=`expr $time_stop_year + $year_offset | $AWK '{printf "%04d",$1}'` # at least 3 digits
 #                                     set spltdiag_keep_last_month=on if not defined
     if [ -z "$spltdiag_keep_last_month" ] ; then
       spltdiag_keep_last_month=on
