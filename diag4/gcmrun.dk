@@ -34,7 +34,7 @@ access PAR  ${start}par nocp=off
 access PHYS_PARM ${start}PHYS_PARM nocp=off
 
 # The main model configuration namelist
-access modl0.dat ${start}modl.dat nocp=off
+access modl0.dat modl.dat_${runid} nocp=off
 
 # The inline diagnostics namelist
 access INLINE_DIAG_NL ${start}INLINE_DIAG_NL nocp=off
