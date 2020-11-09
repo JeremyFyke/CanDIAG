@@ -37,7 +37,7 @@ module ccc_data
   type, public :: ccc_data_array
   ! This is the definition of the data type   
     character(len=4)                            :: name=''
-    real(kind=4), allocatable, dimension(:,:, :)   :: data
+    real(kind=4), allocatable, dimension(:,:,:)   :: data
     integer, allocatable, dimension(:)          :: time    ! array of times
     integer, allocatable, dimension(:)          :: level   ! array of levels
     integer, dimension(8)                       :: IBUF    ! First IBUF 
@@ -55,6 +55,27 @@ module ccc_data
 
 contains
 
+  subroutine selectvar(cccdata_array, variable, cccdata_result, status)
+    implicit none
+    integer iv
+    integer, intent(inout)                            :: status
+    character (len=4)                                 :: variable
+    type(ccc_data_array), dimension(:), intent(in  )  :: cccdata_array
+    type(ccc_data_array)              , intent(inout) :: cccdata_result
+
+    do iv = 1, size(cccdata_array)
+       if (cccdata_array(iv)%name == variable) then
+          cccdata_result = cccdata_array(iv)
+          status=0
+          write(6,*) "Selected: ", variable
+          return
+       end if
+    end do
+    ! If we reach this point, the variable has not been found
+    status = -1
+    write(6,*) "Variable ", variable, " not found"
+  end subroutine selectvar
+  
   subroutine clear(self)
     class(ccc_data_array), intent(inout)   :: self
 
@@ -94,7 +115,7 @@ contains
     integer                                :: np, nt, nlev
     logical                                :: grow_time, grow_level, fill_level
     integer                                :: nc4to8
-    integer                                :: this_level
+    integer                                :: this_level, this_time
     
     if(.not. allocated(self%data)) then
         ! If unallocated, allocate with size 1 for time
@@ -125,10 +146,12 @@ contains
         ! dimension by 1. If both already exist, fill data.
         grow_time = .TRUE.
         grow_level = .FALSE.
+!        write(*,*) "grow time", nt, nlev, self%time, IBUF(1), IBUF(2), self%name
         do it = 1,nt
            if(self%time(it) == IBUF(2)) then
               grow_time = .FALSE.
               grow_level = .TRUE.
+              this_time = it
            end if   
         end do   
         do il = 1,nlev
@@ -166,7 +189,7 @@ contains
             deallocate(self%time)
             call move_alloc(time2, self%time)
             self%nt = self%nt + 1 ! increase the time-dimension count
-         elseif (grow_level) then
+         else if (grow_level) then
  !          write(*,*) 'growing levels', nlev, nt   
            ! grow data in level dimension
             allocate(data2(np,nlev+1,nt))      ! new array larger in level dimension
@@ -177,7 +200,7 @@ contains
                   end do
                end do
             end do
-            data2(:,nlev+1, nt) = input_data(1:np)   ! add new, incoming data
+            data2(:,nlev+1, this_time) = input_data(1:np)   ! add new, incoming data
             deallocate(self%data)                 
             call move_alloc(data2, self%data)     ! Return larger array to old name
 
@@ -192,17 +215,17 @@ contains
             ! In this case, the time has already been grown, and all levels exist
             ! so just fill the level. This happens for timestep 2 and on for 3d fields
             !write(*,*) data2(:,nlev, nt)
-            self%data(:,nlev, nt) = input_data(1:np)   ! add new, incoming data
+            self%data(:,this_level, this_time) = input_data(1:np)   ! add new, incoming data
          else
             write(*,*) 'Repeated record'
             write(*,*) self%time
             write(*,*) self%level
-            !write(*,*) self%time(it), IBUF(2), self%name, self%level, IBUF(4)
+            write(*,*) self%time(it), IBUF(2), self%name, self%level, IBUF(4)
             call prtlab(IBUF)
             write(*,*) ' '
          end if
          ! no need to deallocate data2, time2, level2, as they have been moved.
-    end if
+     end if
   end subroutine add_data
 
   subroutine to_netcdf(self, file_name)
@@ -218,22 +241,23 @@ contains
 
     integer :: ncid
 
-    ! We are writing 3D data (lon-lat-time)
-    integer, parameter :: NDIMS = 3
-    integer  :: NLATS, NLONS, NRECS
+    ! We are writing 3D data (lon-lat-lev-time)
+    integer, parameter :: NDIMS = 4
+    integer  :: NLATS, NLONS, NLEVS, NRECS
     integer  :: rec
-    character (len = *), parameter :: LAT_NAME = "latitude"
-    character (len = *), parameter :: LON_NAME = "longitude"
+    character (len = *), parameter :: LAT_NAME = "lat"
+    character (len = *), parameter :: LON_NAME = "lon"
+    character (len = *), parameter :: LEV_NAME = "lev"
     character (len = *), parameter :: REC_NAME = "time"
-    integer :: lon_dimid, lat_dimid, rec_dimid
+    integer :: lon_dimid, lat_dimid, lev_dimid, rec_dimid
 
     ! The start and count arrays will tell the netCDF library where to
     ! write our data.
     integer :: start(NDIMS), count(NDIMS)
 
     ! These program variables hold the latitudes and longitudes.
-    real, allocatable, dimension(:) :: lats, lons
-    integer :: lon_varid, lat_varid
+    real, allocatable, dimension(:) :: lats, lons, levs
+    integer :: lon_varid, lat_varid, lev_varid, time_varid
 
     ! We will create two netCDF variables, one each for temperature and
     ! pressure fields.
@@ -245,20 +269,27 @@ contains
     character (len = *), parameter :: UNITS = "units"
     character (len = *), parameter :: LAT_UNITS = "degrees_north"
     character (len = *), parameter :: LON_UNITS = "degrees_east"
-
+    character (len = 128)            :: LEV_UNITS
+    
     real, dimension(:,:,:), allocatable :: reshaped_data
     real step
     integer i
+    real time_hours
 
     ! Assign some variables and allocate as needed
     NRECS = self%nt
     NLONS = self%nlon      
-    NLATS = self%nlat       
-    variable_name = trim(self%name)
-    allocate(lats(nlats), lons(nlons))
+    NLATS = self%nlat
+    NLEVS = self%nlev
+    
+    variable_name = trim(adjustl(self%name))
+    write(6,*) "NetCDF name:", variable_name
+    allocate(lats(nlats), lons(nlons), levs(nlevs))
 
     ! hard code grid, only valid for T63 linear grid.
     ! No lons and lats are saved in CCCma files so need to generate.
+    ! Should be generalized in the future
+    
     step = 360. / nlons
     do i = 1, nlons
        lons(i) = 0 + (i-1)*2.8125 ! This multiplier would change for different grids.
@@ -268,6 +299,22 @@ contains
        lats(i) = -87.86 + (i-1)*2.767266
     end do
 
+    ! Make the hard and unrealistic assumption we only ever write
+    ! pressure level data if nlev>1. This should be generalized to include model levels.
+    if (nlevs == 1) then
+       levs = 1.0
+       lev_units = ""
+    else if (nlevs == 44) then
+       lev_units = 'hPa'
+       levs = (/ 1.,1.5,2.,3.,5.,7.,10.,15.,20.,30.,50.,70.,80.,90.,100.,115.,125., &
+                 130.,150.,170.,175.,200.,225.,250.,300.,350.,400.,450.,500.,       &
+                 550.,600.,650.,700., 750.,775.,800.,825.,850.,870.,900.,925.,950., &
+                 975.,1000. /)
+    else
+       write(6,*) "Levels unregognized, cannot write netcdf for ", variable_name
+       return
+    end if
+    
     ! reshape to an assumed dimension (needs to be generalized for levels).
 !    allocate(reshaped_data(nlons, nlats, nrecs))
 !    do rec = 1,nrecs
@@ -282,6 +329,7 @@ contains
     ! the time dimension.
     call check( nf90_def_dim(ncid, LAT_NAME, NLATS, lat_dimid) )
     call check( nf90_def_dim(ncid, LON_NAME, NLONS, lon_dimid) )
+    call check( nf90_def_dim(ncid, LEV_NAME, NLEVS, lev_dimid) )    
     call check( nf90_def_dim(ncid, REC_NAME, NF90_UNLIMITED, rec_dimid) )
 
     ! Define the coordinate variables. We will only define coordinate
@@ -292,20 +340,23 @@ contains
     ! similarly for (lon_dimid).
     call check( nf90_def_var(ncid, LAT_NAME, NF90_REAL, lat_dimid, lat_varid) )
     call check( nf90_def_var(ncid, LON_NAME, NF90_REAL, lon_dimid, lon_varid) )
-
+    call check( nf90_def_var(ncid, LEV_NAME, NF90_REAL, lev_dimid, lev_varid) )    
+    call check( nf90_def_var(ncid, REC_NAME, NF90_REAL , rec_dimid, time_varid) )
+    
     ! Assign units attributes to coordinate variables.
     call check( nf90_put_att(ncid, lat_varid, UNITS, LAT_UNITS) )
     call check( nf90_put_att(ncid, lon_varid, UNITS, LON_UNITS) )
-
+    call check( nf90_put_att(ncid, lev_varid, UNITS, LEV_UNITS) )    
+    call check( nf90_put_att(ncid, time_varid,UNITS, 'Days since 0001-01-01') )
+    call check( nf90_put_att(ncid, time_varid,'calendar', 'noleap') )    
     ! The dimids array is used to pass the dimids of the dimensions of
     ! the netCDF variables. 
-    dimids = (/ lon_dimid, lat_dimid, rec_dimid /)
+    dimids = (/ lon_dimid, lat_dimid, lev_dimid, rec_dimid /)
 
-    ! Define the netCDF variables for the pressure and temperature data.
+    ! Define the netCDF variable
     call check( nf90_def_var(ncid, variable_name, NF90_REAL, dimids, varid) )
 
     ! Assign units attributes to the netCDF variables.
-    !call check( nf90_put_att(ncid, varid, UNITS, PRES_UNITS) )
 
     ! End define mode.
     call check( nf90_enddef(ncid) )
@@ -314,21 +365,19 @@ contains
     ! and longitudes of our data grid into the netCDF file.
     call check( nf90_put_var(ncid, lat_varid, lats) )
     call check( nf90_put_var(ncid, lon_varid, lons) )
+    call check( nf90_put_var(ncid, lev_varid, levs) )
+    
+    count = (/ NLONS, NLATS, NLEVS, 1 /)
+    start = (/ 1, 1, 1, 1 /)
 
-    ! These settings tell netcdf to write one timestep of data. (The
-    ! setting of start(4) inside the loop below tells netCDF which
-    ! timestep to write.)
-    count = (/ NLONS, NLATS, 1 /)
-    start = (/ 1, 1, 1 /)
-
-    ! Write the pretend data. This will write our surface pressure and
-    ! surface temperature data. The arrays only hold one timestep worth
-    ! of data. We will just rewrite the same data for each timestep. In
-    ! a real :: application, the data would change between timesteps.
+    ! Write the data.
     do rec = 1, NRECS
-       start(3) = rec
-       call check( nf90_put_var(ncid, varid, self%data(:,1, rec), start = start, &
+       start(4) = rec
+       call check( nf90_put_var(ncid, varid, self%data(:,:, rec), start = start, &
             count = count) )
+       time_hours = self%time(rec)/(24*4)
+!       write(*,*) 'hours:', time_hours
+       call check( nf90_put_var(ncid, time_varid, time_hours, start= (/ rec /) ))
     end do
 
     ! Close the file. This causes netCDF to flush all buffers and make
@@ -384,11 +433,14 @@ contains
            output_array(:) = 0
            output_array(1:self%np) = self%data(:,il, it)
            IBUF(4) = self%level(il)
+           IBUF(2) = self%time(it)
            CALL PUTFLD2(output_funit, output_array, IBUF, MAXX)
        end do    
     end do
     
     close(output_funit)
   end subroutine to_cccma
+
+
   
 end module ccc_data

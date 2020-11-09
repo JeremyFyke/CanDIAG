@@ -11,28 +11,29 @@ module stats
   public time_average
   contains
   
-  subroutine time_average(cccdata)
+  subroutine time_average(cccdata_input, cccdata_output)
     ! Compute a basic time mean. No masking. Equal weights.
     ! Assume time is in 2nd dimension of array, space in first.
     implicit none
     
-    character (len=100)  :: output_file   ! CCC file to write result to (will be replace)
+    character (len=100)   :: output_file   ! CCC file to write result to (will be replace)
     integer               :: il, it       ! loop counter levels, time
     integer               :: ivar         ! loop counter over variables
     integer               :: nl, nt       ! number of levels, timesteps
 !    integer, dimension(8) :: IBUF         ! Legacy
     real, allocatable, dimension(:)    :: data_mean ! array to accumulate mean
     real                               :: mean_time
-    type(ccc_data_array), dimension(:), intent(in) :: cccdata
-    type(ccc_data_array)                           :: cccdata_instance
-    type(ccc_data_array)                           :: cccdata_result
+    type(ccc_data_array), dimension(:), intent(in)    :: cccdata_input
+    type(ccc_data_array)                              :: cccdata_instance
+    type(ccc_data_array)                              :: cccdata_result
+    type(ccc_data_array), dimension(:), intent(inout) :: cccdata_output
     
 !---------------------------------------------------------------------
     
-    write(*,*) 'Doing time_average'
+    write(6,*) 'Doing time_average'
     
-    do ivar = 1, size(cccdata)
-       cccdata_instance = cccdata(ivar)            ! The variable we deal with
+    do ivar = 1, size(cccdata_input)
+       cccdata_instance = cccdata_input(ivar)      ! The variable we deal with
        allocate(data_mean(cccdata_instance%np))    ! Allocate by size of grid
        nt = cccdata_instance%nt                    ! number of timesteps
        nl = cccdata_instance%nlev                  ! number of levels
@@ -55,13 +56,8 @@ module stats
                                            cccdata_instance%IBUF)
        end do
 
-       call cccdata_result%to_netcdf(trim(cccdata_instance%name)//'_mean.nc')
-
-       ! Alter the IBUF time to reflect the averaging and write
-       call cccdata_result%to_cccma(trim(cccdata_instance%name)//'_mean.cccma')
-       
+       cccdata_output(ivar) = cccdata_result
        deallocate(data_mean)
     end do   
-  end subroutine time_average  
-  
+  end subroutine time_average    
 end module stats
