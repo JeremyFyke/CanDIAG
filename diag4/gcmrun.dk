@@ -11,17 +11,23 @@ event_mon=`echo $mon | awk '{printf "%02d",$1}'`
 [ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
 strict_check $flgs $runid model-run-${event_year}m${event_mon}
 
-#-----------------------------------
+#----------------------------------- Setup needed variables.
 
 pakrs=${pakrs:='pakrs2'}
 HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
-#  --------------------------------- Access executables,etc
+#  --------------------------------- Create initial conditions files
+#                                    conditional on proper setting of
+#                                    start/model/initsp env. variables.
+if [ "$initsp" = "on" ] ; then 
+. gcminit.cdk
+fi
 
-# access AN   ${start}an  nocp=off
-access GCM  ${start}ab  nocp=off
+# Copy in AGCM exec
+cp $CCRNSRC/executables/mc_${runid}_ab GCM
+
 access PAR  ${start}par nocp=off
 
 # The new physical namelist
@@ -214,6 +220,7 @@ for month_counter in `seq $nruns -1 1` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
+  kfinal=`echo $kfinal| awk '{printf"%010d",$1}'`
   echo "kfinal=$kfinal"
   sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
   cat modl.dat
@@ -336,14 +343,13 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# save executables files for the next chunk
-
-touch GCM
-save  GCM ${model_rs}ab
-if [ "$use_cancpl" = "on" ]; then
-  touch cpl_main
-  save  cpl_main ${model_rs}cpl.exe
-fi
+# tar up used executables
+# CSS: question.. doesn't cpl_postlude do some storage of the cplr exec?
+[[ -e nemo.exe ]] && cp nemo.exe exetar_nemo.exe
+cp GCM exetar_GCM
+cp cpl_main exetar_cpl_main
+tar -czvf ${model_rs}exetar.tar.gz exetar_*
+save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring

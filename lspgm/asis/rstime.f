@@ -394,7 +394,7 @@ c.....Process command line arguments
       steps_per_day=nint(86400.0/delt)
       steps_per_year=nint((86400.0*365.0)/delt)
 
-      if (restart_year.gt.0) then
+      if (restart_year.ge.0) then
         write(*,*)'restart_year=',restart_year
         write(*,*)'restart_month=',restart_month
         !--- Assume that the output restart file is for last day of restart_month of restart_year

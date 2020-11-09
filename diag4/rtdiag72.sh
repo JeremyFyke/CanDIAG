@@ -359,8 +359,8 @@ pardef(){
       fi
     fi
 #                                      new rtd file
-    year_rtdiag_start=`echo $year_rtdiag_start | awk '{printf "%03s", $1}'`;
-    year=`echo $year | awk '{printf "%03s", $1}'`;
+    year_rtdiag_start=`echo $year_rtdiag_start | awk '{printf "%04d", $1}'`;
+    year=`echo $year | awk '{printf "%04d", $1}'`;
 #                                      starting year of rtdiag.
     if [ -z "${uxxx_rtd}" ] ; then
       if [ -z "${uxxx}" ] ; then
@@ -375,8 +375,8 @@ pardef(){
     keep_old_rtdiag_number=${keep_old_rtdiag_number:=1}
     echo keep_old_rtdiag_number=$keep_old_rtdiag_number
 
-    yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`;
-    yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%03s", $1 - $2}'`
+    yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`;
+    yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%04d", $1 - $2}'`
     rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearm1}_rtd072" # last year rtd file
     rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}_${yearmo}_rtd072" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
     echo yearm1=$yearm1 yearmo=$yearmo

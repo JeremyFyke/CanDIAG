@@ -103,7 +103,7 @@ pardef(){
     monl=`expr $mon1 + 11`
     if [ $monl -gt 12 ] ; then
       mon2=`echo $monl | awk '{printf "%02d",$1-12}'`
-      yr1=`echo $year | awk '{printf "%03s", $1-1}'`;
+      yr1=`echo $year | awk '{printf "%04d", $1-1}'`;
     else
       mon2=`echo $monl | awk '{printf "%02d",$1}'`
       yr1=$year
@@ -404,12 +404,12 @@ pardef(){
       fi
     fi
 #                                      new rtd file
-    year_rtdiag_start=`echo $year_rtdiag_start | awk '{printf "%03s", $1}'`;
-    year=`echo $year | awk '{printf "%03s", $1}'`;
+    year_rtdiag_start=`echo $year_rtdiag_start | awk '{printf "%04d", $1}'`;
+    year=`echo $year | awk '{printf "%04d", $1}'`;
     if [ $mon1 -eq 1 ] ; then
       yearm=$year
     else
-      yearm=`echo $year | awk '{printf "%03s", $1 - 1}'`
+      yearm=`echo $year | awk '{printf "%04d", $1 - 1}'`
     fi
 #                                      starting year of rtdiag.
     if [ -z "${uxxx_rtd}" ] ; then
@@ -424,8 +424,8 @@ pardef(){
     keep_old_rtdiag_number=${keep_old_rtdiag_number:=3}
     echo keep_old_rtdiag_number=$keep_old_rtdiag_number
 
-    yearm1=`echo $year | awk '{printf "%03s", $1 - 1}'`
-    yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%03s", $1 - $2}'`
+    yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
+    yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%04d", $1 - $2}'`
     rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074" # current year rtd file
     rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtd074" # last year rtd file
     rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearmo}${mon2}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
@@ -556,7 +556,7 @@ NEWNAM     MON1" >> ic.xsave
         if [ $m -le $mon2 ] ; then
           yr="$year"
         else
-          yr=`echo $year | awk '{printf "%03s", $1-1}'`;
+          yr=`echo $year | awk '{printf "%04d", $1-1}'`;
         fi
       fi
       days=`echo ${month_names}   | cut -f${m} -d' '`
