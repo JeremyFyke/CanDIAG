@@ -57,7 +57,7 @@
 
   # call pycmor
   # Note: the table list must be passed as a space delimited list, and thus must be within ""
-  time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
+  time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1 || echo "pycmor failed! see logs in ~/.queue"
 
 #====================
 #   handle output
