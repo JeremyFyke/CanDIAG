@@ -343,13 +343,13 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# tar up used executables
-# CSS: question.. doesn't cpl_postlude do some storage of the cplr exec?
-[[ -e nemo.exe ]] && cp nemo.exe exetar_nemo.exe
-cp GCM exetar_GCM
-cp cpl_main exetar_cpl_main
-tar -czvf ${model_rs}exetar.tar.gz exetar_*
-save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
+# create/save exec subdir for archiving
+stored_exe_dir=${model_rs}_exes
+mkdir $stored_exe_dir
+[[ -e nemo.exe ]] && cp nemo.exe $stored_exe_dir
+cp GCM $stored_exe_dir
+cp cpl_main $stored_exe_dir
+save $stored_exe_dir $stored_exe_dir
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
