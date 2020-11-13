@@ -344,7 +344,7 @@ for month_counter in `seq $nruns -1 1` ; do
 done
 
 # create/save exec subdir for archiving
-stored_exe_dir=${model_rs}_exes
+stored_exe_dir=${model_rs}exes
 mkdir $stored_exe_dir
 [[ -e nemo.exe ]] && cp nemo.exe $stored_exe_dir
 cp GCM $stored_exe_dir
