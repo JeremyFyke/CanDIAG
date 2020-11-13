@@ -10,7 +10,7 @@ mon2=$mon
 
 # first year/month of the multi-month chunk
 nmon=${chunk_size:-12}
-mon1m=`echo $mon | awk '{printf "%02d",$1-$nmon+1}'`
+mon1m=`echo $mon $nmon | awk '{printf "%02d",$1-$2+1}'`
 if [ $mon1m -lt 1 ] ; then
   year1=`echo $year | awk '{printf "%04d",$1-1}'`
   mon1=`echo $mon1m | awk '{printf "%02d",$1+12}'`
