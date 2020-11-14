@@ -20,6 +20,8 @@ PROGRAM candiag_mwe
   use ccc_data, only: ccc_data_array
   use rebuild, only: rebuild_gcm
   use operations, only: apply_processing
+  use utilities, only: timer_start, timer_stop
+  !use mpi
   
   implicit none
   character (len=4), dimension(999)               :: invariables      ! variables to process
@@ -30,9 +32,12 @@ PROGRAM candiag_mwe
 
   integer iu_namelist, nml_stat, num_tiles, year, month
   integer nelements
-  integer i, var_count
+  integer i, var_count, ierr
   character (len=24) :: file_prefix
   namelist /candiag/ file_prefix, year, month, num_tiles, invariables
+
+  !call mpi_init(ierr)
+  call timer_start('candiag_mwe')
   
   open(newunit=iu_namelist, file='candiag.nml', action='read', iostat=nml_stat)
   file_prefix=''
@@ -44,7 +49,7 @@ PROGRAM candiag_mwe
   nelements = size(invariables)
   var_count = 0
   do i=1,nelements
-     write(*,*) i, invariables(i)
+!     write(*,*) i, invariables(i)
      if (invariables(i) == "") then
         exit
      else
@@ -55,17 +60,23 @@ PROGRAM candiag_mwe
 
   allocate(variables(var_count))
   variables(:) = invariables(1:var_count)
-
+  write(*,*) variables
+  
   ! This is the actual number of fields to process
   nelements = size(variables)
   allocate(cccd_rebuild_array(nelements), cccd_ops_array(nelements))
 
   ! Join the dates into the file prefix
   write (file_prefix,"(A,I0.4, I0.2)") trim(file_prefix), year, month
+
+
   
   call rebuild_gcm(file_prefix=file_prefix, num_tiles=num_tiles,    &
                    variables=variables, cccdata=cccd_rebuild_array)
   call apply_processing(cccdata_input=cccd_rebuild_array,           &
                         cccdata_output=cccd_ops_array,              &
                         year=year, month=month)
+
+  call timer_stop('candiag_mwe')
+  
 end program candiag_mwe

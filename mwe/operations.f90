@@ -22,22 +22,13 @@ contains
     type(ccc_data_array), dimension(:), intent(inout) :: cccdata_output
     integer                           , intent(in)    :: year, month
     integer                                           :: ivar
-    real                                              :: t1, t2
     
     ! Do operations here
     write(*,*) 'Applying operations...'
-    call cpu_time(t1)
+
     call ss_to_gp_temp(cccdata_input, year, month)
-    call cpu_time(t2)
-    write(6,*) "ss_to_gp_temp took (s): ", t2 - t1
-    
     call time_average_2d(cccdata_input, year, month)
-    
-    call cpu_time(t1)    
     call ss_to_gp_winds(cccdata_input, year, month)
-    call cpu_time(t2)
-    write(6,*) "ss_to_gp_winds took (s): ", t2 - t1
-        
   end subroutine apply_processing
 
   subroutine ss_to_gp_temp(cccdata_input, year, month)
@@ -73,7 +64,7 @@ contains
     write (name, "(A, I0.4,I0.2)") trim('gptemp')//'_6hr_', year, month
     name = trim(name)
     call gptemp%to_netcdf(trim(name)//'.nc')
-    call gptemp%to_cccma(trim(name)//'.cccma')
+    !call gptemp%to_cccma(trim(name)//'.cccma')
   end subroutine ss_to_gp_temp
 
   subroutine ss_to_gp_winds(cccdata_input, year, month)
@@ -118,12 +109,12 @@ contains
     write (name, "(A, I0.4,I0.2)") trim('gpu')//'_6hr_', year, month
     name = trim(name)
     call gpu%to_netcdf(trim(name)//'.nc')
-    call gpu%to_cccma(trim(name)//'.cccma')
+    !call gpu%to_cccma(trim(name)//'.cccma')
 
     write (name, "(A, I0.4,I0.2)") trim('gpv')//'_6hr_', year, month
     name = trim(name)
     !call gptemp%to_netcdf(trim(name)//'.nc')
-    call gpv%to_cccma(trim(name)//'.cccma')
+    !call gpv%to_cccma(trim(name)//'.cccma')
   end subroutine ss_to_gp_winds
   
   subroutine time_average_2d(cccdata_input, year, month)
@@ -142,9 +133,9 @@ contains
     write(6,*) "time_average_2d"
     write(6,*) " "
 
-    do iv = 1, size(cccdata_input)
-       write(6,*) cccdata_input(iv)%name
-    end do
+   ! do iv = 1, size(cccdata_input)
+   !    write(6,*) cccdata_input(iv)%name
+   ! end do
     
     variables = (/ '  ST', 'CLDT' /)    
 
@@ -171,7 +162,7 @@ contains
        write (name, "(A, I0.4,I0.2)") trim(adjustl(varname))//'_mon_', year, month
        name = trim(name)
        call cccdata_from_ave(iv)%to_netcdf(trim(name)//'.nc')
-       call cccdata_from_ave(iv)%to_cccma(trim(name)//'.cccma')
+       !call cccdata_from_ave(iv)%to_cccma(trim(name)//'.cccma')
     end do
   end subroutine time_average_2d
   

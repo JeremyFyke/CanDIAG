@@ -138,10 +138,21 @@ plot_pgms: folders $(PLOT_BIN_TARGETS)
 all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
 
 # DEFAULT binaries only
-default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS)
+default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe
+
+# This relates to the CanDIAG inline Minimal Working example code
+MWE_DIR=../mwe
+
+$(MWE_DIR)/%.o : $(MWE_DIR)/%.f90 
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
+
+MWE_OBJECTS=$(MWE_DIR)/candiag_mwe.o $(LIB32_DIR)/diag_sizes.o $(MWE_DIR)/utilities.o  $(MWE_DIR)/rebuild.o $(MWE_DIR)/stats.o $(MWE_DIR)/operations.o $(MWE_DIR)/transforms.o $(MWE_DIR)/ccc_data.o
+
+candiag_mwe.exe: $(MWE_OBJECTS)
+	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 clean:
-	rm -rf lib* bin
+	rm -rf lib* bin $(MWE_DIR)/*.o $(MWE_DIR)/*.exe $(MWE_DIR)/*.mod
 
 dummy: 
 	@echo $(DEFAULT_DIAG_64BIT_BIN_SOURCE)

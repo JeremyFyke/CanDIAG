@@ -5,6 +5,7 @@ module transforms
   ! spectral transform and regridding from model to pressure levels.
   
   use ccc_data, only: ccc_data_array
+  use utilities, only: timer_start, timer_stop
   use diag_sizes
 
   private
@@ -58,12 +59,12 @@ module transforms
       integer                                           :: nt, nl, np  ! number of times, levels, points.
       COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/W/W(MAXW)
-      real                                              :: t1, t2
       type(ccc_data_array), intent(in)                  :: cccdata
       type(ccc_data_array), intent(out)                 :: cccdata_result
+      real, allocatable, dimension(:)                   :: spec_coeffs
       !---------------------------------------------------------------------
-      call cpu_time(t1)
-
+      call timer_start('COFAGG')
+      
       write(6,*) ""
       write(6,*) "COFAGG inline on:", cccdata%name
       write(6,*)
@@ -121,7 +122,8 @@ module transforms
 
       write(6,*) "MAXLEV", MAXLEV
       !WRITE(6,*) LR,LM,ILG1,ILAT,MAXLEV
-
+      write(6,*) "ILG1, ILAt, ILEV", ILG1, ILAT, ILEV
+      
       !CALL XIT('COFAFF_inline', 0)
 ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 !     * READ AS MANY SPECTRAL FIELDS AS POSSIBLE (2*LA REAL WORDS EACH).
@@ -131,8 +133,12 @@ module transforms
       np = cccdata%np
       ILEV = nl
       write(6,*) 'COFAGG LA, np, ngg1:', LA, np, ngg1
-
-
+      
+      !allocate(spec_coeffs(nl*np), gg_result(nl*(ilg+1)*ilat))
+      !spec_coeffs(:) = 0.0
+      !allocate(gg_result((ilg+1)*ilat, nl, nt))
+      call cccdata_result%init(cccdata%name, (ilg+1)*ilat, cccdata%time, cccdata%level, IBUF)
+      
       do it = 1, nt
           NSP=1
           !W(1:np*nl) = pack(cccdata%data(:,:,it), .true.) ! not much faster
@@ -142,21 +148,21 @@ module transforms
              IBUF = cccdata%IBUF
              IBUF(2) = cccdata%time(it)
              IBUF(4) = cccdata%level(il)
-             IF (IBUF(5).NE.LA.OR.IBUF(7).NE.LRLMT) then
-                CALL                                       XIT('COFAGG',-10)
-             end if   
+            ! IF (IBUF(5).NE.LA.OR.IBUF(7).NE.LRLMT) then
+            !    CALL                                       XIT('COFAGG',-10)
+            ! end if   
              DO I=1,8
                 IB(I,il)=IBUF(I)                
              end do   
              NSP=NSP+2*LA
           end do   
 
+          ilev = nl
+    !      write(6,*) "ILEV before stagg", ilev          
     !     * CONVERT ILEV SPECTRAL FIELDS TO GAUSSIAN GRIDS. 
     !     * NORMAL SPEC FIELDS ARE (LR,LM) BUT WINDS ARE (LRW,LM).
-
           CALL STAGG (W(NGG1),ILG1,ILAT,ILEV,SL, W(1),LSR,LM,LA, &
                       ALP,EPSI,WRKS,WRKL,TRIGS,IFAX,MAXLG)
-
     !     * WRITE ALL THE GRIDS ONTO FILE 2.
     !     * KUV=1 CONVERTS MODEL WINDS TO REAL WINDS. 
 
@@ -165,16 +171,17 @@ module transforms
               CALL SETLAB(IBUF,NC4TO8("GRID"),IB(2,il),IB(3,il),IB(4,il),ILG1,ILAT,0,NPKGG)
               IF(KUV.EQ.1) CALL LWBW2(W(NGG),ILG1,ILAT,CL,-1) 
               !CALL PUTFLD2(2,W(NGG),IBUF,MAXX)
-              call cccdata_result%add_data(cccdata%name, W(NGG:NGG+cccdata%np), IBUF(1:8))
+              !call cccdata_result%add_data(cccdata%name, W(NGG:NGG+cccdata%np), IBUF(1:8))
+              cccdata_result%data(:,il, it) = W(NGG:NGG+cccdata%np)
+              cccdata_result%IBUF = IBUF
               !IF(NR.EQ.0) CALL PRTLAB (IBUF)
               NGG=NGG+LGG 
               NR=NR+1 
           END DO
        end do ! time loop
-
-    call cpu_time(t2)
-    write(6,*) "cofagg_inline time (s): ", t2 - t1
        
+    call timer_stop('COFAGG')
+    
 end subroutine cofagg_inline    
 
 subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
@@ -227,7 +234,6 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
       REAL PRLOG(SIZES_MAXLEV)
 
       integer :: it 
-      real                                              :: t1, t2
       
       COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)
       COMMON/ICOM  /IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
@@ -239,16 +245,15 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
       type(ccc_data_array), intent(in)                  :: cccdata_input
       type(ccc_data_array), intent(in)                  :: cccdata_lnsp      
       type(ccc_data_array), intent(out)                 :: cccdata_result
-
       !---------------------------------------------------------------------
-      call cpu_time(t1)
-
+      call timer_stop('gsapl')
+      
       write(6,*) ""
       write(6,*) "COFAGG inline on:", cccdata_input%name
       write(6,*)
  
-      open(unit=3, file='gsapl', form='UNFORMATTED')
-      rewind(3)
+      !open(unit=3, file='gsapl', form='UNFORMATTED')
+      !rewind(3)
 
       ! Must be replaced by namelist reads or subroutine args
       ptoit = 50.0
@@ -307,7 +312,14 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
 !     * GET NEXT SET FROM FILE GSFLD. 
   
       NSETS=0 
+      nt = cccdata_input%nt
+      np = cccdata_input%np
 
+!      allocate(gg_result(np, npl, nt))
+!      write(6,*) 'gsapl sizes', shape(gg_result), shape(cccdata_input%time), size(levp(1:44))
+      call cccdata_result%init(cccdata_input%name, np, cccdata_input%time, &
+                               levp(1:44), IBUF)
+      
       ! Time loop over all times.
       do it = 1, cccdata_input%nt
          IBUF = cccdata_input%IBUF
@@ -349,20 +361,21 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
 
           IBUF(3)=NAME
           IBUF(8)=NPACK 
-          CALL PUTSET2 (3,F(N),LEVP,NPL,IBUF,MAXX)
+          !CALL PUTSET2 (3,F(N),LEVP,NPL,IBUF,MAXX)
 
           N=NWDS+1
           do il = 1,NPL
              N = NWDS+1 + (il-1)*np
              IBUF(4) = levp(il)
-             call cccdata_result%add_data(cccdata_input%name, F(N:N+np), IBUF(1:8))
-          end do       
+             !call cccdata_result%add_data(cccdata_input%name, F(N:N+np), IBUF(1:8))
+              cccdata_result%data(:,il, it) = F(N:N+np)
+              cccdata_result%IBUF = IBUF
+          end do
 
           NSETS=NSETS+1 
       end do ! end if it time loop
 
-    call cpu_time(t2)
-    write(6,*) "gsapl_inline time (s): ", t2 - t1
+    call timer_stop('gsapl')
 end subroutine gsapl_inline
 
     subroutine cwinds_inline(cccdata_vort, cccdata_div, cccdata_ssu, cccdata_ssv)
@@ -409,7 +422,8 @@ end subroutine gsapl_inline
 
       integer  :: it, il, np, nl, nt
 !---------------------------------------------------------------------
-
+      call timer_start('cwinds')
+      
       IBUF = cccdata_vort%IBUF
       JBUF = cccdata_div%IBUF
 
@@ -469,7 +483,9 @@ end subroutine gsapl_inline
             call cccdata_ssv%add_data("   V", V, IBUF(1:8))
             
           end do ! il level loop      
-      end do ! it time loop            
+       end do ! it time loop
+       call timer_stop('cwinds')
+       
       end subroutine cwinds_inline
 
 end module transforms

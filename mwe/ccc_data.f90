@@ -30,9 +30,11 @@ module ccc_data
   ! - Try to encapsulate the ccc format reading logic down to the
   !   lowest level, modernising it and allowing allocatable.
   ! - Use interface to generalize / handle different data types.
+  ! - NetCDF writes are slow and do not support model levels.
   
   use netcdf
   use diag_sizes
+  use utilities, only: timer_start, timer_stop
   
   type, public :: ccc_data_array
   ! This is the definition of the data type   
@@ -48,6 +50,8 @@ module ccc_data
     integer                                     :: nlon    ! number of lons    
   contains
     procedure :: add_data  => add_data  ! constructor that initializes and/or grows type
+    procedure :: init      => init      ! Full initialization without dynamic growth
+    procedure :: alloc     => alloc     ! Allocate data size without knowing dim details.
     procedure :: clear     => clear     ! reset / clear instance
     procedure :: to_netcdf => to_netcdf ! output instance to NetCDF format
     procedure :: to_cccma  => to_cccma  ! output instance to CCCma format    
@@ -93,7 +97,89 @@ contains
     self%np     = 0
   end subroutine clear
 
+  subroutine init(self, varname, np, times, levels,IBUF)
+    ! This a the fundamental constructor of the cccdata type
+    ! It instantiates itself from a provided data array, and
+    ! infers it properties in part from input  IBUF
+    ! Unlike the add_data routine, the init routine set sizes
+    ! from the input, and does not support dynamic growth.
+    ! However add_data could conceivably be called after init
+    ! to add levels, times etc.
+    implicit none
+    
+    class(ccc_data_array), intent(inout)   :: self
+    character(len=*)  , intent(in)         :: varname       !< Name of the variable
+!    real, dimension(:,:,:), intent(in)     :: input_data    !> Data for the array
+    integer, dimension(:), intent(in)      :: times, levels  
+    integer, dimension(8), intent(in)      :: IBUF          !< Regular CCCma IBUF
+    integer                                :: np, nt, nlev
+    integer                                :: nc4to8
+    
+    if(.not. allocated(self%data)) then
+        ! If unallocated, allocate with size 1 for time
+        !np = IBUF(6) * IBUF(5)                   ! number of lat-lon grid points
+       !if (IBUF(1) == nc4to8('SPEC')) np = np*2  ! 2x larger for spectral
+        !np = size(input_data, 1)
+        nt =   size(times)
+        nlev = size(levels)
 
+ !       if (size(input_data, 2) /= nlev .OR. size(input_data, 3) /= nt) then
+ !          write(6,*) "cccdata init: input data does not match size of times or levels"
+ !          return
+ !       end if
+        
+        !        write(*,*) 'allocating first', size(input_data), np
+        allocate(self%data(np,nlev,nt))
+        allocate(self%time(nt))
+        allocate(self%level(nlev))        
+        self%time = times
+        self%level = levels
+!        self%data = 
+        self%name = trim(varname)
+        self%IBUF = IBUF
+        self%nt = nt
+        self%np = np
+        self%nlev = nlev
+        self%nlat = IBUF(6)
+        self%nlon = IBUF(5)
+     else
+        write(6,*) "cccdata init: data already initialized, skipping"
+     end if   
+   end subroutine init
+   
+   subroutine alloc(self, varname, np, nlev, nt, IBUF)
+     ! This is a f constructor of the cccdata type
+     ! Unlike the add_data routine, the alloc routine only
+     ! allocates the dimension sizes, without assigning any
+     ! values
+     implicit none
+     class(ccc_data_array), intent(inout)   :: self
+     character(len=*)  , intent(in)         :: varname       !< Name of the variable
+     integer, dimension(8), intent(in)      :: IBUF          !< Regular CCCma IBUF
+     integer                                :: np, nt, nlev
+     integer                                :: nc4to8
+
+     if(.not. allocated(self%data)) then
+         ! If unallocated, allocate with size 1 for time
+         !np = IBUF(6) * IBUF(5)                   ! number of lat-lon grid points
+         !if (IBUF(1) == nc4to8('SPEC')) np = np*2  ! 2x larger for spectral
+         allocate(self%data(np,nlev,nt))
+         allocate(self%time(nt))
+         allocate(self%level(nlev))        
+         !self%time = times
+         !self%level = levels
+         self%name = trim(varname)
+         self%IBUF = IBUF
+         self%nt = nt
+         self%np = np
+         self%nlev = nlev
+         self%nlat = IBUF(6)
+         self%nlon = IBUF(5)
+      else
+         write(6,*) "cccdata alloc: data already allocated, skipping"
+      end if   
+    end subroutine alloc
+    
   subroutine add_data(self, varname, input_data, IBUF)
     ! This is the fundamental constructor of the cccdata type
     ! It instantiates itself from a provided data array, and
@@ -135,6 +221,7 @@ contains
         self%nlev = 1
         self%nlat = IBUF(6)
         self%nlon = IBUF(5)
+!        write(6,*) 'Array size', self%name, self%np 
     else
         ! If already allocated, grow the time or level dimension if needed, else fill.
         nt = self%nt
@@ -164,11 +251,12 @@ contains
         fill_level = .FALSE.
         if(.not. grow_time .and. .not. grow_level) then
            ! check if we just need to fill the level
-           if(nlev>1) fill_level = .TRUE.
+           !if(nlev>1) fill_level = .TRUE.
+           fill_level = .TRUE.           
         endif   
         
         if (grow_time) then
- !           write(*,*) 'growing time', nlev, nt           
+            !write(*,*) 'growing time', nlev, nt           
             ! Grow data in time dimension
             allocate(data2(np,nlev,nt+1))    ! new larger array larger in time dim
             do it = 1, nt
@@ -190,7 +278,7 @@ contains
             call move_alloc(time2, self%time)
             self%nt = self%nt + 1 ! increase the time-dimension count
          else if (grow_level) then
- !          write(*,*) 'growing levels', nlev, nt   
+           !write(*,*) 'growing levels', nlev, nt   
            ! grow data in level dimension
             allocate(data2(np,nlev+1,nt))      ! new array larger in level dimension
             do it = 1, nt
@@ -214,7 +302,7 @@ contains
          else if (fill_level) then
             ! In this case, the time has already been grown, and all levels exist
             ! so just fill the level. This happens for timestep 2 and on for 3d fields
-            !write(*,*) data2(:,nlev, nt)
+            !write(*,*) "Fill level" !data2(:,nlev, nt)
             self%data(:,this_level, this_time) = input_data(1:np)   ! add new, incoming data
          else
             write(*,*) 'Repeated record'
@@ -276,6 +364,8 @@ contains
     integer i
     real time_hours
 
+    call timer_start('to_netcdf')
+    
     ! Assign some variables and allocate as needed
     NRECS = self%nt
     NLONS = self%nlon      
@@ -371,6 +461,7 @@ contains
     start = (/ 1, 1, 1, 1 /)
 
     ! Write the data.
+    write(6,*), 'netcdf write', shape(self%data(:,:, rec))
     do rec = 1, NRECS
        start(4) = rec
        call check( nf90_put_var(ncid, varid, self%data(:,:, rec), start = start, &
@@ -383,6 +474,8 @@ contains
     ! Close the file. This causes netCDF to flush all buffers and make
     ! sure your data are really written to disk.
     call check( nf90_close(ncid) )
+    call timer_stop('to_netcdf')
+    
   end subroutine to_netcdf  
 
   subroutine check(status)
@@ -414,7 +507,9 @@ contains
     INTEGER IBUF,IDAT
     real output_array(SIZES_MAXLEVxBLONP1xBLAT)
     COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
-    integer it, il
+    integer it, il, ii
+    
+    call timer_start('to_cccma')
     
     ! open the output file for writing
     output_funit=1
@@ -431,14 +526,14 @@ contains
     do it = 1, self%nt
        do il = 1, self%nlev
            output_array(:) = 0
-           output_array(1:self%np) = self%data(:,il, it)
            IBUF(4) = self%level(il)
            IBUF(2) = self%time(it)
-           CALL PUTFLD2(output_funit, output_array, IBUF, MAXX)
+           CALL PUTFLD2(output_funit, self%data(1:self%np,il, it), IBUF, MAXX)
        end do    
     end do
-    
     close(output_funit)
+    call timer_stop('to_cccma')
+    
   end subroutine to_cccma
 
 

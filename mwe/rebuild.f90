@@ -6,6 +6,7 @@ module rebuild
   
   use ccc_data, only: ccc_data_array
   use diag_sizes
+  use utilities, only: timer_start, timer_stop
   
   implicit none
   private
@@ -19,10 +20,8 @@ contains
     character (len=*),    intent(in),    dimension(:) :: variables    ! Vars to process
     integer,              intent(in)                  :: num_tiles    ! Number of tiles 
     type(ccc_data_array), intent(inout), dimension(:) :: cccdata
-
     call joinpio_inline(file_prefix, num_tiles, variables, cccdata)
     call pakgcm_inline(cccdata)
-    
   end subroutine rebuild_gcm
 
   subroutine joinpio_inline(file_prefix, num_tiles, variables, cccdata)
@@ -44,10 +43,11 @@ contains
       integer me32o64, machine
       integer inteflt
       integer num_infiles
-      integer nwds, nrecs, nr, nf, noffst
-    
+      integer nwds, nrecs, nr, nf
+      integer :: noffst
+      
       PARAMETER (MAXX = SIZES_BLONP1xBLATxNWORDIO , MAXXR = SIZES_BLONP1xBLAT )
-      REAL A(MAXXR), B(MAXXR)
+      REAL A(MAXXR)
       LOGICAL OK,SPEC, record_loop, parse_tiles
       COMMON/ICOM/IBUF(8),IDAT(MAXX)
       COMMON/JCOM/JBUF(8),JDAT(MAXX)
@@ -67,7 +67,11 @@ contains
       integer                          :: cccdat_index   ! index in the array
       character (len=4)                :: current_var
       integer                          :: current_var2
-      
+      INTEGER                          :: LEV(49)          ! model levels.
+                                                           ! should come from namelist.
+      integer                          :: nsl              ! number of model levels
+
+      call timer_start('joinpio')
       ! NCS 2020.
       ! The basic task here is to open the input files for reading
       ! and possibly to open an output file for writing to.
@@ -93,7 +97,10 @@ contains
          ! If opening any input file fails, then hard exit.
          if ( io_status /= 0 )  CALL XIT('JOINPIO',-2)
       end do
+      open(unit=10, file='OUTGCM_TEST', form='UNFORMATTED')
+      rewind (10)
 
+      
       ! DETERMINE THE MACHINE TYPE. This is used below for determing
       ! lengths / sizes of input. In calls to recget/rdbuf.
       MACHINE = ME32O64(IDUMMY)
@@ -105,6 +112,46 @@ contains
 !     * READ DATA RECORDS FROM FIRST INPUT FILE.
       record_loop=.TRUE.
       loop_count = 0
+
+      ! Allocate cccdata objects before parsing the full files
+      ! This requires querying the file.
+      
+!       write(6,*) "About to try allocation"
+!       do ivar = 1, size(variables)
+! !         write(6,*) "Working on ", variables(ivar), ivar
+!          rewind(11)
+!          CALL GETFLD2(11,A, -1 ,-1,variables(ivar),-1,IBUF,MAXX,OK)
+! !         write(6,*) ok
+         
+!          IF(OK)THEN
+!           SPEC=(IBUF(1).EQ.NC4TO8("SPEC"))
+!           NWDS=IBUF(5)*IBUF(6)*NF
+!           IF (SPEC) THEN
+!               NWDS=NWDS*2
+!               IBUF(5)=NF*IBUF(5)
+!           ELSE
+!               IBUF(6)=NF*IBUF(6)
+!           ENDIF
+      
+!           current_var = variables(ivar)          
+! !          write(6,*) 'nwds:', current_var, nwds 
+!           ! Initialize the cccdata object. Could just use dynamic grow below, but
+!           ! this is much faster. Must be generalized moving forward. This is a
+!           ! brutal hack for efficiency in allocation.
+!               if (IBUF(4) < 7 .AND. IBUF(4) > 0) then
+! !                write(6,*) "Allocating 2D"
+!                 call cccdata(ivar)%alloc(ADJUSTR(current_var), nwds, &
+!                              1, 124, IBUF)
+!              else
+! !                write(6,*) "Allocating 3D"                
+!                 call cccdata(ivar)%alloc(ADJUSTR(current_var), nwds, &
+!                              1, 124*49, IBUF)
+!               end if            
+!            endif
+!        end do
+!        rewind(11)
+!        write(6,*) "Done allocating"
+       
       do  while (record_loop)
          
           CALL GETFLD2(11,A, -1 ,0,0,0,IBUF,MAXX,OK)
@@ -120,12 +167,15 @@ contains
                 include_var=.TRUE.
                 current_var = variables(ivar)
                 cccdat_index = ivar
-                !write(*,*) 'joinpio: ', current_var, cccdat_index
+!                write(*,*) 'joinpio: ', current_var, cccdat_index, cccdata(ivar)%name
                 exit
              end if   
           end do
-          if (.not. include_var)  cycle ! Skip record, cycle outer loop
-          
+          if (.not. include_var) then
+              !write(6,*) "Excluding record from joinpio:"
+              !call prtlab(IBUF)
+              cycle ! Skip record, cycle outer loop
+          end if
           !include_var=.TRUE.
           !current_var2 = IBUF(3)
           !write(current_var, "(A)") IBUF(3)
@@ -165,15 +215,16 @@ contains
           if (parse_tiles) then
               do N=12,10+NF
                   NOFFST=(N-11)*NWDS+1
-                  B=A                   
+                  !B=A
+!                  write(6,*) 'om:' N, NOFFST
                   do ! Loop until we find the desired record
-                      CALL GETFLD2(N,B(NOFFST),-1 ,0,0,0,JBUF,MAXX,OK)
+                      CALL GETFLD2(N,A(NOFFST),-1 ,0,0,0,JBUF,MAXX,OK)
                       if (JBUF(3).EQ.NC4to8(current_var)) then
                          ! exit inner-inner do loop
                           exit
                       end if
                   end do
-                  A=B
+                  !A=B
                   IF(.NOT.OK) CALL                            XIT('JOINPIO',-4)
                  
                   ! ABORT IF ANY 2 CORRESPONDING LABEL ELEMENTS DIFFER.
@@ -210,6 +261,8 @@ contains
          close(10+i)
       end do
       write(*,*) 'Completed joining of tiles.'
+      call timer_stop('joinpio')
+      
   end subroutine joinpio_inline
 
 !==========================================================================
@@ -244,6 +297,7 @@ contains
     type(ccc_data_array), intent(inout), dimension(:) :: cccdata
     type(ccc_data_array) :: cccdata_instance
     !----------------------------------------------------------------------
+    call timer_start('pakgcm')
     write(*,*) "Starting re-packing"
     
     KT(1)=NC4TO8("SPEC")
@@ -439,6 +493,8 @@ contains
        cccdata(iloop) = cccdata_instance   ! update the array
     end do ! i-loop (variables)
     write(*,*) 'Completed repacking'
+    call timer_stop('pakgcm')
+    
   end subroutine pakgcm_inline
 !============================================================================
 end module rebuild
