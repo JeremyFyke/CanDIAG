@@ -70,7 +70,7 @@ DEFAULT_DIAG_32BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(addsuffix _float1, 
 #
 define DIAG_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(4)/libcandiag.a $(4)/diag_sizes.o
-	$(FC) $(3) -o $$@ $$^ $(MOD_FLAG) $(4)
+	$(FC) $(3) -o $$@ $$^ $(MOD_FLAG)$(4)
 endef
 
 # create function to create rules for plotting programs
@@ -79,7 +79,7 @@ endef
 #
 define PLOT_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(PLT_LIB_DIR)/libcandiag.a $(PLT_LIB_DIR)/diag_sizes.o
-	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG) $(PLT_LIB_DIR) $(PLT_LDFLAGS)
+	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG)$(PLT_LIB_DIR) $(PLT_LDFLAGS)
 endef
 
 # create folders
@@ -103,7 +103,7 @@ $(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
 
 # sizes module
 $(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90
-	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB64_DIR)
+	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) $(CPP_FLAG) -c $< -o $@ $(MOD_FLAG)$(LIB64_DIR)
 
 # build rules for ALL non-plotting 64bit targets
 $(foreach bin_source,$(ALL_DIAG_64BIT_BIN_SOURCE),$(eval $(call DIAG_BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source),$(FFLAGS_64BIT),$(LIB64_DIR))))
@@ -123,7 +123,7 @@ $(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
 
 # sizes module
 $(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90
-	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) -fpp -c $< -o $@ $(MOD_FLAG) $(LIB32_DIR)
+	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) $(CPP_FLAG) -c $< -o $@ $(MOD_FLAG)$(LIB32_DIR)
 
 # here we only create rules for the default non-plotting targets, but it could easily be expanded
 $(foreach bin_source,$(DEFAULT_DIAG_32BIT_BIN_SOURCE),$(eval $(call DIAG_BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source),$(FFLAGS_32BIT),$(LIB32_DIR))))
@@ -144,12 +144,12 @@ default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN
 MWE_DIR=../mwe
 
 $(MWE_DIR)/%.o : $(MWE_DIR)/%.f90 
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
+	$(FC)  -c $< -o $(MWE_DIR)/$@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
 
-MWE_OBJECTS=$(MWE_DIR)/candiag_mwe.o $(LIB32_DIR)/diag_sizes.o $(MWE_DIR)/utilities.o  $(MWE_DIR)/rebuild.o $(MWE_DIR)/stats.o $(MWE_DIR)/operations.o $(MWE_DIR)/transforms.o $(MWE_DIR)/ccc_data.o
+MWE_OBJECTS=$(LIB32_DIR)/diag_sizes.o $(MWE_DIR)/utilities.o $(MWE_DIR)/ccc_data.o $(MWE_DIR)/rebuild.o $(MWE_DIR)/stats.o $(MWE_DIR)/transforms.o $(MWE_DIR)/operations.o $(MWE_DIR)/candiag_mwe.o
 
 candiag_mwe.exe: $(MWE_OBJECTS)
-	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
+	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
 
 clean:
 	rm -rf lib* bin $(MWE_DIR)/*.o $(MWE_DIR)/*.exe $(MWE_DIR)/*.mod

@@ -103,7 +103,7 @@ C
         GOTO 200
       ENDIF
 
-      IF(LSPLB)THEN
+      IF(LSPLB.EQ.1)THEN
         IF(IBUF(1).EQ.NC4TO8("LABL"))THEN
           IF(SLABEL(5:64).EQ.SPRLBL) NSPLB=NSPLB+1
           LWRITE=0
@@ -114,7 +114,7 @@ C
           NROUT=NROUT+1
           GOTO 150
         ELSE
-          IF(LWRITE)THEN
+          IF(LWRITE.EQ.1)THEN
             CALL FBUFOUT(2,IBUF,LEN,K)
             NROUT=NROUT+1
           ENDIF
