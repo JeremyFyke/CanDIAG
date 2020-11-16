@@ -167,12 +167,6 @@ if [ ! -s SPCFILE ] ; then
           era40_to_eraint="on"
         fi
       fi
-      # ERA)INT -> ERA5
-      eraint_to_era5="off"
-      if [ $yearc -eq 2018 -a $monc -eq 12 ] ; then
-	reanal_sp1="td_era5_isobaric_t63l37"
-        eraint_to_era5="on"
-      fi
 
       if [ $nmon -eq 1 ] ; then
         reanal_save=$reanal_out
