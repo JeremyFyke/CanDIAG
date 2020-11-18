@@ -130,13 +130,12 @@ if [ ! -s SPCFILE ] ; then
         fi
 
       elif [ $yearc -ge 2019 ] ; then
-        # ERA5
-	  # T63L60 version
-	  reanal_sp="td_era5_isobaric_t63l37"
-	  reanal_sp1="td_era5_isobaric_t63l37"
-	  reanal_out="td_era5_t63l37"
-	  nlatg="   64"
-	  nlong="  128"
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_isobaric_t63l37"
+	reanal_sp1="td_era5_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
       else
         exit 1
       fi
