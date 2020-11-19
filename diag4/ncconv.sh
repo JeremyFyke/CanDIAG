@@ -7,7 +7,7 @@
   # bail is a simple error exit routine
   bail_prefix="NETCDF CONV"
   bail(){
-    echo `date`" $this_host $runid --- ${bail_prefix}: $*"
+    echo $(date)" $this_host $runid --- ${bail_prefix}: $*"
     exit 1
   }
 
@@ -57,7 +57,7 @@
 
   # call pycmor
   # Note: the table list must be passed as a space delimited list, and thus must be within ""
-  time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
+  time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1 || echo "pycmor failed! see logs in ~/.queue"
 
 #====================
 #   handle output
@@ -78,20 +78,33 @@
   log_storage_dir=$(dirname $log_tar_file)
   [[ -d $log_storage_dir ]] || mkdir -p $log_storage_dir
 
-  # put files in directory before taring
+  # bundle up log files and store them
   dir_to_be_tarrd=$(basename $log_tar_file)
   dir_to_be_tarrd=${dir_to_be_tarrd%%.*}
   mkdir $dir_to_be_tarrd
-  mv pycmor-driver-log_* $dir_to_be_tarrd
+
+  #-- Driver logs (one for each variable table)
+  if compgen -G "pycmor-driver-log_*" > /dev/null; then
+    #-- only store if any were produced
+    mv pycmor-driver-log_* $dir_to_be_tarrd
+  else
+    echo "No pycmor driver logs produced"
+  fi
+
+  #-- other single log files/direcotires
   tmp_file_list="conv.log cmor_logs pycmor_logs"
   for f in $tmp_file_list; do 
-    mv $f $dir_to_be_tarrd
+    if [[ -f $f ]] || [[ -d $f ]]; then
+      mv $f $dir_to_be_tarrd
+    else
+      echo "No $f produced"
+    fi
   done
 
-  # clean old tar file
+  #-- clean old tar file
   [[ -f $log_tar_file ]] && rm -f $log_tar_file
 
-  # create tar file
+  #-- create tar file
   tar -czvf $log_tar_file $dir_to_be_tarrd
 
   # store netcdf files if any were produced, bail if not
@@ -113,6 +126,6 @@
     done
   else
     bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
-    bail_msg="${bail_msg} See the conversion logs at ${log_dir} for additional information."
+    bail_msg="${bail_msg} See the conversion logs at ${log_storage_dir} for additional information."
     bail $bail_msg
   fi
