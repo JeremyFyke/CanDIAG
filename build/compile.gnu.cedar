@@ -5,7 +5,7 @@
 FC = gfortran
 FFLAGS_OPT = -O2
 FFLAGS_DEBUG = -O0 -g -traceback
-FFLAGS_32BIT = -fpic -fno-range-check  -L/usr/lib -lnetcdf -lnetcdff -I/usr/include
+FFLAGS_32BIT = -fPIC -fconvert=big-endian -fno-range-check  -L/usr/lib -lnetcdf -lnetcdff -I/usr/include
 FFLAGS_64BIT = $(FFLAGS_32BIT) -fdefault-real-8 -fdefault-integer-8
 MOD_FLAG = -J
 CPP_FLAG=-cpp
