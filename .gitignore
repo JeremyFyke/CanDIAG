@@ -8,6 +8,7 @@
 RCS/
 
 build/*
+*.o
 !build/Makefile*
 !build/compile.*
 !build/comp_env
