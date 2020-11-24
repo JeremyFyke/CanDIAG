@@ -170,7 +170,7 @@ candiag_mwe.exe: $(MWE_OBJECTS)
 	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
 
 clean:
-	rm -rf lib* bin $(MWE_DIR)/*.o $(MWE_DIR)/*.exe $(MWE_DIR)/*.mod
+	rm -rf lib* bin
 
 dummy: 
 	@echo $(DEFAULT_DIAG_64BIT_BIN_SOURCE)

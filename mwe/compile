@@ -1,9 +1,0 @@
-#!/bin/bash
-
-rm -f *.o *.mod *.exe 
-
-FFLAGS="-D_IMPI_=4 -g3 -fbacktrace -fPIC -fconvert=big-endian -D_IMPI_=4 -static-libgfortran -cpp -w -std=legacy -fautomatic -finit-real=zero -mcmodel=medium -pthread -O3 -L/usr/lib -lnetcdf -lnetcdff -I/usr/include" 
-
-gfortran  -c diag_sizes.f90 ccc_data.f90 rebuild.f90 stats.f90 transforms.f90 operations.f90 candiag_mwe.f90 $FFLAGS
-
-gfortran -o candiag_mwe.exe candiag_mwe.o rebuild.o diag_sizes.o stats.o operations.o transforms.o ccc_data.o /home/nswart/CanDIAG_working/build/lib/libcandiag.a $FFLAGS
