@@ -89,6 +89,7 @@ if [ ! -s SPCFILE ] ; then
         fi
         nlatg="   64"
         nlong="  128"
+
       elif [ \$yearc -ge 1958 -a \$yearc -le 1978 ] ; then
         # ERA40 (spectral truncation is derived from 144x73 grid)
         reanal_sp="td_era40_isobaric_t72"
@@ -98,7 +99,8 @@ if [ ! -s SPCFILE ] ; then
         reanal_bias1="${reanal_era40_bias}"
         nlatg="   72"
         nlong="  144"
-      elif [ \$yearc -ge 1979 ] ; then
+
+      elif [ \$yearc -ge 1979 -a \$yearc -le 2018 ] ; then
         # ERA INTERIM
         if [ "$reanal_use_era_t63l60" = "on" ] ; then
 	  # T63L60 version
@@ -126,6 +128,14 @@ if [ ! -s SPCFILE ] ; then
 	    nlong="  240"
 	  fi
         fi
+
+      elif [ \$yearc -ge 2019 ] ; then
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_isobaric_t63l37"
+	reanal_sp1="td_era5_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
       else
         exit 1
       fi

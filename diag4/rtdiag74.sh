@@ -3051,7 +3051,7 @@ NEWNAM     TWG1" >> ic.xsave
         x="TEMP"
         if [ -s ss${x}${m} ] ; then
         globavg ss${x}${m} _ gss${x}${m}
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+        timavg gss${x}${m} gtss${x}${m}
         rtdlistadd=""
         lev=1
         while [ $lev -le $ilev ] ; do
@@ -3070,7 +3070,7 @@ NEWNAM     TEMP" >> ic.xsave
         x="ES"
         if [ -s ss${x}${m} ] ; then
         globavg ss${x}${m} _ gss${x}${m}
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+        timavg gss${x}${m} gtss${x}${m}
         rtdlistadd=""
         lev=1
         while [ $lev -le $levs ] ; do
@@ -3089,7 +3089,7 @@ NEWNAM     TEMP" >> ic.xsave
         x="TMPN"
         if [ -s ss${x}${m} ] ; then
         globavg ss${x}${m} _ gss${x}${m}
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+        timavg gss${x}${m} gtss${x}${m}
         rtdlistadd=""
         lev=1
         while [ $lev -le $ilev ] ; do
@@ -3108,7 +3108,7 @@ NEWNAM     TMPN" >> ic.xsave
         x="ESN"
         if [ -s ss${x}${m} ] ; then
         globavg ss${x}${m} _ gss${x}${m}
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+        timavg gss${x}${m} gtss${x}${m}
         rtdlistadd=""
         lev=1
         while [ $lev -le $levs ] ; do
@@ -3127,7 +3127,7 @@ NEWNAM      ESN" >> ic.xsave
         x="TMPR"
         if [ -s ss${x}${m} ] ; then
         globavg ss${x}${m} _ gss${x}${m}
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+        timavg gss${x}${m} gtss${x}${m}
         rtdlistadd=""
         lev=1
         while [ $lev -le $ilev ] ; do
@@ -3146,7 +3146,7 @@ NEWNAM     TMPN" >> ic.xsave
         x="ESR"
         if [ -s ss${x}${m} ] ; then
         globavg ss${x}${m} _ gss${x}${m}
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+        timavg gss${x}${m} gtss${x}${m}
         rtdlistadd=""
         lev=1
         while [ $lev -le $levs ] ; do
@@ -5529,7 +5529,7 @@ NEWNAM     TWG1" >> ic.xsave_ann
 # ------------------------------------ spectral TEMP
         x="TEMP"
         if [ -s gss${x}01 ] ; then
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
+        timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
         rtdlistadd=""
         lev=1
         while [ $lev -le $ilev ] ; do
@@ -5547,7 +5547,7 @@ NEWNAM     TEMP" >> ic.xsave_ann
 # ------------------------------------ spectral ES
         x="ES"
         if [ -s ss${x}01 ] ; then
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
+        timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
         rtdlistadd=""
         lev=1
         while [ $lev -le $levs ] ; do
@@ -5565,7 +5565,7 @@ NEWNAM       ES" >> ic.xsave_ann
 # ------------------------------------ spectral TEMP tendency
         x="TMPN"
         if [ -s gss${x}01 ] ; then
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
+        timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
         rtdlistadd=""
         lev=1
         while [ $lev -le $ilev ] ; do
@@ -5583,7 +5583,7 @@ NEWNAM     TEMP" >> ic.xsave_ann
 # ------------------------------------ spectral ES tendency
         x="ESN"
         if [ -s ss${x}01 ] ; then
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
+        timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
         rtdlistadd=""
         lev=1
         while [ $lev -le $levs ] ; do
@@ -5601,7 +5601,7 @@ NEWNAM       ES" >> ic.xsave_ann
 # ------------------------------------ spectral TEMP reference
         x="TMPR"
         if [ -s gss${x}01 ] ; then
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
+        timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
         rtdlistadd=""
         lev=1
         while [ $lev -le $ilev ] ; do
@@ -5619,7 +5619,7 @@ NEWNAM     TEMP" >> ic.xsave_ann
 # ------------------------------------ spectral ES reference
         x="ESR"
         if [ -s ss${x}01 ] ; then
-        $RTEXTBLS/lopgm_r8i8/timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
+        timavg gss${x}01 gtss${x} _ _ gss${x}02 gss${x}03 gss${x}04 gss${x}05 gss${x}06 gss${x}07 gss${x}08 gss${x}09 gss${x}10 gss${x}11 gss${x}12
         rtdlistadd=""
         lev=1
         while [ $lev -le $levs ] ; do

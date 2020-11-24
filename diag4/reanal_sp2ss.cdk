@@ -89,6 +89,7 @@ if [ ! -s SPCFILE ] ; then
         fi
         nlatg="   64"
         nlong="  128"
+
       elif [ $yearc -ge 1958 -a $yearc -le 1978 ] ; then
         # ERA40 (spectral truncation is derived from 144x73 grid)
         reanal_sp="td_era40_isobaric_t72"
@@ -98,7 +99,8 @@ if [ ! -s SPCFILE ] ; then
         reanal_bias1="${reanal_era40_bias}"
         nlatg="   72"
         nlong="  144"
-      elif [ $yearc -ge 1979 ] ; then
+
+      elif [ $yearc -ge 1979 -a $yearc -le 2018 ] ; then
         # ERA INTERIM
         if [ "$reanal_use_era_t63l60" = "on" ] ; then
 	  # T63L60 version
@@ -126,18 +128,28 @@ if [ ! -s SPCFILE ] ; then
 	    nlong="  240"
 	  fi
         fi
+
+      elif [ $yearc -ge 2019 ] ; then
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_isobaric_t63l37"
+	reanal_sp1="td_era5_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
       else
         exit 1
       fi
       echo reanal_out=$reanal_out
 
 # redefine next-month reanalysis when reanalysis switches
+      # NCEP -> ERA40
       ncep_to_era40="off"
       if [ $yearc -eq 1957 -a $monc -eq 12 ] ; then
         reanal_sp1="td_era40_isobaric_t72"
         reanal_bias1="${reanal_era40_bias}"
         ncep_to_era40="on"
       fi
+      # ERA40 -> ERA_INT
       era40_to_eraint="off"
       if [ $yearc -eq 1978 -a $monc -eq 12 ] ; then
 	reanal_sp1="td_era_int_isobaric_t120"
