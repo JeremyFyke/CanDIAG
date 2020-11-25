@@ -249,6 +249,12 @@ contains
           ! AND LOOP BACK FOR THE REST.
           !CALL PUTFLD2(10,A,IBUF,MAXX)
           !IF(NR.EQ.1) CALL PRTLAB(IBUF)
+          
+          ! Reading the data into A, then later copying it into the cccdata object is very slow.
+          ! It would be much faster to pre-allocate the cccdata array, and read the data directly into it.
+          ! joinpio takes about 20s on a 7GB 1 month GCM tile set. As written this inline version takes much longer,
+          ! But all the excess time is associated with the memory copy below. 
+          
           call cccdata(cccdat_index)%add_data(ADJUSTR(current_var), A, IBUF(1:8))
           loop_count = loop_count + 1
       end do ! end of out do while
