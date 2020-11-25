@@ -326,13 +326,13 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# tar up used executables
-# CSS: question.. doesn't cpl_postlude do some storage of the cplr exec?
-[[ -e nemo.exe ]] && cp nemo.exe exetar_nemo.exe
-cp GCM exetar_GCM
-cp cpl_main exetar_cpl_main
-tar -czvf ${model_rs}exetar.tar.gz exetar_*
-save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
+# create/save exec subdir for archiving
+stored_exe_dir=${model_rs}exes
+mkdir $stored_exe_dir
+[[ -e nemo.exe ]] && cp nemo.exe $stored_exe_dir
+cp GCM $stored_exe_dir
+cp cpl_main $stored_exe_dir
+save $stored_exe_dir $stored_exe_dir
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
@@ -373,8 +373,8 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 # modify some parameters in make_diag_job_${runid}
 rm -f $fout
 cat $finp | sed \
- -e "s/^start\=[0-9]\+/start\=$diag_start_year:$run_start_month/" \
- -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
+ -e "s/^start\=[0-9:]\+/start\=$diag_start_year:$run_start_month/" \
+ -e "s/^stop\=[0-9:]\+/stop\=$current_year:$current_month/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 
