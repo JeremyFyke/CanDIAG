@@ -25,7 +25,7 @@
   [[ -n $ncconv_cmmt ]] && $(cd $NCCONV_DIR && git checkout $ncconv_cmmt)
 
   # setup directory
-  ${NCCONV_DIR}/pycmor/config-pycmor 
+  ${NCCONV_DIR}/pycmor/config-pycmor
 
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
@@ -46,13 +46,13 @@
     # use default cmorlist from pycmor.cfg
     tabs2conv="$cmorlist"
   fi
-  
+
   # build argument list
   if (( CANESM_CMIP == 1 )) ; then
     pycmor_opts="--prod"
   fi
   pycmor_opts="${pycmor_opts} -L --exptable $ncconv_exptab -r $runid"
-  pycmor_opts="${pycmor_opts} -d $NCCONV_DIR/tables/variable_tables -k ${year}01_${year}12" 
+  pycmor_opts="${pycmor_opts} -d $NCCONV_DIR/tables/variable_tables -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v $version -n $newversion"
 
   # call pycmor
@@ -70,12 +70,12 @@
   # confirm that at least some netcdf files were produced
   if [[ -d "$tmp_nc_dir" ]] ; then
     # output was successfully produced - store logs in output directory on RUNPATH
-    log_tar_file="${output_dir}/conv_logs/${year}01_${year}12.tar.gz"
+    log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   else
     # no output produced - store logs in .queue
-    log_tar_file="${HOME}/.queue/${runid}_netcdf-conv_logs_${year}01_${year}12_$(date -u +%Y%j%H%M).tar.gz"
+    log_tar_file="${HOME}/.queue/${runid}_netcdf-conv_logs_${chunk}_$(date -u +%Y%j%H%M).tar.gz"
   fi
-  
+
   # make sure the storage location exists
   log_storage_dir=$(dirname $log_tar_file)
   [[ -d $log_storage_dir ]] || mkdir -p $log_storage_dir
@@ -115,7 +115,7 @@
     max_retries=10
     rsync_status=1
     count=0
-    while [[ $rsync_status -ne 0 ]] ; do 
+    while [[ $rsync_status -ne 0 ]] ; do
         if (( count == max_retries )); then
             bail_msg="the ncconv job failed to transfer all output .nc files to $output_dir after $max_retries"
             bail_msg+=" retries of the rsync command! Why is it failing??"
