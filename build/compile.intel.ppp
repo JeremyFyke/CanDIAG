@@ -1,0 +1,17 @@
+# Make variables for compiling the diagnostics on the PPPs
+#==========================================================
+
+# Fortran settings
+FC = ifort
+FFLAGS_OPT = -O2
+FFLAGS_DEBUG = -O0 -g -traceback
+FFLAGS = -fpic -mp1 -fp-model strict $(FFLAGS_OPT)
+MOD_FLAG = -module
+
+# C settings
+CC = icc
+CFLAGS = 
+
+# link flags for plotting programs
+PLT_LDFLAGS = -L/space/hall3/sitestore/eccc/crd/ppp_src/ncar_lnx64_32_ifort_193/ncarg_4.4.2/lib -lncarg -lncarg_gks -lncarg_c -lX11 -lXext -lXau -lXdmcp
+

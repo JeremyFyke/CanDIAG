@@ -11,14 +11,19 @@ event_mon=`echo $mon | awk '{printf "%02d",$1}'`
 [ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
 strict_check $flgs $runid model-run-${event_year}m${event_mon}
 
-#-----------------------------------
+#----------------------------------- Setup needed variables.
 
 pakrs=${pakrs:='pakrs2'}
 HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
 # Possibly, setup to use "float1" executables...
 if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
-#  --------------------------------- Access executables,etc
+#  --------------------------------- Create initial conditions files
+#                                    conditional on proper setting of
+#                                    start/model/initsp env. variables.
+if [ "$initsp" = "on" ] ; then 
+. gcminit.cdk
+fi
 
 # Copy in AGCM exec
 cp $CCRNSRC/executables/mc_${runid}_ab GCM
@@ -400,6 +405,7 @@ for month_counter in `seq $nruns -1 1` ; do
 
   # replace kfinal value in model parameter file modl0.dat
   rm -f modl.dat
+  kfinal=`echo $kfinal| awk '{printf"%010d",$1}'`
   echo "kfinal=$kfinal"
   sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
   cat modl.dat
@@ -522,13 +528,13 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# tar up used executables
-# CSS: question.. doesn't cpl_postlude do some storage of the cplr exec?
-[[ -e nemo.exe ]] && cp nemo.exe exetar_nemo.exe
-cp GCM exetar_GCM
-cp cpl_main exetar_cpl_main
-tar -czvf ${model_rs}exetar.tar.gz exetar_*
-save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
+# create/save exec subdir for archiving
+stored_exe_dir=${model_rs}exes
+mkdir $stored_exe_dir
+[[ -e nemo.exe ]] && cp nemo.exe $stored_exe_dir
+cp GCM $stored_exe_dir
+cp cpl_main $stored_exe_dir
+save $stored_exe_dir $stored_exe_dir
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
@@ -569,8 +575,8 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 # modify some parameters in make_diag_job_${runid}
 rm -f $fout
 cat $finp | sed \
- -e "s/^start\=[0-9]\+/start\=$diag_start_year:$run_start_month/" \
- -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
+ -e "s/^start\=[0-9:]\+/start\=$diag_start_year:$run_start_month/" \
+ -e "s/^stop\=[0-9:]\+/stop\=$current_year:$current_month/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 
