@@ -21,14 +21,14 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 #  --------------------------------- Create initial conditions files
 #                                    conditional on proper setting of
 #                                    start/model/initsp env. variables.
-if [ "$initsp" = "on" ] ; then 
+if [ "$initsp" = "on" ] ; then
 . gcminit.cdk
 fi
 
 # Copy in AGCM exec
 cp $CCRNSRC/executables/mc_${runid}_ab GCM
 
-access PAR  ${start}par nocp=off
+access PAR ${start}par nocp=off
 
 # The new physical namelist
 access PHYS_PARM ${start}PHYS_PARM nocp=off
@@ -130,242 +130,67 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
   access SPFILT $spfilt
 fi
 
-if [ "${runmode}" == "NEMO-AGCM-hist-nudging-spin" ] ; then
-   target_ss_pfx=td_era40_debias_ngaus3_gcm18_t63
-fi
+#  ----------------------------------- AGCM nudging
 
 if [ "$relax" = on ] ; then
-   if [ -n "${target_ss_pfx}" -a ! -s SPCFILE ] ; then
-     if [ "${runmode}" == "NEMO-AGCM-hist-nudging-spin" ] ; then
-       if [ $year -le 1967 ] ; then
-         access SPCFILE ${target_ss_pfx}_${year}_m01_months12_ss
-       elif [ $year -ge 1968 -a $year -le 1977 ] ; then
-         yearm10=`expr $year - 10`
-         access SPCFILE ${target_ss_pfx}_${yearm10}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     10     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 1978 -a $year -le 1987 ] ; then
-         yearm20=`expr $year - 20`
-         access SPCFILE ${target_ss_pfx}_${yearm20}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     20     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 1988 -a $year -le 1997 ] ; then
-         yearm30=`expr $year - 30`
-         access SPCFILE ${target_ss_pfx}_${yearm30}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     30     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 1998 -a $year -le 2007 ] ; then
-         yearm40=`expr $year - 40`
-         access SPCFILE ${target_ss_pfx}_${yearm40}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     40     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2008 -a $year -le 2017 ] ; then
-         yearm50=`expr $year - 50`
-         access SPCFILE ${target_ss_pfx}_${yearm50}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     50     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2018 -a $year -le 2027 ] ; then
-         yearm60=`expr $year - 60`
-         access SPCFILE ${target_ss_pfx}_${yearm60}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     60     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2028 -a $year -le 2037 ] ; then
-         yearm70=`expr $year - 70`
-         access SPCFILE ${target_ss_pfx}_${yearm70}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     70     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2038 -a $year -le 2047 ] ; then
-         yearm80=`expr $year - 80`
-         access SPCFILE ${target_ss_pfx}_${yearm80}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     80     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2048 -a $year -le 2057 ] ; then
-         yearm90=`expr $year - 90`
-         access SPCFILE ${target_ss_pfx}_${yearm90}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                     90     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2058 -a $year -le 2067 ] ; then
-         yearm100=`expr $year - 100`
-         access SPCFILE ${target_ss_pfx}_${yearm100}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    100     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2068 -a $year -le 2077 ] ; then
-         yearm110=`expr $year - 110`
-         access SPCFILE ${target_ss_pfx}_${yearm110}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    110     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2078 -a $year -le 2087 ] ; then
-         yearm120=`expr $year - 120`
-         access SPCFILE ${target_ss_pfx}_${yearm120}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    120     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2088 -a $year -le 2097 ] ; then
-         yearm130=`expr $year - 130`
-         access SPCFILE ${target_ss_pfx}_${yearm130}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    130     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2098 -a $year -le 2107 ] ; then
-         yearm140=`expr $year - 140`
-         access SPCFILE ${target_ss_pfx}_${yearm140}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    140     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2108 -a $year -le 2117 ] ; then
-         yearm150=`expr $year - 150`
-         access SPCFILE ${target_ss_pfx}_${yearm150}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    150     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2118 -a $year -le 2127 ] ; then
-         yearm160=`expr $year - 160`
-         access SPCFILE ${target_ss_pfx}_${yearm160}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    160     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2128 -a $year -le 2137 ] ; then
-         yearm170=`expr $year - 170`
-         access SPCFILE ${target_ss_pfx}_${yearm170}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    170     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2138 -a $year -le 2147 ] ; then
-         yearm180=`expr $year - 180`
-         access SPCFILE ${target_ss_pfx}_${yearm180}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    180     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2148 -a $year -le 2157 ] ; then
-         yearm190=`expr $year - 190`
-         access SPCFILE ${target_ss_pfx}_${yearm190}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    190     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2158 -a $year -le 2167 ] ; then
-         yearm200=`expr $year - 200`
-         access SPCFILE ${target_ss_pfx}_${yearm200}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    200     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2168 -a $year -le 2177 ] ; then
-         yearm210=`expr $year - 210`
-         access SPCFILE ${target_ss_pfx}_${yearm210}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    210     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2178 -a $year -le 2187 ] ; then
-         yearm220=`expr $year - 220`
-         access SPCFILE ${target_ss_pfx}_${yearm220}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    220     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2188 -a $year -le 2197 ] ; then
-         yearm230=`expr $year - 230`
-         access SPCFILE ${target_ss_pfx}_${yearm230}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    230     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2198 -a $year -le 2207 ] ; then
-         yearm240=`expr $year - 240`
-         access SPCFILE ${target_ss_pfx}_${yearm240}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    240     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2208 -a $year -le 2217 ] ; then
-         yearm250=`expr $year - 250`
-         access SPCFILE ${target_ss_pfx}_${yearm250}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    250     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2218 -a $year -le 2227 ] ; then
-         yearm260=`expr $year - 260`
-         access SPCFILE ${target_ss_pfx}_${yearm260}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    260     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2228 -a $year -le 2237 ] ; then
-         yearm270=`expr $year - 270`
-         access SPCFILE ${target_ss_pfx}_${yearm270}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    270     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2238 -a $year -le 2247 ] ; then
-         yearm280=`expr $year - 280`
-         access SPCFILE ${target_ss_pfx}_${yearm280}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    280     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2248 -a $year -le 2257 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    290     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2258 -a $year -le 2267 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    300     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2268 -a $year -le 2277 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    310     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2278 -a $year -le 2287 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    320     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2288 -a $year -le 2297 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    330     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2298 -a $year -le 2307 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    340     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       elif [ $year -ge 2308 -a $year -le 2317 ] ; then
-         yearm290=`expr $year - 290`
-         access SPCFILE ${target_ss_pfx}_${yearm290}_m01_months12_ss
-         # relabel date
-         echo "C*TSTEP                    350     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
-       fi
-     else
-       access SPCFILE ${target_ss_pfx}_${year}_ss
-     fi
-   else
-     .  reanal_sp2ss.cdk
-   fi
-   if [ -n "${target_soil_tg1}" -a ! -s TG1FILE ] ; then
-     access TG1FILE ${target_soil_tg1} # top soil layer temperature
-#      ggstat TG1FILE | head
-#      ggstat TG1FILE | tail
-   fi
-   if [ -n "${target_soil_wg1}" -a ! -s WG1FILE ] ; then
-     access WG1FILE ${target_soil_wg1} # top soil layer volumetric moisture
-#      ggstat WG1FILE | head
-#      ggstat WG1FILE | tail
-   fi
+  if [ "$runmode" = "NEMO-AGCM-hist-nudging-spin" ] ; then
+    # DCPP assimilation runmode
+    target_ss_pfx=td_era40_debias_ngaus3_gcm18_t63
+    # we repeatedly use the 1958-1967 decade for spinup
+    yearss=$year
+    addyrs=0
+    while [ $yearss -gt 1967 ] ; do
+      yearss=`expr $yearss - 10`
+      addyrs=`expr $addyrs + 10`
+    done
+    addyrs=`echo $addyrs | awk '{printf "%05d",$1}'`
+    access SPCFILE ${target_ss_pfx}_${yearss}_m01_months12_ss
+    # relabel the year in the target file
+    echo "C*TSTEP                  $addyrs     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep SPCFILE SPCFILE.1 ; mv SPCFILE.1 SPCFILE
+  elif [ -n "${target_ss_pfx}" -a ! -s SPCFILE ] ; then
+    # nudging target is specified - use it
+    access SPCFILE ${target_ss_pfx}_${year}_ss
+  else
+    # use reanalyses as the nudging target
+    .  reanal_sp2ss.cdk
+  fi
+
+  if [ -n "${target_soil_tg1}" -a ! -s TG1FILE ] ; then
+    # Soil temperature nudging file
+    access TG1FILE ${target_soil_tg1} # top soil layer temperature
+    echo "C*TSTEP                  $addyrs       YYYYMMDD       YYYYMMDD" | ccc tstep TG1FILE TG1FILE.1 ; mv TG1FILE.1 TG1FILE
+  fi
+  if [ -n "${target_soil_wg1}" -a ! -s WG1FILE ] ; then
+    # Soil moisture nudging file
+    access WG1FILE ${target_soil_wg1} # top soil layer volumetric moisture
+    echo "C*TSTEP                  $addyrs       YYYYMMDD       YYYYMMDD" | ccc tstep WG1FILE WG1FILE.1 ; mv WG1FILE.1 WG1FILE
+  fi
 
 # access daily SST
-   if [ -n "${target_ocn_sst}" -a ! -s SSTFILE ] ; then
-     access SSTFILE  ${target_ocn_sst}
-#      ggstat SSTFILE | head
-#      ggstat SSTFILE | tail
-   fi
+  if [ -n "${target_ocn_sst}" -a ! -s SSTFILE ] ; then
+    access SSTFILE  ${target_ocn_sst}
+  fi
 
 # access daily SICN
-   if [ -n "${target_ocn_sicn}" -a ! -s SICNFILE ] ; then
-     access SICNFILE ${target_ocn_sicn}
-#      ggstat SICNFILE | head
-#      ggstat SICNFILE | tail
-   fi
+  if [ -n "${target_ocn_sicn}" -a ! -s SICNFILE ] ; then
+    access SICNFILE ${target_ocn_sicn}
+  fi
 
 # access daily SIC
-   if [ -n "${target_ocn_sic}" -a ! -s SICFILE ] ; then
-     access SICFILE ${target_ocn_sic}
-#      ggstat SICFILE | head
-#      ggstat SICFILE | tail
-   fi
+  if [ -n "${target_ocn_sic}" -a ! -s SICFILE ] ; then
+    access SICFILE ${target_ocn_sic}
+  fi
 
 # spectral climatological bias-correcting tendencies
-   if [ -n "$tspcclim" -a "$tspcclim" != " " -a ! -s "TSPCCLIM" ] ; then
-     access TSPCCLIM $tspcclim
-#      ggstat TSPCCLIM | head
-#      ggstat TSPCCLIM | tail
-   fi
+  if [ -n "$tspcclim" -a "$tspcclim" != " " -a ! -s "TSPCCLIM" ] ; then
+    access TSPCCLIM $tspcclim
+  fi
+
 # gridded climatological bias-correcting tendencies
-   if [ -n "$tgrdclim" -a "$tgrdclim" != " " -a ! -s "TGRDCLIM" ] ; then
-     access TGRDCLIM $tgrdclim
-#      ggstat TGRDCLIM | head
-#      ggstat TGRDCLIM | tail
-   fi
-fi
+  if [ -n "$tgrdclim" -a "$tgrdclim" != " " -a ! -s "TGRDCLIM" ] ; then
+    access TGRDCLIM $tgrdclim
+  fi
+fi # $relax = on
 
 #  ----------------------------------- Setup to run in parallel mode.
 
