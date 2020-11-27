@@ -59,6 +59,8 @@
   # Note: the table list must be passed as a space delimited list, and thus must be within ""
   time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1 || echo "pycmor failed! see logs in ~/.queue"
 
+  # check how comprehensive the conversion was 
+  log_parse -c >> conv.log 2>&1
 #====================
 #   handle output
 #====================
