@@ -33,6 +33,9 @@ access PAR  ${start}par nocp=off
 # The new physical namelist
 access PHYS_PARM ${start}PHYS_PARM nocp=off
 
+# The main model configuration namelist
+access modl0.dat modl.dat_${runid} nocp=off
+
 # The inline diagnostics namelist
 access INLINE_DIAG_NL ${start}INLINE_DIAG_NL nocp=off
 
@@ -52,26 +55,6 @@ if [ ! -s OLDTS ] ; then
   if [ -s TS ] ; then
     $XCPRFX unpakrs${FLTEXTNSN} TS OLDTS
   fi
-fi
-
-#  ----------------------------------- create namlist input cards for tracers
-#                                      in tracnl.dat file
-if [ -n "$nlcjcl" ] ; then
-  . $nlcjcl.cdk
-else
-  . nlcjcl.cdk
-fi
-
-#  ----------------------------------- AGCM parameter file
-
-cat > modl0.dat <<endcat
-  gcm     $ksteps\$kfinal    0$levs$incd
-          $issp$isgg$israd$isen$iepr$icsw$iclw$isbeg$jlatpr$istr$ishf$isst
-          $iocean$icemod$itrvar
- $delt$ifdiff$coord$moist$iyear
-endcat
-if [ -s tracnl.dat ] ; then
-  cat tracnl.dat >> modl0.dat
 fi
 
 if [ -n "$RF_SCENARIO" ] ; then
