@@ -43,12 +43,16 @@ if [ -s "PARC" ] ; then
   critical_check_ok='yes' || 
   critical_check_ok='no'
   
-  # abort if any discrepency is detected.
+#  # abort if any discrepency is detected.
+#
+#  if [ -s "haltit" -o "$critical_check_ok" != 'yes' ] ; then
+#   abort='yes'
+#   exit 1
+#  fi
 
-  if [ -s "haltit" -o "$critical_check_ok" != 'yes' ] ; then
-   abort='yes'
-   exit 1
-  fi
+  sed -i '1d' rcvrd.critical
+  . rcvrd.critical
+  env
 
 fi
 #  .......................................................................parcmp
