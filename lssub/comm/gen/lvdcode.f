@@ -1,5 +1,9 @@
       SUBROUTINE LVDCODE (VC,IBUF4,NLEV)
-C 
+C
+C     * MAR  2007 - J. SCINOCCA/SLAVA KHARIN
+C     *              MODIFY TO NEW HIGH PRECISION LEVEL SCHEME
+C     *              BETWEEN 10 AND 100HPA
+C     *
 C     * FEB 28/91 - E.CHAN. 
 C     * 
 C     * DECODES LEVEL INFORMATION IN CCRN STANDARD LABELS GENERATED 
@@ -7,8 +11,9 @@ C     * BY SUBROUTINE LVCODE.
 C     * 
 C     * VC = VERTICAL COORDINATE: PRESSURE IN MB OR (ETA*1000)
 C     * IBUF4 = CODED LABEL FOR LEVEL IN THE FOLLOWING FORMS: 
-C     *   1)  -XAAA = A.AA E-X     IF VC <  1 
-C     *   2)   AAAA = AAAA         IF VC >= 1 
+C     *   1)  -XAAA = A.AA E-X     IF IBUF4(L) .LT. 0
+C     *   2)   AAAA = AAAA         IF 0 <= IBUF4(L) <= 99100
+C     *   3)  99AAA = A.AA E+1     IF IBUF4(L) .GT. 99100
 C 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
@@ -26,6 +31,9 @@ C     * DATA. THE NUMBER IS THEN READ BACK INTO VC IN E-FORMAT.
           IAAA = 1000*IX - IBUF4(L) 
           WRITE (STRING,1000) IAAA, IX-2
           READ  (STRING,1010) VC(L) 
+        ELSEIF (IBUF4(L) .GE. 99101 .AND. IBUF4(L) .LE. 99999) THEN
+          IAAA  = (IBUF4(L)-99000)
+          VC(L) = FLOAT(IAAA)/10.E0
         ELSE
           VC(L) = FLOAT(IBUF4(L)) 
         ENDIF 
