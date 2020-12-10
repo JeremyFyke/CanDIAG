@@ -23,8 +23,9 @@
   # If specified by the user, checkout a specific branch/commit of pycmor,
   # else leave it as the set commit
   if [[ -n $ncconv_cmmt ]]; then 
+    echo "Checking out user specified ncconv version"
     cd $NCCONV_DIR 
-    git fetch origin $ncconv_cmmt
+    git fetch origin $ncconv_cmmt 2>/dev/null || echo "Using commit instead of a branch"
     git checkout $ncconv_cmmt
     cd -
   fi
