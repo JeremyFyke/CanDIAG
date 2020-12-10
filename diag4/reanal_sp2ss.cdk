@@ -50,27 +50,53 @@ betao=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/betao
 if [ ! -s SPCFILE ] ; then
 
 # access model spectral orography
-    release spphis
-    access  spphis $mtnfile
+  release spphis
+  access  spphis $mtnfile
 
-    release spall
-    splist=""
+  release spall
+  splist=""
 # month loop
-    nmonths=${months:-1}
-    nmon=1
-    while [ $nmon -le $nmonths ] ; do
-      monc=`echo $mon $nmon | awk '{printf "%02d", $1+$2-1}'` # current month
-      if [ $monc -gt 12 ] ; then
-        monc=`echo $monc | awk '{printf "%02d", $1-12}'` # current month
-        yearc=`echo $yearc | awk '{printf "%04d", $1+1}'`
+  nmonths=${months:-1}
+  nmon=1
+  while [ $nmon -le $nmonths ] ; do
+    monc=`echo $mon $nmon | awk '{printf "%02d", $1+$2-1}'` # current month
+    if [ $monc -gt 12 ] ; then
+      monc=`echo $monc | awk '{printf "%02d", $1-12}'` # current month
+      yearc=`echo $yearc | awk '{printf "%04d", $1+1}'`
+    fi
+
+    if [ "$reanal_use_era5" = "on" ] ; then
+
+      # use ERA5 1950-present
+      if [ $yearc -lt 1950 ] ; then
+	echo "ERROR in reanal_sp2ss.cdk: year=$yearc must be greater than or equal to 1950 when reanal_use_era5=on."
+	exit 1
+      elif [ $yearc -ge 1950 -a $yearc -le 1978 ] ; then
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_pbe_isobaric_t63l37"
+	reanal_sp1="td_era5_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
+      else
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_isobaric_t63l37"
+	reanal_sp1="td_era5_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
       fi
+
+      SPCFILE=${reanal_save}_${modver}_${trunc}_${yearc}_m${mon}_months${months}_ss
+
+    else 
 
       # determine reanalysis:
       # NCEP  for years 1948-1957
       # ERA40 for years 1958-1978
       # ERA-Interim for years 1979- and on
       # ERA-YOTC 2008m05 - 2010m04, if specified
-    
+
       labtop=""
       if [ $yearc -lt 1948 ] ; then
         echo "ERROR in reanal_sp2ss.cdk: year=$yearc must be greater than or equal to 1948."
@@ -178,14 +204,15 @@ if [ ! -s SPCFILE ] ; then
         SPCFILE=${reanal_save}_${modver}_${trunc}_${yearc}_m${mon}_months${months}_ss
       fi
 
+    fi # ERA5 vs NCEP/ERA40/ERA-I/ERA5
+
       access SPCFILE $SPCFILE na
       if [ "$reanal_force_sp2ss" = "on" ] ; then
 	release SPCFILE
       fi
 
       if [ -s SPCFILE ] ; then
-#         ggstat SPCFILE | head
-#         ggstat SPCFILE | tail
+	# already exists - nothing to do.
         break
       fi
 
