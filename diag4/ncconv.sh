@@ -22,7 +22,12 @@
 
   # If specified by the user, checkout a specific branch/commit of pycmor,
   # else leave it as the set commit
-  [[ -n $ncconv_cmmt ]] && $(cd $NCCONV_DIR && git checkout $ncconv_cmmt)
+  if [[ -n $ncconv_cmmt ]]; then 
+    cd $NCCONV_DIR 
+    git fetch origin $ncconv_cmmt
+    git checkout $ncconv_cmmt
+    cd -
+  fi
 
   # setup directory
   ${NCCONV_DIR}/pycmor/config-pycmor
