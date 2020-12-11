@@ -245,6 +245,8 @@ if [ ! -s SPCFILE ] ; then
 # access spectral fields on pressure levels - next month
         release sp$nmon
         access  sp$nmon ${reanal_sp1}_${yearp1}_m${monp1}_sp
+# select the very first time step
+        echo "C*SELECT.  STEP${yearp1}${monp1}0100${yearp1}${monp1}0100    1     -9001 9999 NAME  ALL" | ccc select sp$nmon sp$nmon.1 ; mv sp$nmon.1 sp$nmon
         splist="$splist sp$nmon"
       fi
 
@@ -277,8 +279,6 @@ if [ ! -s SPCFILE ] ; then
           yeartopoff=`expr $yearc - 1979 | awk '{printf "%05d", $1}'`
           echo yeartopoff=$yeartopoff
           echo "C*TSTEP                  $yeartopoff     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep top.mon top.mon.1 ; mv top.mon.1 top.mon
-#           ggstat top.mon | head
-#           ggstat top.mon | tail
         fi
 
         if [ $monc -eq 2 ] ; then
