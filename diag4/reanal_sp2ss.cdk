@@ -1,6 +1,6 @@
 #comdeck reanal_sp2ss
 # sk: change 1958-1988 to 1958-1978 for ERA40 - Dec 8/11
-#                  reanal_sp2ss        jun 24/10 - sk 
+#                  reanal_sp2ss        jun 24/10 - sk
 #   ---------------------------------- Convert reanalyis spectral fields on
 #                                      pressure levels to spectral fields on
 #                                      model levels.
@@ -93,11 +93,11 @@ if [ ! -s SPCFILE ] ; then
       if [ $yearc -eq 1978 -a $monc -eq 12 ] ; then
 	reanal_sp1="td_era5_isobaric_t63l37"
       fi
- 
+
       RUNPATH_SPCFILE=$RUNPATH/../../td_era5_${modver}_${trunc}
       SPCFILE=${reanal_out}_${modver}_${trunc}_${yearc}_m${mon}_months${months}_ss
 
-    else 
+    else
 
       # determine reanalysis:
       # NCEP  for years 1948-1957
@@ -251,7 +251,7 @@ if [ ! -s SPCFILE ] ; then
       fi
 
     else
-    
+
 # access spectral fields on pressure levels - current month
       release sp$nmon
       access  sp$nmon ${reanal_sp}_${yearc}_m${monc}_sp
@@ -275,7 +275,7 @@ if [ ! -s SPCFILE ] ; then
         echo "C*SELRANG     ${monc}0100    ${monc}3124YYYYMMDDHH" | ccc selrang bias bias.mon
         if [ $yearc -le 1957 -a "$reanal_add_top_levels_to_ncep" = "on" ] ; then
           echo "C*SELRANG     ${monc}0100    ${monc}3124YYYYMMDDHH" | ccc selrang top top.mon
-          # relabel year of top level climatology 
+          # relabel year of top level climatology
           yeartopoff=`expr $yearc - 1979 | awk '{printf "%05d", $1}'`
           echo yeartopoff=$yeartopoff
           echo "C*TSTEP                  $yeartopoff     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep top.mon top.mon.1 ; mv top.mon.1 top.mon
@@ -374,7 +374,7 @@ if [ ! -s SPCFILE ] ; then
           echo "C*SELRANG     ${monp1}0100    ${monp1}0100YYYYMMDDHH" | ccc selrang bias bias.mon
           if [ $yearp1 -le 1957 -a "$reanal_add_top_levels_to_ncep" = "on" ] ; then
             echo "C*SELRANG     ${monp1}0100    ${monp1}0100YYYYMMDDHH" | ccc selrang top top.mon
-            # relabel year of top level climatology 
+            # relabel year of top level climatology
             yeartopoff=`expr $yearp1 - 1979 | awk '{printf "%05d", $1}'`
             echo yeartopoff=$yeartopoff
             echo "C*TSTEP                  $yeartopoff     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep top.mon top.mon.1 ; mv top.mon.1 top.mon
