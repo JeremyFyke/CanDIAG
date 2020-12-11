@@ -1,6 +1,6 @@
 #comdeck reanal_sp2ss
 # sk: change 1958-1988 to 1958-1978 for ERA40 - Dec 8/11
-#                  reanal_sp2ss        jun 24/10 - sk 
+#                  reanal_sp2ss        jun 24/10 - sk
 #   ---------------------------------- Convert reanalyis spectral fields on
 #                                      pressure levels to spectral fields on
 #                                      model levels.
@@ -38,6 +38,9 @@ echo reanal_ncep_top_levels=$reanal_ncep_top_levels
 echo reanal_spcfile_save=$reanal_spcfile_save
 echo RUNPATH_SPCFILE=$RUNPATH_SPCFILE
 
+trunc=t`echo $lmt | tr -d ' '`
+echo trunc=$trunc
+
 echo year_offset=${year_offset:-0}
 yearc=`echo $year $year_offset | awk '{printf "%04d", $1-$2}'` # current year
 echo yearc=$yearc
@@ -50,27 +53,58 @@ betao=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/betao
 if [ ! -s SPCFILE ] ; then
 
 # access model spectral orography
-    release spphis
-    access  spphis $mtnfile
+  release spphis
+  access  spphis $mtnfile
 
-    release spall
-    splist=""
+  release spall
+  splist=""
 # month loop
-    nmonths=${months:-1}
-    nmon=1
-    while [ $nmon -le $nmonths ] ; do
-      monc=`echo $mon $nmon | awk '{printf "%02d", $1+$2-1}'` # current month
-      if [ $monc -gt 12 ] ; then
-        monc=`echo $monc | awk '{printf "%02d", $1-12}'` # current month
-        yearc=`echo $yearc | awk '{printf "%04d", $1+1}'`
+  nmonths=${months:-1}
+  nmon=1
+  while [ $nmon -le $nmonths ] ; do
+    monc=`echo $mon $nmon | awk '{printf "%02d", $1+$2-1}'` # current month
+    if [ $monc -gt 12 ] ; then
+      monc=`echo $monc | awk '{printf "%02d", $1-12}'` # current month
+      yearc=`echo $yearc | awk '{printf "%04d", $1+1}'`
+    fi
+
+    if [ "$reanal_use_era5" = "on" ] ; then
+
+      # use ERA5 1950-present
+      if [ $yearc -lt 1950 ] ; then
+	echo "ERROR in reanal_sp2ss.cdk: year=$yearc must be greater than or equal to 1950 when reanal_use_era5=on."
+	exit 1
+      elif [ $yearc -ge 1950 -a $yearc -le 1978 ] ; then
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_pbe_isobaric_t63l37"
+	reanal_sp1="td_era5_pbe_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
+      else
+        # ERA5 - T63L37 version
+	reanal_sp="td_era5_isobaric_t63l37"
+	reanal_sp1="td_era5_isobaric_t63l37"
+	reanal_out="td_era5_t63l37"
+	nlatg="   64"
+	nlong="  128"
       fi
+      # ERA5 PBE -> ERA5
+      if [ $yearc -eq 1978 -a $monc -eq 12 ] ; then
+	reanal_sp1="td_era5_isobaric_t63l37"
+      fi
+
+      RUNPATH_SPCFILE=$RUNPATH/../../td_era5_${modver}_${trunc}
+      SPCFILE=${reanal_out}_${modver}_${trunc}_${yearc}_m${mon}_months${months}_ss
+
+    else
 
       # determine reanalysis:
       # NCEP  for years 1948-1957
       # ERA40 for years 1958-1978
       # ERA-Interim for years 1979- and on
       # ERA-YOTC 2008m05 - 2010m04, if specified
-    
+
       labtop=""
       if [ $yearc -lt 1948 ] ; then
         echo "ERROR in reanal_sp2ss.cdk: year=$yearc must be greater than or equal to 1948."
@@ -171,12 +205,13 @@ if [ ! -s SPCFILE ] ; then
         reanal_save=$reanal_out
       fi
 
-      trunc=t`echo $lmt | tr -d ' '`
       if [ \( "$reanal_debias_ncep" = "on" -a $yearc -le 1957 \) -o "$reanal_debias_era40" = "on" -a \( $yearc -le 1978 -a $yearc -ge 1958 \) ] ; then
         SPCFILE=${reanal_save}_debias${reanal_tfilter}${labtop}_${modver}_${trunc}_${yearc}_m${mon}_months${months}_ss
       else
         SPCFILE=${reanal_save}_${modver}_${trunc}_${yearc}_m${mon}_months${months}_ss
       fi
+
+    fi # ERA5 vs NCEP/ERA40/ERA-I/ERA5
 
       access SPCFILE $SPCFILE na
       if [ "$reanal_force_sp2ss" = "on" ] ; then
@@ -184,10 +219,38 @@ if [ ! -s SPCFILE ] ; then
       fi
 
       if [ -s SPCFILE ] ; then
-#         ggstat SPCFILE | head
-#         ggstat SPCFILE | tail
+	# already exists - nothing to do.
         break
       fi
+
+    if [ "$reanal_use_era5" = "on" ] ; then
+
+# access spectral fields on pressure levels - current month
+      release sp$nmon
+      access  sp$nmon ${reanal_sp}_${yearc}_m${monc}_sp
+      splist="$splist sp$nmon"
+
+# select the first time step from the additional next month file (needed for linear interpolation in nudging)
+      if [ $nmon -eq $nmonths ] ; then
+        nmon=`expr $nmon + 1`
+# next month
+        if [ $monc -eq 12 ] ; then
+          monp1="01"
+          yearp1=`expr $yearc + 1`
+        else
+          monp1=`echo $monc | awk '{printf "%02d", $1+1}'`
+          yearp1=$yearc
+        fi
+
+# access spectral fields on pressure levels - next month
+        release sp$nmon
+        access  sp$nmon ${reanal_sp1}_${yearp1}_m${monp1}_sp
+# select the very first time step
+        echo "C*SELECT.  STEP${yearp1}${monp1}0100${yearp1}${monp1}0100    1     -9001 9999 NAME  ALL" | ccc select sp$nmon sp$nmon.1 ; mv sp$nmon.1 sp$nmon
+        splist="$splist sp$nmon"
+      fi
+
+    else
 
 # access spectral fields on pressure levels - current month
       release sp$nmon
@@ -212,12 +275,10 @@ if [ ! -s SPCFILE ] ; then
         echo "C*SELRANG     ${monc}0100    ${monc}3124YYYYMMDDHH" | ccc selrang bias bias.mon
         if [ $yearc -le 1957 -a "$reanal_add_top_levels_to_ncep" = "on" ] ; then
           echo "C*SELRANG     ${monc}0100    ${monc}3124YYYYMMDDHH" | ccc selrang top top.mon
-          # relabel year of top level climatology 
+          # relabel year of top level climatology
           yeartopoff=`expr $yearc - 1979 | awk '{printf "%05d", $1}'`
           echo yeartopoff=$yeartopoff
           echo "C*TSTEP                  $yeartopoff     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep top.mon top.mon.1 ; mv top.mon.1 top.mon
-#           ggstat top.mon | head
-#           ggstat top.mon | tail
         fi
 
         if [ $monc -eq 2 ] ; then
@@ -313,7 +374,7 @@ if [ ! -s SPCFILE ] ; then
           echo "C*SELRANG     ${monp1}0100    ${monp1}0100YYYYMMDDHH" | ccc selrang bias bias.mon
           if [ $yearp1 -le 1957 -a "$reanal_add_top_levels_to_ncep" = "on" ] ; then
             echo "C*SELRANG     ${monp1}0100    ${monp1}0100YYYYMMDDHH" | ccc selrang top top.mon
-            # relabel year of top level climatology 
+            # relabel year of top level climatology
             yeartopoff=`expr $yearp1 - 1979 | awk '{printf "%05d", $1}'`
             echo yeartopoff=$yeartopoff
             echo "C*TSTEP                  $yeartopoff     YYYYMMDDHH     YYYYMMDDHH" | ccc tstep top.mon top.mon.1 ; mv top.mon.1 top.mon
@@ -346,14 +407,8 @@ if [ ! -s SPCFILE ] ; then
             cat TEMP PHI U V SHUM > bias.mon
             release TEMP PHI U V SHUM
           fi # era40_to_eraint
-#           ggstat bias.mon | head
-#           ggstat bias.mon | tail
 
           # subtract bias
-#           ggstat sp$nmon | head
-#           ggstat sp$nmon | tail
-#           ggstat bias.mon | head
-#           ggstat bias.mon | tail
           sub sp$nmon bias.mon sp$nmon.1 ; mv sp$nmon.1 sp$nmon
           if [ $yearp1 -le 1957 -a "$reanal_add_top_levels_to_ncep" = "on" ] ; then
             # append top levels
@@ -363,8 +418,7 @@ if [ ! -s SPCFILE ] ; then
         splist="$splist sp$nmon"
       fi # nmon -eq nmonths
 
-#       ggstat sp$nmon | head
-#       ggstat sp$nmon | tail
+    fi # reanal_use_era5
 
       nmon=`expr $nmon + 1`
     done # nmon -le nmonths
