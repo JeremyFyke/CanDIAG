@@ -121,7 +121,8 @@ fi # $relax = on
 
 #  ----------------------------------- Setup to run in parallel mode.
 
-. gcm_parallel_setup.cdk
+. gcm_parallel_setup.sh
+# CSS NOTES: why... this gets populated inside the parallel setup script
 if [ -z "$cmd_runx" ] ; then
   echo $cmd_runx > prunsc
 fi
