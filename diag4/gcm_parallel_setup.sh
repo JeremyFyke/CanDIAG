@@ -14,52 +14,33 @@ nnode_o=${nnode_o:=0}
 nnode_c=${nnode_c:=0}
 nproc_c=${nproc_c:=0}
 
-# determine highest thread count
-if [ -n "$nprocx" ] ; then # maximum thread count
- nproc=${nproc:=$nprocx}
-elif [ "$nproc_o" -gt "$nproc_a" ] ; then
- nproc=${nproc=$nproc_o}
-else
- nproc=${nproc=$nproc_a}
+# Determine highest thread count
+if (( nproc_a >= nproc_o )) && (( nproc_a >= nproc_c )); then
+    nthreads_max=$nproc_a
+elif (( nproc_o >= nproc_a )) && (( nproc_o >= nproc_c )); then
+    nthreads_max=$nproc_o
+elif (( nproc_c >= nproc_a )) && (( nproc_c >= nproc_o )); then
+    nthreads_max=$nproc_c
 fi
 
-if [ -n "$nnodex" ] ; then
- nnode=${nnode:=$nnodex}
-elif [ "$nnode_a" -gt 0 -o "$nnode_o" -gt 0 ] ; then
- nnode=$(( nnode_a + nnode_o ))
- [ $nnode_c -gt 0 ] && nnode=$(( nnode + nnode_c ))
-else
- nnode=${nnode:=0}
-fi
+# Determine total number of mpi tasks
+# THIS IS MPI TASKS, NOT NODES
+#   - rename these variables
+ntask_total=$(( nnode_a + nnode_c + nnode_o ))
 
-# create list of stnrd out/err files for all processes
-if [ "$nnode" -gt 1 ] ; then
- final_oe_file_suffix=$(( nnode - 1 )) # start at 0th index
- final_oe_file_suffix=$( echo $final_oe_file_suffix | awk '{ printf "%5.5d\n",$1 ;}')   # pad with leading zeros
- oeList=$(seq -s ' oe' -w 00000 $final_oe_file_suffix )                 
- oeList=$(echo oeList | sed -e 's/^00000 /oe00000 /') # add 'oe' prefix to first entry
-fi
-
-# Need to check what these vars represent, because its not clear
-phys_node=${phys_node:=$phys_nodex}
-if [ "${nnode}" -gt 1 ] ; then
- if [ -n "${phys_node}" -a "${phys_node}" -gt "${nnode}" ] ; then
-  echo "Invalid setting of phys_node=${phys_node} and/or "
-  echo "                   nnode_a=${nnode_a}, nnode_o=${nnode_o} !"
-   touch haltit
-  echo "Invalid setting of phys_node=${phys_node} and/or "           >> haltit
-  echo "                   nnode_a=${nnode_a}, nnode_o=${nnode_o} !" >> haltit
-  exit 1
- fi
+# create list of stnrd out/err files for all mpi tasks
+if (( ntask_total > 1 )) ; then
+    final_oe_file_suffix=$(( ntask_total - 1 )) # start at 0th index
+    final_oe_file_suffix=$( echo $final_oe_file_suffix | awk '{ printf "%5.5d\n",$1 ;}')   # pad with leading zeros
+    oeList=$(seq -s ' oe' -w 00000 $final_oe_file_suffix )                 
+    oeList=$(echo oeList | sed -e 's/^00000 /oe00000 /') # add 'oe' prefix to first entry
 fi
 
 #==================
 # Setup environment
 #==================
-if [ "$openmp" = 'on' ] ; then 
-  OMP_NUM_THREADS=$nproc 
-  export OMP_NUM_THREADS 
-fi 
+export OMP_NUM_THREADS=$nthreads_max 
+
 HOSTIDf=$(echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-3) 
 export HOSTIDf
 
@@ -82,7 +63,7 @@ export KMP_AFFINITY=disabled
 #### === DESIRABLE
 # -- Recipe to separate output by task_id:
 export PMI_NO_FORK=1
-export ALPS_STDOUTERR_SPEC=`pwd`
+export ALPS_STDOUTERR_SPEC=$(pwd)
 
 # -- abort with core dump upon internal MPI-related error encounter
 # export MPICH_ABORT_ON_ERROR=1 
@@ -130,8 +111,7 @@ if [ -n "$nnodex"  -a -n "$nprocx" -a -n "$phys_nodex" ] ; then
 # CSS NOTES:
 #   - this hardly seems like a good else condition...
 #   - nevertheless, I'm nearly certain this is the branch we always end up in
-elif [ "$nnode" -gt 1 ] ; then
- echo "CSS: NNODE GT 1!"
+elif [ "$ntask_total" -gt 1 ] ; then
  if [ -z "$cmd_runx" -a -n "$cmd_runp1" ] ; then
   # CSS NOTES:
   #     - we definitely just use this from `canesm.cfg`
