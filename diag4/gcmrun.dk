@@ -122,17 +122,13 @@ fi # $relax = on
 #  ----------------------------------- Setup to run in parallel mode.
 
 . gcm_parallel_setup.sh
-# CSS NOTES: why... this gets populated inside the parallel setup script
-if [ -z "$cmd_runx" ] ; then
-  echo $cmd_runx > prunsc
-fi
+
+#  ----------------------------------- Loop over number of months.
 
 crnt_year=`echo $year | awk '{printf "%04d",$1}'`
 crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
 run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
 tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
-
-#  ----------------------------------- Loop over number of months.
 
 months_run=${months_run:-1}
 nruns=`expr \( $months - 1 \) / $months_run + 1`
