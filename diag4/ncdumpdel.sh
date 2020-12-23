@@ -63,7 +63,7 @@ if (( with_dump_nc == 1 )) ; then
 
     # check for minimum archive size
     sizemin=501 # minimum archive size in MB
-    size=`du -sm $files2arch | cut -f1 -d$'\t' | cut -f1 -d$' '`
+    size=`du -smc $files2arch | tail -1 | cut -f1 -d$'\t' | cut -f1 -d$' '`
     echo size=${size}MB
     if [ $size -lt $sizemin ] ; then
       # add a dummy file to meet the min size
