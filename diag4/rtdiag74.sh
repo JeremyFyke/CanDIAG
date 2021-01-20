@@ -27,6 +27,7 @@
 #                                      extracted from model files
     gsvars=""   # from gs files each month
     ssvars=""   # from ss files
+    sstrac=""   # from ss files tracers
     tmvars=""   # from tm files
 
 # ---------------------------------- Local function defs
@@ -273,14 +274,16 @@ pardef(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM"
       if [ "$rtd_xtrachem" = "on" ] ; then
         gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
       fi
       if [ "$rtd_ssvars" = "on" ] ; then
-        ssvars="TEMP ES TMPN ESN TMPR ESR"
-      else
-        ssvars=""
+        ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
+      fi
+      if [ "$rtd_sstrac" = "on" ] ; then
+	# add advective tracers
+        sstrac="$sstrac BCO BCY OCO OCY SSA SSC DUA DUC DMS SO2 SO4 CO2"
       fi
 
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
@@ -382,13 +385,14 @@ pardef(){
       tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
     fi
 
-    if [ -z "$gsvars" -a -z "$ssvars" -a -z "$tmvars" ] ; then
+    if [ -z "$gsvars" -a -z "$ssvars" -a -z "$sstrac" -a -z "$tmvars" ] ; then
       echo "*** There is nothing to process ***"
       exit 0
     fi
 
     echo "gsvars=$gsvars"
     echo "ssvars=$ssvars"
+    echo "sstrac=$sstrac"
     echo "tmvars=$tmvars"
 
 # ----------------------------------------------------------------------
@@ -738,17 +742,17 @@ NEWNAM     MON1" >> ic.xsave
       done
 
 #                                      ss file
-      if [ -n "$ssvars" ] ; then
+      if [ -n "$ssvars" -o -n "$sstrac" ] ; then
         release ss${m}
         access  ss${m} ${uxxx}_${runid}_${yr}_m${m}_ss
-        SSVARS=`fmtselname $ssvars`
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars || true
-        for x in $ssvars ; do
+        SSVARS=`fmtselname $ssvars $sstrac`
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars $sstrac || true
+        for x in $ssvars $sstrac ; do
           if [ -s $x ] ; then
             mv $x ss${x}${m}
           fi
         done
-      fi # ssvars
+      fi # ssvars sstrac
 
 #                                      tm file
       if [ -n "$tmvars" ] ; then
@@ -2808,6 +2812,46 @@ NEWNAM     W055" >> ic.xsave
 NEWNAM     W110" >> ic.xsave
         fi
 
+# ------------------------------------ monthly QRM1
+
+        x="QRM1" # tracer scaling factor QSRCRM1 (scalar) - correction to global mass at time t-1
+        if [ -s gs${x}${m} ] ; then
+	# MSE
+	echo "C*XLIN           1.0      -1.0" | ccc xlin gs${x}${m} gs${x}${m}m1
+	square gs${x}${m}m1 gs${x}${m}m2
+	rm -f gs${x}${m}m1
+        timavg gs${x}${m}   gtgs${x}${m}
+        timavg gs${x}${m}m2 gtgs${x}${m}m2
+
+        rtdlist="$rtdlist gtgs${x}${m} gtgs${x}${m}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL Q MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL Q MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       CORRECTION TO GLOBAL Q MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${year})
+NEWNAM     QRM1
+C*XSAVE       CORRECTION TO GLOBAL Q MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${year})
+NEWNAM     QRM1" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly XRM1
+
+        x="XRM1" # tracer scaling factor XSRCRM1 (scalar) - correction to global mass at time t-1
+        if [ -s gs${x}${m} ] ; then
+	# MSE
+	echo "C*XLIN           1.0      -1.0" | ccc xlin gs${x}${m} gs${x}${m}m1
+	square gs${x}${m}m1 gs${x}${m}m2
+	rm -f gs${x}${m}m1
+        timavg gs${x}${m}   gtgs${x}${m}
+        timavg gs${x}${m}m2 gtgs${x}${m}m2
+
+        rtdlist="$rtdlist gtgs${x}${m} gtgs${x}${m}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XRM1
+C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XRM1" >> ic.xsave
+        fi
+
 # ------------------------------------ construct PLA tracers
 
         if [ "$PLAtracers" = "on" ] ; then
@@ -3160,6 +3204,29 @@ NEWNAM      ESN" >> ic.xsave
         rsplit gtss${x}${m} $rtdlistadd
         rtdlist="$rtdlist $rtdlistadd"
         fi
+
+# ------------------------------------ spectral TRACERS
+
+        if [ -n "$sstrac" ] ; then
+	  for x in $sstrac ; do
+            if [ -s ss${x}${m} ] ; then
+              globavg ss${x}${m} _ gss${x}${m}
+              $RTEXTBLS/lopgm_r8i8/timavg gss${x}${m} gtss${x}${m}
+              rtdlistadd=""
+              lev=1
+              while [ $lev -le $ilev ] ; do
+		lev5=`echo $lev | awk '{printf "%05i", $1}'`
+		rtdlistadd="$rtdlistadd gtss${x}${m}l${lev}"
+		echo "C*XFIND       ${x}($lev5) SPECTRAL                          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+		echo "C*XSAVE       ${x}($lev5) SPECTRAL                          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     ${x}" >> ic.xsave
+               lev=`expr $lev + 1`
+              done
+              rsplit gtss${x}${m} $rtdlistadd
+              rtdlist="$rtdlist $rtdlistadd"
+            fi
+	  done # x
+	fi # sstrac
 
 # ************************************ Physical Atmosphere annual section
 
@@ -5090,6 +5157,102 @@ NEWNAM     W055" >> ic.xsave_ann
         echo "C*XFIND       VERT.INT.OPT.THICKNESS ABOVE TROPOP.11MICRON (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       VERT.INT.OPT.THICKNESS ABOVE TROPOP.11MICRON (ANN ${year_rtdiag_start}-${year})
 NEWNAM     W110" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual QRM1
+
+        x="QRM1" # tracer scaling factor QSRCRM1 (scalar) - correction to global Q mass at time t-1
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01   gtgs${x}   _ _ gs${x}02   gs${x}03   gs${x}04   gs${x}05   gs${x}06   gs${x}07   gs${x}08   gs${x}09   gs${x}10   gs${x}11   gs${x}12
+        timavg gs${x}01m2 gtgs${x}m2 _ _ gs${x}02m2 gs${x}03m2 gs${x}04m2 gs${x}05m2 gs${x}06m2 gs${x}07m2 gs${x}08m2 gs${x}09m2 gs${x}10m2 gs${x}11m2 gs${x}12m2
+
+        rtdlist_ann="$rtdlist_ann gtgs${x} gtgs${x}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL MASS AT TIME T-1        (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL MASS AT TIME T-1 MSE    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       CORRECTION TO GLOBAL MASS AT TIME T-1        (ANN ${year_rtdiag_start}-${year})
+NEWNAM     QRM1
+C*XSAVE       CORRECTION TO GLOBAL MASS AT TIME T-1 MSE    (ANN ${year_rtdiag_start}-${year})
+NEWNAM     QRM1" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual XRM1
+
+        x="XRM1" # tracer scaling factor XSRCRM1 (scalar) - correction to global X mass at time t-1
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 gtgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01m2 gtgs${x}m2 _ _ gs${x}02m2 gs${x}03m2 gs${x}04m2 gs${x}05m2 gs${x}06m2 gs${x}07m2 gs${x}08m2 gs${x}09m2 gs${x}10m2 gs${x}11m2 gs${x}12m2
+
+        rtdlist_ann="$rtdlist_ann gtgs${x} gtgs${x}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1      (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1      (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XRM1
+C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XRM1" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global mass of Q
+
+        x="PWM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${year})
+NEWNAM      PWM" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global holefilling tendency of Q
+
+        x="QFM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM HOLEFILL TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM HOLEFILL TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM      QFM" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global mass fixer tendency of Q
+
+        x="QHM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM MASS FIXER TEND GLOBAL (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM MASS FIXER TEND GLOBAL (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM      QHM" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global absolute physics tendency of Q
+
+        x="QTM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM ABS PHYS TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM ABS PHYS TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM      QTM" >> ic.xsave_ann
         fi
 
 # ------------------------------------ annual global burdens of non-CO2 tracers

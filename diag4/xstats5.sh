@@ -59,7 +59,7 @@
       i2=1
       while [ $i2 -le $ntrac ] ; do
 #                                      determine tracer name
-        i2=`echo "0$i2" | tail -3c` # 2-digit tracer number
+        i2=`echo $i2 | awk '{printf "%02d",$1}'` # 2-digit tracer number
         eval x=\${it$i2}
         if [ -z "$x" ] ; then
           echo "Error: **** tracer name for it$i2 is undefined. ****"
@@ -154,7 +154,7 @@ $p97$p98$p99$p100" > .gsapl_input_card
 #                                      determine tracer number
       i2=1
       while [ $i2 -le $ntrac ] ; do
-        i2=`echo "0$i2" | tail -3c` # 2-digit tracer number
+        i2=`echo $i2 | awk '{printf "%02d",$1}'` # 2-digit tracer number
         eval xn=\${it$i2}
         if [ "$x" = "$xn" ] ; then
           break;
@@ -183,13 +183,11 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
 #                                      build fixed-format strings
 
-      NAME=`echo "    $x" | tail -5c` # right-aligned 4-character name
+      NAME=`echo $x | awk '{printf "%4s",$1}'` # right-aligned 4-character name
 #                                      XREF
-      xref=`echo $xref | tr -d ' '`
-      XREF=`echo "          $xref" | tail -11c` # 10-character XREF
+      XREF=`echo $xref | awk '{printf "%10.2e",$1}'` # 10-character XREF
 #                                      XPOW
-      xpow=`echo $xpow | tr -d ' '`
-      XPOW=`echo "          $xpow" | tail -11c` # 10-character XPOW
+      XPOW=`echo $xpow | awk '{printf "%10.2f",$1}'` # 10-character XPOW
 
       echo "==> For tracer i=$i it=$x xref=$xref xpow=$xpow adv=$adv"
 
