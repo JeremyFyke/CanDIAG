@@ -1,5 +1,5 @@
-# Make variables for GFORTRAN on Cedar (singularity)
-#====================================================
+# Make variables for GNU compiler in the CanESM Container
+#========================================================
 
 # Fortran settings
 FC = gfortran
@@ -11,7 +11,7 @@ MOD_FLAG = -J
 CPP_FLAG=-cpp
 
 # C settings
-CC = cc
+CC = gcc
 CFLAGS = 
 
 # link flags for plotting programs
