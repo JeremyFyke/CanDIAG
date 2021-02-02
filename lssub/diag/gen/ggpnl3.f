@@ -22,6 +22,7 @@ C
       REAL G(2,2),W(2,2),X,Y
       INTEGER IX(2),IY(2)
       REAL SPVAL,SPVALT
+      REAL COSD, SIND
       DATA SPVAL/1.E+38/,SPVALT/1.E+32/
 C-----------------------------------------------------------------------
       IF(IFLD.LT.0.OR.IFLD.GT.2) CALL              XIT('GGPNL3',-1)

@@ -23,6 +23,7 @@ C
       INTEGER IX(4),IY(4)
       REAL SPVAL,SPVALT
       DATA SPVAL/1.E+38/,SPVALT/1.E+32/
+      REAL cosd, sind
 C-----------------------------------------------------------------------
       IF(IFLD.LT.0.OR.IFLD.GT.2) CALL              XIT('GGPNT3',-1)
       IF(ILG.LT.4.AND.ILG.NE.1.OR.ILAT.LT.4) CALL  XIT('GGPNT3',-2)
