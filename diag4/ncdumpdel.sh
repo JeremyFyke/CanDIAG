@@ -61,6 +61,17 @@ if (( with_dump_nc == 1 )) ; then
         files2arch="${files2arch} ${archd_logs}"
     fi
 
+    # check for minimum archive size
+    sizemin=501 # minimum archive size in MB
+    size=`du -smc $files2arch | tail -1 | cut -f1 -d$'\t' | cut -f1 -d$' '`
+    echo size=${size}MB
+    if [ $size -lt $sizemin ] ; then
+      # add a dummy file to meet the min size
+      sizeadd=`echo $size $sizemin | awk '{printf "%d",($2-$1+1)}'`
+      dd if=/dev/zero of=dummy count=$sizeadd bs=1048576
+      files2arch="${files2arch} dummy"
+    fi
+
     # Archive
     #---------
     # Archive directory name
