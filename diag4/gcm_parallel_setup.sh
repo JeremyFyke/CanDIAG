@@ -37,11 +37,11 @@ if (( ntask_total > 1 )) ; then
 fi
 
 # Setup environment
-cp ${WRK_DIR}/config/gcmparallel_env . 
-source gcmparallel_env
+cp ${WRK_DIR}/config/runtime_environment . 
+source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
 
-# create prunsc script
+# create run command script
 if [[ -z "$cmd_runp1" ]] ; then
     echo "Parallel Setup: The user must define a run command via 'cmd_runp1' and potentially 'cmd_runp2/3'!"
     echo "Bailing...."
@@ -54,7 +54,7 @@ else
     chmod u+x prunsc
 fi
 
-# create gcm/cplr executable script
+# create gcm/cplr executable script to allow coupler and AGCM to run on the same node
 echo '#!/bin/bash' > ./gcmcpl_script
 echo "if [ \$ALPS_APP_PE -eq $nnode_a ] ; then" >> ./gcmcpl_script
 echo ' exec ./cpl_main' >> ./gcmcpl_script
