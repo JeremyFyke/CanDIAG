@@ -5,7 +5,7 @@ if [[ "$runmode" == NEMO-AGCM-dcpp-assim*-spin* ]] ; then
   # DCPP assimilation runmode
   # we repeatedly use the 1958-1967 decade for spinup
   if [ "${reanal_use_era5}" = "on" ] ; then
-    target_ss_pfx=td_era5_pbe_ngaus3_gcm18_t63
+    target_ss_pfx=td_era5_t63l37_gcm18_t63
   else
     target_ss_pfx=td_era40_debias_ngaus3_gcm18_t63
   fi
