@@ -22,7 +22,13 @@
 
   # If specified by the user, checkout a specific branch/commit of pycmor,
   # else leave it as the set commit
-  [[ -n $ncconv_cmmt ]] && $(cd $NCCONV_DIR && git checkout $ncconv_cmmt)
+  if [[ -n $ncconv_cmmt ]]; then 
+    echo "Checking out user specified ncconv version"
+    cd $NCCONV_DIR 
+    git fetch origin $ncconv_cmmt 2>/dev/null || echo "Using commit instead of a branch"
+    git checkout $ncconv_cmmt
+    cd -
+  fi
 
   # setup directory
   ${NCCONV_DIR}/pycmor/config-pycmor
@@ -59,6 +65,8 @@
   # Note: the table list must be passed as a space delimited list, and thus must be within ""
   time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1 || echo "pycmor failed! see logs in ~/.queue"
 
+  # check how comprehensive the conversion was 
+  log_parse -c >> conv.log 2>&1
 #====================
 #   handle output
 #====================
