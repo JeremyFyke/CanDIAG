@@ -124,6 +124,7 @@
 #  ROFV : Total water flow from bottom of vegetation canopy
 #  ROVG : Water flow from bottom of vegetation canopy onto bare soil
 #  QFVG : Water extraction from soil layers due to transpiration
+#  RIVO : River runoff
 #
 # 3) Energy storage terms:
 #
@@ -270,7 +271,7 @@
      PCP PCPC PCPN PWAT QFS SQ SU SV \
      CLD TACN CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
      FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
-     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG \
+     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG RIVO \
      TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
@@ -400,7 +401,7 @@
             FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN \
             HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
             PIVF PIVL QFVF QFVL ROFV QFN  PIN  ROFN ROVG PIG \
-            QFG  ROFO ROF  QFVG \
+            QFG  ROFO ROF  QFVG RIVO \
             TV   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
             WVF  WVL  SNO  WGF  WGL  WSNO ZPND GA   GFLX \
             HBL  ILMO PET  ROFB ROFS UE   WTAB \

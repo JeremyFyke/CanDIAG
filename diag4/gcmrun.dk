@@ -21,17 +21,20 @@ if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 #  --------------------------------- Create initial conditions files
 #                                    conditional on proper setting of
 #                                    start/model/initsp env. variables.
-if [ "$initsp" = "on" ] ; then 
+if [ "$initsp" = "on" ] ; then
 . gcminit.cdk
 fi
 
 # Copy in AGCM exec
 cp $CCRNSRC/executables/mc_${runid}_ab GCM
 
-access PAR  ${start}par nocp=off
+access PAR ${start}par nocp=off
 
 # The new physical namelist
 access PHYS_PARM ${start}PHYS_PARM nocp=off
+
+# The main model configuration namelist
+access modl0.dat modl.dat_${runid} nocp=off
 
 # The inline diagnostics namelist
 access INLINE_DIAG_NL ${start}INLINE_DIAG_NL nocp=off
@@ -52,26 +55,6 @@ if [ ! -s OLDTS ] ; then
   if [ -s TS ] ; then
     $XCPRFX unpakrs${FLTEXTNSN} TS OLDTS
   fi
-fi
-
-#  ----------------------------------- create namlist input cards for tracers
-#                                      in tracnl.dat file
-if [ -n "$nlcjcl" ] ; then
-  . $nlcjcl.cdk
-else
-  . nlcjcl.cdk
-fi
-
-#  ----------------------------------- AGCM parameter file
-
-cat > modl0.dat <<endcat
-  gcm     $ksteps\$kfinal    0$levs$incd
-          $issp$isgg$israd$isen$iepr$icsw$iclw$isbeg$jlatpr$istr$ishf$isst
-          $iocean$icemod$itrvar
- $delt$ifdiff$coord$moist$iyear
-endcat
-if [ -s tracnl.dat ] ; then
-  cat tracnl.dat >> modl0.dat
 fi
 
 if [ -n "$RF_SCENARIO" ] ; then
@@ -130,57 +113,11 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
   access SPFILT $spfilt
 fi
 
+#  ----------------------------------- AGCM nudging
+
 if [ "$relax" = on ] ; then
-   if [ -n "${target_ss_pfx}" -a ! -s SPCFILE ] ; then
-     access SPCFILE ${target_ss_pfx}_${year}_ss
-   else
-     .  reanal_sp2ss.cdk
-   fi
-   if [ -n "${target_soil_tg1}" -a ! -s TG1FILE ] ; then
-     access TG1FILE ${target_soil_tg1} # top soil layer temperature
-#      ggstat TG1FILE | head
-#      ggstat TG1FILE | tail
-   fi
-   if [ -n "${target_soil_wg1}" -a ! -s WG1FILE ] ; then
-     access WG1FILE ${target_soil_wg1} # top soil layer volumetric moisture
-#      ggstat WG1FILE | head
-#      ggstat WG1FILE | tail
-   fi
-
-# access daily SST
-   if [ -n "${target_ocn_sst}" -a ! -s SSTFILE ] ; then
-     access SSTFILE  ${target_ocn_sst}
-#      ggstat SSTFILE | head
-#      ggstat SSTFILE | tail
-   fi
-
-# access daily SICN
-   if [ -n "${target_ocn_sicn}" -a ! -s SICNFILE ] ; then
-     access SICNFILE ${target_ocn_sicn}
-#      ggstat SICNFILE | head
-#      ggstat SICNFILE | tail
-   fi
-
-# access daily SIC
-   if [ -n "${target_ocn_sic}" -a ! -s SICFILE ] ; then
-     access SICFILE ${target_ocn_sic}
-#      ggstat SICFILE | head
-#      ggstat SICFILE | tail
-   fi
-
-# spectral climatological bias-correcting tendencies
-   if [ -n "$tspcclim" -a "$tspcclim" != " " -a ! -s "TSPCCLIM" ] ; then
-     access TSPCCLIM $tspcclim
-#      ggstat TSPCCLIM | head
-#      ggstat TSPCCLIM | tail
-   fi
-# gridded climatological bias-correcting tendencies
-   if [ -n "$tgrdclim" -a "$tgrdclim" != " " -a ! -s "TGRDCLIM" ] ; then
-     access TGRDCLIM $tgrdclim
-#      ggstat TGRDCLIM | head
-#      ggstat TGRDCLIM | tail
-   fi
-fi
+  . agcm_nudging.cdk
+fi # $relax = on
 
 #  ----------------------------------- Setup to run in parallel mode.
 
@@ -343,13 +280,13 @@ for month_counter in `seq $nruns -1 1` ; do
   #  --------------------------------- End of loop.
 done
 
-# tar up used executables
-# CSS: question.. doesn't cpl_postlude do some storage of the cplr exec?
-[[ -e nemo.exe ]] && cp nemo.exe exetar_nemo.exe
-cp GCM exetar_GCM
-cp cpl_main exetar_cpl_main
-tar -czvf ${model_rs}exetar.tar.gz exetar_*
-save ${model_rs}exetar.tar.gz ${model_rs}exetar.tar.gz
+# create/save exec subdir for archiving
+stored_exe_dir=${model_rs}exes
+mkdir $stored_exe_dir
+[[ -e nemo.exe ]] && cp nemo.exe $stored_exe_dir
+cp GCM $stored_exe_dir
+cp cpl_main $stored_exe_dir
+save $stored_exe_dir $stored_exe_dir
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
@@ -390,8 +327,8 @@ diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
 # modify some parameters in make_diag_job_${runid}
 rm -f $fout
 cat $finp | sed \
- -e "s/^start\=[0-9]\+/start\=$diag_start_year:$run_start_month/" \
- -e "s/^stop\=[0-9]\+/stop\=$current_year:$current_month/" \
+ -e "s/^start\=[0-9:]\+/start\=$diag_start_year:$run_start_month/" \
+ -e "s/^stop\=[0-9:]\+/stop\=$current_year:$current_month/" \
  -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
 > $fout
 
