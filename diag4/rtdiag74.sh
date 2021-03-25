@@ -27,6 +27,7 @@
 #                                      extracted from model files
     gsvars=""   # from gs files each month
     ssvars=""   # from ss files
+    sstrac=""   # from ss files tracers
     tmvars=""   # from tm files
 
 # ---------------------------------- Local function defs
@@ -273,14 +274,17 @@ pardef(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM"
       if [ "$rtd_xtrachem" = "on" ] ; then
         gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
+	gsvars="$gsvars ESD DDD WDLD WDDD WDSD ODS3 ODST"
       fi
       if [ "$rtd_ssvars" = "on" ] ; then
-        ssvars="TEMP ES TMPN ESN TMPR ESR"
-      else
-        ssvars=""
+        ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
+      fi
+      if [ "$rtd_sstrac" = "on" ] ; then
+	# add advective tracers
+        sstrac="$sstrac BCO BCY OCO OCY SSA SSC DUA DUC DMS SO2 SO4 CO2"
       fi
 
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
@@ -314,7 +318,7 @@ pardef(){
 
         if [ "$x" != "CO2" -o "$CarbA" != "on" ] ; then
 #                                      skip CO2 tracer (which is processed in CarbA section)
-          gsvars="$gsvars VI$i2 VS$i2 VM$i2 VF$i2 VH$i2 VT$i2"
+          gsvars="$gsvars VI$i2 VS$i2 VM$i2 VF$i2 VH$i2 VT$i2 XK$i2 XL$i2"
         fi
 #                                      check for A01 name: if found then assume PLA-scheme for tracers
         if [ "$x" = "A01" ] ; then
@@ -382,13 +386,14 @@ pardef(){
       tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
     fi
 
-    if [ -z "$gsvars" -a -z "$ssvars" -a -z "$tmvars" ] ; then
+    if [ -z "$gsvars" -a -z "$ssvars" -a -z "$sstrac" -a -z "$tmvars" ] ; then
       echo "*** There is nothing to process ***"
       exit 0
     fi
 
     echo "gsvars=$gsvars"
     echo "ssvars=$ssvars"
+    echo "sstrac=$sstrac"
     echo "tmvars=$tmvars"
 
 # ----------------------------------------------------------------------
@@ -738,17 +743,17 @@ NEWNAM     MON1" >> ic.xsave
       done
 
 #                                      ss file
-      if [ -n "$ssvars" ] ; then
+      if [ -n "$ssvars" -o -n "$sstrac" ] ; then
         release ss${m}
         access  ss${m} ${uxxx}_${runid}_${yr}_m${m}_ss
-        SSVARS=`fmtselname $ssvars`
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars || true
-        for x in $ssvars ; do
+        SSVARS=`fmtselname $ssvars $sstrac`
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars $sstrac || true
+        for x in $ssvars $sstrac ; do
           if [ -s $x ] ; then
             mv $x ss${x}${m}
           fi
         done
-      fi # ssvars
+      fi # ssvars sstrac
 
 #                                      tm file
       if [ -n "$tmvars" ] ; then
@@ -2808,6 +2813,326 @@ NEWNAM     W055" >> ic.xsave
 NEWNAM     W110" >> ic.xsave
         fi
 
+# ------------------------------------ monthly QRM1
+
+        x="QRM1" # tracer scaling factor QSRCRM1 (scalar) - correction to global mass at time t-1
+        if [ -s gs${x}${m} ] ; then
+	# MSE
+	echo "C*XLIN           1.0      -1.0" | ccc xlin gs${x}${m} gs${x}${m}m1
+	square gs${x}${m}m1 gs${x}${m}m2
+	rm -f gs${x}${m}m1
+        timavg gs${x}${m}   gtgs${x}${m}
+        timavg gs${x}${m}m2 gtgs${x}${m}m2
+
+        rtdlist="$rtdlist gtgs${x}${m} gtgs${x}${m}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL Q MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL Q MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       CORRECTION TO GLOBAL Q MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${year})
+NEWNAM     QRM1
+C*XSAVE       CORRECTION TO GLOBAL Q MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${year})
+NEWNAM     QRM1" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly XRM1
+
+        x="XRM1" # tracer scaling factor XSRCRM1 (scalar) - correction to global mass at time t-1
+        if [ -s gs${x}${m} ] ; then
+	# MSE
+	echo "C*XLIN           1.0      -1.0" | ccc xlin gs${x}${m} gs${x}${m}m1
+	square gs${x}${m}m1 gs${x}${m}m2
+	rm -f gs${x}${m}m1
+        timavg gs${x}${m}   gtgs${x}${m}
+        timavg gs${x}${m}m2 gtgs${x}${m}m2
+
+        rtdlist="$rtdlist gtgs${x}${m} gtgs${x}${m}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1      (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XRM1
+C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XRM1" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly global PWAT
+
+        x="PWAT"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       GLOBAL PRECIPITABLE WATER PWAT (KG/M2)       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       GLOBAL PRECIPITABLE WATER PWAT (KG/M2)       (${days} ${year_rtdiag_start}-${year})
+NEWNAM     PWAT" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly global mass of Q
+
+        x="PWM"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       HUM MASS GLOBAL (KG/M2)                      (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       HUM MASS GLOBAL (KG/M2)                      (${days} ${year_rtdiag_start}-${year})
+NEWNAM      PWM" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly global holefilling tendency of Q
+
+        x="QFM"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       HUM HOLEFILL TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       HUM HOLEFILL TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM      QFM" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly global mass fixer tendency of Q
+
+        x="QHM"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       HUM MASS FIXER TEND GLOBAL (KG/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       HUM MASS FIXER TEND GLOBAL (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM      QHM" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly global absolute physics tendency of Q
+
+        x="QTM"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       HUM ABS PHYS TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       HUM ABS PHYS TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM      QTM" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly global burdens of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VI${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG-S)                  (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG-S)                  (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VI${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG)                    (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG)                    (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VI${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly global mass of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VM${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac MASS GLOBAL (KG-S/M2)                    (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac MASS GLOBAL (KG-S/M2)                    (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VM${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac MASS GLOBAL (KG/M2)                      (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac MASS GLOBAL (KG/M2)                      (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VM${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly global surface concentration of non-CO2 tracers, kg/m3
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="XK${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (KG-S/M3)           (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (KG-S/M3)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XK${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (KG/M3)             (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (KG/M3)             (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XK${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly global surface concentration of non-CO2 tracers, MMR
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="XL${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (MMR)               (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (MMR)               (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XL${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (MMR)               (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (MMR)               (${days} ${year_rtdiag_start}-${year})
+NEWNAM     XL${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly global holefilling tendency of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VF${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac HOLEFILL TEND GLOBAL (KG-S/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac HOLEFILL TEND GLOBAL (KG-S/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VF${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac HOLEFILL TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac HOLEFILL TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VF${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly global mass fixer tendency of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VH${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac MASS FIXER TEND GLOBAL (KG-S/M2/S)       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac MASS FIXER TEND GLOBAL (KG-S/M2/S)       (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VH${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac MASS FIXER TEND GLOBAL (KG/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac MASS FIXER TEND GLOBAL (KG/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VH${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+
+# ------------------------------------ monthly global absolute physics tendency of non-CO2 tracers
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VT${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac ABS PHYS TEND GLOBAL (KG-S/M2/S)         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac ABS PHYS TEND GLOBAL (KG-S/M2/S)         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VT${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac ABS PHYS TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac ABS PHYS TEND GLOBAL (KG/M2/S)           (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VT${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
 # ------------------------------------ construct PLA tracers
 
         if [ "$PLAtracers" = "on" ] ; then
@@ -3160,6 +3485,29 @@ NEWNAM      ESN" >> ic.xsave
         rsplit gtss${x}${m} $rtdlistadd
         rtdlist="$rtdlist $rtdlistadd"
         fi
+
+# ------------------------------------ spectral TRACERS
+
+        if [ -n "$sstrac" ] ; then
+	  for x in $sstrac ; do
+            if [ -s ss${x}${m} ] ; then
+              globavg ss${x}${m} _ gss${x}${m}
+              timavg gss${x}${m} gtss${x}${m}
+              rtdlistadd=""
+              lev=1
+              while [ $lev -le $ilev ] ; do
+		lev5=`echo $lev | awk '{printf "%05i", $1}'`
+		rtdlistadd="$rtdlistadd gtss${x}${m}l${lev}"
+		echo "C*XFIND       ${x}($lev5) SPECTRAL                          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+		echo "C*XSAVE       ${x}($lev5) SPECTRAL                          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     ${x}" >> ic.xsave
+               lev=`expr $lev + 1`
+              done
+              rsplit gtss${x}${m} $rtdlistadd
+              rtdlist="$rtdlist $rtdlistadd"
+            fi
+	  done # x
+	fi # sstrac
 
 # ************************************ Physical Atmosphere annual section
 
@@ -5092,6 +5440,102 @@ NEWNAM     W055" >> ic.xsave_ann
 NEWNAM     W110" >> ic.xsave_ann
         fi
 
+# ------------------------------------ annual QRM1
+
+        x="QRM1" # tracer scaling factor QSRCRM1 (scalar) - correction to global Q mass at time t-1
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01   gtgs${x}   _ _ gs${x}02   gs${x}03   gs${x}04   gs${x}05   gs${x}06   gs${x}07   gs${x}08   gs${x}09   gs${x}10   gs${x}11   gs${x}12
+        timavg gs${x}01m2 gtgs${x}m2 _ _ gs${x}02m2 gs${x}03m2 gs${x}04m2 gs${x}05m2 gs${x}06m2 gs${x}07m2 gs${x}08m2 gs${x}09m2 gs${x}10m2 gs${x}11m2 gs${x}12m2
+
+        rtdlist_ann="$rtdlist_ann gtgs${x} gtgs${x}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL MASS AT TIME T-1        (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL MASS AT TIME T-1 MSE    (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       CORRECTION TO GLOBAL MASS AT TIME T-1        (ANN ${year_rtdiag_start}-${year})
+NEWNAM     QRM1
+C*XSAVE       CORRECTION TO GLOBAL MASS AT TIME T-1 MSE    (ANN ${year_rtdiag_start}-${year})
+NEWNAM     QRM1" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual XRM1
+
+        x="XRM1" # tracer scaling factor XSRCRM1 (scalar) - correction to global X mass at time t-1
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 gtgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+        timavg gs${x}01m2 gtgs${x}m2 _ _ gs${x}02m2 gs${x}03m2 gs${x}04m2 gs${x}05m2 gs${x}06m2 gs${x}07m2 gs${x}08m2 gs${x}09m2 gs${x}10m2 gs${x}11m2 gs${x}12m2
+
+        rtdlist_ann="$rtdlist_ann gtgs${x} gtgs${x}m2"
+        echo "C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1      (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1      (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XRM1
+C*XSAVE       CORRECTION TO GLOBAL X MASS AT TIME T-1 MSE  (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XRM1" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global mass of Q
+
+        x="PWM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${year})
+NEWNAM      PWM" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global holefilling tendency of Q
+
+        x="QFM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM HOLEFILL TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM HOLEFILL TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM      QFM" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global mass fixer tendency of Q
+
+        x="QHM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM MASS FIXER TEND GLOBAL (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM MASS FIXER TEND GLOBAL (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM      QHM" >> ic.xsave_ann
+        fi
+
+# ------------------------------------ annual global absolute physics tendency of Q
+
+        x="QTM"
+        if [ -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        echo "C*XFIND       HUM ABS PHYS TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       HUM ABS PHYS TEND GLOBAL (KG/M2/S)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM      QTM" >> ic.xsave_ann
+        fi
+
 # ------------------------------------ annual global burdens of non-CO2 tracers
 
         i2=1
@@ -5145,6 +5589,60 @@ NEWNAM     VM${i2}" >> ic.xsave_ann
           echo "C*XFIND       $trac MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
           echo "C*XSAVE       $trac MASS GLOBAL (KG/M2)                      (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VM${i2}" >> ic.xsave_ann
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ annual global surface concentration of non-CO2 tracers, kg/m3
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="XK${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (KG-S/M3)           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (KG-S/M3)           (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XK${i2}" >> ic.xsave_ann
+        else
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (KG/M3)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (KG/M3)             (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XK${i2}" >> ic.xsave_ann
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ annual global surface concentration of non-CO2 tracers, MMR
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="XL${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}01 ] ; then
+        timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+#                                      global
+        globavg tgs${x} _ gtgs${x}g
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}g"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (MMR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (MMR)               (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XL${i2}" >> ic.xsave_ann
+        else
+          echo "C*XFIND       $trac CONCENTRATION GLOBAL (MMR)               (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       $trac CONCENTRATION GLOBAL (MMR)               (ANN ${year_rtdiag_start}-${year})
+NEWNAM     XL${i2}" >> ic.xsave_ann
         fi
         fi
         i2=`expr $i2 + 1`
@@ -5815,6 +6313,83 @@ NEWNAM     $x" >> ic.xsave_ann
           rtdlist_ann="$rtdlist_ann gtgs${x}"
           echo "C*XFIND       TOTAL ORG. CARBON DRY DEPOSITION (KG/M2/S)   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
           echo "C*XSAVE       TOTAL ORG. CARBON DRY DEPOSITION (KG/M2/S)   (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Mineral dust emission flux (kg/m2/sec): ESD
+        x="ESD"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       MINERAL DUST EMISSION FLUX (KG/M2/S)         (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       MINERAL DUST EMISSION FLUX (KG/M2/S)         (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Mineral dust dry deposition flux (kg/m2/sec): DDD
+        x="DDD"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       MINERAL DUST DRY DEPOSITION FLUX (KG/M2/S)   (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       MINERAL DUST DRY DEPOSITION FLUX (KG/M2/S)   (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Mineral dust layer cloud wet deposition flux (kg/m2/sec): WDLD
+        x="WDLD"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       MINERAL DUST CLOUD WET DEPOS. FLUX (KG/M2/S) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       MINERAL DUST CLOUD WET DEPOS. FLUX (KG/M2/S) (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Mineral dust deep convection wet deposition flux (kg/m2/sec): WDDD
+        x="WDDD"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       MIN. DUST DEEP CONV. WET DEP. FLUX (KG/M2/S) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       MIN. DUST DEEP CONV. WET DEP. FLUX (KG/M2/S) (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Mineral dust shallow convection wet deposition flux (kg/m2/sec): WDSD
+        x="WDSD"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       MIN. DUST SHAL.CONV. WET DEP. FLUX (KG/M2/S) (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       MIN. DUST SHAL.CONV. WET DEP. FLUX (KG/M2/S) (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Mineral dust aerosol optical depth (dimensionless): ODS3
+        x="ODS3"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       MINERAL DUST AEROSOL OPTICAL DEPTH           (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       MINERAL DUST AEROSOL OPTICAL DEPTH           (ANN ${year_rtdiag_start}-${year})
+NEWNAM     $x" >> ic.xsave_ann
+        fi
+
+# ------------------------------------  Aerosol optical depth (dimensionless) (dimensionless): ODST
+        x="ODST"
+        if [ -s gs${x}01 ] ; then
+          timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
+          globavg tgs${x} _ gtgs${x}
+          rtdlist_ann="$rtdlist_ann gtgs${x}"
+          echo "C*XFIND       AEROSOL OPTICAL DEPTH                        (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+          echo "C*XSAVE       AEROSOL OPTICAL DEPTH                        (ANN ${year_rtdiag_start}-${year})
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
