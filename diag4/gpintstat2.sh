@@ -160,8 +160,14 @@ $p97$p98$p99$p100" | ccc gsapl gsomeg gslnsp gpw
                                        # calculate vorticity and divergence
          if [ "$vorstat" = "on" ] ; then
 echo "GWTQD.    $lrt$lmt$typ    1" | ccc gwtqd gpu gpv spvort spdiv
+           splinv spvort nsppsi
+           splinv spdiv  nspchi
+           echo "  XLIN.          -1.        0.  PSI" | ccc xlin nsppsi sppsi
+           echo "  XLIN.          -1.        0.  CHI" | ccc xlin nspchi spchi
 echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spvort gpvort
 echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
+echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg sppsi  gppsi
+echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spchi  gpchi
          fi
       fi
 
@@ -536,6 +542,8 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
          if [ "$rcm" != "on" ] ; then
             save gpdiv  ${flabel}_gpdiv
          fi
+         save gppsi ${flabel}_gppsi
+         save gpchi ${flabel}_gpchi
       fi
       if [ "$gsrh" = "on" ] ; then
          save gprh  ${flabel}_gprh
