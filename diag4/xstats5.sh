@@ -1,7 +1,7 @@
 #!/bin/sh
-#                  xstats5             SK - Nov 19/2009 - SK -----------XSTATS5
+#                  xstats5             SK - Jun 27/2020 - SK -----------XSTATS5
 #
-#   sk: restrict MMR - pressure levels, MC - model levels.
+#   sk: save MR and MC both on model and pressure levels.
 #
 #  ----------------------------------- calculate tracer statistics.
 #
@@ -30,19 +30,6 @@
 #   VFnn: tracer "nn" holefill correction averaged/accumulated over month.
 #   VTnn: tracer "nn" |physics tendency|  averaged/accumulated over month.
 #
-
-#   ---------------------------------- set some parameters
-
-#                                      mr2mc parameter:
-#                                      0=save mass mixing ratio (MMR) only
-#                                      1=convert mass mixing ratio (MMR) to
-#                                        mass concentration (MC)
-    mr2mc="    1"
-
-#                                      ml2pl parameter:
-#                                      0=leave on model levels
-#                                      1=interpolate MMR to pressure levels
-    ml2pl="    1"                      # MMR - pressure levels, MC - model levels
 
 #   ---------------------------------- determine list of tracers to process.
 
@@ -90,9 +77,7 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
 #   ---------------------------------- access beta for zonal averging
 
-    if [ "$rcm" != "on" -a $ml2pl -ne 0 ] ; then
-#                                      compute zonal averages
-      lzon="    1"
+    if [ "$rcm" != "on" ] ; then
 #                                      try first to access beta directly
       access beta ${flabel}_gptbeta na
       if [ ! -s beta ] ; then
@@ -100,14 +85,11 @@ $p97$p98$p99$p100" > .gsapl_input_card
         access oldgp ${flabel}gp
         echo "XFIND.        $d" | ccc xfind oldgp beta
       fi
-    else
-#                                      don't compute zonal averages
-      lzon="    0"
     fi
 
 #   ---------------------------------- access u,v,w and set parameters for gpxstat
 
-    if [ "$stat2nd" != "off" -a $ml2pl -ne 0 ] ; then
+    if [ "$stat2nd" != "off" ] ; then
 #                                      compute 2nd order statistics and x'u' terms
       lstat="    1"
       ldt="    1"
@@ -136,8 +118,10 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
 #   ---------------------------------- process tracers
 
-    xml="" # 3d tracers on model levels
-    xpl="" # 3d tracers on pressure levels
+    xrl="" # 3d MR on model levels
+    xrp="" # 3d MR on pressure levels
+    xml="" # 3d MC on model levels
+    xmp="" # 3d MC on pressure levels
     vin="" # tracer vertical integrals
     xkn="" # lowest level concentrations (XKnn or XLnn)
     xfn="" # lowest level fluxes
@@ -200,12 +184,14 @@ $p97$p98$p99$p100" > .gsapl_input_card
 #                                      spectral sigma case
         if [ "$datatype" = "specsig" ] ; then
 .         spfiles.cdk
-          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" | ccc select npaksp sslnsp sstemp
+          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" > .select_input_card
+ccc       select npaksp sslnsp sstemp input=.select_input_card
           cofagg sslnsp gslnsp input=.cofagg_input_card
           cofagg sstemp gstemp input=.cofagg_input_card
 #                                      grid sigma case
         elif [ "$datatype" = "gridsig" ] ; then
-          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" | ccc select npakgg gslnsp gstemp
+          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" > .select_input_card
+ccc       select npakgg gslnsp gstemp input=.select_input_card
         fi
 #                                      calculate pressure at eta levels
         echo "GSAPRES   $coord$plid" | ccc gsapres gstemp gslnsp gspres
@@ -217,28 +203,32 @@ $p97$p98$p99$p100" > .gsapl_input_card
 #   ---------------------------------- get the tracer on pressure levels
 #                                      (process only advective tracers)
 
+      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $NAME" > .select_input_card
+
 #                                      spectral-sigma and adv=1 case.
 
       if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
         rm -f sstrac
-	echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $NAME" | ccc select npaksp sstrac || true
+ccc     select npaksp sstrac input=.select_input_card || true
         if [ ! -s sstrac ] ; then
           echo "Warning: **** spectral tracer $NAME is not found in the model ss file. ***"
         else
           if [ "$xref" = "0." ] ; then
 #                                      non-hybrid tracer
-            echo " GSTRACX. $coord    Q                    $ml2pl$mr2mc" > .gstracx_input_card
+            echo " GSTRACX. $coord    Q" > .gstracx_input_card
           else
 #                                      hybrid tracer
-            echo " GSTRACX. $coord $itrvar$XREF$XPOW$ml2pl$mr2mc" > .gstracx_input_card
+            echo " GSTRACX. $coord $itrvar$XREF$XPOW" > .gstracx_input_card
           fi
           cat .cofagg_input_card >> .gstracx_input_card
           cat .gsapl_input_card  >> .gstracx_input_card
-          gstracx sstrac ${x} gslnsp gsrho ${x}_MC input=.gstracx_input_card
+          gstracx sstrac gslnsp gsrho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
           rm -f sstrac
-          xpl="$xpl ${x}"
-          xml="$xml ${x}_MC"
+          xrl="$xrl ${x}_ML"    # MR on model levels
+          xrp="$xrp ${x}"       # MR on pressure levels
+          xml="$xml ${x}_MC"    # MC on model levels
+#           xmp="$xmp ${x}_MC_PL" # MC on pressure levels
         fi
 
 #  ----------------------------------- grid-sigma or adv=0 case.
@@ -246,7 +236,7 @@ $p97$p98$p99$p100" > .gsapl_input_card
       else
 #                                      gridded tracer
         rm -f gstrac
-	echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $NAME" | ccc select npakgg gstrac || true
+ccc     select npakgg gstrac input=.select_input_card || true
         if [ ! -s gstrac ] ; then
           echo "Warning: **** gridded tracer $NAME is not found in the model gs file. ****"
         else
@@ -258,10 +248,12 @@ $p97$p98$p99$p100" > .gsapl_input_card
             echo " GSTRACX. $coord $itrvar$XREF$XPOW$ml2pl$mr2mc" > .gstracx_input_card
           fi
           cat .gsapl_input_card >> .gstracx_input_card
-          gstracx gstrac ${x} gslnsp gsrho ${x}_MC input=.gstracx_input_card
+          gstracx gstrac gslnsp gsrho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
           rm -f gstrac
-          xpl="$xpl ${x}"
-          xml="$xml ${x}_MC"
+          xrl="$xrl ${x}_ML"    # MR on model levels
+          xrp="$xrp ${x}"       # MR on pressure levels
+          xml="$xml ${x}_MC"    # MC on model levels
+#           xmp="$xmp ${x}_MC_PL" # MC on pressure levels
         fi
       fi
 
@@ -274,7 +266,8 @@ $p97$p98$p99$p100" > .gsapl_input_card
       xknn="XK$i2"
       xlnn="XL$i2"
       rm -f $vinn $xfnn $xlnn $xknn
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" | ccc select npakgg $vinn $xfnn $xlnn $xknn || true
+      echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" > .select_input_card
+ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
 #                                      check for VInn
       if [ -s $vinn ] ; then
         vin="$vin $vinn"
@@ -307,7 +300,8 @@ $p97$p98$p99$p100" > .gsapl_input_card
       vfnn="VF$i2"
       vtnn="VT$i2"
       rm -f $vmnn $vhnn $vfnn $vtnn
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" | ccc select npakgg $vmnn $vhnn $vfnn $vtnn || true
+      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
+ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
 #                                      check for VMnn
       if [ -s $vmnn ] ; then
         vmn="$vmn $vmnn"
@@ -335,11 +329,18 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
       i=`expr $i + 1`
     done
-    nxpl=`echo $xpl | wc -w`
-    echo "Process $nxpl 3D tracers on pressure levels $xpl "
+
+    nxrl=`echo $xrl | wc -w`
+    echo "Process $nxrl 3D MR on model levels $xrl "
+
+    nxrp=`echo $xrp | wc -w`
+    echo "Process $nxpl 3D MR on pressure levels $xrp "
 
     nxml=`echo $xml | wc -w`
-    echo "Process $nxml 3D tracers on model levels $xml "
+    echo "Process $nxml 3D MC on model levels $xml "
+
+#     nxmp=`echo $xmp | wc -w`
+#     echo "Process $nxpl 3D MC on pressure levels $xmp "
 
     nvin=`echo $vin | wc -w`
     echo "Found $nvin VI diagnostics $vin"
@@ -367,27 +368,40 @@ $p97$p98$p99$p100" > .gsapl_input_card
     echo "Overall, $nslx single-level diagnostics found."
 
 #   ---------------------------------- 3d tracer statistics
-#                                      on pressure levels
-    if [ $nxpl -ge 1 ] ; then
-      xpl0=`echo "$xpl" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-      while [ -n "$xpl0" ] ; do
+#                                      MR on model levels
+    xrl0=`echo "$xrl" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+    while [ -n "$xrl0" ] ; do
 #                                      process maximum 80 tracers at a time
-        xpl1=`echo "$xpl0" | cut -f1-80 -d' '`
-        gpxstat beta u v w $xpl1 new_gp new_xp input=.ic_gpxstat_pl
-        xpl0=`echo "$xpl0" | cut -f81- -d' '`
-      done
-    fi
-#                                      on model levels
-    if [ $nxml -ge 1 ] ; then
-      xml0=`echo "$xml" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-      while [ -n "$xml0" ] ; do
+      xrl1=`echo "$xrl0" | cut -f1-80 -d' '`
+      gpxstat beta u v w $xrl1 new_gp new_xp input=.ic_gpxstat_ml
+      xrl0=`echo "$xrl0" | cut -f81- -d' '`
+    done
+#                                      MR on pressure levels
+    xrp0=`echo "$xrp" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+    while [ -n "$xrp0" ] ; do
 #                                      process maximum 80 tracers at a time
-        xml1=`echo "$xml0" | cut -f1-80 -d' '`
-        gpxstat beta u v w $xml1 new_gp new_xp input=.ic_gpxstat_ml
-        xml0=`echo "$xml0" | cut -f81- -d' '`
-      done
-    fi
-#                                      single-level statistics
+      xrp1=`echo "$xrp0" | cut -f1-80 -d' '`
+      gpxstat beta u v w $xrp1 new_gp new_xp input=.ic_gpxstat_pl
+      xrp0=`echo "$xrp0" | cut -f81- -d' '`
+    done
+#                                      MC on model levels
+    xml0=`echo "$xml" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+    while [ -n "$xml0" ] ; do
+#                                      process maximum 80 tracers at a time
+      xml1=`echo "$xml0" | cut -f1-80 -d' '`
+      gpxstat beta u v w $xml1 new_gp new_xp input=.ic_gpxstat_ml
+      xml0=`echo "$xml0" | cut -f81- -d' '`
+    done
+# #                                      MC on pressure levels
+#     xmp0=`echo "$xmp" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+#     while [ -n "$xmp0" ] ; do
+# #                                      process maximum 80 tracers at a time
+#       xmp1=`echo "$xmp0" | cut -f1-80 -d' '`
+#       gpxstat beta u v w $xmp1 new_gp new_xp input=.ic_gpxstat_pl
+#       xmp0=`echo "$xmp0" | cut -f81- -d' '`
+#     done
+
+# ------------------------------------ single-level statistics
     if [ $nslx -ge 1 ] ; then
       slx=`echo "$slx" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
       while [ -n "$slx" ] ; do
