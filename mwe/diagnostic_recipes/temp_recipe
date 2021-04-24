@@ -1,5 +1,7 @@
 #!/bin/sh
 set -ex
+export PATH=$PATH:${BIN_DIR}/candiag_bin:${CANESM_SRC_ROOT}/CCCma_tools/scripts/subproc
+export AWK=awk
 
 #######################################
 # diagnostic job parameters

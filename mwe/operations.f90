@@ -139,17 +139,18 @@ contains
     
     variables = (/ '  ST', 'CLDT' /)    
 
-    nv = size(variables)
+    !nv = size(variables)
+    nv = size(cccdata_input)
     allocate(cccdata_to_ave(nv), cccdata_from_ave(nv))
 
     ic = 1 ! index counter for successful selects
     
-    do iv = 1, size(variables)
-       call selectvar(cccdata_input, variables(iv), cccdata_to_ave(ic), status)
+    do iv = 1, size(cccdata_input)
+       call selectvar(cccdata_input, cccdata_input(iv)%name, cccdata_to_ave(ic), status)
        if (status == 0) then
           ic = ic + 1
        else   
-          write(6,*) "Error selecting ", variables(iv), " for 2D time average"
+          write(6,*) "Error selecting ", cccdata_input(iv)%name, " for 2D time average"
        end if
     end do
     
