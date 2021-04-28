@@ -45,10 +45,13 @@ echo year_offset=${year_offset:-0}
 yearc=`echo $year $year_offset | awk '{printf "%04d", $1-$2}'` # current year
 echo yearc=$yearc
 
-# high-resolution programs (taken from the default library)
-cofagg=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/cofagg
-spresol=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/spresol
-betao=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/betao
+# # high-resolution programs (taken from the default library)
+# cofagg=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/cofagg
+# spresol=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/spresol
+# betao=$NCARG_ROOT/../../Linux_executables64_3.2i_161/lopgm_o4xahl/betao
+cofagg=cofagg
+spresol=spresol
+betao=betao
 
 if [ ! -s SPCFILE ] ; then
 
