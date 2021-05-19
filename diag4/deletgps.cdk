@@ -22,7 +22,7 @@
 #                                      is set to "on" and "tmpsave" is not
  
       if [ "$rcm" != on -o "$tmpsave" = on ] ; then
-        for v in gpu gpv gpw gpt gpq gpz gprh gpvr gpdiv pmsl ; do
+        for v in gpu gpv gpw gpt gpq gpz gprh gpvr gpdiv gpchi gppsi pmsl ; do
           access $v ${flabel}_$v nocp na
           delete $v na
         done
