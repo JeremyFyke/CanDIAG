@@ -103,7 +103,9 @@ C
         NLON=IBUF(5)
         NLAT=IBUF(6)
         NWDS=NLON*NLAT
-        IF (KIND.EQ.4HSPEC.OR.KIND.EQ.4HFOUR)CALL  XIT('RECMAX',-2)
+        IF (KIND.EQ. NC4TO8("SPEC") .OR.KIND.EQ. NC4TO8("FOUR")) then
+                                             CALL  XIT('RECMAX',-2)
+        END IF   
       ENDIF
       DO I=1,NWDS
         IF(ABS(B(I)-SPVAL).LT.SPVALT)THEN

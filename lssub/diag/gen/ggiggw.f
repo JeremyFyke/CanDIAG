@@ -42,10 +42,11 @@ C     +INTEGER (I-N)
        REAL SLAT(ILAT),SLON(ILG1),DLAT(NLAT),DLON(NLG1),
      1     SLATH(ILAT+1),SLONH(ILG+1),DLATH(NLAT+1),DLONH(NLG+1)
       REAL R2D,D2R,SLN1,SLN2,DX,DY,DW,WTOT,WGHT,S
-
+      REAL COSD, SIND
       REAL PI,SPVAL,SPVALT,SMALL
       DATA PI/3.14159265358979E0/,SPVAL/1.E+38/,
      1     SPVALT/1.E+32/,SMALL/1.E-12/
+      
 C-----------------------------------------------------------------------
       R2D=180.E0/PI
       D2R=PI/180.E0

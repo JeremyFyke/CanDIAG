@@ -95,7 +95,7 @@ C
          WRITE(6,6020) NRIN,NROUT
          CALL                                      XIT('SELLEV',0)
       ENDIF
-      IF(IBUF(1).EQ.4HLABL.OR.IBUF(1).EQ.4HCHAR)THEN
+      IF(IBUF(1).EQ. NC4TO8("LABL") .OR.IBUF(1).EQ. NC4TO8("CHAR") )THEN
         IF(LSPL.EQ.1)CALL RECPUT(2,IBUF)
         GOTO 100
       ENDIF
