@@ -25,6 +25,7 @@ C
       IMPLICIT NONE
       INTEGER I,N,NPOLE,IFLD
       REAL U(N),V(N),LON(N),A,B
+      REAL COSD, SIND
       A=0.E0
       B=0.E0
       IF(IFLD.EQ.0)THEN
