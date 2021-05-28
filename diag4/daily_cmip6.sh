@@ -1,11 +1,11 @@
 #/bin/sh
-#  Phase out disabling the trap in optional processing of 
+#  Phase out disabling the trap in optional processing of
 #  daily cm variables via "cmfiles.cdk" call.
-#  
+#
 #
 #                  daily_cmip6          sk,dy - Nov 21/13 - fm
-#  -----------------------------------  extract (sub) daily data from 
-#                                       the selected fields in gs and 
+#  -----------------------------------  extract (sub) daily data from
+#                                       the selected fields in gs and
 #                                       cm files
 #
 #                                       jcl - Feb 3/2019
@@ -19,9 +19,9 @@
 #    input variables:
 #
 #      suffix=gs
-#      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs 
+#      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
 #      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla  olr fnla odst ufs vfs
-#      wgf wgl gt sno 
+#      wgf wgl gt sno
 #      sicn sic
 #      pmsl
 #      fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb
@@ -33,10 +33,10 @@
 #      pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05
 #
 #    output variables:
-#      suffix=dd  
+#      suffix=dd
 #      sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs
 #      srh srhn srhx fn cldt pcpc su sv swx fdl fss fslo fla olr fnla odst ufs vfs
-#      wgfl (=wgf+wgl at 1st layer) gt sno 
+#      wgfl (=wgf+wgl at 1st layer) gt sno
 #      sicn sic
 #      pmsl
 #      fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb
@@ -57,8 +57,11 @@
 #      omeg phi rh shum temp u v (levels =  1000  925  850  700  600  500  400  300  250  200  150  100   70   50   30   20   10 -500 -100)
 #
 #      suffix=6h
-#      pmsl_6h temp_6h u_6h v_6h (levels =  925  850  700  600  500  250   50)   
+#      pmsl_6h temp_6h u_6h v_6h (levels =  925  850  700  600  500  250  200   50)
 #
+#      suffix=1h
+#      pchf pshf plhf
+
 #      suffix=dx (zonal mean)
 #      omeg phi rh shum temp u v
 #
@@ -66,8 +69,8 @@
 #  this includes COSP 3D variables: clcp clcm
 #  and other sampled variables: cld clw cic rh
 #  and accumulated variables: dmc
-#    
-#    output variables:  
+#
+#    output variables:
 #      suffix=ds (6-hourly)
 #      ps shum temp u v
 #
@@ -97,17 +100,18 @@
 
     if [ -z "$daily_cmip6_tiers" ] ; then
 
-#  ----------------------------------- set default daily tiers, 
+#  ----------------------------------- set default daily tiers,
 #                                      if not defined
 
       daily_cmip6_tiers="1" # 2-D vars
     fi
 
-#  ----------------------------------- prepare input cards 
+#  ----------------------------------- prepare input cards
 
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL       YYYYMMDD" > ic.tstep_model
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL       YYYYMMDD" > ic.tstep_accmodel
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
+    echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_1h
 
     bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
     bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
@@ -132,12 +136,12 @@
     fi
 
 # ------------------------------------ there are several daily data types:
-#                                      tier 1 is for (sub)daily 2D variables 
+#                                      tier 1 is for (sub)daily 2D variables
 #                                             extracted for all runs/periods
-#                                      tier 2 is for (sub)daily 3D variables 
-#                                             on pressure levels extracted 
+#                                      tier 2 is for (sub)daily 3D variables
+#                                             on pressure levels extracted
 #                                             for some runs/periods
-#                                      Also, if gssave=on, (sub)daily 3D 
+#                                      Also, if gssave=on, (sub)daily 3D
 #                                      variables on model levels are selected.
     for tier in $daily_cmip6_tiers ; do
 
@@ -147,9 +151,9 @@
 
         vars_all=""
 
-# ------------------------------------ accumulated gs variables 
+# ------------------------------------ accumulated gs variables
 
-        # The number of variables in a single 'select' call must not exceed 86. 
+        # The number of variables in a single 'select' call must not exceed 86.
         # If selecting more than 86 variables, split them in several subsets.
 
         vars1="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
@@ -180,7 +184,7 @@
           fi
         done
 
-# ------------------------------------ sampled gs variables 
+# ------------------------------------ sampled gs variables
 
         vars="wgf wgl gt sno sicn sic snot gtt fare"
         VARS=`fmtselname ${vars}`
@@ -373,9 +377,9 @@
 
         rm -f ic.xsave.6h
         vars_all=""
-        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr" # sui svi - sampled SU/SV - not available yet
-        echo "SELLEV        7  925  850  700  600  500  250   50" > ic.sellev.6h
-        
+        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
+        echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
+
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
@@ -395,6 +399,12 @@
             V="PMSL"
           elif [ "$v" = "gpvr" ] ; then
             V="VORT"
+          elif [ "$v" = "gpdiv" ] ; then
+            V="DIV"
+          elif [ "$v" = "gppsi" ] ; then
+            V="PSI"
+          elif [ "$v" = "gpchi" ] ; then
+            V="CHI"
           elif [ "$v" = "sui" ] ; then
             V="SUI"
           elif [ "$v" = "svi" ] ; then
@@ -443,8 +453,45 @@
 
         save old ${flabel}6h
 
+# ------------------------------------ 1-h variables
+
+        rm -f ic.xsave.1h
+        vars_all=""
+        vars="pchf pshf plhf" # 1-h precipitation components
+
+        VARS=`fmtselname $vars`
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
+#                                      relabel time step
+        for v in $vars ; do
+          V=`echo "$v" | tr 'a-z' 'A-Z'`
+          tstep $v $v.t.1h input=ic.tstep_accmodel_1h
+#                                      accumulate xsave input card
+          echo "C*XSAVE       ${V}
+               " >> ic.xsave.1h
+          vars_all="$vars_all $v.t.1h"
+        done # vars
+
+# ------------------------------------ xsave
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm -f old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave.1h > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave.1h > ic.xsave1 ; mv ic.xsave1 ic.xsave.1h
+        done
+
+#   ---------------------------------- save results.
+
+        save old ${flabel}1h
+
 # ------------------------------------ zonal mean pressure level daily
-# access beta for representative zonal avg 
+# access beta for representative zonal avg
         access beta ${flabel}_gpbeta
 
         vars_all=""
@@ -475,7 +522,7 @@
 #                                      bin daily
           binsml $v $v.d input=ic.binsml.isgg
 #                                      regular zonal mean
-          zonavg $v.d $v.dz   
+          zonavg $v.d $v.dz
 #                                      relabel time step
           tstep $v.dz $v.t input=ic.tstep_model
 #                                      accumulate xsave input card
