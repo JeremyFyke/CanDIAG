@@ -85,7 +85,7 @@ endef
 #
 define PLOT_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(PLT_LIB_DIR)/libcandiag.a $(PLT_LIB_DIR)/diag_sizes.o
-	$(FC) $(FFLAGS_32BIT) -o $$@ $$^ $(FFLAGS_MOD) $(PLT_LIB_DIR) $(PLT_LDFLAGS)
+	$(FC) $(FFLAGS_32BIT) -o $$@ $$^ $(FFLAGS_MOD) $(PLT_LIB_DIR) $(LDFLAGS_CANDIAG_PLT)
 endef
 
 # create folders
