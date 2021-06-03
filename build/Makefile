@@ -2,10 +2,14 @@
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
 
 # default compiler template
-COMPILER_TEMPLATE 	?= compile.intel.xc50
+COMPILER_TEMPLATE 	?= make.template.intel
 
 # bring in compiler flags
 include $(COMPILER_TEMPLATE)
+
+# gather flags into 32bit and 64bit groupings
+FFLAGS_32BIT = $(FFLAGS_PIC) $(FFLAGS_FLOAT_CONTROL) $(FFLAGS_OPT)
+FFLAGS_64BIT = $(FFLAGS_PIC) $(FFLAGS_FLOAT_CONTROL) $(FFLAGS_OPT) $(FFLAGS_64BIT_REAL) $(FFLAGS_64BIT_INT)
 
 # define specific CPP directives
 CPPDEFS = 
@@ -77,9 +81,11 @@ endef
 #	arg1 : target name
 #	arg2 : program source file
 #
+# Note that these programs are always 32bit 
+#
 define PLOT_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(PLT_LIB_DIR)/libcandiag.a $(PLT_LIB_DIR)/diag_sizes.o
-	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG)$(PLT_LIB_DIR) $(PLT_LDFLAGS)
+	$(FC) $(FFLAGS_32BIT) -o $$@ $$^ $(MOD_FLAG)$(PLT_LIB_DIR) $(PLT_LDFLAGS)
 endef
 
 # create folders
