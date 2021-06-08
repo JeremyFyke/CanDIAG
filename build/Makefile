@@ -1,11 +1,17 @@
 # TODO:
 #	- try to remove the reliance on VPATH, as it slows things down due to the searching
+#	- add more general support for F90 codes
 
-# default compiler template
-COMPILER_TEMPLATE 	?= make.template.intel
+# compiler template
+COMPILER_TEMPLATE 	?= 
 
+# warn if no compiler template was given
+ifndef COMPILER_TEMPLATE
+$(warning For all targets but 'clean' COMPILER_TEMPLATE must be given to the make call)
+else
 # bring in compiler flags
 include $(COMPILER_TEMPLATE)
+endif
 
 # gather flags into 32bit and 64bit groupings
 FFLAGS_32BIT = $(FFLAGS_PIC) $(FFLAGS_FLOAT_CONTROL) $(FFLAGS_OPT)
