@@ -1189,1387 +1189,1387 @@ contains
 
   end subroutine define_ncout
 
-  subroutine define_ncout_cmor(var)
-    !======================================================================
-    ! Create a netcdf file and define coordinates, variables and meta data
-    ! Use cmor routines to define this data set
-    !======================================================================
+  !subroutine define_ncout_cmor(var)
+  !  !======================================================================
+  !  ! Create a netcdf file and define coordinates, variables and meta data
+  !  ! Use cmor routines to define this data set
+  !  !======================================================================
 
-    use crec_subs, only : cvar_t, print_cvar_t
-    use cmor_users_functions
+  !  use crec_subs, only : cvar_t, print_cvar_t
+  !  use cmor_users_functions
 
-    !--- grid_info defines
-    !---   nlon, nlat, nlev, lon(nlon), lat(nlat), lev(nlev)
-    !---   alev(nlev), blev(nlev)
-    use grid_info
+  !  !--- grid_info defines
+  !  !---   nlon, nlat, nlev, lon(nlon), lat(nlat), lev(nlev)
+  !  !---   alev(nlev), blev(nlev)
+  !  use grid_info
 
-    use strings, only : tolower, toupper, split_on_delim
+  !  use strings, only : tolower, toupper, split_on_delim
 
-    use ccc_subs, only : model_levels
+  !  use ccc_subs, only : model_levels
 
-    use nccrip_params, only : time_units_attrib
-    use nccrip_params, only : fillvalue, add_fillvalue_attr
-    use nccrip_params, only : add_time_bnds
-    use nccrip_params, only : add_time_cell_methods, time_cell_methods
-    use nccrip_params, only : reverse_levs
-    use nccrip_params, only : psfile, add_ps_to_nc
-    use nccrip_params, only : runid
-    use nccrip_params, only : verbose
-    use nccrip_params, only : remove_cyclic_lon
-    use nccrip_params, only : mip_table
-    use nccrip_params, only : mip_var_name
-    use nccrip_params, only : mip_var_units
-    use nccrip_params, only : table_dir_cmor
-    use nccrip_params, only : project
-    use nccrip_params, only : outpath_cmor
-    use nccrip_params, only : create_subdirs_cmor
-    use nccrip_params, only : parent_runid
-    use nccrip_params, only : parent_experiment_id
-    use nccrip_params, only : experiment_id
-    use nccrip_params, only : realization
-    use nccrip_params, only : initialization_method
-    use nccrip_params, only : physics_version
-    use nccrip_params, only : forcing
-    use nccrip_params, only : positive
-    use nccrip_params, only : source
-    use nccrip_params, only : global_comment
-    use nccrip_params, only : var_comment
-    use nccrip_params, only : original_name
-    use nccrip_params, only : references
-    use nccrip_params, only : model_id
-    use nccrip_params, only : parent_experiment_rip
-    use nccrip_params, only : branch_time
-    use nccrip_params, only : branch_time_YMDH
-    use nccrip_params, only : institution
-    use nccrip_params, only : institute_id
-    use nccrip_params, only : contact
-    use nccrip_params, only : calendar
-    use nccrip_params, only : grids_table_file
-    use nccrip_params, only : cmor_dimensions
+  !  use nccrip_params, only : time_units_attrib
+  !  use nccrip_params, only : fillvalue, add_fillvalue_attr
+  !  use nccrip_params, only : add_time_bnds
+  !  use nccrip_params, only : add_time_cell_methods, time_cell_methods
+  !  use nccrip_params, only : reverse_levs
+  !  use nccrip_params, only : psfile, add_ps_to_nc
+  !  use nccrip_params, only : runid
+  !  use nccrip_params, only : verbose
+  !  use nccrip_params, only : remove_cyclic_lon
+  !  use nccrip_params, only : mip_table
+  !  use nccrip_params, only : mip_var_name
+  !  use nccrip_params, only : mip_var_units
+  !  use nccrip_params, only : table_dir_cmor
+  !  use nccrip_params, only : project
+  !  use nccrip_params, only : outpath_cmor
+  !  use nccrip_params, only : create_subdirs_cmor
+  !  use nccrip_params, only : parent_runid
+  !  use nccrip_params, only : parent_experiment_id
+  !  use nccrip_params, only : experiment_id
+  !  use nccrip_params, only : realization
+  !  use nccrip_params, only : initialization_method
+  !  use nccrip_params, only : physics_version
+  !  use nccrip_params, only : forcing
+  !  use nccrip_params, only : positive
+  !  use nccrip_params, only : source
+  !  use nccrip_params, only : global_comment
+  !  use nccrip_params, only : var_comment
+  !  use nccrip_params, only : original_name
+  !  use nccrip_params, only : references
+  !  use nccrip_params, only : model_id
+  !  use nccrip_params, only : parent_experiment_rip
+  !  use nccrip_params, only : branch_time
+  !  use nccrip_params, only : branch_time_YMDH
+  !  use nccrip_params, only : institution
+  !  use nccrip_params, only : institute_id
+  !  use nccrip_params, only : contact
+  !  use nccrip_params, only : calendar
+  !  use nccrip_params, only : grids_table_file
+  !  use nccrip_params, only : cmor_dimensions
 
-    implicit none
+  !  implicit none
 
-    !--- var contains info about the variable to be written to this file
-    type(cvar_t) :: var
+  !  !--- var contains info about the variable to be written to this file
+  !  type(cvar_t) :: var
 
-    !--- Local
-    !--- All integer variables passed into cmor routines must be 4 btyes
-    integer(kind=4) :: err_cmor, nc_dispose, create_subdirs
-    integer(kind=4) :: ival41, ival42, ival43, ival44, ival45
-    integer(kind=4) :: table_id_cmor
-    integer(kind=4) :: fid, vid_cmor, idx, idx2, vbmax
-    integer(kind=4) :: time_id_cmor
-    integer(kind=4) :: xaxis_id_cmor, yaxis_id_cmor, zaxis_id_cmor
-    integer(kind=4) :: zfactor_ap_cmor, zfactor_b_cmor, zfactor_ps_cmor
-    integer(kind=4) :: basin_id, oline_id, rho_id, table_grids_id
-    integer(kind=4) :: alt40_id, sza5_id, plev7_id, tau_id, dbze_id
-    integer(kind=4) :: scatratio_id, site_id, site_grid_id, site_lev_grid_id
-    integer(kind=4), allocatable :: dimids(:), dimids2(:)
-    character(4096) :: data_licence
-    character(512)  :: strng=" ", strng2=" "
-    character(32)   :: dim_list(20), dim_list2(20)
-    integer         :: ndim_list, ndim_list2
+  !  !--- Local
+  !  !--- All integer variables passed into cmor routines must be 4 btyes
+  !  integer(kind=4) :: err_cmor, nc_dispose, create_subdirs
+  !  integer(kind=4) :: ival41, ival42, ival43, ival44, ival45
+  !  integer(kind=4) :: table_id_cmor
+  !  integer(kind=4) :: fid, vid_cmor, idx, idx2, vbmax
+  !  integer(kind=4) :: time_id_cmor
+  !  integer(kind=4) :: xaxis_id_cmor, yaxis_id_cmor, zaxis_id_cmor
+  !  integer(kind=4) :: zfactor_ap_cmor, zfactor_b_cmor, zfactor_ps_cmor
+  !  integer(kind=4) :: basin_id, oline_id, rho_id, table_grids_id
+  !  integer(kind=4) :: alt40_id, sza5_id, plev7_id, tau_id, dbze_id
+  !  integer(kind=4) :: scatratio_id, site_id, site_grid_id, site_lev_grid_id
+  !  integer(kind=4), allocatable :: dimids(:), dimids2(:)
+  !  character(4096) :: data_licence
+  !  character(512)  :: strng=" ", strng2=" "
+  !  character(32)   :: dim_list(20), dim_list2(20)
+  !  integer         :: ndim_list, ndim_list2
 
-    character(8)  :: curr_date
-    character(10) :: curr_time
-    character(32) :: xcoord_name, xcoord_units
-    character(32) :: ycoord_name, ycoord_units
-    character(32) :: zcoord_name, zcoord_units
-    real(kind=8)  :: aval8, bval8, cval8
-    real(kind=8), allocatable :: awrk8(:), bwrk8(:), cwrk8(:)
-    real(kind=8), allocatable :: dwrk8(:), ewrk8(:), fwrk8(:)
-    real, allocatable :: awrk(:), bwrk(:)
-    integer, allocatable :: iwrk(:)
-    integer :: ntmp
-    logical :: zonal
+  !  character(8)  :: curr_date
+  !  character(10) :: curr_time
+  !  character(32) :: xcoord_name, xcoord_units
+  !  character(32) :: ycoord_name, ycoord_units
+  !  character(32) :: zcoord_name, zcoord_units
+  !  real(kind=8)  :: aval8, bval8, cval8
+  !  real(kind=8), allocatable :: awrk8(:), bwrk8(:), cwrk8(:)
+  !  real(kind=8), allocatable :: dwrk8(:), ewrk8(:), fwrk8(:)
+  !  real, allocatable :: awrk(:), bwrk(:)
+  !  integer, allocatable :: iwrk(:)
+  !  integer :: ntmp
+  !  logical :: zonal
 
-    !--- The name of the file containing the MIP table that is used
-    !--- This will be of the form ProjectName_TableName
-    character(64) :: mip_table_file = ' '
+  !  !--- The name of the file containing the MIP table that is used
+  !  !--- This will be of the form ProjectName_TableName
+  !  character(64) :: mip_table_file = ' '
 
-    !--- Define lat-lon coords of cfSites site locations
-    integer(kind=4), parameter :: cfsites_n_stations = 150
-    real(kind=8), dimension(cfsites_n_stations) :: lon_site = &
-    (/ 290.000, 287.500, 285.000, 282.500, 280.000, 277.500, 275.000, 270.000, &
-       265.000, 260.000, 255.000, 250.000, 245.000, 240.000, 234.900, 237.000, &
-       235.000, 231.000, 227.000, 223.000, 219.000, 215.000, 211.000, 207.000, &
-       203.000, 199.000, 195.000, 191.000, 187.000, 177.000, 166.900, 156.000, &
-       147.400, 140.500, 135.500, 130.900, 262.500, 203.400, 298.000,   4.900, &
-       145.000, 309.000, 220.000, 215.000, 234.800, 120.000, 332.000,   8.400, &
-       116.800, 129.600,  91.900, 134.500,  14.100,  26.600, 254.900, 297.500, &
-       306.600, 336.000, 334.000, 331.000, 325.000, 303.500, 298.500, 240.500, &
-       238.000, 275.000, 265.000, 255.000, 245.000, 235.000, 235.000, 291.000, &
-        62.000, 345.600, 150.000, 338.100, 189.800, 301.100,  11.950, 144.800, &
-        69.300, 158.900, 279.000, 192.300,  90.000, 115.000, 265.000, 337.000, &
-       358.560,   2.200,  93.700, 254.400, 307.250, 183.400,  72.400, 350.120, &
-       189.100, 210.400,   0.000, 273.500, 153.970, 167.900, 320.000,  87.950, &
-         0.000,   2.500,   2.500,   2.000,   2.500,   2.200, 358.500,   2.500, &
-         2.500,   5.500, 343.000, 195.000, 128.900, 110.000, 123.200, 133.888, &
-       295.333, 271.634, 254.993, 354.683,   5.059, 284.287, 243.982, 311.483, &
-       254.900, 279.130, 351.750,   4.567, 169.689, 358.817,   6.944, 255.287, &
-        34.782,  46.410, 335.201,  39.589,   5.510, 140.133,  26.462, 331.971, &
-       340.91 , 334.50 , 67.500 , 116.7  , 274.05 , 26.0 /)
-    real(kind=8), dimension(cfsites_n_stations) :: lat_site = &
-    (/ -20.000, -20.000, -20.000, -20.000, -20.000, -20.000, -20.000, -18.500, &
-       -17.000, -15.500, -14.000, -12.500, -11.000,  -9.500,  -8.000,  38.100, &
-        35.000,  32.000,  29.000,  26.000,  23.000,  20.000,  17.000,  14.000, &
-        11.000,   8.000,   5.000,   2.000,  -1.000,  -1.000,  -0.500,  -2.000, &
-        -2.100,  -4.750,  -8.000, -12.400,  36.400,  71.300, -11.000,  52.000, &
-       -42.000,  15.000,  30.000,  50.000,   8.000,  23.500,  39.000,  48.500, &
-        32.500,  62.300,  31.400,   7.500,  52.200,  67.400,  54.000,  82.500, &
-       -28.600,  41.000,  35.000,  29.000,  12.000,  15.000,  18.000,  33.000, &
-        31.500,  -2.500,  -2.500,  -2.500,  -2.500,  -2.500,  18.000,   1.000, &
-        13.000,  -7.970,  37.000,  64.100,  57.150, -62.200,  78.930,  13.600, &
-       -49.200, -54.600,  27.000,   8.700,  12.000,  12.000,  10.000,   8.500, &
-        51.140,  48.710, -20.100, -58.500,  47.670, -43.950,  -7.300, -40.350, &
-        38.200, -17.500, -56.000, -42.700,  24.300, -29.030,  50.000,  65.780, &
-         0.000,   3.500,   6.500,   9.500,  11.500,  13.500,  15.500,  18.000, &
-        20.500,  23.000,  15.000,  76.000,  71.600,  88.000, -75.100, -23.798, &
-        32.267,  40.067,  40.050,  50.217,  44.083,  36.905,  36.626, -27.533, &
-        48.317,  34.250, -70.650,   8.533, -45.045,  60.133,  46.815,  50.205, &
-        30.905,  24.910, -89.983, -69.005,  22.780,  36.050,  58.254,  39.091, &
-        54.640,  54.300,  57.73,   68.93,   79.983,  -5.0 /)
+  !  !--- Define lat-lon coords of cfSites site locations
+  !  integer(kind=4), parameter :: cfsites_n_stations = 150
+  !  real(kind=8), dimension(cfsites_n_stations) :: lon_site = &
+  !  (/ 290.000, 287.500, 285.000, 282.500, 280.000, 277.500, 275.000, 270.000, &
+  !     265.000, 260.000, 255.000, 250.000, 245.000, 240.000, 234.900, 237.000, &
+  !     235.000, 231.000, 227.000, 223.000, 219.000, 215.000, 211.000, 207.000, &
+  !     203.000, 199.000, 195.000, 191.000, 187.000, 177.000, 166.900, 156.000, &
+  !     147.400, 140.500, 135.500, 130.900, 262.500, 203.400, 298.000,   4.900, &
+  !     145.000, 309.000, 220.000, 215.000, 234.800, 120.000, 332.000,   8.400, &
+  !     116.800, 129.600,  91.900, 134.500,  14.100,  26.600, 254.900, 297.500, &
+  !     306.600, 336.000, 334.000, 331.000, 325.000, 303.500, 298.500, 240.500, &
+  !     238.000, 275.000, 265.000, 255.000, 245.000, 235.000, 235.000, 291.000, &
+  !      62.000, 345.600, 150.000, 338.100, 189.800, 301.100,  11.950, 144.800, &
+  !      69.300, 158.900, 279.000, 192.300,  90.000, 115.000, 265.000, 337.000, &
+  !     358.560,   2.200,  93.700, 254.400, 307.250, 183.400,  72.400, 350.120, &
+  !     189.100, 210.400,   0.000, 273.500, 153.970, 167.900, 320.000,  87.950, &
+  !       0.000,   2.500,   2.500,   2.000,   2.500,   2.200, 358.500,   2.500, &
+  !       2.500,   5.500, 343.000, 195.000, 128.900, 110.000, 123.200, 133.888, &
+  !     295.333, 271.634, 254.993, 354.683,   5.059, 284.287, 243.982, 311.483, &
+  !     254.900, 279.130, 351.750,   4.567, 169.689, 358.817,   6.944, 255.287, &
+  !      34.782,  46.410, 335.201,  39.589,   5.510, 140.133,  26.462, 331.971, &
+  !     340.91 , 334.50 , 67.500 , 116.7  , 274.05 , 26.0 /)
+  !  real(kind=8), dimension(cfsites_n_stations) :: lat_site = &
+  !  (/ -20.000, -20.000, -20.000, -20.000, -20.000, -20.000, -20.000, -18.500, &
+  !     -17.000, -15.500, -14.000, -12.500, -11.000,  -9.500,  -8.000,  38.100, &
+  !      35.000,  32.000,  29.000,  26.000,  23.000,  20.000,  17.000,  14.000, &
+  !      11.000,   8.000,   5.000,   2.000,  -1.000,  -1.000,  -0.500,  -2.000, &
+  !      -2.100,  -4.750,  -8.000, -12.400,  36.400,  71.300, -11.000,  52.000, &
+  !     -42.000,  15.000,  30.000,  50.000,   8.000,  23.500,  39.000,  48.500, &
+  !      32.500,  62.300,  31.400,   7.500,  52.200,  67.400,  54.000,  82.500, &
+  !     -28.600,  41.000,  35.000,  29.000,  12.000,  15.000,  18.000,  33.000, &
+  !      31.500,  -2.500,  -2.500,  -2.500,  -2.500,  -2.500,  18.000,   1.000, &
+  !      13.000,  -7.970,  37.000,  64.100,  57.150, -62.200,  78.930,  13.600, &
+  !     -49.200, -54.600,  27.000,   8.700,  12.000,  12.000,  10.000,   8.500, &
+  !      51.140,  48.710, -20.100, -58.500,  47.670, -43.950,  -7.300, -40.350, &
+  !      38.200, -17.500, -56.000, -42.700,  24.300, -29.030,  50.000,  65.780, &
+  !       0.000,   3.500,   6.500,   9.500,  11.500,  13.500,  15.500,  18.000, &
+  !      20.500,  23.000,  15.000,  76.000,  71.600,  88.000, -75.100, -23.798, &
+  !      32.267,  40.067,  40.050,  50.217,  44.083,  36.905,  36.626, -27.533, &
+  !      48.317,  34.250, -70.650,   8.533, -45.045,  60.133,  46.815,  50.205, &
+  !      30.905,  24.910, -89.983, -69.005,  22.780,  36.050,  58.254,  39.091, &
+  !      54.640,  54.300,  57.73,   68.93,   79.983,  -5.0 /)
 
-    !-------------------------------------------------------------------------------
-    !-------------------------------------------------------------------------------
+  !  !-------------------------------------------------------------------------------
+  !  !-------------------------------------------------------------------------------
 
-    !--- vbmax sets a value for verbose, above which this subroutine will
-    !--- write diagnostic messages to stdout
-    vbmax=0
+  !  !--- vbmax sets a value for verbose, above which this subroutine will
+  !  !--- write diagnostic messages to stdout
+  !  vbmax=0
 
-    !--- There must be a record associated with this variable
-    if ( .not.associated(var%rec) ) then
-      write(6,'(2a)')'define_ncout_cmor: Record not associated with file ',trim(var%file)
-      call abort
-    endif
+  !  !--- There must be a record associated with this variable
+  !  if ( .not.associated(var%rec) ) then
+  !    write(6,'(2a)')'define_ncout_cmor: Record not associated with file ',trim(var%file)
+  !    call abort
+  !  endif
 
-    if (verbose.gt.vbmax) then
-      write(6,'(a)')' '
-      write(6,'(a)')'################################'
-      write(6,'(a)')'define_ncout_cmor: Incomming variable'
-      call print_cvar_t(var)
-      call flush(6)
-    endif
+  !  if (verbose.gt.vbmax) then
+  !    write(6,'(a)')' '
+  !    write(6,'(a)')'################################'
+  !    write(6,'(a)')'define_ncout_cmor: Incomming variable'
+  !    call print_cvar_t(var)
+  !    call flush(6)
+  !  endif
 
-    !--- Identify whether or not the variable contains ZONL data
-    if ( var%rec%kind .eq. "ZONL" ) then
-      zonal = .true.
-    else
-      zonal = .false.
-    endif
+  !  !--- Identify whether or not the variable contains ZONL data
+  !  if ( var%rec%kind .eq. "ZONL" ) then
+  !    zonal = .true.
+  !  else
+  !    zonal = .false.
+  !  endif
 
-    !--- Set a default source attribute, if source is not provided
-    if ( len_trim(source).le.0 ) then
-      !--- CMOR requires this string to begin with whatever is in model_id
-      call date_and_time(curr_date,curr_time)
-      source = trim(adjustl(model_id))//" "//curr_date(1:4)
-    endif
+  !  !--- Set a default source attribute, if source is not provided
+  !  if ( len_trim(source).le.0 ) then
+  !    !--- CMOR requires this string to begin with whatever is in model_id
+  !    call date_and_time(curr_date,curr_time)
+  !    source = trim(adjustl(model_id))//" "//curr_date(1:4)
+  !  endif
 
-    !--- Check for required parameter definitions
-    if (len_trim(mip_table).le.0) then
-      write(6,'(a)')"define_ncout_cmor: A MIP table name is required on the command line."
-      write(6,'(a)')"    e.g. mip_table=Amon or mip_table=day  ..."
-      call abort
-    endif
+  !  !--- Check for required parameter definitions
+  !  if (len_trim(mip_table).le.0) then
+  !    write(6,'(a)')"define_ncout_cmor: A MIP table name is required on the command line."
+  !    write(6,'(a)')"    e.g. mip_table=Amon or mip_table=day  ..."
+  !    call abort
+  !  endif
 
-    if (len_trim(mip_var_name).le.0) then
-      write(6,'(a)')"define_ncout_cmor: A MIP variable name is required on the command line."
-      write(6,'(a)')"    e.g. mip_var_name=ta or mip_var_name=sfcWind  ..."
-      call abort
-    endif
+  !  if (len_trim(mip_var_name).le.0) then
+  !    write(6,'(a)')"define_ncout_cmor: A MIP variable name is required on the command line."
+  !    write(6,'(a)')"    e.g. mip_var_name=ta or mip_var_name=sfcWind  ..."
+  !    call abort
+  !  endif
 
-    if (len_trim(project).le.0) then
-      write(6,*)"define_ncout_cmor: A project name is required."
-      call abort
-    endif
-  
-    !--- Specify path where tables can be found
-    !--- e.g. table_dir_cmor/CMIP5_3hr  or table_dir_cmor/CMIP5_Amon
-    if ( len_trim(table_dir_cmor).le.0 ) then
-      table_dir_cmor = '/home/rls/wrk/AR5/NC_convert/data/CMIP5_tables'
-    endif
+  !  if (len_trim(project).le.0) then
+  !    write(6,*)"define_ncout_cmor: A project name is required."
+  !    call abort
+  !  endif
+  !
+  !  !--- Specify path where tables can be found
+  !  !--- e.g. table_dir_cmor/CMIP5_3hr  or table_dir_cmor/CMIP5_Amon
+  !  if ( len_trim(table_dir_cmor).le.0 ) then
+  !    table_dir_cmor = '/home/rls/wrk/AR5/NC_convert/data/CMIP5_tables'
+  !  endif
 
-    !--- Define the name of the file that will contain the MIP table
-    !--- Both project and mip_table must be defined by now
-    mip_table_file=' '
-    mip_table_file=trim(adjustl(project))//"_"//trim(adjustl(mip_table))
-    if ( len_trim(table_dir_cmor).gt.0 ) then
-      mip_table_file=trim(adjustl(table_dir_cmor))//"/"//trim(adjustl(mip_table_file))
-    endif
+  !  !--- Define the name of the file that will contain the MIP table
+  !  !--- Both project and mip_table must be defined by now
+  !  mip_table_file=' '
+  !  mip_table_file=trim(adjustl(project))//"_"//trim(adjustl(mip_table))
+  !  if ( len_trim(table_dir_cmor).gt.0 ) then
+  !    mip_table_file=trim(adjustl(table_dir_cmor))//"/"//trim(adjustl(mip_table_file))
+  !  endif
 
-    if (verbose.gt.0) then
-      write(6,*)'Project: ',trim(project)
-      write(6,*)'MIP table file name: ',trim(mip_table_file)
-      write(6,*)'MIP variable name: ',trim(mip_var_name)
-    endif
+  !  if (verbose.gt.0) then
+  !    write(6,*)'Project: ',trim(project)
+  !    write(6,*)'MIP table file name: ',trim(mip_table_file)
+  !    write(6,*)'MIP variable name: ',trim(mip_var_name)
+  !  endif
 
-    !--- If cmor_dimensions is defined, create a list of dimension names
-    !--- in "dim_list" to use with the current variable
-    ndim_list=0
-    if ( len_trim(cmor_dimensions).gt.0 ) then
-      call split_on_delim(dim_list,ndim_list,cmor_dimensions," ")
-    else
-      write(6,'(a)')"define_ncout_cmor: A list of CMOR dimensions is required."
-      call abort
-    endif
+  !  !--- If cmor_dimensions is defined, create a list of dimension names
+  !  !--- in "dim_list" to use with the current variable
+  !  ndim_list=0
+  !  if ( len_trim(cmor_dimensions).gt.0 ) then
+  !    call split_on_delim(dim_list,ndim_list,cmor_dimensions," ")
+  !  else
+  !    write(6,'(a)')"define_ncout_cmor: A list of CMOR dimensions is required."
+  !    call abort
+  !  endif
 
-    if (ndim_list.le.0) then
-      write(6,'(a)')"define_ncout_cmor: Invalid CMOR dimensions definition."
-      write(6,'(2a)')"                   cmor_dimensions = ",trim(cmor_dimensions)
-      call abort
-    endif
+  !  if (ndim_list.le.0) then
+  !    write(6,'(a)')"define_ncout_cmor: Invalid CMOR dimensions definition."
+  !    write(6,'(2a)')"                   cmor_dimensions = ",trim(cmor_dimensions)
+  !    call abort
+  !  endif
 
-    if (verbose.gt.0) then
-      do idx=1,ndim_list
-        write(6,'(a,i2,2a)')'  dimension ',idx,' = ',trim(dim_list(idx))
-      enddo
-    endif
+  !  if (verbose.gt.0) then
+  !    do idx=1,ndim_list
+  !      write(6,'(a,i2,2a)')'  dimension ',idx,' = ',trim(dim_list(idx))
+  !    enddo
+  !  endif
 
-    if (verbose.gt.0) then
-      write(6,*)'Output levels: ',trim(var%ib4_out)
-      write(6,*)'use_X use_Y use_Z: ',var%use_X,var%use_Y,var%use_Z
-    endif
+  !  if (verbose.gt.0) then
+  !    write(6,*)'Output levels: ',trim(var%ib4_out)
+  !    write(6,*)'use_X use_Y use_Z: ',var%use_X,var%use_Y,var%use_Z
+  !  endif
 
-    !--- Indicate whether existing netCDF files should be overwritten or not
-    !--- nc_dispose = CMOR_REPLACE
-    !--- nc_dispose = CMOR_PRESERVE
-    !--- nc_dispose = CMOR_APPEND
-    nc_dispose = CMOR_REPLACE
+  !  !--- Indicate whether existing netCDF files should be overwritten or not
+  !  !--- nc_dispose = CMOR_REPLACE
+  !  !--- nc_dispose = CMOR_PRESERVE
+  !  !--- nc_dispose = CMOR_APPEND
+  !  nc_dispose = CMOR_REPLACE
 
-    !--- create_subdirs_cmor = 0 means do not create subdirs
-    !--- create_subdirs_cmor = 1 means create subdirs
-    create_subdirs = create_subdirs_cmor
+  !  !--- create_subdirs_cmor = 0 means do not create subdirs
+  !  !--- create_subdirs_cmor = 1 means create subdirs
+  !  create_subdirs = create_subdirs_cmor
 
-    !--- Initialize cmor
-    err_cmor = cmor_setup(inpath=trim(table_dir_cmor),       &
-                          netcdf_file_action=CMOR_REPLACE,   &
-                          exit_control=CMOR_EXIT_ON_MAJOR,   &
-                          set_verbosity=CMOR_NORMAL,         &
-                          create_subdirectories=create_subdirs)
+  !  !--- Initialize cmor
+  !  err_cmor = cmor_setup(inpath=trim(table_dir_cmor),       &
+  !                        netcdf_file_action=CMOR_REPLACE,   &
+  !                        exit_control=CMOR_EXIT_ON_MAJOR,   &
+  !                        set_verbosity=CMOR_NORMAL,         &
+  !                        create_subdirectories=create_subdirs)
 
-    if (err_cmor.ne.0) then
-      write(6,*)"define_ncout_cmor: cmor_setup error = ",err_cmor
-      call abort
-    endif
+  !  if (err_cmor.ne.0) then
+  !    write(6,*)"define_ncout_cmor: cmor_setup error = ",err_cmor
+  !    call abort
+  !  endif
 
-    if ( trim(adjustl(mip_table)) .eq. "fx" ) then
-      parent_experiment_id = "N/A"
-      parent_experiment_rip = "N/A"
-      branch_time = 0
-      branch_time_YMDH = " "
-    endif
+  !  if ( trim(adjustl(mip_table)) .eq. "fx" ) then
+  !    parent_experiment_id = "N/A"
+  !    parent_experiment_rip = "N/A"
+  !    branch_time = 0
+  !    branch_time_YMDH = " "
+  !  endif
 
-    !--- Define the cmor dataset and set global attributes
-    ival41 = realization
-    ival42 = initialization_method
-    ival43 = physics_version
-    aval8 = branch_time
-    err_cmor = cmor_dataset(                                   &
-       outpath=trim(outpath_cmor),                             &
-       experiment_id=trim(experiment_id),                      &
-       institution=trim(institution),                          &
-       source=trim(source),                                    &
-       calendar=trim(calendar),                                &
-       realization=ival41,                                     &
-       initialization_method=ival42,                           &
-       physics_version=ival43,                                 &
-       contact=trim(contact),                                  &
-       comment=trim(global_comment),                           &
-       references=trim(references),                            &
-       model_id=trim(model_id),                                &
-       forcing=trim(forcing),                                  &
-       parent_experiment_id=trim(parent_experiment_id),        &
-       parent_experiment_rip=trim(parent_experiment_rip),      &
-       branch_time=aval8)
+  !  !--- Define the cmor dataset and set global attributes
+  !  ival41 = realization
+  !  ival42 = initialization_method
+  !  ival43 = physics_version
+  !  aval8 = branch_time
+  !  err_cmor = cmor_dataset(                                   &
+  !     outpath=trim(outpath_cmor),                             &
+  !     experiment_id=trim(experiment_id),                      &
+  !     institution=trim(institution),                          &
+  !     source=trim(source),                                    &
+  !     calendar=trim(calendar),                                &
+  !     realization=ival41,                                     &
+  !     initialization_method=ival42,                           &
+  !     physics_version=ival43,                                 &
+  !     contact=trim(contact),                                  &
+  !     comment=trim(global_comment),                           &
+  !     references=trim(references),                            &
+  !     model_id=trim(model_id),                                &
+  !     forcing=trim(forcing),                                  &
+  !     parent_experiment_id=trim(parent_experiment_id),        &
+  !     parent_experiment_rip=trim(parent_experiment_rip),      &
+  !     branch_time=aval8)
 
-    if (err_cmor.ne.0) then
-      write(6,*)"define_ncout_cmor: cmor_dataset error = ",err_cmor
-      call abort
-    endif
+  !  if (err_cmor.ne.0) then
+  !    write(6,*)"define_ncout_cmor: cmor_dataset error = ",err_cmor
+  !    call abort
+  !  endif
 
-    !--- cmor_set_cur_dataset_attribute will override existing global attribute
-    !--- definitions and/or create new global attributes (char only)
-    if (len_trim(branch_time_YMDH).gt.0) then
-      err_cmor = cmor_set_cur_dataset_attribute( 'branch_time_YMDH', &
-                     trim(branch_time_YMDH))
-      if (err_cmor.ne.0) then
-        write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
-        call abort
-      endif
-    endif
+  !  !--- cmor_set_cur_dataset_attribute will override existing global attribute
+  !  !--- definitions and/or create new global attributes (char only)
+  !  if (len_trim(branch_time_YMDH).gt.0) then
+  !    err_cmor = cmor_set_cur_dataset_attribute( 'branch_time_YMDH', &
+  !                   trim(branch_time_YMDH))
+  !    if (err_cmor.ne.0) then
+  !      write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
+  !      call abort
+  !    endif
+  !  endif
 
-    if (len_trim(institute_id).gt.0) then
-      err_cmor = cmor_set_cur_dataset_attribute( 'institute_id', &
-                     trim(institute_id))
-      if (err_cmor.ne.0) then
-        write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
-        call abort
-      endif
-    endif
+  !  if (len_trim(institute_id).gt.0) then
+  !    err_cmor = cmor_set_cur_dataset_attribute( 'institute_id', &
+  !                   trim(institute_id))
+  !    if (err_cmor.ne.0) then
+  !      write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
+  !      call abort
+  !    endif
+  !  endif
 
-    if (len_trim(runid).gt.0) then
-      if ( trim(adjustl(mip_table)) .ne. "fx" ) then
-        !--- Do not add the CCCma_runid attribute to "fx" variables
-        err_cmor = cmor_set_cur_dataset_attribute( 'CCCma_runid', trim(runid) )
-        if (err_cmor.ne.0) then
-          write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
-          call abort
-        endif
-      endif
-    endif
+  !  if (len_trim(runid).gt.0) then
+  !    if ( trim(adjustl(mip_table)) .ne. "fx" ) then
+  !      !--- Do not add the CCCma_runid attribute to "fx" variables
+  !      err_cmor = cmor_set_cur_dataset_attribute( 'CCCma_runid', trim(runid) )
+  !      if (err_cmor.ne.0) then
+  !        write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
+  !        call abort
+  !      endif
+  !    endif
+  !  endif
 
-    if (len_trim(parent_runid).gt.0) then
-      if ( trim(adjustl(mip_table)) .ne. "fx" ) then
-        !--- Do not add the CCCma_parent_runid attribute to "fx" variables
-        err_cmor = cmor_set_cur_dataset_attribute( &
-            'CCCma_parent_runid', trim(parent_runid) )
-        if (err_cmor.ne.0) then
-          write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
-          call abort
-        endif
-      endif
-    endif
+  !  if (len_trim(parent_runid).gt.0) then
+  !    if ( trim(adjustl(mip_table)) .ne. "fx" ) then
+  !      !--- Do not add the CCCma_parent_runid attribute to "fx" variables
+  !      err_cmor = cmor_set_cur_dataset_attribute( &
+  !          'CCCma_parent_runid', trim(parent_runid) )
+  !      if (err_cmor.ne.0) then
+  !        write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
+  !        call abort
+  !      endif
+  !    endif
+  !  endif
 
-    data_licence = define_data_licence()
-    if (len_trim(data_licence).gt.0) then
-      err_cmor = cmor_set_cur_dataset_attribute( &
-          'CCCma_data_licence', trim(data_licence) )
-      if (err_cmor.ne.0) then
-        write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
-        call abort
-      endif
-    endif
+  !  data_licence = define_data_licence()
+  !  if (len_trim(data_licence).gt.0) then
+  !    err_cmor = cmor_set_cur_dataset_attribute( &
+  !        'CCCma_data_licence', trim(data_licence) )
+  !    if (err_cmor.ne.0) then
+  !      write(6,*)"define_ncout_cmor: cmor_set_cur_dataset_attribute error = ",err_cmor
+  !      call abort
+  !    endif
+  !  endif
 
-    !--- Load the required table into memory
-    table_id_cmor  = cmor_load_table(trim(adjustl(mip_table_file)))
+  !  !--- Load the required table into memory
+  !  table_id_cmor  = cmor_load_table(trim(adjustl(mip_table_file)))
 
-    !--- Set the the table to be used by subsequent calls to cmor routines
-    call cmor_set_table(table_id_cmor)
+  !  !--- Set the the table to be used by subsequent calls to cmor routines
+  !  call cmor_set_table(table_id_cmor)
 
-    !--- Allocate space to hold dimension ids and initialize with a value that may be used
-    !--- to identify missing ids prior to defining the variable below via cmor_variable
-    if ( allocated(dimids) ) deallocate(dimids)
-    allocate( dimids(ndim_list) )
-    dimids(:)=-99
+  !  !--- Allocate space to hold dimension ids and initialize with a value that may be used
+  !  !--- to identify missing ids prior to defining the variable below via cmor_variable
+  !  if ( allocated(dimids) ) deallocate(dimids)
+  !  allocate( dimids(ndim_list) )
+  !  dimids(:)=-99
 
-    !------------------------------
-    !--- Define the time coordinate
-    !------------------------------
-    strng=" "
-    idx2=-99
-    !--- If the user has supplied cmor dimension names then check for
-    !--- a name beginning with "time" and assign it to strng
-    do idx=1,ndim_list
-      strng2=" "
-      call tolower(dim_list(idx),strng2)
-      if ( strng2(1:4).eq."time" .and. len_trim(strng2).le.5 ) then
-        strng = trim(dim_list(idx))
-        idx2 = idx
-        exit
-      endif
-    enddo
+  !  !------------------------------
+  !  !--- Define the time coordinate
+  !  !------------------------------
+  !  strng=" "
+  !  idx2=-99
+  !  !--- If the user has supplied cmor dimension names then check for
+  !  !--- a name beginning with "time" and assign it to strng
+  !  do idx=1,ndim_list
+  !    strng2=" "
+  !    call tolower(dim_list(idx),strng2)
+  !    if ( strng2(1:4).eq."time" .and. len_trim(strng2).le.5 ) then
+  !      strng = trim(dim_list(idx))
+  !      idx2 = idx
+  !      exit
+  !    endif
+  !  enddo
 
-    if ( len_trim(strng).gt.0 ) then
-      !--- One of the dimensions is time
-      !--- The time axis is defined here, but time coordinate
-      !--- values and bounds will be assigned elswhere
-      time_id_cmor = cmor_axis( table=trim(mip_table_file),   &
-                                table_entry=trim(strng),      &
-                                units=trim(time_units_attrib),  &
-                                length=1_4 )
+  !  if ( len_trim(strng).gt.0 ) then
+  !    !--- One of the dimensions is time
+  !    !--- The time axis is defined here, but time coordinate
+  !    !--- values and bounds will be assigned elswhere
+  !    time_id_cmor = cmor_axis( table=trim(mip_table_file),   &
+  !                              table_entry=trim(strng),      &
+  !                              units=trim(time_units_attrib),  &
+  !                              length=1_4 )
 
-      !--- Assign time_id_cmor to dimension id array used by cmor_variable
-      dimids(idx2) = time_id_cmor
+  !    !--- Assign time_id_cmor to dimension id array used by cmor_variable
+  !    dimids(idx2) = time_id_cmor
 
-      !--- Assign time_id_cmor to the variable id array that
-      !--- is passed back to the calling routine
-      var%vids(1) = time_id_cmor
+  !    !--- Assign time_id_cmor to the variable id array that
+  !    !--- is passed back to the calling routine
+  !    var%vids(1) = time_id_cmor
 
-      var%use_T = .true.
+  !    var%use_T = .true.
 
-    else
-      var%use_T = .false.
-    endif
+  !  else
+  !    var%use_T = .false.
+  !  endif
 
-    if (verbose.gt.0) then
-      write(6,*)'use_T: ',var%use_T
-    endif
+  !  if (verbose.gt.0) then
+  !    write(6,*)'use_T: ',var%use_T
+  !  endif
 
-    !--- Define spatial coordinate dimensions as appropriate
-    xaxis_id_cmor   = -1
-    yaxis_id_cmor   = -1
-    zaxis_id_cmor   = -1
-    site_id         = -1
-    site_grid_id    = -1
-    site_lev_grid_id= -1
-    zfactor_ps_cmor = -1
-    zfactor_ap_cmor = -1
-    zfactor_b_cmor  = -1
+  !  !--- Define spatial coordinate dimensions as appropriate
+  !  xaxis_id_cmor   = -1
+  !  yaxis_id_cmor   = -1
+  !  zaxis_id_cmor   = -1
+  !  site_id         = -1
+  !  site_grid_id    = -1
+  !  site_lev_grid_id= -1
+  !  zfactor_ps_cmor = -1
+  !  zfactor_ap_cmor = -1
+  !  zfactor_b_cmor  = -1
 
-    !--- Find the horizontal dimensions first
-    !--- These horizontal dimids may be used below (e.g. with zfactor_ps)
-    do idx=1,ndim_list
-      strng2=" "
-      call tolower(dim_list(idx),strng2)
-      select case ( trim(adjustl(strng2)) )
+  !  !--- Find the horizontal dimensions first
+  !  !--- These horizontal dimids may be used below (e.g. with zfactor_ps)
+  !  do idx=1,ndim_list
+  !    strng2=" "
+  !    call tolower(dim_list(idx),strng2)
+  !    select case ( trim(adjustl(strng2)) )
 
-        case ("longitude")
-          if ( .not. var%use_X ) then
-            write(6,*)"define_ncout_cmor: Dimemsion longitude required but use_X=F"
-            call abort
-          endif
-          if ( .not. remove_cyclic_lon ) then
-            !--- It is mandatory to remove the cyclic lon when cmor is used
-            write(6,*)"define_ncout_cmor: You must use -rem_cyclic_lon with -cmor"
-            call abort
-          endif
+  !      case ("longitude")
+  !        if ( .not. var%use_X ) then
+  !          write(6,*)"define_ncout_cmor: Dimemsion longitude required but use_X=F"
+  !          call abort
+  !        endif
+  !        if ( .not. remove_cyclic_lon ) then
+  !          !--- It is mandatory to remove the cyclic lon when cmor is used
+  !          write(6,*)"define_ncout_cmor: You must use -rem_cyclic_lon with -cmor"
+  !          call abort
+  !        endif
 
-          !--- It is necessecary to ensure that the longitude coord bounds array
-          !--- does not contain a negative value at the start otherwise cmor will
-          !--- complain that the first coordinate is not within the bounds supplied
-          !--- even though it clearly is. The error from cmor is as follows
-          !---     Error: axis longitude has values not within bounds at indice: 0:
-          !---     0.000000 not within: 1.406250, 4.218750
-          !--- resulting (apparently) from cmor shifting the longitude bounds values
-          !--- because the first value was negative
-          !---
-          !--- Setting the first lower bound to the first coordinate value will
-          !--- work around this bug in cmor
-          if (lon_bnds(1).lt.0.0) lon_bnds(1) = lon(1)
+  !        !--- It is necessecary to ensure that the longitude coord bounds array
+  !        !--- does not contain a negative value at the start otherwise cmor will
+  !        !--- complain that the first coordinate is not within the bounds supplied
+  !        !--- even though it clearly is. The error from cmor is as follows
+  !        !---     Error: axis longitude has values not within bounds at indice: 0:
+  !        !---     0.000000 not within: 1.406250, 4.218750
+  !        !--- resulting (apparently) from cmor shifting the longitude bounds values
+  !        !--- because the first value was negative
+  !        !---
+  !        !--- Setting the first lower bound to the first coordinate value will
+  !        !--- work around this bug in cmor
+  !        if (lon_bnds(1).lt.0.0) lon_bnds(1) = lon(1)
  
-          ival41 = nlon
-          xaxis_id_cmor = cmor_axis(       &
-              table=trim(mip_table_file),  &
-              table_entry="longitude",     &
-              units="degrees_east",        &
-              length=ival41,               &
-              coord_vals=lon,              &
-              cell_bounds=lon_bnds )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = xaxis_id_cmor
-
-        case ("latitude")
-          if ( .not. var%use_Y ) then
-            write(6,*)"define_ncout_cmor: Dimemsion latitude required but use_Y=F"
-            call abort
-          endif
-          ival41 = nlat
-          yaxis_id_cmor = cmor_axis(       &
-              table=trim(mip_table_file),  &
-              table_entry="latitude",      &
-              units="degrees_north",       &
-              length=ival41,               &
-              coord_vals=lat,              &
-              cell_bounds=lat_bnds )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = yaxis_id_cmor
-
-        case ("site")
-          !--- Index coordinate for CF station locations
-          allocate( awrk(cfsites_n_stations) )
-          awrk(1:cfsites_n_stations) = (/ (idx2, idx2=1,cfsites_n_stations) /)
-          site_id = cmor_axis(            &
-             table=trim(mip_table_file),  &
-             table_entry='site',          &
-             units='1',                   &
-             length=cfsites_n_stations,   &
-             coord_vals=awrk )
-          deallocate( awrk )
-
-          !--- The grids table is required to provide defs for i_index and j_index
-          grids_table_file = trim(adjustl(project))//"_grids"
-          table_grids_id = cmor_load_table(trim(adjustl(grids_table_file)))
-          call cmor_set_table(table_grids_id)
-
-          !--- Associate station indicies with lat/lon coordinates
-          site_grid_id = cmor_grid(  &
-             axis_ids=(/site_id/),   &
-             latitude=lat_site,      &
-             longitude=lon_site)
-
-          xaxis_id_cmor = site_grid_id
-
-          !--- Reset to the original cfSites table
-          call cmor_set_table(table_id_cmor)
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = site_grid_id
-
-      end select
-    enddo
-
-    !--- Now find the verical dimension
-    do idx=1,ndim_list
-      strng2=" "
-      call tolower(dim_list(idx),strng2)
-      select case ( trim(adjustl(strng2)) )
-
-        case ("plevs", "plev3", "plev8")
-          if ( .not. var%use_Z ) then
-            write(6,*)"define_ncout_cmor: Dimemsion plevs required but use_Z=F"
-            call abort
-          endif
-          !--- Store vertical levels and level bounds in temporary arrays
-          !--- so we can change units if required
-          if ( allocated(awrk8) ) deallocate( awrk8 )
-          if ( allocated(bwrk8) ) deallocate( bwrk8 )
-          allocate( awrk8(nlev), bwrk8(nlev+1) )
-
-          !--- Assume input pressure levels are already in Pa
-          awrk8(1:nlev)   = lev(1:nlev)
-          bwrk8(1:nlev+1) = lev_bnds(1:nlev+1)
-
-          ival41 = nlev
-          zaxis_id_cmor = cmor_axis(              &
-              table=trim(mip_table_file),         &
-              table_entry=trim(adjustl(strng2)),  &
-              units='Pa',                         &
-              length=ival41,                      &
-              coord_vals=awrk8,                   &
-              cell_bounds=bwrk8)
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = zaxis_id_cmor
-
-          deallocate( awrk8, bwrk8 )
-
-        case ("alevel")
-          if ( .not. var%use_Z ) then
-            write(6,*)"define_ncout_cmor: Dimemsion alevel required but use_Z=F"
-            call abort
-          endif
-
-          if (verbose.gt.10) then
-            write(6,'(a,50g16.8)')'alevel eta: ',lev(1:nlev)
-            write(6,'(a,50g16.8)')'alevel eta_bnds: ',lev_bnds(1:nlev+1)
-          endif
-
-          !--- Output levels are on atm model levels
-          ival41 = nlev
-          zaxis_id_cmor = cmor_axis(                 &
-              table=trim(mip_table_file),            &
-              table_entry="alternate_hybrid_sigma",  &
-              units='1',                             &
-              length=ival41,                         &
-              coord_vals=lev,                        &
-              cell_bounds=lev_bnds)
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = zaxis_id_cmor
-
-          zfactor_ap_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,       &
-              zfactor_name='ap',            &
-              axis_ids=(/zaxis_id_cmor/),   &
-              units='Pa',                   &
-              zfactor_values=alev,          &
-              zfactor_bounds=alev_bnds)
-
-          zfactor_b_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,      &
-              zfactor_name='b',            &
-              axis_ids=(/zaxis_id_cmor/),  &
-              units='1',                   &
-              zfactor_values=blev,         &
-              zfactor_bounds=blev_bnds)
-
-          if ( trim(adjustl(mip_table)) .eq. "cfSites" ) then
-            !--- Data is defined at 150 discrete sites whose locations are determined
-            !--- by a "site" dimension pointed to by the integer xaxis_id_cmor
-            zfactor_ps_cmor = cmor_zfactor(             &
-                zaxis_id=zaxis_id_cmor,                 &
-                zfactor_name='ps',                      &
-                axis_ids=(/site_grid_id,time_id_cmor/), &
-                units='Pa')
-
-          else
-            zfactor_ps_cmor = cmor_zfactor(   &
-                zaxis_id=zaxis_id_cmor,       &
-                zfactor_name='ps',            &
-                axis_ids=(/xaxis_id_cmor,yaxis_id_cmor,time_id_cmor/),  &
-                units='Pa')
-
-          endif
-
-        case ("alevhalf")
-          if ( .not. var%use_Z ) then
-            write(6,*)"define_ncout_cmor: Dimemsion alevhalf required but use_Z=F"
-            call abort
-          endif
-          !write(6,*)"define_ncout_cmor: Dimemsion alevhalf required but not yet implimented."
-          !call abort
-
-          !--- Determine hybrid parameters for model interface levels
-          if ( allocated(awrk8) ) deallocate( awrk8 )
-          if ( allocated(bwrk8) ) deallocate( bwrk8 )
-          if ( allocated(cwrk8) ) deallocate( cwrk8 )
-          if ( allocated(dwrk8) ) deallocate( dwrk8 )
-          if ( allocated(ewrk8) ) deallocate( ewrk8 )
-          if ( allocated(fwrk8) ) deallocate( fwrk8 )
-          allocate( awrk8(nlev), bwrk8(nlev+1) )
-          allocate( cwrk8(nlev), dwrk8(nlev+1) )
-          allocate( ewrk8(nlev), fwrk8(nlev+1) )
-          !--- awrk8 = eta   bwrk8 = eta_bnds
-          !--- cwrk8 = a     dwrk8 = a_bnds
-          !--- ewrk8 = b     fwrk8 = b_bnds
-          call model_levels(nlev,var%lev,.true.,awrk8,bwrk8,cwrk8,dwrk8,ewrk8,fwrk8)
-
-          if (verbose.gt.10) then
-            write(6,'(a,50g16.8)')'alevhalf eta: ',awrk8(1:nlev)
-            write(6,'(a,50g16.8)')'alevhalf eta_bnds: ',bwrk8(1:nlev+1)
-          endif
-
-          !--- Output levels are on atm model interface levels
-          ival41 = nlev
-          zaxis_id_cmor = cmor_axis(                 &
-              table=trim(mip_table_file),            &
-              table_entry="alternate_hybrid_sigma",  &
-              units='1',                             &
-              length=ival41,                         &
-              coord_vals=awrk8,                      &
-              cell_bounds=bwrk8)
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = zaxis_id_cmor
-
-          zfactor_ap_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,       &
-              zfactor_name='ap',            &
-              axis_ids=(/zaxis_id_cmor/),   &
-              units='Pa',                   &
-              zfactor_values=cwrk8,         &
-              zfactor_bounds=dwrk8)
-
-          zfactor_b_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,      &
-              zfactor_name='b',            &
-              axis_ids=(/zaxis_id_cmor/),  &
-              units='1',                   &
-              zfactor_values=ewrk8,         &
-              zfactor_bounds=fwrk8)
-
-          if ( trim(adjustl(mip_table)) .eq. "cfSites" ) then
-            !--- Data is defined at 150 discrete sites whose locations are determined
-            !--- by a "site" dimension pointed to by the integer xaxis_id_cmor
-            zfactor_ps_cmor = cmor_zfactor(             &
-                zaxis_id=zaxis_id_cmor,                 &
-                zfactor_name='ps',                      &
-                axis_ids=(/site_grid_id,time_id_cmor/), &
-                units='Pa')
-
-          else
-            zfactor_ps_cmor = cmor_zfactor(   &
-                zaxis_id=zaxis_id_cmor,       &
-                zfactor_name='ps',            &
-                axis_ids=(/xaxis_id_cmor,yaxis_id_cmor,time_id_cmor/),  &
-                units='Pa')
-
-          endif
-
-          deallocate( awrk8, bwrk8, cwrk8, dwrk8, ewrk8, fwrk8 )
-
-        case ("alev1")
-
-          !--- This is a single level field (lowest model level) but requires
-          !--- a vertical dimension as per the CMIP5 data request
-          var%use_Z = .true.
-          var%nlev = 1
-
-          !--- Determine hybrid parameters for model levels
-          if ( allocated(awrk8) ) deallocate( awrk8 )
-          if ( allocated(bwrk8) ) deallocate( bwrk8 )
-          if ( allocated(cwrk8) ) deallocate( cwrk8 )
-          if ( allocated(dwrk8) ) deallocate( dwrk8 )
-          if ( allocated(ewrk8) ) deallocate( ewrk8 )
-          if ( allocated(fwrk8) ) deallocate( fwrk8 )
-
-          !--- Determine hybrid coeffs for a predetermined set of levels
-          !--- Note, ntmp needs to be a default integer type
-          ntmp = 35
-
-          allocate( iwrk(ntmp) )
-          allocate( awrk8(ntmp), bwrk8(ntmp+1) )
-          allocate( cwrk8(ntmp), dwrk8(ntmp+1) )
-          allocate( ewrk8(ntmp), fwrk8(ntmp+1) )
-
-          iwrk(1:ntmp) = (/ -102,-265,-612, 13, 23, 36, 52, 65, 82,104,130,164, &
-                             207, 261, 329,398,466,531,592,648,698,742,780,813, &
-                             841, 865, 885,902,916,930,944,958,972,986,995 /)
-          !--- awrk8 = eta   bwrk8 = eta_bnds
-          !--- cwrk8 = a     dwrk8 = a_bnds
-          !--- ewrk8 = b     fwrk8 = b_bnds
-          call model_levels(ntmp,iwrk,.false.,awrk8,bwrk8,cwrk8,dwrk8,ewrk8,fwrk8)
-
-          if (verbose.gt.10) then
-            write(6,'(a,50g16.8)')'alev1 eta: ',awrk8(1:ntmp)
-            write(6,'(a,50g16.8)')'alev1 eta_bnds: ',bwrk8(1:ntmp+1)
-          endif
-
-          !--- Output levels are on atm model interface levels
-          ival41 = ntmp
-          zaxis_id_cmor = cmor_axis(                 &
-              table=trim(mip_table_file),            &
-              table_entry="alternate_hybrid_sigma",  &
-              units='1',                             &
-              length=1_4,                            &
-              coord_vals=(/awrk8(ntmp)/),            &
-              cell_bounds=(/bwrk8(ntmp),bwrk8(ntmp+1)/) )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = zaxis_id_cmor
-
-          zfactor_ap_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,       &
-              zfactor_name='ap',            &
-              axis_ids=(/zaxis_id_cmor/),   &
-              units='Pa',                   &
-              zfactor_values=(/cwrk8(ntmp)/),         &
-              zfactor_bounds=(/dwrk8(ntmp),dwrk8(ntmp+1)/) )
-
-          zfactor_b_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,      &
-              zfactor_name='b',            &
-              axis_ids=(/zaxis_id_cmor/),  &
-              units='1',                   &
-              zfactor_values=(/ewrk8(ntmp)/),         &
-              zfactor_bounds=(/fwrk8(ntmp),fwrk8(ntmp+1)/) )
-
-          zfactor_ps_cmor = cmor_zfactor(   &
-              zaxis_id=zaxis_id_cmor,       &
-              zfactor_name='ps',            &
-              axis_ids=(/xaxis_id_cmor,yaxis_id_cmor,time_id_cmor/),  &
-              units='Pa')
-
-          deallocate( iwrk, awrk8, bwrk8, cwrk8, dwrk8, ewrk8, fwrk8 )
-
-        case ("olevel")
-          if ( .not. var%use_Z ) then
-            if ( .not. (trim(adjustl(mip_var_name)) .eq. "hfsithermds") ) then
-              write(6,*)"define_ncout_cmor: Dimemsion olevel required but use_Z=F"
-              call abort
-            endif
-          endif
-          !--- Output levels are ocean depths
-          if ( trim(adjustl(mip_var_name)) .eq. "hfsithermds" ) then
-            !--- heat_flux_into_sea_water_due_to_sea_ice_thermodynamics
-            !--- This is a single level field for CanESM2 (top ocean level) but requires
-            !--- a vertical dimension as per the CMIP5 data request
-            !--- Assume input levels are ocean levels
-            aval8 = 2.5d0       !--- mid point of first ocean level in meters
-            bval8 = 0.d0
-            cval8 = 2.d0*aval8
-            zaxis_id_cmor = cmor_axis(          &
-               table=trim(mip_table_file),      &
-               table_entry='depth_coord',  &
-               length=1_4,                   &
-               units='m',                  &
-               coord_vals=(/aval8/),           &
-               cell_bounds=(/bval8,cval8/) )
-            !--- Reset use_Z true. It will be false comming into this routine since nlev=1
-            var%use_Z = .true.
-          else
-            ival41 = nlev
-            zaxis_id_cmor = cmor_axis(       &
-                table=trim(mip_table_file),  &
-                table_entry='depth_coord',   &
-                length=ival41,               &
-                units='m',                   &
-                coord_vals=lev,              &
-                cell_bounds=lev_bnds)
-          endif
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = zaxis_id_cmor
-
-        case ("sdepth")
-          !--- Output levels are soil depth
-          if ( nlev.ne.3 ) then
-            write(6,*)'define_ncout_cmor: Requested soil levels but nlev=',nlev
-            write(6,*)'                   Expecting nlev = 3'
-            call abort
-          endif
-          if ( allocated(awrk8) ) deallocate( awrk8 )
-          if ( allocated(bwrk8) ) deallocate( bwrk8 )
-          allocate( awrk8(nlev), bwrk8(nlev+1) )
-          !--- awrk8 is soil levels
-          awrk8(1) = 0.05d0
-          awrk8(2) = 0.25d0
-          awrk8(3) = 2.225d0
-          !--- bwrk8 is soil level bounds
-          bwrk8(1) = 0.d0
-          bwrk8(2) = 0.1d0
-          bwrk8(3) = 0.35d0
-          bwrk8(4) = 4.1d0
-
-          ival41 = nlev
-          zaxis_id_cmor = cmor_axis(       &
-              table=trim(mip_table_file),  &
-              table_entry='sdepth',        &
-              length=ival41,               &
-              units='m',                   &
-              coord_vals=awrk8,            &
-              cell_bounds=bwrk8)
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = zaxis_id_cmor
-
-          deallocate( awrk8, bwrk8 )
-
-      end select
-    enddo
-
-    !--- Assign axis ids to the vids element of the current variable
-    !--- so that these values are available to flush_var
-    var%vids( 3) = xaxis_id_cmor
-    var%vids( 4) = yaxis_id_cmor
-    var%vids( 5) = zaxis_id_cmor
-    var%vids( 6) = zfactor_ps_cmor
-    var%vids( 9) = zfactor_ap_cmor
-    var%vids(10) = zfactor_b_cmor
-
-    !--- Check for uncommon dimension names and define as appropriate
-    basin_id = -1
-    rho_id = -1
-    oline_id = -1
-    do idx=1,ndim_list
-      strng2=" "
-      call tolower(dim_list(idx),strng2)
-      select case ( trim(adjustl(strng2)) )
-
-        case ("basin", "basins")
-          !--- Typically ibuf7 indicates the ocean basin
-          !---   ibuf7 = 0 for global_ocean
-          !---   ibuf7 = 1 for atlantic_arctic_ocean
-          !---   ibuf7 = 2 for indian_pacific_ocean
-          !--- cmor expect ocean basins in the following order
-          basin_id = cmor_axis(           &
-             table=trim(mip_table_file),  &
-             table_entry='basin',         &
-             units='1',                   &  
-             length=3_4,                  &
-             coord_vals=(/ "atlantic_arctic_ocean", &
-                           "indian_pacific_ocean ", &
-                           "global_ocean         " /) )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = basin_id
-
-!xxx          !--- Handle special cases
-!xxx          if ( trim(adjustl(mip_table)) .eq. "Omon" ) then
-!xxx
-!xxx            !--- dimensioned (latitude rho basin time)
-!xxx            if ( trim(adjustl(mip_var_name)) .eq. "msftmrhoz"   .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "msftmrhozba" .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "msftyrhoz"   .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "msftyrhozba" ) then
-!xxx              !--- vars msftmrhoz,msftmrhozba,msftyrhoz,msftyrhozba from table Omon
-!xxx              !--- These variables must be treated as a special case
-!xxx              !--- dimensioned (latitude rho basin time) but appear in the
-!xxx              !--- CCCma binary files in records similar to
-!xxx              !--- GRID    185001  OVTM     27500       1     192        0  2
-!xxx              !--- GRID    185001  OVTM     27500       1     192        1  2
-!xxx              !--- GRID    185001  OVTM     27500       1     192        2  2
-!xxx              !--- where ibuf7 indicates the basin
-!xxx              !---    0 for global_ocean
-!xxx              !---    1 for atlantic_arctic_ocean
-!xxx              !---    2 for indian_pacific_ocean
-!xxx              !--- and ibuf4 indicates the rho value
-!xxx              !---    rho = ibuf4/1000 + 1000  (kg m-3)
-!xxx              !--- allocate( field3d(ny,nz,3) )
-!xxx
-!xxx              !--- Set ib7 related components for this variable so that flush_var will
-!xxx              !--- know that it needs to read a field with ib7 representing the "basin"
-!xxx              !--- dimension for each time in the file
-!xxx              var%use_ib7 = .true.
-!xxx              var%nib7 = 3
-!xxx              if ( associated(var%ib7) ) deallocate(var%ib7)
-!xxx              allocate( var%ib7(var%nib7) )
-!xxx              !--- Note the ibuf7 values are 0,1,2
-!xxx              var%ib7(1:var%nib7) = (/ (idx2, idx2=0,var%nib7-1) /)
-!xxx
-!xxx              !--- Also increment the number of dimension associated with this variable
-!xxx              !--- to accomodate the extra ibuf7 dimension
-!xxx              var%ndims = var%ndims + 1
-!xxx            endif
-!xxx
-!xxx            !--- dimensioned (latitude depth basin time)
-!xxx            if ( trim(adjustl(mip_var_name)) .eq. "msftyyz"   .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "msftmyz"   .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "msftyyzba" .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "msftmyzba" ) then
-!xxx              !--- vars msftyyz,msftmyz,msftyyzba,msftmyzba from table Omon
-!xxx              !--- They are dimensioned (latitude depth basin time) but appear in the
-!xxx              !--- CCCma binary files in records similar to
-!xxx              !--- ZONL    185001  OTBZ       100     192       1        0  1
-!xxx              !--- ZONL    185001  OTBZ       100     192       1        1  1
-!xxx              !--- ZONL    185001  OTBZ       100     192       1        2  1
-!xxx              !--- where ibuf7 indicates the basin
-!xxx              !---    0 for global_ocean
-!xxx              !---    1 for atlantic_arctic_ocean
-!xxx              !---    2 for indian_pacific_ocean
-!xxx              !--- and ibuf4 indicates the ocean depth
-!xxx              !--- The ibuf5 and ibuf6 values are transposed compared with msft_data
-!xxx              !--- allocate( field3d(ny,nz,3) )
-!xxx              !--- The ocean velocity grid and base levels for depth are used
-!xxx              !--- ocn_tracer_grid = .true.
-!xxx              !--- ocn_vel_grid    = .false.
-!xxx              !--- ocn_base_levels = .true.
-!xxx              !--- nlev_o = 41
-!xxx
-!xxx              !--- Set ib7 related components for this variable so that flush_var will
-!xxx              !--- know that it needs to read a field with ib7 representing the "basin"
-!xxx              !--- dimension for each time in the file
-!xxx              var%use_ib7 = .true.
-!xxx              var%nib7 = 3
-!xxx              if ( associated(var%ib7) ) deallocate(var%ib7)
-!xxx              allocate( var%ib7(var%nib7) )
-!xxx              !--- Note the ibuf7 values are 0,1,2
-!xxx              var%ib7(1:var%nib7) = (/ (idx2, idx2=0,var%nib7-1) /)
-!xxx
-!xxx              !--- Also increment the number of dimension associated with this variable
-!xxx              !--- to accomodate the extra ibuf7 dimension
-!xxx              var%ndims = var%ndims + 1
-!xxx            endif
-!xxx
-!xxx            !--- dimensioned (latitude basin time)
-!xxx            if ( trim(adjustl(mip_var_name)) .eq. "htovovrt"  .or. &
-!xxx                 trim(adjustl(mip_var_name)) .eq. "sltovovrt" ) then
-!xxx              !--- vars htovovrt,sltovovrt from table Omon
-!xxx              !--- These variables must be treated as a special case
-!xxx              !--- They are dimensioned (latitude basin time) but appear in the
-!xxx              !--- CCCma binary files in records similar to
-!xxx              !--- ZONL    185001  OVHT         1     192       1        0  2
-!xxx              !--- ZONL    185001  OVHT         1     192       1        1  2
-!xxx              !--- ZONL    185001  OVHT         1     192       1        2  2
-!xxx              !--- where ibuf7 indicates the basin
-!xxx              !---    0 for global_ocean
-!xxx              !---    1 for atlantic_arctic_ocean
-!xxx              !---    2 for indian_pacific_ocean
-!xxx              !--- allocate( field2d(nx,3) )
-!xxx
-!xxx              !--- Set ib7 related components for this variable so that flush_var will
-!xxx              !--- know that it needs to read a field with ib7 representing the "basin"
-!xxx              !--- dimension for each time in the file
-!xxx              var%use_ib7 = .true.
-!xxx              var%nib7 = 3
-!xxx              if ( associated(var%ib7) ) deallocate(var%ib7)
-!xxx              allocate( var%ib7(var%nib7) )
-!xxx              !--- Note the ibuf7 values are 0,1,2
-!xxx              var%ib7(1:var%nib7) = (/ (idx2, idx2=0,var%nib7-1) /)
-!xxx
-!xxx              !--- Also increment the number of dimension associated with this variable
-!xxx              !--- to accomodate the extra ibuf7 dimension
-!xxx              var%ndims = var%ndims + 1
-!xxx            endif
-!xxx          endif
-
-        case ("rho")
-          !--- isopicnals (typically determined from ibuf4 values)
-          !--- rho = ibuf4/1000 + 1000 kg m-3
-          allocate( awrk8(var%nlev), bwrk8(var%nlev+1) )
-          awrk8(:) = 0.d0
-          awrk8(1:var%nlev) = dble(var%lev(1:var%nlev))/1000.d0 + 1000.d0
-          bwrk8(1) = 1027.d0
-          bwrk8(var%nlev+1) = 1039.d0
-          do idx2=2,var%nlev
-            bwrk8(idx2) = 0.5d0*(awrk8(idx2)+awrk8(idx2-1))
-          enddo
-          ival41 = var%nlev
-          rho_id = cmor_axis(             &
-             table=trim(mip_table_file),  &
-             table_entry='rho',           &
-             units='kg m-3',              &
-             length=ival41,               &
-             coord_vals=awrk8,             &
-             cell_bounds=bwrk8)
-          deallocate( awrk8, bwrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = rho_id
-
-        case ("oline")
-          !--- This coordinate is used with variable mfo (table Omon)
-          !--- Sea Water Transport across lines
-          !--- Typical order written to CCCm atime series files
-          !--- GRID     185001 VMFO       1       1       1       0       1
-          !--- GRID     185001 VMFO       2       1       1       0       1
-          !--- GRID     185001 VMFO       3       1       1       0       1
-          !--- GRID     185001 VMFO       4       1       1       0       1
-          !--- GRID     185001 VMFO       5       1       1       0       1
-          !--- GRID     185001 VMFO       6       1       1       0       1
-          !--- GRID     185001 VMFO       7       1       1       0       1
-          !--- GRID     185001 VMFO       8       1       1       0       1
-          !--- GRID     185001 VMFO       9       1       1       0       1
-          !--- GRID     185001 VMFO      10       1       1       0       1
-          !--- GRID     185001 VMFO      11       1       1       0       1
-          !--- GRID     185001 VMFO      12       1       1       0       1
-          !--- GRID     185001 VMFO      13       1       1       0       1
-          !--- GRID     185001 VMFO      14       1       1       0       1
-          !--- GRID     185001 VMFO      15       1       1       0       1
-          oline_id = cmor_axis(           &
-             table=trim(mip_table_file),  &
-             table_entry='oline',         &
-             units=' ',                   &
-             length=15_4,                 &
-             coord_vals=(/                &
-               "barents_opening                ",  &
-               "bering_strait                  ",  &
-               "canadian_archipelago           ",  &
-               "denmark_strait                 ",  &
-               "drake_passage                  ",  &
-               "english_channel                ",  &
-               "pacific_equatorial_undercurrent",  &
-               "faroe_scotland_channel         ",  &
-               "florida_bahamas_strait         ",  &
-               "fram_strait                    ",  &
-               "iceland_faroe_channel          ",  &
-               "indonesian_throughflow         ",  &
-               "mozambique_channel             ",  &
-               "taiwan_luzon_straits           ",  &
-               "windward_passage               "/) )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = oline_id
-
-        case ("alt40")
-          !--- This vertical coordinate is used with CFMIP monthly offline data (table cfOff)
-          if ( var%nlev .ne. 40 ) then
-            write(6,*)'define_ncout_cmor: Requested alt40 coordinate but nlev=',var%nlev
-            call abort
-          endif
-          allocate( awrk8(var%nlev), bwrk8(var%nlev+1) )
-          awrk8(1:var%nlev) = var%lev(1:var%nlev)
-          bwrk8(1:var%nlev+1) = (/ 0.,480.,960.,1440.,1920., &
-            2400.,2880.,3360.,3840.,                 &
-            4320.,4800.,5280.,5760.,                 &
-            6240.,6720.,7200.,7680.,                 &
-            8160.,8640.,9120.,9600.,                 &
-            10080.,10560.,11040.,11520.,             &
-            12000.,12480.,12960.,13440.,             &
-            13920.,14400.,14880.,15360.,             &
-            15840.,16320.,16800.,17280.,             &
-            17760.,18240.,18720.,19200. /)
-          ival41 = var%nlev
-          alt40_id = cmor_axis(          &
-            table=trim(mip_table_file),  &
-            table_entry="alt40",         &
-            units='m',                   &
-            length=ival41 ,              &
-            coord_vals=awrk8,            &
-            cell_bounds=bwrk8 )
-          deallocate( awrk8, bwrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = alt40_id
-
-        case ("sza5")
-          !--- This coordinate is used with CFMIP data (var parasolRefl)
-          if ( allocated(awrk8) ) deallocate( awrk8 )
-          allocate( awrk8(5) )
-          awrk8(1:5) = (/0.d0, 20.d0, 40.d0, 60.d0, 80.d0/)
-          sza5_id = cmor_axis(           &
-            table=trim(mip_table_file),  &
-            table_entry="sza5",          &
-            units="degree",              &
-            length=5_4,                  &
-            coord_vals=awrk8 )
-          deallocate( awrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = sza5_id
-
-        case ("plev7")
-          !--- This coordinate is used with CFMIP data (var clisccp)
-          !--- clisccp is cloud_area_fraction_in_atmosphere_layer
-          !--- clisccp is a 5D variable that requires extra special attention
-          !--- dimension (longitude latitude plev7 tau time) 
-          !--- where plev7 is pressure levels and tau is optical thickness
-          !---   plev7 = 90000. 74000. 62000. 50000. 37500. 24500. 9000.
-          !---     tau = 0.15 0.8 2.45 6.5 16.2 41.5 100.
-          !--- dimids(1:5) = (/ xaxis_id, yaxis_id, plev7_id, tau_id, time_id /)
-          if (var%nlev.ne.7) then
-            write(6,*)'define_ncout_cmor: Requested plev7 coordinate but nlev=',var%nlev
-            write(6,*)'                   plev7 must have exactly 7 levels.'
-            call abort
-          endif
-          allocate( awrk8(7), bwrk8(8) )
-          awrk8(1:7) = (/ 90000., 74000., 62000., 50000., 37500., 24500., 9000. /)
-          bwrk8(1:8) = (/ 100000.0, 80000.0, 68000.0, 56000.0   &
-                         ,44000.0, 31000.0, 18000.0, 0.0 /)
-          plev7_id = cmor_axis(   &
-            table=trim(mip_table_file),&
-            table_entry="plev7",  &
-            units='Pa',           &
-            length=7_4,           &
-            coord_vals=awrk8,     &
-            cell_bounds=bwrk8 )
-          deallocate( awrk8, bwrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = plev7_id
-
-        case ("tau")
-          !--- This coordinate is used with CFMIP data (var clisccp from cfMon and cfDay tables)
-          !--- clisccp is cloud_area_fraction_in_atmosphere_layer
-          !--- clisccp is a 5D variable that requires extra special attention
-          !--- dimension (longitude latitude plev7 tau time) 
-          !--- where plev7 is pressure levels and tau is optical thickness
-          !---   plev7 = 90000. 74000. 62000. 50000. 37500. 24500. 9000.
-          !---     tau = 0.15 0.8 2.45 6.5 16.2 41.5 100.
-          !--- dimids(1:5) = (/ xaxis_id, yaxis_id, plev7_id, tau_id, time_id /)
-          allocate( awrk8(7), bwrk8(8) )
-          awrk8(1:7) = (/ 0.15, 0.8, 2.45, 6.5, 16.2, 41.5, 100. /)
-          bwrk8(1:8) = (/ 0.0, 0.3, 1.3, 3.6, 9.4, 23.0, 60.0, 100000. /)
-          tau_id = cmor_axis(   &
-            table=trim(mip_table_file),&
-            table_entry="tau",  &
-            units='1',          &
-            length=7_4,         &
-            coord_vals=awrk8,   &
-            cell_bounds=bwrk8 )
-          deallocate( awrk8, bwrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = tau_id
-
-        case ("dbze")
-          !--- This coordinate is used with CFMIP data (var cfadDbze94 from cfOff table)
-          allocate( awrk8(15), bwrk8(16) )
-          awrk8(1:15) = (/ -47.5, -42.5, -37.5, -32.5, -27.5, -22.5, -17.5, &
-                           -12.5, -7.5, -2.5, 2.5, 7.5, 12.5, 17.5, 22.5 /)
-          bwrk8(1:16) = (/ -50., -45., -40., -35., -30., -25., -20., -15.,  &
-                           -10., -5., 0., 5., 10., 15., 20., 25. /)
-          dbze_id = cmor_axis(           &
-            table=trim(mip_table_file),  &
-            table_entry="dbze",          &
-            units='dBZ',                 &
-            length=15_4,                 &
-            coord_vals=awrk8,            &
-            cell_bounds=bwrk8 )
-          deallocate( awrk8, bwrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = dbze_id
-
-          if ( trim(adjustl(mip_var_name)) .eq. "cfadDbze94" ) then
-            !--- Set ib7 related components for this variable so that flush_var will
-            !--- know that it needs to read a 4d field (with ib7 representing the 4th
-            !--- dimension) for each time in the file
-            var%use_ib7 = .true.
-            var%nib7 = 15
-            if ( associated(var%ib7) ) deallocate(var%ib7)
-            allocate( var%ib7(var%nib7) )
-            var%ib7(1:var%nib7) = (/ (idx2, idx2=1,var%nib7) /)
-          endif
-
-        case ("scatratio")
-          !--- This coordinate is used with CFMIP data (var cfadLidarsr532 from cfOff table)
-          !--- backscattering ratio
-          allocate( awrk8(15), bwrk8(16) )
-          awrk8(1:15) = (/ 0.005, 0.605, 2.1, 4., 6., 8.5, 12.5, 17.5, &
-                           22.5, 27.5, 35., 45., 55., 70., 50040. /)
-          bwrk8(1:16) = (/ 0., 0.01, 1.2, 3., 5., 7., 10., 15., 20.,  &
-                           25., 30., 40., 50., 60., 80., 100000. /)
-          scatratio_id = cmor_axis(      &
-            table=trim(mip_table_file),  &
-            table_entry="scatratio",     &
-            units='1',                   &
-            length=15_4,                 &
-            coord_vals=awrk8,            &
-            cell_bounds=bwrk8 )
-          deallocate( awrk8, bwrk8 )
-
-          !--- Assign this id to the dimension id array used by cmor_variable
-          dimids(idx) = scatratio_id
-
-          if ( trim(adjustl(mip_var_name)) .eq. "cfadLidarsr532" ) then
-            !--- Set ib7 related components for this variable so that flush_var will
-            !--- know that it needs to read a 4d field (with ib7 representing the 4th
-            !--- dimension) for each time in the file
-            var%use_ib7 = .true.
-            var%nib7 = 15
-            if ( associated(var%ib7) ) deallocate(var%ib7)
-            allocate( var%ib7(var%nib7) )
-            var%ib7(1:var%nib7) = (/ (idx2, idx2=1,var%nib7) /)
-          endif
-
-      end select
-    enddo
-
-    if ( var%use_ib7 ) then
-      !--- Increment the number of dimension associated with this variable
-      !--- to accomodate the extra ibuf7 dimension
-      var%ndims = var%ndims + 1
-    endif
-
-
-!xxx  if (msft_data) then
-!xxx    !--- vars msftmrhoz,msftmrhozba,msftyrhoz,msftyrhozba from table Omon
-!xxx    !--- These variables must be treated as a special case
-!xxx    !--- For msfta_data ---
-!xxx    !--- They are dimensioned (latitude rho basin time) but appear in the
-!xxx    !--- CCCma binary files in records similar to
-!xxx    !--- GRID    185001  OVTM     27500       1     192        0  2
-!xxx    !--- GRID    185001  OVTM     27500       1     192        1  2
-!xxx    !--- GRID    185001  OVTM     27500       1     192        2  2
-!xxx    !--- where ibuf7 indicates the basin
-!xxx    !---    0 for global_ocean
-!xxx    !---    1 for atlantic_arctic_ocean
-!xxx    !---    2 for indian_pacific_ocean
-!xxx    !--- and ibuf4 indicates the rho value
-!xxx    !---    rho = ibuf4/1000 + 1000  (kg m-3)
-!xxx    allocate( field3d(ny,nz,3) )
-!xxx  else if (msft_zba_data) then
-!xxx    !--- vars msftyyz,msftmyz,msftyyzba,msftmyzba from table Omon
-!xxx    !--- For msfta_zba_data ---
-!xxx    !--- They are dimensioned (latitude depth basin time) but appear in the
-!xxx    !--- CCCma binary files in records similar to
-!xxx    !--- ZONL    185001  OTBZ       100     192       1        0  1
-!xxx    !--- ZONL    185001  OTBZ       100     192       1        1  1
-!xxx    !--- ZONL    185001  OTBZ       100     192       1        2  1
-!xxx    !--- where ibuf7 indicates the basin
-!xxx    !---    0 for global_ocean
-!xxx    !---    1 for atlantic_arctic_ocean
-!xxx    !---    2 for indian_pacific_ocean
-!xxx    !--- and ibuf4 indicates the ocean depth
-!xxx    !--- The ibuf5 and ibuf6 values are transposed compared with msft_data
-!xxx    allocate( field3d(ny,nz,3) )
-!xxx    !--- The ocean velocity grid and base levels for depth are used
-!xxx    ocn_tracer_grid = .true.
-!xxx    ocn_vel_grid    = .false.
-!xxx    ocn_base_levels = .true.
-!xxx    nlev_o = 41
-!xxx  else if (tovrt_data) then
-!xxx    !--- vars htovovrt,sltovovrt from table Omon
-!xxx    !--- These variables must be treated as a special case
-!xxx    !--- They are dimensioned (latitude basin time) but appear in the
-!xxx    !--- CCCma binary files in records similar to
-!xxx    !--- ZONL    185001  OVHT         1     192       1        0  2
-!xxx    !--- ZONL    185001  OVHT         1     192       1        1  2
-!xxx    !--- ZONL    185001  OVHT         1     192       1        2  2
-!xxx    !--- where ibuf7 indicates the basin
-!xxx    !---    0 for global_ocean
-!xxx    !---    1 for atlantic_arctic_ocean
-!xxx    !---    2 for indian_pacific_ocean
-!xxx    allocate( field2d(nx,3) )
-
-    if ( any(dimids(:).eq.-99) ) then
-      !--- One or more dimension id was not defined
-      !--- Assume this was because the dimension in question was a singlton dimension
-      !--- and cmor will define this type of dimension internally
-      idx2 = ndim_list - count(dimids(:).eq.-99)
-      if ( allocated(dimids2) ) deallocate( dimids2 )
-      allocate( dimids2(idx2) )
-      idx2 = 0
-      dim_list2(:) = " "
-      do idx = 1,ndim_list
-        if (dimids(idx).eq.-99) then
-          if (verbose.gt.1) then
-            write(6,'(2a)')'define_ncout_cmor: Ignoring dimension ',trim(dim_list(idx))
-          endif
-          cycle
-        endif
-        idx2 = idx2+1
-        dimids2(idx2) = dimids(idx)
-        dim_list2(idx2) = dim_list(idx)
-      enddo
-
-      !--- Reallocate dimids and assign it with the list of valid ids now in dimids2
-      deallocate(dimids)
-      allocate( dimids(idx2) )
-      dimids(1:idx2) = dimids2(1:idx2)
-      deallocate( dimids2 )
-
-      !--- Assign dim_list with the list of coord names now in dim_list2
-      dim_list(:) = " "
-      dim_list(1:idx2) = dim_list2(1:idx2)
-    endif
-
-    if (verbose.gt.vbmax) then
-      write(6,'(a,10i6)')'define_ncout_cmor: dimids = ',dimids(:)
-      write(6,'(a,$)')'define_ncout_cmor: dim names ='
-      do idx=1,size(dimids)
-        write(6,'(2a,$)')' ',trim(dim_list(idx))
-      enddo
-      write(6,*)
-      call flush(6)
-    endif
-
-    !--- Define the variable
-    if ( trim(adjustl(mip_var_name)) .eq. "basin" ) then
-      !--- "basin" is an integer variable
-      !--- cmor chokes on the "missing_value=1.0e38" parameter
-      vid_cmor = cmor_variable(            &
-        table=trim(mip_table_file),        &
-        table_entry=trim(mip_var_name),    &
-        units=trim(mip_var_units),         &
-        axis_ids=dimids,                   &
-        original_name=trim(original_name), &
-        comment=trim(var_comment) )
-
-      !--- Create an integer 2d array to hold the basin field
-      !--- allocate( ifield2d(size(field2d,1),size(field2d,2)) )
-
-    else
-
-      !--- if ( trim(adjustl(mip_var_name)) .eq. "tro3" ) then
-        !--- The variable comment for tro3 is too long to be read in a namelist using pgf90
-        !--- It is also too long for cmor which has an internally hard coded
-        !--- limit of 1024 on all strings.
-        !--- This comment will need to be inserted using ncatted after cmor creates
-        !--- the netcdf file
-        !--- The comment is left here as documentation
-        !---
-        !--- var_comment="The CanESM2 simulations used specified zonally and monthly-averaged " &
-        !--- //"ozone that was developed from the CMIP5-specified ozone database  described in " &
-        !--- //"Cionni et al. (Atmos. Chem. Phys, 11, 11267-11292, 2011). " &
-        !--- //"Ozone over the historical period (1850-2009) is identical to the  original AR5 database," &
-        !--- //" except that it is zonally averaged. From 2010, ozone in the troposphere is also " &
-        !--- //"identical to the original AR5 database for all RCPs, though zonally averaged, " &
-        !--- //"while ozone in the stratosphere has been modified from the CMIP5-specified ozone " &
-        !--- //"database. During this  future period stratospheric ozone is derived by combining " &
-        !--- //"two separate terms derived from multiple linear regression (MLR). " &
-        !--- //"The first term is calculated using MLR of ozone on to equivalent effective stratospheric" &
-        !--- //" chlorine (EESC) from the historical period, extended into the future " &
-        !--- //"using predictions of EESC from a suite of the CCMVal-2 models used to " &
-        !--- //"produce the original future ozone predictions. The CCMVal-2 timeseries " &
-        !--- //"of future ozone was independently fitted to an EESC and a linear trend " &
-        !--- //"using MLR. The linear trend term from the models was the second term " &
-        !--- //"used to construct the future ozone, combined with the EESC term  described above. " &
-        !--- //"Construction of the ozone timeseries in this manner helped ensure the response " &
-        !--- //"of ozone to EESC in the historical period was equal to the response of ozone to EESC " &
-        !--- //"in the future, as halogen  concentrations decrease."
-
-        !--- Ensure that the variable comment is blank
-        !--- var_comment=" "
-      !--- endif
-
-      vid_cmor = cmor_variable(            &
-        table=trim(mip_table_file),        &
-        table_entry=trim(mip_var_name),    &
-        units=trim(mip_var_units),         &
-        axis_ids=dimids,                   &
-        original_name=trim(original_name), &
-        positive=trim(positive),           &
-        comment=trim(var_comment),         &
-        missing_value=fillvalue )
-    endif
-
-    !--- Assign vid_cmor to the variable id array that
-    !--- is passed back to the calling routine
-    var%vids(7) = vid_cmor
-
-    deallocate( dimids )
-
-    if (verbose.gt.vbmax) then
-      write(6,'(4a)')'define_ncout_cmor: Defined variable ',trim(mip_var_name), &
-        ' from table ',trim(mip_table)
-      call flush(6)
-    endif
-
-  end subroutine define_ncout_cmor
+  !        ival41 = nlon
+  !        xaxis_id_cmor = cmor_axis(       &
+  !            table=trim(mip_table_file),  &
+  !            table_entry="longitude",     &
+  !            units="degrees_east",        &
+  !            length=ival41,               &
+  !            coord_vals=lon,              &
+  !            cell_bounds=lon_bnds )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = xaxis_id_cmor
+
+  !      case ("latitude")
+  !        if ( .not. var%use_Y ) then
+  !          write(6,*)"define_ncout_cmor: Dimemsion latitude required but use_Y=F"
+  !          call abort
+  !        endif
+  !        ival41 = nlat
+  !        yaxis_id_cmor = cmor_axis(       &
+  !            table=trim(mip_table_file),  &
+  !            table_entry="latitude",      &
+  !            units="degrees_north",       &
+  !            length=ival41,               &
+  !            coord_vals=lat,              &
+  !            cell_bounds=lat_bnds )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = yaxis_id_cmor
+
+  !      case ("site")
+  !        !--- Index coordinate for CF station locations
+  !        allocate( awrk(cfsites_n_stations) )
+  !        awrk(1:cfsites_n_stations) = (/ (idx2, idx2=1,cfsites_n_stations) /)
+  !        site_id = cmor_axis(            &
+  !           table=trim(mip_table_file),  &
+  !           table_entry='site',          &
+  !           units='1',                   &
+  !           length=cfsites_n_stations,   &
+  !           coord_vals=awrk )
+  !        deallocate( awrk )
+
+  !        !--- The grids table is required to provide defs for i_index and j_index
+  !        grids_table_file = trim(adjustl(project))//"_grids"
+  !        table_grids_id = cmor_load_table(trim(adjustl(grids_table_file)))
+  !        call cmor_set_table(table_grids_id)
+
+  !        !--- Associate station indicies with lat/lon coordinates
+  !        site_grid_id = cmor_grid(  &
+  !           axis_ids=(/site_id/),   &
+  !           latitude=lat_site,      &
+  !           longitude=lon_site)
+
+  !        xaxis_id_cmor = site_grid_id
+
+  !        !--- Reset to the original cfSites table
+  !        call cmor_set_table(table_id_cmor)
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = site_grid_id
+
+  !    end select
+  !  enddo
+
+  !  !--- Now find the verical dimension
+  !  do idx=1,ndim_list
+  !    strng2=" "
+  !    call tolower(dim_list(idx),strng2)
+  !    select case ( trim(adjustl(strng2)) )
+
+  !      case ("plevs", "plev3", "plev8")
+  !        if ( .not. var%use_Z ) then
+  !          write(6,*)"define_ncout_cmor: Dimemsion plevs required but use_Z=F"
+  !          call abort
+  !        endif
+  !        !--- Store vertical levels and level bounds in temporary arrays
+  !        !--- so we can change units if required
+  !        if ( allocated(awrk8) ) deallocate( awrk8 )
+  !        if ( allocated(bwrk8) ) deallocate( bwrk8 )
+  !        allocate( awrk8(nlev), bwrk8(nlev+1) )
+
+  !        !--- Assume input pressure levels are already in Pa
+  !        awrk8(1:nlev)   = lev(1:nlev)
+  !        bwrk8(1:nlev+1) = lev_bnds(1:nlev+1)
+
+  !        ival41 = nlev
+  !        zaxis_id_cmor = cmor_axis(              &
+  !            table=trim(mip_table_file),         &
+  !            table_entry=trim(adjustl(strng2)),  &
+  !            units='Pa',                         &
+  !            length=ival41,                      &
+  !            coord_vals=awrk8,                   &
+  !            cell_bounds=bwrk8)
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = zaxis_id_cmor
+
+  !        deallocate( awrk8, bwrk8 )
+
+  !      case ("alevel")
+  !        if ( .not. var%use_Z ) then
+  !          write(6,*)"define_ncout_cmor: Dimemsion alevel required but use_Z=F"
+  !          call abort
+  !        endif
+
+  !        if (verbose.gt.10) then
+  !          write(6,'(a,50g16.8)')'alevel eta: ',lev(1:nlev)
+  !          write(6,'(a,50g16.8)')'alevel eta_bnds: ',lev_bnds(1:nlev+1)
+  !        endif
+
+  !        !--- Output levels are on atm model levels
+  !        ival41 = nlev
+  !        zaxis_id_cmor = cmor_axis(                 &
+  !            table=trim(mip_table_file),            &
+  !            table_entry="alternate_hybrid_sigma",  &
+  !            units='1',                             &
+  !            length=ival41,                         &
+  !            coord_vals=lev,                        &
+  !            cell_bounds=lev_bnds)
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = zaxis_id_cmor
+
+  !        zfactor_ap_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,       &
+  !            zfactor_name='ap',            &
+  !            axis_ids=(/zaxis_id_cmor/),   &
+  !            units='Pa',                   &
+  !            zfactor_values=alev,          &
+  !            zfactor_bounds=alev_bnds)
+
+  !        zfactor_b_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,      &
+  !            zfactor_name='b',            &
+  !            axis_ids=(/zaxis_id_cmor/),  &
+  !            units='1',                   &
+  !            zfactor_values=blev,         &
+  !            zfactor_bounds=blev_bnds)
+
+  !        if ( trim(adjustl(mip_table)) .eq. "cfSites" ) then
+  !          !--- Data is defined at 150 discrete sites whose locations are determined
+  !          !--- by a "site" dimension pointed to by the integer xaxis_id_cmor
+  !          zfactor_ps_cmor = cmor_zfactor(             &
+  !              zaxis_id=zaxis_id_cmor,                 &
+  !              zfactor_name='ps',                      &
+  !              axis_ids=(/site_grid_id,time_id_cmor/), &
+  !              units='Pa')
+
+  !        else
+  !          zfactor_ps_cmor = cmor_zfactor(   &
+  !              zaxis_id=zaxis_id_cmor,       &
+  !              zfactor_name='ps',            &
+  !              axis_ids=(/xaxis_id_cmor,yaxis_id_cmor,time_id_cmor/),  &
+  !              units='Pa')
+
+  !        endif
+
+  !      case ("alevhalf")
+  !        if ( .not. var%use_Z ) then
+  !          write(6,*)"define_ncout_cmor: Dimemsion alevhalf required but use_Z=F"
+  !          call abort
+  !        endif
+  !        !write(6,*)"define_ncout_cmor: Dimemsion alevhalf required but not yet implimented."
+  !        !call abort
+
+  !        !--- Determine hybrid parameters for model interface levels
+  !        if ( allocated(awrk8) ) deallocate( awrk8 )
+  !        if ( allocated(bwrk8) ) deallocate( bwrk8 )
+  !        if ( allocated(cwrk8) ) deallocate( cwrk8 )
+  !        if ( allocated(dwrk8) ) deallocate( dwrk8 )
+  !        if ( allocated(ewrk8) ) deallocate( ewrk8 )
+  !        if ( allocated(fwrk8) ) deallocate( fwrk8 )
+  !        allocate( awrk8(nlev), bwrk8(nlev+1) )
+  !        allocate( cwrk8(nlev), dwrk8(nlev+1) )
+  !        allocate( ewrk8(nlev), fwrk8(nlev+1) )
+  !        !--- awrk8 = eta   bwrk8 = eta_bnds
+  !        !--- cwrk8 = a     dwrk8 = a_bnds
+  !        !--- ewrk8 = b     fwrk8 = b_bnds
+  !        call model_levels(nlev,var%lev,.true.,awrk8,bwrk8,cwrk8,dwrk8,ewrk8,fwrk8)
+
+  !        if (verbose.gt.10) then
+  !          write(6,'(a,50g16.8)')'alevhalf eta: ',awrk8(1:nlev)
+  !          write(6,'(a,50g16.8)')'alevhalf eta_bnds: ',bwrk8(1:nlev+1)
+  !        endif
+
+  !        !--- Output levels are on atm model interface levels
+  !        ival41 = nlev
+  !        zaxis_id_cmor = cmor_axis(                 &
+  !            table=trim(mip_table_file),            &
+  !            table_entry="alternate_hybrid_sigma",  &
+  !            units='1',                             &
+  !            length=ival41,                         &
+  !            coord_vals=awrk8,                      &
+  !            cell_bounds=bwrk8)
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = zaxis_id_cmor
+
+  !        zfactor_ap_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,       &
+  !            zfactor_name='ap',            &
+  !            axis_ids=(/zaxis_id_cmor/),   &
+  !            units='Pa',                   &
+  !            zfactor_values=cwrk8,         &
+  !            zfactor_bounds=dwrk8)
+
+  !        zfactor_b_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,      &
+  !            zfactor_name='b',            &
+  !            axis_ids=(/zaxis_id_cmor/),  &
+  !            units='1',                   &
+  !            zfactor_values=ewrk8,         &
+  !            zfactor_bounds=fwrk8)
+
+  !        if ( trim(adjustl(mip_table)) .eq. "cfSites" ) then
+  !          !--- Data is defined at 150 discrete sites whose locations are determined
+  !          !--- by a "site" dimension pointed to by the integer xaxis_id_cmor
+  !          zfactor_ps_cmor = cmor_zfactor(             &
+  !              zaxis_id=zaxis_id_cmor,                 &
+  !              zfactor_name='ps',                      &
+  !              axis_ids=(/site_grid_id,time_id_cmor/), &
+  !              units='Pa')
+
+  !        else
+  !          zfactor_ps_cmor = cmor_zfactor(   &
+  !              zaxis_id=zaxis_id_cmor,       &
+  !              zfactor_name='ps',            &
+  !              axis_ids=(/xaxis_id_cmor,yaxis_id_cmor,time_id_cmor/),  &
+  !              units='Pa')
+
+  !        endif
+
+  !        deallocate( awrk8, bwrk8, cwrk8, dwrk8, ewrk8, fwrk8 )
+
+  !      case ("alev1")
+
+  !        !--- This is a single level field (lowest model level) but requires
+  !        !--- a vertical dimension as per the CMIP5 data request
+  !        var%use_Z = .true.
+  !        var%nlev = 1
+
+  !        !--- Determine hybrid parameters for model levels
+  !        if ( allocated(awrk8) ) deallocate( awrk8 )
+  !        if ( allocated(bwrk8) ) deallocate( bwrk8 )
+  !        if ( allocated(cwrk8) ) deallocate( cwrk8 )
+  !        if ( allocated(dwrk8) ) deallocate( dwrk8 )
+  !        if ( allocated(ewrk8) ) deallocate( ewrk8 )
+  !        if ( allocated(fwrk8) ) deallocate( fwrk8 )
+
+  !        !--- Determine hybrid coeffs for a predetermined set of levels
+  !        !--- Note, ntmp needs to be a default integer type
+  !        ntmp = 35
+
+  !        allocate( iwrk(ntmp) )
+  !        allocate( awrk8(ntmp), bwrk8(ntmp+1) )
+  !        allocate( cwrk8(ntmp), dwrk8(ntmp+1) )
+  !        allocate( ewrk8(ntmp), fwrk8(ntmp+1) )
+
+  !        iwrk(1:ntmp) = (/ -102,-265,-612, 13, 23, 36, 52, 65, 82,104,130,164, &
+  !                           207, 261, 329,398,466,531,592,648,698,742,780,813, &
+  !                           841, 865, 885,902,916,930,944,958,972,986,995 /)
+  !        !--- awrk8 = eta   bwrk8 = eta_bnds
+  !        !--- cwrk8 = a     dwrk8 = a_bnds
+  !        !--- ewrk8 = b     fwrk8 = b_bnds
+  !        call model_levels(ntmp,iwrk,.false.,awrk8,bwrk8,cwrk8,dwrk8,ewrk8,fwrk8)
+
+  !        if (verbose.gt.10) then
+  !          write(6,'(a,50g16.8)')'alev1 eta: ',awrk8(1:ntmp)
+  !          write(6,'(a,50g16.8)')'alev1 eta_bnds: ',bwrk8(1:ntmp+1)
+  !        endif
+
+  !        !--- Output levels are on atm model interface levels
+  !        ival41 = ntmp
+  !        zaxis_id_cmor = cmor_axis(                 &
+  !            table=trim(mip_table_file),            &
+  !            table_entry="alternate_hybrid_sigma",  &
+  !            units='1',                             &
+  !            length=1_4,                            &
+  !            coord_vals=(/awrk8(ntmp)/),            &
+  !            cell_bounds=(/bwrk8(ntmp),bwrk8(ntmp+1)/) )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = zaxis_id_cmor
+
+  !        zfactor_ap_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,       &
+  !            zfactor_name='ap',            &
+  !            axis_ids=(/zaxis_id_cmor/),   &
+  !            units='Pa',                   &
+  !            zfactor_values=(/cwrk8(ntmp)/),         &
+  !            zfactor_bounds=(/dwrk8(ntmp),dwrk8(ntmp+1)/) )
+
+  !        zfactor_b_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,      &
+  !            zfactor_name='b',            &
+  !            axis_ids=(/zaxis_id_cmor/),  &
+  !            units='1',                   &
+  !            zfactor_values=(/ewrk8(ntmp)/),         &
+  !            zfactor_bounds=(/fwrk8(ntmp),fwrk8(ntmp+1)/) )
+
+  !        zfactor_ps_cmor = cmor_zfactor(   &
+  !            zaxis_id=zaxis_id_cmor,       &
+  !            zfactor_name='ps',            &
+  !            axis_ids=(/xaxis_id_cmor,yaxis_id_cmor,time_id_cmor/),  &
+  !            units='Pa')
+
+  !        deallocate( iwrk, awrk8, bwrk8, cwrk8, dwrk8, ewrk8, fwrk8 )
+
+  !      case ("olevel")
+  !        if ( .not. var%use_Z ) then
+  !          if ( .not. (trim(adjustl(mip_var_name)) .eq. "hfsithermds") ) then
+  !            write(6,*)"define_ncout_cmor: Dimemsion olevel required but use_Z=F"
+  !            call abort
+  !          endif
+  !        endif
+  !        !--- Output levels are ocean depths
+  !        if ( trim(adjustl(mip_var_name)) .eq. "hfsithermds" ) then
+  !          !--- heat_flux_into_sea_water_due_to_sea_ice_thermodynamics
+  !          !--- This is a single level field for CanESM2 (top ocean level) but requires
+  !          !--- a vertical dimension as per the CMIP5 data request
+  !          !--- Assume input levels are ocean levels
+  !          aval8 = 2.5d0       !--- mid point of first ocean level in meters
+  !          bval8 = 0.d0
+  !          cval8 = 2.d0*aval8
+  !          zaxis_id_cmor = cmor_axis(          &
+  !             table=trim(mip_table_file),      &
+  !             table_entry='depth_coord',  &
+  !             length=1_4,                   &
+  !             units='m',                  &
+  !             coord_vals=(/aval8/),           &
+  !             cell_bounds=(/bval8,cval8/) )
+  !          !--- Reset use_Z true. It will be false comming into this routine since nlev=1
+  !          var%use_Z = .true.
+  !        else
+  !          ival41 = nlev
+  !          zaxis_id_cmor = cmor_axis(       &
+  !              table=trim(mip_table_file),  &
+  !              table_entry='depth_coord',   &
+  !              length=ival41,               &
+  !              units='m',                   &
+  !              coord_vals=lev,              &
+  !              cell_bounds=lev_bnds)
+  !        endif
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = zaxis_id_cmor
+
+  !      case ("sdepth")
+  !        !--- Output levels are soil depth
+  !        if ( nlev.ne.3 ) then
+  !          write(6,*)'define_ncout_cmor: Requested soil levels but nlev=',nlev
+  !          write(6,*)'                   Expecting nlev = 3'
+  !          call abort
+  !        endif
+  !        if ( allocated(awrk8) ) deallocate( awrk8 )
+  !        if ( allocated(bwrk8) ) deallocate( bwrk8 )
+  !        allocate( awrk8(nlev), bwrk8(nlev+1) )
+  !        !--- awrk8 is soil levels
+  !        awrk8(1) = 0.05d0
+  !        awrk8(2) = 0.25d0
+  !        awrk8(3) = 2.225d0
+  !        !--- bwrk8 is soil level bounds
+  !        bwrk8(1) = 0.d0
+  !        bwrk8(2) = 0.1d0
+  !        bwrk8(3) = 0.35d0
+  !        bwrk8(4) = 4.1d0
+
+  !        ival41 = nlev
+  !        zaxis_id_cmor = cmor_axis(       &
+  !            table=trim(mip_table_file),  &
+  !            table_entry='sdepth',        &
+  !            length=ival41,               &
+  !            units='m',                   &
+  !            coord_vals=awrk8,            &
+  !            cell_bounds=bwrk8)
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = zaxis_id_cmor
+
+  !        deallocate( awrk8, bwrk8 )
+
+  !    end select
+  !  enddo
+
+  !  !--- Assign axis ids to the vids element of the current variable
+  !  !--- so that these values are available to flush_var
+  !  var%vids( 3) = xaxis_id_cmor
+  !  var%vids( 4) = yaxis_id_cmor
+  !  var%vids( 5) = zaxis_id_cmor
+  !  var%vids( 6) = zfactor_ps_cmor
+  !  var%vids( 9) = zfactor_ap_cmor
+  !  var%vids(10) = zfactor_b_cmor
+
+  !  !--- Check for uncommon dimension names and define as appropriate
+  !  basin_id = -1
+  !  rho_id = -1
+  !  oline_id = -1
+  !  do idx=1,ndim_list
+  !    strng2=" "
+  !    call tolower(dim_list(idx),strng2)
+  !    select case ( trim(adjustl(strng2)) )
+
+  !      case ("basin", "basins")
+  !        !--- Typically ibuf7 indicates the ocean basin
+  !        !---   ibuf7 = 0 for global_ocean
+  !        !---   ibuf7 = 1 for atlantic_arctic_ocean
+  !        !---   ibuf7 = 2 for indian_pacific_ocean
+  !        !--- cmor expect ocean basins in the following order
+  !        basin_id = cmor_axis(           &
+  !           table=trim(mip_table_file),  &
+  !           table_entry='basin',         &
+  !           units='1',                   &  
+  !           length=3_4,                  &
+  !           coord_vals=(/ "atlantic_arctic_ocean", &
+  !                         "indian_pacific_ocean ", &
+  !                         "global_ocean         " /) )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = basin_id
+
+!x!xx          !--- Handle special cases
+!x!xx          if ( trim(adjustl(mip_table)) .eq. "Omon" ) then
+!x!xx
+!x!xx            !--- dimensioned (latitude rho basin time)
+!x!xx            if ( trim(adjustl(mip_var_name)) .eq. "msftmrhoz"   .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "msftmrhozba" .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "msftyrhoz"   .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "msftyrhozba" ) then
+!x!xx              !--- vars msftmrhoz,msftmrhozba,msftyrhoz,msftyrhozba from table Omon
+!x!xx              !--- These variables must be treated as a special case
+!x!xx              !--- dimensioned (latitude rho basin time) but appear in the
+!x!xx              !--- CCCma binary files in records similar to
+!x!xx              !--- GRID    185001  OVTM     27500       1     192        0  2
+!x!xx              !--- GRID    185001  OVTM     27500       1     192        1  2
+!x!xx              !--- GRID    185001  OVTM     27500       1     192        2  2
+!x!xx              !--- where ibuf7 indicates the basin
+!x!xx              !---    0 for global_ocean
+!x!xx              !---    1 for atlantic_arctic_ocean
+!x!xx              !---    2 for indian_pacific_ocean
+!x!xx              !--- and ibuf4 indicates the rho value
+!x!xx              !---    rho = ibuf4/1000 + 1000  (kg m-3)
+!x!xx              !--- allocate( field3d(ny,nz,3) )
+!x!xx
+!x!xx              !--- Set ib7 related components for this variable so that flush_var will
+!x!xx              !--- know that it needs to read a field with ib7 representing the "basin"
+!x!xx              !--- dimension for each time in the file
+!x!xx              var%use_ib7 = .true.
+!x!xx              var%nib7 = 3
+!x!xx              if ( associated(var%ib7) ) deallocate(var%ib7)
+!x!xx              allocate( var%ib7(var%nib7) )
+!x!xx              !--- Note the ibuf7 values are 0,1,2
+!x!xx              var%ib7(1:var%nib7) = (/ (idx2, idx2=0,var%nib7-1) /)
+!x!xx
+!x!xx              !--- Also increment the number of dimension associated with this variable
+!x!xx              !--- to accomodate the extra ibuf7 dimension
+!x!xx              var%ndims = var%ndims + 1
+!x!xx            endif
+!x!xx
+!x!xx            !--- dimensioned (latitude depth basin time)
+!x!xx            if ( trim(adjustl(mip_var_name)) .eq. "msftyyz"   .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "msftmyz"   .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "msftyyzba" .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "msftmyzba" ) then
+!x!xx              !--- vars msftyyz,msftmyz,msftyyzba,msftmyzba from table Omon
+!x!xx              !--- They are dimensioned (latitude depth basin time) but appear in the
+!x!xx              !--- CCCma binary files in records similar to
+!x!xx              !--- ZONL    185001  OTBZ       100     192       1        0  1
+!x!xx              !--- ZONL    185001  OTBZ       100     192       1        1  1
+!x!xx              !--- ZONL    185001  OTBZ       100     192       1        2  1
+!x!xx              !--- where ibuf7 indicates the basin
+!x!xx              !---    0 for global_ocean
+!x!xx              !---    1 for atlantic_arctic_ocean
+!x!xx              !---    2 for indian_pacific_ocean
+!x!xx              !--- and ibuf4 indicates the ocean depth
+!x!xx              !--- The ibuf5 and ibuf6 values are transposed compared with msft_data
+!x!xx              !--- allocate( field3d(ny,nz,3) )
+!x!xx              !--- The ocean velocity grid and base levels for depth are used
+!x!xx              !--- ocn_tracer_grid = .true.
+!x!xx              !--- ocn_vel_grid    = .false.
+!x!xx              !--- ocn_base_levels = .true.
+!x!xx              !--- nlev_o = 41
+!x!xx
+!x!xx              !--- Set ib7 related components for this variable so that flush_var will
+!x!xx              !--- know that it needs to read a field with ib7 representing the "basin"
+!x!xx              !--- dimension for each time in the file
+!x!xx              var%use_ib7 = .true.
+!x!xx              var%nib7 = 3
+!x!xx              if ( associated(var%ib7) ) deallocate(var%ib7)
+!x!xx              allocate( var%ib7(var%nib7) )
+!x!xx              !--- Note the ibuf7 values are 0,1,2
+!x!xx              var%ib7(1:var%nib7) = (/ (idx2, idx2=0,var%nib7-1) /)
+!x!xx
+!x!xx              !--- Also increment the number of dimension associated with this variable
+!x!xx              !--- to accomodate the extra ibuf7 dimension
+!x!xx              var%ndims = var%ndims + 1
+!x!xx            endif
+!x!xx
+!x!xx            !--- dimensioned (latitude basin time)
+!x!xx            if ( trim(adjustl(mip_var_name)) .eq. "htovovrt"  .or. &
+!x!xx                 trim(adjustl(mip_var_name)) .eq. "sltovovrt" ) then
+!x!xx              !--- vars htovovrt,sltovovrt from table Omon
+!x!xx              !--- These variables must be treated as a special case
+!x!xx              !--- They are dimensioned (latitude basin time) but appear in the
+!x!xx              !--- CCCma binary files in records similar to
+!x!xx              !--- ZONL    185001  OVHT         1     192       1        0  2
+!x!xx              !--- ZONL    185001  OVHT         1     192       1        1  2
+!x!xx              !--- ZONL    185001  OVHT         1     192       1        2  2
+!x!xx              !--- where ibuf7 indicates the basin
+!x!xx              !---    0 for global_ocean
+!x!xx              !---    1 for atlantic_arctic_ocean
+!x!xx              !---    2 for indian_pacific_ocean
+!x!xx              !--- allocate( field2d(nx,3) )
+!x!xx
+!x!xx              !--- Set ib7 related components for this variable so that flush_var will
+!x!xx              !--- know that it needs to read a field with ib7 representing the "basin"
+!x!xx              !--- dimension for each time in the file
+!x!xx              var%use_ib7 = .true.
+!x!xx              var%nib7 = 3
+!x!xx              if ( associated(var%ib7) ) deallocate(var%ib7)
+!x!xx              allocate( var%ib7(var%nib7) )
+!x!xx              !--- Note the ibuf7 values are 0,1,2
+!x!xx              var%ib7(1:var%nib7) = (/ (idx2, idx2=0,var%nib7-1) /)
+!x!xx
+!x!xx              !--- Also increment the number of dimension associated with this variable
+!x!xx              !--- to accomodate the extra ibuf7 dimension
+!x!xx              var%ndims = var%ndims + 1
+!x!xx            endif
+!x!xx          endif
+
+  !      case ("rho")
+  !        !--- isopicnals (typically determined from ibuf4 values)
+  !        !--- rho = ibuf4/1000 + 1000 kg m-3
+  !        allocate( awrk8(var%nlev), bwrk8(var%nlev+1) )
+  !        awrk8(:) = 0.d0
+  !        awrk8(1:var%nlev) = dble(var%lev(1:var%nlev))/1000.d0 + 1000.d0
+  !        bwrk8(1) = 1027.d0
+  !        bwrk8(var%nlev+1) = 1039.d0
+  !        do idx2=2,var%nlev
+  !          bwrk8(idx2) = 0.5d0*(awrk8(idx2)+awrk8(idx2-1))
+  !        enddo
+  !        ival41 = var%nlev
+  !        rho_id = cmor_axis(             &
+  !           table=trim(mip_table_file),  &
+  !           table_entry='rho',           &
+  !           units='kg m-3',              &
+  !           length=ival41,               &
+  !           coord_vals=awrk8,             &
+  !           cell_bounds=bwrk8)
+  !        deallocate( awrk8, bwrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = rho_id
+
+  !      case ("oline")
+  !        !--- This coordinate is used with variable mfo (table Omon)
+  !        !--- Sea Water Transport across lines
+  !        !--- Typical order written to CCCm atime series files
+  !        !--- GRID     185001 VMFO       1       1       1       0       1
+  !        !--- GRID     185001 VMFO       2       1       1       0       1
+  !        !--- GRID     185001 VMFO       3       1       1       0       1
+  !        !--- GRID     185001 VMFO       4       1       1       0       1
+  !        !--- GRID     185001 VMFO       5       1       1       0       1
+  !        !--- GRID     185001 VMFO       6       1       1       0       1
+  !        !--- GRID     185001 VMFO       7       1       1       0       1
+  !        !--- GRID     185001 VMFO       8       1       1       0       1
+  !        !--- GRID     185001 VMFO       9       1       1       0       1
+  !        !--- GRID     185001 VMFO      10       1       1       0       1
+  !        !--- GRID     185001 VMFO      11       1       1       0       1
+  !        !--- GRID     185001 VMFO      12       1       1       0       1
+  !        !--- GRID     185001 VMFO      13       1       1       0       1
+  !        !--- GRID     185001 VMFO      14       1       1       0       1
+  !        !--- GRID     185001 VMFO      15       1       1       0       1
+  !        oline_id = cmor_axis(           &
+  !           table=trim(mip_table_file),  &
+  !           table_entry='oline',         &
+  !           units=' ',                   &
+  !           length=15_4,                 &
+  !           coord_vals=(/                &
+  !             "barents_opening                ",  &
+  !             "bering_strait                  ",  &
+  !             "canadian_archipelago           ",  &
+  !             "denmark_strait                 ",  &
+  !             "drake_passage                  ",  &
+  !             "english_channel                ",  &
+  !             "pacific_equatorial_undercurrent",  &
+  !             "faroe_scotland_channel         ",  &
+  !             "florida_bahamas_strait         ",  &
+  !             "fram_strait                    ",  &
+  !             "iceland_faroe_channel          ",  &
+  !             "indonesian_throughflow         ",  &
+  !             "mozambique_channel             ",  &
+  !             "taiwan_luzon_straits           ",  &
+  !             "windward_passage               "/) )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = oline_id
+
+  !      case ("alt40")
+  !        !--- This vertical coordinate is used with CFMIP monthly offline data (table cfOff)
+  !        if ( var%nlev .ne. 40 ) then
+  !          write(6,*)'define_ncout_cmor: Requested alt40 coordinate but nlev=',var%nlev
+  !          call abort
+  !        endif
+  !        allocate( awrk8(var%nlev), bwrk8(var%nlev+1) )
+  !        awrk8(1:var%nlev) = var%lev(1:var%nlev)
+  !        bwrk8(1:var%nlev+1) = (/ 0.,480.,960.,1440.,1920., &
+  !          2400.,2880.,3360.,3840.,                 &
+  !          4320.,4800.,5280.,5760.,                 &
+  !          6240.,6720.,7200.,7680.,                 &
+  !          8160.,8640.,9120.,9600.,                 &
+  !          10080.,10560.,11040.,11520.,             &
+  !          12000.,12480.,12960.,13440.,             &
+  !          13920.,14400.,14880.,15360.,             &
+  !          15840.,16320.,16800.,17280.,             &
+  !          17760.,18240.,18720.,19200. /)
+  !        ival41 = var%nlev
+  !        alt40_id = cmor_axis(          &
+  !          table=trim(mip_table_file),  &
+  !          table_entry="alt40",         &
+  !          units='m',                   &
+  !          length=ival41 ,              &
+  !          coord_vals=awrk8,            &
+  !          cell_bounds=bwrk8 )
+  !        deallocate( awrk8, bwrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = alt40_id
+
+  !      case ("sza5")
+  !        !--- This coordinate is used with CFMIP data (var parasolRefl)
+  !        if ( allocated(awrk8) ) deallocate( awrk8 )
+  !        allocate( awrk8(5) )
+  !        awrk8(1:5) = (/0.d0, 20.d0, 40.d0, 60.d0, 80.d0/)
+  !        sza5_id = cmor_axis(           &
+  !          table=trim(mip_table_file),  &
+  !          table_entry="sza5",          &
+  !          units="degree",              &
+  !          length=5_4,                  &
+  !          coord_vals=awrk8 )
+  !        deallocate( awrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = sza5_id
+
+  !      case ("plev7")
+  !        !--- This coordinate is used with CFMIP data (var clisccp)
+  !        !--- clisccp is cloud_area_fraction_in_atmosphere_layer
+  !        !--- clisccp is a 5D variable that requires extra special attention
+  !        !--- dimension (longitude latitude plev7 tau time) 
+  !        !--- where plev7 is pressure levels and tau is optical thickness
+  !        !---   plev7 = 90000. 74000. 62000. 50000. 37500. 24500. 9000.
+  !        !---     tau = 0.15 0.8 2.45 6.5 16.2 41.5 100.
+  !        !--- dimids(1:5) = (/ xaxis_id, yaxis_id, plev7_id, tau_id, time_id /)
+  !        if (var%nlev.ne.7) then
+  !          write(6,*)'define_ncout_cmor: Requested plev7 coordinate but nlev=',var%nlev
+  !          write(6,*)'                   plev7 must have exactly 7 levels.'
+  !          call abort
+  !        endif
+  !        allocate( awrk8(7), bwrk8(8) )
+  !        awrk8(1:7) = (/ 90000., 74000., 62000., 50000., 37500., 24500., 9000. /)
+  !        bwrk8(1:8) = (/ 100000.0, 80000.0, 68000.0, 56000.0   &
+  !                       ,44000.0, 31000.0, 18000.0, 0.0 /)
+  !        plev7_id = cmor_axis(   &
+  !          table=trim(mip_table_file),&
+  !          table_entry="plev7",  &
+  !          units='Pa',           &
+  !          length=7_4,           &
+  !          coord_vals=awrk8,     &
+  !          cell_bounds=bwrk8 )
+  !        deallocate( awrk8, bwrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = plev7_id
+
+  !      case ("tau")
+  !        !--- This coordinate is used with CFMIP data (var clisccp from cfMon and cfDay tables)
+  !        !--- clisccp is cloud_area_fraction_in_atmosphere_layer
+  !        !--- clisccp is a 5D variable that requires extra special attention
+  !        !--- dimension (longitude latitude plev7 tau time) 
+  !        !--- where plev7 is pressure levels and tau is optical thickness
+  !        !---   plev7 = 90000. 74000. 62000. 50000. 37500. 24500. 9000.
+  !        !---     tau = 0.15 0.8 2.45 6.5 16.2 41.5 100.
+  !        !--- dimids(1:5) = (/ xaxis_id, yaxis_id, plev7_id, tau_id, time_id /)
+  !        allocate( awrk8(7), bwrk8(8) )
+  !        awrk8(1:7) = (/ 0.15, 0.8, 2.45, 6.5, 16.2, 41.5, 100. /)
+  !        bwrk8(1:8) = (/ 0.0, 0.3, 1.3, 3.6, 9.4, 23.0, 60.0, 100000. /)
+  !        tau_id = cmor_axis(   &
+  !          table=trim(mip_table_file),&
+  !          table_entry="tau",  &
+  !          units='1',          &
+  !          length=7_4,         &
+  !          coord_vals=awrk8,   &
+  !          cell_bounds=bwrk8 )
+  !        deallocate( awrk8, bwrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = tau_id
+
+  !      case ("dbze")
+  !        !--- This coordinate is used with CFMIP data (var cfadDbze94 from cfOff table)
+  !        allocate( awrk8(15), bwrk8(16) )
+  !        awrk8(1:15) = (/ -47.5, -42.5, -37.5, -32.5, -27.5, -22.5, -17.5, &
+  !                         -12.5, -7.5, -2.5, 2.5, 7.5, 12.5, 17.5, 22.5 /)
+  !        bwrk8(1:16) = (/ -50., -45., -40., -35., -30., -25., -20., -15.,  &
+  !                         -10., -5., 0., 5., 10., 15., 20., 25. /)
+  !        dbze_id = cmor_axis(           &
+  !          table=trim(mip_table_file),  &
+  !          table_entry="dbze",          &
+  !          units='dBZ',                 &
+  !          length=15_4,                 &
+  !          coord_vals=awrk8,            &
+  !          cell_bounds=bwrk8 )
+  !        deallocate( awrk8, bwrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = dbze_id
+
+  !        if ( trim(adjustl(mip_var_name)) .eq. "cfadDbze94" ) then
+  !          !--- Set ib7 related components for this variable so that flush_var will
+  !          !--- know that it needs to read a 4d field (with ib7 representing the 4th
+  !          !--- dimension) for each time in the file
+  !          var%use_ib7 = .true.
+  !          var%nib7 = 15
+  !          if ( associated(var%ib7) ) deallocate(var%ib7)
+  !          allocate( var%ib7(var%nib7) )
+  !          var%ib7(1:var%nib7) = (/ (idx2, idx2=1,var%nib7) /)
+  !        endif
+
+  !      case ("scatratio")
+  !        !--- This coordinate is used with CFMIP data (var cfadLidarsr532 from cfOff table)
+  !        !--- backscattering ratio
+  !        allocate( awrk8(15), bwrk8(16) )
+  !        awrk8(1:15) = (/ 0.005, 0.605, 2.1, 4., 6., 8.5, 12.5, 17.5, &
+  !                         22.5, 27.5, 35., 45., 55., 70., 50040. /)
+  !        bwrk8(1:16) = (/ 0., 0.01, 1.2, 3., 5., 7., 10., 15., 20.,  &
+  !                         25., 30., 40., 50., 60., 80., 100000. /)
+  !        scatratio_id = cmor_axis(      &
+  !          table=trim(mip_table_file),  &
+  !          table_entry="scatratio",     &
+  !          units='1',                   &
+  !          length=15_4,                 &
+  !          coord_vals=awrk8,            &
+  !          cell_bounds=bwrk8 )
+  !        deallocate( awrk8, bwrk8 )
+
+  !        !--- Assign this id to the dimension id array used by cmor_variable
+  !        dimids(idx) = scatratio_id
+
+  !        if ( trim(adjustl(mip_var_name)) .eq. "cfadLidarsr532" ) then
+  !          !--- Set ib7 related components for this variable so that flush_var will
+  !          !--- know that it needs to read a 4d field (with ib7 representing the 4th
+  !          !--- dimension) for each time in the file
+  !          var%use_ib7 = .true.
+  !          var%nib7 = 15
+  !          if ( associated(var%ib7) ) deallocate(var%ib7)
+  !          allocate( var%ib7(var%nib7) )
+  !          var%ib7(1:var%nib7) = (/ (idx2, idx2=1,var%nib7) /)
+  !        endif
+
+  !    end select
+  !  enddo
+
+  !  if ( var%use_ib7 ) then
+  !    !--- Increment the number of dimension associated with this variable
+  !    !--- to accomodate the extra ibuf7 dimension
+  !    var%ndims = var%ndims + 1
+  !  endif
+
+
+!x!xx  if (msft_data) then
+!x!xx    !--- vars msftmrhoz,msftmrhozba,msftyrhoz,msftyrhozba from table Omon
+!x!xx    !--- These variables must be treated as a special case
+!x!xx    !--- For msfta_data ---
+!x!xx    !--- They are dimensioned (latitude rho basin time) but appear in the
+!x!xx    !--- CCCma binary files in records similar to
+!x!xx    !--- GRID    185001  OVTM     27500       1     192        0  2
+!x!xx    !--- GRID    185001  OVTM     27500       1     192        1  2
+!x!xx    !--- GRID    185001  OVTM     27500       1     192        2  2
+!x!xx    !--- where ibuf7 indicates the basin
+!x!xx    !---    0 for global_ocean
+!x!xx    !---    1 for atlantic_arctic_ocean
+!x!xx    !---    2 for indian_pacific_ocean
+!x!xx    !--- and ibuf4 indicates the rho value
+!x!xx    !---    rho = ibuf4/1000 + 1000  (kg m-3)
+!x!xx    allocate( field3d(ny,nz,3) )
+!x!xx  else if (msft_zba_data) then
+!x!xx    !--- vars msftyyz,msftmyz,msftyyzba,msftmyzba from table Omon
+!x!xx    !--- For msfta_zba_data ---
+!x!xx    !--- They are dimensioned (latitude depth basin time) but appear in the
+!x!xx    !--- CCCma binary files in records similar to
+!x!xx    !--- ZONL    185001  OTBZ       100     192       1        0  1
+!x!xx    !--- ZONL    185001  OTBZ       100     192       1        1  1
+!x!xx    !--- ZONL    185001  OTBZ       100     192       1        2  1
+!x!xx    !--- where ibuf7 indicates the basin
+!x!xx    !---    0 for global_ocean
+!x!xx    !---    1 for atlantic_arctic_ocean
+!x!xx    !---    2 for indian_pacific_ocean
+!x!xx    !--- and ibuf4 indicates the ocean depth
+!x!xx    !--- The ibuf5 and ibuf6 values are transposed compared with msft_data
+!x!xx    allocate( field3d(ny,nz,3) )
+!x!xx    !--- The ocean velocity grid and base levels for depth are used
+!x!xx    ocn_tracer_grid = .true.
+!x!xx    ocn_vel_grid    = .false.
+!x!xx    ocn_base_levels = .true.
+!x!xx    nlev_o = 41
+!x!xx  else if (tovrt_data) then
+!x!xx    !--- vars htovovrt,sltovovrt from table Omon
+!x!xx    !--- These variables must be treated as a special case
+!x!xx    !--- They are dimensioned (latitude basin time) but appear in the
+!x!xx    !--- CCCma binary files in records similar to
+!x!xx    !--- ZONL    185001  OVHT         1     192       1        0  2
+!x!xx    !--- ZONL    185001  OVHT         1     192       1        1  2
+!x!xx    !--- ZONL    185001  OVHT         1     192       1        2  2
+!x!xx    !--- where ibuf7 indicates the basin
+!x!xx    !---    0 for global_ocean
+!x!xx    !---    1 for atlantic_arctic_ocean
+!x!xx    !---    2 for indian_pacific_ocean
+!x!xx    allocate( field2d(nx,3) )
+
+  !  if ( any(dimids(:).eq.-99) ) then
+  !    !--- One or more dimension id was not defined
+  !    !--- Assume this was because the dimension in question was a singlton dimension
+  !    !--- and cmor will define this type of dimension internally
+  !    idx2 = ndim_list - count(dimids(:).eq.-99)
+  !    if ( allocated(dimids2) ) deallocate( dimids2 )
+  !    allocate( dimids2(idx2) )
+  !    idx2 = 0
+  !    dim_list2(:) = " "
+  !    do idx = 1,ndim_list
+  !      if (dimids(idx).eq.-99) then
+  !        if (verbose.gt.1) then
+  !          write(6,'(2a)')'define_ncout_cmor: Ignoring dimension ',trim(dim_list(idx))
+  !        endif
+  !        cycle
+  !      endif
+  !      idx2 = idx2+1
+  !      dimids2(idx2) = dimids(idx)
+  !      dim_list2(idx2) = dim_list(idx)
+  !    enddo
+
+  !    !--- Reallocate dimids and assign it with the list of valid ids now in dimids2
+  !    deallocate(dimids)
+  !    allocate( dimids(idx2) )
+  !    dimids(1:idx2) = dimids2(1:idx2)
+  !    deallocate( dimids2 )
+
+  !    !--- Assign dim_list with the list of coord names now in dim_list2
+  !    dim_list(:) = " "
+  !    dim_list(1:idx2) = dim_list2(1:idx2)
+  !  endif
+
+  !  if (verbose.gt.vbmax) then
+  !    write(6,'(a,10i6)')'define_ncout_cmor: dimids = ',dimids(:)
+  !    write(6,'(a,$)')'define_ncout_cmor: dim names ='
+  !    do idx=1,size(dimids)
+  !      write(6,'(2a,$)')' ',trim(dim_list(idx))
+  !    enddo
+  !    write(6,*)
+  !    call flush(6)
+  !  endif
+
+  !  !--- Define the variable
+  !  if ( trim(adjustl(mip_var_name)) .eq. "basin" ) then
+  !    !--- "basin" is an integer variable
+  !    !--- cmor chokes on the "missing_value=1.0e38" parameter
+  !    vid_cmor = cmor_variable(            &
+  !      table=trim(mip_table_file),        &
+  !      table_entry=trim(mip_var_name),    &
+  !      units=trim(mip_var_units),         &
+  !      axis_ids=dimids,                   &
+  !      original_name=trim(original_name), &
+  !      comment=trim(var_comment) )
+
+  !    !--- Create an integer 2d array to hold the basin field
+  !    !--- allocate( ifield2d(size(field2d,1),size(field2d,2)) )
+
+  !  else
+
+  !    !--- if ( trim(adjustl(mip_var_name)) .eq. "tro3" ) then
+  !      !--- The variable comment for tro3 is too long to be read in a namelist using pgf90
+  !      !--- It is also too long for cmor which has an internally hard coded
+  !      !--- limit of 1024 on all strings.
+  !      !--- This comment will need to be inserted using ncatted after cmor creates
+  !      !--- the netcdf file
+  !      !--- The comment is left here as documentation
+  !      !---
+  !      !--- var_comment="The CanESM2 simulations used specified zonally and monthly-averaged " &
+  !      !--- //"ozone that was developed from the CMIP5-specified ozone database  described in " &
+  !      !--- //"Cionni et al. (Atmos. Chem. Phys, 11, 11267-11292, 2011). " &
+  !      !--- //"Ozone over the historical period (1850-2009) is identical to the  original AR5 database," &
+  !      !--- //" except that it is zonally averaged. From 2010, ozone in the troposphere is also " &
+  !      !--- //"identical to the original AR5 database for all RCPs, though zonally averaged, " &
+  !      !--- //"while ozone in the stratosphere has been modified from the CMIP5-specified ozone " &
+  !      !--- //"database. During this  future period stratospheric ozone is derived by combining " &
+  !      !--- //"two separate terms derived from multiple linear regression (MLR). " &
+  !      !--- //"The first term is calculated using MLR of ozone on to equivalent effective stratospheric" &
+  !      !--- //" chlorine (EESC) from the historical period, extended into the future " &
+  !      !--- //"using predictions of EESC from a suite of the CCMVal-2 models used to " &
+  !      !--- //"produce the original future ozone predictions. The CCMVal-2 timeseries " &
+  !      !--- //"of future ozone was independently fitted to an EESC and a linear trend " &
+  !      !--- //"using MLR. The linear trend term from the models was the second term " &
+  !      !--- //"used to construct the future ozone, combined with the EESC term  described above. " &
+  !      !--- //"Construction of the ozone timeseries in this manner helped ensure the response " &
+  !      !--- //"of ozone to EESC in the historical period was equal to the response of ozone to EESC " &
+  !      !--- //"in the future, as halogen  concentrations decrease."
+
+  !      !--- Ensure that the variable comment is blank
+  !      !--- var_comment=" "
+  !    !--- endif
+
+  !    vid_cmor = cmor_variable(            &
+  !      table=trim(mip_table_file),        &
+  !      table_entry=trim(mip_var_name),    &
+  !      units=trim(mip_var_units),         &
+  !      axis_ids=dimids,                   &
+  !      original_name=trim(original_name), &
+  !      positive=trim(positive),           &
+  !      comment=trim(var_comment),         &
+  !      missing_value=fillvalue )
+  !  endif
+
+  !  !--- Assign vid_cmor to the variable id array that
+  !  !--- is passed back to the calling routine
+  !  var%vids(7) = vid_cmor
+
+  !  deallocate( dimids )
+
+  !  if (verbose.gt.vbmax) then
+  !    write(6,'(4a)')'define_ncout_cmor: Defined variable ',trim(mip_var_name), &
+  !      ' from table ',trim(mip_table)
+  !    call flush(6)
+  !  endif
+
+  !end subroutine define_ncout_cmor
 
   character(len=4096) function define_data_licence() result(data_licence)
     !===============================================================================
@@ -3180,7 +3180,7 @@ contains
     !--- Create and initialize the output netcdf file for this variable
     !--- The netcdf file id (var%fid) and variable ids (var%vids) are returned
     if (use_cmor) then
-      call define_ncout_cmor(var)
+      !call define_ncout_cmor(var)
     else
       call define_ncout(var)
     endif
@@ -3196,7 +3196,7 @@ contains
     !--- Use cmor_write to write the data
     !----------------------------------------------------------------------------
 
-    use cmor_users_functions
+    !use cmor_users_functions
 
     !--- iocom defines maxx, ibuf(8), idat(2*maxx) and wrk(maxx)
     use iocom
@@ -3868,382 +3868,382 @@ contains
         if (use_timers) call timer_cpu('stop', idx=3, tag='levels')
 
         if (use_cmor) then
-          !--- Write to the netcdf file using cmor library routines
+          !!--- Write to the netcdf file using cmor library routines
 
-          if (use_timers) call timer_cpu('start', idx=2, tag='cmor')
+          !if (use_timers) call timer_cpu('start', idx=2, tag='cmor')
 
-          !--- This was assigned in subroutine define_ncout_cmor via a call to cmor_variable
-          vid_cmor = var%vids(7)
+          !!--- This was assigned in subroutine define_ncout_cmor via a call to cmor_variable
+          !vid_cmor = var%vids(7)
 
-          !--- These were assigned in define_ncout_cmor
-          xaxis_id_cmor   = var%vids( 3)
-          yaxis_id_cmor   = var%vids( 4)
-          zaxis_id_cmor   = var%vids( 5)
-          zfactor_ps_cmor = var%vids( 6)
-          zfactor_ap_cmor = var%vids( 9)
-          zfactor_b_cmor  = var%vids(10)
+          !!--- These were assigned in define_ncout_cmor
+          !xaxis_id_cmor   = var%vids( 3)
+          !yaxis_id_cmor   = var%vids( 4)
+          !zaxis_id_cmor   = var%vids( 5)
+          !zfactor_ps_cmor = var%vids( 6)
+          !zfactor_ap_cmor = var%vids( 9)
+          !zfactor_b_cmor  = var%vids(10)
 
-          if (var%use_ib7) then
-            !--- This is a field in which ibuf7 is used to identify a dimension
-            !--- This will be in addition to any ibuf4 dimension so we want to write
-            !--- the field when both ibuf4 and ibuf7 have reached their final values
-            if (curr_nlev.gt.1) then
-              have_all_levels = current%ibuf(4) .eq. curr_lev(curr_nlev)
-            else
-              !--- If not using levels then this should always be true
-              have_all_levels = .true.
-            endif
-            if ( have_all_levels .and. &
-                 current%ibuf(7) .eq. var%ib7(var%nib7) ) then
-              !--- This is the last level at the current time step and
-              !--- the last ib7 value at the current time step
+          !if (var%use_ib7) then
+          !  !--- This is a field in which ibuf7 is used to identify a dimension
+          !  !--- This will be in addition to any ibuf4 dimension so we want to write
+          !  !--- the field when both ibuf4 and ibuf7 have reached their final values
+          !  if (curr_nlev.gt.1) then
+          !    have_all_levels = current%ibuf(4) .eq. curr_lev(curr_nlev)
+          !  else
+          !    !--- If not using levels then this should always be true
+          !    have_all_levels = .true.
+          !  endif
+          !  if ( have_all_levels .and. &
+          !       current%ibuf(7) .eq. var%ib7(var%nib7) ) then
+          !    !--- This is the last level at the current time step and
+          !    !--- the last ib7 value at the current time step
 
-              !--- Verify that the internal counter (n7) is still in sync
-              if ( n7 .ne. var%nib7 ) then
-                write(6,*)"flush_var: Inconsistent ibuf7 counter n7 = ",n7
-                write(6,*)" expecting ",var%nib7
-                call flush(6)
-                call abort
-              endif
+          !    !--- Verify that the internal counter (n7) is still in sync
+          !    if ( n7 .ne. var%nib7 ) then
+          !      write(6,*)"flush_var: Inconsistent ibuf7 counter n7 = ",n7
+          !      write(6,*)" expecting ",var%nib7
+          !      call flush(6)
+          !      call abort
+          !    endif
 
-              if ( verbose.gt.10 ) then
-                write(6,*)'write to netcdf file: '
-                call flush(6)
-              endif
+          !    if ( verbose.gt.10 ) then
+          !      write(6,*)'write to netcdf file: '
+          !      call flush(6)
+          !    endif
 
-              !--- Assign this last level to the field4d array and
-              !--- then write the full field for the current time step
-              field4d(:,:,nz,n7) = field2d(:,:)
+          !    !--- Assign this last level to the field4d array and
+          !    !--- then write the full field for the current time step
+          !    field4d(:,:,nz,n7) = field2d(:,:)
 
-              if (verbose.gt.10) then
-                write(6,*)'shape(field4d) = ',shape(field4d)
-                call flush(6)
-              endif
+          !    if (verbose.gt.10) then
+          !      write(6,*)'shape(field4d) = ',shape(field4d)
+          !      call flush(6)
+          !    endif
 
-              if (var%ndims .eq. 4) then
-                !--- Write a 4D field
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = field4d,                  &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = field4d,                  &
-                      ntimes_passed = 0_4  )
-                endif
+          !    if (var%ndims .eq. 4) then
+          !      !--- Write a 4D field
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = field4d,                  &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = field4d,                  &
+          !            ntimes_passed = 0_4  )
+          !      endif
 
-              else if (var%ndims .eq.3) then
-                !--- Write a 3D field
-                if ( allocated(wrk3d) ) deallocate(wrk3d)
-                allocate( wrk3d(ny,nz,n7) )
-                wrk3d(:,:,:) = field4d(1,:,:,:)
+          !    else if (var%ndims .eq.3) then
+          !      !--- Write a 3D field
+          !      if ( allocated(wrk3d) ) deallocate(wrk3d)
+          !      allocate( wrk3d(ny,nz,n7) )
+          !      wrk3d(:,:,:) = field4d(1,:,:,:)
 
-                if (verbose.gt.10) then
-                  write(6,*)'shape(wrk3d) = ',shape(wrk3d)
-                  call flush(6)
-                endif
+          !      if (verbose.gt.10) then
+          !        write(6,*)'shape(wrk3d) = ',shape(wrk3d)
+          !        call flush(6)
+          !      endif
 
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk3d,                    &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk3d,                    &
-                      ntimes_passed = 0_4  )
-                endif
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk3d,                    &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk3d,                    &
+          !            ntimes_passed = 0_4  )
+          !      endif
 
-                deallocate( wrk3d )
+          !      deallocate( wrk3d )
 
-              else if (var%ndims .eq.2) then
-                !--- Write a 2D field
-                if ( allocated(wrk2d) ) deallocate(wrk2d)
-                allocate( wrk2d(ny,n7) )
-                wrk2d(:,:) = field4d(1,:,1,:)
+          !    else if (var%ndims .eq.2) then
+          !      !--- Write a 2D field
+          !      if ( allocated(wrk2d) ) deallocate(wrk2d)
+          !      allocate( wrk2d(ny,n7) )
+          !      wrk2d(:,:) = field4d(1,:,1,:)
 
-                if (verbose.gt.10) then
-                  write(6,*)'shape(wrk2d) = ',shape(wrk2d)
-                  call flush(6)
-                endif
+          !      if (verbose.gt.10) then
+          !        write(6,*)'shape(wrk2d) = ',shape(wrk2d)
+          !        call flush(6)
+          !      endif
 
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk2d,                    &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk2d,                    &
-                      ntimes_passed = 0_4  )
-                endif
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk2d,                    &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk2d,                    &
+          !            ntimes_passed = 0_4  )
+          !      endif
 
-                deallocate( wrk2d )
+          !      deallocate( wrk2d )
 
-              endif
+          !    endif
 
-              if (err_cmor.ne.0) then
-                write(6,*)"flush_var: cmor_write 4D field error = ",err_cmor
-                call flush(6)
-                call abort
-              endif
+          !    if (err_cmor.ne.0) then
+          !      write(6,*)"flush_var: cmor_write 4D field error = ",err_cmor
+          !      call flush(6)
+          !      call abort
+          !    endif
 
-              !--- Reinitialize the 4d array for the next time step
-              if (add_fillvalue_attr) then
-                field4d(:,:,:,:) = fillvalue
-              else
-                field4d(:,:,:,:) = 0.0
-              endif
+          !    !--- Reinitialize the 4d array for the next time step
+          !    if (add_fillvalue_attr) then
+          !      field4d(:,:,:,:) = fillvalue
+          !    else
+          !      field4d(:,:,:,:) = 0.0
+          !    endif
 
-            else
-              !--- Copy the current 2D field into field4d
-              field4d(:,:,nz,n7) = field2d(:,:)
-            endif
+          !  else
+          !    !--- Copy the current 2D field into field4d
+          !    field4d(:,:,nz,n7) = field2d(:,:)
+          !  endif
 
-          else if (curr_nlev.gt.1) then
-            !--- This is a 3d field
-            if ( current%ibuf(4) .eq. curr_lev(curr_nlev) ) then
-              !--- This is the last level at the current time step
+          !else if (curr_nlev.gt.1) then
+          !  !--- This is a 3d field
+          !  if ( current%ibuf(4) .eq. curr_lev(curr_nlev) ) then
+          !    !--- This is the last level at the current time step
 
-              !--- Assign this last level to the field3d array and
-              !--- then write all levels for the current time step
-              field3d(:,:,nz) = field2d(:,:)
+          !    !--- Assign this last level to the field3d array and
+          !    !--- then write all levels for the current time step
+          !    field3d(:,:,nz) = field2d(:,:)
 
-              if (current%kind.eq."ZONL") then
-                !--- Write a 2D ZONL field using zonl2d as temporary space
-                !--- cmor_write will complain if this is not done
-                zonl2d(:,:) = field3d(1,:,:)
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = zonl2d,                   &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = zonl2d,                   &
-                      ntimes_passed = 0_4  )
-                endif
+          !    if (current%kind.eq."ZONL") then
+          !      !--- Write a 2D ZONL field using zonl2d as temporary space
+          !      !--- cmor_write will complain if this is not done
+          !      zonl2d(:,:) = field3d(1,:,:)
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = zonl2d,                   &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = zonl2d,                   &
+          !            ntimes_passed = 0_4  )
+          !      endif
 
-              else if (nx.eq.1 .and. ny.eq.1) then
-                !--- There is a single value for each ibuf4 value
-                !--- Dimensions of field3d are (# of sites, 1, lev)
-                !--- Pass a 1d array to cmor with dims (lev)
-                if ( allocated(wrk1d) ) deallocate(wrk1d)
-                allocate( wrk1d(nz) )
-                wrk1d(:) = field3d(1,1,:)
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk1d,                    &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk1d,                    &
-                      ntimes_passed = 0_4  )
-                endif
-                deallocate( wrk1d )
+          !    else if (nx.eq.1 .and. ny.eq.1) then
+          !      !--- There is a single value for each ibuf4 value
+          !      !--- Dimensions of field3d are (# of sites, 1, lev)
+          !      !--- Pass a 1d array to cmor with dims (lev)
+          !      if ( allocated(wrk1d) ) deallocate(wrk1d)
+          !      allocate( wrk1d(nz) )
+          !      wrk1d(:) = field3d(1,1,:)
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk1d,                    &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk1d,                    &
+          !            ntimes_passed = 0_4  )
+          !      endif
+          !      deallocate( wrk1d )
 
-              else if ( var%hgid .eq. 13 ) then
-                !--- This is a cfSites grid
-                !--- Dimensions of field3d are (# of sites, 1, lev)
-                !--- Pass a 2d array to cmor with dims (lev, # of sites)
-                if ( allocated(wrk2d) ) deallocate(wrk2d)
-                allocate( wrk2d(nz,nx) )
-                wrk2d(:,:) = transpose( field3d(:,1,:) )
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk2d,                    &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = wrk2d,                    &
-                      ntimes_passed = 0_4  )
-                endif
-                deallocate( wrk2d )
+          !    else if ( var%hgid .eq. 13 ) then
+          !      !--- This is a cfSites grid
+          !      !--- Dimensions of field3d are (# of sites, 1, lev)
+          !      !--- Pass a 2d array to cmor with dims (lev, # of sites)
+          !      if ( allocated(wrk2d) ) deallocate(wrk2d)
+          !      allocate( wrk2d(nz,nx) )
+          !      wrk2d(:,:) = transpose( field3d(:,1,:) )
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk2d,                    &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = wrk2d,                    &
+          !            ntimes_passed = 0_4  )
+          !      endif
+          !      deallocate( wrk2d )
 
-              else
-                !--- Write a 3D field
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = field3d,                  &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds  )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = vid_cmor,                 &
-                      data          = field3d,                  &
-                      ntimes_passed = 0_4  )
-                endif
+          !    else
+          !      !--- Write a 3D field
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = field3d,                  &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds  )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = vid_cmor,                 &
+          !            data          = field3d,                  &
+          !            ntimes_passed = 0_4  )
+          !      endif
 
-              endif
+          !    endif
 
-              if (err_cmor.ne.0) then
-                write(6,*)"flush_var: cmor_write 3D field error = ",err_cmor
-                call flush(6)
-                call abort
-              endif
+          !    if (err_cmor.ne.0) then
+          !      write(6,*)"flush_var: cmor_write 3D field error = ",err_cmor
+          !      call flush(6)
+          !      call abort
+          !    endif
 
-              !--- Reinitialize the 3d array for the next time step
-              if (add_fillvalue_attr) then
-                field3d(:,:,:) = fillvalue
-              else
-                field3d(:,:,:) = 0.0
-              endif
+          !    !--- Reinitialize the 3d array for the next time step
+          !    if (add_fillvalue_attr) then
+          !      field3d(:,:,:) = fillvalue
+          !    else
+          !      field3d(:,:,:) = 0.0
+          !    endif
 
-              if ( allocated(wrkps) ) then
-                !--- wrkps should contain the surface pressure at the current time
-                !--- Note that wrkps was actually allocated and assigned when the first level
-                !--- of this 3d array was read but at this point we have just finished reading
-                !--- the last level of the 3d array. However, wrkps should not have been
-                !--- modified between then and now. If this is ever done then the wrong surface
-                !--- pressure will be associated with the current 3d variable
+          !    if ( allocated(wrkps) ) then
+          !      !--- wrkps should contain the surface pressure at the current time
+          !      !--- Note that wrkps was actually allocated and assigned when the first level
+          !      !--- of this 3d array was read but at this point we have just finished reading
+          !      !--- the last level of the 3d array. However, wrkps should not have been
+          !      !--- modified between then and now. If this is ever done then the wrong surface
+          !      !--- pressure will be associated with the current 3d variable
 
-                !--- Write the surface pressure for the current time
-                if ( var%use_T ) then
-                  err_cmor = cmor_write(                        &
-                      var_id        = zfactor_ps_cmor,          &
-                      data          = wrkps,                    &
-                      ntimes_passed = 1_4,                      &
-                      time_vals     = (/ curr_time_value /),    &
-                      time_bnds     = time_bnds,                &
-                      store_with    = vid_cmor )
-                else
-                  err_cmor = cmor_write(                        &
-                      var_id        = zfactor_ps_cmor,          &
-                      data          = wrkps,                    &
-                      ntimes_passed = 0_4,                      &
-                      store_with    = vid_cmor )
-                endif
+          !      !--- Write the surface pressure for the current time
+          !      if ( var%use_T ) then
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = zfactor_ps_cmor,          &
+          !            data          = wrkps,                    &
+          !            ntimes_passed = 1_4,                      &
+          !            time_vals     = (/ curr_time_value /),    &
+          !            time_bnds     = time_bnds,                &
+          !            store_with    = vid_cmor )
+          !      else
+          !        err_cmor = cmor_write(                        &
+          !            var_id        = zfactor_ps_cmor,          &
+          !            data          = wrkps,                    &
+          !            ntimes_passed = 0_4,                      &
+          !            store_with    = vid_cmor )
+          !      endif
 
-                if (err_cmor.ne.0) then
-                  write(6,*)"flush_var: cmor_write surface pressure error = ",err_cmor
-                 call flush(6)
-                 call abort
-                endif
-              endif
+          !      if (err_cmor.ne.0) then
+          !        write(6,*)"flush_var: cmor_write surface pressure error = ",err_cmor
+          !       call flush(6)
+          !       call abort
+          !      endif
+          !    endif
 
-            else
-              !--- Simply copy the current 2D field into field3d
-              field3d(:,:,nz) = field2d(:,:)
-            endif
+          !  else
+          !    !--- Simply copy the current 2D field into field3d
+          !    field3d(:,:,nz) = field2d(:,:)
+          !  endif
 
-          else
-            !--- append a single time sample of data for a 1D or 2D field
-            if (nx.eq.1 .and. ny.eq.1) then
-              !--- Write the current 1d field, a single value
-              if ( var%use_T ) then
-                err_cmor = cmor_write(                        &
-                    var_id        = vid_cmor,                 &
-                    data          = (/ field2d(1,1) /),       &
-                    ntimes_passed = 1_4,                      &
-                    time_vals     = (/ curr_time_value /),    &
-                    time_bnds     = time_bnds  )
-              else
-                err_cmor = cmor_write(                        &
-                    var_id        = vid_cmor,                 &
-                    data          = (/ field2d(1,1) /),       &
-                    ntimes_passed = 0_4 )
-              endif
-            else if (current%kind.eq."ZONL") then
-              !--- Write a 1D ZONL field using zonl1d as temporary space
-              !--- cmor_write will complain if this is not done
-              if ( allocated(zonl1d) ) deallocate(zonl1d)
-              allocate( zonl1d(ny) )
-              zonl1d(1:ny) = field2d(1,1:ny)
-              if ( var%use_T ) then
-                err_cmor = cmor_write(                        &
-                    var_id        = vid_cmor,                 &
-                    data          = zonl1d,                   &
-                    ntimes_passed = 1_4,                      &
-                    time_vals     = (/ curr_time_value /),    &
-                    time_bnds     = time_bnds  )
-              else
-                err_cmor = cmor_write(                        &
-                    var_id        = vid_cmor,                 &
-                    data          = zonl1d,                   &
-                    ntimes_passed = 0_4 )
-              endif
-              deallocate( zonl1d )
-            else
-              !--- Write the current 2d field
-              if ( var%use_T ) then
-                err_cmor = cmor_write(                        &
-                    var_id        = vid_cmor,                 &
-                    data          = field2d,                  &
-                    ntimes_passed = 1_4,                      &
-                    time_vals     = (/ curr_time_value /),    &
-                    time_bnds     = time_bnds  )
-              else
-                err_cmor = cmor_write(                        &
-                    var_id        = vid_cmor,                 &
-                    data          = field2d,                  &
-                    ntimes_passed = 0_4 )
-              endif
-            endif
+          !else
+          !  !--- append a single time sample of data for a 1D or 2D field
+          !  if (nx.eq.1 .and. ny.eq.1) then
+          !    !--- Write the current 1d field, a single value
+          !    if ( var%use_T ) then
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = vid_cmor,                 &
+          !          data          = (/ field2d(1,1) /),       &
+          !          ntimes_passed = 1_4,                      &
+          !          time_vals     = (/ curr_time_value /),    &
+          !          time_bnds     = time_bnds  )
+          !    else
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = vid_cmor,                 &
+          !          data          = (/ field2d(1,1) /),       &
+          !          ntimes_passed = 0_4 )
+          !    endif
+          !  else if (current%kind.eq."ZONL") then
+          !    !--- Write a 1D ZONL field using zonl1d as temporary space
+          !    !--- cmor_write will complain if this is not done
+          !    if ( allocated(zonl1d) ) deallocate(zonl1d)
+          !    allocate( zonl1d(ny) )
+          !    zonl1d(1:ny) = field2d(1,1:ny)
+          !    if ( var%use_T ) then
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = vid_cmor,                 &
+          !          data          = zonl1d,                   &
+          !          ntimes_passed = 1_4,                      &
+          !          time_vals     = (/ curr_time_value /),    &
+          !          time_bnds     = time_bnds  )
+          !    else
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = vid_cmor,                 &
+          !          data          = zonl1d,                   &
+          !          ntimes_passed = 0_4 )
+          !    endif
+          !    deallocate( zonl1d )
+          !  else
+          !    !--- Write the current 2d field
+          !    if ( var%use_T ) then
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = vid_cmor,                 &
+          !          data          = field2d,                  &
+          !          ntimes_passed = 1_4,                      &
+          !          time_vals     = (/ curr_time_value /),    &
+          !          time_bnds     = time_bnds  )
+          !    else
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = vid_cmor,                 &
+          !          data          = field2d,                  &
+          !          ntimes_passed = 0_4 )
+          !    endif
+          !  endif
 
-            if (err_cmor.ne.0) then
-              write(6,*)"flush_var: cmor_write 2D field error = ",err_cmor
-              call flush(6)
-              call abort
-            endif
+          !  if (err_cmor.ne.0) then
+          !    write(6,*)"flush_var: cmor_write 2D field error = ",err_cmor
+          !    call flush(6)
+          !    call abort
+          !  endif
 
-            if ( var%use_Z .and. allocated(wrkps) ) then
-              !--- wrkps should contain the surface pressure at the current time
-              !--- Note that wrkps was actually allocated and assigned when the first level
-              !--- of this 3d array was read but at this point we have just finished reading
-              !--- the last level of the 3d array. However, wrkps should not have been
-              !--- modified between then and now. If this is ever done then the wrong surface
-              !--- pressure will be associated with the current 3d variable
+          !  if ( var%use_Z .and. allocated(wrkps) ) then
+          !    !--- wrkps should contain the surface pressure at the current time
+          !    !--- Note that wrkps was actually allocated and assigned when the first level
+          !    !--- of this 3d array was read but at this point we have just finished reading
+          !    !--- the last level of the 3d array. However, wrkps should not have been
+          !    !--- modified between then and now. If this is ever done then the wrong surface
+          !    !--- pressure will be associated with the current 3d variable
 
-              !--- Write the surface pressure for the current time
-              if ( var%use_T ) then
-                err_cmor = cmor_write(                        &
-                    var_id        = zfactor_ps_cmor,          &
-                    data          = wrkps,                    &
-                    ntimes_passed = 1_4,                      &
-                    time_vals     = (/ curr_time_value /),    &
-                    time_bnds     = time_bnds,                &
-                    store_with    = vid_cmor )
-              else
-                err_cmor = cmor_write(                        &
-                    var_id        = zfactor_ps_cmor,          &
-                    data          = wrkps,                    &
-                    ntimes_passed = 0_4,                      &
-                    store_with    = vid_cmor )
-              endif
+          !    !--- Write the surface pressure for the current time
+          !    if ( var%use_T ) then
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = zfactor_ps_cmor,          &
+          !          data          = wrkps,                    &
+          !          ntimes_passed = 1_4,                      &
+          !          time_vals     = (/ curr_time_value /),    &
+          !          time_bnds     = time_bnds,                &
+          !          store_with    = vid_cmor )
+          !    else
+          !      err_cmor = cmor_write(                        &
+          !          var_id        = zfactor_ps_cmor,          &
+          !          data          = wrkps,                    &
+          !          ntimes_passed = 0_4,                      &
+          !          store_with    = vid_cmor )
+          !    endif
 
-              if (err_cmor.ne.0) then
-                write(6,*)"flush_var: cmor_write surface pressure error = ",err_cmor
-               call flush(6)
-               call abort
-              endif
-            endif
+          !    if (err_cmor.ne.0) then
+          !      write(6,*)"flush_var: cmor_write surface pressure error = ",err_cmor
+          !     call flush(6)
+          !     call abort
+          !    endif
+          !  endif
 
-          endif
+          !endif
 
-          if (use_timers) call timer_cpu('stop', idx=2, tag='cmor')
+          !if (use_timers) call timer_cpu('stop', idx=2, tag='cmor')
 
         else
           !--- Write to the netcdf file using nc_write_field defined above

@@ -17,7 +17,7 @@ program nccrip_main
   use file_subs, only : fin, nfin
   use crec_subs, only : print_cvar_t
   use time_subs, only : time_in_secs
-  use cmor_users_functions, only : cmor_close
+  !use cmor_users_functions, only : cmor_close
 
   !--- use netcdf
 
@@ -64,43 +64,43 @@ program nccrip_main
     call read_time_series()
 
     if (use_cmor) then
-      !--- A single file was read and the cmor variable id was put
-      !--- in var%vids(7) of the first variable in var_list
-      if (nvar .ne.1) then
-        write(6,'(a,i6)') &
-          'nccrip_main: Reading time series and writing netcdf using CMOR but nvar = ',nvar
-        write(6,'(a,i6)') '             Expecting nvar = 1'
-        call abort
-      endif
-      vid_cmor = var_list(1)%vids(7)
+      !!--- A single file was read and the cmor variable id was put
+      !!--- in var%vids(7) of the first variable in var_list
+      !if (nvar .ne.1) then
+      !  write(6,'(a,i6)') &
+      !    'nccrip_main: Reading time series and writing netcdf using CMOR but nvar = ',nvar
+      !  write(6,'(a,i6)') '             Expecting nvar = 1'
+      !  call abort
+      !endif
+      !vid_cmor = var_list(1)%vids(7)
 
-      !--- Call cmor_close once to get the name of the file that was created
-      ret = cmor_close(var_id=vid_cmor, file_name=strng)
-      if (ret.ne.0) then
-        write(6,'(a,i6)')"nccrip_main: error from cmor_close = ",ret
-        call abort
-      endif
+      !!--- Call cmor_close once to get the name of the file that was created
+      !ret = cmor_close(var_id=vid_cmor, file_name=strng)
+      !if (ret.ne.0) then
+      !  write(6,'(a,i6)')"nccrip_main: error from cmor_close = ",ret
+      !  call abort
+      !endif
 
-      !--- Call cmor_close a second time with no args to actually close the file
-      ret = cmor_close()
-      if (ret.ne.0) then
-        write(6,'(a,i6)')"nccrip_main: error from cmor_close = ",ret
-        call abort
-      endif
+      !!--- Call cmor_close a second time with no args to actually close the file
+      !ret = cmor_close()
+      !if (ret.ne.0) then
+      !  write(6,'(a,i6)')"nccrip_main: error from cmor_close = ",ret
+      !  call abort
+      !endif
 
-      !--- Replace any trailing nulls with spaces in the file name strng
-      !--- and write this file name to stdout
-      do idx1=len(strng),1,-1
-        if (strng(idx1:idx1).eq.' '  .or. strng(idx1:idx1).eq.char(0)) then
-          strng(idx1:idx1)=' '
-        else
-          exit
-        endif
-      enddo
-      write(6,'(2a)')'Created netcdf file ',trim(strng)
+      !!--- Replace any trailing nulls with spaces in the file name strng
+      !!--- and write this file name to stdout
+      !do idx1=len(strng),1,-1
+      !  if (strng(idx1:idx1).eq.' '  .or. strng(idx1:idx1).eq.char(0)) then
+      !    strng(idx1:idx1)=' '
+      !  else
+      !    exit
+      !  endif
+      !enddo
+      !write(6,'(2a)')'Created netcdf file ',trim(strng)
 
-      !--- Stop here when cmor was used to write the netcdf file
-      stop
+      !!--- Stop here when cmor was used to write the netcdf file
+      !stop
 
     endif
 
