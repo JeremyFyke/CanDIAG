@@ -185,7 +185,7 @@ NCCRIP_SOURCE=$(filter-out $(NCCRIP_DIR)/nccrip_main.F90, $(wildcard $(NCCRIP_DI
 NCCRIP_OBJECTS=$(subst $(NCCRIP_DIR), $(LIB64_DIR), $(patsubst %.f, %.o, $(patsubst %.F, %.o, $(patsubst %.f90, %.o, $(patsubst %.F90, %.o, $(NCCRIP_SOURCE))))))
 
 # group flags for NCCRIP
-NCCRIP_FFLAGS=$(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) $(INCLUDEFLAGS_USR) $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
+NCCRIP_FFLAGS=$(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) $(INCLUDEFLAGS_USR)
 
 # we define generic rules for source files within the nccrip directory that don't have explicit dependencies
 # 	Note that these shouldn't clash with the generic rules for the main CanDIAG libraries, as these are more specific
@@ -228,7 +228,7 @@ $(LIB64_DIR)/nccrip_cmdline.o: $(NCCRIP_DIR)/nccrip_cmdline.F90 $(LIB64_DIR)/ncc
 
 # nccrip executable
 nccrip: $(NCCRIP_OBJECTS) $(LIB64_DIR)/libcandiag.a $(NCCRIP_DIR)/nccrip_main.F90 
-	$(FC) $(NCCRIP_FFLAGS) -o $(BIN_DIR)/$@ $^
+	$(FC) $(NCCRIP_FFLAGS) -o $(BIN_DIR)/$@ $^ $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~
 # Define Target Groupings
