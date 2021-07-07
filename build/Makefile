@@ -184,48 +184,51 @@ NCCRIP_DIR=../nccrip
 NCCRIP_SOURCE=$(filter-out $(NCCRIP_DIR)/nccrip_main.F90, $(wildcard $(NCCRIP_DIR)/*.f $(NCCRIP_DIR)/*.F $(NCCRIP_DIR)/*.f90 $(NCCRIP_DIR)/*.F90))
 NCCRIP_OBJECTS=$(subst $(NCCRIP_DIR), $(LIB64_DIR), $(patsubst %.f, %.o, $(patsubst %.F, %.o, $(patsubst %.f90, %.o, $(patsubst %.F90, %.o, $(NCCRIP_SOURCE))))))
 
+# group flags for NCCRIP
+NCCRIP_FFLAGS=$(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) $(INCLUDEFLAGS_USR) $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
+
 # we define generic rules for source files within the nccrip directory that don't have explicit dependencies
 # 	Note that these shouldn't clash with the generic rules for the main CanDIAG libraries, as these are more specific
 $(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.f
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.f90
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.F
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.F90
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 
 # we define explicit rules for targets with explicit dependencies
 $(LIB64_DIR)/var_meta_data.o: $(NCCRIP_DIR)/var_meta_data.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/strings.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/derived_vars.o: $(NCCRIP_DIR)/derived_vars.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/var_meta_data.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/ccc_io.o: $(NCCRIP_DIR)/ccc_io.F90 $(LIB64_DIR)/iocom.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/file_subs.o: $(NCCRIP_DIR)/file_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/strings.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/time_subs.o: $(NCCRIP_DIR)/time_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/strings.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/crec_subs.o: $(NCCRIP_DIR)/crec_subs.F90 $(LIB64_DIR)/time_subs.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/ccc_subs.o: $(NCCRIP_DIR)/ccc_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/crec_data.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/grid_info.o: $(NCCRIP_DIR)/grid_info.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/strings.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/nc_subs.o: $(NCCRIP_DIR)/nc_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/var_meta_data.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/grid_info.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/crec_data.o: $(NCCRIP_DIR)/crec_data.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/ccc_io.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/proc_file.o: $(NCCRIP_DIR)/proc_file.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/crec_data.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/nc_subs.o $(LIB64_DIR)/file_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/derived_vars.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/ccc_time_series.o: $(NCCRIP_DIR)/ccc_time_series.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/file_subs.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/nc_subs.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/crec_data.o $(LIB64_DIR)/iocom.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 $(LIB64_DIR)/nccrip_cmdline.o: $(NCCRIP_DIR)/nccrip_cmdline.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/var_meta_data.o $(LIB64_DIR)/derived_vars.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/file_subs.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/grid_info.o
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -c $< -o $@
+	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 
 # nccrip executable
 nccrip: $(NCCRIP_OBJECTS) $(LIB64_DIR)/libcandiag.a $(NCCRIP_DIR)/nccrip_main.F90 
-	$(FC) $(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) -o $(BIN_DIR)/$@ $^
+	$(FC) $(NCCRIP_FFLAGS) -o $(BIN_DIR)/$@ $^
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~
 # Define Target Groupings
