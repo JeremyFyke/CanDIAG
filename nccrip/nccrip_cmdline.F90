@@ -2120,7 +2120,7 @@ SUBROUTINE nccrip_cmdline
     if (mode.eq.0) nlines_out = nlines
 
     do k=1,nlines_out
-      write(6,*)trim(lines(k))
+      write(6,"(160A)")trim(lines(k))
     enddo
     if (mode.eq.0) then
       stop
