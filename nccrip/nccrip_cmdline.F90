@@ -46,9 +46,10 @@ SUBROUTINE nccrip_cmdline
     call usage(-1)
   endif
 
+  ! FOR PORTABILITY REASONS, THIS FUNCTIONALITY IS REMOVED
   !--- This flags reading a meta data file from a known location,
   !--- currently $CCRNSRC/ccc2nc_dir/lib/DEFAULT_meta_data
-  use_default_meta_data = .true.
+  !use_default_meta_data = .true.
 
   if (nargs.gt.0) then
     allocate ( clargs(nargs) )
@@ -68,11 +69,11 @@ SUBROUTINE nccrip_cmdline
       else if (len_trim(clargs(i)).eq.2 .and. clargs(i)(1:2).eq.'-v') then
         !--- Set verbosity level to 1
         verbose=1
-      else if (len_trim(clargs(i)).eq.16 .and. clargs(i)(1:16).eq.'-no_default_meta') then
-        !--- Do not read a default set of meta data from a known location
-        !--- This is normally done but in some circumstances (e.g. when the file is missing)
-        !--- it is nessecary to avoid reading this file
-        use_default_meta_data = .false.
+      !else if (len_trim(clargs(i)).eq.16 .and. clargs(i)(1:16).eq.'-no_default_meta') then
+      !  !--- Do not read a default set of meta data from a known location
+      !  !--- This is normally done but in some circumstances (e.g. when the file is missing)
+      !  !--- it is nessecary to avoid reading this file
+      !  use_default_meta_data = .false.
       else if (len_trim(clargs(i)).eq.3 .and. clargs(i)(1:3).eq.'-ts') then
         !--- Indicate that all input files are CCCma time series
         !--- cccma_time_series_in needs to be set here so that it may be used before
@@ -333,34 +334,35 @@ SUBROUTINE nccrip_cmdline
       endif
     endif
 
+    ! FOR PORTABILITY REASONS - REMOVED
     !--- Add system wide meta data (from a known location) to the internal meta data array
     !--- This meta data will be merged with any existing internal meta data and where
     !--- there are conflicts the internal data will take presidence
-    if (use_default_meta_data) then
-      !--- Look for a file named "DEFAULT_meta_data" in a subdir of CCRNSRC
-      ccrnsrc = " "
-      call getenv('CCRNSRC', ccrnsrc)
-      if (len_trim(ccrnsrc).le.0) then
-        write(6,'(2a)')'nccrip: Attempting to read meta data from file ', &
-          'DEFAULT_meta_data which lives in'
-        write(6,'(2a)')'        CCRNSRC but CCRNSRC is not defined in this environment.'
-        write(6,'(2a)')'        Use "-no_default_meta" on the command line ', &
-          'to avoid reading this file.'
-        call abort
-      endif
-      strng = " "
-      strng = trim(adjustl(ccrnsrc))//"/ccc2nc_dir/lib/DEFAULT_meta_data"
+    !if (use_default_meta_data) then
+    !  !--- Look for a file named "DEFAULT_meta_data" in a subdir of CCRNSRC
+    !  ccrnsrc = " "
+    !  call getenv('CCRNSRC', ccrnsrc)
+    !  if (len_trim(ccrnsrc).le.0) then
+    !    write(6,'(2a)')'nccrip: Attempting to read meta data from file ', &
+    !      'DEFAULT_meta_data which lives in'
+    !    write(6,'(2a)')'        CCRNSRC but CCRNSRC is not defined in this environment.'
+    !    write(6,'(2a)')'        Use "-no_default_meta" on the command line ', &
+    !      'to avoid reading this file.'
+    !    call abort
+    !  endif
+    !  strng = " "
+    !  strng = trim(adjustl(ccrnsrc))//"/ccc2nc_dir/lib/DEFAULT_meta_data"
 
-      !--- Read this file if it exists, silently ignore if it does not exist
-      inquire(file=trim(strng),exist=exists)
-      if (exists) then
-        !--- Read user defined meta data from a file
-        call read_meta_data(trim(strng), dispose=0)
-        if (verbose.gt.10) then
-          write(6,'(2a)')'Read default meta data from ',trim(strng)
-        endif
-      endif
-    endif
+    !  !--- Read this file if it exists, silently ignore if it does not exist
+    !  inquire(file=trim(strng),exist=exists)
+    !  if (exists) then
+    !    !--- Read user defined meta data from a file
+    !    call read_meta_data(trim(strng), dispose=0)
+    !    if (verbose.gt.10) then
+    !      write(6,'(2a)')'Read default meta data from ',trim(strng)
+    !    endif
+    !  endif
+    !endif
 
     idx1=0
     PROCESS_CMDL: do while (idx1.lt.nargs)
@@ -395,6 +397,7 @@ SUBROUTINE nccrip_cmdline
           !--- with_inv0 = F means records with ibuf2 = 0 are part of this fields time series
           with_inv0 = .false.
 
+        ! FOR PORTABILITY REASONS CMOR FUNCTIONALITY IS REMOVED, SO THIS DOES NOTHING
         else if (len_trim(clarg).eq.5 .and. clarg(1:5).eq.'-cmor') then
           !--- Indicate that cmor should be used to create/write netcdf files
           use_cmor = .true.
@@ -660,9 +663,9 @@ SUBROUTINE nccrip_cmdline
           !--- verbose was set above
           if (.false.) verbose=1
 
-        else if (len_trim(clarg).eq.16 .and. clarg(1:16).eq.'-no_default_meta') then
-          !--- use_default_meta_data was set above
-          if (.false.) use_default_meta_data = .false.
+        !else if (len_trim(clarg).eq.16 .and. clarg(1:16).eq.'-no_default_meta') then
+        !  !--- use_default_meta_data was set above
+        !  if (.false.) use_default_meta_data = .false.
 
         else if (len_trim(clarg).eq.3 .and. clarg(1:3).eq.'-ts') then
           !--- cccma_time_series_in was set above
@@ -1709,8 +1712,8 @@ SUBROUTINE nccrip_cmdline
     nlines=nlines+1
     lines(nlines) = '                       but there are no time invariant records when time_offset is used'
     nlines=nlines+1
-    lines(nlines) = '  -no_default_meta  ...Do not read default meta data'
-    nlines=nlines+1
+    !lines(nlines) = '  -no_default_meta  ...Do not read default meta data'
+    !nlines=nlines+1
     lines(nlines) = '  -no_date_range    ...Do not include a date range in the output netcdf file names'
     nlines=nlines+1
     lines(nlines) = '  -ts               ...The input file is a time series file containing a single variable'
