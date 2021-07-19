@@ -126,10 +126,10 @@ run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
 tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
 
 months_run=${months_run:-1}
-nruns=`expr \( $months - 1 \) / $months_run + 1`
+number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
 months_sofar=$months_run
 
-for month_counter in `seq $nruns -1 1` ; do
+for month_counter in $(seq $number_of_internal_chunks -1 1) ; do
 
   previous_year=$crnt_year
   previous_month=$crnt_monthd
