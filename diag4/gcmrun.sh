@@ -1,22 +1,29 @@
 #!/bin/bash
+
+# Get useful CanESM shell functions
+source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
+
 # ---------------------------------- Perform code checks
 
-event_year=`echo $year | awk '{printf "%04d",$1}'`
-event_mon=`echo $mon | awk '{printf "%02d",$1}'`
-[ $production -eq 1 ] && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+event_year=$(echo $year | awk '{printf "%04d",$1}')
+event_mon=$(echo $mon | awk '{printf "%02d",$1}')
+(( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
 strict_check $flgs $runid model-run-${event_year}m${event_mon}
 
 #----------------------------------- Setup needed variables.
 
 pakrs=${pakrs:='pakrs2'}
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
-# Possibly, setup to use "float1" executables...
-if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
+XCPRFX='aprun -n 1 -cc none '       # SYSTEM SPECIFIC - this should be defined in platform config files
+if [[ $float1 == on ]] ; then       # decide if we need to use 'float1' version of CanDIAG utilities (32bit)
+    FLTEXTNSN='_float1'
+else
+    FLTEXTNSN=' '
+fi
 
 #  --------------------------------- Create initial conditions files
 #                                    conditional on proper setting of
 #                                    start/model/initsp env. variables.
-if [ "$initsp" = "on" ] ; then
+if [[ $initsp == on ]] ; then
 . gcminit.cdk
 fi
 
@@ -25,17 +32,10 @@ cp $CCRNSRC/executables/mc_${runid}_ab GCM
 
 access PAR ${start}par nocp=off
 
-# The new physical namelist
-access PHYS_PARM ${start}PHYS_PARM nocp=off
-
-# The main model configuration namelist
-access modl0.dat modl.dat_${runid} nocp=off
-
-# The inline diagnostics namelist
-access INLINE_DIAG_NL ${start}INLINE_DIAG_NL nocp=off
+# get namelist files for this run
+cp $WRK_DIR/config/namelists/* .
 
 #  --------------------------------- Access restart files
-
 access OLDRS ${start}rs_nmf na
 if [ ! -s OLDRS ] ; then
   #  ------------------------------- unpack, if needed
@@ -50,17 +50,6 @@ if [ ! -s OLDTS ] ; then
   if [ -s TS ] ; then
     $XCPRFX unpakrs${FLTEXTNSN} TS OLDTS
   fi
-fi
-
-if [ -n "$RF_SCENARIO" ] ; then
-  # write radiative forcing run time parameters to a file
-  cat > RF_RTP <<endcat
-    &rf_rtp
-    rf_scenario = "$RF_SCENARIO"
-    trop_idx = ${trop_idx:=-1}
-    start_year_r = ${start_year_r:=1850}
-    /
-endcat
 fi
 
 #  ----------------------------------- Access multi-year boundary condition
@@ -110,34 +99,34 @@ fi
 
 #  ----------------------------------- AGCM nudging
 
-if [ "$relax" = on ] ; then
+if [[ $relax == on ]] ; then
   . agcm_nudging.cdk
 fi # $relax = on
 
 #  ----------------------------------- Setup to run in parallel mode.
 
-. gcm_parallel_setup.sh
+source gcm_parallel_setup.sh
 
 #  ----------------------------------- Loop over number of months.
 
-crnt_year=`echo $year | awk '{printf "%04d",$1}'`
-crnt_monthd=`echo $mon | awk '{printf "%02d",$1}'`
-run_prfx=`echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p'`
-tail_suffix=`echo ${model} | sed -n -e 's/^.*_$/_/p'`
+crnt_year=$(echo $year | awk '{printf "%04d",$1}')  # YYYY
+crnt_monthd=$(echo $mon | awk '{printf "%02d",$1}') # MM
+run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
+tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
 
 months_run=${months_run:-1}
 number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
 months_sofar=$months_run
 
-for month_counter in $(seq $number_of_internal_chunks -1 1) ; do
+for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
 
   previous_year=$crnt_year
   previous_month=$crnt_monthd
   current_year=$crnt_year
-  current_month=`echo $crnt_monthd $months_run | awk '{printf "%02d",$1+$2-1}'`
-  if [ $current_month -gt 12 ] ; then
-    current_month=`echo $current_month | awk '{printf "%02d",$1-12}'`
-    current_year=`echo $current_year | awk '{printf "%04d",$1+1}'`
+  current_month=$(echo $crnt_monthd $months_run | awk '{printf "%02d",$1+$2-1}')
+  if (( current_month > 12 )) ; then
+    current_month=$(echo $current_month | awk '{printf "%02d",$1-12}')
+    current_year=$(echo $current_year | awk '{printf "%04d",$1+1}')
   fi
   echo current_year=$current_year current_month=$current_month
 
@@ -147,47 +136,43 @@ for month_counter in $(seq $number_of_internal_chunks -1 1) ; do
   echo model=$model
   echo model_rs=$model_rs
 
-  # replace kfinal value in model parameter file modl0.dat
-  rm -f modl.dat
-  kfinal=`echo $kfinal| awk '{printf"%010d",$1}'`
-  echo "kfinal=$kfinal"
-  sed -e "s/\$kfinal/$kfinal/" modl0.dat > modl.dat
+  # output modl.dat for debugging purposes
   cat modl.dat
 
   #  ----------------------------------- CanCPL setup
 
-  if [ "$use_cancpl" = "on" ]; then
-    . $CCRNSRC/CanESM/CanCPL/lib/cpl_prelude
+  if [[ $use_cancpl == on ]]; then
+    . ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_prelude
   fi
 
   #  ----------------------------------- NEMO setup
 
-  if [ "$use_nemo" = "on" ]; then
-    . $CCRNSRC/CanESM/CanNEMO/lib/nemo_prelude
+  if [[ $use_nemo == on ]]; then
+    . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
   fi
 
   #  ------------------------------- Run the model.
-  [ -n "$oeList" ] && touch $oeList && chmod a+r $oeList || :
+  # first create output files for each process
+  if [[ -n "$oe_file_list" ]]; then
+    touch $oe_file_list
+    chmod a+r $oe_file_list
+  fi
   cat prunsc
   ./prunsc && model_status=$? || model_status=$?
   echo model_status=$model_status
 
-  #  ------------------------------- Collect output
+  #  ------------------------------- print output
   #
-  oelist=`echo oe0*`
-  if [ "$oelist" != 'oe0*' ] ; then
-    for oefil in $oelist ; do
-      cat $oefil | sed -e "s/^/$oefil - /"
-    done
-    if [ "$debug" != "on" ] ; then
-      rm $oelist
-    fi
+  for oe_file in $oe_file_list ; do
+    cat $oe_file | sed -e "s/^/$oe_file - /"
+  done
+  if [[ $debug != on ]] ; then
+    rm $oe_file_list
   fi
 
   #  ------------------------------- Exit if model is aborted.
-
-  if [ $model_status -ne 0 ] ; then
-    exit 1
+  if (( model_status != 0 )) ; then
+    bail "Model exited with non-zero exit status!"
   fi
 
   #  ------------------------------- Save model files
@@ -200,7 +185,7 @@ for month_counter in $(seq $number_of_internal_chunks -1 1) ; do
   mv NEWRS OLDRS
   save OLDRS ${model_rs}rs_nmf
 
-  if [ -s NEWTS ] ; then
+  if [[ -s NEWTS ]] ; then
     release  OLDTS
     mv NEWTS OLDTS
     save OLDTS ${model_rs}ts_nmf
@@ -216,47 +201,38 @@ for month_counter in $(seq $number_of_internal_chunks -1 1) ; do
   save    PARSAVE ${model_rs}par
   release PARSAVE
 
-  cp      PHYS_PARM PHYS_PARM_SAVE
-  save    PHYS_PARM_SAVE ${model_rs}phys_parm
-  release PHYS_PARM_SAVE
-
-  cp      INLINE_DIAG_NL INLINE_DIAG_NL_SAVE
-  save    INLINE_DIAG_NL_SAVE ${model_rs}inline_diag_nl
-  release INLINE_DIAG_NL_SAVE
-
   #  ----------------------------------- CanCPL postlude
 
-  if [ "$use_cancpl" = "on" ]; then
-    . $CCRNSRC/CanESM/CanCPL/lib/cpl_postlude
+  if [[ $use_cancpl == on ]]; then
+    . ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_postlude
   fi
 
   #  ----------------------------------- CanNEMO postlude
 
-  if [ "$use_nemo" = "on" ]; then
-    . $CCRNSRC/CanESM/CanNEMO/lib/nemo_postlude
+  if [[ $use_nemo == on ]]; then
+    . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_postlude
   fi
 
   # setup for next month and adjust if necessary the "year" field:
-
-  if [ $month_counter -gt 1 ] ; then
-    crnt_monthd=`expr $crnt_monthd + $months_run`
-    if [ "$crnt_monthd" -gt 12 ] ; then
-      crnt_monthd=`expr $crnt_monthd - 12`
-      crnt_year=`expr $crnt_year + 1`
+  if (( chunk_counter > 1 )) ; then     # if this _isnt_ the last chunk
+    crnt_monthd=$(( crnt_monthd + months_run ))
+    if (( crnt_monthd > 12 )) ; then
+      crnt_monthd=$(( crnt_monthd - 12 ))
+      crnt_year=$(( crnt_year + 1 ))
     fi
-    crnt_monthd=` printf '%02d' $crnt_monthd`
-    crnt_year=` printf "%04d" $crnt_year`
+    crnt_monthd=$(printf '%02d' $crnt_monthd)
+    crnt_year=$(printf "%04d" $crnt_year)
 
     # adjust kfinal value for the next period. Do not exceed $months in total
-    months_sofar=`expr $months_sofar + $months_run`
+    months_sofar=$(( months_sofar + months_run ))
     echo months_sofar=$months_sofar
-    if [ $months_sofar -le $months ] ; then
-      crnt_monthe=`expr $crnt_monthd + $months_run`
+    if (( months_sofar <= months )) ; then
+      crnt_monthe=$(( crnt_monthd + months_run))
       echo crnt_monthe=$crnt_monthe
     else
-      crnt_monthe=`expr $crnt_monthd + $months_sofar - $months`
+      crnt_monthe=$(( crnt_monthd + months_sofar - months ))
       echo crnt_monthe=$crnt_monthe
-      crnt_monthe=`expr $mon + $months`
+      crnt_monthe=$(( mon + months ))
       echo crnt_monthe=$crnt_monthe
     fi
     cday1=`echo "0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730" | cut -f$crnt_monthd -d' '`
