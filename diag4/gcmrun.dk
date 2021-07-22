@@ -4,7 +4,7 @@ jobname=gcmrun ; time=$gcmtime ; memory=$gcmmem ; noxaprun=on
 
 cat > Execute_Script <<'end_of_script'
 
-source ${CCRNSRC}/CanDIAG/diag4/gcmrun.sh
+source ${CCRNSRC}/CanESM/CanDIAG/diag4/gcmrun.sh
 
 end_of_script
 

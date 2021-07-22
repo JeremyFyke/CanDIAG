@@ -32,8 +32,14 @@ cp $CCRNSRC/executables/mc_${runid}_ab GCM
 
 access PAR ${start}par nocp=off
 
-# get namelist files for this run
-cp $WRK_DIR/config/namelists/* .
+# get namelist files for this run - we can likely think of a better way to retrieve namelists
+#   - we could group namelists under config/namelists in separate sub-dirs for each component
+#     or adopt a naming convention. 
+#   - config-canesm already only pulls the namelists that this run needs, so we don't need
+#     to do additional configuration checks here (in theory)
+for f in modl.dat INLINE_DIAG_NL PHYS_PARM RF_RTP; do
+    cp ${WRK_DIR}/config/namelists/${f}
+done
 
 #  --------------------------------- Access restart files
 access OLDRS ${start}rs_nmf na
@@ -107,36 +113,39 @@ fi # $relax = on
 
 source gcm_parallel_setup.sh
 
-#  ----------------------------------- Loop over number of months.
+#  ----------------------------------- Determine job stop date and initial chunk dates
+chunk_start_year=$(echo $year | awk '{printf "%04d",$1}')
+chunk_start_month=$(echo $mon | awk '{printf "%02d",$1}')
+chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months_run )
+job_stop_date=$( calc_chunk_stop-date ${chunk_start_year}-${chunk_start_month}-01 $months )
 
-crnt_year=$(echo $year | awk '{printf "%04d",$1}')  # YYYY
-crnt_monthd=$(echo $mon | awk '{printf "%02d",$1}') # MM
-run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
-tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
+# split resulting YYYY-MM-DD strings
+chunk_stop_date_array=( ${chunk_stop_date//-/ } )
+chunk_stop_year=${chunk_stop_date_array[0]}
+chunk_stop_month=${chunk_stop_date_array[1]}
+job_stop_date_array=( ${job_stop_date//-/ } )
+job_stop_year=${job_stop_date_array[0]}
+job_stop_month=${job_stop_date_array[1]}
 
+#  ----------------------------------- Loop over month chunks (within the job)
 months_run=${months_run:-1}
 number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
 months_sofar=$months_run
 
+run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
+tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
 
-  previous_year=$crnt_year
-  previous_month=$crnt_monthd
-  current_year=$crnt_year
-  current_month=$(echo $crnt_monthd $months_run | awk '{printf "%02d",$1+$2-1}')
-  if (( current_month > 12 )) ; then
-    current_month=$(echo $current_month | awk '{printf "%02d",$1-12}')
-    current_year=$(echo $current_year | awk '{printf "%04d",$1+1}')
-  fi
-  echo current_year=$current_year current_month=$current_month
+  echo chunk_start_year=$chunk_start_year chunk_start_month=$chunk_start_month
+  echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
 
   # model/restart names
-  model="${run_prfx}${crnt_year}_m${crnt_monthd}${tail_suffix}"
-  model_rs="${run_prfx}${current_year}_m${current_month}${tail_suffix}"
+  model="${run_prfx}${chunk_start_year}_m${chunk_start_month}${tail_suffix}"
+  model_rs="${run_prfx}${chunk_stop_year}_m${chunk_stop_month}${tail_suffix}"
   echo model=$model
   echo model_rs=$model_rs
 
-  # output modl.dat for debugging purposes
+  # output modl.dat for logging purposes
   cat modl.dat
 
   #  ----------------------------------- CanCPL setup
@@ -213,39 +222,48 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
     . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_postlude
   fi
 
-  # setup for next month and adjust if necessary the "year" field:
-  if (( chunk_counter > 1 )) ; then     # if this _isnt_ the last chunk
-    crnt_monthd=$(( crnt_monthd + months_run ))
-    if (( crnt_monthd > 12 )) ; then
-      crnt_monthd=$(( crnt_monthd - 12 ))
-      crnt_year=$(( crnt_year + 1 ))
-    fi
-    crnt_monthd=$(printf '%02d' $crnt_monthd)
-    crnt_year=$(printf "%04d" $crnt_year)
+  # ------------------------------------ Determine start/stop times for next chunk
+  months_sofar=$(( months_sofar + months_run ))
 
-    # adjust kfinal value for the next period. Do not exceed $months in total
-    months_sofar=$(( months_sofar + months_run ))
-    echo months_sofar=$months_sofar
-    if (( months_sofar <= months )) ; then
-      crnt_monthe=$(( crnt_monthd + months_run))
-      echo crnt_monthe=$crnt_monthe
-    else
-      crnt_monthe=$(( crnt_monthd + months_sofar - months ))
-      echo crnt_monthe=$crnt_monthe
-      crnt_monthe=$(( mon + months ))
-      echo crnt_monthe=$crnt_monthe
-    fi
-    cday1=`echo "0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730" | cut -f$crnt_monthd -d' '`
-    cday2=`echo "0 31 59 90 120 151 181 212 243 273 304 334 365 396 424 455 485 516 546 577 608 638 669 699 730" | cut -f$crnt_monthe -d' '`
-    echo cday1=$cday1
-    echo cday2=$cday2
-    ndays_run=`expr $cday2 - $cday1`
-    echo ndays_run=$ndays_run
-    kfinal=`echo $kfinal $ndays_run $delt | awk '{printf "%10d",$1+$2*86400/$3}'`
-    echo kfinal=$kfinal
+  # adjust start time to beginning of the next month
+  if (( chunk_stop_month < 12 )); then
+      chunk_start_year=$chunk_stop_year
+      chunk_start_month=$(( chunk_stop_month + 1 ))
+  else
+      # at a year boundary, roll over
+      chunk_start_year=$(( chunk_stop_year + 1 ))
+      chunk_start_month=1
   fi
 
+  # figure out how many months to run for next chunk
+  if (( months_sofar + months_run > months )); then
+      # months_run doesn't cleanly divide months, and this chunk will take it 
+      #   past months, so instead of months_run, only go the remainder
+      last_chunk=$(( months_sofar + months_run - months ))
+      chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $last_chunk )
+  else
+      chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months_run )
+  fi
+  chunk_stop_date_array=( ${chunk_stop_date//-/ } )
+  chunk_stop_year=${chunk_stop_date_array[0]}
+  chunk_stop_month=${chunk_stop_date_array[1]}
+
+  # update counters
+  update_agcm_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=modl.dat
+  if [[ $use_cancpl == "on" ]]; then
+      update_coupler_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=nl_coupler_par
+  fi
+  if [[ $use_nemo == "on" ]]; then
+      update_nemo_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=namelist
+  fi
   #  --------------------------------- End of loop.
+done
+
+# store updated namelist files in config directory
+#   - we should probably store the names of these files
+#     in a variable/variables
+for f in modl.dat nl_coupler_par namelist; do 
+    cp -f $f ${WRK_DIR}/config/namelists/
 done
 
 # create/save exec subdir for archiving
@@ -265,90 +283,89 @@ save ${model_rs}env ${model_rs}env
 ##############################################################
 # create and submit diagnostic job to frontend every 12 months,
 # or at the end of the run
-
-if [ $with_post_processing -eq 1 ] ; then
-
-if [ $run_start_month -eq 1 ] ; then
-  diag_end_month=12
-else
-  diag_end_month=`echo $run_start_month | awk '{printf "%02d",$1-1}'`
-fi
-
-echo current_month=$current_month diag_end_month=$diag_end_month
-echo current_YYYYMM=$current_year$current_month run_stop_YYYYMM=$run_stop_year$run_stop_month
-
-if [ $current_month -eq $diag_end_month -o $current_year$current_month -eq $run_stop_year$run_stop_month ] ; then
-
-diag_start_year=$current_year
-if [ $diag_start_year$run_start_month -gt $current_year$current_month ] ; then
-  diag_start_year=`expr $current_year - 1`
-fi
-
-echo "make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}"
-
-cd $WRK_DIR
-
-finp=make_diag_job_${runid}
-fout=make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}
-diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
-
-# modify some parameters in make_diag_job_${runid}
-rm -f $fout
-cat $finp | sed \
- -e "s/^start\=[0-9:]\+/start\=$diag_start_year:$run_start_month/" \
- -e "s/^stop\=[0-9:]\+/stop\=$current_year:$current_month/" \
- -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
-> $fout
-
-# create diag string to be run on front end
-chmod +x $fout
-./$fout
-
-# the resulting diag job is saved in
-fdiag="${runid}_${diag_start_year}m${run_start_month}_${current_year}m${current_month}_diag_job"
-
-flist="$fout"
-if [ -s $fdiag ] ; then
-  # diagnostic string is not empty - submit or append to the existing string in .crawork
-
-  # checks if the job is being updated
-  ntrymax=10
-  for n in `seq 1 1 $ntrymax` ; do
-    if [ -f "$HOME/.queue/.crawork/.${runid}_${diagjob_sfx}_string_updtng" ] ; then
-      sleep 5
-    else
-      break
-    fi
-    if [ $n -eq $ntrymax ] ; then
-      abort='abort'
-      exit 1
-    fi
-  done
-  if [ -s "$HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string" ] ; then
-    # append job to the existing string
-    cat $fdiag >> $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
+if (( with_post_processing == 1 )) ; then
+  
+  if (( run_start_month == 1 )) ; then
+    diag_end_month=12
   else
-    # submit diag job to FE
-    dest=`echo $CMCFEDEST | cut -f2 -d'-'`
-    ssh $dest "cd $WRK_DIR ; . env_setup_file ; rsub mdest=$dest $fdiag" && status=$? || status=$?
+    diag_end_month=$(echo $run_start_month | awk '{printf "%02d",$1-1}')
+  fi
+  
+  echo job_stop_month=$job_stop_month diag_end_month=$diag_end_month
+  echo current_YYYYMM=$job_stop_year$job_stop_month run_stop_YYYYMM=$run_stop_year$run_stop_month
+  
+  if (( job_stop_month == diag_end_month )) || [[ $job_stop_year$job_stop_month == $run_stop_year$run_stop_month ]] ; then
+  
+    diag_start_year=$job_stop_year
+    if [ $diag_start_year$run_start_month -gt $job_stop_year$job_stop_month ] ; then
+      diag_start_year=`expr $job_stop_year - 1`
+    fi
+    
+    echo "make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${job_stop_year}m${job_stop_month}"
+    
+    cd $WRK_DIR
+    
+    finp=make_diag_job_${runid}
+    fout=make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${job_stop_year}m${job_stop_month}
+    diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
+    
+    # modify some parameters in make_diag_job_${runid}
+    rm -f $fout
+    cat $finp | sed \
+     -e "s/^start\=[0-9:]\+/start\=$diag_start_year:$run_start_month/" \
+     -e "s/^stop\=[0-9:]\+/stop\=$job_stop_year:$job_stop_month/" \
+     -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
+    > $fout
+    
+    # create diag string to be run on front end
+    chmod +x $fout
+    ./$fout
+    
+    # the resulting diag job is saved in
+    fdiag="${runid}_${diag_start_year}m${run_start_month}_${job_stop_year}m${job_stop_month}_diag_job"
+    
+    flist="$fout"
+    if [ -s $fdiag ] ; then
+      # diagnostic string is not empty - submit or append to the existing string in .crawork
+    
+      # checks if the job is being updated
+      ntrymax=10
+      for n in `seq 1 1 $ntrymax` ; do
+        if [ -f "$HOME/.queue/.crawork/.${runid}_${diagjob_sfx}_string_updtng" ] ; then
+          sleep 5
+        else
+          break
+        fi
+        if [ $n -eq $ntrymax ] ; then
+          abort='abort'
+          exit 1
+        fi
+      done
+      if [ -s "$HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string" ] ; then
+        # append job to the existing string
+        cat $fdiag >> $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
+      else
+        # submit diag job to FE
+        dest=`echo $CMCFEDEST | cut -f2 -d'-'`
+        ssh $dest "cd $WRK_DIR ; . env_setup_file ; rsub mdest=$dest $fdiag" && status=$? || status=$?
+        echo status=$status
+        if [ $status -ne 0 ] ; then
+          # failed to submit. Copy to crawork
+          cp $fdiag $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
+        fi
+      fi
+      flist="$flist $fdiag"
+    fi # -s $fdiag
+    
+    # move jobs to post_jobs subdirectory
+    mv $flist $CCRNSRC/post_jobs/. && status=$? || status=$?
     echo status=$status
     if [ $status -ne 0 ] ; then
-      # failed to submit. Copy to crawork
-      cp $fdiag $HOME/.queue/.crawork/${runid}_${diagjob_sfx}_string
+      # failed to move
+      echo "Warning: hostname=`hostname`. Failed to move $fout $fdiag to $CCRNSRC/post_jobs/." > $HOME/.queue/${fout}_warning_failed_to_move
+      ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
     fi
-  fi
-  flist="$flist $fdiag"
-fi # -s $fdiag
-
-# move jobs to post_jobs subdirectory
-mv $flist $CCRNSRC/post_jobs/. && status=$? || status=$?
-echo status=$status
-if [ $status -ne 0 ] ; then
-  # failed to move
-  echo "Warning: hostname=`hostname`. Failed to move $fout $fdiag to $CCRNSRC/post_jobs/." > $HOME/.queue/${fout}_warning_failed_to_move
-  ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
-fi
-
-fi # $current_month -eq $diag_end_month ...
+  
+  fi # $job_stop_month -eq $diag_end_month ...
 
 fi # $with_post_processing -eq 1
