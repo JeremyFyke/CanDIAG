@@ -117,7 +117,7 @@ source gcm_parallel_setup.sh
 chunk_start_year=$(echo $year | awk '{printf "%04d",$1}')
 chunk_start_month=$(echo $mon | awk '{printf "%02d",$1}')
 chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months_run )
-job_stop_date=$( calc_chunk_stop-date ${chunk_start_year}-${chunk_start_month}-01 $months )
+job_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months )
 
 # split resulting YYYY-MM-DD strings
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
