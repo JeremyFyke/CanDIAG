@@ -38,7 +38,7 @@ access PAR ${start}par nocp=off
 #   - config-canesm already only pulls the namelists that this run needs, so we don't need
 #     to do additional configuration checks here (in theory)
 for f in modl.dat INLINE_DIAG_NL PHYS_PARM RF_RTP; do
-    cp ${WRK_DIR}/config/namelists/${f}
+    cp ${WRK_DIR}/config/namelists/${f} .
 done
 
 #  --------------------------------- Access restart files
