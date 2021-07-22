@@ -251,7 +251,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
   # update counters
   update_agcm_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=modl.dat
   if [[ $use_cancpl == "on" ]]; then
-      update_coupler_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=nl_coupler_par
+      update_coupler_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=nl_coupler_par runid=$runid
   fi
   if [[ $use_nemo == "on" ]]; then
       update_nemo_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=namelist
