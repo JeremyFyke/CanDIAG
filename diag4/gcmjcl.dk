@@ -657,7 +657,7 @@ end_of_script
 if [ -n "$icntrldat" ] ; then . $icntrldat.cdk ; else . icntrldat.cdk ; fi
 #  ----------------------------------- create namlist input cards for tracers
 #                                      in tracnl.dat file
-if [ "$inphys" != inphys6u -a "$inphys" != inphys6 ] ; then if [ -n "$nlcjcl" ] ; then . $nlcjcl.cdk ; else . nlcjcl.cdk ; fi ; fi ; if [ -n "$sdparam" -a ! -s "ACTDAT0" ] ; then access actdat0 $actdat0 ; cp actdat0 ACTDAT0 ; release actdat0 ; fi
+if [ "$inphys" != inphys6u -a "$inphys" != inphys6 ] ; then if [ -n "$nlcjcl" ] ; then . $nlcjcl.cdk ; else . nlcjcl.cdk ; fi ; fi ; if [ -n "$sdbpar" -a ! -s "ACTDAT0" ] ; then access actdat0 $actdat0 ; cp actdat0 ACTDAT0 ; release actdat0 ; fi
 #  ----------------------------------- Insert txt2bin PARM input file content.
 
 #  ----------------------------------- Insert txt2bin PARC input file content.
