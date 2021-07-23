@@ -238,7 +238,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
   # figure out how many months to run for next chunk
   if (( months_sofar + months_run > months )); then
       # months_run doesn't cleanly divide months, and this chunk will take it 
-      #   past months, so instead of months_run, only go the remainder
+      #   past the time defined by months, so instead of months_run, only go the remainder
       last_chunk=$(( months_sofar + months_run - months ))
       chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $last_chunk )
   else

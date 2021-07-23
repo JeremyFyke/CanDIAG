@@ -1,16 +1,23 @@
 #comdeck gcmpak
+# NOTE: this could _easily_ be turned into an executable program/function with the following interface
+#   store_model_files [list_of_suffixes] [parallel_io=of/on] [model_string] [stop_date]
+#   
+#   or something similar (note that the 'fiz' file is the one notable outlier)
+#   
+#   Considering this doesn't repack the files, this name is misleading. With that said, this 
+#   work might better be done as we refactor the sequencing/configuration.
 
 #                  gcmpak              SK - NOV 27/17 - FM ------------gcmpak
 #  ----------------------------------- Save model files (without repacking)
 
 #  ------------------------------- Save OUTGCM (gs and ss)
-if [ -s OUTGCM${crnt_year}${crnt_monthd}_00 ] ; then
+if [ -s OUTGCM${chunk_stop_year}${chunk_stop_month}_00 ] ; then
   # parallel_io=on
   mkdir OUTGCM
   mv OUTGCM[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTGCM/.
   save OUTGCM ${model}gcm
   release OUTGCM
-elif [ -s OUTGCM${crnt_year}${crnt_monthd} ] ; then
+elif [ -s OUTGCM${chunk_stop_year}${chunk_stop_month} ] ; then
   # parallel_io=off
   mkdir OUTGCM
   mv OUTGCM[0-9][0-9][0-9][0-9][0-1][0-9] OUTGCM/.
@@ -23,13 +30,13 @@ else
 fi
 
 #  ------------------------------- Save OUTINV (invariant)
-if [ -s OUTINV${crnt_year}${crnt_monthd}_00 ] ; then
+if [ -s OUTINV${chunk_stop_year}${chunk_stop_month}_00 ] ; then
   # parallel_io=on
   mkdir OUTINV
   mv OUTINV[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTINV/.
   save OUTINV ${model}inv
   release OUTINV
-elif [ -s OUTINV${crnt_year}${crnt_monthd} ] ; then
+elif [ -s OUTINV${chunk_stop_year}${chunk_stop_month} ] ; then
   # parallel_io=off
   mkdir OUTINV
   mv OUTINV[0-9][0-9][0-9][0-9][0-1][0-9] OUTINV/.
@@ -42,13 +49,13 @@ else
 fi
 
 #  ------------------------------- Save OUT3HR (3-hourly)
-if [ -s OUT3HR${crnt_year}${crnt_monthd}_00 ] ; then
+if [ -s OUT3HR${chunk_stop_year}${chunk_stop_month}_00 ] ; then
   # parallel_io=on
   mkdir OUT3HR
   mv OUT3HR[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUT3HR/.
   save OUT3HR ${model}3hr
   release OUT3HR
-elif [ -s OUT3HR${crnt_year}${crnt_monthd} ] ; then
+elif [ -s OUT3HR${chunk_stop_year}${chunk_stop_month} ] ; then
   # parallel_io=off
   mkdir OUT3HR
   mv OUT3HR[0-9][0-9][0-9][0-9][0-1][0-9] OUT3HR/.
@@ -57,13 +64,13 @@ elif [ -s OUT3HR${crnt_year}${crnt_monthd} ] ; then
 fi
 
 #  ------------------------------- Save OUTEND (tendencies)
-if [ -s OUTEND${crnt_year}${crnt_monthd}_00 ] ; then
+if [ -s OUTEND${chunk_stop_year}${chunk_stop_month}_00 ] ; then
   # parallel_io=on
   mkdir OUTEND
   mv OUTEND[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTEND/.
   save OUTEND ${model}tnd
   release OUTEND
-elif [ -s OUTEND${crnt_year}${crnt_monthd} ] ; then
+elif [ -s OUTEND${chunk_stop_year}${chunk_stop_month} ] ; then
   # parallel_io=off
   mkdir OUTEND
   mv OUTEND[0-9][0-9][0-9][0-9][0-1][0-9] OUTEND/.
@@ -78,13 +85,13 @@ if [ -s FIZSS ] ; then
 fi
 
 #  ------------------------------- Save OUTCTM (CTEM)
-if [ -s OUTCTM${crnt_year}${crnt_monthd}_00 ] ; then
+if [ -s OUTCTM${chunk_stop_year}${chunk_stop_month}_00 ] ; then
   # parallel_io=on
   mkdir OUTCTM
   mv OUTCTM[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTCTM/.
   save OUTCTM ${model}ctm
   release OUTCTM
-elif [ -s OUTCTM${crnt_year}${crnt_monthd} ] ; then
+elif [ -s OUTCTM${chunk_stop_year}${chunk_stop_month} ] ; then
   # parallel_io=off
   mkdir OUTCTM
   mv OUTCTM[0-9][0-9][0-9][0-9][0-1][0-9] OUTCTM/.
@@ -93,7 +100,7 @@ elif [ -s OUTCTM${crnt_year}${crnt_monthd} ] ; then
 fi
 
 #  ------------------------------- Save OUTSIT (Site files)
-if [ -s OUTSIT${crnt_year}${crnt_monthd} ] ; then
+if [ -s OUTSIT${chunk_stop_year}${chunk_stop_month} ] ; then
   # parallel_io=off
   mkdir OUTSIT
   mv OUTSIT[0-9][0-9][0-9][0-9][0-1][0-9] OUTSIT/.
