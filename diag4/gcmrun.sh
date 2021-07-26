@@ -114,8 +114,8 @@ fi # $relax = on
 source gcm_parallel_setup.sh
 
 #  ----------------------------------- Determine job stop date and initial chunk dates
-chunk_start_year=$(echo $year | awk '{printf "%04d",$1}')
-chunk_start_month=$(echo $mon | awk '{printf "%02d",$1}')
+chunk_start_year=$(pad_integer $year 4)
+chunk_start_month=$(pad_integer $mon 2)
 chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months_run )
 job_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months )
 
@@ -234,27 +234,33 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
       chunk_start_year=$(( chunk_stop_year + 1 ))
       chunk_start_month=1
   fi
+  chunk_start_year=$(pad_integer $chunk_start_year 4)
+  chunk_start_month=$(pad_integer $chunk_start_month 2)
+  chunk_start_date=${chunk_start_year}-${chunk_start_month}-01
 
   # figure out how many months to run for next chunk
   if (( months_sofar + months_run > months )); then
       # months_run doesn't cleanly divide months, and this chunk will take it 
       #   past the time defined by months, so instead of months_run, only go the remainder
       last_chunk=$(( months_sofar + months_run - months ))
-      chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $last_chunk )
+      chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $last_chunk )
   else
-      chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months_run )
+      chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
   fi
   chunk_stop_date_array=( ${chunk_stop_date//-/ } )
   chunk_stop_year=${chunk_stop_date_array[0]}
   chunk_stop_month=${chunk_stop_date_array[1]}
 
   # update counters
-  update_agcm_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=modl.dat
+  args=( start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$( trim_whitespace $delt) namelist_file=modl.dat )
+  update_agcm_counters "${args[@]}"
   if [[ $use_cancpl == "on" ]]; then
-      update_coupler_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=nl_coupler_par runid=$runid
+    args=( start_date=$chunk_start_date stop_date=$chunk_stop_date namelist_file=nl_coupler_par runid=$runid )
+    update_coupler_counters "${args[@]}"
   fi
   if [[ $use_nemo == "on" ]]; then
-      update_nemo_counters start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$delt namelist_file=namelist
+    args=( start_date=$chunk_start_date stop_date=$chunk_stop_date nemo_timestep=$nemo_rn_rdt namelist_file=namelist )
+    update_nemo_counters "${args[@]}"
   fi
   #  --------------------------------- End of loop.
 done

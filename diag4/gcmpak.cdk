@@ -11,6 +11,7 @@
 #  ----------------------------------- Save model files (without repacking)
 
 #  ------------------------------- Save OUTGCM (gs and ss)
+#   - check for final files because they should be the most informing about errors
 if [ -s OUTGCM${chunk_stop_year}${chunk_stop_month}_00 ] ; then
   # parallel_io=on
   mkdir OUTGCM
@@ -30,13 +31,14 @@ else
 fi
 
 #  ------------------------------- Save OUTINV (invariant)
-if [ -s OUTINV${chunk_stop_year}${chunk_stop_month}_00 ] ; then
+#   - check the chunk_start files because they others will be zero size
+if [ -s OUTINV${chunk_start_year}${chunk_start_month}_00 ] ; then
   # parallel_io=on
   mkdir OUTINV
   mv OUTINV[0-9][0-9][0-9][0-9][0-1][0-9]_[0-9][0-9] OUTINV/.
   save OUTINV ${model}inv
   release OUTINV
-elif [ -s OUTINV${chunk_stop_year}${chunk_stop_month} ] ; then
+elif [ -s OUTINV${chunk_start_year}${chunk_start_month} ] ; then
   # parallel_io=off
   mkdir OUTINV
   mv OUTINV[0-9][0-9][0-9][0-9][0-1][0-9] OUTINV/.
