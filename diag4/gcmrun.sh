@@ -134,7 +134,10 @@ months_sofar=$months_run
 
 run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
 tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
-for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
+for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN 
+  if (( chunk_counter == 1 )); then
+    final_internal_chunk=1
+  fi
 
   echo chunk_start_year=$chunk_start_year chunk_start_month=$chunk_start_month
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
@@ -223,9 +226,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
   fi
 
   # ------------------------------------ Determine start/stop times for next chunk
-  months_sofar=$(( months_sofar + months_run ))
-
-  # adjust start time to beginning of the next month
+  # Determine start time
   if (( chunk_stop_month < 12 )); then
       chunk_start_year=$chunk_stop_year
       chunk_start_month=$(( chunk_stop_month + 1 ))
@@ -238,14 +239,23 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do
   chunk_start_month=$(pad_integer $chunk_start_month 2)
   chunk_start_date=${chunk_start_year}-${chunk_start_month}-01
 
-  # figure out how many months to run for next chunk
-  if (( months_sofar + months_run > months )); then
-      # months_run doesn't cleanly divide months, and this chunk will take it 
-      #   past the time defined by months, so instead of months_run, only go the remainder
-      last_chunk=$(( months_sofar + months_run - months ))
-      chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $last_chunk )
-  else
+  # Determine stop time
+  if (( final_internal_chunk == 1 )); then
+      # updating counters for next job
       chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
+  else
+      # need to update counters for another internal chunk - make sure we don't exceed job total (defined by months)
+      if (( months_sofar + months_run > months )); then
+          # running for months_run would exceed the total number of months we want for this job
+          #  so we instead only go the remainder
+          last_chunk=$(( months_sofar + months_run - months ))
+          chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $last_chunk )
+          months_sofar=$(( months_sofar + last_chunk ))
+      else
+          # we can do another clean chunk
+          chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
+          months_sofar=$(( months_sofar + months_run ))
+      fi
   fi
   chunk_stop_date_array=( ${chunk_stop_date//-/ } )
   chunk_stop_year=${chunk_stop_date_array[0]}
