@@ -191,27 +191,19 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   . gcmpak.cdk
 
-  #  ------------------------------- Rename and save rs files
-
-  release  OLDRS
-  mv NEWRS OLDRS
-  save OLDRS ${model_rs}rs_nmf
-
-  if [[ -s NEWTS ]] ; then
-    release  OLDTS
-    mv NEWTS OLDTS
-    save OLDTS ${model_rs}ts_nmf
-  fi
-
-  #  ------------------------------- Save static files
-
-  # ln AN   AN_SAVE
-  # save    AN_SAVE ${model_rs}an
-  # release AN_SAVE
-
+  #  ------------------------------- Save par file
   cp PAR  PARSAVE
   save    PARSAVE ${model_rs}par
   release PARSAVE
+
+  #  ------------------------------- Rename necessary restart files for next chunk
+
+  release  OLDRS
+  mv NEWRS OLDRS
+  if ! is_zero_sized NEWTS ; then
+    release  OLDTS
+    mv NEWTS OLDTS
+  fi
 
   #  ----------------------------------- CanCPL postlude
 
@@ -272,7 +264,16 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     args=( start_date=$chunk_start_date stop_date=$chunk_stop_date nemo_timestep=$nemo_rn_rdt namelist_file=namelist )
     update_nemo_counters "${args[@]}"
   fi
-  #  --------------------------------- End of loop.
+
+  # ---------------------------------- Bundle and save agcm restart
+  mkdir ${model_rs}${agcm_restart_identifier}
+  for f in $agcm_restart_files; do
+     cp $f ${model_rs}${agcm_restart_identifier}/${agcm_restart_identifier}_${f}
+  done
+  save ${model_rs}${agcm_restart_identifier} ${model_rs}${agcm_restart_identifier}
+  release ${model_rs}${agcm_restart_identifier}
+
+  # ---------------------------------- End of loop.
 done
 
 # store updated namelist files in config directory
