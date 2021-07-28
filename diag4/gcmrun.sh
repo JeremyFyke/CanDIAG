@@ -32,12 +32,8 @@ cp $CCRNSRC/executables/mc_${runid}_ab GCM
 
 access PAR ${start}par nocp=off
 
-# get namelist files for this run - we can likely think of a better way to retrieve namelists
-#   - we could group namelists under config/namelists in separate sub-dirs for each component
-#     or adopt a naming convention. 
-#   - config-canesm already only pulls the namelists that this run needs, so we don't need
-#     to do additional configuration checks here (in theory)
-for f in modl.dat INLINE_DIAG_NL PHYS_PARM RF_RTP; do
+# get agcm namelist files for this run
+for f in $agcm_namelists; do
     cp ${WRK_DIR}/config/namelists/${f} .
 done
 
