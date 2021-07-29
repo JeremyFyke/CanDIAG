@@ -37,22 +37,10 @@ for f in $agcm_namelists; do
     cp ${WRK_DIR}/config/namelists/${f} .
 done
 
-#  --------------------------------- Access restart files
-access OLDRS ${start}rs_nmf na
-if [ ! -s OLDRS ] ; then
-  #  ------------------------------- unpack, if needed
-  access RS ${start}rs
-  $XCPRFX unpakrs${FLTEXTNSN} RS OLDRS
-fi
-
-access OLDTS ${start}ts_nmf na
-if [ ! -s OLDTS ] ; then
-  #  ------------------------------- unpack, if needed
-  access TS ${start}ts na
-  if [ -s TS ] ; then
-    $XCPRFX unpakrs${FLTEXTNSN} TS OLDTS
-  fi
-fi
+#  --------------------------------- Access AGCM restart bundle and pull out RS/TS files
+access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier}
+mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
+mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
 
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
@@ -278,14 +266,6 @@ done
 for f in modl.dat nl_coupler_par namelist; do 
     cp -f $f ${WRK_DIR}/config/namelists/
 done
-
-# create/save exec subdir for archiving
-stored_exe_dir=${model_rs}exes
-mkdir $stored_exe_dir
-[[ -e nemo.exe ]] && cp nemo.exe $stored_exe_dir
-cp GCM $stored_exe_dir
-cp cpl_main $stored_exe_dir
-save $stored_exe_dir $stored_exe_dir
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
