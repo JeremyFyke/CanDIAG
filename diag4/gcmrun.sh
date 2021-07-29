@@ -38,7 +38,7 @@ for f in $agcm_namelists; do
 done
 
 #  --------------------------------- Access AGCM restart bundle and pull out RS/TS files
-access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier}
+access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} nocp=off
 mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
 mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
 
