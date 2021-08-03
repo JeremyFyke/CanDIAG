@@ -57,8 +57,8 @@ fi
 # create gcm/cplr executable script to allow coupler and AGCM to run on the same node
 echo '#!/bin/bash' > ./gcmcpl_script
 echo "if [ \$ALPS_APP_PE -eq $nnode_a ] ; then" >> ./gcmcpl_script
-echo ' exec ./cpl_main' >> ./gcmcpl_script
+echo ' exec ./${coupler_exec}' >> ./gcmcpl_script
 echo 'else' >> ./gcmcpl_script
-echo 'exec ./GCM' >> ./gcmcpl_script
+echo 'exec ./${agcm_exec}' >> ./gcmcpl_script
 echo 'fi' >> ./gcmcpl_script
 chmod a+rx ./gcmcpl_script

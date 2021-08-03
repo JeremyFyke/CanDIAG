@@ -28,7 +28,8 @@ if [[ $initsp == on ]] ; then
 fi
 
 # Copy in AGCM exec
-cp $CCRNSRC/executables/mc_${runid}_ab GCM
+! is_definied $agcm_exec && bail "agcm_exec must be defined!"
+cp $CCRNSRC/executables/$agcm_exec .
 
 access PAR ${start}par nocp=off
 
