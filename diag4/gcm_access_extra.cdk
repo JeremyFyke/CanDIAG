@@ -25,12 +25,11 @@
   [ -n "$albtable"    -a ! -s "ALBTABLE"  ]  && access ALBTABLE  $albtable na
 
   [ -n "$snow_rt_lut" -a ! -s "SNOWRTLUT" ]  && access SNOWRTLUT $snow_rt_lut na
-  if [ -n "$sdbpar" ] ; then
+  if [ "$pla_access" = on ] ; then
     [ ! -s COAGDAT ]  && access COAGDAT   $coagdat na
     [ ! -s ACTDAT1 ]  && access ACTDAT1   $actdat1 na
     [ ! -s AMDAT   ]  && access AMDAT     $amdat na
     [ ! -s SSDAT   ]  && access SSDAT     $ssdat na
-    [ ! -s SDBPAR  ]  && access SDBPAR    $sdbpar na
   fi
   if  [ "$plaforce" = on -a -n "${plafrc}_m01" -a ! -s "PLAFRC1" ] ; then
     access PLAFRC1 ${plafrc}_m01
