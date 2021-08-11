@@ -261,10 +261,11 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   # ---------------------------------- End of loop.
 done
 
-# store updated namelist files in config directory
-#   - we should probably store the names of these files
-#     in a variable/variables
-for f in modl.dat nl_coupler_par namelist; do 
+# store updated counter containing namelist files in config directory
+counter_containing_namelists="modl.dat"
+[[ $use_cancpl == "on" ]]   && counter_containing_namelists="${counter_containing_namelists} nl_coupler_par"
+[[ $use_nemo == "on" ]]     && counter_containing_namelists="${counter_containing_namelists} namelist"
+for f in $counter_containing_namelists; do
     cp -f $f ${WRK_DIR}/config/namelists/
 done
 
