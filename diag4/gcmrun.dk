@@ -232,6 +232,12 @@ for month_counter in `seq $nruns -1 1` ; do
   save    INLINE_DIAG_NL_SAVE ${model_rs}inline_diag_nl
   release INLINE_DIAG_NL_SAVE
 
+  if [ -s TRACERS_INFO ] ; then
+    cp      TRACERS_INFO TRACERS_INFO_SAVE
+    save    TRACERS_INFO_SAVE ${model_rs}tracers_info
+    release TRACERS_INFO_SAVE
+  fi
+
   #  ----------------------------------- CanCPL postlude
 
   if [ "$use_cancpl" = "on" ]; then
