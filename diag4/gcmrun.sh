@@ -119,7 +119,7 @@ months_sofar=$months_run
 
 run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
 tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
-for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN 
+for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   if (( chunk_counter == 1 )); then
     final_internal_chunk=1
   fi
@@ -279,31 +279,31 @@ save ${model_rs}env ${model_rs}env
 # create and submit diagnostic job to frontend every 12 months,
 # or at the end of the run
 if (( with_post_processing == 1 )) ; then
-  
+
   if (( run_start_month == 1 )) ; then
     diag_end_month=12
   else
     diag_end_month=$(echo $run_start_month | awk '{printf "%02d",$1-1}')
   fi
-  
+
   echo job_stop_month=$job_stop_month diag_end_month=$diag_end_month
   echo current_YYYYMM=$job_stop_year$job_stop_month run_stop_YYYYMM=$run_stop_year$run_stop_month
-  
+
   if (( job_stop_month == diag_end_month )) || [[ $job_stop_year$job_stop_month == $run_stop_year$run_stop_month ]] ; then
-  
+
     diag_start_year=$job_stop_year
     if [ $diag_start_year$run_start_month -gt $job_stop_year$job_stop_month ] ; then
       diag_start_year=`expr $job_stop_year - 1`
     fi
-    
+
     echo "make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${job_stop_year}m${job_stop_month}"
-    
+
     cd $WRK_DIR
-    
+
     finp=make_diag_job_${runid}
     fout=make_diag_job_${runid}_${diag_start_year}m${run_start_month}_${job_stop_year}m${job_stop_month}
     diagjob_sfx=diagjob_`echo ${CMCFEDEST} | cut -f2 -d'-'`_${DIAGJOB_SFX}
-    
+
     # modify some parameters in make_diag_job_${runid}
     rm -f $fout
     cat $finp | sed \
@@ -311,18 +311,18 @@ if (( with_post_processing == 1 )) ; then
      -e "s/^stop\=[0-9:]\+/stop\=$job_stop_year:$job_stop_month/" \
      -e "s/crawork\=.\+/crawork\=${runid}_${diagjob_sfx}/" \
     > $fout
-    
+
     # create diag string to be run on front end
     chmod +x $fout
     ./$fout
-    
+
     # the resulting diag job is saved in
     fdiag="${runid}_${diag_start_year}m${run_start_month}_${job_stop_year}m${job_stop_month}_diag_job"
-    
+
     flist="$fout"
     if [ -s $fdiag ] ; then
       # diagnostic string is not empty - submit or append to the existing string in .crawork
-    
+
       # checks if the job is being updated
       ntrymax=10
       for n in `seq 1 1 $ntrymax` ; do
@@ -351,7 +351,7 @@ if (( with_post_processing == 1 )) ; then
       fi
       flist="$flist $fdiag"
     fi # -s $fdiag
-    
+
     # move jobs to post_jobs subdirectory
     mv $flist $CCRNSRC/post_jobs/. && status=$? || status=$?
     echo status=$status
@@ -360,7 +360,7 @@ if (( with_post_processing == 1 )) ; then
       echo "Warning: hostname=`hostname`. Failed to move $fout $fdiag to $CCRNSRC/post_jobs/." > $HOME/.queue/${fout}_warning_failed_to_move
       ls -ld $CCRNSRC/post_jobs/. >> $HOME/.queue/${fout}_warning_failed_to_move 2>> $HOME/.queue/${fout}_warning_failed_to_move || :
     fi
-  
+
   fi # $job_stop_month -eq $diag_end_month ...
 
 fi # $with_post_processing -eq 1
