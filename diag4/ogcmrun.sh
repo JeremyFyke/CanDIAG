@@ -49,9 +49,6 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   echo model=$model
   echo model_rs=$model_rs
 
-  # output modl.dat for logging purposes
-  cat modl.dat
-
   #  ----------------------------------- NEMO setup
   if [[ $use_nemo == on ]]; then
     . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
