@@ -39,6 +39,24 @@ echo "XFIND.        DATA DESCRIPTION" | ccc xfind npakgg modinfo
 
 .   parcmp.cdk
 
+#   ---------------------------------- Source the tracers info from "TRINFO" record
+
+    release gs$mon
+    access  gs$mon ${model1}gs na
+    if [ ! -s gs$mon ] ; then
+      echo "Error: **** ${model1}gs is not found. ****"
+      exit 1
+    fi
+
+    echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
+     ccc select gs$mon trinfo ||\
+     bail "Unable to extract TRIN record from ${model1}gs"
+    release gs$mon
+    bin2txt trinfo trinfo.txt >/dev/null
+    [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
+    sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
+    source trinfo.txt
+
 #   ---------------------------------- compute beta and PS
 
     if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then
