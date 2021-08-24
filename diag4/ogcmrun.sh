@@ -17,8 +17,9 @@ source gcm_parallel_setup.sh
 #  ----------------------------------- Determine job stop date and initial chunk dates
 chunk_start_year=$(pad_integer $year 4)
 chunk_start_month=$(pad_integer $mon 2)
-chunk_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months_run )
-job_stop_date=$( calc_chunk_stop_date ${chunk_start_year}-${chunk_start_month}-01 $months )
+chunk_start_date=${chunk_start_year}-${chunk_start_month}-01
+chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
+job_stop_date=$( calc_chunk_stop_date $chunk_start_date $months )
 
 # split resulting YYYY-MM-DD strings
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
