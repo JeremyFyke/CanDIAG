@@ -52,6 +52,10 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   #  ----------------------------------- NEMO setup
   if [[ $use_nemo == on ]]; then
     . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
+    update_nemo_counters start_date=$chunk_start_date \
+                         stop_date=$chunk_stop_date \
+                         nemo_timestep=$nemo_rn_rdt \
+                         namelist_file=namelist
   fi
 
   #  ------------------------------- Run the model.
@@ -105,14 +109,8 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   chunk_stop_year=${chunk_stop_date_array[0]}
   chunk_stop_month=${chunk_stop_date_array[1]}
 
-  # update counters in the namelist file
-  args=( start_date=$chunk_start_date stop_date=$chunk_stop_date nemo_timestep=$nemo_rn_rdt namelist_file=namelist )
-  update_nemo_counters "${args[@]}"
   #  --------------------------------- End of loop.
 done
-
-# store the updated counter containing namelist file in the config directory
-cp -f namelist ${WRK_DIR}/config/namelists/
 
 # save environment and jobstring
 cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring

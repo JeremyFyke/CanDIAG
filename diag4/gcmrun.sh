@@ -133,19 +133,31 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   echo model=$model
   echo model_rs=$model_rs
 
-  # output modl.dat for logging purposes
+  # update AGCM counters and output modl.dat for logging
+  update_agcm_counters start_date=$chunk_start_date \
+                       stop_date=$chunk_stop_date \
+                       agcm_timestep=$( trim_whitespace $delt) \
+                       namelist_file=modl.dat
   cat modl.dat
 
   #  ----------------------------------- CanCPL setup
 
   if [[ $use_cancpl == on ]]; then
     . ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_prelude
+    update_coupler_counters start_date=$chunk_start_date \
+                            stop_date=$chunk_stop_date \
+                            namelist_file=nl_coupler_par \
+                            runid=$runid
   fi
 
   #  ----------------------------------- NEMO setup
 
   if [[ $use_nemo == on ]]; then
     . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
+    update_nemo_counters start_date=$chunk_start_date \
+                         stop_date=$chunk_stop_date \
+                         nemo_timestep=$nemo_rn_rdt \
+                         namelist_file=namelist
   fi
 
   #  ------------------------------- Run the model.
@@ -238,18 +250,6 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   chunk_stop_year=${chunk_stop_date_array[0]}
   chunk_stop_month=${chunk_stop_date_array[1]}
 
-  # update counters
-  args=( start_date=$chunk_start_date stop_date=$chunk_stop_date agcm_timestep=$( trim_whitespace $delt) namelist_file=modl.dat )
-  update_agcm_counters "${args[@]}"
-  if [[ $use_cancpl == "on" ]]; then
-    args=( start_date=$chunk_start_date stop_date=$chunk_stop_date namelist_file=nl_coupler_par runid=$runid )
-    update_coupler_counters "${args[@]}"
-  fi
-  if [[ $use_nemo == "on" ]]; then
-    args=( start_date=$chunk_start_date stop_date=$chunk_stop_date nemo_timestep=$nemo_rn_rdt namelist_file=namelist )
-    update_nemo_counters "${args[@]}"
-  fi
-
   # ---------------------------------- Bundle and save agcm restart
   mkdir ${model_rs}${agcm_restart_identifier}
   for f in $agcm_restart_files; do
@@ -259,14 +259,6 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   release ${model_rs}${agcm_restart_identifier}
 
   # ---------------------------------- End of loop.
-done
-
-# store updated counter containing namelist files in config directory
-counter_containing_namelists="modl.dat"
-[[ $use_cancpl == "on" ]]   && counter_containing_namelists="${counter_containing_namelists} nl_coupler_par"
-[[ $use_nemo == "on" ]]     && counter_containing_namelists="${counter_containing_namelists} namelist"
-for f in $counter_containing_namelists; do
-    cp -f $f ${WRK_DIR}/config/namelists/
 done
 
 # save environment and jobstring
