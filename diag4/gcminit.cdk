@@ -62,13 +62,10 @@ if [ "$initsp" = on ] ; then
 
   # ( rm -f $HOME/.queue/.crawork/$model.pak_string || : ) # Activate if need be
 
-  # ---------------------------------- Save the generated files.
-  #
+  # ---------------------------------- Move generated files to the working directory
   
-# save AN ${model}an
   cp AN $CWDinit
-# save ST_nmf ${model}rs_nmf
-  save ST_nmf ${start}rs_nmf
+  mv ST_nmf ${CWDinit}/OLDRS
 
   # ---------------------------------- Ensure proper "kount"/"initsp" setting
   kount=0
