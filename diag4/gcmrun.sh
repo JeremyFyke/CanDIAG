@@ -38,9 +38,18 @@ for f in $agcm_namelists; do
     cp ${WRK_DIR}/config/namelists/${f} .
 done
 
-#  --------------------------------- Access AGCM restart bundle and pull out RS/TS files
+#  --------------------------------- Access AGCM restart bundle and pull out RS/TS files (as necessary)
 access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} nocp=off
-mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
+if is_file OLDRS; then
+    # an agcm restart binary file was produced by the initialization program, put it in
+    #   the restart bundle and save for consistency
+    rm -f ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS 
+    cp OLDRS ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS 
+    save ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} 
+else
+    # we simply use the saved agcm restart file
+    mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
+fi
 mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
 
 #  ----------------------------------- Access multi-year boundary condition
