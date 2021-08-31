@@ -39,6 +39,14 @@ echo "XFIND.        DATA DESCRIPTION" | ccc xfind npakgg modinfo
 
 .   parcmp.cdk
 
+#   ---------------------------------- Source the tracers info from "TRINFO" record
+
+    echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" | ccc select modinfo trinfo
+    bin2txt trinfo trinfo.txt >/dev/null
+    [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
+    sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
+    source trinfo.txt
+
 #   ---------------------------------- compute beta and PS
 
     if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then

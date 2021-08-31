@@ -3,6 +3,8 @@
 #  ----------------------------------- Repack gcm,inv/par to gs and ss files
 #                                      JC - APR 11/19
 #                                      Added site history files.
+#                                      DA - AUG 12/21
+#                                      Repack tracers_info to gs and ss files too.
 
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
@@ -44,6 +46,13 @@ nlat=`echo $nlat | awk '{printf "%5d",$1}'`
 lonsl=`echo $lonsl | awk '{printf "%5d",$1}'`
 echo nlat="$nlat" lonsl="$lonsl"
 
+# access tracers_info and convert to binary
+access TRINFO.txt ${uxxx}_${runid}_${year_last}_m${mon_last}_tracers_info
+echo ' +TRIN' > txt2bin_tr.in
+cat TRINFO.txt >> txt2bin_tr.in
+txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+rm -f TRINFO_out txt2bin_tr.in
+
 # access GCM model files
 access GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
 access INV ${uxxx}_${runid}_${year}_m${mon}_inv
@@ -69,8 +78,8 @@ else
 fi
 ${pakrs}${FLTEXTNSN} OUTINV inv
 
-# merge INV and PAR records
-joinup datadesc PAR inv
+# merge TRINFO, INV and PAR records
+joinup datadesc PAR TRIN inv
 
 ######################
 # join GCM tiles
@@ -399,7 +408,7 @@ for m in `seq $mon 1 $mon_last12` ; do
     m=`echo $m | awk '{printf "%02d",$1}'`
     y=$year
   fi
-  
+
   # copy file
   ln SIT/OUTSIT${y}${m} site${y}${m}
 
