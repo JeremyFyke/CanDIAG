@@ -189,10 +189,16 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   . gcmpak.cdk
 
-  #  ------------------------------- Save par file
+  #  ------------------------------- Save par and new tracers_info file
   cp PAR  PARSAVE
   save    PARSAVE ${model_rs}par
   release PARSAVE
+
+  if ! is_zero_sized TRACERS_INFO; then
+    cp      TRACERS_INFO TRACERS_INFO_SAVE
+    save    TRACERS_INFO_SAVE ${model_rs}tracers_info
+    release TRACERS_INFO_SAVE
+  fi
 
   #  ------------------------------- Rename necessary restart files for next chunk
 
