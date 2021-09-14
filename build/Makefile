@@ -47,14 +47,14 @@ ALL_DIAG_64BIT_BIN_SOURCE  = $(DIAG_BIN_SOURCE)
 ALL_DIAG_64BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(ALL_DIAG_64BIT_BIN_SOURCE))))
 
 # define sublist of 64bit targets to allow for smaller/shorter compilation by default
-DEFAULT_DIAG_64BIT_PGMS=add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 initgsx_t10_2000 pakgcm9 pakgcm9_gaschem rstime splinv
+DEFAULT_DIAG_64BIT_PGMS=add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 initgsx_t10_2000 pakgcm9 pakgcm9_gaschem rstime splinv
 TMP_DEFAULT_DIAG_64BIT_BIN_SOURCE	= $(addsuffix .f, $(DEFAULT_DIAG_64BIT_PGMS))
 DEFAULT_DIAG_64BIT_BIN_SOURCE		= $(filter $(addprefix %/, $(TMP_DEFAULT_DIAG_64BIT_BIN_SOURCE)), $(DIAG_BIN_SOURCE))
 DEFAULT_DIAG_64BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DEFAULT_DIAG_64BIT_BIN_SOURCE))))
 
 # define sublist 32bit target list 
 #	NOTE: we only need a subset of these, and we append "_float1" to differentiate between the 64bit counter parts
-DEFAULT_DIAG_32BIT_PGMS = unpakrs rcopy newnam murge pakrs pakgcm9 pakgcm9_gaschem perturb select separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy lpcrev2 icntrld initgs9 initss9 boxl2hr initg14 initgsx_t10_2000
+DEFAULT_DIAG_32BIT_PGMS = unpakrs rcopy newnam murge pakrs pakgcm9 pakgcm9_gaschem perturb select repack separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy lpcrev2 icntrld initgs9 initss9 boxl2hr initg14 initgsx_t10_2000
 TMP_DEFAULT_DIAG_32BIT_BIN_SOURCE	= $(addsuffix .f, $(DEFAULT_DIAG_32BIT_PGMS))
 DEFAULT_DIAG_32BIT_BIN_SOURCE		= $(filter $(addprefix %/, $(TMP_DEFAULT_DIAG_32BIT_BIN_SOURCE)), $(DIAG_BIN_SOURCE))
 DEFAULT_DIAG_32BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(addsuffix _float1, $(notdir $(basename $(DEFAULT_DIAG_32BIT_BIN_SOURCE)))))
@@ -70,7 +70,7 @@ DEFAULT_DIAG_32BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(addsuffix _float1, 
 #
 define DIAG_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(4)/libcandiag.a $(4)/diag_sizes.o
-	$(FC) $(3) -o $$@ $$^ $(MOD_FLAG)$(4)
+	$(FC) $(3) -o $$@ $$^ $(MOD_FLAG) $(4)
 endef
 
 # create function to create rules for plotting programs
@@ -79,7 +79,7 @@ endef
 #
 define PLOT_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(PLT_LIB_DIR)/libcandiag.a $(PLT_LIB_DIR)/diag_sizes.o
-	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG)$(PLT_LIB_DIR) $(PLT_LDFLAGS)
+	$(FC) $(FFLAGS) -o $$@ $$^ $(MOD_FLAG) $(PLT_LIB_DIR) $(PLT_LDFLAGS)
 endef
 
 # create folders
@@ -103,7 +103,7 @@ $(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
 
 # sizes module
 $(LIB64_DIR)/diag_sizes.o: ../diag_sizes.f90
-	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) $(CPP_FLAG) -c $< -o $@ $(MOD_FLAG)$(LIB64_DIR)
+	$(FC) $(FFLAGS_64BIT) $(CPPDEFS_64BIT) $(CPP_FLAG) -c $< -o $@ $(MOD_FLAG) $(LIB64_DIR)
 
 # build rules for ALL non-plotting 64bit targets
 $(foreach bin_source,$(ALL_DIAG_64BIT_BIN_SOURCE),$(eval $(call DIAG_BIN_RULE,$(notdir $(basename $(bin_source))),$(bin_source),$(FFLAGS_64BIT),$(LIB64_DIR))))
@@ -123,7 +123,7 @@ $(LIB32_DIR)/libcandiag.a: $(LIB_32BIT_OBJECTS)
 
 # sizes module
 $(LIB32_DIR)/diag_sizes.o: ../diag_sizes.f90
-	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) $(CPP_FLAG) -c $< -o $@ $(MOD_FLAG)$(LIB32_DIR)
+	$(FC) $(FFLAGS_32BIT) $(CPPDEFS_32BIT) $(CPP_FLAG) -c $< -o $@ $(MOD_FLAG) $(LIB32_DIR)
 
 # here we only create rules for the default non-plotting targets, but it could easily be expanded
 $(foreach bin_source,$(DEFAULT_DIAG_32BIT_BIN_SOURCE),$(eval $(call DIAG_BIN_RULE,$(notdir $(basename $(bin_source)))_float1,$(bin_source),$(FFLAGS_32BIT),$(LIB32_DIR))))
@@ -144,30 +144,30 @@ default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN
 MWE_DIR=../mwe
 
 $(LIB32_DIR)/utilities.o: $(MWE_DIR)/utilities.f90 
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 $(LIB32_DIR)/ccc_data.o: $(MWE_DIR)/ccc_data.f90 $(LIB32_DIR)/utilities.o
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 $(LIB32_DIR)/rebuild.o: $(MWE_DIR)/rebuild.f90 $(LIB32_DIR)/ccc_data.o
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 $(LIB32_DIR)/stats.o: $(MWE_DIR)/stats.f90 $(LIB32_DIR)/ccc_data.o
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 $(LIB32_DIR)/transforms.o: $(MWE_DIR)/transforms.f90 $(LIB32_DIR)/ccc_data.o
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 $(LIB32_DIR)/operations.o: $(MWE_DIR)/operations.f90 $(LIB32_DIR)/ccc_data.o $(LIB32_DIR)/transforms.o
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 $(LIB32_DIR)/candiag_mwe.o: $(MWE_DIR)/candiag_mwe.f90 $(LIB32_DIR)/utilities.o $(LIB32_DIR)/ccc_data.o $(LIB32_DIR)/rebuild.o $(LIB32_DIR)/stats.o $(LIB32_DIR)/transforms.o $(LIB32_DIR)/operations.o
-	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 MWE_OBJECTS=$(LIB32_DIR)/diag_sizes.o $(LIB32_DIR)/utilities.o $(LIB32_DIR)/ccc_data.o $(LIB32_DIR)/rebuild.o $(LIB32_DIR)/stats.o $(LIB32_DIR)/transforms.o $(LIB32_DIR)/operations.o $(LIB32_DIR)/candiag_mwe.o
 
 candiag_mwe.exe: $(MWE_OBJECTS)
-	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(MOD_FLAG)$(LIB32_DIR)
+	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(MOD_FLAG) $(LIB32_DIR)
 
 clean:
 	rm -rf lib* bin

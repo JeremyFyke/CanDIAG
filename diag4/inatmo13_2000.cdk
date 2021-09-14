@@ -1,0 +1,32 @@
+#comdeck inatmo13
+#   inatmo13  B.Winter - Apr 13/21  Restore the ability to create tracer
+#                                   initialization files, to be used for the
+#                                   initialization of gas phase chemistry.
+#                                   This file is based on inatmo12.cdk, and on
+#                                   an earlier customization by D. Plummer.
+#   inatmo12  M.Lazare - Apr 10/08  Preparation of spectral fields for model 
+#                                   startup. Based on earlier Unix script 
+#                                   inatmo11 but with possible extrapolation to
+#                                   model grid if this is larger than 192x96. 
+#                                   It also calls initss9 instead of initss8 
+#                                   accordingly to determine analysis grid size
+#                                   from this result, rather than control file.
+#
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+$XCPRFX initgs9 control gp gstemp 
+# interpolate "gs" if necessary to achieve model grid size.
+if [ "$lonsl" -le 192 -a "$nlat" -le 96 ] ; then 
+ \mv gstemp gs
+else
+ echo "  EXTFIL. $lonsl$nlat    3" | ccc $XCPRFX extfil gstemp gs
+fi
+$XCPRFX initss9 control spphis gs start
+#
+# Additional commands for chemistry:
+#   Initialize gas-phase chemical tracers; reference year 2000
+access  gp_x  $initspe
+$XCPRFX initgsx_t10_2000 control gp gp_x species_adv
+#   Combine "start" (default stuff) and "species_adv" (chemistry) files
+$XCPRFX joinup${FLTEXTNSN} ST_nmf start species_adv
+#   Remove detritus
+rm control gp gstemp gs spphis start species_adv

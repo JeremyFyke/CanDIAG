@@ -1,40 +1,42 @@
-      subroutine find (nf, kind, nt, name, lev, ok) 
-!
-! * JUL 26/92 - M.LAZARE. REPLACEMENT OF UNFORMATTED READ BY CALL TO FBUFFIN. 
-! * MAR 16/92 - E.CHAN.   MODIFY FOR CCRN DATA WRITTEN IN 2-RECORD FORMAT)
-! * MAY 27/83 - R.LAPRISE.
-!
-! * File NF is positioned so that the next field read will have the first four
-! * words of its label equal to: KIND, NT, NAME, LEV.
-! *
-! * The corresponding test is omitted for any of them set to -1.
-! * OK returns as false if the requested label is not found.
-! * Note that the file is not rewound at any time.
-! 
-      implicit none
-
-      logical, intent(out) :: ok
-      integer, intent(in)  :: kind, lev, name, nf, nt
-      integer, dimension(8) :: ib
-  
-      integer :: inext, k, len, nc4to8
-!-------------------------------------------------------------------- 
-
-      inext = nc4to8("NEXT")
-      ok = .false.
-
- 150  call fbuffin (nf, ib, -8, k, len)
-      if (k >= 0) go to 250
-
-      if (kind /= -1 .and. kind /= ib(1)) go to 150
-      if (name /= -1 .and. name /= inext .and. name /= ib(3)) go to 150
-      if (nt /= -1 .and. nt /= ib(2)) go to 150
-      if (lev /= -1 .and. lev /= ib(4)) go to 150
-!
-!     * Backspace twice to be positioned before 8-word label.
-      backspace nf
-      backspace nf
-      ok = .true.
-!
- 250  return
-      end subroutine find
+      SUBROUTINE FIND(NF,KIND,NT,NAME,LEV,OK) 
+C
+C     * JUL 26/92 - M.LAZARE. REPLACEMENT OF UNFORMATTED READ BY CALL
+C     *                       TO FBUFFIN. 
+C     * MAR 16/92 - E.CHAN.   MODIFY FOR CCRN DATA WRITTEN IN 
+C     *                       2-RECORD FORMAT)
+C     * MAY 27/83 - R.LAPRISE.
+C     * FILE NF IS POSITIONED SO THAT THE NEXT FIELD READ 
+C     * WILL HAVE THE FIRST FOUR WORDS OF ITS LABEL 
+C     * EQUAL TO KIND,NT,NAME,LEV.
+C     * THE CORRESPONDING TEST IS OMITTED FOR ANY OF THEM SET TO -1.
+C     * OK RETURNS AS FALSE IF THE REQUESTED LABEL IS NOT FOUND.
+C     * NOTE THAT THE FILE IS NOT REWOUND AT ANY TIME.
+C 
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+      LOGICAL OK
+      INTEGER IB(8) 
+C     DATA INEXT/4HNEXT/
+C-------------------------------------------------------------------- 
+      INEXT=NC4TO8("NEXT")
+      OK=.FALSE.
+C     GO TO 160
+C
+C 150 READ(NF,END=250)
+C 160 READ(NF,END=250) IB 
+  150 CALL FBUFFIN(NF,IB,-8,K,LEN)
+      IF(K.GE.0) GO TO 250  
+      IF(KIND.NE.-1.AND.KIND.NE.IB(1)) GO TO 150
+      IF(NAME.NE.-1.AND.NAME.NE.INEXT 
+     1             .AND.NAME.NE.IB(3)) GO TO 150
+      IF(  NT.NE.-1.AND.  NT.NE.IB(2)) GO TO 150
+      IF( LEV.NE.-1.AND. LEV.NE.IB(4)) GO TO 150
+C
+C     * BACKSPACE TWICE TO BE POSITIONED BEFORE 8-WORD LABEL.
+C 
+      BACKSPACE NF
+      BACKSPACE NF
+      OK=.TRUE. 
+C
+  250 RETURN
+      END 

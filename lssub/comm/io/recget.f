@@ -114,7 +114,7 @@ C     * STOP IF THE RECORD FOUND IS TOO LARGE FOR THE BUFFER.
 C 
   190 CONTINUE
 C
-      call lblchk (len, nwds, npack, ibuf)
+      CALL LBLCHK(LEN,NWDS,NPACK,IBUF)
 
       IF(LEN-LHEAD.GT.MAXPK) THEN
         WRITE(6,6026)(IBUF(I),I=1,8),MAXPK 
@@ -177,5 +177,5 @@ C          NEED FOR ADDITIONAL WORD SWAPPING HERE.
   200 CONTINUE
       RETURN
 C---------------------------------------------------------------------
- 6026 FORMAT('0',A4,I10,2X,A4,5I6,5X,' BUFFER IS TOO SMALL ',I6)
+ 6026 FORMAT('0',A4,I10,2X,A4,5I6,5X,' BUFFER IS TOO SMALL',I6)
       END 

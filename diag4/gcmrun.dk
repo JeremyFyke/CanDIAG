@@ -114,8 +114,6 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
 fi
 
 # Access files required by gas-phase chemistry.
-# All "access" does is link the file into the working directory under $CCRNTMP.
-# Non-chemistry model simulations runs will not care.
 if [ -n "$ssadtran" -a ! -f "SSADF" ] ; then
   access SSADF $ssadtran
 fi
@@ -253,6 +251,12 @@ for month_counter in `seq $nruns -1 1` ; do
   cp      INLINE_DIAG_NL INLINE_DIAG_NL_SAVE
   save    INLINE_DIAG_NL_SAVE ${model_rs}inline_diag_nl
   release INLINE_DIAG_NL_SAVE
+
+  if [ -s TRACERS_INFO ] ; then
+    cp      TRACERS_INFO TRACERS_INFO_SAVE
+    save    TRACERS_INFO_SAVE ${model_rs}tracers_info
+    release TRACERS_INFO_SAVE
+  fi
 
   #  ----------------------------------- CanCPL postlude
 
