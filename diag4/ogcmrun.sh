@@ -15,19 +15,16 @@ strict_check $flgs $runid model-run-${event_year}m${event_mon}
 source gcm_parallel_setup.sh
 
 #  ----------------------------------- Determine job stop date and initial chunk dates
-chunk_start_year=$(pad_integer $year 4)
-chunk_start_month=$(pad_integer $mon 2)
-chunk_start_date=${chunk_start_year}-${chunk_start_month}-01
+chunk_start_year=$(strip_leading_zeros $year)
+chunk_start_month=$(strip_leading_zeros $mon)
+chunk_start_date=$( printf "%04d-%02d-%02d" $chunk_start_year $chunk_start_month 1 )
 chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
 job_stop_date=$( calc_chunk_stop_date $chunk_start_date $months )
 
-# split resulting YYYY-MM-DD strings
+# get chunk stop year/month in integer values (no leading zeros)
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
-chunk_stop_year=${chunk_stop_date_array[0]}
-chunk_stop_month=${chunk_stop_date_array[1]}
-job_stop_date_array=( ${job_stop_date//-/ } )
-job_stop_year=${job_stop_date_array[0]}
-job_stop_month=${job_stop_date_array[1]}
+chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
+chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
 
 #  ----------------------------------- Loop over month chunks (within the job)
 months_run=${months_run:-1}
@@ -45,8 +42,8 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
 
   # model/restart names
-  model="${run_prfx}${chunk_start_year}_m${chunk_start_month}${tail_suffix}"
-  model_rs="${run_prfx}${chunk_stop_year}_m${chunk_stop_month}${tail_suffix}"
+  model=$( printf "%s%04d_m%02d%s" $run_prfx $chunk_start_year $chunk_start_month $tail_suffix )
+  model_rs=$( printf "%s%04d_m%02d%s" $run_prfx $chunk_stop_year $chunk_stop_month $tail_suffix )
   echo model=$model
   echo model_rs=$model_rs
 
@@ -74,26 +71,20 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_postlude
   fi
 
-  # ------------------------------------ Determine start/stop times for next chunk
-  # Determine start time
-  if (( chunk_stop_month < 12 )); then
-      chunk_start_year=$chunk_stop_year
-      chunk_start_month=$(( chunk_stop_month + 1 ))
-  else
-      # at a year boundary, roll over
-      chunk_start_year=$(( chunk_stop_year + 1 ))
-      chunk_start_month=1
-  fi
-  chunk_start_year=$(pad_integer $chunk_start_year 4)
-  chunk_start_month=$(pad_integer $chunk_start_month 2)
-  chunk_start_date=${chunk_start_year}-${chunk_start_month}-01
+  # ------------------------------------ Determine start/stop times next internal chunk (if needed)
+  if (( final_internal_chunk != 1 )); then
+      # Determine start time
+      if (( chunk_stop_month < 12 )); then
+          chunk_start_year=$chunk_stop_year
+          chunk_start_month=$(( chunk_stop_month + 1 ))
+      else
+          # at a year boundary, roll over
+          chunk_start_year=$(( chunk_stop_year + 1 ))
+          chunk_start_month=1
+      fi
+      chunk_start_date=$( printf "%04d-%02d-%02d" $chunk_start_year $chunk_start_month 1 )
 
-  # Determine stop time
-  if (( final_internal_chunk == 1 )); then
-      # updating counters for next job
-      chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
-  else
-      # need to update counters for another internal chunk - make sure we don't exceed job total (defined by months)
+      # Determine stop time - make sure we don't exceed job total (defined by months)
       if (( months_sofar + months_run > months )); then
           # running for months_run would exceed the total number of months we want for this job
           #  so we instead only go the remainder
@@ -105,10 +96,10 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
           chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
           months_sofar=$(( months_sofar + months_run ))
       fi
+      chunk_stop_date_array=( ${chunk_stop_date//-/ } )
+      chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
+      chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
   fi
-  chunk_stop_date_array=( ${chunk_stop_date//-/ } )
-  chunk_stop_year=${chunk_stop_date_array[0]}
-  chunk_stop_month=${chunk_stop_date_array[1]}
 
   #  --------------------------------- End of loop.
 done
@@ -123,17 +114,21 @@ save ${model_rs}env ${model_rs}env
 # create and submit diagnostic job to frontend every 12 months,
 # or at the end of the run
 if (( with_post_processing == 1 )) ; then
+  job_stop_date_array=( ${job_stop_date//-/ } )
+  job_stop_year=${job_stop_date_array[0]}
+  job_stop_month=${job_stop_date_array[1]}
 
-  if (( run_start_month == 1 )) ; then
+  int_run_start_month=$( strip_leading_zeros run_start_month )
+  if (( int_run_start_month == 1 )) ; then
     diag_end_month=12
   else
-    diag_end_month=$(echo $run_start_month | awk '{printf "%02d",$1-1}')
+    diag_end_month=$(echo $int_run_start_month | awk '{printf "%02d",$1-1}')
   fi
 
   echo job_stop_month=$job_stop_month diag_end_month=$diag_end_month
   echo current_YYYYMM=$job_stop_year$job_stop_month run_stop_YYYYMM=$run_stop_year$run_stop_month
 
-  if (( job_stop_month == diag_end_month )) || [[ $job_stop_year$job_stop_month == $run_stop_year$run_stop_month ]] ; then
+  if [[ $job_stop_month == $diag_end_month ]] || [[ $job_stop_year$job_stop_month == $run_stop_year$run_stop_month ]] ; then
 
     diag_start_year=$job_stop_year
     if [ $diag_start_year$run_start_month -gt $job_stop_year$job_stop_month ] ; then
