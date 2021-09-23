@@ -273,7 +273,7 @@ if (( with_post_processing == 1 )) ; then
   job_stop_year=${job_stop_date_array[0]}
   job_stop_month=${job_stop_date_array[1]}
 
-  int_run_start_month=$( strip_leading_zeros run_start_month )
+  int_run_start_month=$( strip_leading_zeros $run_start_month )
   if (( int_run_start_month == 1 )) ; then
     diag_end_month=12
   else
