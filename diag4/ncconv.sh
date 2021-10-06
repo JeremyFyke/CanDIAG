@@ -31,7 +31,7 @@
   fi
 
   # setup directory
-  ${NCCONV_DIR}/pycmor/config-pycmor
+  ${NCCONV_DIR}/pycmor/config-pycmor -c
 
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg

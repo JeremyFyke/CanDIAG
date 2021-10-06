@@ -62,13 +62,14 @@ if [ "$initsp" = on ] ; then
 
   # ( rm -f $HOME/.queue/.crawork/$model.pak_string || : ) # Activate if need be
 
-  # ---------------------------------- Save the generated files.
-  #
+  # ---------------------------------- store generated files
   
-# save AN ${model}an
   cp AN $CWDinit
-# save ST_nmf ${model}rs_nmf
-  save ST_nmf ${start}rs_nmf
+
+  # create a new restart bundle using the generated agcm restart
+  access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} nocp=off
+  mv ST_nmf ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS
+  save ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier}
 
   # ---------------------------------- Ensure proper "kount"/"initsp" setting
   kount=0
