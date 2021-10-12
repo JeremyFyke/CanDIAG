@@ -80,7 +80,6 @@ fi
 
 #  ----------------------------------- Access extra GCM input files.
 
-. $gcm_inpfls_extra.cdk
 . gcm_access_extra.cdk
 . cgcm_access_extra.cdk
 
