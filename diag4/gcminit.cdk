@@ -8,14 +8,13 @@
 if [ "$initsp" = on ] ; then
 
   # ------------------------------------ Initialization mode.
-  #                                      
-   
-  gcm_inpfls_extra=${gcm_inpfls_extra:=gcm_inpfls_extra} ; export gcm_inpfls_extra
-  HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-3` 
-  HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` 
+  #
+
+  HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-3`
+  HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6`
   if [ "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
   if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
-   
+
   # ------------------------------------ Preserve current directory for later on
   #
 
@@ -24,18 +23,18 @@ if [ "$initsp" = on ] ; then
   # ------------------------------------ Create and switch to local temporary subdirectory.
   mkdir tmp_gcminit_dir
   cd tmp_gcminit_dir
-   
+
   #  ----------------------------------- Generate data files used in
   #                                      initialization.
 
   #  ----------------------------------- icntrl.dat file
 
-  if [ -n "$icntrldat" ] ; then 
-   . $icntrldat.cdk 
-  else 
-   . icntrldat.cdk 
+  if [ -n "$icntrldat" ] ; then
+   . $icntrldat.cdk
+  else
+   . icntrldat.cdk
   fi
- 
+
   cat > intrac.dat <<..end_of_data
   intrac2 $itraca $itrvar     1.e-2      240.       45.       30.       00.
 ..end_of_data
@@ -63,7 +62,7 @@ if [ "$initsp" = on ] ; then
   # ( rm -f $HOME/.queue/.crawork/$model.pak_string || : ) # Activate if need be
 
   # ---------------------------------- store generated files
-  
+
   cp AN $CWDinit
 
   # create a new restart bundle using the generated agcm restart
