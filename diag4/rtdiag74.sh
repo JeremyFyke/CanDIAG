@@ -130,7 +130,6 @@ pardef(){
     echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" |\
      ccc select gs$mon1 parm ||\
      bail "Unable to extract PARM record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
-    release gs$mon1
     bin2txt parm parm.txt >/dev/null
     [ ! -s parm.txt ] && bail "parm.txt is missing or empty"
 
@@ -238,7 +237,16 @@ pardef(){
     done
     echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
 
-    if [ $ntrac -gt 0 ]; then
+    echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
+     ccc select gs$mon1 trinfo ||\
+     bail "Unable to extract TRIN record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
+    release gs$mon1
+    bin2txt trinfo trinfo.txt >/dev/null
+    [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
+    sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
+    source trinfo.txt
+
+    if [ -z $it01 ]; then
       # Create a list of parmsub variable names whose value
       # will (should) be tracer names
       itlist=''
