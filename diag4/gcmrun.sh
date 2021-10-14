@@ -108,6 +108,7 @@ job_stop_date=$( calc_chunk_stop_date $chunk_start_date $months )
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
 chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
 chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
+chunk_stop_day=$( strip_leading_zeros ${chunk_stop_date_array[2]} )
 
 #  ----------------------------------- Loop over month chunks (within the job)
 months_run=${months_run:-1}
@@ -245,6 +246,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
       chunk_stop_date_array=( ${chunk_stop_date//-/ } )
       chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
       chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
+      chunk_stop_day=$( strip_leading_zeros ${chunk_stop_date_array[2]} )
   fi
 
   # ---------------------------------- Bundle and save agcm restart
