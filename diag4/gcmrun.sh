@@ -20,9 +20,6 @@ else
     FLTEXTNSN=' '
 fi
 
-#  ----------------------------------- Get/Setup AGCM inputs
-source agcm_prelude
-
 #  ----------------------------------- Setup to run in parallel mode.
 
 source gcm_parallel_setup.sh
@@ -39,6 +36,19 @@ chunk_stop_date_array=( ${chunk_stop_date//-/ } )
 chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
 chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
 chunk_stop_day=$( strip_leading_zeros ${chunk_stop_date_array[2]} )
+
+# derive the date string for the input restart (if being used)
+if (( chunk_start_month == 1 )); then
+  input_rs_mon=12
+  input_rs_year=$(( chunk_start_year - 1 ))
+else
+  input_rs_mon=$(( chunk_start_month - 1 ))
+  input_rs_year=$chunk_start_year
+fi
+input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+
+#  ----------------------------------- Get/Setup AGCM inputs
+source agcm_prelude
 
 #  ----------------------------------- Loop over month chunks (within the job)
 months_run=${months_run:-1}
@@ -156,6 +166,16 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
       chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
       chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
       chunk_stop_day=$( strip_leading_zeros ${chunk_stop_date_array[2]} )
+
+      # update restart date string
+      if (( chunk_start_month == 1 )); then
+        input_rs_mon=12
+        input_rs_year=$(( chunk_start_year - 1 ))
+      else
+        input_rs_mon=$(( chunk_start_month - 1 ))
+        input_rs_year=$chunk_start_year
+      fi
+      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
   fi
   # ---------------------------------- End of loop.
 done

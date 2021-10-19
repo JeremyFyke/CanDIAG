@@ -1,9 +1,12 @@
 #!/bin/bash
 # Setup and bring in AGCM input files
 
+#  ---------------------------------- Set prefix of input files
+input_files_prefix=${uxxx}_${runid}_${input_rs_date_string}_
+
 #  --------------------------------- Create initial conditions files
 #                                    conditional on proper setting of
-#                                    start/model/initsp env. variables.
+#                                    model/initsp env. variables.
 if [[ $initsp == on ]] ; then
 . gcminit.cdk
 fi
@@ -12,7 +15,7 @@ fi
 ! is_defined $agcm_exec && bail "agcm_exec must be defined!"
 cp $CCRNSRC/executables/$agcm_exec .
 
-access PAR ${start}par nocp=off
+access PAR ${input_files_prefix}par nocp=off
 
 # get agcm namelist files for this run
 for f in $agcm_namelists; do
@@ -20,9 +23,9 @@ for f in $agcm_namelists; do
 done
 
 #  --------------------------------- Access AGCM restart bundle and pull out RS/TS files
-access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} nocp=off
-mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
-mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
+access ${input_files_prefix}${agcm_restart_identifier} ${input_files_prefix}${agcm_restart_identifier} nocp=off
+mv ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
+mv ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
 
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
