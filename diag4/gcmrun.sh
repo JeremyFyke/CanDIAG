@@ -45,7 +45,7 @@ else
   input_rs_mon=$(( chunk_start_month - 1 ))
   input_rs_year=$chunk_start_year
 fi
-input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_monn )
 
 #  ----------------------------------- Get/Setup AGCM inputs
 source agcm_prelude
