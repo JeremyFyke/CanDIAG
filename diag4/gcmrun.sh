@@ -20,103 +20,10 @@ else
     FLTEXTNSN=' '
 fi
 
-#  --------------------------------- Create initial conditions files
-#                                    conditional on proper setting of
-#                                    start/model/initsp env. variables.
-if [[ $initsp == on ]] ; then
-. gcminit.cdk
-fi
-
-# Copy in AGCM exec
-! is_defined $agcm_exec && bail "agcm_exec must be defined!"
-cp $CCRNSRC/executables/$agcm_exec .
-
-access PAR ${start}par nocp=off
-
-# get agcm namelist files for this run
-for f in $agcm_namelists; do
-    cp ${WRK_DIR}/config/namelists/${f} .
-done
-
-#  --------------------------------- Access AGCM restart bundle and pull out RS/TS files
-access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} nocp=off
-mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
-mv ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
-
-#  ----------------------------------- Access multi-year boundary condition
-#                                      files through the coupler.
-
-# individual netcdf files for GT/SICN/SIC
-if [ "${coupler_specified_bc_file_gt}" != "" ] ; then
-  access coupler_specified_bc_file_gt.nc ${coupler_specified_bc_file_gt}.nc
-elif [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file_gt.nc ${coupler_specified_bc_file}_gt.nc
-fi
-if [ "${coupler_specified_bc_file_sicn}" != "" ] ; then
-  access coupler_specified_bc_file_sicn.nc ${coupler_specified_bc_file_sicn}.nc
-elif [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file_sicn.nc ${coupler_specified_bc_file}_sicn.nc
-fi
-if [ "${coupler_specified_bc_file_sic}" != "" ] ; then
-  access coupler_specified_bc_file_sic.nc ${coupler_specified_bc_file_sic}.nc
-elif [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file_sic.nc ${coupler_specified_bc_file}_sic.nc
-fi
-# GT/SICN/SIC climatologies in one file
-if [ "${coupler_specified_bc_file_clim}" != "" ] ; then
-  access coupler_specified_bc_file.nc ${coupler_specified_bc_file_clim}.nc
-fi
-# additional GT anomaly
-if [ "${coupler_specified_bc_file_gtano}" != "" ] ; then
-  access coupler_specified_bc_file_gtano.nc ${coupler_specified_bc_file_gtano}.nc
-fi
-
-if [ ! -s LAKES  ] ; then
-  access LAKES  $lakes  na
-fi
-if [ ! -s TARGET ] ; then
-  access TARGET $target na
-fi
-
-#  ----------------------------------- Access extra GCM input files.
-
-. $gcm_inpfls_extra.cdk
-. gcm_access_extra.cdk
-. cgcm_access_extra.cdk
-
-if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
-  access SPFILT $spfilt
-fi
-
-# Access files required when gas-phase chemistry is switched on.
-if [ -n "$ssadtran" -a ! -f "SSADF" ] ; then
-  access SSADF $ssadtran
-fi
-if [ -n "$initso4" -a ! -f "SULPHATE" ] ; then
-  access SULPHATE $initso4
-fi
-if [ -n "$jtab1" -a ! -f "JTAB1" ] ; then
-  access JTAB1 $jtab1
-fi
-if [ -n "$jtab2" -a ! -f "JTAB2" ] ; then
-  access JTAB2 $jtab2
-fi
-if [ -n "$emisfile" -a ! -f "SFCEMIS" ] ; then
-  access SFCEMIS $emisfile
-fi
-if [ -n "$acftemfl" -a ! -f "ACFTEMIS" ] ; then
-  access ACFTEMIS $acftemfl
-fi
-
-
-#  ----------------------------------- AGCM nudging
-
-if [[ $relax == on ]] ; then
-  . agcm_nudging.cdk
-fi # $relax = on
+#  ----------------------------------- Get/Setup AGCM inputs
+source agcm_prelude
 
 #  ----------------------------------- Setup to run in parallel mode.
-
 source gcm_parallel_setup.sh
 
 #  ----------------------------------- Determine job stop date and initial chunk dates
@@ -130,6 +37,7 @@ job_stop_date=$( calc_chunk_stop_date $chunk_start_date $months )
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
 chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
 chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
+chunk_stop_day=$( strip_leading_zeros ${chunk_stop_date_array[2]} )
 
 #  ----------------------------------- Loop over month chunks (within the job)
 months_run=${months_run:-1}
@@ -162,7 +70,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   #  ----------------------------------- CanCPL setup
 
   if [[ $use_cancpl == on ]]; then
-    . ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_prelude
+    source ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_prelude
     update_coupler_counters start_date=$chunk_start_date \
                             stop_date=$chunk_stop_date \
                             namelist_file=nl_coupler_par \
@@ -172,7 +80,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   #  ----------------------------------- NEMO setup
 
   if [[ $use_nemo == on ]]; then
-    . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
+    source ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
     update_nemo_counters start_date=$chunk_start_date \
                          stop_date=$chunk_stop_date \
                          nemo_timestep=$nemo_rn_rdt \
@@ -203,40 +111,19 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     bail "Model exited with non-zero exit status!"
   fi
 
-  #  ------------------------------- Save model files
-
-  . gcmpak.cdk
-
-  #  ------------------------------- Save par and new tracers_info file
-  cp PAR  PARSAVE
-  save    PARSAVE ${model_rs}par
-  release PARSAVE
-
-  if ! is_zero_sized TRACERS_INFO; then
-    cp      TRACERS_INFO TRACERS_INFO_SAVE
-    save    TRACERS_INFO_SAVE ${model_rs}tracers_info
-    release TRACERS_INFO_SAVE
-  fi
-
-  #  ------------------------------- Rename necessary restart files for next chunk
-
-  release  OLDRS
-  mv NEWRS OLDRS
-  if ! is_zero_sized NEWTS ; then
-    release  OLDTS
-    mv NEWTS OLDTS
-  fi
+  #  ----------------------------------- CanAM postlude
+  source agcm_postlude
 
   #  ----------------------------------- CanCPL postlude
 
   if [[ $use_cancpl == on ]]; then
-    . ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_postlude
+    source ${CANESM_SRC_ROOT}/CanCPL/lib/cpl_postlude
   fi
 
   #  ----------------------------------- CanNEMO postlude
 
   if [[ $use_nemo == on ]]; then
-    . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_postlude
+    source ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_postlude
   fi
 
   # ------------------------------------ Determine start/stop times next internal chunk (if needed)
@@ -267,16 +154,8 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
       chunk_stop_date_array=( ${chunk_stop_date//-/ } )
       chunk_stop_year=$( strip_leading_zeros ${chunk_stop_date_array[0]} )
       chunk_stop_month=$( strip_leading_zeros ${chunk_stop_date_array[1]} )
+      chunk_stop_day=$( strip_leading_zeros ${chunk_stop_date_array[2]} )
   fi
-
-  # ---------------------------------- Bundle and save agcm restart
-  mkdir ${model_rs}${agcm_restart_identifier}
-  for f in $agcm_restart_files; do
-     cp $f ${model_rs}${agcm_restart_identifier}/${agcm_restart_identifier}_${f}
-  done
-  save ${model_rs}${agcm_restart_identifier} ${model_rs}${agcm_restart_identifier}
-  release ${model_rs}${agcm_restart_identifier}
-
   # ---------------------------------- End of loop.
 done
 
