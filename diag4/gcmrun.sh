@@ -85,7 +85,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     update_nemo_counters start_date=$chunk_start_date \
                          stop_date=$chunk_stop_date \
                          nemo_timestep=$nemo_rn_rdt \
-                         namelist_file=namelist
+                         namelist_file=namelist_cfg
   fi
 
   #  ------------------------------- Run the model.
