@@ -4,11 +4,12 @@
 source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # ---------------------------------- Perform code checks
-
-event_year=$(echo $year | awk '{printf "%04d",$1}')
-event_mon=$(echo $mon | awk '{printf "%02d",$1}')
-(( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
-strict_check $flgs $runid model-run-${event_year}m${event_mon}
+if (( CODE_CHECKS == 1 )); then
+    event_year=$(echo $year | awk '{printf "%04d",$1}')
+    event_mon=$(echo $mon | awk '{printf "%02d",$1}')
+    (( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+    strict_check $flgs $runid model-run-${event_year}m${event_mon}
+fi
 
 #  ----------------------------------- Setup to run in parallel mode.
 

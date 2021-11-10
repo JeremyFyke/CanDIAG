@@ -13,9 +13,7 @@ fi
 
 # Copy in AGCM exec
 ! is_defined $agcm_exec && bail "agcm_exec must be defined!"
-cp $CCRNSRC/executables/$agcm_exec .
-
-access PAR ${input_files_prefix}par nocp=off
+cp ${EXEC_STORAGE_DIR}/$agcm_exec .
 
 # get agcm namelist files for this run
 for f in $agcm_namelists; do

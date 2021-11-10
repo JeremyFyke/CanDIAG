@@ -4,10 +4,7 @@
 
 . gcmpak.cdk
 
-#  ------------------------------- Save par and new tracers_info file
-cp PAR  PARSAVE
-save    PARSAVE ${model_rs}par
-release PARSAVE
+#  ------------------------------- Save new tracers_info file
 
 if ! is_zero_sized TRACERS_INFO; then
   cp      TRACERS_INFO TRACERS_INFO_SAVE

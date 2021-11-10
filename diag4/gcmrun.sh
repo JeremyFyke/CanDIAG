@@ -4,11 +4,12 @@
 source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # ---------------------------------- Perform code checks
-
-event_year=$(echo $year | awk '{printf "%04d",$1}')
-event_mon=$(echo $mon | awk '{printf "%02d",$1}')
-(( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
-strict_check $flgs $runid model-run-${event_year}m${event_mon}
+if (( CODE_CHECKS == 1 )); then
+    event_year=$(echo $year | awk '{printf "%04d",$1}')
+    event_mon=$(echo $mon | awk '{printf "%02d",$1}')
+    (( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+    strict_check $flgs $runid model-run-${event_year}m${event_mon}
+fi
 
 #----------------------------------- Setup needed variables.
 
@@ -45,7 +46,7 @@ else
   input_rs_mon=$(( chunk_start_month - 1 ))
   input_rs_year=$chunk_start_year
 fi
-input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_monn )
+input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
 
 #  ----------------------------------- Get/Setup AGCM inputs
 source agcm_prelude
@@ -55,8 +56,6 @@ months_run=${months_run:-1}
 number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
 months_sofar=$months_run
 
-run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
-tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   if (( chunk_counter == 1 )); then
     final_internal_chunk=1
@@ -66,8 +65,8 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
 
   # model/restart names
-  model=$( printf "%s%04d_m%02d%s" $run_prfx $chunk_start_year $chunk_start_month $tail_suffix )
-  model_rs=$( printf "%s%04d_m%02d%s" $run_prfx $chunk_stop_year $chunk_stop_month $tail_suffix )
+  model=$( printf "%s_%04d_m%02d_" $prefix $chunk_start_year $chunk_start_month )
+  model_rs=$( printf "%s_%04d_m%02d_" $prefix $chunk_stop_year $chunk_stop_month )
   echo model=$model
   echo model_rs=$model_rs
 
@@ -180,10 +179,8 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   # ---------------------------------- End of loop.
 done
 
-# save environment and jobstring
-cp $HOME/.queue/.crawork/${crawork}_string ${model_rs}jobstring
+# save environment
 env > ${model_rs}env
-save ${model_rs}jobstring ${model_rs}jobstring
 save ${model_rs}env ${model_rs}env
 
 ##############################################################
