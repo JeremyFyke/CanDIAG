@@ -1,5 +1,4 @@
-#define FTYPE  CONCAT(ARRAYTYPE,ARRAYKIND)
-#define FNAME1 CONCAT(checksum_array,FTYPE)
+#define FNAME1 CONCAT(checksum_array,ARRAYKIND)
 #define FNAME  CONCAT(FNAME1,1d)
 
 !> Checksum a 1d array of type ARRAYTYPE and kind ARRAYKIND
@@ -34,6 +33,5 @@ end function FNAME
 
 #undef ARRAYTYPE
 #undef ARRAYKIND
-#undef FTYPE
 #undef FNAME1
 #undef FNAME
