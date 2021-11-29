@@ -34,16 +34,11 @@ else
   mon_last=$mon_last12
 fi
 
-# access PAR
-access PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
-
-# convert PAR to text
-bin2txt PAR parm.txt >/dev/null
-# extract nlat/lonsl (needed for spectral transform below)
-eval `grep -m 1 " nlat=" parm.txt`
-eval `grep -m 1 " lonsl=" parm.txt`
-nlat=`echo $nlat | awk '{printf "%5d",$1}'`
-lonsl=`echo $lonsl | awk '{printf "%5d",$1}'`
+# get the agcm restart file so we can access necessary variables from
+#	the namelists the model used
+access AGCM_RS_BUNDLE ${uxxx}_${runid}_${year_last}_m${mon_last}_agcmrs
+nlat=$(get_namelist_var nlat AGCM_RS_BUNDLE/agcmrs_modl.dat   | awk '{printf "%5d",$1}')	# pad to 5 chars due to
+lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d", $1}')	#	using input cards..
 echo nlat="$nlat" lonsl="$lonsl"
 
 # access tracers_info and convert to binary
