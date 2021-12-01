@@ -38,7 +38,7 @@ fi
 #	the namelists the model used
 access AGCM_RS_BUNDLE ${uxxx}_${runid}_${year_last}_m${mon_last}_agcmrs
 nlat=$(get_namelist_var nlat AGCM_RS_BUNDLE/agcmrs_modl.dat   | awk '{printf "%5d",$1}')	# pad to 5 chars due to
-lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d", $1}')	#	using input cards..
+lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')	#	using input cards..
 echo nlat="$nlat" lonsl="$lonsl"
 
 # access tracers_info and convert to binary
@@ -96,7 +96,7 @@ wait
 # check that the exit status is 0 for all processes
 for f in exit_status_joinpio_GCM_* ; do
   if [ "`cat $f`" != "0" ] ; then
-    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    echo "ERROR in gcmpak.sh: $f = `cat $f`"
     exit 1
   fi
 done
@@ -116,7 +116,7 @@ wait
 # check that the exit status is 0 for all processes
 for f in exit_status_pakgcm_GCM_* ; do
   if [ "`cat $f`" != "0" ] ; then
-    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    echo "ERROR in gcmpak.sh: $f = `cat $f`"
     exit 1
   fi
 done
