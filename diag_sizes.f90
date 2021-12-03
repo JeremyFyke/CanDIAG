@@ -9,7 +9,7 @@ module diag_sizes
     integer, parameter :: SIZES_ILEV = 100    ! historically $L$
 
     ! number of grid longitudes 
-    integer, parameter :: SIZES_LON = 192      ! historically $I$ = SIZES_LON + 1
+    integer, parameter :: SIZES_LON = 192     ! historically $I$ = SIZES_LON + 1
 
     ! number of grid latitudes
     integer, parameter :: SIZES_LAT = 96      ! historically $J$
