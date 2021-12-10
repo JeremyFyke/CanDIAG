@@ -89,7 +89,9 @@
     
 #                                     diagnostic file type loop
     for sfx in ${diag_suffix_list} ; do
-      rm input_file_list input_file_list_delete
+      [[ -e input_file_list ]]          && rm input_file_list
+      [[ -e input_file_list_delete ]]   && rm input_file_list_delete
+
 #                                     year/month loop
       yr=$time_start_year
       while [ $yr -le $time_stop_year ] ; do
