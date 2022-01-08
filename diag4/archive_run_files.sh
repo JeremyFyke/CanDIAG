@@ -1,11 +1,17 @@
 #!/bin/bash
-#   Driver script to archive files associated with a run
+# Driver script to archive files associated with a run
+#   
+#   The main workhorse of this script in 'archive-files', which is a tool in CCCma_tools.
+#       It also relies on make_file_name_lists, data_file_lists, and other functions within 
+#       CanESM_shell_functions.sh
 
 # Restart files
 #   TODO: assess how we dump the initial restarts - some jobs just use a special index to do this
 #           while this one has a special check for it - WE SHOULD CONVERGE ON ONE METHOD
 #   TODO: there is a notable amount of repeated code in here.. we can probably take a functional
 #           approach to clean this up
+#   TODO: do we really need to have the ability to choose a different archive project for EACH filetype?
+#           we can probably get by with just one switch
 if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
@@ -28,13 +34,8 @@ if (( with_dump_rs == 1 )); then
         make_file_name_list $date_args $filelist_name ||
                         { echo "Failed to make $filelist_name!" ; exit 1 ; }
 
-        #   - now source the file, and pull file information into variable
-        files2archive=""
-        source $filelist_name
-        for i in $(seq 1 $join); do # '$join' and file${i} is populated from the produced file
-            file_variable=file${i}
-            files2archive="${files2archive} ${!file_variable}"
-        done
+        #   - now extract file entries into shellvar
+        files2archive=$(get_file_entries $filelist_name)
 
         # archive
         date_string=${restart_year}_m${restart_month}
@@ -61,13 +62,9 @@ if (( with_dump_rs == 1 )); then
     date_args="--start=$(printf "%04d:%02d" $job_start_year $job_start_month) --stop=$(printf "%04d:%02d" $job_stop_year $job_stop_month)"
     make_file_name_list $date_args $filelist_name || 
                         { echo "Failed to make $filelist_name!"; exit 1; }
-    #   - now source the file, and pull file information into variable
-    files2archive=""
-    source $filelist_name
-    for i in $(seq 1 $join); do # '$join' and file${i} is populated from the produced file
-        file_variable=file${i}
-        files2archive="${files2archive} ${!file_variable}"
-    done
+
+    #   - now extract file entries into shellvar
+    files2archive=$(get_file_entries $filelist_name)
 
     # archive
     date_string=$(printf "%04d_m%02d" $job_start_year $job_start_month)
@@ -114,13 +111,8 @@ if (( with_dump_hist == 1 )); then
         make_file_name_list $date_args $filelist_name || 
                             { echo "Failed to make $filelist_name!"; exit 1; }
 
-        #   - now source the file, and pull file information into variable
-        files2archive=""
-        source $filelist_name
-        for i in $(seq 1 $join); do # '$join' and file${i} is populated from the produced file
-            file_variable=file${i}
-            files2archive="${files2archive} ${!file_variable}"
-        done
+        #   - now extract file entries into a shell var
+        files2archive=$(get_file_entries $filelist_name)
 
         # archive
         date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
@@ -155,13 +147,8 @@ if (( with_dump_diag == 1 )); then
     make_file_name_list $date_args $filelist_name || 
                         { echo "Failed to make $filelist_name!"; exit 1; }
 
-    #   - now source the file, and pull file information into variable
-    files2archive=""
-    source $filelist_name
-    for i in $(seq 1 $join); do # '$join' and file${i} is populated from the produced file
-        file_variable=file${i}
-        files2archive="${files2archive} ${!file_variable}"
-    done
+    #   - now extract file entries into a shell var
+    files2archive=$(get_file_entries $filelist_name)
 
     # archive
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
@@ -191,7 +178,7 @@ if (( with_dump_tser == 1 )); then
         exit 1
     fi
 
-    #   - join rtd/time-series file lists together
+    #   - join rtd/time-series file lists together into a shell variable
     files2archive=$(cat ${file_prefix}_time_series_files)
     if ! is_zero_size ${file_prefix}_rtd_files; then
         files2archive="${files2archive} $(cat ${file_prefix}_rtd_files)"
@@ -216,32 +203,8 @@ if (( with_dump_nc == 1 )); then
     file_prefix=${ncdf_uxxx:-nc}
     netcdf_dir="${RUNPATH}/nc_output"
 
-    # define filenames and patterns to be included
-    padded_start_year=$(pad_integer ${job_start_year} 4)
-    padded_stop_year=$(pad_integer ${job_stop_year} 4)
-    padded_start_month=$(pad_integer ${job_start_month} 2)
-    padded_stop_month=$(pad_integer ${job_stop_month} 2)
-    default_netcdf_pattern='*_'${padded_start_year}'*'-${padded_stop_year}'*'
-    fixed_file_netcdf_pattern='.*_fx_.*\|.*_Ofx_.*\|.*_Efx_.*\|.*_AERfx_.*\|.*_IfxAnt_.*\|.*_IfxGre_.*'
-    log_tar_file=${netcdf_dir}/conv_logs/${padded_start_year}${padded_start_month}_${padded_stop_year}${padded_stop_month}.tar.gz
-    
-    #   - note that we need to include special consideration for some 3hr files as
-    #       due to an issue in the model, some of these files have end dates 
-    #       JUST beyond the normal job_stop_date
-    if (( job_stop_month == 12 )); then
-        TO_DEPRECATE_padded_3hr_stop_year=$(pad_integer $((job_stop_year+1)) 4)
-        TO_DEPRECATE_padded_3hr_stop_month=01
-    else
-        TO_DEPRECATE_padded_3hr_stop_year=$padded_stop_year
-        TO_DEPRECATE_padded_3hr_stop_month=$(pad_integer $((job_stop_month+1)) 2)
-    fi
-    TO_DEPRECATE_3hr_pattern="*_"${padded_start_year}'*'-${TO_DEPRECATE_padded_3hr_stop_year}${TO_DEPRECATE_padded_3hr_stop_month}'*'
-
-    # get paths to all files
-    files2archive="${log_tar_file}"
-    files2archive="${files2archive} $(find $netcdf_dir -name "$default_netcdf_pattern")"
-    files2archive="${files2archive} $(find $netcdf_dir -regex "$fixed_file_netcdf_pattern")"
-    files2archive="${files2archive} $(find $netcdf_dir -name "$TO_DEPRECATE_3hr_pattern")"
+    # get list of netcdf files (function from CanESM_shell_functions.sh)
+    files2archive=$( get_list_of_cmorized_netcdf_files -f -c data_directory=${netcdf_dir} chunk_start_date=${job_start_date} chunk_stop_date=${job_stop_date} )
 
     # archive
     date_string=${padded_start_year}${padded_start_month}_${padded_stop_year}${padded_stop_month}
@@ -252,5 +215,7 @@ if (( with_dump_nc == 1 )); then
     else
         archive_project="crd_cccma"
     fi
+
+    # archive the files but maintain part of the file structure within the archive (achieved via '-s')
     archive-files -s ${netcdf_dir}/ -a $archive_name -p $archive_project $files2archive
 fi
