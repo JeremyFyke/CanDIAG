@@ -1,7 +1,7 @@
 #!/bin/bash
 # Clean up script to get rid of necessary files from the post processing machines
 #
-#   This script replies on multiple functions in CanESM_shell_functions.sh, and a few other
+#   This script relies on multiple functions in CanESM_shell_functions.sh, and a few other
 #       tools within CCCma_tools (i.e. make_file_name_list/data_file_list)
 
 #~~~~~~~~~~~~~~~
