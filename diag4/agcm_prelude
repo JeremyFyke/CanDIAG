@@ -69,6 +69,26 @@ if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
   access SPFILT $spfilt
 fi
 
+# Access files required when gas-phase chemistry is switched on.
+if [ -n "$ssadtran" -a ! -f "SSADF" ] ; then
+  access SSADF $ssadtran
+fi
+if [ -n "$initso4" -a ! -f "SULPHATE" ] ; then
+  access SULPHATE $initso4
+fi
+if [ -n "$jtab1" -a ! -f "JTAB1" ] ; then
+  access JTAB1 $jtab1
+fi
+if [ -n "$jtab2" -a ! -f "JTAB2" ] ; then
+  access JTAB2 $jtab2
+fi
+if [ -n "$emisfile" -a ! -f "SFCEMIS" ] ; then
+  access SFCEMIS $emisfile
+fi
+if [ -n "$acftemfl" -a ! -f "ACFTEMIS" ] ; then
+  access ACFTEMIS $acftemfl
+fi
+
 #  ----------------------------------- AGCM nudging
 
 if [[ $relax == on ]] ; then
