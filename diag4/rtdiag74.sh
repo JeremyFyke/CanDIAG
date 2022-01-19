@@ -78,7 +78,8 @@ bail(){
 
     # get the agcm restart file so we can access necessary variables from
     #	the namelists the model used
-    access AGCM_RS_BUNDLE ${uxxx}_${runid}_${current_year}_m${current_month}_agcmrs
+    rs_bundle=${uxxx}_${runid}_$(printf "%04d_m%02d" $job_stop_year $job_stop_month)_agcmrs
+    access AGCM_RS_BUNDLE $rs_bundle
     ntrac=$(get_namelist_var    ntrac AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
     nlat=$(get_namelist_var     nlat AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
     lonsl=$(get_namelist_var    lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
