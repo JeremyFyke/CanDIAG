@@ -57,7 +57,7 @@ ALL_DIAG_64BIT_BIN_SOURCE  = $(DIAG_BIN_SOURCE)
 ALL_DIAG_64BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(ALL_DIAG_64BIT_BIN_SOURCE))))
 
 # define sublist of 64bit targets to allow for smaller/shorter compilation by default
-DEFAULT_DIAG_64BIT_PGMS=add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 initgsx_t10_2000 pakgcm9 pakgcm9_gaschem rstime splinv
+DEFAULT_DIAG_64BIT_PGMS=add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup joinpio mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 initgsx_t10_2000 pakgcm9 pakgcm9_gaschem rstime splinv pakrs unpakrs perturb pakrs2 paktnd perturb_winds gcmrcpy
 TMP_DEFAULT_DIAG_64BIT_BIN_SOURCE	= $(addsuffix .f, $(DEFAULT_DIAG_64BIT_PGMS))
 DEFAULT_DIAG_64BIT_BIN_SOURCE		= $(filter $(addprefix %/, $(TMP_DEFAULT_DIAG_64BIT_BIN_SOURCE)), $(DIAG_BIN_SOURCE))
 DEFAULT_DIAG_64BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DEFAULT_DIAG_64BIT_BIN_SOURCE))))
@@ -175,59 +175,68 @@ candiag_mwe.exe: $(MWE_OBJECTS)
 	$(FC) -o $(BIN_DIR)/$@ $(MWE_OBJECTS) $(LIB32_DIR)/libcandiag.a $(FFLAGS_32BIT) $(FFLAGS_MOD) $(LIB32_DIR) $(INCLUDEFLAGS_USR) $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
 
 #~~~~~~~~~~~~~~~~~~~
-# Nccrip Compilation
+# NCCRIP Compilation
 #~~~~~~~~~~~~~~~~~~~
 NCCRIP_DIR=../nccrip
 
-# get all fortran source in the nccrip directory and then build corresponding object list (noting that objects get created)
-# in the library directory
+# Compilation of nccrip has by default been in 64-bit. Make it possible to
+# compile a 32-bit executable.  Pick one of the following pairs:
+LIB_NCCRIP_DIR = $(LIB64_DIR)
+FFLAGS_PRECIS_NCCRIP = $(FFLAGS_64BIT)
+#LIB_NCCRIP_DIR = $(LIB32_DIR)
+#FFLAGS_PRECIS_NCCRIP = $(FFLAGS_32BIT)
+# If compilation is done with 32bit precision, manually change the name of the
+# executable after compilation, and call it nccrip_float1.
+
+# Get all Fortran source in the nccrip directory, then build corresponding 
+# object list (noting that objects are created) in the library directory
 NCCRIP_SOURCE=$(filter-out $(NCCRIP_DIR)/nccrip_main.F90, $(wildcard $(NCCRIP_DIR)/*.f $(NCCRIP_DIR)/*.F $(NCCRIP_DIR)/*.f90 $(NCCRIP_DIR)/*.F90))
-NCCRIP_OBJECTS=$(subst $(NCCRIP_DIR), $(LIB64_DIR), $(patsubst %.f, %.o, $(patsubst %.F, %.o, $(patsubst %.f90, %.o, $(patsubst %.F90, %.o, $(NCCRIP_SOURCE))))))
+NCCRIP_OBJECTS=$(subst $(NCCRIP_DIR), $(LIB_NCCRIP_DIR), $(patsubst %.f, %.o, $(patsubst %.F, %.o, $(patsubst %.f90, %.o, $(patsubst %.F90, %.o, $(NCCRIP_SOURCE))))))
 
 # group flags for NCCRIP
-NCCRIP_FFLAGS=$(FFLAGS_64BIT) $(FFLAGS_MOD) $(LIB64_DIR) -I./$(LIB64_DIR) $(INCLUDEFLAGS_USR)
+NCCRIP_FFLAGS=$(FFLAGS_PRECIS_NCCRIP) $(FFLAGS_MOD) $(LIB_NCCRIP_DIR) -I./$(LIB_NCCRIP_DIR) $(INCLUDEFLAGS_USR)
 
 # we define generic rules for source files within the nccrip directory that don't have explicit dependencies
 # 	Note that these shouldn't clash with the generic rules for the main CanDIAG libraries, as these are more specific
-$(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.f
+$(LIB_NCCRIP_DIR)/%.o: $(NCCRIP_DIR)/%.f
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.f90
+$(LIB_NCCRIP_DIR)/%.o: $(NCCRIP_DIR)/%.f90
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.F
+$(LIB_NCCRIP_DIR)/%.o: $(NCCRIP_DIR)/%.F
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/%.o: $(NCCRIP_DIR)/%.F90
+$(LIB_NCCRIP_DIR)/%.o: $(NCCRIP_DIR)/%.F90
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 
 # we define explicit rules for targets with explicit dependencies
-$(LIB64_DIR)/var_meta_data.o: $(NCCRIP_DIR)/var_meta_data.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/strings.o
+$(LIB_NCCRIP_DIR)/var_meta_data.o: $(NCCRIP_DIR)/var_meta_data.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/strings.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/derived_vars.o: $(NCCRIP_DIR)/derived_vars.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/var_meta_data.o
+$(LIB_NCCRIP_DIR)/derived_vars.o: $(NCCRIP_DIR)/derived_vars.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/var_meta_data.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/ccc_io.o: $(NCCRIP_DIR)/ccc_io.F90 $(LIB64_DIR)/iocom.o
+$(LIB_NCCRIP_DIR)/ccc_io.o: $(NCCRIP_DIR)/ccc_io.F90 $(LIB_NCCRIP_DIR)/iocom.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/file_subs.o: $(NCCRIP_DIR)/file_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/strings.o
+$(LIB_NCCRIP_DIR)/file_subs.o: $(NCCRIP_DIR)/file_subs.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/strings.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/time_subs.o: $(NCCRIP_DIR)/time_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/strings.o
+$(LIB_NCCRIP_DIR)/time_subs.o: $(NCCRIP_DIR)/time_subs.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/strings.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/crec_subs.o: $(NCCRIP_DIR)/crec_subs.F90 $(LIB64_DIR)/time_subs.o
+$(LIB_NCCRIP_DIR)/crec_subs.o: $(NCCRIP_DIR)/crec_subs.F90 $(LIB_NCCRIP_DIR)/time_subs.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/ccc_subs.o: $(NCCRIP_DIR)/ccc_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/crec_data.o
+$(LIB_NCCRIP_DIR)/ccc_subs.o: $(NCCRIP_DIR)/ccc_subs.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/iocom.o $(LIB_NCCRIP_DIR)/time_subs.o $(LIB_NCCRIP_DIR)/strings.o $(LIB_NCCRIP_DIR)/crec_data.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/grid_info.o: $(NCCRIP_DIR)/grid_info.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/strings.o
+$(LIB_NCCRIP_DIR)/grid_info.o: $(NCCRIP_DIR)/grid_info.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/crec_subs.o $(LIB_NCCRIP_DIR)/ccc_subs.o $(LIB_NCCRIP_DIR)/strings.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/nc_subs.o: $(NCCRIP_DIR)/nc_subs.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/var_meta_data.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/grid_info.o
+$(LIB_NCCRIP_DIR)/nc_subs.o: $(NCCRIP_DIR)/nc_subs.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/crec_subs.o $(LIB_NCCRIP_DIR)/strings.o $(LIB_NCCRIP_DIR)/var_meta_data.o $(LIB_NCCRIP_DIR)/ccc_io.o $(LIB_NCCRIP_DIR)/time_subs.o $(LIB_NCCRIP_DIR)/grid_info.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/crec_data.o: $(NCCRIP_DIR)/crec_data.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/ccc_io.o
+$(LIB_NCCRIP_DIR)/crec_data.o: $(NCCRIP_DIR)/crec_data.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/iocom.o $(LIB_NCCRIP_DIR)/strings.o $(LIB_NCCRIP_DIR)/time_subs.o $(LIB_NCCRIP_DIR)/crec_subs.o $(LIB_NCCRIP_DIR)/ccc_io.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/proc_file.o: $(NCCRIP_DIR)/proc_file.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/crec_data.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/nc_subs.o $(LIB64_DIR)/file_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/derived_vars.o
+$(LIB_NCCRIP_DIR)/proc_file.o: $(NCCRIP_DIR)/proc_file.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/crec_data.o $(LIB_NCCRIP_DIR)/crec_subs.o $(LIB_NCCRIP_DIR)/iocom.o $(LIB_NCCRIP_DIR)/time_subs.o $(LIB_NCCRIP_DIR)/ccc_io.o $(LIB_NCCRIP_DIR)/ccc_subs.o $(LIB_NCCRIP_DIR)/nc_subs.o $(LIB_NCCRIP_DIR)/file_subs.o $(LIB_NCCRIP_DIR)/strings.o $(LIB_NCCRIP_DIR)/derived_vars.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/ccc_time_series.o: $(NCCRIP_DIR)/ccc_time_series.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/file_subs.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/nc_subs.o $(LIB64_DIR)/crec_subs.o $(LIB64_DIR)/crec_data.o $(LIB64_DIR)/iocom.o
+$(LIB_NCCRIP_DIR)/ccc_time_series.o: $(NCCRIP_DIR)/ccc_time_series.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/file_subs.o $(LIB_NCCRIP_DIR)/ccc_io.o $(LIB_NCCRIP_DIR)/ccc_subs.o $(LIB_NCCRIP_DIR)/time_subs.o $(LIB_NCCRIP_DIR)/strings.o $(LIB_NCCRIP_DIR)/nc_subs.o $(LIB_NCCRIP_DIR)/crec_subs.o $(LIB_NCCRIP_DIR)/crec_data.o $(LIB_NCCRIP_DIR)/iocom.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
-$(LIB64_DIR)/nccrip_cmdline.o: $(NCCRIP_DIR)/nccrip_cmdline.F90 $(LIB64_DIR)/nccrip_params.o $(LIB64_DIR)/iocom.o $(LIB64_DIR)/var_meta_data.o $(LIB64_DIR)/derived_vars.o $(LIB64_DIR)/strings.o $(LIB64_DIR)/time_subs.o $(LIB64_DIR)/file_subs.o $(LIB64_DIR)/ccc_io.o $(LIB64_DIR)/ccc_subs.o $(LIB64_DIR)/grid_info.o
+$(LIB_NCCRIP_DIR)/nccrip_cmdline.o: $(NCCRIP_DIR)/nccrip_cmdline.F90 $(LIB_NCCRIP_DIR)/nccrip_params.o $(LIB_NCCRIP_DIR)/iocom.o $(LIB_NCCRIP_DIR)/var_meta_data.o $(LIB_NCCRIP_DIR)/derived_vars.o $(LIB_NCCRIP_DIR)/strings.o $(LIB_NCCRIP_DIR)/time_subs.o $(LIB_NCCRIP_DIR)/file_subs.o $(LIB_NCCRIP_DIR)/ccc_io.o $(LIB_NCCRIP_DIR)/ccc_subs.o $(LIB_NCCRIP_DIR)/grid_info.o
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 
 # nccrip executable
-nccrip: $(NCCRIP_OBJECTS) $(LIB64_DIR)/libcandiag.a $(NCCRIP_DIR)/nccrip_main.F90 
+nccrip: $(NCCRIP_OBJECTS) $(LIB_NCCRIP_DIR)/libcandiag.a $(NCCRIP_DIR)/nccrip_main.F90 
 	$(FC) $(NCCRIP_FFLAGS) -o $(BIN_DIR)/$@ $^ $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~
