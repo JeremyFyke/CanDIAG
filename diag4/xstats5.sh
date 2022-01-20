@@ -207,6 +207,7 @@ ccc       select npakgg gslnsp gstemp input=.select_input_card
 
 #                                      spectral-sigma and adv=1 case.
 
+      pxref=$(printf "%.10f" $xref)
       if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
         rm -f sstrac
@@ -214,7 +215,7 @@ ccc     select npaksp sstrac input=.select_input_card || true
         if [ ! -s sstrac ] ; then
           echo "Warning: **** spectral tracer $NAME is not found in the model ss file. ***"
         else
-          if [ "$xref" = "0." ] ; then
+          if (( $(echo "$pxref == 0.0" |bc -l) )); then
 #                                      non-hybrid tracer
             echo " GSTRACX. $coord    Q" > .gstracx_input_card
           else
@@ -240,7 +241,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
         if [ ! -s gstrac ] ; then
           echo "Warning: **** gridded tracer $NAME is not found in the model gs file. ****"
         else
-          if [ "$xref" = "0." ] ; then
+          if (( $(echo "$pxref == 0.0" |bc -l) )); then
 #                                      non-hybrid tracer
             echo " GSTRACX. $coord    Q                    $ml2pl$mr2mc" > .gstracx_input_card
           else

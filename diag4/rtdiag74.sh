@@ -133,15 +133,12 @@ pardef(){
     bin2txt parm parm.txt >/dev/null
     [ ! -s parm.txt ] && bail "parm.txt is missing or empty"
 
-    # First determine the value of ntrac to be used below
-    # to create a list of tracer variable names (itNN)
-    # Also get the grid size (nlat, lonsl)
+    # Get the grid size (nlat, lonsl)
     # isbeg = coupling frequency and saving frequency of variables sent to coupler. Usually isbeg=12 (3hr), or isbeg=96 (24hr).
     # israd = saving frequency of accumulated variables. Usually israd=96 (24hr)
     # isgg = saving frequency of sampled variables. Usually isgg=24 (6hrs)
     # tiled fields, SIC/SICN and FARE are saved with the same frequency min(isbeg,isgg). Usually =12 (3hr) for ESM, and =24 (6hr) for AMIP.
-    pardef parm.txt ntrac nlat lonsl ilev levs delt isgg isbeg israd ntld ntlk ntwt
-    [ -z "$ntrac" ] && ntrac=0
+    pardef parm.txt nlat lonsl ilev levs delt isgg isbeg israd ntld ntlk ntwt
     [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
     [ -z "$lonsl" ] && bail "lonsl is not defined in parm.txt"
     [ -z "$ilev" ] && bail "ilev is not defined in parm.txt"
@@ -165,7 +162,7 @@ pardef(){
     nsavegg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2)}'`
     nsavetile=`echo $istile $delt | awk '{printf "%05d",86400/($1*$2)}'`
 
-    echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
+    echo nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
     echo nsavebeg=$nsavebeg nsavegg=$nsavegg nsavetile=$nsavetile
 
     # ISTILE vs. ISRAD
@@ -237,6 +234,8 @@ pardef(){
     done
     echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
 
+    # Retrieve the value of ntrac (along with other tracers info) to be used below
+    # to create a list of tracer variable names (itNN)
     echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
      ccc select gs$mon1 trinfo ||\
      bail "Unable to extract TRIN record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
@@ -245,6 +244,7 @@ pardef(){
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
     source trinfo.txt
+    echo ntrac=$ntrac
 
     if [ -z $it01 ]; then
       # Create a list of parmsub variable names whose value
