@@ -39,67 +39,8 @@ bail(){
   exit 1
 }
 
-# Extract variable definitions from a shell script
-pardef(){
-  # usage: pardef PARM_txt var1 [var2 ...]
-  # Larry Solheim ...Jan,2004
 
-  # Extract particular variable definitions from a shell script
-  # and add them to the current environment.
-  # This is typically used to extract parmsub variables from a PARM record.
-
-  # The first arg is the name of a text file containing the shell script.
-  # The second and subsequent args define a list of variable names to evaluate.
-  [ -z "$1" ] && bail "pardef: Missing PARM_txt file name."
-  [ -z "$2" ] && bail "pardef: Missing variable name."
-  loc_PARM_txt=$1
-  [ -z "$loc_PARM_txt" ] && bail "pardef: loc_PARM_txt is missing"
-  shift
-  loc_env_list="$*"
-  [ -z "$loc_env_list" ] && bail "pardef: loc_env_list is missing"
-
-  [ ! -s $loc_PARM_txt ] && bail "pardef: $loc_PARM_txt is missing or empty"
-
-  rm -f parmsub1 parmsub.x
-
-  # Remove any CPP_I definition that may appear in the parmsub section
-  addr1='/^ *## *[Cc][Pp][Pp]_[Ii]_[Ss][Tt][Aa][Rr][Tt]/'
-  addr2='/^ *## *[Cc][Pp][Pp]_[Ii]_[Ee][Nn][Dd]/'
-  eval sed \'${addr1},${addr2}d\' $loc_PARM_txt | grep -v end_of_cpp_i > parmsub.x
-
-  # Remove comments and blank lines
-  # Remove any lines that source an external script via ". extscript"
-  # Remove " +PARM" line inserted by bin2txt, if any
-  sed 's/#.*$//; /^ *[+]/d; /^ *\. .*/d; /^ *$/d' parmsub.x > parmsub1
-
-  # Prepend a shebang line
-  echo '#!/bin/sh' | cat - parmsub1 > parmsub.x
-
-  # Ensure the resulting script ends with a blank line
-  echo 'echo " "' | cat parmsub.x - > parmsub1
-
-  # Make sure parmsub1 and parmsub.x are equivalent and executable
-  cat parmsub1 > parmsub.x
-  chmod u+x parmsub.x parmsub1
-
-  [ ! -s parmsub.x ] && bail "pardef: Unable to create parmsub.x"
-
-  echo " "
-  for loc_var in $loc_env_list; do
-
-    # Determine parameter values from the parmsub record
-    echo 'echo "$'${loc_var}'"' | cat parmsub.x - > parmsub1 # added by SK to fix xemacs fontification bug"
-    loc_val=`/bin/sh ./parmsub1|tail -1`
-
-    # Create/reassign a variable of the same name in the current env
-    eval ${loc_var}=\"\$loc_val\"
-
-    [ -n "$loc_val" ] && echo "Found in $loc_PARM_txt :: ${loc_var}=$loc_val"
-  done
-  rm -f parmsub1 parmsub.x
-}
-
-# ------------------------------------ access PARM section to obtain values of some parameters
+# ------------------------------------ Main Script
     mon1=`echo ${month_rtdiag_start:-1} | awk '{printf "%02d",$1}'`
     monl=`expr $mon1 + 11`
     if [ $monl -gt 12 ] ; then
@@ -127,12 +68,6 @@ pardef(){
       exit 1
     fi
 
-    echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" |\
-     ccc select gs$mon1 parm ||\
-     bail "Unable to extract PARM record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
-    bin2txt parm parm.txt >/dev/null
-    [ ! -s parm.txt ] && bail "parm.txt is missing or empty"
-
     # First determine the value of ntrac to be used below
     # to create a list of tracer variable names (itNN)
     # Also get the grid size (nlat, lonsl)
@@ -140,7 +75,24 @@ pardef(){
     # israd = saving frequency of accumulated variables. Usually israd=96 (24hr)
     # isgg = saving frequency of sampled variables. Usually isgg=24 (6hrs)
     # tiled fields, SIC/SICN and FARE are saved with the same frequency min(isbeg,isgg). Usually =12 (3hr) for ESM, and =24 (6hr) for AMIP.
-    pardef parm.txt ntrac nlat lonsl ilev levs delt isgg isbeg israd ntld ntlk ntwt
+
+    # get the agcm restart file so we can access necessary variables from
+    #	the namelists the model used
+    rs_bundle=${uxxx}_${runid}_$(printf "%04d_m%02d" $job_stop_year $job_stop_month)_agcmrs
+    access AGCM_RS_BUNDLE $rs_bundle
+    ntrac=$(get_namelist_var    ntrac AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
+    nlat=$(get_namelist_var     nlat AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    lonsl=$(get_namelist_var    lonsl AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
+    ilev=$(get_namelist_var     ilev AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    levs=$(get_namelist_var     levs AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    delt=$(get_namelist_var     delt AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    isgg=$(get_namelist_var     isgg AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    isbeg=$(get_namelist_var    isbeg AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
+    israd=$(get_namelist_var    israd AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
+    ntld=$(get_namelist_var     ntld AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    ntlk=$(get_namelist_var     ntlk AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    ntwt=$(get_namelist_var     ntwt AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+
     [ -z "$ntrac" ] && ntrac=0
     [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
     [ -z "$lonsl" ] && bail "lonsl is not defined in parm.txt"
@@ -245,21 +197,6 @@ pardef(){
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
     source trinfo.txt
-
-    if [ -z $it01 ]; then
-      # Create a list of parmsub variable names whose value
-      # will (should) be tracer names
-      itlist=''
-      nn=0
-      while [ $nn -lt $ntrac ]; do
-        nn=`echo $nn|awk '{printf "%2.2d",$1+1}' -`
-        itlist="$itlist it$nn"
-      done
-      [ -z "$itlist" ] && bail "Error defining itNN variable names"
-
-      # Add these tracer names to the current environment
-      pardef parm.txt $itlist
-    fi
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land
