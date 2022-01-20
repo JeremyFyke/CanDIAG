@@ -1,4 +1,16 @@
-! This included file is intended to prevent duplicated code that would need to be present for each kind of 3d array
+#define FNAME1 CONCAT(checksum_array,ARRAYKIND)
+#define FNAME  CONCAT(FNAME1,3d)
+
+!> Checksum an array of type ARRAYTYPE with kind ARRAYKIND
+integer(kind=int64) function FNAME( array, is_in, ie_in, js_in, je_in, ks_in, ke_in, halo ) result (chksum)
+  ARRAYTYPE(kind=ARRAYKIND), dimension(:,:,:)    :: array   !< Array to be checksummed
+  integer, optional                 :: is_in   !< Starting index of array along i-dimension
+  integer, optional                 :: ie_in   !< Ending index of array along i-dimension
+  integer, optional                 :: js_in   !< Starting index of array along j-dimension
+  integer, optional                 :: je_in   !< Ending index of array along j-dimension
+  integer, optional                 :: ks_in   !< Starting index of array along k-dimension
+  integer, optional                 :: ke_in   !< Ending index of array along k-dimension
+  integer, optional                 :: halo    !< The size of the halo
 
   integer :: is, ie, js, je, ks, ke
   logical :: indices_present
@@ -35,3 +47,9 @@
   endif
 
   chksum = SUM(bitcount(array(is:ie,js:je,ks:ke)))
+end function FNAME
+
+#undef ARRAYTYPE
+#undef ARRAYKIND
+#undef FNAME1
+#undef FNAME

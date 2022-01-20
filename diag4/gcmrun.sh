@@ -24,7 +24,6 @@ fi
 source agcm_prelude
 
 #  ----------------------------------- Setup to run in parallel mode.
-
 source gcm_parallel_setup.sh
 
 #  ----------------------------------- Determine job stop date and initial chunk dates
