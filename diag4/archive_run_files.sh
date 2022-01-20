@@ -19,12 +19,14 @@ if (( with_dump_rs == 1 )); then
         #--------------------------
         # produce list of files
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
+        #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
         export suffix_list=$canesm_dump_histRS0_suffix_list
         export prefix_list=${uxxx}
         export runid
+        start_arg=$(printf "%04d:%02d" $restart_year $restart_month)
+        stop_arg=$(printf "%04d:%02d" $restart_year $restart_month)
         filelist_name=tmp_arch_rs0_filelist
-        date_args=$(printf "--start=%04d:%02d --stop=%04d:%02d" $restart_year $restart_month $restart_year $restart_month)
-        make_file_name_list $date_args $filelist_name || bail "Failed to make $filelist_name!"
+        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
         #   - now extract file entries into shellvar
         files2archive=$(get_file_entries $filelist_name)
@@ -50,8 +52,9 @@ if (( with_dump_rs == 1 )); then
     export prefix_list=${uxxx}
     export runid
     filelist_name=tmp_arch_rs_filelist
-    date_args=$(printf "--start=%04d:%02d --stop=%04d:%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
-    make_file_name_list $date_args $filelist_name || bail "Failed to make $filelist_name!"
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
     #   - now extract file entries into shellvar
     files2archive=$(get_file_entries $filelist_name)
@@ -95,10 +98,11 @@ if (( with_dump_hist == 1 )); then
 
         # produce filelist
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
+        #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
         filelist_name=tmp_arch_hist_${tmp_year}_${tmp_month}
-
-        date_args=$(printf "--start=%04d:%02d --stop=%04d:%02d" $tmp_year $tmp_month $tmp_year $tmp_month)
-        make_file_name_list $date_args $filelist_name || bail "Failed to make $filelist_name!"
+        start_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
+        stop_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
+        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
         #   - now extract file entries into a shell var
         files2archive=$(get_file_entries $filelist_name)
@@ -131,8 +135,9 @@ if (( with_dump_diag == 1 )); then
     export prefix_list=$file_prefix
     export runid
     filelist_name=tmp_arch_diag_filelist
-    date_args=$(printf "--start=%04d:%02d --stop=%04d:%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
-    make_file_name_list $date_args $filelist_name || bail "Failed to make $filelist_name!"
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
     #   - now extract file entries into a shell var
     files2archive=$(get_file_entries $filelist_name)
@@ -158,8 +163,9 @@ if (( with_dump_tser == 1 )); then
     
     #   - first run legacy script data_file_lists to produce lists of specific filetypes
     data_directory=${RUNPATH}
-    date_args=$(printf "--start=%04d:%02d --stop=%04d:%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
-    data_file_lists $runid $data_directory $date_args
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    data_file_lists $runid $data_directory --start=${start_arg} --stop=${stop_arg}
     if is_zero_size ${file_prefix}_time_series_files; then
         bail "Failed build timeseries file list!"
     fi

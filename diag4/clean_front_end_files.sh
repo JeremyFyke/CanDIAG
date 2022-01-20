@@ -19,12 +19,12 @@ if (( with_delhistFE == 1 )); then
         # add a month offset so the last files are left
         make_file_list_args="${make_file_list_args} --mon_offset=-1"
     fi
-    date_args="--start=$(printf "%04d:%02d" $job_start_year $job_start_month)"
-    date_args="${date_args} --stop=$(printf "%04d:%02d" $job_stop_year $job_stop_month)"
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
     tmp_file_list=tmp_hist_file_list
 
     # -- create list and add filenames to a variable
-    make_file_name_list $make_file_list_args $date_args $tmp_file_list ||
+    make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
             bail "Failed to make $tmp_file_list!"
     filelist=$(get_file_entries $tmp_file_list)
 
@@ -45,12 +45,12 @@ if (( with_delrsFE == 1 )); then
         # add a month offset so the last files are left
         make_file_list_args="${make_file_list_args} --mon_offset=-1"
     fi
-    date_args="--start=$(printf "%04d:%02d" $job_start_year $job_start_month)"
-    date_args="${date_args} --stop=$(printf "%04d:%02d" $job_stop_year $job_stop_month)"
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
     tmp_file_list=tmp_rs_file_list
 
     # -- create list and add filenames to a variable
-    make_file_name_list $make_file_list_args $date_args $tmp_file_list ||
+    make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
             bail "Failed to make $tmp_file_list!"
     filelist=$(get_file_entries $tmp_file_list)
 
@@ -71,12 +71,12 @@ if (( with_deldiag == 1 )); then
         # add a month offset so the last files are left
         make_file_list_args="${make_file_list_args} --mon_offset=-1"
     fi
-    date_args="--start=$(printf "%04d:%02d" $job_start_year $job_start_month)"
-    date_args="${date_args} --stop=$(printf "%04d:%02d" $job_stop_year $job_stop_month)"
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
     tmp_file_list=tmp_rs_file_list
 
     # -- create list and add filenames to a variable
-    make_file_name_list $make_file_list_args $date_args $tmp_file_list ||
+    make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
             bail "Failed to make $tmp_file_list!"
     filelist=$(get_file_entries $tmp_file_list)
 
@@ -91,9 +91,9 @@ if (( with_del_tser == 1 )); then
     # build list of files to delete
     prefix=${tser_uxxx:-sc}
     data_dir=$RUNPATH
-    date_args="--start=$(printf "%04d:%02d" $job_start_year $job_start_month)"
-    date_args="${date_args} --stop=$(printf "%04d:%02d" $job_stop_year $job_stop_month)"
-    data_file_lists $runid $data_dir $date_args ||
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    data_file_lists $runid $data_dir --start=$start_arg --stop=$stop_arg ||
             bail "Failed to make data file lists!"
 
     # delete files
