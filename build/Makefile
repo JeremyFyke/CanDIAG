@@ -1,6 +1,6 @@
 # Makefile for CanDIAG executables/binaries
 # compiler template
-COMPILER_TEMPLATE 	?= 
+COMPILER_TEMPLATE 	?=
 
 # warn if no compiler template was given
 ifndef COMPILER_TEMPLATE
@@ -15,7 +15,7 @@ FFLAGS_32BIT = $(FFLAGS_PIC) $(FFLAGS_FLOAT_CONTROL) $(FFLAGS_OPT) $(FFLAGS_CAND
 FFLAGS_64BIT = $(FFLAGS_PIC) $(FFLAGS_FLOAT_CONTROL) $(FFLAGS_OPT) $(FFLAGS_64BIT_REAL) $(FFLAGS_64BIT_INT) $(FFLAGS_CANDIAG)
 
 # define specific CPP directives
-CPPDEFS = 
+CPPDEFS =
 CPPDEFS_32BIT = $(CPPDEFS) -D_PAR_NWORDIO=2
 CPPDEFS_64BIT = $(CPPDEFS) -D_PAR_NWORDIO=1
 
@@ -57,12 +57,12 @@ ALL_DIAG_64BIT_BIN_SOURCE  = $(DIAG_BIN_SOURCE)
 ALL_DIAG_64BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(ALL_DIAG_64BIT_BIN_SOURCE))))
 
 # define sublist of 64bit targets to allow for smaller/shorter compilation by default
-DEFAULT_DIAG_64BIT_PGMS=add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 initgsx_t10_2000 pakgcm9 pakgcm9_gaschem rstime splinv
+DEFAULT_DIAG_64BIT_PGMS=add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 initgsx_t10_2000 pakgcm9 pakgcm9_gaschem rstime splinv sortime sortlab sortlev sortmask sorttoc sortvar
 TMP_DEFAULT_DIAG_64BIT_BIN_SOURCE	= $(addsuffix .f, $(DEFAULT_DIAG_64BIT_PGMS))
 DEFAULT_DIAG_64BIT_BIN_SOURCE		= $(filter $(addprefix %/, $(TMP_DEFAULT_DIAG_64BIT_BIN_SOURCE)), $(DIAG_BIN_SOURCE))
 DEFAULT_DIAG_64BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(notdir $(basename $(DEFAULT_DIAG_64BIT_BIN_SOURCE))))
 
-# define sublist 32bit target list 
+# define sublist 32bit target list
 #	NOTE: we only need a subset of these, and we append "_float1" to differentiate between the 64bit counter parts
 DEFAULT_DIAG_32BIT_PGMS = unpakrs rcopy newnam murge pakrs pakgcm9 pakgcm9_gaschem perturb select repack separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy lpcrev2 icntrld initgs9 initss9 boxl2hr initg14 initgsx_t10_2000
 TMP_DEFAULT_DIAG_32BIT_BIN_SOURCE	= $(addsuffix .f, $(DEFAULT_DIAG_32BIT_PGMS))
@@ -109,7 +109,7 @@ endef
 #	arg1 : target name
 #	arg2 : program source file
 #
-# Note that these programs are always 32bit 
+# Note that these programs are always 32bit
 #
 define PLOT_BIN_RULE
 $(BIN_DIR)/$(1): $(2) $(PLT_LIB_DIR)/libcandiag.a $(PLT_LIB_DIR)/diag_sizes.o
@@ -118,7 +118,7 @@ endef
 
 #-- Define 64 bit CanDIAG Suite Targets
 # subroutine library
-$(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS) 
+$(LIB64_DIR)/libcandiag.a: $(LIB_64BIT_OBJECTS)
 	ar rc $@ $^
 
 # sizes module
@@ -148,7 +148,7 @@ $(foreach bin_source,$(PLOT_BIN_SOURCE),$(eval $(call PLOT_BIN_RULE,$(notdir $(b
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 MWE_DIR=../mwe
 
-$(LIB32_DIR)/utilities.o: $(MWE_DIR)/utilities.f90 
+$(LIB32_DIR)/utilities.o: $(MWE_DIR)/utilities.f90
 	$(FC)  -c $< -o $@ $(FFLAGS_32BIT) $(FFLAGS_MOD) $(LIB32_DIR) $(INCLUDEFLAGS_USR) $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
 
 $(LIB32_DIR)/ccc_data.o: $(MWE_DIR)/ccc_data.f90 $(LIB32_DIR)/utilities.o
@@ -227,13 +227,13 @@ $(LIB64_DIR)/nccrip_cmdline.o: $(NCCRIP_DIR)/nccrip_cmdline.F90 $(LIB64_DIR)/ncc
 	$(FC) $(NCCRIP_FFLAGS) -c $< -o $@
 
 # nccrip executable
-nccrip: $(NCCRIP_OBJECTS) $(LIB64_DIR)/libcandiag.a $(NCCRIP_DIR)/nccrip_main.F90 
+nccrip: $(NCCRIP_OBJECTS) $(LIB64_DIR)/libcandiag.a $(NCCRIP_DIR)/nccrip_main.F90
 	$(FC) $(NCCRIP_FFLAGS) -o $(BIN_DIR)/$@ $^ $(LDFLAGS_USR) $(LDFLAGS_NETCDF)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~
 # Define Target Groupings
 #~~~~~~~~~~~~~~~~~~~~~~~~~
-.PHONY: all_diag_bins default_bins folders clean plot_pgms dummy 
+.PHONY: all_diag_bins default_bins folders clean plot_pgms dummy
 .DEFAULT_GOAL := default_bins
 
 # create folders
@@ -243,7 +243,7 @@ folders:
 	mkdir -p $(LIB32_DIR)
 
 # build the plotting programs
-plot_pgms: folders $(PLOT_BIN_TARGETS) 
+plot_pgms: folders $(PLOT_BIN_TARGETS)
 
 # ALL binaries (excluding plotting programs)
 all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip
@@ -254,5 +254,5 @@ default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN
 clean:
 	rm -rf lib* bin
 
-dummy: 
+dummy:
 	@echo $(NCCRIP_OBJECTS)
