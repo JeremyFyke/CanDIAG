@@ -29,7 +29,7 @@ $XCPRFX initss9 control spphis gs start
 if [ -z $initspe ] ; then
   # Final commands of inatmo12 in default case (no gas-phase chemistry)
   mv start ST_nmf 
-  rm control gp gstemp gs spphis start
+  rm -f control gp gstemp gs spphis start
 
 else
   # Additional commands for gas-phase chemistry
@@ -38,5 +38,5 @@ else
   # Combine "start" (default stuff) and "species_adv" (chemistry) files
   $XCPRFX joinup${FLTEXTNSN} ST_nmf start species_adv
   # Remove detritus
-  rm control gp gstemp gs spphis start species_adv
+  rm -f control gp gstemp gs spphis start species_adv
 fi
