@@ -3,20 +3,27 @@ C     PROGRAM SORTMASK (XIN,       XOUT,       OUTPUT,                  )       
 C    1          TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)
 C     ----------------------------------------------                            C2
 C                                                                               C2
-CSORTMASK  - REMOVE SMALL LAKE/ISLAND <= 0.05 
+CSORTMASK  - REMOVE SMALL LAKE/ISLAND <= 0.05
 C                                                                               C3
 CINPUT FILE...                                                                  C3
 COUTPUT FILE...                                                                 C3
 C                                                                               C3
 C---------------------------------------------------------------------------
+
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLAT
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER(MAXLON=1801, MAXLAT=901, MAXLL=2*MAXLON*MAXLAT)
-      COMMON/BLANCK/F(MAXLL)
+
+      DATA MAXLON, MAXLAT, MAXLL /SIZES_BLONP1, SIZES_BLAT,
+     &  SIZES_BLONP1xBLATxNWORDIO/
+      COMMON/BLANCK/F(SIZES_BLONP1xBLATxNWORDIO)
 C
       LOGICAL OK,SPEC
-      COMMON/ICOM/ IBUF(8),idat(maxll)
-      DATA MAXX/MAXLL/
+      COMMON/ICOM/ IBUF(8),idat(SIZES_BLONP1xBLATxNWORDIO)
+      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,1,3,6)
@@ -25,7 +32,7 @@ C
 C     * READ THE NEXT GRID FROM FILE XIN.
 C
       NR=0
-C     READ GEM MASK 
+C     READ GEM MASK
   150 CALL GETFLD2(1,F,-1,0,0,0,IBUF,MAXX,OK)
       IF(.NOT.OK)THEN
         IF(NR.EQ.0)THEN

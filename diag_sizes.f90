@@ -8,18 +8,18 @@ module diag_sizes
     ! number of model levels
     integer, parameter :: SIZES_ILEV = 100    ! historically $L$
 
-    ! number of grid longitudes 
-    integer, parameter :: SIZES_LON = 192     ! historically $I$ = SIZES_LON + 1
+    ! number of grid longitudes
+    integer, parameter :: SIZES_LON = 1800    ! historically $I$ = SIZES_LON + 1
 
     ! number of grid latitudes
-    integer, parameter :: SIZES_LAT = 96      ! historically $J$
+    integer, parameter :: SIZES_LAT = 901     ! historically $J$
 
     ! n spectral truncation wave number
     integer, parameter :: SIZES_LRT = 64      ! historically $N$ = SIZES_LRT + 1
 
     ! m spectral truncation wave number
     integer, parameter :: SIZES_LMT = 64      ! historically $M$ = SIZE_LMT + 1
-    
+
     ! spectral truncation type (0 = rhomboidal, 2 = triangular)
     integer, parameter :: SIZES_TYP = 2
 
@@ -31,13 +31,13 @@ module diag_sizes
     ! number of pressure levels
     integer, parameter :: SIZES_PLEV = 100    ! historically $PL$
 
-    ! number of lons/lat for a subset of the program lib which 
-    !   handle large record fields (1x1 grid) 
-    integer, parameter :: SIZES_BLON = 360    ! historically $BI$ = SIZES_BLON + 1
-    integer, parameter :: SIZES_BLAT = 181    ! includes equator - historically $BJ$
+    ! number of lons/lat for a subset of the program lib which
+    !   handle large record fields
+    integer, parameter :: SIZES_BLON = 3600   ! historically $BI$ = SIZES_BLON + 1
+    integer, parameter :: SIZES_BLAT = 1801   ! includes equator - historically $BJ$
 
     ! max time series length
-    integer, parameter :: SIZES_TSL = 18528      ! historically $TSL$
+    integer, parameter :: SIZES_TSL = 51840      ! historically $TSL$
 
     ! number of "words" required for each number in I/O - 1 or 2
     !   - this is necessary as the files being read/written are done so in 64bit format
@@ -52,7 +52,7 @@ module diag_sizes
     !=================
     ! number of tracers
     !   CSS NOTE: this should be set via cpp keys, no?
-    integer, parameter :: SIZES_NTRAC = 10
+    integer, parameter :: SIZES_NTRAC = 80
 
     ! PLID minimum value
     real, parameter :: SIZES_PTMIN = 1.E-10         ! historically $PTMIN$
@@ -67,7 +67,7 @@ module diag_sizes
     integer, parameter :: SIZES_NLM     = 3*(SIZES_LMTP1 - 1) + SIZES_LMTP1 ! only used in 1 plotting program.. it gets calculated there too
     integer, parameter :: SIZES_BLONP1  = SIZES_BLON + 1
     integer, parameter :: SIZES_LONP2   = SIZES_LON + 2
-    
+
     integer, parameter :: SIZES_LONP1xLAT           = SIZES_LONP1*SIZES_LAT
     integer, parameter :: SIZES_MAXLEVxLONP1xLAT    = SIZES_MAXLEV*SIZES_LONP1xLAT
     integer, parameter :: SIZES_MAXLEVP1xLONP1xLAT  = (SIZES_MAXLEV + 1)*SIZES_LONP1xLAT
@@ -75,11 +75,11 @@ module diag_sizes
 
     integer, parameter :: SIZES_BLONP1xBLAT         = SIZES_BLONP1*SIZES_BLAT
     integer, parameter :: SIZES_MAXBLONP1BLAT       = MAX(SIZES_BLONP1,SIZES_BLAT)
-    integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT 
+    integer, parameter :: SIZES_MAXLEVxBLONP1xBLAT  = SIZES_MAXLEV*SIZES_BLONP1xBLAT
 
     ! I/O buffers
     integer, parameter :: SIZES_LONP1xLATxNWORDIO   = SIZES_LONP1*SIZES_LAT*SIZES_NWORDIO
-    integer, parameter :: SIZES_BLATxNWORDIO        = SIZES_BLAT*SIZES_NWORDIO 
+    integer, parameter :: SIZES_BLATxNWORDIO        = SIZES_BLAT*SIZES_NWORDIO
     integer, parameter :: SIZES_BLONP1xNWORDIO      = SIZES_BLONP1*SIZES_NWORDIO ! only used in one file, but kept for consistency (with SIZES_BLATxNWORDIO)
     integer, parameter :: SIZES_BLONP1xBLATxNWORDIO = SIZES_BLONP1*SIZES_BLAT*SIZES_NWORDIO
 

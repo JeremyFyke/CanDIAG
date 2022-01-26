@@ -5,12 +5,19 @@ C    1          TAPE1=XIN, TAPE2=XOUT, TAPE6=OUTPUT)
 C     AUTHOR  - Y.JIAO
 C---------------------------------------------------------------------------
 C
-c     IMPLICIT NONE
-      PARAMETER(LON=3, LAT=1000, MAXLL=LON*LAT)
-      COMMON/BLANCK/ZTOC(LON,LAT)
+
+      use diag_sizes, only : SIZES_BLAT,
+     &                       SIZES_BLONP1xBLAT
+
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+
+      DATA LON, LAT, MAXLL /3, SIZES_BLAT,
+     &  SIZES_BLONP1xBLAT/
+      COMMON/BLANCK/ZTOC(3,SIZES_BLAT)
 C
-      INTEGER IP1(LAT)
-      REAL ETA(LAT)
+      INTEGER IP1(SIZES_BLAT)
+      REAL ETA(SIZES_BLAT)
       COMMON/ICOM/IBUF(8)
 C---------------------------------------------------------------------
       NFF=3

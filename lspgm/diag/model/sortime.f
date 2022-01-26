@@ -1,15 +1,24 @@
       PROGRAM SORTIME
 C
-CSORTIME  - SPLIT INPUT FILE BASED ON THE VALUE OF IBUF(2), i.e. TIMESTEP 
+CSORTIME  - SPLIT INPUT FILE BASED ON THE VALUE OF IBUF(2), i.e. TIMESTEP
 C           THIS IS TO SPLIT RANDOM ORDERED DAILY GEM4/5 OUTPUT FILE INTO HOURLY FILES
 C
 C AUTHOR  - Y. JIAO - JULY 2018
 C-----------------------------------------------------------------------
 C
+
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLAT,
+     &                       SIZES_BLONP1xBLAT
+
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
       LOGICAL OK
 C
-      PARAMETER(MAXLON=1000, MAXLAT=1000, MAXLL=MAXLON*MAXLAT)
-      COMMON/ICOM/IBUF(8),IDAT(MAXLL)
+      DATA MAXLON, MAXLAT, MAXLL /SIZES_BLONP1, SIZES_BLAT,
+     &  SIZES_BLONP1xBLAT/
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       INTEGER IBF2(999)
       CHARACTER*3 NUM
 C-----------------------------------------------------------------------

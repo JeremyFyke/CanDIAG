@@ -6,23 +6,29 @@ C     AUTHOR  - Y.JIAO                                                          
 C                                                                               C3
 C     PURPOSE -
 C       1. SELECT/OUTPUT ONLY IF IBUF(1)=GRID,DATA AND/OR SUBA
-C       2. REMOVE TICTAC, RENAME !! INTO ZTOC 
+C       2. REMOVE TICTAC, RENAME !! INTO ZTOC
 C       3. FOR 2D VARIABLE, IF IBUF(4)=0, CHANGE IBUF(4)=1;
-C          FOR 3D VARIABLE, IF IBUF(4)=0, REMOVE IT (EXTRA LEVEL OUTPUT BY GEM4) 
+C          FOR 3D VARIABLE, IF IBUF(4)=0, REMOVE IT (EXTRA LEVEL OUTPUT BY GEM4)
 C       4. CHANGE IBUF(7)=0
 C       5. CHANGE IBUF(8)=2
 C---------------------------------------------------------------------------
 C
+
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLAT
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-c     PARAMETER(MAXLON=1000, MAXLAT=1000, MAXLL=2*MAXLON*MAXLAT)
-      PARAMETER(MAXLON=4321, MAXLAT=2161, MAXLL=2*MAXLON*MAXLAT)
-      COMMON/BLANCK/F(MAXLL)
+
+      DATA MAXLON, MAXLAT, MAXLL /SIZES_BLONP1, SIZES_BLAT,
+     &  SIZES_BLONP1xBLATxNWORDIO/
+      COMMON/BLANCK/F(SIZES_BLONP1xBLATxNWORDIO)
 C
       LOGICAL OK
 
-      COMMON/ICOM/IBUF(8),IDAT(MAXLL)
-      COMMON/JCOM/JBUF(8),JDAT(MAXLL)
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/JCOM/JBUF(8),JDAT(SIZES_BLONP1xBLATxNWORDIO)
 C---------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,1,2,6)
@@ -46,7 +52,7 @@ C
 C
 C     * OUTPUT GRID DATA ONLY
 C
-      IF (IBUF(1).NE.NC4TO8("GRID") .AND. 
+      IF (IBUF(1).NE.NC4TO8("GRID") .AND.
      *    IBUF(1).NE.NC4TO8("DATA") .AND.
      *    IBUF(1).NE.NC4TO8("SUBA")) GOTO 150
       IF (IBUF(3).EQ.NC4TO8("  HY")) GOTO 150

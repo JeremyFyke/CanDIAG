@@ -1,28 +1,36 @@
       PROGRAM SORTLEV
-C----------------------------------------------------------------------- 
-CSORTLEV - SORT THE ORDER OF VERTICAL LEVELS IN A FILE 
-C                                                    
-CAUTHOR  - Y.JIAO :  AUG 10, 2016 
-C                                                   
-CINPUT FILE...                                     
-C                                                 
-C      FIN  = FILE OF (MULTI-LEVEL) SETS         
-C                                               
-COUTPUT FILE...                                
-C                                             
+C-----------------------------------------------------------------------
+CSORTLEV - SORT THE ORDER OF VERTICAL LEVELS IN A FILE
+C
+CAUTHOR  - Y.JIAO :  AUG 10, 2016
+C
+CINPUT FILE...
+C
+C      FIN  = FILE OF (MULTI-LEVEL) SETS
+C
+COUTPUT FILE...
+C
 C      FOUT = COPY OF FIN WITH LEVELS SORTED MONOTONICALLY.
 C-----------------------------------------------------------------------
 C
+
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_BLONP1,
+     &                       SIZES_BLAT,
+     &                       SIZES_MAXLEV
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER(MAXLON=1800, MAXLAT=1800, MAXLL=2*MAXLON*MAXLAT)
-      PARAMETER(MAXLEV=200)
-      COMMON/BLANCK/F(MAXLL)
+
+      DATA MAXLON, MAXLAT, MAXLL /SIZES_BLONP1, SIZES_BLAT,
+     &  SIZES_BLONP1xBLATxNWORDIO/
+      DATA MAXLEV/SIZES_MAXLEV*2/
+      COMMON/BLANCK/F(SIZES_BLONP1xBLATxNWORDIO)
 C
       LOGICAL OK,SPEC
-      INTEGER LEV(MAXLEV),LES(MAXLEV)
-      REAL RLEV(MAXLEV),TMP
-      COMMON/ICOM/ IBUF(8),IDAT(MAXLL)
+      INTEGER LEV(SIZES_MAXLEV*2),LES(SIZES_MAXLEV*2)
+      REAL RLEV(SIZES_MAXLEV*2),TMP
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C-----------------------------------------------------------------------
       NFF=3
       CALL JCLPNT(NFF,1,2,6)
