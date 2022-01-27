@@ -75,26 +75,26 @@ if [ ! -s SPCFILE ] ; then
 
       # use ERA5 1950-present
       if [ $yearc -lt 1950 ] ; then
-	echo "ERROR in reanal_sp2ss.cdk: year=$yearc must be greater than or equal to 1950 when reanal_use_era5=on."
-	exit 1
+        echo "ERROR in reanal_sp2ss.cdk: year=$yearc must be greater than or equal to 1950 when reanal_use_era5=on."
+        exit 1
       elif [ $yearc -ge 1950 -a $yearc -le 1978 ] ; then
         # ERA5 - T63L37 version
-	reanal_sp="td_era5_pbe_isobaric_t63l37"
-	reanal_sp1="td_era5_pbe_isobaric_t63l37"
-	reanal_out="td_era5_t63l37"
-	nlatg="   64"
-	nlong="  128"
+        reanal_sp="td_era5_pbe_isobaric_t63l37"
+        reanal_sp1="td_era5_pbe_isobaric_t63l37"
+        reanal_out="td_era5_t63l37"
+        nlatg="   64"
+        nlong="  128"
       else
         # ERA5 - T63L37 version
-	reanal_sp="td_era5_isobaric_t63l37"
-	reanal_sp1="td_era5_isobaric_t63l37"
-	reanal_out="td_era5_t63l37"
-	nlatg="   64"
-	nlong="  128"
+        reanal_sp="td_era5_isobaric_t63l37"
+        reanal_sp1="td_era5_isobaric_t63l37"
+        reanal_out="td_era5_t63l37"
+        nlatg="   64"
+        nlong="  128"
       fi
       # ERA5 PBE -> ERA5
       if [ $yearc -eq 1978 -a $monc -eq 12 ] ; then
-	reanal_sp1="td_era5_isobaric_t63l37"
+        reanal_sp1="td_era5_isobaric_t63l37"
       fi
 
       RUNPATH_SPCFILE=$RUNPATH/../../td_era5_${modver}_${trunc}
@@ -140,39 +140,39 @@ if [ ! -s SPCFILE ] ; then
       elif [ $yearc -ge 1979 -a $yearc -le 2018 ] ; then
         # ERA INTERIM
         if [ "$reanal_use_era_t63l60" = "on" ] ; then
-	  # T63L60 version
-	  reanal_sp="td_era_int_isobaric_t63l60"
-	  reanal_sp1="td_era_int_isobaric_t63l60"
-	  reanal_out="td_era_int_t63l60"
-	  nlatg="   64"
-	  nlong="  128"
-	else
-	  # Standard pressure level version (240x121L37)
-	  reanal_sp="td_era_int_isobaric_t120"
-	  reanal_sp1="td_era_int_isobaric_t120"
-	  reanal_out="td_era_int"
-	  nlatg="  120"
-	  nlong="  240"
-	  if [ "$reanal_use_era_yotc" = "on" -a \( $yearc -eq 2008 -a $monc -ge 5 -o $yearc -gt 2008 -a $yearc -lt 2010 -o $yearc -eq 2010 -a $monc -le 4 \) ] ; then
-	    # ERA YOTC analysis (2008m05 - 2010m04)
-	    reanal_sp="td_era_int_yotc_isobaric_t120"
-	    reanal_sp1="td_era_int_yotc_isobaric_t120"
-	    reanal_out="td_era_int_yotc"
-	    if [ $yearc -eq 2010 -a $monc -eq 4 ] ; then
-	      reanal_sp1="td_era_int_isobaric_t120"
-	    fi
-	    nlatg="  120"
-	    nlong="  240"
-	  fi
+          # T63L60 version
+          reanal_sp="td_era_int_isobaric_t63l60"
+          reanal_sp1="td_era_int_isobaric_t63l60"
+          reanal_out="td_era_int_t63l60"
+          nlatg="   64"
+          nlong="  128"
+        else
+          # Standard pressure level version (240x121L37)
+          reanal_sp="td_era_int_isobaric_t120"
+          reanal_sp1="td_era_int_isobaric_t120"
+          reanal_out="td_era_int"
+          nlatg="  120"
+          nlong="  240"
+          if [ "$reanal_use_era_yotc" = "on" -a \( $yearc -eq 2008 -a $monc -ge 5 -o $yearc -gt 2008 -a $yearc -lt 2010 -o $yearc -eq 2010 -a $monc -le 4 \) ] ; then
+            # ERA YOTC analysis (2008m05 - 2010m04)
+            reanal_sp="td_era_int_yotc_isobaric_t120"
+            reanal_sp1="td_era_int_yotc_isobaric_t120"
+            reanal_out="td_era_int_yotc"
+            if [ $yearc -eq 2010 -a $monc -eq 4 ] ; then
+              reanal_sp1="td_era_int_isobaric_t120"
+            fi
+              nlatg="  120"
+              nlong="  240"
+          fi
         fi
 
       elif [ $yearc -ge 2019 ] ; then
         # ERA5 - T63L37 version
-	reanal_sp="td_era5_isobaric_t63l37"
-	reanal_sp1="td_era5_isobaric_t63l37"
-	reanal_out="td_era5_t63l37"
-	nlatg="   64"
-	nlong="  128"
+        reanal_sp="td_era5_isobaric_t63l37"
+        reanal_sp1="td_era5_isobaric_t63l37"
+        reanal_out="td_era5_t63l37"
+        nlatg="   64"
+        nlong="  128"
       else
         exit 1
       fi
@@ -189,7 +189,7 @@ if [ ! -s SPCFILE ] ; then
       # ERA40 -> ERA_INT
       era40_to_eraint="off"
       if [ $yearc -eq 1978 -a $monc -eq 12 ] ; then
-	reanal_sp1="td_era_int_isobaric_t120"
+        reanal_sp1="td_era_int_isobaric_t120"
         era40_to_eraint="on"
       fi
       if [ "$reanal_use_era_yotc" = "on" ] ; then
@@ -216,15 +216,15 @@ if [ ! -s SPCFILE ] ; then
 
     fi # ERA5 vs NCEP/ERA40/ERA-I/ERA5
 
-      access SPCFILE $SPCFILE na
-      if [ "$reanal_force_sp2ss" = "on" ] ; then
-	release SPCFILE
-      fi
+    access SPCFILE $SPCFILE na
+    if [ "$reanal_force_sp2ss" = "on" ] ; then
+      release SPCFILE
+    fi
 
-      if [ -s SPCFILE ] ; then
-	# already exists - nothing to do.
-        break
-      fi
+    if [ -s SPCFILE ] ; then
+    # already exists - nothing to do.
+      break
+    fi
 
     if [ "$reanal_use_era5" = "on" ] ; then
 
@@ -427,15 +427,15 @@ if [ ! -s SPCFILE ] ; then
     done # nmon -le nmonths
 
     if [ ! -s SPCFILE ] ; then
-    release SPCFILE
+      release SPCFILE
 
 # join
-    cat $splist > spall
-    release $splist
+      cat $splist > spall
+      release $splist
 
 # split sp file into separate variables
-    spltall spall
-    release spall
+      spltall spall
+      release spall
 
 # # reduce resolution
 #     for v in PHI TEMP SHUM ; do
@@ -446,34 +446,34 @@ if [ ! -s SPCFILE ] ; then
 #     done
 
 # transform to gaussian grid (U and V must be scaled model winds)
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg spphis phis
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg PHI    gpphi
-    release PHI
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg TEMP   gptemp
-    release TEMP
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg U      gpubig
-    release U
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg V      gpvbig
-    release V
-    echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg SHUM   gpshum
-    release SHUM
+      echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg spphis phis
+      echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg PHI    gpphi
+      release PHI
+      echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg TEMP   gptemp
+      release TEMP
+      echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg U      gpubig
+      release U
+      echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg V      gpvbig
+      release V
+      echo "C*COFAGG  $nlong$nlatg    0    2" | ccc $cofagg SHUM   gpshum
+      release SHUM
 
 # restrict SHUM>1.E-20 (not needed if model moisture variable is hybrid)
-    if [ "$moist" = " QHYB" ] ; then
-      echo "moist=$moist. No need to make non-negative."
-    elif [ "$moist" = "    Q" ] ; then
-      echo "C* FMSKPLT        -1 NEXT   GT    1.E-20    1    1.E-20    1" | ccc fmskplt gpshum gpshum0
-      mv gpshum0 gpshum
-    else
-      echo "Error in reanal_sp2ss.cdk: Invalid moist=$moist."
-      exit 1
-    fi
+      if [ "$moist" = " QHYB" ] ; then
+        echo "moist=$moist. No need to make non-negative."
+      elif [ "$moist" = "    Q" ] ; then
+        echo "C* FMSKPLT        -1 NEXT   GT    1.E-20    1    1.E-20    1" | ccc fmskplt gpshum gpshum0
+        mv gpshum0 gpshum
+      else
+        echo "Error in reanal_sp2ss.cdk: Invalid moist=$moist."
+        exit 1
+      fi
 
 # calculate surface pressure from phis and gpphi
-    echo "C*RELABL
+      echo "C*RELABL
 C*                                1" | ccc relabl phis phis1 ; mv phis1 phis
-    $betao phis gpphi beta ps
-    release beta gpphi
+      $betao phis gpphi beta ps
+      release beta gpphi
 
 #############################################
 # Create model initialization datasets
@@ -496,9 +496,9 @@ C*                                1" | ccc relabl phis phis1 ; mv phis1 phis
 # C               INFORMATION READ FROM CARDS (SEE BELOW) AND THE                 I3
 # C               SPECTRALLY SMOOTHED MOUNTAINS ON THE ANALYSIS                   I3
 # C               GAUSSIAN GRID.                                                  I3
-    if [ $ilev -gt 100 ] ; then
-      echo "Error in reanal_sp2ss.cdk: too many levels ilev=$ilev"
-    fi
+      if [ $ilev -gt 100 ] ; then
+        echo "Error in reanal_sp2ss.cdk: too many levels ilev=$ilev"
+      fi
 glev="$g01$g02$g03$g04$g05$g06$g07$g08$g09$g10
 $g11$g12$g13$g14$g15$g16$g17$g18$g19$g20
 $g21$g22$g23$g24$g25$g26$g27$g28$g29$g30
