@@ -7,8 +7,9 @@ input_files_prefix=${uxxx}_${runid}_${input_rs_date_string}_
 #  --------------------------------- Create initial conditions files
 #                                    conditional on proper setting of
 #                                    model/initsp env. variables.
-if [[ $initsp == on ]] ; then
-. gcminit.cdk
+if [[ $initsp == on ]] && [[ $job_start_date == $run_start_date ]] ; then
+    # only run the initialization programs if this is the first chunk
+    source gcminit.cdk
 fi
 
 # Copy in AGCM exec
