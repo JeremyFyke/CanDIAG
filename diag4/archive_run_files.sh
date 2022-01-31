@@ -60,7 +60,7 @@ if (( with_dump_rs == 1 )); then
     files2archive=$(get_file_entries $filelist_name)
 
     # archive
-    date_string=$(printf "%04d_m%02d" $job_start_year $job_start_month)
+    date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_histRS_prefix}_${runid}_${date_string}_${time_stamp}
     if [[ $canesm_dump_histRS_short_term == "on" ]]; then
