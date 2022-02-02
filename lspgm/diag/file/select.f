@@ -215,7 +215,7 @@ C
      1                    (NAME(I),I=1,MIN(4,NFOUT))                            B4
 
 C
-C     * MODIFY POSSIBLE '9999999999' ENTERED NT1/NT2Â VALUE TO '999999999'
+C     * MODIFY POSSIBLE '9999999999' ENTERED NT1/NT2ï¿½ VALUE TO '999999999'
 C
       IF (ABS(NT81).EQ.I109) THEN
        IF(NT81.LT.0) THEN
@@ -373,6 +373,8 @@ C
       IF (.NOT.OK .OR. (NT.GT.NT2.AND..NOT.LINF.AND..NOT.LEOF)) THEN
         WRITE(6,6040) NRIN,(NROUT(I),I=1,NFOUT)
         DO I=1,NFOUT
+          ITNF=10+I
+          CLOSE(ITNF)
           IF (NROUT(I).EQ.0) THEN
             WRITE(6,6070)NAME(I)
             LMISS=.TRUE.
