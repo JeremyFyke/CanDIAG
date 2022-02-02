@@ -5,6 +5,7 @@
 #                                      Added site history files.
 #                                      DA - AUG 12/21
 #                                      Repack tracers_info to gs and ss files too.
+source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # Packer executables
 pakrs=${pakrs:='pakrs2'}

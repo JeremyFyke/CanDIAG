@@ -18,6 +18,8 @@
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
+source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
+
 # ----------------------------------------------------------------------
 #                                      runtime diagnostic deck version
     version="74"
@@ -196,7 +198,7 @@ bail(){
     bin2txt trinfo trinfo.txt >/dev/null
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
-    source trinfo.txt
+    source ./trinfo.txt
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land
