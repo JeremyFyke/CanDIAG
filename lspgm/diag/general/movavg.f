@@ -53,7 +53,8 @@ C
       use diag_sizes, only : SIZES_BLONP1xBLAT,
      &                       SIZES_BLONP1xBLATxNWORDIO,
      &                       SIZES_MAXLEV,
-     &                       SIZES_MAXLEVxLONP1xLAT
+     &                       SIZES_MAXLEVxLONP1xLAT,
+     &                       SIZES_ARGLEN
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
@@ -65,7 +66,7 @@ C
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
       INTEGER LEV(SIZES_MAXLEV),JBUF(8)
 
-      CHARACTER*128 ARG(90)
+      CHARACTER(LEN=SIZES_ARGLEN) :: ARG(90)
 
 C     * ARG - ARRAY WITH COMMAND LINE ARGUMENTS
 

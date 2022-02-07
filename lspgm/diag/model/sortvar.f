@@ -16,23 +16,20 @@ C-----------------------------------------------------------------------
 C
 
       use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
-     &                       SIZES_BLONP1,
-     &                       SIZES_BLAT,
+     &                       SIZES_MAXLEVxBLONP1xBLAT, 
      &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      DATA MAXLON, MAXLAT, MAXLL /SIZES_BLONP1, SIZES_BLAT,
-     &  SIZES_BLONP1xBLATxNWORDIO/
-      DATA MAXLEV/SIZES_MAXLEV*2/
-      COMMON/BLANCK/F(SIZES_BLONP1xBLATxNWORDIO)
+      PARAMETER(MAXLEV=2*SIZES_MAXLEV)
+      PARAMETER(MAXX=SIZES_MAXLEVxBLONP1xBLAT)
+      REAL, ALLOCATABLE, DIMENSION(:) :: F
 C
       LOGICAL OK
-      INTEGER LEV(SIZES_MAXLEV*2)
+      INTEGER LEV(MAXLEV)
 
       COMMON/ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
-      DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
       NFF=4
       CALL JCLPNT(NFF,1,2,3,6)
@@ -40,6 +37,7 @@ C---------------------------------------------------------------------
       REWIND 2
       REWIND 3
 
+      ALLOCATE(F(MAXX))
 C     GET THE THERMAL LEVELS FROM 2ND INPUT FILE
       CALL GETSET2(2,F,LEV,NLEV,IBUF,MAXX,OK)
 C

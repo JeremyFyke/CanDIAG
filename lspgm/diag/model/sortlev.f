@@ -15,21 +15,19 @@ C-----------------------------------------------------------------------
 C
 
       use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
-     &                       SIZES_BLONP1,
-     &                       SIZES_BLAT,
+     &                       SIZES_MAXLEVxBLONP1xBLAT, 
      &                       SIZES_MAXLEV
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      DATA MAXLON, MAXLAT, MAXLL /SIZES_BLONP1, SIZES_BLAT,
-     &  SIZES_BLONP1xBLATxNWORDIO/
-      DATA MAXLEV/SIZES_MAXLEV*2/
-      COMMON/BLANCK/F(SIZES_BLONP1xBLATxNWORDIO)
+      PARAMETER(MAXLEV=2*SIZES_MAXLEV)
+      PARAMETER(MAXLL=SIZES_MAXLEVxBLONP1xBLAT)
+      REAL, ALLOCATABLE, DIMENSION(:) :: F
 C
       LOGICAL OK,SPEC
-      INTEGER LEV(SIZES_MAXLEV*2),LES(SIZES_MAXLEV*2)
-      REAL RLEV(SIZES_MAXLEV*2),TMP
+      INTEGER LEV(SIZES_MAXLEV),LES(SIZES_MAXLEV)
+      REAL RLEV(SIZES_MAXLEV),TMP
       COMMON/ICOM/ IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
 C-----------------------------------------------------------------------
       NFF=3
@@ -39,6 +37,7 @@ C-----------------------------------------------------------------------
 C
 C     * GET THE NEXT GRID SET FROM FILE 1
 C
+      ALLOCATE(F(MAXLL))
       NSETS=0
   140 CALL GETSET2(1,F,LEV,NLEV,IBUF,MAXLL,OK)
       IF(.NOT.OK)THEN

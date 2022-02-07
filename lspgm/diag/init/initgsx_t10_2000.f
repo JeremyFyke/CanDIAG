@@ -44,25 +44,20 @@
       common /lat1/ sl(jpmxlat),cl(jpmxlat),wl(jpmxlat), wossl(jpmxlat)
       common /lat2/ rad(jpmxlat), alp(jpmxa), epsi(jpmxa)
       common /lat3/ ilg, ilat, la, lm, lrlmt, lsr(2,66)
-      common /lat4/ wrks(546,2), wrkl(728)
 
       complex :: sstrac
       common /specsig/sstrac(jpmxb)
 
       common/icom/ ibuf(8), idat(sizes_lonp1XlatXnwordio)
-      common/com1/ fa(sizes_maxlevXlonp1Xlat),xa(sizes_maxlevXlonp1Xlat)
-     &            ,ya(sizes_maxlevXlonp1Xlat),za(sizes_maxlevXlonp1Xlat)
-     &            ,sp(sizes_lonp1XlatXnwordio)
+      real, allocatable, dimension(:) :: fa, xa, ya, za, sp 
 
       logical :: ok
 
       integer :: kbuf(8)
       integer :: lp(sizes_maxlev), lg(sizes_maxlev), lh(sizes_maxlev)
 
-      real :: ah(sizes_maxlev), bh(sizes_maxlev), sg(sizes_maxlev)
-      real :: sh(sizes_maxlev), pr(sizes_maxlev), prlog(sizes_maxlev)
-      real :: fpcol(sizes_maxlev), dfdlnp(sizes_maxlev+1)
-      real :: dlnp(sizes_maxlev)
+      real, allocatable, dimension(:) :: ah, bh, sg, sh,
+     &                                   pr, prlog, fpcol, dfdlnp, dlnp 
 
       data ij/sizes_lonp1XlatXnwordio/,
      &     ijk/sizes_maxlevXlonp1Xlat/, maxlev/sizes_maxlev/
@@ -121,6 +116,12 @@ C-----------------------------------------------------------------------
       if (.not. ok) call xit('initgsx',-1)
       call filev(lp, npl, kbuf, -2)
       if ((npl < 1) .or. (npl > maxlev)) call xit('initgsx',-2)
+C
+C     Allocate arrays
+      allocate(ah(npl), bh(npl), sg(npl), sh(npl),
+     &         pr(npl), prlog(npl), fpcol(npl),
+     &         dfdlnp(npl+1), dlnp(npl))
+     
       call lvdcode(pr, lp, npl)
       write(6,6005) npl,(pr(l),l=1,npl)
  6005 format('   pressure levels:',i5,20f5.0/('0',18x,20f5.0))
@@ -140,6 +141,17 @@ C-----------------------------------------------------------------------
  6017 FORMAT ('        Analysis grid:', 2i5, 5x, 'Model grid:',2i5/)
       call writlev(sh, nsl, ' SH ')
       WRITE(6,6016) LAY,ICOORD,PTOIT,MOIST
+      
+C     * STOP IF THERE IS NOT ENOUGH SPACE.
+
+      ILEN = ILAT*(ILG+1)
+      IF(    ILEN.GT.IJ ) CALL                      XIT('INITGSX',-4)
+      IF(NPL*ILEN.GT.IJK) CALL                      XIT('INITGSX',-5)
+      IF(NSL*ILEN.GT.IJK) CALL                      XIT('INITGSX',-6)
+C
+C     Allocate arrays
+      allocate(fa(ilen*npl), xa(ilen*npl),
+     &         ya(ilen*npl), za(ilen*npl), sp(ilen)) 
 C
       CALL SIGLAB2 (LG,LH, SG,SH, NSL)
       CALL COORDAB (AH,BH, NSL,SH, ICOORD,PTOIT)
@@ -151,16 +163,9 @@ C
       CALL GAUSSG (ILATH,SL,WL,CL,RAD,WOSSL)
       CALL  TRIGL (ILATH,SL,WL,CL,RAD,WOSSL)
 
-C     * STOP IF THERE IS NOT ENOUGH SPACE.
-
-      LEN = ILAT*(ILG+1)
-      IF(    LEN.GT.IJ ) CALL                      XIT('INITGSX',-4)
-      IF(NPL*LEN.GT.IJK) CALL                      XIT('INITGSX',-5)
-      IF(NSL*LEN.GT.IJK) CALL                      XIT('INITGSX',-6)
-
 C     * PERFORM THE VERTICAL INTERPOLATION OF SPECIES
 
-      CALL PTSIX   (2,3,11,FA,XA,YA,ZA,SP,LEN,NPL,PR,NSL,LP,LH,
+      CALL PTSIX   (2,3,11,FA,XA,YA,ZA,SP,ILEN,NPL,PR,NSL,LP,LH,
      1             AH,BH,NPL+1,FPCOL,DFDLNP ,DLNP ,
      2             SG,PRLOG, IBUF,IJ+8,CSPL,JPNTRCI)
 
@@ -178,7 +183,7 @@ C-----------------------------------------------------------------------
       END
 C
       SUBROUTINE PTSIX
-     1           (NF2,NF3,NFO,FA,XA,YA,ZA,SP,LEN,NPL,PR,NSL,
+     1           (NF2,NF3,NFO,FA,XA,YA,ZA,SP,ILEN,NPL,PR,NSL,
      2            LP,LH,AH,BH,NPL1,FPCOL,DFDLNP,DLNP , 
      3            SIG,PRLOG,IBUF,MAXP8,CSPL,JPNTRCI) 
 
@@ -193,18 +198,18 @@ C     * ON FILE NF3 TO NSL ETA LEVELS ON FILE NFO FOR HYBRID MODEL.
       COMMON /LAT1/ SL(JPMXLAT),CL(JPMXLAT),WL(JPMXLAT),WOSSL(JPMXLAT)
       COMMON /LAT2/ RAD(JPMXLAT), ALP(JPMXA),EPSI(JPMXA)
       COMMON /LAT3/ ILG,ILAT,LA,LM,LRLMT,LSR(2,66)
-      COMMON /LAT4/ WRKS(546,2), WRKL(728) 
+      REAL :: WRKS(546,2), WRKL(728) 
 
       COMPLEX SSTRAC
       COMMON /SPECSIG/SSTRAC(JPMXB)
 
       LOGICAL OK
   
-      REAL SP(LEN)
-      REAL FA(LEN,NPL)
-      REAL XA(LEN,NPL)
-      REAL YA(LEN,NPL) ! special case to create Cloy
-      REAL ZA(LEN,NPL) ! special case to create inorganic fraction of Cly
+      REAL SP(ILEN)
+      REAL FA(ILEN,NPL)
+      REAL XA(ILEN,NPL)
+      REAL YA(ILEN,NPL) ! special case to create Cloy
+      REAL ZA(ILEN,NPL) ! special case to create inorganic fraction of Cly
 
       REAL AH     (NSL) ,BH   (NSL) 
       REAL PR    (NPL ),FPCOL (NPL ),DFDLNP (NPL1),DLNP (NPL) 
@@ -249,7 +254,7 @@ C
      1             1,IBUF,MAXX,OK) 
       IF(.NOT.OK) CALL XIT('PTSIX',-2)
       WRITE(6,6025) (IBUF(IND),IND=1,8) 
-      DO 210 I=1,LEN
+      DO 210 I=1,ILEN
          SP(I)=LOG(SP(I))
  210  CONTINUE 
 C
@@ -276,7 +281,7 @@ C
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           XA(IL,L)=XA(IL,L)+YA(IL,L)
         ENDDO
       ENDDO
@@ -292,7 +297,7 @@ C
 C ---- initial ClOy = ClOx+HCl+ClONO2
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           XA(IL,L)=XA(IL,L)+YA(IL,L)
         ENDDO
       ENDDO
@@ -309,7 +314,7 @@ C ---- read in CFC-11 and add to Clorg
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = 3.0*ZA(IL,L)
         ENDDO
       ENDDO
@@ -324,7 +329,7 @@ C ---- read in CFC-12 and add to Clorg
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = ZA(IL,L) + 2.0*YA(IL,L)
         ENDDO
       ENDDO
@@ -339,7 +344,7 @@ C ---- read in CCl4 and add to Clorg
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = ZA(IL,L) + 4.0*YA(IL,L)
         ENDDO
       ENDDO
@@ -354,7 +359,7 @@ C ---- read in CH3CCl3 and add to Clorg
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = ZA(IL,L) + 3.0*YA(IL,L)
         ENDDO
       ENDDO
@@ -369,7 +374,7 @@ C ---- read in HCFC-22 and add to Clorg
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = ZA(IL,L) + YA(IL,L)
         ENDDO
       ENDDO
@@ -384,14 +389,14 @@ C ---- read in CH3Cl and add to Clorg
       ENDDO
 C
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = ZA(IL,L) + YA(IL,L)
         ENDDO
       ENDDO
 C
 C ---- calculate the inorganic/total fraction
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           FA(IL,L) = XA(IL,L)/(XA(IL,L)+ZA(IL,L))
         ENDDO
       ENDDO
@@ -399,7 +404,7 @@ C
 C ---- calculate the ratio of the initial total chlorine
 C      to the idealized total chlorine
       DO L=1,npl
-        DO IL=1,len
+        DO IL=1,ilen
           ZA(IL,L) = XITLCL/(XA(IL,L)+ZA(IL,L))
         ENDDO
       ENDDO
@@ -439,7 +444,7 @@ C         to total scaled to the new target and put into HCl
 C
           IF (CSPL(N).EQ.'  C9') THEN
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = 1.0E-16
               ENDDO
             ENDDO
@@ -447,7 +452,7 @@ C
 c
           IF (CSPL(N).EQ.'  C7') THEN
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = FA(IL,L)*XTTLCL
               ENDDO
             ENDDO
@@ -455,7 +460,7 @@ c
 C
           IF (CSPL(N).EQ.'  C4') THEN
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = 1.0E-16
               ENDDO
             ENDDO
@@ -476,7 +481,7 @@ C
 C
             PRX1 = HALOTG(1)/HALOIC(1)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)*ZA(IL,L)
               ENDDO
             ENDDO
@@ -493,7 +498,7 @@ C
 C
             PRX1 = HALOTG(2)/HALOIC(2)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)*ZA(IL,L)
               ENDDO
             ENDDO
@@ -510,7 +515,7 @@ C
 C
             PRX1 = HALOTG(3)/HALOIC(3)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)*ZA(IL,L)
               ENDDO
             ENDDO
@@ -527,7 +532,7 @@ C
 C
             PRX1 = HALOTG(4)/HALOIC(4)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)*ZA(IL,L)
               ENDDO
             ENDDO
@@ -544,7 +549,7 @@ C
 C
             PRX1 = HALOTG(5)/HALOIC(5)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)*ZA(IL,L)
               ENDDO
             ENDDO
@@ -561,7 +566,7 @@ C
 C
             PRX1 = HALOTG(6)/HALOIC(6)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)*ZA(IL,L)
               ENDDO
             ENDDO
@@ -584,7 +589,7 @@ C
             PRX1 = (HALOTG(7)+5.0E-12)/
      1              (HALOIC(7)+5.0E-12)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)
               ENDDO
             ENDDO
@@ -602,7 +607,7 @@ C
             PRX1 = (HALOTG(7)+5.0E-12)/
      1              (HALOIC(7)+5.0E-12)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)
               ENDDO
             ENDDO
@@ -619,7 +624,7 @@ C
 C
             PRX1 = HALOTG(7)/HALOIC(7)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = PRX1*XA(IL,L)
               ENDDO
             ENDDO
@@ -644,7 +649,7 @@ c
               IF(.NOT.OK) CALL XIT('PTSIX',-32) 
               WRITE(6,6025) (IBUF(IND),IND=1,8)
             ENDDO
-            DO IL=1,len
+            DO IL=1,ilen
               DO L=1,npl
                 xa(il,l) = xa(il,l) + ya(il,l)
               ENDDO
@@ -658,7 +663,7 @@ c
               WRITE(6,6025) (IBUF(IND),IND=1,8)
             ENDDO
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = xa(il,l) + ya(il,l)
               ENDDO
             ENDDO
@@ -666,7 +671,7 @@ c
 c ----
           IF (CSPL(N).EQ.'  CY')THEN
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = FA(IL,L)*XTTLCL
               ENDDO
             ENDDO
@@ -674,7 +679,7 @@ c ----
 c ----
           IF (CSPL(N).EQ.'  CZ')THEN
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = XTTLCL
               ENDDO
             ENDDO
@@ -696,7 +701,7 @@ C
             PRX1 = (HALOTG(7)+5.0E-12)/
      1              (HALOIC(7)+5.0E-12)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = prx1*xa(il,l)
               ENDDO
             ENDDO
@@ -712,7 +717,7 @@ C
             PRX1 = (HALOTG(7)+5.0E-12)/
      1              (HALOIC(7)+5.0E-12)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = xa(il,l) + prx1*ya(il,l)
               ENDDO
             ENDDO
@@ -727,7 +732,7 @@ C
 C
             PRX1 = HALOTG(7)/HALOIC(7)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = xa(il,l) + prx1*ya(il,l)
               ENDDO
             ENDDO
@@ -741,7 +746,7 @@ C
             ENDDO
 C
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = xa(il,l) + 3.0*ya(il,l)
               ENDDO
             ENDDO
@@ -756,7 +761,7 @@ C
 C
             PRX1 = HALOTG(7)/HALOIC(7)
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 xa(il,l) = xa(il,l) + 2.0*ya(il,l)
               ENDDO
             ENDDO
@@ -772,7 +777,7 @@ C   --- constants for hybridization must agree with model values
             SMIN = XREF1/
      1             ((1. + XPOW1*LOG(XREF1/1.0E-14))**(1.0/XPOW1))
             DO L=1,NPL
-              DO I=1,LEN
+              DO I=1,ILEN
                 XA(I,L) = SMIN
               ENDDO
             ENDDO
@@ -788,7 +793,7 @@ C   --- constants for hybridization must agree with model values
      1             ((1. + XPOW2*LOG(XREF2/1.0E-14))**(1.0/XPOW2))
 C
             DO L=1,NPL
-              DO I=1,LEN
+              DO I=1,ILEN
                 XA(I,L) = SMIN
               ENDDO
             ENDDO
@@ -812,7 +817,7 @@ c
 c  -------- e90 tracer
 c
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 XA(IL,L)= 1.00E-07
               ENDDO
             ENDDO
@@ -823,7 +828,7 @@ c
 c  -------- SF6-like age of air tracer
 c
             DO L=1,npl
-              DO IL=1,len
+              DO IL=1,ilen
                 XA(IL,L)= 2.0E-12
               ENDDO
             ENDDO
@@ -838,7 +843,7 @@ C     * LTES = (0,1) TO PUT TEMP,ES ON (HALF,FULL) LEVELS.
         RLUP =  0.
         RLDN =  0.
 
-        CALL PAELX  (XA,LEN,SIG,NSL, XA,PRLOG,NPL,SP,RLUP,RLDN, 
+        CALL PAELX  (XA,ILEN,SIG,NSL, XA,PRLOG,NPL,SP,RLUP,RLDN, 
      1              AH,BH,NPL+1,FPCOL,DFDLNP ,DLNP )
   
 C     * CONVERT TO SPECTRAL AND SAVE ADV. SPECIES
@@ -860,7 +865,7 @@ C--------------------------------------------------------------------
  6025 FORMAT(' ',A4,I10,1X,A4,5I6)
  6026 FORMAT(' ',60X,A4,I6,1X,A4,5I6) 
       END
-      SUBROUTINE PAELX (FS, LEN,SIG,NSL, FP,PRLOG,NPL, PSLOG,RLUP,RLDN, 
+      SUBROUTINE PAELX (FS, ILEN,SIG,NSL, FP,PRLOG,NPL, PSLOG,RLUP,RLDN, 
      1                 A,B,NPL1,FPC,DFDLNP,DLNP)
   
 C     * FEB 02/88 - R.LAPRISE.
@@ -883,7 +888,7 @@ C     * RLUP  = LAPSE RATE USED TO EXTRAPOLATE ABOVE PRLOG(1).
 C     * RLDN  = LAPSE RATE USED TO EXTRAPOLATE BELOW PRLOG(NSL).
 C     *         UNITS OF RLUP,RLDN ARE  DF/D(LN PRES).
 C 
-      REAL FP   (LEN,NPL),FS (LEN,NSL),PSLOG (LEN) 
+      REAL FP   (ILEN,NPL),FS (ILEN,NSL),PSLOG (ILEN) 
       REAL PRLOG(   NPL)
   
       REAL A(NSL),B(NSL)
@@ -901,7 +906,7 @@ C
   
 C     * LOOP OVER ALL HORIZONTAL POINTS.
   
-      DO 500 I=1,LEN 
+      DO 500 I=1,ILEN 
   
 C     * GET A COLUMN OF FP (ON PRESSURE LEVELS).
   

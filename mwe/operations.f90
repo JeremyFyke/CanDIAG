@@ -43,7 +43,7 @@ contains
     type(ccc_data_array), dimension(:), intent(in)    :: cccdata_input ! all resbuilt vars
     integer                                           :: status
     integer                           , intent(in)    :: year, month
-    character (len=128)                               :: name
+    character (len=256)                               :: name
 
     write(6,*) "ss_to_gp_temp"
     write(6,*) " "
