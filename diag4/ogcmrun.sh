@@ -43,8 +43,6 @@ months_run=${months_run:-1}
 number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
 months_sofar=$months_run
 
-run_prfx=$(echo ${model} | sed -n -e 's/\(.*_\)[0-9]*_m[0-9][0-9][ _]*$/\1/p')
-tail_suffix=$(echo ${model} | sed -n -e 's/^.*_$/_/p')
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   if (( chunk_counter == 1 )); then
     final_internal_chunk=1
@@ -54,8 +52,8 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
 
   # model/restart names
-  model=$( printf "%s%04d_m%02d%s" $run_prfx $chunk_start_year $chunk_start_month $tail_suffix )
-  model_rs=$( printf "%s%04d_m%02d%s" $run_prfx $chunk_stop_year $chunk_stop_month $tail_suffix )
+  model=$( printf "%s_%04d_m%02d_" $prefix $chunk_start_year $chunk_start_month )
+  model_rs=$( printf "%s_%04d_m%02d_" $prefix $chunk_stop_year $chunk_stop_month )
   echo model=$model
   echo model_rs=$model_rs
 
