@@ -33,9 +33,7 @@ ccg(){
   fi
   echo "GGPLOT$name        $idx NEXT  $ILVL$ICH1$ICH2$FLO$HI$FINC${b}8" >ic.gplotf
   echo "$run $days $title $avg                                                   " >>ic.gplotf
-  if [ "$colourplots" = on ] ; then
-     cat ic.gplotf0 >>ic.gplotf
-  fi
+  cat ic.gplotf0 >>ic.gplotf
   ggplot $2 input=ic.gplotf
 }
 
@@ -341,18 +339,18 @@ ccg ggplot begao
 ccg ggplot obs_begao
     joinup plts_beg zbego_plot z_obs_begao_plot
     echo "XMPLOTBEG          0 NEXT    1     -150.      150.    1    2                   8" >ic.plts
-    echo "RUN $run $days MOD,OBS(R) OCEAN OBEG[W/M2]                                     " >>ic.plts
+    echo "$run $days MOD,OBS(R) OCEAN OBEG[W/M2]                                         " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts_beg input=ic.plts
 
-    echo "XPLOT.            0 NEXT    1     -150.      150.                               " >ic.plts
-    echo "RUN $run $days BALT [W/M2]                                                      " >>ic.plts
+    echo " XPLOT.            0 NEXT    1     -150.      150.                              " >ic.plts
+    echo "$run $days BALT [W/M2]                                                          " >>ic.plts
     xplot zbalta input=ic.plts
 # -----------------------------------    plot the implied transport
     echo "XLIN      1.0E-13" | ccc xlin iheatrans iheatrans.glob
     add iheatrans.glob glob.oceans.zonm trans.plot.glob
-    echo "XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
-    echo "RUN $run $days IMPLIED HEAT TRANSP.(ALL BASINS)[1E13W]                         " >>ic.plts
+    echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
+    echo "$run $days IMPLIED HEAT TRANSP.(ALL BASINS)[1E13W]                              " >>ic.plts
     xplot trans.plot.glob input=ic.plts
 #
 # -----------------------------------    recomputed implied transport
@@ -369,7 +367,7 @@ ccg ggplot obs_begao
     echo "XLIN      1.0E-13" | ccc xlin corec.iheatrans corec.iheatrans.glob
     add corec.iheatrans.glob glob.oceans.zonm corec.trans.plot.glob
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
-    echo "RUN $run $days CORRECTED IMPLIED HEAT TRANSP.[1E13W]                            " >>ic.plts
+    echo "$run $days CORRECTED IMPLIED HEAT TRANSP.[1E13W]                                " >>ic.plts
     xplot corec.trans.plot.glob input=ic.plts
 #
 #
@@ -387,7 +385,7 @@ ccg ggplot obs_begao
     echo "XLIN       1.0E-13" | ccc xlin iheatrans iheatrans.atl
     add iheatrans.atl atl.ocean.zonm trans.plot.atl
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
-    echo "RUN $run $days IMPLIED HEAT TRANSP.(ATLANTIC)[1E13W]                            " >>ic.plts
+    echo "$run $days IMPLIED HEAT TRANSP.(ATLANTIC)[1E13W]                                " >>ic.plts
     xplot trans.plot.atl input=ic.plts
     rm atl.ocean atl.ocean.zonm begao zbego zlbego iheatrans
 #
@@ -402,7 +400,7 @@ ccg ggplot obs_begao
     echo "XLIN      1.0E-13" | ccc xlin iheatrans iheatrans.pac
     add iheatrans.pac pac.ocean.zonm trans.plot.pac
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
-    echo "RUN $run $days IMPLIED HEAT TRANSP.(PACIFIC)[1E13W]                             " >>ic.plts
+    echo "$run $days IMPLIED HEAT TRANSP.(PACIFIC)[1E13W]                                 " >>ic.plts
     xplot trans.plot.pac input=ic.plts
     rm pac.ocean pac.ocean.zonm begao zbego zlbego iheatrans
 #
@@ -417,7 +415,7 @@ ccg ggplot obs_begao
     echo "XLIN      1.0E-13" | ccc xlin iheatrans iheatrans.ind
     add iheatrans.ind ind.ocean.zonm trans.plot.ind
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
-    echo "RUN $run $days IMPLIED HEAT TRANSP.(INDIAN)[1E13W]                              " >>ic.plts
+    echo "$run $days IMPLIED HEAT TRANSP.(INDIAN)[1E13W]                                  " >>ic.plts
     xplot trans.plot.ind input=ic.plts
     rm ind.ocean ind.ocean.zonm begao zbego zlbego iheatrans
 #
@@ -432,7 +430,7 @@ ccg ggplot obs_begao
     echo "XLIN      1.0E-13" | ccc xlin iheatrans iheatrans.other
     add iheatrans.other other.basins.zonm trans.plot.other
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
-    echo "RUN $run $days IMPLIED HEAT TRANSP.(OTHER)[1E13W]                               " >>ic.plts
+    echo "$run $days IMPLIED HEAT TRANSP.(OTHER)[1E13W]                                   " >>ic.plts
     xplot trans.plot.other input=ic.plts
     rm other.basins other.basins.zonm begao zbego zlbeg0o
     rm iheatrans iheatrans.other
@@ -443,7 +441,7 @@ ccg ggplot obs_begao
 #
     joinup curves iheatrans.glob iheatrans.atl iheatrans.pac iheatrans.ind
     echo "XMPLOT.            0 NEXT    1     -400.      400.         4                   8" >ic.plts
-    echo "RUN $run IMPLIED HEAT TRANSP.(GLB,ATL-R,PAC-B,IND-G)[1E13W]                    " >>ic.plts
+    echo "$run IMPLIED HEAT TRANSP.(GLB,ATL-R,PAC-B,IND-G)[1E13W]                        " >>ic.plts
     echo "              4   99  100  120  112                                            " >>ic.plts
     xmplot curves input=ic.plts
     rm iheatrans.glob iheatrans.atl iheatrans.pac iheatrans.ind

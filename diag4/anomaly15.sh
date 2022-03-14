@@ -59,6 +59,24 @@ ccg(){
   ggplot $2 input=ic.gplotf
 }
 
+#
+# --- Define ccz function for making zxplot plots
+#
+ccz(){
+  if [ "$colourplots" != on ] ; then
+     icosh=$(printf "%02d" 0)
+  else
+     icosh=$(printf "%02d" 2)
+  fi
+  echo "ZXPLOT.    NEXT    $icosh   0$lxp$SCAL$FLO$HI$FINC$ikax$kin   " >ic.zplotf
+  echo "$run $days $title                                                   " >>ic.zplotf
+  if [ "$colourplots" = on ] ; then
+     echo "              7  187  184  180  140  150  154  157                              " >>ic.zplotf
+     cat ic.zplotf0 >>ic.zplotf
+  fi
+  zxplot $2 input=ic.zplotf
+}
+
 # --- Define a function to print out global average
 printglb(){
   if [ "$datatype" = "gridsig" ] ; then
@@ -540,13 +558,14 @@ ccg ggplot dif
     else
       sub y x dif
     fi
+    idx=$(printf "%2d" 0)
     if [ "$colourplots" != "on" ] ; then
        ILVL=$(printf "%4d" -1) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     else
        ILVL=$(printf "%4d" -13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     fi
     FLO=$(printf "%10.1f" -1.0) ;  HI=$(printf "%10.1f" 1.0)
-    FINC=$(printf "%11.1f" 0.10)
+    FINC=$(printf "%11.1f" 0.1)
     title="SICN ANOMALY" ; name=" ICE"
     echo "              9  187  184  181  180  140  150  151                              " >ic.gplotf0
     echo "                 154  157                                                       " >>ic.gplotf0
@@ -709,11 +728,11 @@ XFIND.        V" |ccc xfind filey uy vy
     rzonavg dif beta zdif
 #                                       850 and 200 mb.
     sub y x tdif
-    echo "SELECT.                 0        99    1 LEVS  850  850 NAME  ALL " |ccc select tdif tdiff
-    echo "SELECT.                 0        99    1 LEVS  200  200 NAME  ALL " |ccc select tdif tdif200
+    echo "SELECT.                 0 999999999    1 LEVS  850  850 NAME  ALL " |ccc select tdif tdiff
+    echo "SELECT.                 0 999999999    1 LEVS  200  200 NAME  ALL " |ccc select tdif tdif200
     rm x y tdif
 #
-    echo "SELECT.                 0        99    1 LEVS  850  850 NAME  ALL " |ccc select beta beta850
+    echo "SELECT.                 0 999999999    1 LEVS  850  850 NAME  ALL " |ccc select beta beta850
     mlt tdiff beta850 tdif850
 ccc ggstat tdiff
 ccc ggstat beta850
@@ -735,23 +754,25 @@ ccg ggplot tdif850
 ccg ggplot tdif200
     rm beta850 tdiff tdif850 tdif200
 #                                       t, t*t*, v*t*
-    echo "ZXPLOT.    NEXT    0    0$lxp      1.E0    -40.E0     40.E0      1.E0$kax$kin   " >ic.plts
-    echo "$run $days (T)R ANOMALY [K]                                                     " >>ic.plts
-    echo "             7  187  184  180  140  150  154  157                               " >>ic.plts
-    echo "                -10.       -6.       -2.        2.        6.       10.      100." >>ic.plts
-    zxplot zdif input=ic.plts
+    SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -40.E0) ; HI=$(printf "%10.2f" 40.E0)
+    FINC=$(printf "%10.2f" 1.E0) ; ikax=$(printf "%5d" $kax)
+    title="(T)R ANOMALY [K]"
+    echo "                -10.       -6.       -2.        2.        6.       10.      100." >ic.zplotf0
+    ccz zxplot zdif
 #
     if [ "$xtradif" = "on" ] ; then
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY ((T*T*)R)**0.5 [K]                                           " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >>ic.plts
-      zxplot sesd input=ic.plts
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY (V*T*)R [M*K/S]                                              " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >>ic.plts
-      zxplot setran input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 5.E-1) ; fi
+      title="ANOMALY ((T*T*)R)**0.5 [K]"
+      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >ic.zplotf0
+      ccz zxplot sesd
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -2.E2) ; HI=$(printf "%10.2f" 2.E2)
+      FINC=$(printf "%10.2f" 1.E0) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 2.E0) ; fi
+      title="ANOMALY (V*T*)R [M*K/S]"
+      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >ic.zplotf0
+      ccz zxplot setran
       rm x y zdif sesd setran
       if [ "$stat2nd" != "off" ] ; then
 # ------------------------------------- t't'
@@ -766,11 +787,12 @@ ccg ggplot tdif200
 #
       sub sdy sdx dif
       rzonavg dif beta zdif
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY ((T+T+)R)**0.5 [K]                                           " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >>ic.plts
-      zxplot zdif input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 5.E-1) ; fi
+      title="ANOMALY ((T+T+)R)**0.5 [K]"
+      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >ic.zplotf0
+      ccz zxplot zdif
       rm x y zdif
 
 # ------------------------------------- v't'
@@ -782,11 +804,12 @@ ccg ggplot tdif200
 #
       sub y x dif
       rzonavg dif beta zdif
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY (V+T+)R [M*K/S]                                              " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >>ic.plts
-      zxplot zdif input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -2.E2) ; HI=$(printf "%10.2f" 2.E2)
+      FINC=$(printf "%10.2f" 1.E0) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 2.E0) ; fi
+      title="ANOMALY (V+T+)R [M*K/S]"
+      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >ic.zplotf0
+      ccz zxplot zdif
       rm y x dif zdif
       fi
     fi
@@ -795,24 +818,26 @@ ccg ggplot tdif200
 #                                       zonal velocity.
 #
 #                                       u, u*u*, u*v*
-    echo "ZXPLOT.    NEXT    02   0$lxp      1.E0    -40.E0     40.E0       2.5$kax$kin   " >ic.plts
-    echo "$run $days ANOMALY (U)R [M/S]                                                   " >>ic.plts
-    echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-    echo "                -10.       -5.      -2.5       2.5        5.       10.      100." >>ic.plts
-    zxplot zudif input=ic.plts
+    SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -40.E0) ; HI=$(printf "%10.2f" 40.E0)
+    FINC=$(printf "%10.2f" 2.5) ; ikax=$(printf "%5d" $kax)
+    title="ANOMALY (U)R [M/S]"
+    echo "                -10.       -5.      -2.5       2.5        5.       10.      100." >ic.zplotf0
+    ccz zxplot zudif
     rm zudif
 #
     if [ "$xtradif" = "on" ] ; then
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY ((U*U*)R)**0.5 [M/S]                                         " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >>ic.plts
-      zxplot seusd input=ic.plts
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY (U*V*)R [M2/S2]                                              " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >>ic.plts
-      zxplot seutran input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 5.E-1) ; fi
+      title="ANOMALY ((U*U*)R)**0.5 [M/S]"
+      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >ic.zplotf0
+      ccz zxplot seusd
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -2.E2) ; HI=$(printf "%10.2f" 2.E2)
+      FINC=$(printf "%10.2f" 1.E0) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 2.E0) ; fi
+      title="ANOMALY (U*V*)R [M2/S2]"
+      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >ic.zplotf0
+      ccz zxplot seutran
       if [ "$stat2nd" != "off" ] ; then
 # ------------------------------------- u'u'
       echo "XFIND.        U'U'" |ccc xfind filex x
@@ -827,11 +852,12 @@ ccg ggplot tdif200
       rzonavg dif beta zdif
       rm sdx sdy
 
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY ((U+U+)R)**0.5 [M/S]                                         " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >>ic.plts
-      zxplot zdif input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 5.E-1) ; fi
+      title="ANOMALY ((U+U+)R)**0.5 [M/S]"
+      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >ic.zplotf0
+      ccz zxplot zdif
       rm x y zdif
 
 # ------------------------------------- u'v'
@@ -843,22 +869,24 @@ ccg ggplot tdif200
       sub y x dif
       rzonavg dif beta zdif
 
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -2.E2      2.E2      1.E0$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY (U+V+)R [M2/S2]                                              " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >>ic.plts
-      zxplot zdif input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -2.E2) ; HI=$(printf "%10.2f" 2.E2)
+      FINC=$(printf "%10.2f" 1.E0) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 2.E0) ; fi
+      title="ANOMALY ((U+V+)R [M2/S2]"
+      echo "                 -6.       -4.       -2.        2.        4.        6.      100." >ic.zplotf0
+      ccz zxplot zdif
       rm x y dif zdif
       fi
 #
 #                                         meridional velocity.
 #
 #                                         v*v*
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY ((V*V*)R)**0.5 [M/S]                                         " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >>ic.plts
-      zxplot sevsd input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 5.E-1) ; fi
+      title="ANOMALY ((V+V+)R)**0.5 [M/S]"
+      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >ic.zplotf0
+      ccz zxplot sevsd
       rm sevsd
       if [ "$stat2nd" != "off" ] ; then
       echo "XFIND.        V'V'" |ccc xfind filex x
@@ -869,11 +897,12 @@ ccg ggplot tdif200
       sub sdy sdx dif
       rzonavg dif beta zdif
 
-      echo "ZXPLOT.    NEXT    02   0$lxp      1.E0     -1.E2      1.E2      0.25$kax$kin   " >ic.plts
-      echo "$run $days ANOMALY ((V+V+)R)**0.5 [M/S]                                         " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                              " >>ic.plts
-      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >>ic.plts
-      zxplot zdif input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
+      if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 5.E-1) ; fi
+      title="ANOMALY ((V+V+)R)**0.5 [M/S]"
+      echo "                -1.5       -1.     -0.50      0.50       1.0       1.5      100." >ic.zplotf0
+      ccz zxplot zdif
       rm x y dif zdif
       fi
     fi
@@ -894,14 +923,18 @@ ccg ggplot tdif200
     square vdif850 v2
     add u2 v2 amp2
     sqroot amp2 amp
-    idx=$(printf "%2d" -1)
-    ILVL=$(printf "%4d" 850) ; ICH1=$(printf "%4d" $map) ; ICH2=$(printf "%10.1f" 1.)
-    FLO=$(printf "%10.1f" 0.) ; HI=$(printf "%10.1f" 60.)
-    FINC=$(printf "%11.1f" 2.2)
-    title="MEAN 850MB WIND ANOMALY [M/S]" ; name=".   "
-    echo "                  1.        0.        5.$ncx$ncy                                " >ic.gplotf0
-    echo "                  VECPLOT OF (U,V) [M/S]                                        " >>ic.gplotf0
-ccg ggplot amp udif850 vdif850
+    if [ "$datatype" = "gridsig" ] ; then
+       avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl amp |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+    else
+       globavg amp _ gavg_amp
+       avg=$(ggstat gavg_amp | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
+       rm gavg_amp
+    fi
+    echo "GGPLOT.           -1   -1  850$map        1.        0.       60.        2.2${b}8" >ic.gplotf
+    echo "$run $days MEAN 850MB WIND ANOMALY [M/S] $avg                                   " >>ic.gplotf
+    echo "                  1.        0.        5.$ncx$ncy                                " >>ic.gplotf
+    echo "                  VECPLOT OF (U,V) [M/S]                                        " >>ic.gplotf
+    ggplot amp udif850 vdif850 input=ic.gplotf
     rm udif850 vdif850 u2 v2 amp2 amp
 #
     sub u200y u200x udif200
@@ -910,11 +943,18 @@ ccg ggplot amp udif850 vdif850
     square vdif200 v2
     add u2 v2 amp2
     sqroot amp2 amp
-    ILVL=$(printf "%4d" 200)
-    title="MEAN 200MB WIND ANOMALY [M/S]" ; name=".   "
-    echo "                  1.        0.       10.$ncx$ncy                                " >ic.gplotf0
-    echo "                  VECPLOT OF (U,V) [M/S]                                        " >>ic.gplotf0
-ccg ggplot amp udif200 vdif200
+    if [ "$datatype" = "gridsig" ] ; then
+       avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl amp |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+    else
+       globavg amp _ gavg_amp
+       avg=$(ggstat gavg_amp | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
+       rm gavg_amp
+    fi
+    echo "GGPLOT.           -1   -1  200$map        1.        0.       60.        2.2${b}8" >ic.gplotf
+    echo "$run $days MEAN 200MB WIND ANOMALY [M/S] $avg                                   " >>ic.gplotf
+    echo "                  1.        0.       10.$ncx$ncy                                " >>ic.gplotf
+    echo "                  VECPLOT OF (U,V) [M/S]                                        " >>ic.gplotf
+    ggplot amp udif200 vdif200 input=ic.gplotf
 #
     rm udif200 vdif200 u2 v2 amp2 amp
 #
@@ -971,11 +1011,11 @@ ccg ggplot amp udif200 vdif200
       echo "XFIND.        SCLD" |ccc xfind filey cldy
       sub cldy cldx clddif
       zonavg clddif zclddif
-      echo "ZXPLOT.    NEXT    02   0$lxp     1.E02     -1.E2      1.E2        5.    0$kin " >ic.plts
-      echo "$run $days CLOUDINESS ANOMALY (SCLD)R.                                         " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                             " >>ic.plts
-      echo "                -15.      -10.       -5.        5.      10.       15.      100." >>ic.plts
-      zxplot zclddif input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E02) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 5.) ; ikax=$(printf "%5d" 0)
+      title="CLOUDINESS ANOMALY (SCLD)R."
+      echo "                -15.      -10.       -5.        5.      10.       15.      100." >ic.zplotf0
+      ccz zxplot zclddif
       rm cldx cldy clddif zclddif
     fi
 
@@ -986,11 +1026,11 @@ ccg ggplot amp udif200 vdif200
       echo "XFIND.        W" |ccc xfind filey omega_y
       sub omega_y omega_x omega_diff
       zonavg omega_diff zomega_diff
-      echo "ZXPLOT.    NEXT    02   0$lxp     1.E03     -1.E2      1.E2        1.    0$kin " >ic.plts
-      echo "$run $days  VERT.MOT. ANOMALY (W)R [1E-3*PA/S]                                 " >>ic.plts
-      echo "              7  187  184  180  140  150  154  157                             " >>ic.plts
-      echo "                 -3.       -2.       -1.        1.       2.        3.      100." >>ic.plts
-      zxplot zomega_diff input=ic.plts
+      SCAL=$(printf "%10.2f" 1.E3) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
+      FINC=$(printf "%10.2f" 1.) ; ikax=$(printf "%5d" 0)
+      title="VERT.MOT. ANOMALY (W)R [1E-3*PA/S]"
+      echo "                 -3.       -2.       -1.        1.       2.        3.      100." >ic.zplotf0
+      ccz zxplot zomega_diff
       rm omega_x omega_y omega_diff zomega_diff
     fi
 
@@ -1003,11 +1043,12 @@ ccg ggplot amp udif200 vdif200
 
     sub y x dif
     rzonavg dif beta zdif
-    echo "ZXPLOT.    NEXT    02   0$lxp      1.E3    -40.00     40.00     0.125    0$kin " >ic.plts
-    echo "$run $days ANOMALY (Q)R [G/KG]                                                 " >>ic.plts
-    echo "              7  187  184  180  140  150  154  157                             " >>ic.plts
-    echo "                -1.0      -0.5     -0.25      0.25      0.5       1.0      100." >>ic.plts
-    zxplot zdif input=ic.plts
+    SCAL=$(printf "%10.2f" 1.E3) ; FLO=$(printf "%10.2f" -40.00) ; HI=$(printf "%10.2f" 40.00)
+    FINC=$(printf "%10.2f" 0.125) ; ikax=$(printf "%5d" 0)
+       if [ "$colourplots" != "on" ] ; then FINC=$(printf "%10.2f" 0.25) ; fi
+   title="ANOMALY (Q)R [G/KG]"
+    echo "                -1.0      -0.5     -0.25      0.25      0.5       1.0      100." >ic.zplotf0
+    ccz zxplot zdif
     rm x y dif zdif
 #
 tailfram=$(cat $(which tailfram.cdk) |sed '1,2d')

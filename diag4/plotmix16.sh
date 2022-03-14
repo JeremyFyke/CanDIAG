@@ -185,11 +185,7 @@ XFIND       1 LH' | ccc xfind era subset
 #                                      use flnd>0.5 for land and
 #                                      sicn>0.15 for ice.
     echo "XFIND         DATA DESCRIPTION"|ccc xfind gp data_description
-    if [ "$datatype" = "gridsig" ] ; then
-      echo "SELECT.                 0        99    1         0    1      FLND "|ccc select data_description flnd
-    else
-      echo "SELECT.               0 999999999    1         0    1      FLND"|ccc select data_description flnd
-    fi
+    echo "SELECT.                 0 999999999    1         0    1      FLND"|ccc select data_description flnd
     echo "XFIND         SICN "|ccc xfind gp sicn
     echo "FMASK                NEXT   GT       0.5  "|ccc fmask flnd ml
     echo "FMASK                NEXT   GT      0.15  "|ccc fmask sicn mi
@@ -819,7 +815,7 @@ XFIND         LH' | ccc xfind era xfsg xflg xhfs xhfl
     add xfsg xflg xbalg
     add xhfs xhfl xhfsl
     add xbalg xhfsl begox
-    printf "RELABL.  GRID\n                           BEG    1" | ccc relabl begox bego
+    printf "  RELABL.  GRID\n                           BEG    1" | ccc relabl begox bego
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" -900.)
     HI=$(printf "%10.1f" 900.)
