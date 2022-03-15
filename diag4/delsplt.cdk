@@ -5,23 +5,23 @@
 #                                      splitted variables.
 
 #                                      delete splitted directories
-     if [ -d $PWD/tmp_${flabel}_${username}_npakgg ] ; then
-       chmod -R u+w $PWD/tmp_${flabel}_${username}_npakgg
-       rm -rf $PWD/tmp_${flabel}_${username}_npakgg
+     if [ -d ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npakgg ] ; then
+       chmod -R u+w ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npakgg
+       rm -rf ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npakgg
      fi
 
-     if [ -d $PWD/tmp_${flabel}_${username}_npaksp ] ; then
-       chmod -R u+w $PWD/tmp_${flabel}_${username}_npaksp
-       rm -rf $PWD/tmp_${flabel}_${username}_npaksp
+     if [ -d ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaksp ] ; then
+       chmod -R u+w ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaksp
+       rm -rf ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaksp
      fi
 
-     if [ -d $PWD/tmp_${flabel}_${username}_npaktm ] ; then
-       chmod -R u+w $PWD/tmp_${flabel}_${username}_npaktm
-       rm -rf $PWD/tmp_${flabel}_${username}_npaktm
+     if [ -d ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaktm ] ; then
+       chmod -R u+w ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaktm
+       rm -rf ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaktm
      fi
 
-     if [ -d $PWD/tmp_${flabel}_${username}_npaktd ] ; then
-       chmod -R u+w $PWD/tmp_${flabel}_${username}_npaktd
-       rm -rf $PWD/tmp_${flabel}_${username}_npaktd
+     if [ -d ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaktd ] ; then
+       chmod -R u+w ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaktd
+       rm -rf ${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npaktd
      fi
 #   ...................................................................delsplt

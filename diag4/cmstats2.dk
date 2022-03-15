@@ -13,7 +13,7 @@ cat > Execute_Script <<'end_of_script'
 #  ---------------------------------- access gs files
  
       splitfiles_cm="on"
-      spltdir=${splitdir:-"${PWD}/tmp_${flabel}_${username}_npakcm"}
+      spltdir=${splitdir:-"${CANDIAG_TMPDIR}/tmp_${flabel}_${username}_npakcm"}
       wrkdir=`pwd`
 .     cmfiles.cdk
 

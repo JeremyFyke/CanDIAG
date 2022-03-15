@@ -6,7 +6,7 @@
 #  ---------------------------------- access tm files
 
       splitfiles_tm="on"
-      spltdir=${splitdir:-"$PWD/tmp_${flabel}_${username}_npaktm"}
+      spltdir=${splitdir:-"$CANDIAG_TMPDIR/tmp_${flabel}_${username}_npaktm"}
       wrkdir=`pwd`
 .     tmfiles.cdk
 
