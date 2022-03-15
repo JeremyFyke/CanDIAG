@@ -2920,7 +2920,7 @@ month_kount(){
         bail "Neither TS_gsfile nor model1 nor model are defined."
       # Check for the existence of a split dir that may have been created
       # by a diagnostic deck
-      diag_spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg"}
+      diag_spltdir=${splitdir:-"$PWD/tmp_${flabel}_${username}_npakgg"}
       if [ -d "$diag_spltdir" ]; then
         # If this deck is running as part of a diagnostic string and the GS
         # file has already been split into component files then simply create
@@ -2945,7 +2945,7 @@ month_kount(){
       TS_ssfile=${TS_ssfile:=${model1}ss}
       [ -z "$TS_ssfile" -o "$TS_ssfile" = "ss" ] &&\
         bail "Neither TS_ssfile nor model1 nor model are defined."
-      diag_spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp"}
+      diag_spltdir=${splitdir:-"$PWD/tmp_${flabel}_${username}_npaksp"}
       if [ -d "$diag_spltdir" ]; then
         # If this deck is running as part of a diagnostic string and the SS
         # file has already been split into component files then simply create
@@ -3020,7 +3020,7 @@ month_kount(){
       TS_tdfile=${TS_tdfile:=${model1}td}
       [ -z "$TS_tdfile" -o "$TS_tdfile" = "td" ] &&\
         bail "Neither TS_tdfile nor model1 nor model are defined."
-      diag_spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktd"}
+      diag_spltdir=${splitdir:-"$PWD/tmp_${flabel}_${username}_npaktd"}
       if [ -d "$diag_spltdir" ]; then
         # If this deck is running as part of a diagnostic string and the TD
         # file has already been split into component files then simply create
@@ -5348,15 +5348,15 @@ month_kount(){
     if [ $TS_clean -eq 1 ]; then
 
       # Remove npakgg directory if present
-      if [ -d $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg ] ; then
-        chmod -R u+w $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg
-        rm -rf $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgg
+      if [ -d $PWD/tmp_${flabel}_${username}_npakgg ] ; then
+        chmod -R u+w $PWD/tmp_${flabel}_${username}_npakgg
+        rm -rf $PWD/tmp_${flabel}_${username}_npakgg
       fi
 
       # Remove npaksp directory if present
-      if [ -d $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp ] ; then
-        chmod -R u+w $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp
-        rm -rf $RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaksp
+      if [ -d $PWD/tmp_${flabel}_${username}_npaksp ] ; then
+        chmod -R u+w $PWD/tmp_${flabel}_${username}_npaksp
+        rm -rf $PWD/tmp_${flabel}_${username}_npaksp
       fi
 
     fi

@@ -7,7 +7,7 @@
 #
 
 #                                      set the name for spltdir
-      spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npakgz"}
+      spltdir=${splitdir:-"$PWD/tmp_${flabel}_${username}_npakgz"}
 #
       if [ -d $spltdir -a "$splitfiles_gz" != 'off' -a \
             \( "$splitfiles" = 'on' -o "$splitfiles_gz" = 'on' \) ] ; then
