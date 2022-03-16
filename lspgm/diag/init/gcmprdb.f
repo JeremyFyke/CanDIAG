@@ -119,7 +119,7 @@ C
       INTEGER LSR(2,400)
       INTEGER*4 II
 C
-      CHARACTER*128 FILNAM
+      CHARACTER*512 FILNAM
 C-------------------------------------------------------------------
       CHARACTER*8 KNNODE
       CHARACTER*8 KNTSW
