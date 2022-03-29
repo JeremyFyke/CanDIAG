@@ -40,9 +40,9 @@ fi
 cp ${WRK_DIR}/config/runtime_environment . 
 source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
-export nemo_exec
-export agcm_exec
-export coupler_exec
+export nemo_exec agcm_exec coupler_exec
+export nnode_a nnode_c nnode_o
+export nproc_a nproc_c nproc_o
 
 # create run command script
 if [[ -z "$cmd_runp1" ]] ; then
