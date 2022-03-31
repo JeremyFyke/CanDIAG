@@ -7292,6 +7292,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 
 # ************************************ make copy to common location
 
-    rtd_dest_dir=${canam_rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
-    rm -f        $canam_rtd_dest_dir/$rtdfile
-    cp -p newrtd $canam_rtd_dest_dir/$rtdfile
+    #canam_rtd_dest_dir=${canam_rtd_dest_dir} # default location for rtd files
+    [ -z "$canam_rtd_staging_dir" ] && "RTDIAG canam_rtd_dest_dir not defined"
+    rm -f        $canam_rtd_staging_dir/$rtdfile
+    cp -p newrtd $canam_rtd_staging_dir/$rtdfile
