@@ -1,34 +1,12 @@
 #!/bin/bash
 # Convert canesm timeseries data into 'cmorized' netcdf data
 
-#=====================
-# Define bail function
-#=====================
-  # bail is a simple error exit routine
-  bail_prefix="NETCDF CONV"
-  bail(){
-    echo $(date)" $this_host $runid --- ${bail_prefix}: $*"
-    exit 1
-  }
-
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
   # activate pycmor environment
   source activate ${pycmor_env}
-
-  # get NCCONV directory
-  NCCONV_DIR=${CCRNSRC}/ncconv
-
-  # If specified by the user, checkout a specific branch/commit of pycmor,
-  # else leave it as the set commit
- # if [[ -n $ncconv_cmmt ]]; then 
- #   echo "Checking out user specified ncconv version"
- #   cd $NCCONV_DIR 
- #   git fetch origin $ncconv_cmmt 2>/dev/null || echo "Using commit instead of a branch"
- #   git checkout $ncconv_cmmt
- #   cd -
- # fi
+  NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
 
   # setup directory
   ${NCCONV_DIR}/pycmor/config-pycmor -c
