@@ -63,7 +63,7 @@
   fi
 
   # check how comprehensive the conversion was 
-  log_parse -c >> conv.log 2>&1
+  log_parse -c >> comprehensive_conv.log 2>&1
 #====================
 #   handle output
 #====================
@@ -85,7 +85,7 @@
   fi
 
   #-- other single log files/direcotires
-  tmp_file_list="conv.log* cmor_logs pycmor_logs"
+  tmp_file_list="comprehensive_conv.log conv.log* cmor_logs pycmor_logs"
   for f in $tmp_file_list; do 
     if [[ -f $f ]] || [[ -d $f ]]; then
       mv $f $dir_to_be_tarrd
