@@ -1,34 +1,11 @@
 #!/bin/bash
 # Convert canesm timeseries data into 'cmorized' netcdf data
-
-#=====================
-# Define bail function
-#=====================
-  # bail is a simple error exit routine
-  bail_prefix="NETCDF CONV"
-  bail(){
-    echo $(date)" $this_host $runid --- ${bail_prefix}: $*"
-    exit 1
-  }
-
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
   # activate pycmor environment
   source activate ${pycmor_env}
-
-  # get NCCONV directory
-  NCCONV_DIR=${CCRNSRC}/ncconv
-
-  # If specified by the user, checkout a specific branch/commit of pycmor,
-  # else leave it as the set commit
- # if [[ -n $ncconv_cmmt ]]; then 
- #   echo "Checking out user specified ncconv version"
- #   cd $NCCONV_DIR 
- #   git fetch origin $ncconv_cmmt 2>/dev/null || echo "Using commit instead of a branch"
- #   git checkout $ncconv_cmmt
- #   cd -
- # fi
+  NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
 
   # setup directory
   ${NCCONV_DIR}/pycmor/config-pycmor -c
@@ -40,6 +17,11 @@
   WRK_DIR=$(pwd)/netcdfconv
   cd $WRK_DIR
   . path_export.sh
+
+  output_dir=${RUNPATH}/nc_output
+  tmp_nc_dir=output/CMIP6
+  log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
+  log_storage_dir=$(dirname $log_tar_file)
 
 #=================
 #   run pycmor
@@ -61,29 +43,32 @@
   pycmor_opts="${pycmor_opts} -d $NCCONV_DIR/tables/variable_tables -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v $version -n $newversion"
 
-  # call pycmor
-  # Note: the table list must be passed as a space delimited list, and thus must be within ""
-  time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1 || echo "pycmor failed! see logs in ~/.queue"
+  # check if we want to run the conversion in parallel groups
+  if [[ "$tabs2conv" == *"|"* ]]; then
+    # create an array for each group
+    readarray -d "|" -t table_groups <<< "$tabs2conv"
+
+    # loop over each group, and launch pycmor
+    for (( n=0; n < ${#table_groups[*]}; n++)); do
+        # trim leading/trailing whitespace from table group list with 'xargs'
+        table_group=$(echo ${table_groups[n]} | xargs)
+        time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 &
+    done
+
+    # wait for completion
+    wait
+  else
+    # run all groups together 
+     time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
+  fi
 
   # check how comprehensive the conversion was 
-  log_parse -c >> conv.log 2>&1
+  log_parse -c >> comprehensive_conv.log 2>&1
 #====================
 #   handle output
 #====================
-  output_dir=${RUNPATH}/nc_output
-  tmp_nc_dir=output/CMIP6
-
-  # confirm that at least some netcdf files were produced
-  if [[ -d "$tmp_nc_dir" ]] ; then
-    # output was successfully produced - store logs in output directory on RUNPATH
-    log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
-  else
-    # no output produced - store logs in .queue
-    log_tar_file="${HOME}/.queue/${runid}_netcdf-conv_logs_${chunk}_$(date -u +%Y%j%H%M).tar.gz"
-  fi
 
   # make sure the storage location exists
-  log_storage_dir=$(dirname $log_tar_file)
   [[ -d $log_storage_dir ]] || mkdir -p $log_storage_dir
 
   # bundle up log files and store them
@@ -100,7 +85,7 @@
   fi
 
   #-- other single log files/direcotires
-  tmp_file_list="conv.log cmor_logs pycmor_logs"
+  tmp_file_list="comprehensive_conv.log conv.log* cmor_logs pycmor_logs"
   for f in $tmp_file_list; do 
     if [[ -f $f ]] || [[ -d $f ]]; then
       mv $f $dir_to_be_tarrd
@@ -134,6 +119,6 @@
     done
   else
     bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
-    bail_msg="${bail_msg} See the conversion logs at ${log_storage_dir} for additional information."
+    bail_msg="${bail_msg} See the chunk's ($chunk) conversion logs at ${log_storage_dir} for additional information."
     bail $bail_msg
   fi
