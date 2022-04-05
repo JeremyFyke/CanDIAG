@@ -50,7 +50,9 @@
 
     # loop over each group, and launch pycmor
     for (( n=0; n < ${#table_groups[*]}; n++)); do
-        time pycmor.py $pycmor_opts -t "${table_groups[n]}" >> conv.log${n} 2>&1 &
+        # trim leading/trailing whitespace from table group list with 'xargs'
+        table_group=$(echo ${table_groups[n]} | xargs)
+        time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 &
     done
 
     # wait for completion
