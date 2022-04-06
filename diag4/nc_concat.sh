@@ -1,6 +1,7 @@
 #!/bin/bash
 # Concatenate CMORized netcdf data (typically done at the end of a simulation)
 #-----------------------------------------------------------------------------
+set -e
 
 # get the processor count from the job, or default to 40
 ncpus=${nprocx:-40}
