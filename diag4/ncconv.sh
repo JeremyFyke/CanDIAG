@@ -48,15 +48,31 @@
     # create an array for each group
     readarray -d "|" -t table_groups <<< "$tabs2conv"
 
+    # we need to run pycmor in temporary work spaces so the parallel processes
+    #   don't interfere with each other
+    work_space_dirs="tmp_pycmor_work"
+
     # loop over each group, and launch pycmor
     for (( n=0; n < ${#table_groups[*]}; n++)); do
         # trim leading/trailing whitespace from table group list with 'xargs'
         table_group=$(echo ${table_groups[n]} | xargs)
-        time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 &
+        work_space=${work_space_dirs}_${n}
+        (   cd $work_space; \
+            time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
 
     # wait for completion
     wait
+
+    # link/move log files and output into parent directory
+    #   - we use hard links for the directories to avoid copying a copious amount of files
+    dirs2sync="pycmor_logs cmor_logs output"
+    for d in $dirs2sync; do
+        for work_space_dir in $(ls -d ${work_space_dir}*/${d}); do
+            rsync -ax --link-dest=${work_space_dir}/ ${d}/
+        done
+    done
+    mv ${work_space_dir}*/*.log* .
   else
     # run all groups together 
      time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
