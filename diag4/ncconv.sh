@@ -1,5 +1,13 @@
 #!/bin/bash
 # Convert canesm timeseries data into 'cmorized' netcdf data
+#
+#   TODO: assess the parallelization across tables.. this implementation is a hack at best
+#           - we could call config-pycmor multiple times, for each group, instead of manually
+#             creating sub-directories, but it does some extra things that aren't needed
+#               - we could modify it
+#           - monitor if failures occur due multiple process access the same experiment table
+#           - one thing to consider is having parallelization WITHIN pycmor itself, instead of
+#               Clint's gobbly implementation below
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
@@ -49,15 +57,21 @@
     readarray -d "|" -t table_groups <<< "$tabs2conv"
 
     # we need to run pycmor in temporary work spaces so the parallel processes
-    #   don't interfere with each other
+    #   don't interfere with each other. Here we define the basename for these dirs
     work_space_dirs="tmp_pycmor_work"
 
     # loop over each group, and launch pycmor
     for (( n=0; n < ${#table_groups[*]}; n++)); do
         # trim leading/trailing whitespace from table group list with 'xargs'
         table_group=$(echo ${table_groups[n]} | xargs)
+
+        # prior to launching, create a workable subdirectory
         work_space=${work_space_dirs}_${n}
-        (   cd $work_space; \
+        mkdir $work_space
+        (   cd $work_space;                         \
+            cp -r ${WRK_DIR}/cmip6-cmor-tables . ;  \
+            cp ${WRK_DIR}/cccma_user_input.json .;  \
+            cp -r ${WRK_DIR}/CMIP6_CVs .;           \
             time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
 
@@ -68,11 +82,11 @@
     #   - we use hard links for the directories to avoid copying a copious amount of files
     dirs2sync="pycmor_logs cmor_logs output"
     for d in $dirs2sync; do
-        for work_space_dir in $(ls -d ${work_space_dir}*/${d}); do
-            rsync -ax --link-dest=${work_space_dir}/ ${d}/
+        for work_space_dir in $(ls -d ${work_space_dirs}*/${d}); do
+            rsync -ax --link-dest=$(pwd)/${work_space_dir}/ $(pwd)/${work_space_dir}/ $(pwd)/${d}/
         done
     done
-    mv ${work_space_dir}*/*.log* .
+    mv ${work_space_dirs}*/*.log* .
   else
     # run all groups together 
      time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
