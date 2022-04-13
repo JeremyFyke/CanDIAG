@@ -15,15 +15,15 @@
 #                                       to determine analysis grid size
 #                                       from this result, rather than
 #                                       control file.
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
-$XCPRFX initgs9 control gp gstemp 
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6`
+initgs9 control gp gstemp 
 # interpolate "gs" if necessary to achieve model grid size.
 if [ "$lonsl" -le 192 -a "$nlat" -le 96 ] ; then 
  \mv gstemp gs
 else
- echo "  EXTFIL. $lonsl$nlat    3" | ccc $XCPRFX extfil gstemp gs
+ echo "  EXTFIL. $lonsl$nlat    3" | ccc extfil gstemp gs
 fi
-$XCPRFX initss9 control spphis gs start
+initss9 control spphis gs start
 
 # Add functionality for initializing gas-phase chemistry, if required.
 if [ -z $initspe ] ; then
@@ -34,9 +34,9 @@ if [ -z $initspe ] ; then
 else
   # Additional commands for gas-phase chemistry
   access  gp_x  $initspe
-  $XCPRFX initgsx_t10_2000 control gp gp_x species_adv
+  initgsx_t10_2000 control gp gp_x species_adv
   # Combine "start" (default stuff) and "species_adv" (chemistry) files
-  $XCPRFX joinup${FLTEXTNSN} ST_nmf start species_adv
+  joinup${FLTEXTNSN} ST_nmf start species_adv
   # Remove detritus
   rm -f control gp gstemp gs spphis start species_adv
 fi
