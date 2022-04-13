@@ -14,7 +14,6 @@ fi
 #----------------------------------- Setup needed variables.
 
 pakrs=${pakrs:='pakrs2'}
-XCPRFX='aprun -n 1 -cc none '       # SYSTEM SPECIFIC - this should be defined in platform config files
 if [[ $float1 == on ]] ; then       # decide if we need to use 'float1' version of CanDIAG utilities (32bit)
     FLTEXTNSN='_float1'
 else
