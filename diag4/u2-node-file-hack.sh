@@ -8,7 +8,7 @@
 #   some of the ocean MPI threads on the first node
 
 # first determine how many MPI processes we want for the AGCM/Coupler
-AGCM_COUPLER_MPI_PROCS=$((nproc_a + nproc_c))
+AGCM_COUPLER_MPI_PROCS=$((nnode_a + nnode_c))
 NUM_MPI_PROCS=$AGCM_COUPLER_MPI_PROCS
 
 # now remove entries from the PBS_NODEFILE (by producing a new one)
