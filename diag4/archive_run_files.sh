@@ -35,7 +35,7 @@ if (( with_dump_rs == 1 )); then
         date_string=$(printf "%04d_m%02d" $restart_year $restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
-        if [[ $canesm_dump_histRS0_short_term == "on" ]]; then
+        if [[ $canesm_dump_histRS_short_term == "on" ]]; then
             archive_project="crd_short_term"
         else
             archive_project="crd_cccma"
