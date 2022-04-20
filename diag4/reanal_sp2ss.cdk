@@ -17,7 +17,7 @@
 # reanal_debias   = on to remove bias from older reanalyses (era40, ncep) based on overlap years with era-int (1979-2001)
 #
 # The resulting output file with spectral coefficients on model levels is SPCFILE.
-
+modver=${modver:-gcm18}     # THIS SHOULD BE REMOVED AT SOME POINT
 echo mtnfile=$mtnfile
 echo year=$year
 echo mon=$mon
