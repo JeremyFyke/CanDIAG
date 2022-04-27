@@ -44,7 +44,8 @@ C
 
       LOGICAL OK
 C
-      COMMON/ICOM/IBUF(8),IDAT(IJB)
+      INTEGER IBUF(8),IDAT(IJB)
+      COMMON/ICOM/IBUF,IDAT
 c
       DATA MAXX,NPGG/IJB,+1/
 C---------------------------------------------------------------------

@@ -68,19 +68,14 @@ bail(){
       exit 1
     fi
 
-    # First determine the value of ntrac to be used below
-    # to create a list of tracer variable names (itNN)
-    # Also get the grid size (nlat, lonsl)
+    # GET NEEDED VARIABLES FROM THE USED NAMELIST
+    # grid size = nlat, lonsl
     # isbeg = coupling frequency and saving frequency of variables sent to coupler. Usually isbeg=12 (3hr), or isbeg=96 (24hr).
     # israd = saving frequency of accumulated variables. Usually israd=96 (24hr)
     # isgg = saving frequency of sampled variables. Usually isgg=24 (6hrs)
     # tiled fields, SIC/SICN and FARE are saved with the same frequency min(isbeg,isgg). Usually =12 (3hr) for ESM, and =24 (6hr) for AMIP.
-
-    # get the agcm restart file so we can access necessary variables from
-    #	the namelists the model used
     rs_bundle=${uxxx}_${runid}_$(printf "%04d_m%02d" $job_stop_year $job_stop_month)_agcmrs
     access AGCM_RS_BUNDLE $rs_bundle
-    ntrac=$(get_namelist_var    ntrac AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
     nlat=$(get_namelist_var     nlat AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
     lonsl=$(get_namelist_var    lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
     ilev=$(get_namelist_var     ilev AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
@@ -93,7 +88,6 @@ bail(){
     ntlk=$(get_namelist_var     ntlk AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
     ntwt=$(get_namelist_var     ntwt AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
 
-    [ -z "$ntrac" ] && ntrac=0
     [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
     [ -z "$lonsl" ] && bail "lonsl is not defined in parm.txt"
     [ -z "$ilev" ] && bail "ilev is not defined in parm.txt"
@@ -117,7 +111,7 @@ bail(){
     nsavegg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2)}'`
     nsavetile=`echo $istile $delt | awk '{printf "%05d",86400/($1*$2)}'`
 
-    echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
+    echo nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
     echo nsavebeg=$nsavebeg nsavegg=$nsavegg nsavetile=$nsavetile
 
     # ISTILE vs. ISRAD
@@ -189,6 +183,8 @@ bail(){
     done
     echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
 
+    # Retrieve the value of ntrac (along with other tracers info) to be used below
+    # to create a list of tracer variable names (itNN)
     echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
      ccc select gs$mon1 trinfo ||\
      bail "Unable to extract TRIN record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
@@ -197,6 +193,7 @@ bail(){
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
     source trinfo.txt
+    echo ntrac=$ntrac
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land

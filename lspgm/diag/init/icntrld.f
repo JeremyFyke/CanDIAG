@@ -133,13 +133,15 @@ C
       INTEGER IFAX(10)
       REAL TRIGS(MAXLG)
 
-      COMPLEX SP
+      COMPLEX SP  (IRAM)
       LOGICAL OK
-
-      COMMON /BLANCK/ SP  (IRAM)
-      COMMON /BLANCK/ GG  (IGRID),WRKL(IWRKL)
-      COMMON /SCM   / WRKS(IWRKS)
-      COMMON /ICOM  / IBUF(8),IDAT(MAXX)
+      
+      REAL GG  (IGRID),WRKL(IWRKL),WRKS(IWRKS)
+      INTEGER IBUF(8),IDAT(MAXX)
+      COMMON /BLANCK/ SP
+      COMMON /BLANCK/ GG, WRKL
+      COMMON /SCM   / WRKS
+      COMMON /ICOM  / IBUF,IDAT
 C----------------------------------------------------------------------
       NFIL=5
       CALL JCLPNT (NFIL,1,2,99,5,6)
