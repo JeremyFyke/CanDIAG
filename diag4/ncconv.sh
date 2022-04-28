@@ -11,25 +11,26 @@
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
-  # activate pycmor environment
+  CONV_DIR=$(pwd)
   source activate ${pycmor_env}
-  NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
-
-  # setup directory
-  ${NCCONV_DIR}/pycmor/config-pycmor -c
+  export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
+  export PATH=${NCCONV_DIR}/bin:${NCCONV_DIR}/pycmor:${PATH}
 
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
-
-  # navigate into working directory and setup additional path considerations
-  WRK_DIR=$(pwd)/netcdfconv
-  cd $WRK_DIR
-  . path_export.sh
-
   output_dir=${RUNPATH}/nc_output
   tmp_nc_dir=output/CMIP6
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
+
+  # get run tables
+  cp -r ${WRK_DIR}/config/netcdf_conv/* .
+
+  # get user table input template
+  cp $NCCONV_DIR/tables/cccma_user_input.json .
+
+  # set the version component of the output file path
+  python $NCCONV_DIR/pycmor/set_dataset_version.py
 
 #=================
 #   run pycmor
@@ -48,7 +49,7 @@
     pycmor_opts="--prod"
   fi
   pycmor_opts="${pycmor_opts} -L --exptable $ncconv_exptab -r $runid"
-  pycmor_opts="${pycmor_opts} -d $NCCONV_DIR/tables/variable_tables -k ${chunk}"
+  pycmor_opts="${pycmor_opts} -d ${CONV_DIR}/variable_tables -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v $version -n $newversion"
 
   # check if we want to run the conversion in parallel groups
@@ -69,9 +70,9 @@
         work_space=${work_space_dirs}_${n}
         mkdir $work_space
         (   cd $work_space;                         \
-            cp -r ${WRK_DIR}/cmip6-cmor-tables . ;  \
-            cp ${WRK_DIR}/cccma_user_input.json .;  \
-            cp -r ${WRK_DIR}/CMIP6_CVs .;           \
+            cp -r ${CONV_DIR}/cmip6-cmor-tables . ;  \
+            cp ${CONV_DIR}/cccma_user_input.json .;  \
+            cp -r ${CONV_DIR}/CMIP6_CVs .;           \
             time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
 
