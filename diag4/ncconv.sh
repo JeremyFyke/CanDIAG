@@ -67,12 +67,20 @@
         table_group=$(echo ${table_groups[n]} | xargs)
 
         # prior to launching, create a workable subdirectory
-        work_space=${work_space_dirs}_${n}
+        #   CSS NOTE: pycmor makes hard assumptions about the CV path
+        #               to be cmip6-cmor-tables/Tables/CMIP6_CV.json as
+        #               well as some of the source CV files to be within CMIP6_CVs/
+        #             As such we mimic those paths here.. (remove when pycmor is more flexible)
+        work_space=${CONV_DIR}/${work_space_dirs}_${n}
+        local_cmor_table_dir=${work_space}/cmip6-cmor-tables/Tables
+        local_source_cv_dir=${work_space}/CMIP6_CVs
         mkdir $work_space
-        (   cd $work_space;                         \
-            cp -r ${CONV_DIR}/cmip6-cmor-tables . ;  \
-            cp ${CONV_DIR}/cccma_user_input.json .;  \
-            cp -r ${CONV_DIR}/CMIP6_CVs .;           \
+        mkdir -p $local_cmor_table_dir
+        mkdir -p $local_source_cv_dir
+        (   cd $work_space;                                             \
+            cp -r ${CONV_DIR}/cmor_tables/* $local_cmor_table_dir/ ;    \
+            cp -r ${CONV_DIR}/source_cv_tables/* $local_source_cv_dir/ ; \
+            cp ${CONV_DIR}/cccma_user_input.json .;                     \
             time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
 
