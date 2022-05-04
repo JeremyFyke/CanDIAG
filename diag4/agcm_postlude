@@ -6,7 +6,7 @@
 
 #  ------------------------------- Save new tracers_info file
 
-if ! is_zero_sized TRACERS_INFO; then
+if ! is_zero_size TRACERS_INFO; then
   cp      TRACERS_INFO TRACERS_INFO_SAVE
   save    TRACERS_INFO_SAVE ${model_rs}tracers_info
   release TRACERS_INFO_SAVE
@@ -16,7 +16,7 @@ fi
 
 release  OLDRS
 mv NEWRS OLDRS
-if ! is_zero_sized NEWTS ; then
+if ! is_zero_size NEWTS ; then
   release  OLDTS
   mv NEWTS OLDTS
 fi
