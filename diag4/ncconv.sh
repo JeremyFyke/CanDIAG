@@ -24,7 +24,15 @@
   log_storage_dir=$(dirname $log_tar_file)
 
   # get run tables
+  #   CSS NOTE: pycmor makes hard assumptions about certain files being within
+  #               cmip6-cmor-tables/Tables/CMIP6_CV.json as well as some of the source CV files to be within CMIP6_CVs/
+  #             As such we have to mimic this directory structure below.. (remove when pycmor is more flexible)
   cp -r ${WRK_DIR}/config/netcdf_conv/* .
+  assumed_cmor_table_dir=cmip6-cmor-tables/Tables
+  assumed_source_cv_dir=CMIP6_CVs
+  mkdir -p $(dirname $assumed_cmor_table_dir)
+  ln -s ${CONV_DIR}/cmor_tables $assumed_cmor_table_dir
+  ln -s ${CONV_DIR}/source_cv_tables $assumed_source_cv_dir
 
   # get user table input template
   cp $NCCONV_DIR/tables/cccma_user_input.json .
@@ -67,20 +75,16 @@
         table_group=$(echo ${table_groups[n]} | xargs)
 
         # prior to launching, create a workable subdirectory
-        #   CSS NOTE: pycmor makes hard assumptions about the CV path
-        #               to be cmip6-cmor-tables/Tables/CMIP6_CV.json as
-        #               well as some of the source CV files to be within CMIP6_CVs/
-        #             As such we mimic those paths here.. (remove when pycmor is more flexible)
         work_space=${CONV_DIR}/${work_space_dirs}_${n}
         local_cmor_table_dir=${work_space}/cmip6-cmor-tables/Tables
         local_source_cv_dir=${work_space}/CMIP6_CVs
         mkdir $work_space
-        mkdir -p $local_cmor_table_dir
-        mkdir -p $local_source_cv_dir
-        (   cd $work_space;                                             \
-            cp -r ${CONV_DIR}/cmor_tables/* $local_cmor_table_dir/ ;    \
-            cp -r ${CONV_DIR}/source_cv_tables/* $local_source_cv_dir/ ; \
-            cp ${CONV_DIR}/cccma_user_input.json .;                     \
+        mkdir -p ${work_space}/${assumed_cmor_table_dir}
+        mkdir -p ${work_space}/${assumed_source_cv_dir}
+        (   cd $work_space;                                                             \
+            cp -r ${CONV_DIR}/${assumed_cmor_table_dir}/* $assumed_cmor_table_dir/ ;    \
+            cp -r ${CONV_DIR}/${assumed_source_cv_dir}/* $assumed_source_cv_dir/ ;      \
+            cp ${CONV_DIR}/cccma_user_input.json .;                                     \
             time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
 
@@ -97,8 +101,8 @@
     done
     mv ${work_space_dirs}*/*.log* .
   else
-    # run all groups together 
-     time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
+    # run all groups together
+    time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
   fi
 
   # check how comprehensive the conversion was 
