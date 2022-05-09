@@ -76,8 +76,6 @@
 
         # prior to launching, create a workable subdirectory
         work_space=${CONV_DIR}/${work_space_dirs}_${n}
-        local_cmor_table_dir=${work_space}/cmip6-cmor-tables/Tables
-        local_source_cv_dir=${work_space}/CMIP6_CVs
         mkdir $work_space
         mkdir -p ${work_space}/${assumed_cmor_table_dir}
         mkdir -p ${work_space}/${assumed_source_cv_dir}
