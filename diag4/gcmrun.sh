@@ -23,12 +23,12 @@ fi
 #  ----------------------------------- Setup to run in parallel mode.
 source gcm_parallel_setup.sh
 
-#  ----------------------------------- Determine job stop date and initial chunk dates
+#  ----------------------------------- Determine initial chunk dates
+#   these should only be different from job_* date values if internal looping is used
 chunk_start_year=$(strip_leading_zeros $year)
 chunk_start_month=$(strip_leading_zeros $mon)
 chunk_start_date=$( printf "%04d-%02d-%02d" $chunk_start_year $chunk_start_month 1 )
 chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
-job_stop_date=$( calc_chunk_stop_date $chunk_start_date $months )
 
 # get chunk stop year/month in integer values (no leading zeros)
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
@@ -172,7 +172,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
         input_rs_mon=$(( chunk_start_month - 1 ))
         input_rs_year=$chunk_start_year
       fi
-      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
   fi
   # ---------------------------------- End of loop.
 done

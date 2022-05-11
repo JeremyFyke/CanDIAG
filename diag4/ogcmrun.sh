@@ -20,7 +20,6 @@ chunk_start_year=$(strip_leading_zeros $year)
 chunk_start_month=$(strip_leading_zeros $mon)
 chunk_start_date=$( printf "%04d-%02d-%02d" $chunk_start_year $chunk_start_month 1 )
 chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
-job_stop_date=$( calc_chunk_stop_date $chunk_start_date $months )
 
 # get chunk stop year/month in integer values (no leading zeros)
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
