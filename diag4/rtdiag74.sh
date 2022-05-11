@@ -76,6 +76,7 @@ bail(){
     # tiled fields, SIC/SICN and FARE are saved with the same frequency min(isbeg,isgg). Usually =12 (3hr) for ESM, and =24 (6hr) for AMIP.
     rs_bundle=${uxxx}_${runid}_$(printf "%04d_m%02d" $job_stop_year $job_stop_month)_agcmrs
     access AGCM_RS_BUNDLE $rs_bundle
+    ntrac=$(get_namelist_var    ntrac AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
     nlat=$(get_namelist_var     nlat AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
     lonsl=$(get_namelist_var    lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
     ilev=$(get_namelist_var     ilev AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
@@ -88,17 +89,18 @@ bail(){
     ntlk=$(get_namelist_var     ntlk AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
     ntwt=$(get_namelist_var     ntwt AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
 
-    [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
-    [ -z "$lonsl" ] && bail "lonsl is not defined in parm.txt"
-    [ -z "$ilev" ] && bail "ilev is not defined in parm.txt"
-    [ -z "$levs" ] && bail "levs is not defined in parm.txt"
-    [ -z "$delt" ] && bail "delt is not defined in parm.txt"
-    [ -z "$isgg" ] && bail "issg is not defined in parm.txt"
-    [ -z "$isbeg" ] && bail "isbeg is not defined in parm.txt"
-    [ -z "$israd" ] && bail "israd is not defined in parm.txt"
-    [ -z "$ntld" ] && bail "ntld (number of land tiles) is not defined in parm.txt"
-    [ -z "$ntlk" ] && bail "ntlk (number of lake tiles) is not defined in parm.txt"
-    [ -z "$ntwt" ] && bail "ntwt (number of ocean tiles) is not defined in parm.txt"
+    [ -z "$ntrac" ] && bail "failed to extract ntrac from modl.dat"
+    [ -z "$nlat"  ] && bail "failed to extract nlat from modl.dat"
+    [ -z "$lonsl" ] && bail "failed to extract lonsl from modl.dat"
+    [ -z "$ilev" ] && bail "failed to extract ilev from modl.dat"
+    [ -z "$levs" ] && bail "failed to extract levs from modl.dat"
+    [ -z "$delt" ] && bail "failed to extract delt from modl.dat"
+    [ -z "$isgg" ] && bail "failed to extract issg from modl.dat"
+    [ -z "$isbeg" ] && bail "failed to extract isbeg from modl.dat"
+    [ -z "$israd" ] && bail "failed to extract israd from modl.dat"
+    [ -z "$ntld" ] && bail "failed to extract ntld (number of land tiles) from modl.dat"
+    [ -z "$ntlk" ] && bail "failed to extract ntlk (number of lake tiles) from modl.dat"
+    [ -z "$ntwt" ] && bail "failed to extract ntwt (number of ocean tiles) from modl.dat"
 
     if [ $isgg -lt $isbeg ] ; then
       istile=$isgg
@@ -183,8 +185,6 @@ bail(){
     done
     echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
 
-    # Retrieve the value of ntrac (along with other tracers info) to be used below
-    # to create a list of tracer variable names (itNN)
     echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
      ccc select gs$mon1 trinfo ||\
      bail "Unable to extract TRIN record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
@@ -193,7 +193,6 @@ bail(){
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
     source trinfo.txt
-    echo ntrac=$ntrac
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land
