@@ -45,7 +45,7 @@ CEXAMPLE OF INPUT CARD...                                                       
 C                                                                               J5
 C* GSPMSLPH     .0065    1    3  ETA      500.                                  J5
 C-------------------------------------------------------------------------
-C 
+C
       use diag_sizes, only : SIZES_LONP1xLAT,
      &                       SIZES_LONP1xLATxNWORDIO,
      &                       SIZES_MAXLEV,
@@ -55,12 +55,12 @@ C
      +INTEGER (I-N)
       LOGICAL OK
       INTEGER LEV(SIZES_MAXLEV)
-C 
-      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO) 
-C 
+C
+      COMMON/ICOM/ IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
+C
       REAL, ALLOCATABLE, DIMENSION(:) :: TEMP, RLNSP, PHIS, PMSL, PRES
-C 
-      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/ 
+C
+      DATA MAXX/SIZES_LONP1xLATxNWORDIO/, MAXL/SIZES_MAXLEV/
       DATA RGAS/287.04/, GRAV/9.80616/
 C-----------------------------------------------------------------------
       NFF=7
@@ -70,34 +70,34 @@ C-----------------------------------------------------------------------
       REWIND 13
       REWIND 14
 C
-      RGOCP=2.E0/7.E0 
+      RGOCP=2.E0/7.E0
       READ(5,5010,END=901)GAM,NLVLUP,LAY,ICOORD,PLID                            J4
       IF(ICOORD.EQ.NC4TO8(" SIG")) THEN
-        PLID=MAX(PLID,0.00E0) 
+        PLID=MAX(PLID,0.00E0)
       ELSE
         PLID=MAX(PLID,SIZES_PTMIN)
-      ENDIF 
-      WRITE(6,6000)GAM,NLVLUP 
+      ENDIF
+      WRITE(6,6000)GAM,NLVLUP
       WRITE(6,6010)LAY,ICOORD,PLID
-C 
-C     * USE THE TEMP AT THE (NLVLUP+1) LEVEL ABOVE SURFACE TO EXTRAPOL. 
-C 
-      CALL FILEV(LEV,NLEV,IBUF,1) 
+C
+C     * USE THE TEMP AT THE (NLVLUP+1) LEVEL ABOVE SURFACE TO EXTRAPOL.
+C
+      CALL FILEV(LEV,NLEV,IBUF,11)
       IF((NLEV.LT.1).OR.(NLEV.GT.MAXL)) CALL       XIT('GSPMSLPH',-1)
       NLEV=NLEV-NLVLUP
-      IF(NLEV.LE.0) CALL                           XIT('GSPMSLPH',-99) 
+      IF(NLEV.LE.0) CALL                           XIT('GSPMSLPH',-99)
       LOWEST=LEV(NLEV)
       NPACK=IBUF(8)
       REWIND 11
 C
       NPTS=IBUF(5)*IBUF(6)
-C 
+C
       ALLOCATE(TEMP(SIZES_LONP1xLAT), RLNSP(SIZES_LONP1xLAT),
      +         PHIS(SIZES_LONP1xLAT), PMSL(SIZES_LONP1xLAT),
      +         PRES(SIZES_LONP1xLAT))
-C 
-C     * GET THE MOUNTAIN FIELD. 
-C 
+C
+C     * GET THE MOUNTAIN FIELD.
+C
       CALL GETFLD2(13,PHIS,NC4TO8("GRID"),-1,NC4TO8("PHIS"),-1,
      +                                           IBUF,MAXX,OK)
       IF(.NOT.OK) CALL                             XIT('GSPMSLPH',-2)
