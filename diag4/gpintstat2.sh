@@ -227,14 +227,8 @@ echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES TEMP LNSP PHIS" | ccc
                                        # select RH from gs files
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   RH" | ccc select npakgg gsrh
 
-         if [ "$gempsav" = "on" ] ; then
-echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001  999 NAME  APT  APM"|ccc select npakgg aprt aprm    # GEM pressures on thermodynamic & momentum levels
-#echo "XLIN.          1.E-2        0."|ccc xlin aprt_pa aprt  # convert from Pa to hPa as needed by gspapl, etc.
-#echo "XLIN.          1.E-2        0."|ccc xlin aprm_pa aprm
-fixpress gslnsp aprt aprt1  # replace pressure at bottom level with surface pressure since OMEG has a IBUF(4)=1000 field
-gsaprt="aprt"
-gsaprm="aprm"
-gsaprt1="aprt1"
+         if [[ $gempsav == on ]] ; then
+echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001  999 NAME  APT  APM" | ccc select npakgg gsapt gsapm    # 3D pressures on thermodynamic & momentum levels in hPa
          fi
 
          if [ "$rcm" = "on" ] ; then
@@ -266,7 +260,9 @@ echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsph
 echo "XLIN            0.01" | ccc xlin mslp pmsl
             rm mslp
          else
-echo "GSHUMH.   $coord$moist$plid$sref$spow" | ccc gshumh gses gstemp gslnsp $gsaprt gsshum gsrhum
+
+            if [[ $gempsav == on ]] ; then
+echo "GSHUMH.   $coord$moist$plid$sref$spow" | ccc gsphumh gses gstemp gslnsp gsapt gsshum gsrhum
 echo "GSAPL.    $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -274,7 +270,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsshum gslnsp $gsaprt gpq
+$p97$p98$p99$p100" | ccc gspapl gsshum gslnsp gsapt gpq
 echo "GSAPL(RH) $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -282,11 +278,31 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsrh   gslnsp $gsaprt gprh
+$p97$p98$p99$p100" | ccc gspapl gsrh   gslnsp gsapt gprh
+            else
+echo "GSHUMH.   $coord$moist$plid$sref$spow" | ccc gshumh gses gstemp gslnsp gsshum gsrhum
+echo "GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100" | ccc gsapl gsshum gslnsp gpq
+echo "GSAPL(RH) $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100" | ccc gsapl gsrh   gslnsp gprh
+            fi
             rm gses gsrhum
             if [ "$gcmtsav" = on ] ; then
 echo "XLIN.      174.52032    287.04 RGAS" | ccc xlin gsshum gsrgasm
 echo "TAPHI.    $coord$lay$plid" | ccc taphi gstemp gsphis gslnsp gsrgasm gsphi
+               if [[ $gempsav == on ]] ; then
 echo "GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -294,7 +310,17 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsaplt gstemp gsphi gsrgasm gslnsp $gsaprt gpt gpphi
+$p97$p98$p99$p100" | ccc gspaplt gstemp gsphi gsrgasm gsapt gpt gpphi
+               else
+echo "GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100" | ccc gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
+               fi
                rm gsshum gsrgasm
             else
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI" | ccc select npakgg gsphi
@@ -309,7 +335,11 @@ $p97$p98$p99$p100" | ccc gsapzl gsphi gsphis gslnsp gpphi gpt
             fi
                                        # calculate msl pressure
 
-echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsphis $gsaprt pmsl
+         if [[ $gempsav == on ]] ; then
+echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gspmslph gstemp gslnsp gsphis gsapt pmsl
+         else
+echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsphis pmsl
+         fi
             rm gsphi gstemp gsphis
          fi
          if [ "$rcm" = "on" ] ; then
@@ -388,6 +418,7 @@ echo "PSWINDS   $clon$clat$d60$xaxis$khem" | ccc pswinds pu pv gpu gpv
          else
                                        # calculate u and v on pressure grid.
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME    U    V" | ccc select npakgg gsu gsv
+            if [[ $gempsav == on ]] ; then
 echo "GSAPL.    $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -395,7 +426,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsu gslnsp $gsaprm gpu
+$p97$p98$p99$p100" | ccc gspapl gsu gslnsp gsapm gpu
 echo "GSAPL.    $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -403,7 +434,25 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsv gslnsp $gsaprm gpv
+$p97$p98$p99$p100" | ccc gspapl gsv gslnsp gsapm gpv
+            else
+echo "GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100" | ccc gsapl gsu gslnsp gpu
+echo "GSAPL.    $plv       0.0       0.0$coord$plid
+$p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
+$p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
+$p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
+$p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
+$p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
+$p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
+$p97$p98$p99$p100" | ccc gsapl gsv gslnsp gpv
+            fi
             rm gsu gsv
          fi
          if [ "$rcm" = "on" ] ; then
