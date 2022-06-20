@@ -15,11 +15,27 @@ fi
 
 source gcm_parallel_setup.sh
 
-#  ----------------------------------- Determine job stop date and initial chunk dates
+#  ----------------------------------- Determine initial chunk dates and if we're using internal chunking
+#                                       Noting that _if_ job_stop_date is before the calculated chunk_stop_date
+#                                       then it is assumed the model is to shut down earlier
+months_run=${months_run:-1}
+months_sofar=$months_run
 chunk_start_year=$(strip_leading_zeros $year)
 chunk_start_month=$(strip_leading_zeros $mon)
 chunk_start_date=$( printf "%04d-%02d-%02d" $chunk_start_year $chunk_start_month 1 )
 chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
+
+if date_precedes $job_stop_date $chunk_stop_date; then
+    # TODO: this is pretty hacky.. we should refactor this script to allow for this is
+    #           a clearer manner
+    #
+    # override the stop date to shut the model down early (for short integration tests)
+    chunk_stop_date=$job_stop_date
+    number_of_internal_chunks=1
+else
+    # following the chunking behaviour defined by months/months_run
+    number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
+fi
 
 # get chunk stop year/month in integer values (no leading zeros)
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
@@ -37,11 +53,7 @@ else
 fi
 input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
 
-#  ----------------------------------- Loop over month chunks (within the job)
-months_run=${months_run:-1}
-number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
-months_sofar=$months_run
-
+#  ----------------------------------- Loop over internal chunks, if needed
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   if (( chunk_counter == 1 )); then
     final_internal_chunk=1
