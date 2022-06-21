@@ -60,7 +60,7 @@ echo "         MODEL     = $model    ">> Input_Cards
 echo "         OBS_CERES = $obs_ceres">> Input_Cards
 echo "         OBS_ERA   = $obs_era  ">> Input_Cards
 
-    libncar plunit=$plunit
+#    libncar plunit=$plunit
 .   plotid.cdk
 rm Input_Cards
 
@@ -81,7 +81,7 @@ rm Input_Cards
     access obsf ${obs_era}son_gp
 
 #   ---------------------------------- print out datasets.
-    rm dummy
+    rm -f dummy
     echo "DATASETS"             >> dummy
     echo "MODEL=$model"         >> dummy
     echo "REANAL=$obs_era"      >> dummy
@@ -214,7 +214,9 @@ XFIND.        LH" | ccc xfind obsf obs_fsgf obs_flgf obs_hfsf obs_hflf
 C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
 #                                       print annual global means
       printglb ${v}a dummy
+      rm ${v}w ${v}p ${v}s ${v}f
     done
+    rm baltx beg balt obs_beg obs_balt
 #
 #  ----------------------------- compute annual means for bega terms.
 #
@@ -222,6 +224,7 @@ C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
       joinup ${v} ${v}w ${v}p ${v}s ${v}f
       echo "C* BINSML     4              4
 C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
+      rm ${v}w ${v}p ${v}s ${v}f
     done
     add fsga flga x1
     sub pcpa pcpna pcpra
@@ -342,6 +345,7 @@ ccg ggplot obs_begao
     echo "$run $days MOD,OBS(R) OCEAN OBEG[W/M2]                                         " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts_beg input=ic.plts
+    rm -f zbego_plot z_obs_begao_plot
 
     echo " XPLOT.            0 NEXT    1     -150.      150.                              " >ic.plts
     echo "$run $days BALT [W/M2]                                                          " >>ic.plts
@@ -352,6 +356,7 @@ ccg ggplot obs_begao
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
     echo "$run $days IMPLIED HEAT TRANSP.(ALL BASINS)[1E13W]                              " >>ic.plts
     xplot trans.plot.glob input=ic.plts
+    rm -f zbalta trans.plot.glob
 #
 # -----------------------------------    recomputed implied transport
 #                                        with unbiased beg.
@@ -372,6 +377,7 @@ ccg ggplot obs_begao
 #
 #
 #  put a release here!
+    rm corec.iheatrans corec.iheatrans.glob corec.trans.plot.glob corec.zbego corec.zlbego
     rm glob.oceans glob.oceans.zonm begao zbego zlbego iheatrans
 #
 #
@@ -432,7 +438,7 @@ ccg ggplot obs_begao
     echo " XPLOT.            0 NEXT    1     -400.      400.    1     -1.E5               " >ic.plts
     echo "$run $days IMPLIED HEAT TRANSP.(OTHER)[1E13W]                                   " >>ic.plts
     xplot trans.plot.other input=ic.plts
-    rm other.basins other.basins.zonm begao zbego zlbeg0o
+    rm other.basins other.basins.zonm begao zbego zlbego
     rm iheatrans iheatrans.other
 #
 #
