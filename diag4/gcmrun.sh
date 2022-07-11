@@ -112,7 +112,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     touch $oe_file_list
     chmod a+r $oe_file_list
   fi
-  cat prunsc
+  cat prunsc #file built in gcm_parallel_setup.sh above
   ./prunsc && model_status=$? || model_status=$?
   echo model_status=$model_status
 

@@ -7,26 +7,27 @@ set -x
 #   - create prunsc script (which launches the model)
 
 # define default thread counts for each component
-nproc_a=${nproc_a:=1}
-nproc_o=${nproc_o:=1}
-nnode_a=${nnode_a:=0}
-nnode_o=${nnode_o:=0}
-nnode_c=${nnode_c:=0}
+ntreads_a=${ntreads_a:=1}
+ntreads_o=${ntreads_o:=1}
+nproc_a=${nproc_a:=0}
+nproc_o=${nproc_o:=0}
 nproc_c=${nproc_c:=0}
+ntreads_c=${ntreads_c:=0}
 
 # Determine highest thread count
-if (( nproc_a >= nproc_o )) && (( nproc_a >= nproc_c )); then
-    nthreads_max=$nproc_a
-elif (( nproc_o >= nproc_a )) && (( nproc_o >= nproc_c )); then
-    nthreads_max=$nproc_o
-elif (( nproc_c >= nproc_a )) && (( nproc_c >= nproc_o )); then
-    nthreads_max=$nproc_c
+if (( ntreads_a >= ntreads_o )) && (( ntreads_a >= ntreads_c )); then
+    nthreads_max=$ntreads_a
+elif (( ntreads_o >= ntreads_a )) && (( ntreads_o >= ntreads_c )); then
+    nthreads_max=$ntreads_o
+elif (( ntreads_c >= ntreads_a )) && (( ntreads_c >= ntreads_o )); then
+    nthreads_max=$ntreads_c
 fi
 
 # Determine total number of mpi tasks
 # THIS IS MPI TASKS, NOT NODES
 #   - rename these variables
-ntask_total=$(( nnode_a + nnode_c + nnode_o ))
+#     => variables renamed, July 2022, Nicolas Lambert
+ntask_total=$(( nproc_a + nproc_c + nproc_o ))
 
 # create list of stnrd out/err files for all mpi tasks
 if (( ntask_total > 1 )) ; then
@@ -41,8 +42,8 @@ cp ${WRK_DIR}/config/runtime_environment .
 source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
 export nemo_exec agcm_exec coupler_exec
-export nnode_a nnode_c nnode_o
 export nproc_a nproc_c nproc_o
+export ntreads_a ntreads_c ntreads_o
 
 # create run command script
 if [[ -z "$cmd_runp1" ]] ; then
