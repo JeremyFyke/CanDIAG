@@ -1,8 +1,9 @@
       PROGRAM RSPLIT
-C     PROGRAM RSPLIT (IN,       OUT1,...,       OUT88,      OUTPUT,     )       B2
+C     PROGRAM RSPLIT (IN,       OUT1,...,       OUT88,      OUTPUT,     )      B2
 C    1          TAPE1=IN,TAPE11=OUT1,...,TAPE98=OUT88,TAPE6=OUTPUT)
 C     -------------------------------------------------------------             B2
 C                                                                               B2
+C     JUL 10/22 - Y. JIAO   ADD LOOP TO PROCESS MULTI-LEVELS DATA               B2
 C     JAN 21/09 - S. KHARIN (FIX A BUG IN SKIPPING SUPERLABELS.                 B2
 C                            INCREASE NUMBER OF FILES FROM 60 TO 88).           B2
 C                                                                               B2
@@ -32,6 +33,7 @@ C
       LOGICAL OK
 C
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      COMMON/BLANCK/F(SIZES_BLONP1xBLATxNWORDIO)
 C
       DATA LA/SIZES_BLONP1xBLATxNWORDIO/
 C---------------------------------------------------------------------
@@ -52,11 +54,15 @@ C---------------------------------------------------------------------
       DO N=1,NF
         REWIND 10+N
       ENDDO
+
+      CALL GETSET2(1,F,LEV,NLEV,IBUF,LA,OK)
+      REWIND 1
 C
       NREC=0
       NSET=0
  100  CONTINUE
       DO N=1,NF
+        DO L=1,NLEV
  110    CALL RECGET(1,-1,-1,-1,-1,IBUF,LA,OK)
         IF (.NOT.OK) THEN
           WRITE(6,6020) NREC,NSET
@@ -78,8 +84,9 @@ C
 C       * SAVE RECORD
 C
         CALL RECPUT(10+N,IBUF)
+        ENDDO
       ENDDO
-      NSET=NSET+1
+      NSET=NSET+NLEV
       GO TO 100
 C-----------------------------------------------------------------------------
  6010 FORMAT(' SPLIT INPUT FILE INTO ',I5,' FILES, RECORD BY RECORD.')

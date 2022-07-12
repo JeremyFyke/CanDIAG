@@ -61,6 +61,12 @@ echo "COFAGG    $lon$lat    0$npg" | ccc cofagg sslnsp gslnsp
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME PHIS LNSP" | ccc select npakgg gsphis gslnsp
       fi
 
+      if [[ $issp -gt $isgg ]]; then ### add by ryj001
+        ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
+        s1=$(echo $issp|awk '{printf "%9d",$1}')
+        s3=$(echo $issp|awk '{printf "%4d",$1}')
+        echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
+      fi
       expone gslnsp sfprx
 
       if [ "$rcm" = "on" ] ; then

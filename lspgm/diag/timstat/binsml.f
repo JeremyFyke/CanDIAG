@@ -3,6 +3,8 @@ C     PROGRAM BINSML(X,       XB,       INPUT,       OUTPUT,            )       
 C    1         TAPE1=X, TAPE2=XB, TAPE5=INPUT, TAPE6=OUTPUT)
 C     -----------------------------------------------------                     H2
 C                                                                               H2
+C     Jul 10/22 - Y.JIAO   (ADD NBF2 TO OUTPUT TIMESTEP OF LAST RECORD          H2
+C                           IN THE BIN)                                         H2                                                  
 C     MAY 18/10 - S.KHARIN (RESTRICT YYYYMM TO YYYY CONVERSION FOR "NBIN.GE.12")H2
 C     SEP 21/09 - D.YANG (1. EXTENDED TO WEIGHTED MEAN;                         H2
 C                         2. WHEN NBIN=12, OUTPUT TIMESTEP ONLY CONTAINS YEARS  H2
@@ -39,6 +41,8 @@ C           > 0, UMBER OF WEIGHTS (<= 20),                                      
 C             E.G. WHEN COMPUTING ANNUAL MEAN FROM MONTHLY MEANS, USE NWT=12    H5
 C             AND 12 WEIGHTS 31 28 31 30 31 30 31 31 30 31 30 31 SPECIFIED IN   H5
 C             THE SECONT INPUT CARD.                                            H5
+C      NBF2 = 0 OUTPUT TIMESTEP OF FIRST RECORD IN THE BIN                      H5 
+C           = 1 OUTPUT TIMESTEP OF  LAST RECORD IN THE BIN                      H5 
 C 2ND INPUT CARD (OPTIONAL, ONLY NEEDED IF NWT>0).                              H5
 C      MID  = WEIGHTS, EXPRESSED AS I5 INTEGER NUMBERS (E.G. MONTH LENGTHS).    H5  
 C                                                                               H5
@@ -108,8 +112,8 @@ C---------------------------------------------------------------------
 C
 C     * READ INPUT CARD.
 C
-      READ(5,5010,END=900) NBIN,NSKP,LAST,NWT                                   H4
-      WRITE(6,6010) NBIN,NSKP,LAST,NWT
+      READ(5,5010,END=900) NBIN,NSKP,LAST,NWT,NBF2                                H4                                                  
+      WRITE(6,6010) NBIN,NSKP,LAST,NWT,NBF2 
       IF((NBIN.LE.0.AND.NBIN.NE.-1)  .OR.
      1                   NWT.LT.0    .OR.
      2   (NWT.GE.0 .AND. NWT.GT.MIDM).OR.
@@ -246,6 +250,9 @@ C
 C         * SAVE THE RESULT WITH IBUF THAT OF THE FIRST
 C         * RECORD IN THE BIN.
 C
+          IF(NBF2.EQ.1) THEN 
+            JBUF(2)=IBUF(2)                                                                                                         
+          ENDIF                                                                                                                     
           IF(NWT.EQ.12.AND.(NBIN.EQ.-1.OR.NBIN.GE.12)) THEN
             IBUF(2)=JBUF(2)/100
           ELSE
@@ -271,9 +278,10 @@ C     * E.O.F. ON INPUT.
 C
  900  CALL                                         XIT('BINSML',-10)
 C---------------------------------------------------------------------
- 5010 FORMAT(10X,4I5)                                                          H4
+ 5010 FORMAT(10X,5I5)                                                          H4                                                   
  5020 FORMAT(10X,20I5)                                                         H4
- 6010 FORMAT(' BIN SIZE=',I5,'  NSKP=',I5,' LAST=',I5,' LWT=',I2)
+ 6010 FORMAT(' BIN SIZE=',I5,'  NSKP=',I5,' LAST=',I5,' LWT=',I2,
+     1 'NBF2=',I2)                                                                   
  6011 FORMAT('LAST BIN WILL BE SAVED EVEN IF IT IS INCOMPLETE.')
  6012 FORMAT('LAST BIN WILL BE SAVED ONLY IF IT IS COMPLETE.')
  6015 FORMAT('0THE LAST INCOMPLETE BIN IS NOT SAVED.')
