@@ -2,7 +2,7 @@
 *~
 .#*
 \#*#
-*.swp
+*.sw?
 
 # Ignore anything related to RCS
 RCS/

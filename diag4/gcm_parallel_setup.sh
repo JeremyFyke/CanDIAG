@@ -41,8 +41,8 @@ fi
 cp ${WRK_DIR}/config/runtime_environment . 
 source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
-export nemo_exec agcm_exec coupler_exec
-export nproc_a nproc_c nproc_o
+export nemo_exec agcm_exec coupler_exec xios_exec
+export nproc_a nproc_c nproc_o nproc_x
 export ntreads_a ntreads_c ntreads_o
 
 # create run command script
