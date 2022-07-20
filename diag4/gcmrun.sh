@@ -108,8 +108,19 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   #  ------------------------------- Run the model.
   cat prunsc
-  ./prunsc && model_status=$? || model_status=$?
-  echo model_status=$model_status
+  ./prunsc && model_status=$? || model_status=$? &
+  echo "Model launched!"
+  echo "    To see model stdout/stderr as it progresses, go to "
+  echo "    $(pwd)"
+  echo "    and see the proc\$RANK.oe files"
+  echo "    AGCM ranks : 0 to $((nnode_a - 1))"
+  echo "    CPL  ranks : $nnode_a to $(( nnode_a + nnode_c - 1 ))"
+  if [[ $use_nemo == on ]]; then
+      echo "    OCN  ranks : $(( nnode_a + nnode_c )) to $(( nnode_a + nnode_c + nnode_o -1 )) "
+  fi
+  wait
+  echo "Model run completed!" 
+  echo "    model_status=$model_status"
 
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
