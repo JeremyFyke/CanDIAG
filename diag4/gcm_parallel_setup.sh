@@ -28,14 +28,6 @@ fi
 #   - rename these variables
 ntask_total=$(( nnode_a + nnode_c + nnode_o ))
 
-# create list of stnrd out/err files for all mpi tasks
-if (( ntask_total > 1 )) ; then
-    final_oe_file_suffix=$(( ntask_total - 1 )) # start at 0th index
-    final_oe_file_suffix=$( echo $final_oe_file_suffix | awk '{ printf "%5.5d\n",$1 ;}')   # pad with leading zeros
-    oe_file_list=$(seq -s ' oe' -w 00000 $final_oe_file_suffix )
-    oe_file_list=$(echo $oe_file_list | sed -e 's/^00000 /oe00000 /') # add 'oe' prefix to first entry
-fi
-
 # Setup environment
 cp ${WRK_DIR}/config/runtime_environment . 
 source runtime_environment

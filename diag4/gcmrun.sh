@@ -107,23 +107,9 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   fi
 
   #  ------------------------------- Run the model.
-  # first create output files for each process
-  if [[ -n "$oe_file_list" ]]; then
-    touch $oe_file_list
-    chmod a+r $oe_file_list
-  fi
   cat prunsc
   ./prunsc && model_status=$? || model_status=$?
   echo model_status=$model_status
-
-  #  ------------------------------- print output
-  #
-  for oe_file in $oe_file_list ; do
-    cat $oe_file | sed -e "s/^/$oe_file - /"
-  done
-  if [[ $debug != on ]] ; then
-    rm $oe_file_list
-  fi
 
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
