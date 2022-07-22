@@ -79,19 +79,18 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   #  ------------------------------- Run the model.
   cat prunsc
-  ./prunsc && model_status=$? || model_status=$? &
-  launch_message="\n\nModel launched!\n"
+  launch_message="\n\nModel launching!\n"
   launch_message+=" \tTo see model stdout/stderr as it progresses, go to work dir at\n"
   launch_message+=" \t\t$(pwd)\n"
   launch_message+=" \tand see the proc\$RANK.oe files\n"
   printf "$launch_message\n\n"
-  wait
+  ./prunsc && model_status=$? || model_status=$?
   printf "Model run completed!\n\t model_status=$model_status\n"
 
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
     bail_message="The model existed with a non-zero exit status!"
-    bail_message=" See the log files and stderr/stdout files in the work directory - $(pwd)"
+    bail_message+=" See the log files and stderr/stdout files in the work directory - $(pwd)"
     bail "$bail_message"
   fi
 
