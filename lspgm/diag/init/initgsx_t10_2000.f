@@ -169,7 +169,6 @@
       call ptsix (2, 3, 11, fa, xa, ya, za, sp, ilen, npl, pr, nsl,
      &            lp, lh, ah, bh, npl+1, fpcol, dfdlnp, dlnp, sg,
      &            prlog, ibuf, ij+8, cspl, jpntrci)
-      write(6,*) "MARKER back from ptsix"
       call xit('initgsx', 0)
 
   903 call xit('initgsx',-7)
@@ -229,7 +228,6 @@
 !-------------------------------------------------------------------- 
       write(6,*) " "
       maxx = maxp8-8
-      write(6,*) "MARKER ptsix 0, maxx, maxp8", maxx, maxp8
 
       do l = 1, npl
         prlog(l) = log(pr(l))
@@ -404,10 +402,8 @@ C      to the idealized total chlorine
       ENDDO
 
 !     Read species.
-      write(6,*) "MARKER ptsix 1 before loop over N species:", cspl
       do n = 1, jpntrci
         rewind nf3
-        write(6,*) "MARKER ptsix 2", n, cspl(n)
 
 ! This would be shorter if it tested for the ones that ARE included, out
 ! of the total 34: OX  NX  N5  HX  N7  T5 MM  CO  HA  MH  HD  BF  DB
@@ -434,8 +430,6 @@ C      to the idealized total chlorine
 !     5      cspl(n) == '  HD' .or. cspl(n) == '  BF' .or.
 !     6      cspl(n) == '  DB') then
 
-          write(6,*) "MARKER ptsix 3", n, cspl(n)
-
           call nom (nam, cspl(n))
           do l = 1, npl
             call getfld2(nf3, xa(1,l), nc4to8("GRID"), -1,
@@ -445,7 +439,6 @@ C      to the idealized total chlorine
           enddo
 
         else
-          write(6,*) "MARKER ptsix 4", n
 
 ! For inorganic Cl, use the fraction of inorganic-to-total,
 ! scaled to the new target, and put into HCl.
