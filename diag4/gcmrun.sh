@@ -113,9 +113,9 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   launch_message+=" \t\t$(pwd)\n"
   launch_message+=" \tand see the ${RANK_OUTPUT_PRFX}.\$RANK.${RANK_OUTPUT_SFX} files\n"
   launch_message+=" \tAGCM ranks = $agcm_rank_range\n"
-  launch_message+=" \tCPL  ranks : $cpl_rank_range\n"
+  launch_message+=" \tCPL  ranks = $cpl_rank_range\n"
   if [[ $use_nemo == on ]]; then
-    launch_message+="\tOCN  ranks : $ocn_rank_range\n"
+    launch_message+="\tOCN  ranks = $ocn_rank_range\n"
   fi
   printf "$launch_message\n\n"
   ./prunsc && model_status=$? || model_status=$?
