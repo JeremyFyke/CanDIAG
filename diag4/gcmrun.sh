@@ -112,11 +112,11 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   launch_message="\n\nModel launched!\n"
   launch_message+=" \tTo see model stdout/stderr as it progresses, go to work dir at\n"
   launch_message+=" \t\t$(pwd)\n"
-  launch_message+=" \tand see the proc\$RANK.oe files\n"
-  launch_message+=" \tAGCM ranks : 0 to $((nnode_a - 1))\n"
-  launch_message+=" \tCPL  ranks : $nnode_a to $(( nnode_a + nnode_c - 1 ))\n"
+  launch_message+=" \tand see the ${RANK_OUTPUT_PRFX}.\$RANK.${RANK_OUTPUT_SFX} files\n"
+  launch_message+=" \tAGCM ranks = $agcm_rank_range\n"
+  launch_message+=" \tCPL  ranks : $cpl_rank_range\n"
   if [[ $use_nemo == on ]]; then
-    launch_message+="\tOCN  ranks : $(( nnode_a + nnode_c )) to $(( nnode_a + nnode_c + nnode_o -1 ))\n"
+    launch_message+="\tOCN  ranks : $ocn_rank_range\n"
   fi
   printf "$launch_message\n\n"
   wait
