@@ -35,6 +35,7 @@ export OMP_NUM_THREADS=$nthreads_max
 export nemo_exec agcm_exec coupler_exec
 export nnode_a nnode_c nnode_o
 export nproc_a nproc_c nproc_o
+export RANK_OUTPUT_PRFX RANK_OUTPUT_SFX
 
 # create run command script
 if [[ -z "$cmd_runp1" ]] ; then
