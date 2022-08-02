@@ -90,8 +90,18 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
+    # concatenate the stdout/stderr files and link to work directory for inspection
+    failure_id=model_failure_${chunk_start_date}_${chunk_stop_date}
+    if is_defined $ocn_rank_range; then
+        touch ${failure_id}_ocn.oe
+        for rank in $(seq ${ocn_rank_range//:/ }); do
+            rank_id=$(printf "mpi rank %4s:" $rank)
+            sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> ${failure_id}_ocn.oe
+        done
+        ln -s $(pwd)/${failure_id}_ocn.oe ${WRK_DIR}/${failure_id}_ocn.oe
+    fi
     bail_message="The model existed with a non-zero exit status!"
-    bail_message+=" See the log files and stderr/stdout files in the work directory - $(pwd)"
+    bail_message+=" See the ${failure_id} links in the run setup directory!"
     bail "$bail_message"
   fi
 

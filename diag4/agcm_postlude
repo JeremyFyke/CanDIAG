@@ -21,14 +21,6 @@ if ! is_zero_size NEWTS ; then
   mv NEWTS OLDTS
 fi
 
-# ---------------------------------- Bundle rank specific output files
-mkdir agcm_stdout_stderr_files
-for rank in $(seq ${agcm_rank_range//:/ }); do
-    cp ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} agcm_stdout_stderr_files/
-done
-tar -czf agcm_stdout_stderr_files.tar.gz agcm_stdout_stderr_files
-rm -rf agcm_stdout_stderr_files
-
 # ---------------------------------- Bundle and save agcm restart
 mkdir ${model_rs}${agcm_restart_identifier}
 for f in $agcm_restart_files; do
