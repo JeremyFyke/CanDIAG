@@ -91,15 +91,19 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
     # concatenate the stdout/stderr files and link to work directory for inspection
-    failure_id=model_failure_${chunk_start_date}_${chunk_stop_date}
-    if is_defined $ocn_rank_range; then
-        touch ${failure_id}_ocn.oe
-        for rank in $(seq ${ocn_rank_range//:/ }); do
+    mkdir -p ${WRK_DIR}/model_failures
+    failure_chunk=${chunk_start_date}_${chunk_stop_date}
+    if is_defined ${ocn_rank_range}; then
+        # concatenate each rank specific file together
+        component_output_file=failure_ocn_${failure_chunk}.oe
+        touch $component_output_file
+        for rank in $(seq ${!range_var//:/ }); do
+            echo "========== ${comp} mpi rank ${rank} =============" >> $component_output_file
             rank_id=$(printf "mpi rank %4s:" $rank)
-            sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> ${failure_id}_ocn.oe
+            sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
         done
-        ln -s $(pwd)/${failure_id}_ocn.oe ${WRK_DIR}/${failure_id}_ocn.oe
     fi
+    ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
     bail_message="The model existed with a non-zero exit status!"
     bail_message+=" See the ${failure_id} links in the run setup directory!"
     bail "$bail_message"
