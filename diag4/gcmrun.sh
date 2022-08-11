@@ -128,7 +128,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
         # range_var should be populated for all used components
         if is_defined ${!range_var}; then
             # concatenate each rank specific file together
-            component_output_file=${model_rs}_${component}_stdout_stderr
+            component_output_file=${model_rs}${component}_stdout_stderr
             touch $component_output_file
             for rank in $(seq ${!range_var//:/ }); do
                 echo "========== ${component} mpi rank ${rank} =============" >> $component_output_file

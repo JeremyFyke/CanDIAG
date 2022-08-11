@@ -91,7 +91,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   #  ------------------------------- Concatenate the stdout/stderr files
   if is_defined ${ocn_rank_range}; then
       # concatenate each rank specific file together
-      component_output_file=${model_rs}_ocn_stdout_stderr
+      component_output_file=${model_rs}ocn_stdout_stderr
       touch $component_output_file
       for rank in $(seq ${!range_var//:/ }); do
           echo "========== ${component} mpi rank ${rank} =============" >> $component_output_file
