@@ -88,22 +88,29 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   ./prunsc && model_status=$? || model_status=$?
   printf "Model run completed!\n\t model_status=$model_status\n"
 
+  #  ------------------------------- Concatenate the stdout/stderr files
+  if is_defined ${ocn_rank_range}; then
+      # concatenate each rank specific file together
+      component_output_file=${model_rs}_ocn_stdout_stderr
+      touch $component_output_file
+      for rank in $(seq ${!range_var//:/ }); do
+          echo "========== ${component} mpi rank ${rank} =============" >> $component_output_file
+          rank_id=$(printf "mpi rank %4s:" $rank)
+          sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
+      done
+
+      if (( model_status != 0 )); then
+          # link back to work directory for easy debugging
+          mkdir -p ${WRK_DIR}/model_failures
+          ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
+      else
+          # save for diagnostic purposes
+          save ${component_output_file} ${component_output_file}
+      fi
+  fi
+
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
-    # concatenate the stdout/stderr files and link to work directory for inspection
-    mkdir -p ${WRK_DIR}/model_failures
-    failure_chunk=${chunk_start_date}_${chunk_stop_date}
-    if is_defined ${ocn_rank_range}; then
-        # concatenate each rank specific file together
-        component_output_file=failure_ocn_${failure_chunk}.oe
-        touch $component_output_file
-        for rank in $(seq ${!range_var//:/ }); do
-            echo "========== ${comp} mpi rank ${rank} =============" >> $component_output_file
-            rank_id=$(printf "mpi rank %4s:" $rank)
-            sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
-        done
-    fi
-    ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
     bail_message="The model existed with a non-zero exit status!"
     bail_message+=" See the ${failure_id} links in the run setup directory!"
     bail "$bail_message"
