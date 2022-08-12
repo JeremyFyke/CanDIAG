@@ -48,7 +48,12 @@ rm lp_lr
 cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn >> ground_in
 rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc gicn
 #
+init_exit_status=0
 icntrld gp spphis control input=icntrl.dat   
-echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr fwat ground_in AN
-
+echo "  INITG14.      0.05" | ccc initg14 control mask sub soci_in flaku flakr fwat ground_in AN > init.log 2>&1 || init_exit_status=$?
+if (( init_exit_status != 0 )); then
+    echo "INITIALIATION PROGRAM FAILED SEE init.log at"
+    echo "  $(pwd)"
+    exit 1
+fi
 
