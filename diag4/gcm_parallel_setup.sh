@@ -12,6 +12,7 @@ ntreads_o=${ntreads_o:=1}
 nproc_a=${nproc_a:=0}
 nproc_o=${nproc_o:=0}
 nproc_c=${nproc_c:=0}
+nproc_x=${nproc_x:=0}
 ntreads_c=${ntreads_c:=0}
 
 # Determine highest thread count
