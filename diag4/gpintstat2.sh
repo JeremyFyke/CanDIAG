@@ -223,6 +223,12 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
                                        # calculate q,t,phi on pressure grid.
 
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES TEMP LNSP PHIS" | ccc select npakgg gses gstemp gslnsp gsphis
+if [[ $issp -gt $isgg ]]; then  ### add by ryj001
+  ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
+  s1=$(echo $issp|awk '{printf "%9d",$1}')
+  s3=$(echo $issp|awk '{printf "%4d",$1}')
+  echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
+fi
 
                                        # select RH from gs files
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   RH" | ccc select npakgg gsrh
@@ -300,9 +306,9 @@ $p97$p98$p99$p100" | ccc gsapl gsrh   gslnsp gprh
             fi
             rm gses gsrhum
             if [ "$gcmtsav" = on ] ; then
-echo "XLIN.      174.52032    287.04 RGAS" | ccc xlin gsshum gsrgasm
-echo "TAPHI.    $coord$lay$plid" | ccc taphi gstemp gsphis gslnsp gsrgasm gsphi
                if [[ $gempsav == on ]] ; then
+echo "XLIN.      174.52032    287.04 RGAS" | ccc xlin gsshum gsrgasm
+echo "TAPHI.    $coord$lay$plid" | ccc tpaphi gstemp gsphis gslnsp gsapt gsapm gsrgasm gsphi
 echo "GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -312,6 +318,8 @@ $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
 $p97$p98$p99$p100" | ccc gspaplt gstemp gsphi gsrgasm gsapt gpt gpphi
                else
+echo "XLIN.      174.52032    287.04 RGAS" | ccc xlin gsshum gsrgasm
+echo "TAPHI.    $coord$lay$plid" | ccc taphi gstemp gsphis gslnsp gsrgasm gsphi
 echo "GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -579,6 +587,13 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
 
       ln -s pmsl PMSL
       statsav PMSL new_gp new_xp $stat2nd
+
+#   ---------------------------------- compute GEM output PMSL statistics
+     ###ryj001: PMSL SAVED IN GS FILE IS PN OUTPUT FROM GEM; HERE WE RENAME IT AS PNSL to avoid conflict with GCM diag PMSL
+     if [[ -e npakgg/PMSL ]]; then
+       echo "XLIN.           0.01           PNSL" |ccc xlin npakgg/PMSL PNSL
+       statsav PNSL new_gp new_xp $stat2nd
+     fi
 
 #   ---------------------------------- save results.
 
