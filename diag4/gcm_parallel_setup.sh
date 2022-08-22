@@ -30,21 +30,14 @@ fi
 #     => variables renamed, July 2022, Nicolas Lambert
 ntask_total=$(( nproc_a + nproc_c + nproc_o ))
 
-# create list of stnrd out/err files for all mpi tasks
-if (( ntask_total > 1 )) ; then
-    final_oe_file_suffix=$(( ntask_total - 1 )) # start at 0th index
-    final_oe_file_suffix=$( echo $final_oe_file_suffix | awk '{ printf "%5.5d\n",$1 ;}')   # pad with leading zeros
-    oe_file_list=$(seq -s ' oe' -w 00000 $final_oe_file_suffix )
-    oe_file_list=$(echo $oe_file_list | sed -e 's/^00000 /oe00000 /') # add 'oe' prefix to first entry
-fi
-
 # Setup environment
 cp ${WRK_DIR}/config/runtime_environment . 
 source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
-export nemo_exec agcm_exec coupler_exec xios_exec
-export nproc_a nproc_c nproc_o nproc_x
-export ntreads_a ntreads_c ntreads_o
+export nemo_exec agcm_exec coupler_exec
+export nnode_a nnode_c nnode_o
+export nproc_a nproc_c nproc_o
+export RANK_OUTPUT_PRFX RANK_OUTPUT_SFX
 
 # create run command script
 if [[ -z "$cmd_runp1" ]] ; then

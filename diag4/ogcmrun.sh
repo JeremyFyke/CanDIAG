@@ -7,7 +7,7 @@ source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
 if (( CODE_CHECKS == 1 )); then
     event_year=$(echo $year | awk '{printf "%04d",$1}')
     event_mon=$(echo $mon | awk '{printf "%02d",$1}')
-    (( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+    (( PRODUCTION == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
     strict_check $flgs $runid model-run-${event_year}m${event_mon}
 fi
 
@@ -83,12 +83,41 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   #  ------------------------------- Run the model.
   cat prunsc
+  launch_message="\n\nModel launching!\n"
+  launch_message+=" \tTo see model stdout/stderr as it progresses, go to work dir at\n"
+  launch_message+=" \t\t$(pwd)\n"
+  launch_message+=" \tand see the ${RANK_OUTPUT_PRFX}.\$RANK.${RANK_OUTPUT_SFX} files\n"
+  launch_message+=" \tfor ranks $ocn_rank_range\n"
+  printf "$launch_message\n\n"
   ./prunsc && model_status=$? || model_status=$?
-  echo model_status=$model_status
+  printf "Model run completed!\n\t model_status=$model_status\n"
+
+  #  ------------------------------- Concatenate the stdout/stderr files
+  if is_defined ${ocn_rank_range}; then
+      # concatenate each rank specific file together
+      component_output_file=${model_rs}ocn_stdout_stderr
+      touch $component_output_file
+      for rank in $(seq ${!range_var//:/ }); do
+          echo "========== ${component} mpi rank ${rank} =============" >> $component_output_file
+          rank_id=$(printf "mpi rank %4s:" $rank)
+          sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
+      done
+
+      if (( model_status != 0 )); then
+          # link back to work directory for easy debugging
+          mkdir -p ${WRK_DIR}/model_failures
+          ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
+      else
+          # save for diagnostic purposes
+          save ${component_output_file} ${component_output_file}
+      fi
+  fi
 
   #  ------------------------------- Exit if model is aborted.
   if (( model_status != 0 )) ; then
-    bail "Model exited with non-zero exit status!"
+    bail_message="The model existed with a non-zero exit status!"
+    bail_message+=" See the ${failure_id} links in the run setup directory!"
+    bail "$bail_message"
   fi
 
   #  ----------------------------------- CanNEMO postlude
