@@ -51,14 +51,14 @@ module transforms
       LOGICAL OK
       INTEGER IB(8,SIZES_MAXLEV) 
       INTEGER LSR(2,SIZES_LMTP1+1),IFAX(10) 
-      REAL WRKS(64*SIZES_LONP2), WRKL(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT))
-      REAL TRIGS(SIZES_MAXLONP1LAT)
-      REAL*8 ALP(SIZES_LA+(2*SIZES_LMTP1)),EPSI(SIZES_LA+(2*SIZES_LMTP1))
-      REAL*8 SL(SIZES_LAT),CL(SIZES_LAT),WL(SIZES_LAT), WOSSL(SIZES_LAT),RAD(SIZES_LAT)
+      REAL,   ALLOCATABLE, DIMENSION(:) :: W
+      REAL,   ALLOCATABLE, DIMENSION(:) :: WRKS, WRKL, TRIGS
+      REAL*8, ALLOCATABLE, DIMENSION(:) :: SL, CL, WL, WOSSL, RAD 
+      REAL*8, ALLOCATABLE, DIMENSION(:) :: ALP, EPSI
+      
       integer                                           :: it, il, ip  ! loop counter for time, level, points.
       integer                                           :: nt, nl, np  ! number of times, levels, points.
       COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
-      COMMON/W/W(MAXW)
       type(ccc_data_array), intent(in)                  :: cccdata
       type(ccc_data_array), intent(out)                 :: cccdata_result
       real, allocatable, dimension(:)                   :: spec_coeffs
@@ -97,6 +97,12 @@ module transforms
       IBUF(2) = cccdata%time(1)
       IBUF(4) = cccdata%level(cccdata%nlev)
       
+      ALLOCATE(WRKS(64*MAXLG), &
+               WRKL(SIZES_MAXLEV*MAX(ILG1,ILAT)), &
+               TRIGS(LGG))
+      ALLOCATE(ALP(SIZES_LA+(2*SIZES_LMTP1)), &
+                EPSI(SIZES_LA+(2*SIZES_LMTP1)))
+      ALLOCATE(SL(ILAT),CL(ILAT),WL(ILAT),WOSSL(ILAT),RAD(ILAT))
       !CALL PRTLAB (IBUF)
   
 !     * FIRST TIME ONLY, SET CONSTANTS FOR SPECTRAL-GRID TRANSFORMATION.
@@ -137,6 +143,7 @@ module transforms
       !allocate(spec_coeffs(nl*np), gg_result(nl*(ilg+1)*ilat))
       !spec_coeffs(:) = 0.0
       !allocate(gg_result((ilg+1)*ilat, nl, nt))
+      allocate(w(nl*(nwds)))
       call cccdata_result%init(cccdata%name, (ilg+1)*ilat, cccdata%time, cccdata%level, IBUF)
       
       do it = 1, nt
@@ -221,21 +228,14 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
   
       INTEGER LEV(SIZES_MAXLEV),LEVP(SIZES_MAXLEV),KBUF(8)
   
-      REAL ETA(SIZES_MAXLEV)
-      REAL A(SIZES_MAXLEV) 
-      REAL B(SIZES_MAXLEV)
-      
-      REAL SIG (SIZES_MAXLEV)
-      REAL FSIG(SIZES_MAXLEV)
-      REAL DFLNSIG(SIZES_MAXLEV+1)
-      REAL DLNSIG(SIZES_MAXLEV)
-             
-      REAL PR(SIZES_MAXLEV)
-      REAL PRLOG(SIZES_MAXLEV)
+      REAL, ALLOCATABLE, DIMENSION(:) :: ETA, A, B, &
+                                         SIG, FSIG, DFLNSIG, DLNSIG, &
+                                         PR, PRLOG
 
+      REAL, ALLOCATABLE, DIMENSION(:) :: F
+      
       integer :: it 
       
-      COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)
       COMMON/ICOM  /IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
   
       DATA MAXX/SIZES_LONP1xLATxNWORDIO/,  &
@@ -275,6 +275,7 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
       
 !     * DECODE LEVELS.
   
+      ALLOCATE(PR(NPL), PRLOG(NPL))
       CALL LVDCODE(PR,LEVP,NPL) 
 
 !      CALL WRITLEV(PR,NPL,' PR ')
@@ -300,6 +301,8 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
           KBUF(I)=IBUF(I)
       end do
        
+      ALLOCATE(ETA(NSL), A(NSL), B(NSL))
+      ALLOCATE(SIG(NSL), FSIG(NSL), DFLNSIG(NSL+1), DLNSIG(NSL))
       CALL LVDCODE(ETA,LEV,NSL)
        
       DO L=1,NSL
@@ -320,6 +323,7 @@ subroutine gsapl_inline(cccdata_input, cccdata_lnsp, cccdata_result)
       call cccdata_result%init(cccdata_input%name, np, cccdata_input%time, &
                                levp(1:44), IBUF)
       
+      allocate(F(SIZES_MAXLEVP1xLONP1xLAT))
       ! Time loop over all times.
       do it = 1, cccdata_input%nt
          IBUF = cccdata_input%IBUF
@@ -404,13 +408,11 @@ end subroutine gsapl_inline
       integer, parameter :: MAXX = 2*(SIZES_LA+SIZES_LMTP1)*SIZES_NWORDIO 
 
       ! Q,D,U,V were "complex". Not sure if this is OK!
-      real Q,D,U,V 
-      COMMON/BLANCK/ Q(SIZES_LA),D(SIZES_LA), U(SIZES_LA+SIZES_LMTP1), &
-                    V(SIZES_LA+SIZES_LMTP1)
+      real, allocatable, dimension(:) :: Q,D,U,V 
 
       LOGICAL OK
       INTEGER LSR(2,SIZES_LMTP1+1)
-      REAL*8 EPSI(SIZES_LA+SIZES_LMTP1)
+      REAL*8, ALLOCATABLE, DIMENSION(:) :: EPSI
 
       COMMON/ICOM/IBUF(8),IDAT(MAXX)
       COMMON/JCOM/JBUF(8),JDAT(MAXX)
@@ -439,6 +441,9 @@ end subroutine gsapl_inline
       LRW=LR+1
       CALL FXLRLMT (LRWLMT,LRW,LM,KTR)
 
+      allocate(Q(SIZES_LA),D(SIZES_LA), U(SIZES_LA+SIZES_LMTP1), &
+               V(SIZES_LA+SIZES_LMTP1))
+      allocate(EPSI(SIZES_LA+SIZES_LMTP1))
       ! Some indices giving sizes of data
       nt = cccdata_vort%nt
       np = cccdata_vort%np

@@ -2,9 +2,8 @@
 #
 #  ----------------------------------- Handles creation of initial conditions
 #                                      files conditional on proper  setting
-#                                      of start/model/initsp env. variables.
+#                                      of model/initsp env. variables.
 
-# if [ -n "$start" -a -n "$model" -a "$start" = "$model" -a "$initsp" = on ] ; then
 if [ "$initsp" = on ] ; then
 
   # ------------------------------------ Initialization mode.
@@ -12,7 +11,6 @@ if [ "$initsp" = on ] ; then
 
   HOSTIDf=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-3`
   HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6`
-  if [ "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
   if [ "$float1" = 'on' ] ; then FLTEXTNSN='_float1' ; else FLTEXTNSN=' ' ; fi
 
   # ------------------------------------ Preserve current directory for later on
@@ -66,9 +64,9 @@ if [ "$initsp" = on ] ; then
   cp AN $CWDinit
 
   # create a new restart bundle using the generated agcm restart
-  access ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier} nocp=off
-  mv ST_nmf ${start}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS
-  save ${start}${agcm_restart_identifier} ${start}${agcm_restart_identifier}
+  access ${input_files_prefix}${agcm_restart_identifier} ${input_files_prefix}${agcm_restart_identifier} nocp=off
+  mv ST_nmf ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS
+  save ${input_files_prefix}${agcm_restart_identifier} ${input_files_prefix}${agcm_restart_identifier}
 
   # ---------------------------------- Ensure proper "kount"/"initsp" setting
   kount=0

@@ -47,7 +47,7 @@ contains
       integer :: noffst
       
       PARAMETER (MAXX = SIZES_BLONP1xBLATxNWORDIO , MAXXR = SIZES_BLONP1xBLAT )
-      REAL A(MAXXR)
+      REAL, ALLOCATABLE, DIMENSION(:) :: A 
       LOGICAL OK,SPEC, record_loop, parse_tiles
       COMMON/ICOM/IBUF(8),IDAT(MAXX)
       COMMON/JCOM/JBUF(8),JDAT(MAXX)
@@ -151,7 +151,7 @@ contains
 !        end do
 !        rewind(11)
 !        write(6,*) "Done allocating"
-       
+      allocate(A(MAXXR)) 
       do  while (record_loop)
          
           CALL GETFLD2(11,A, -1 ,0,0,0,IBUF,MAXX,OK)
@@ -291,13 +291,11 @@ contains
     integer npack, nkind
     integer la, lr, lm, ktr, n
     integer ibuf, idat
-    real F, G
+    real, allocatable, dimension(:) :: F, G
 
     integer, parameter :: MAXX = &
          (SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)*SIZES_NWORDIO
 
-    COMMON/BLANCK/ F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)), &
-         G((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC))
     COMMON/BUFCOM/ IBUF(8), IDAT(MAXX)
 
     type(ccc_data_array), intent(inout), dimension(:) :: cccdata
@@ -330,6 +328,8 @@ contains
 
     ! iloop is the loop over variables in the ccc datat structure
     ! jloop is the loop over time steps for the given variable
+    allocate(F((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)), &
+             G((SIZES_LONP1+1)*SIZES_MAXLEV*(4+SIZES_NTRAC)))
     
     do iloop = 1, size(cccdata)
        cccdata_instance = cccdata(iloop)

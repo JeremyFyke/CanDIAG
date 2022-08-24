@@ -9,10 +9,10 @@ module diag_sizes
     integer, parameter :: SIZES_ILEV = 100    ! historically $L$
 
     ! number of grid longitudes 
-    integer, parameter :: SIZES_LON = 192     ! historically $I$ = SIZES_LON + 1
+    integer, parameter :: SIZES_LON = 1800    ! historically $I$ = SIZES_LON + 1
 
     ! number of grid latitudes
-    integer, parameter :: SIZES_LAT = 96      ! historically $J$
+    integer, parameter :: SIZES_LAT = 901    ! historically $J$
 
     ! n spectral truncation wave number
     integer, parameter :: SIZES_LRT = 64      ! historically $N$ = SIZES_LRT + 1
@@ -33,12 +33,15 @@ module diag_sizes
 
     ! number of lons/lat for a subset of the program lib which 
     !   handle large record fields (1x1 grid) 
-    integer, parameter :: SIZES_BLON = 360    ! historically $BI$ = SIZES_BLON + 1
-    integer, parameter :: SIZES_BLAT = 181    ! includes equator - historically $BJ$
+    integer, parameter :: SIZES_BLON = 1800    ! historically $BI$ = SIZES_BLON + 1
+    integer, parameter :: SIZES_BLAT = 901    ! includes equator - historically $BJ$
 
     ! max time series length
-    integer, parameter :: SIZES_TSL = 18528      ! historically $TSL$
+    integer, parameter :: SIZES_TSL = 51840      ! historically $TSL$
 
+    ! max argument (file and directory path) length
+    integer, parameter :: SIZES_ARGLEN = 512
+    integer, parameter :: SIZES_LINLEN = 512
     ! number of "words" required for each number in I/O - 1 or 2
     !   - this is necessary as the files being read/written are done so in 64bit format
     !     and as a result, if a program is compiled in 32bit, two "words" will be required
@@ -52,7 +55,7 @@ module diag_sizes
     !=================
     ! number of tracers
     !   CSS NOTE: this should be set via cpp keys, no?
-    integer, parameter :: SIZES_NTRAC = 10
+    integer, parameter :: SIZES_NTRAC = 80
 
     ! PLID minimum value
     real, parameter :: SIZES_PTMIN = 1.E-10         ! historically $PTMIN$

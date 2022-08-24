@@ -28,18 +28,14 @@ fi
 #   - rename these variables
 ntask_total=$(( nnode_a + nnode_c + nnode_o ))
 
-# create list of stnrd out/err files for all mpi tasks
-if (( ntask_total > 1 )) ; then
-    final_oe_file_suffix=$(( ntask_total - 1 )) # start at 0th index
-    final_oe_file_suffix=$( echo $final_oe_file_suffix | awk '{ printf "%5.5d\n",$1 ;}')   # pad with leading zeros
-    oe_file_list=$(seq -s ' oe' -w 00000 $final_oe_file_suffix )
-    oe_file_list=$(echo $oe_file_list | sed -e 's/^00000 /oe00000 /') # add 'oe' prefix to first entry
-fi
-
 # Setup environment
 cp ${WRK_DIR}/config/runtime_environment . 
 source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
+export nemo_exec agcm_exec coupler_exec
+export nnode_a nnode_c nnode_o
+export nproc_a nproc_c nproc_o
+export RANK_OUTPUT_PRFX RANK_OUTPUT_SFX
 
 # create run command script
 if [[ -z "$cmd_runp1" ]] ; then
@@ -53,12 +49,3 @@ else
     echo "$cmd_run" > prunsc
     chmod u+x prunsc
 fi
-
-# create gcm/cplr executable script to allow coupler and AGCM to run on the same node
-echo '#!/bin/bash' > ./gcmcpl_script
-echo "if [ \$ALPS_APP_PE -eq $nnode_a ] ; then" >> ./gcmcpl_script
-echo ' exec ./${coupler_exec}' >> ./gcmcpl_script
-echo 'else' >> ./gcmcpl_script
-echo 'exec ./${agcm_exec}' >> ./gcmcpl_script
-echo 'fi' >> ./gcmcpl_script
-chmod a+rx ./gcmcpl_script

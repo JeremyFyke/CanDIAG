@@ -207,6 +207,7 @@ ccc       select npakgg gslnsp gstemp input=.select_input_card
 
 #                                      spectral-sigma and adv=1 case.
 
+      pxref=$(printf "%.10f" $xref)
       if [ "$datatype" = "specsig" -a  $adv -eq 1 ] ; then
 #                                      spectral tracer
         rm -f sstrac
@@ -214,7 +215,7 @@ ccc     select npaksp sstrac input=.select_input_card || true
         if [ ! -s sstrac ] ; then
           echo "Warning: **** spectral tracer $NAME is not found in the model ss file. ***"
         else
-          if [ "$xref" = "0." ] ; then
+          if (( $(echo "$pxref == 0.0" |bc -l) )); then
 #                                      non-hybrid tracer
             echo " GSTRACX. $coord    Q" > .gstracx_input_card
           else
@@ -240,7 +241,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
         if [ ! -s gstrac ] ; then
           echo "Warning: **** gridded tracer $NAME is not found in the model gs file. ****"
         else
-          if [ "$xref" = "0." ] ; then
+          if (( $(echo "$pxref == 0.0" |bc -l) )); then
 #                                      non-hybrid tracer
             echo " GSTRACX. $coord    Q                    $ml2pl$mr2mc" > .gstracx_input_card
           else
@@ -266,8 +267,15 @@ ccc     select npakgg gstrac input=.select_input_card || true
       xknn="XK$i2"
       xlnn="XL$i2"
       rm -f $vinn $xfnn $xlnn $xknn
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" > .select_input_card
-ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
+      if [ -s npakgg/VIXX ] ; then ### add by ryj001
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME VIXX" | ccc select npakgg/VIXX $vinn || true
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME XFXX" | ccc select npakgg/XFXX $xfnn || true
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME XKXX" | ccc select npakgg/XKXX $xknn || true
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME XLXX" | ccc select npakgg/XLXX $xlnn || true
+      else
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME $vinn $xfnn $xlnn $xknn" > .select_input_card
+        ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
+      fi
 #                                      check for VInn
       if [ -s $vinn ] ; then
         vin="$vin $vinn"
@@ -300,8 +308,16 @@ ccc   select npakgg $vinn $xfnn $xlnn $xknn input=.select_input_card || true
       vfnn="VF$i2"
       vtnn="VT$i2"
       rm -f $vmnn $vhnn $vfnn $vtnn
-      echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
-ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
+      if [ -s npakgg/VMXX ] ; then ### add by ryj001
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME VMXX" | ccc select npakgg/VMXX $vmnn || true
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME VHXX" | ccc select npakgg/VHXX $vhnn || true
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME VFXX" | ccc select npakgg/VFXX $vfnn || true
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS   $i2   $i2 NAME VTXX" | ccc select npakgg/VTXX $vtnn || true
+      else
+        echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME $vmnn $vhnn $vfnn $vtnn" > .select_input_card
+        ccc   select npakgg $vmnn $vhnn $vfnn $vtnn input=.select_input_card || true
+      fi
+
 #                                      check for VMnn
       if [ -s $vmnn ] ; then
         vmn="$vmn $vmnn"

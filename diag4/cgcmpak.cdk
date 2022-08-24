@@ -22,7 +22,7 @@ if [ -s OUTCM ] ; then
  filszck OUTCM || echo "failed filesize check on OUTCM!" >> haltit
  if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi
  access OLDCM ${model}cm na
- $XCPRFX murge OUTCM OLDCM NEWCM
+ murge OUTCM OLDCM NEWCM
  filszck NEWCM || echo "failed filesize check on NEWCM!" >> haltit
  if [ -f "./haltit" ] ; then abort='abort' ; debug=on ; cat haltit ; exit 1 ; fi
  save NEWCM ${model}cm

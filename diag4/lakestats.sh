@@ -40,18 +40,6 @@
 #  PIL  : aggregate incident precipitation (Kg/m2-s)
 #  QFL  : aggregate water vapour flux from ground (Kg/m2-s)
 #C endif
-#C if defined (flake)
-#
-#  Prognostic (sampled) FLake Input/Output variables:
-#
-#  LSHP : shape facator (dimensionless)
-#  LTAV : average lake temperature (deg K)
-#  LTIC : surface ice temperature (deg K)
-#  LTMX : mixed-layer temperature (deg K)
-#  LTSN : surface snow temperature (deg K)
-#  LTWB : temperature at water/bottom interface (deg K)
-#  LZSN : snow depth (m)
-#C endif
 
 #  ---------------------------------- access gs files
  
@@ -89,18 +77,6 @@
 #  ----------------------------------- compute and save statistics.
 
     statsav $gsvars new_gp new_xp $stat2nd
-
-#    fi
-#    if [ "$flake" = 'on' ] ; then
-
-#    gsvars="LSHP LTAV LTIC LTMX LTSN LTWB LZSN"
-#    GSVARS=`fmtselname $gsvars`
-#    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
-
-#  ----------------------------------- compute and save statistics.
-
-#    statsav LSHP LTAV LTIC LTMX LTSN LTWB LZSN \
-#            new_gp new_xp $stat2nd
 
 #    fi
 

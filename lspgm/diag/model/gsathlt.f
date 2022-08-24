@@ -72,25 +72,20 @@ C
       LOGICAL OK                                                        
                                                                         
       INTEGER LEV(SIZES_MAXLEV),LEVTH(SIZES_MAXLEV),KBUF(8)                         
-                                                                        
-      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),B(SIZES_MAXLEV),
-     & TH(SIZES_MAXLEV)                   
-      REAL TEMP(SIZES_MAXLEVP1xLONP1xLAT),
-     & PHI(SIZES_MAXLEVP1xLONP1xLAT),
-     & RGASM(SIZES_MAXLEVP1xLONP1xLAT),
-     & LNSP(SIZES_LONP1xLAT) 
-      REAL PRES(SIZES_MAXLEVP1xLONP1xLAT),
-     & DPDTH(SIZES_MAXLEVP1xLONP1xLAT) 
+      
+      REAL, ALLOCATABLE, DIMENSION(:) :: ETA, A, B, TH,
+     &                                   TEMP, PHI, RGASM,
+     &                                   LNSP, 
+     &                                   PRES, DPDTH 
 
 C     * WORKSPACE ARRAYS
 
-      REAL TEMPSC(SIZES_MAXLEV),PHISC(SIZES_MAXLEV)
-      REAL TPRESS(SIZES_MAXLEV),TTHS(SIZES_MAXLEV),
-     & TRMEAN(SIZES_MAXLEV+1),TGAMMA(SIZES_MAXLEV+1), 
-     & TNU(SIZES_MAXLEV+1)
+      REAL, ALLOCATABLE, DIMENSION(:) :: TEMPSC,PHISC,TPRESS,TTHS,
+     &                                   TRMEAN,TGAMMA,TNU
                                                                         
       COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)                                
-                                                                        
+      
+      INTEGER :: NSIZ
       DATA MAXX/SIZES_LONP1xLATxNWORDIO/,
      & MAXL/SIZES_MAXLEVP1xLONP1xLAT/, 
      & MAXLEV/SIZES_MAXLEV/             
@@ -114,8 +109,8 @@ C     * READ THE CONTROL CARDS.
       READ(5,5020,END=909) (LEVTH(I),I=1,NTHL)                                  J4
       WRITE(6,5020) (LEVTH(I),I=1,NTHL)                                 
 
+      ALLOCATE(TH(NTHL))
 C     * DECODE LEVELS.
-
       CALL LVDCODE(TH,LEVTH,NTHL)
       
       WRITE(6,6010) RLUP,RLDN,ICOORD,PTOIT                              
@@ -133,6 +128,7 @@ C     * GET ETA VALUES FROM THE GSTEMP FILE.
       DO 116 I=1,8                                                      
   116 KBUF(I)=IBUF(I)                                                   
       
+      ALLOCATE(ETA(NSL), A(NSL), B(NSL))
       CALL LVDCODE(ETA,LEV,NSL)
       
       DO 118 L=1,NSL                                                    
@@ -148,6 +144,15 @@ C     * EVALUATE THE PARAMETERS OF THE ETA VERTICAL DISCRETIZATION.
           B(L) = 0.0E0
   119   CONTINUE
       END IF
+C
+      NSIZ=(MAX(NSL,NTHL)+1)*NWDS
+      ALLOCATE(TEMP(NSIZ), PHI(NSIZ), RGASM(NSIZ),
+     &         LNSP(NWDS),
+     &         PRES(NSIZ), DPDTH(NSIZ))
+     
+      NSIZ=MAX(NSL,NTHL)
+      ALLOCATE(TEMPSC(NSIZ),PHISC(NSIZ),TPRESS(NSIZ),TTHS(NSIZ),
+     &         TRMEAN(NSIZ+1),TGAMMA(NSIZ+1),TNU(NSIZ+1))
 C---------------------------------------------------------------------------------
 C     * GET MULTI-LEVEL TEMPERATURE FIELD FROM FILE GSTEMP.
 
