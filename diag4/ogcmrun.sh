@@ -76,6 +76,14 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                          nemo_timestep=$nemo_rn_rdt \
                          namelist_file=namelist
   fi
+  #  ------------------------------- Initialize rank specific stdout/stderr files with appropriate read
+  #                                   permissions to allow others to inspect stdout/stderr files
+  total_mpi_tasks=$nnode_o
+  for i in $(seq 1 $total_mpi_tasks); do
+      rank=$((i - 1))
+      touch ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+      chmod +r ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+  done
 
   #  ------------------------------- Run the model.
   cat prunsc
