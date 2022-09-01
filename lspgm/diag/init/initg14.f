@@ -345,7 +345,8 @@ C
       REAL VAL(NLGX), DIST(NLGX)                                        
       INTEGER LOCAT(NLGX), IVAL(NLGX), LOCFST(NLGX), NMAX(NLGX)         
 C                                                                                                                                   
-      COMMON/ICOM/IBUF(8),IDAT(IJB)                                     
+      INTEGER IBUF(8),IDAT(IJB)
+      COMMON/ICOM/IBUF,IDAT
                                                                         
       DATA SICN_MIN/0.0E0/,   SICN_CRT/0.175E0/,                        
      &      SST_FRZ/271.16E0/, SIC_MIN/45.0E0/                          

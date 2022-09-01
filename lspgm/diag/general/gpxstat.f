@@ -85,7 +85,8 @@ C
       use diag_sizes, only : SIZES_LONP1xLAT,
      &                       SIZES_LONP1xLATxNWORDIO,
      &                       SIZES_MAXLEV,
-     &                       SIZES_MAXLEVxLONP1xLAT
+     &                       SIZES_MAXLEVxLONP1xLAT,
+     &                       SIZES_ARGLEN
 
       IMPLICIT NONE
 
@@ -147,7 +148,7 @@ C     * FOR 2-D VARIABLES (LAT:LEV)
       INTEGER NFF,NF,NFGP,NFXP,LFIL,NTRAC
 
       INTEGER       FD(100),IUA(100),IUST(100)
-      CHARACTER*128 ARG(90),FILE
+      CHARACTER(LEN=SIZES_ARGLEN) :: ARG(90),FILE
       CHARACTER*4 CNAM
 C     * ARG - ARRAY WITH COMMAND LINE ARGUMENTS
       COMMON /JCLPNTA/ ARG

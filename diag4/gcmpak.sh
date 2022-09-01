@@ -3,6 +3,8 @@
 #  ----------------------------------- Repack gcm,inv/par to gs and ss files
 #                                      JC - APR 11/19
 #                                      Added site history files.
+#                                      DA - AUG 12/21
+#                                      Repack tracers_info to gs and ss files too.
 
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
@@ -32,17 +34,19 @@ else
   mon_last=$mon_last12
 fi
 
-# access PAR
-access PAR ${uxxx}_${runid}_${year_last}_m${mon_last}_par
-
-# convert PAR to text
-bin2txt PAR parm.txt >/dev/null
-# extract nlat/lonsl (needed for spectral transform below)
-eval `grep -m 1 " nlat=" parm.txt`
-eval `grep -m 1 " lonsl=" parm.txt`
-nlat=`echo $nlat | awk '{printf "%5d",$1}'`
-lonsl=`echo $lonsl | awk '{printf "%5d",$1}'`
+# get the agcm restart file so we can access necessary variables from
+#	the namelists the model used
+access AGCM_RS_BUNDLE ${uxxx}_${runid}_${year_last}_m${mon_last}_agcmrs
+nlat=$(get_namelist_var nlat AGCM_RS_BUNDLE/agcmrs_modl.dat   | awk '{printf "%5d",$1}')	# pad to 5 chars due to
+lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')	#	using input cards..
 echo nlat="$nlat" lonsl="$lonsl"
+
+# access tracers_info and convert to binary
+access TRINFO.txt ${uxxx}_${runid}_${year_last}_m${mon_last}_tracers_info
+echo ' +TRIN' > txt2bin_tr.in
+cat TRINFO.txt >> txt2bin_tr.in
+txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+rm -f TRINFO_out txt2bin_tr.in
 
 # access GCM model files
 access GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
@@ -69,8 +73,8 @@ else
 fi
 ${pakrs}${FLTEXTNSN} OUTINV inv
 
-# merge INV and PAR records
-joinup datadesc PAR inv
+# merge TRINFO, INV and PAR records
+joinup datadesc PAR TRIN inv
 
 ######################
 # join GCM tiles
@@ -92,7 +96,7 @@ wait
 # check that the exit status is 0 for all processes
 for f in exit_status_joinpio_GCM_* ; do
   if [ "`cat $f`" != "0" ] ; then
-    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    echo "ERROR in gcmpak.sh: $f = `cat $f`"
     exit 1
   fi
 done
@@ -112,7 +116,7 @@ wait
 # check that the exit status is 0 for all processes
 for f in exit_status_pakgcm_GCM_* ; do
   if [ "`cat $f`" != "0" ] ; then
-    echo "ERROR in gcmpak.dk: $f = `cat $f`"
+    echo "ERROR in gcmpak.sh: $f = `cat $f`"
     exit 1
   fi
 done
@@ -399,7 +403,7 @@ for m in `seq $mon 1 $mon_last12` ; do
     m=`echo $m | awk '{printf "%02d",$1}'`
     y=$year
   fi
-  
+
   # copy file
   ln SIT/OUTSIT${y}${m} site${y}${m}
 

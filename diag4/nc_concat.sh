@@ -1,6 +1,7 @@
 #!/bin/bash
 # Concatenate CMORized netcdf data (typically done at the end of a simulation)
 #-----------------------------------------------------------------------------
+set -e
 
 # get the processor count from the job, or default to 40
 ncpus=${nprocx:-40}
@@ -63,6 +64,7 @@ done
 # limit the number of queued/running background processes to 2*ncpus
 proc_limit=$((2 * ncpus))
 n_procs=0
+ncconv_dir=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
 for ctab in $ctablist; do
     cd $dircmip6/$ctab
     # get variable list in the directory
@@ -70,7 +72,7 @@ for ctab in $ctablist; do
 
     # loop over all variables and do the concatenation
     for var in $varslist ; do
-        (${CCRNSRC}/ncconv/bin/ncat.var $runid $ctab $var $ncout) &
+        (${ncconv_dir}/bin/ncat.var $runid $ctab $var $ncout) &
 
         # increment the process count, waiting if we've reached the limit
         n_procs=$((n_procs + 1))

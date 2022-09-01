@@ -23,18 +23,16 @@ C
       COMMON /MACHTYP/ MACHINE,INTSIZE
       DIMENSION G(1) 
 C 
-      LOGICAL OK
-      INTEGER IBUF(9) 
-C---------------------------------------------------------------------
-C 
-C     * FIRST GET THE RECORD FROM FILE NF.
-C 
-      CALL RECGET(NF,KIND,NSTEP,NAME,LEVEL,IBUF,MAXPK,OK) 
-      IF(.NOT.OK) RETURN
-C 
-C     * UNPACK THE DATA INTO ARRAY G. 
-C 
-      CALL RECUP2(G,IBUF) 
-C 
-      RETURN
-      END 
+      logical :: ok
+      integer, dimension(9) :: ibuf
+! ---------------------------------------------------------------------
+! 
+!     * First get the record from file NF.
+      call recget (nf, kind, nstep, name, level, ibuf, maxpk, ok)
+      if (.not.ok) return
+! 
+!     * Unpack the data into array G. 
+      call recup2 (g, ibuf) 
+! 
+      return
+      end

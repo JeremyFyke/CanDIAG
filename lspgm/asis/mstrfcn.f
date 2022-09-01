@@ -26,7 +26,8 @@ C
       INTEGER LEV(MAXLEV)                                                              
       REAL PR(MAXLEV), DPR(MAXLEV), ZLOGP(MAXLEV)
       REAL VRES(MAXLAT,MAXLEV),MPSI(MAXLAT,MAXLEV)
-      COMMON/ICOM/IBUF(8),IDAT(MAXLAT)
+      INTEGER IBUF(8),IDAT(MAXLAT)
+      COMMON/ICOM/IBUF,IDAT
       PARAMETER (PR0=1013.25E2, HSCALE=7.E3, GRAVITY=9.81)
 C---------------------------------------------------------------------
       NF=2 

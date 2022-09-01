@@ -48,19 +48,15 @@ C
 
       INTEGER LH(SIZES_MAXLEV+1)
 
-      REAL SFM(SIZES_MAXLEV+1),SHM(SIZES_MAXLEV),
-     & SFT(SIZES_MAXLEV+1),SHT(SIZES_MAXLEV)
-      REAL AFT(SIZES_MAXLEV+1),BFT(SIZES_MAXLEV+1),
-     & AHT(SIZES_MAXLEV),BHT(SIZES_MAXLEV)
-      REAL SIGFT(SIZES_MAXLEV+1),SIGHT(SIZES_MAXLEV),
-     & DLNSIGFT(SIZES_MAXLEV)
-      REAL RGASM(SIZES_MAXLEVP1xLONP1xLAT)
+      REAL, ALLOCATABLE, DIMENSION(:) :: SFM, SHM, SFT, SHT,
+     &                                   AFT, BFT, AHT, BHT,
+     &                                   SIGFT, SIGHT, DLNSIGFT
+      REAL, ALLOCATABLE, DIMENSION(:) :: RGASM, PHI, T
 
       COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)
       COMMON/JCOM/JBUF(8),JDAT(SIZES_LONP1xLATxNWORDIO)
-      COMMON/ A  / PHI(SIZES_MAXLEVP1xLONP1xLAT)
-      COMMON/ B  /   T(SIZES_MAXLEVP1xLONP1xLAT)
 
+      INTEGER :: NSIZ
       DATA MAXX /SIZES_LONP1xLATxNWORDIO/, 
      & MAXL /SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV /SIZES_MAXLEV/
 C---------------------------------------------------------------------
@@ -89,6 +85,11 @@ C     *        SHT = HALF THERMOD. LAYERS.)
 
       CALL FILEV (LH,NSL,IBUF,11)
       IF(NSL.LT.1 .OR. NSL.GT.MAXLEV) CALL         XIT('TAPHI ',-1)
+      
+      ALLOCATE(SFM(NSL+1), SHM(NSL), SFT(NSL+1), SHT(NSL),
+     &         AFT(NSL+1), BFT(NSL+1), AHT(NSL), BHT(NSL),
+     &         SIGFT(NSL+1), SIGHT(NSL), DLNSIGFT(NSL))
+      
       CALL LVDCODE(SHT,LH,NSL)
       DO 130 L=1,NSL
          SHT(L) = SHT(L)*0.001E0
@@ -123,6 +124,9 @@ C     * STOP IF THERE IS NOT ENOUGH SPACE.
 
       NWDS = JBUF(5)*JBUF(6)
       IF((NSL+1)*NWDS.GT.MAXL) CALL                XIT('TAPHI ',-4)
+
+      NSIZ=(NSL+1)*NWDS
+      ALLOCATE(PHI(NSIZ), T(NSIZ), RGASM(NSIZ))
 C---------------------------------------------------------------------
 C     * GET NEXT SET OF TEMPERATURES INTO ARRAY T.
 

@@ -5,9 +5,10 @@ C    2          TAPE1=IN, TAPE11=S1,       ...,    TAPE96=S86,
 C    3                               TAPE5 =INPUT, TAPE6 =OUTPUT)
 C     -----------------------------------------------------------               B2
 C                                                                               B2
-C     NOV 23/09 - S.KHARIN (OUTPUT "NAME" OF FIELDS WITH NO MATCHING REQUESTED  B2
-C                           FOUND RECORDS)                                      B2
-C     NOV 03/09 - S.KHARIN (ADJUST 6040 FORMAT)                                 
+C     MAR 26/26 - S.KHARIN (TREAT LV1=-9001 AS -INFTY AND LV2=99999 AS +INFTY.  B2
+C     NOV 23/09 - S.KHARIN (OUTPUT "NAME" OF FIELDS WITH NO MATCHING REQUESTED
+C                           FOUND RECORDS)
+C     NOV 03/09 - S.KHARIN (ADJUST 6040 FORMAT)
 C     JUL 06/09 - F.MAJAESS (CHECK PROPER HANDLING AND POSSIBLY MASSAGE NT1/NT2
 C                            ENTERED VALUES.
 C                            SWITCH "JCLPNT1" REFERENCES TO "JCLPNT")
@@ -132,7 +133,8 @@ C
 C     * NFOUTMX - MAXIMAL NUMBER OF OUTPUT FILES
 C
 
-      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
+      use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO,
+     &                       SIZES_ARGLEN  
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
@@ -149,7 +151,7 @@ C
       INTEGER ITAB(5),NAME(NFOUTMX),NROUT(NFOUTMX)
       CHARACTER*4 FNAM(NFOUTMX),LABL
       LOGICAL LSEL(NFOUTMX),LMISS
-      CHARACTER*128 ARG(90),DIRNAM
+      CHARACTER(LEN=SIZES_ARGLEN) :: ARG(90),DIRNAM
 
 C     * ARG - ARRAY WITH COMMAND LINE ARGUMENTS
 
@@ -341,8 +343,23 @@ C
 C     * CONVERT LV1 AND LV2 INTO CODED LEVELS THAT ARE MONOTONICALLY INCREASING.
 C     * THIS IS REQUIRED FOR HANDLING VERTICAL COORDINATES (IBUF(4)) ABOVE 1 MB.
 C
-      CALL LVACODE(LV1,LV1,1)
-      CALL LVACODE(LV2,LV2,1)
+      IF(LV1.EQ.-9001)THEN
+C
+C     * TREAT LV1=-9001 AS -INFINITY (USE THE LARGEST NEG INTEGER NUMBER)
+C
+        LV1=-2147483648
+      ELSE
+        CALL LVACODE(LV1,LV1,1)
+      ENDIF
+      IF(LV2.EQ.99999)THEN
+C
+C     * TREAT LV2=99999 AS INFINITY (USE THE LARGEST INTEGER NUMBER)
+C
+        LV2=2147483647
+      ELSE
+        CALL LVACODE(LV2,LV2,1)
+      ENDIF
+      write(6,*)'LV1,LV2=',LV1,LV2
 
       IF (LDIR) GOTO 200
 C

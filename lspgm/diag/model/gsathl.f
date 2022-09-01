@@ -61,19 +61,15 @@ C
       INTEGER LEV(SIZES_MAXLEV),LEVTH(SIZES_MAXLEV),KBUF(8)                         
      &        
                                                                         
-      REAL ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),
-     & B(SIZES_MAXLEV),TH(SIZES_MAXLEV)                   
-      REAL TEMP(SIZES_MAXLEVP1xLONP1xLAT)                                      
+      REAL, ALLOCATABLE, DIMENSION(:) :: ETA, A, B, TH, TEMP
 
 C     * WORKSPACE ARRAYS
 
-      REAL FSIG(SIZES_MAXLEV),THS(SIZES_MAXLEV),
-     & DFDLNTH(SIZES_MAXLEV+1),DLNTH(SIZES_MAXLEV)
-                                                                        
-      COMMON/BLANCK/F(SIZES_MAXLEVP1xLONP1xLAT)                                       
-     &     
-      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)                                
-     &     
+      REAL, ALLOCATABLE, DIMENSION(:) :: FSIG, THS, DFDLNTH, DLNTH
+      
+      REAL, ALLOCATABLE, DIMENSION(:) :: F                                                       
+
+      COMMON/ICOM/IBUF(8),IDAT(SIZES_LONP1xLATxNWORDIO)  
                                                                         
       DATA MAXX/SIZES_LONP1xLATxNWORDIO/, 
      & MAXL/SIZES_MAXLEVP1xLONP1xLAT/, MAXLEV/SIZES_MAXLEV/             
@@ -82,6 +78,15 @@ C-------------------------------------------------------------------------------
       CALL JCLPNT(NFIL,1,2,3,4,5,6)                                     
       DO 110 N=1,4                                                      
   110 REWIND N                                                          
+
+C     ALLOCATE ARRAYS
+C
+      ALLOCATE(ETA(SIZES_MAXLEV),A(SIZES_MAXLEV),
+     & B(SIZES_MAXLEV),TH(SIZES_MAXLEV))                  
+      ALLOCATE(TEMP(SIZES_MAXLEVP1xLONP1xLAT))                                    
+      ALLOCATE(FSIG(SIZES_MAXLEV),THS(SIZES_MAXLEV),
+     & DFDLNTH(SIZES_MAXLEV+1),DLNTH(SIZES_MAXLEV))
+      ALLOCATE(F(SIZES_MAXLEVP1xLONP1xLAT))
                                                                         
 C     * READ THE CONTROL CARDS.                                                   
                                                                         

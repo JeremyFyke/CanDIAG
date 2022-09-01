@@ -1,0 +1,30 @@
+#!/bin/bash
+# Save AGCM outputs
+#  ------------------------------- Save model files
+
+. gcmpak.cdk
+
+#  ------------------------------- Save new tracers_info file
+
+if ! is_zero_size TRACERS_INFO; then
+  cp      TRACERS_INFO TRACERS_INFO_SAVE
+  save    TRACERS_INFO_SAVE ${model_rs}tracers_info
+  release TRACERS_INFO_SAVE
+fi
+
+#  ------------------------------- Rename necessary restart files for next chunk
+
+release  OLDRS
+mv NEWRS OLDRS
+if ! is_zero_size NEWTS ; then
+  release  OLDTS
+  mv NEWTS OLDTS
+fi
+
+# ---------------------------------- Bundle and save agcm restart
+mkdir ${model_rs}${agcm_restart_identifier}
+for f in $agcm_restart_files; do
+   cp $f ${model_rs}${agcm_restart_identifier}/${agcm_restart_identifier}_${f}
+done
+save ${model_rs}${agcm_restart_identifier} ${model_rs}${agcm_restart_identifier}
+release ${model_rs}${agcm_restart_identifier}

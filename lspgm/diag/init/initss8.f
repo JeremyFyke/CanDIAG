@@ -102,13 +102,16 @@ C     * INTO SINGLE ARRAYS.
 
       COMPLEX DQ(IRAM*MAXLEV*2)
       COMPLEX Q(IRAM)
-      REAL U(IGRIDL),V(IGRIDL)
-      REAL WRKL(MAXLG*2*MAXLEV),WRKS(MAXLG*2*MAXLEV)
+      REAL, ALLOCATABLE, DIMENSION(:) :: U, V
+      REAL, ALLOCATABLE, DIMENSION(:) :: WRKL, WRKS
 
       LOGICAL OK
 
-      COMMON /BLANCK/ GG (IGRID),GGX (IGRID)
-      COMMON /ICOM  / IBUF(8),IDAT(MAXX)
+      REAL GG  (IGRID),GGX(IGRID)
+      INTEGER IBUF(8),IDAT(MAXX)
+
+      COMMON /BLANCK/ GG,GGX
+      COMMON /ICOM  / IBUF,IDAT
 
       DATA NF0,NF1,NF2,NPACK/ 1,2,3,2/
 C-----------------------------------------------------------------------
@@ -163,6 +166,7 @@ C     * LOG OF SURFACE PRESSURE (MILLIBARS).
 C     * IN ADDITION TO PERFORMING SPECTRAL TRANSFORM, CALCULATE GLOBALLY-
 C     * AVERAGED SURFACE PRESSURE AND SAVE ON START FILE.
 C
+      ALLOCATE(WRKL(MAXLG*2*ILEV), WRKS(MAXLG*2*ILEV))
       CALL GETFLD2(-NF1,GG ,NC4TO8("GRID"),0,NC4TO8("LNSP"),1,
      +                                           IBUF,MAXX,OK)
       IF(.NOT.OK) CALL                             XIT('INITSS8',-2)
@@ -222,6 +226,7 @@ C--------------------------------------------------------------------
 C     * WIND COMPONENTS (U,V)*COS(LAT)/(EARTH RADIUS).
 C     * CONVERT TO VORTICITY AND DIVERGENCE (1./SEC).
 
+      ALLOCATE(U(IGRID*ILEV), V(IGRID*ILEV))
       REWIND NF1
       NX = 1
       DO 300 L=1,ILEV

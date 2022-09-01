@@ -39,6 +39,14 @@ echo "XFIND.        DATA DESCRIPTION" | ccc xfind npakgg modinfo
 
 .   parcmp.cdk
 
+#   ---------------------------------- Source the tracers info from "TRINFO" record
+
+    echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" | ccc select modinfo trinfo
+    bin2txt trinfo trinfo.txt >/dev/null
+    [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
+    sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
+    source trinfo.txt
+
 #   ---------------------------------- compute beta and PS
 
     if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then
@@ -53,6 +61,12 @@ echo "COFAGG    $lon$lat    0$npg" | ccc cofagg sslnsp gslnsp
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME PHIS LNSP" | ccc select npakgg gsphis gslnsp
       fi
 
+      if [[ $issp -gt $isgg ]]; then ### add by ryj001
+        ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
+        s1=$(echo $issp|awk '{printf "%9d",$1}')
+        s3=$(echo $issp|awk '{printf "%4d",$1}')
+        echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
+      fi
       expone gslnsp sfprx
 
       if [ "$rcm" = "on" ] ; then
