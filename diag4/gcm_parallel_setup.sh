@@ -7,28 +7,27 @@ set -x
 #   - create prunsc script (which launches the model)
 
 # define default thread counts for each component
-ntreads_a=${ntreads_a:=1}
-ntreads_o=${ntreads_o:=1}
-nproc_a=${nproc_a:=0}
-nproc_o=${nproc_o:=0}
+nproc_a=${nproc_a:=1}
+nproc_o=${nproc_o:=1}
+nnode_a=${nnode_a:=0}
+nnode_o=${nnode_o:=0}
+nnode_c=${nnode_c:=0}
 nproc_c=${nproc_c:=0}
-nproc_x=${nproc_x:=0}
-ntreads_c=${ntreads_c:=0}
+nproc_x=${nproc_x:=0} #is zero because detached mode for XIOS is not working with CanCPL yet.
 
 # Determine highest thread count
-if (( ntreads_a >= ntreads_o )) && (( ntreads_a >= ntreads_c )); then
-    nthreads_max=$ntreads_a
-elif (( ntreads_o >= ntreads_a )) && (( ntreads_o >= ntreads_c )); then
-    nthreads_max=$ntreads_o
-elif (( ntreads_c >= ntreads_a )) && (( ntreads_c >= ntreads_o )); then
-    nthreads_max=$ntreads_c
+if (( nproc_a >= nproc_o )) && (( nproc_a >= nproc_c )); then
+    nthreads_max=$nproc_a
+elif (( nproc_o >= nproc_a )) && (( nproc_o >= nproc_c )); then
+    nthreads_max=$nproc_o
+elif (( nproc_c >= nproc_a )) && (( nproc_c >= nproc_o )); then
+    nthreads_max=$nproc_c
 fi
 
 # Determine total number of mpi tasks
 # THIS IS MPI TASKS, NOT NODES
 #   - rename these variables
-#     => variables renamed, July 2022, Nicolas Lambert
-ntask_total=$(( nproc_a + nproc_c + nproc_o ))
+ntask_total=$(( nnode_a + nnode_c + nnode_o ))
 
 # Setup environment
 cp ${WRK_DIR}/config/runtime_environment . 
