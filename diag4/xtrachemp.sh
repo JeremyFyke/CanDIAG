@@ -1,6 +1,6 @@
 #!/bin/sh
 #                  xtrachemp           KVS - Dec 05/13
-#   ---------------------------------- Generates extra information about 
+#   ---------------------------------- Generates extra information about
 #                                      tracer sources/sinks
 # ----------------------------------------------------------------------
 #
@@ -33,7 +33,6 @@
 #  3) Chemical and microphysical processes (***currently unavailable***)
 #
 #  DOX4 : Sulphur daytime oxidation by hydroxyl
-#  WDL4 : Sulphur wet deposition due to stratiform clouds
 #  WDD4 : Sulphur wet deposition due to deep convection
 #  WDS4 : Sulphur wet deposition due to shallow convection
 #   DD4 : Sulphur dry deposition
@@ -46,10 +45,10 @@ echo "SELECT          $r1 $r2 $r3         1    1      DOX4" | ccc select npakgg 
 #
 #  ---------------------------------- select sulphur dioxide-related fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDL4 WDD4 WDS4  DD4
-SELECT     ESFS EAIS ESTS EFIS ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
+echo "SELECT          $r1 $r2 $r3         1    1      WDD4 WDS4  DD4 DOXD
+SELECT     ESFS EAIS ESTS EFIS ESVC ESVE NOXD" | ccc select npakgg WDD4 WDS4 DD4 DOXD \
                   ESFS EAIS ESTS EFIS \
-                  ESVC ESVE NOXD DOXD
+                  ESVC ESVE NOXD
 #
 #  ---------------------------------- select black carbon-related fields
 #
@@ -66,9 +65,9 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
 #  ----------------------------------- compute and save statistics.
 #
     statsav DOX4 \
-            WDL4 WDD4 WDS4 DD4 \
+            WDD4 WDS4 DD4 DOXD \
             ESFS EAIS ESTS EFIS \
-            ESVC ESVE NOXD DOXD \
+            ESVC ESVE NOXD \
             ESFB EAIB ESTB EFIB \
             ESFO EAIO ESTO EFIO \
             EDSL EDSO \

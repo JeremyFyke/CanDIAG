@@ -38,8 +38,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      WDLS WDDS WDSS  DDS" | ccc
 #
 #  ---------------------------------- select mineral dust-related fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDLD WDDD WDSD  DDD
-SELECT      ESD" | ccc select npakgg WDLD WDDD WDSD DDD ESD
+echo "SELECT          $r1 $r2 $r3         1    1      WDLD WDDD WDSD  DDD" | ccc select npakgg WDLD WDDD WDSD DDD
 #
 #  ---------------------------------- select DMS-related fields
 #
@@ -59,7 +58,6 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             ESFO EAIO ESTO EFIO \
             WDLS WDDS WDSS DDS \
             WDLD WDDD WDSD DDD \
-            ESD \
             EDSL EDSO \
             new_gp new_xp $stat2nd
 #
