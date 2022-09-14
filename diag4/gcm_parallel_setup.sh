@@ -13,7 +13,7 @@ nnode_a=${nnode_a:=0}
 nnode_o=${nnode_o:=0}
 nnode_c=${nnode_c:=0}
 nproc_c=${nproc_c:=0}
-nproc_x=${nproc_x:=0} #is zero because detached mode for XIOS is not working with CanCPL yet.
+nnode_x=${nnode_x:=0} #is zero with ESM because detached mode for XIOS is not working with CanCPL yet.
 
 # Determine highest thread count
 if (( nproc_a >= nproc_o )) && (( nproc_a >= nproc_c )); then
@@ -33,8 +33,8 @@ ntask_total=$(( nnode_a + nnode_c + nnode_o ))
 cp ${WRK_DIR}/config/runtime_environment . 
 source runtime_environment
 export OMP_NUM_THREADS=$nthreads_max 
-export nemo_exec agcm_exec coupler_exec
-export nnode_a nnode_c nnode_o
+export nemo_exec agcm_exec coupler_exec xios_exec 
+export nnode_a nnode_c nnode_o nnode_x 
 export nproc_a nproc_c nproc_o
 export RANK_OUTPUT_PRFX RANK_OUTPUT_SFX
 
