@@ -119,7 +119,7 @@ bail(){
     nsavegg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2)}'`
     nsavetile=`echo $istile $delt | awk '{printf "%05d",86400/($1*$2)}'`
 
-    echo ntrac=$ntrac nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
+    echo nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd ntld=$ntld ntlk=$ntlk ntwt=$ntwt
     echo nsavebeg=$nsavebeg nsavegg=$nsavegg nsavetile=$nsavetile
 
     # ISTILE vs. ISRAD
@@ -198,7 +198,11 @@ bail(){
     bin2txt trinfo trinfo.txt >/dev/null
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
+<<<<<<< HEAD
     source ./trinfo.txt
+=======
+    source trinfo.txt
+>>>>>>> v5.0_maint
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land
@@ -7294,6 +7298,7 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 
 # ************************************ make copy to common location
 
-    rtd_dest_dir=${rtd_dest_dir:="$RUNPATH_ROOT/../rtdfiles"} # default location for rtd files
-    rm -f        $rtd_dest_dir/$rtdfile
-    cp -p newrtd $rtd_dest_dir/$rtdfile
+    #canam_rtd_dest_dir=${canam_rtd_dest_dir} # default location for rtd files
+    [ -z "$canam_rtd_staging_dir" ] && "RTDIAG canam_rtd_dest_dir not defined"
+    rm -f        $canam_rtd_staging_dir/$rtdfile
+    cp -p newrtd $canam_rtd_staging_dir/$rtdfile

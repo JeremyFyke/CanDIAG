@@ -53,8 +53,10 @@ C
       REAL SIG  (100),FSIG (100),DFLNSIG(101),DLNSIG (100)
       REAL PR   (100),PRLOG(100)
 
-      COMMON/BLANCK/F(1871328)
-      COMMON/ICOM  /IBUF(8),IDAT(37056)
+      REAL F(1871328)
+      INTEGER IBUF(8),IDAT(37056)
+      COMMON/BLANCK/F
+      COMMON/ICOM  /IBUF,IDAT
 
       DATA MAXX/37056/, MAXL/1871328/, MAXLEV/100/
 C---------------------------------------------------------------------

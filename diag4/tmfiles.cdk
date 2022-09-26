@@ -6,7 +6,7 @@
 #
 
 #                                      set the name for spltdir
-      spltdir=${splitdir:-"$RUNPATH_ROOT/../ccrn_tmp/tmp_${flabel}_${username}_npaktm"}
+      spltdir=${splitdir:-"$CANDIAG_TMPDIR/tmp_${flabel}_${username}_npaktm"}
 #
       if [ -d $spltdir -a \
        \( "$splitfiles" = 'on' -o "$splitfiles_tm" = 'on' \) -a "$splitfiles_tm" != 'off' ] ; then

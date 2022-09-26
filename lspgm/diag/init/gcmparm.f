@@ -126,7 +126,7 @@ C----------------------------------------------------------------------------
 C                                                                                                                                   
       INTEGER*4 II                                                                                                                  
 C                                                                                                                                   
-      CHARACTER*128 FILNAM                                                                                                          
+      CHARACTER*512 FILNAM                                                                                                          
                                                                                                                                     
 C====================================================================                                                               
 C     * OPEN UNITS, READ AND PRINTOUT INPUT DATA.                                                                                   

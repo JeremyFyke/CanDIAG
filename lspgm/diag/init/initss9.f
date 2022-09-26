@@ -102,9 +102,12 @@ C     * INTO SINGLE ARRAYS.
       REAL WRKL(MAXLG*2*MAXLEV),WRKS(MAXLG*2*MAXLEV)
 
       LOGICAL OK
+      
+      REAL GG  (IGRID),GGX(IGRID)
+      INTEGER IBUF(8),IDAT(MAXX)
 
-      COMMON /BLANCK/ GG (IGRID),GGX (IGRID)
-      COMMON /ICOM  / IBUF(8),IDAT(MAXX)
+      COMMON /BLANCK/ GG,GGX
+      COMMON /ICOM  / IBUF,IDAT
 
       DATA NF0,NF1,NF2,NPACK/ 1,2,3,2/
 C-----------------------------------------------------------------------

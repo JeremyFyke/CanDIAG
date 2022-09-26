@@ -216,7 +216,7 @@ C
       CHARACTER*8 KNLATJS
       CHARACTER*8 KNENDS
 C
-      CHARACTER*128 FILNAM
+      CHARACTER*512 FILNAM
 
       DATA KR    /'      R='/
       DATA KL    /'      L='/

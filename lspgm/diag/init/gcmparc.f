@@ -234,7 +234,7 @@ C<<BD
       CHARACTER*8 KIDM
       CHARACTER*8 KIDLM
 C>>BD
-      CHARACTER*128 FILNAM
+      CHARACTER*512 FILNAM
 
       DATA KR    /'      R='/
       DATA KL    /'      L='/

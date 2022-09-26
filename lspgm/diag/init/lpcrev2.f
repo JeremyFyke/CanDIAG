@@ -55,7 +55,8 @@ C
      &                                      LAIMAX, LAIMIN, CMASS, ZROOT
 
 C
-      COMMON/ICOM/IBUF(8),IDAT(IGRIDP)
+      INTEGER IBUF(8),IDAT(IGRIDP)
+      COMMON/ICOM/IBUF,IDAT
 C
       LOGICAL OK
 C

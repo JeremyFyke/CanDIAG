@@ -17,24 +17,6 @@
 #                                         reads in some parameters.
 #                                       - "licn" -> "gicn".
 
-# Restrict use of "inphys19" to  GCM15H+ or later model versions.
-
-if [ -n "$modver" ] ; then
- tmp_modver=`echo $modver | sed -e 's/ *//g'`
- case "$tmp_modver" in
-   gcm6u|gcm15[bcdefg]|gcm13[de]) touch haltit ;
-     echo "" ; echo " INPHYS19: Invalid modver (=$modver) setting!" ; echo "" ;
-    (echo "" ; echo " INPHYS19: Invalid modver (=$modver) setting!" ; echo "") >> haltit ;
-    exit 1 ;;
-                              *) : ;;
- esac
-else
-  echo "" ; echo " INPHYS19: Sorry, 'modver' must have a valid setting!" ; echo ""
-  touch haltit
- (echo "" ; echo " INPHYS19: Sorry, 'modver' must have a valid setting!" ; echo "") >> haltit
- exit 2
-fi
-
 access veg $veg
 access lp_lr $llphys
 access ssti_lr $ssti

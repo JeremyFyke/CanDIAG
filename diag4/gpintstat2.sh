@@ -227,6 +227,16 @@ echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES TEMP LNSP PHIS" | ccc
                                        # select RH from gs files
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   RH" | ccc select npakgg gsrh
 
+         if [ "$gempsav" = "on" ] ; then
+echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001  999 NAME  APT  APM"|ccc select npakgg aprt aprm    # GEM pressures on thermodynamic & momentum levels
+#echo "XLIN.          1.E-2        0."|ccc xlin aprt_pa aprt  # convert from Pa to hPa as needed by gspapl, etc.
+#echo "XLIN.          1.E-2        0."|ccc xlin aprm_pa aprm
+fixpress gslnsp aprt aprt1  # replace pressure at bottom level with surface pressure since OMEG has a IBUF(4)=1000 field
+gsaprt="aprt"
+gsaprm="aprm"
+gsaprt1="aprt1"
+         fi
+
          if [ "$rcm" = "on" ] ; then
 echo "CALPRES   $htoit$tmoyen" | ccc calpres gstemp gslnsp gsphis _ lnpm lnpt lnpht
 echo "GSAPL     $plv        0.        0.$coord
@@ -256,7 +266,7 @@ echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsph
 echo "XLIN            0.01" | ccc xlin mslp pmsl
             rm mslp
          else
-echo "GSHUMH.   $coord$moist$plid$sref$spow" | ccc gshumh gses gstemp gslnsp gsshum gsrhum
+echo "GSHUMH.   $coord$moist$plid$sref$spow" | ccc gshumh gses gstemp gslnsp $gsaprt gsshum gsrhum
 echo "GSAPL.    $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -264,7 +274,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsshum gslnsp gpq
+$p97$p98$p99$p100" | ccc gsapl gsshum gslnsp $gsaprt gpq
 echo "GSAPL(RH) $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -272,7 +282,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsrh   gslnsp gprh
+$p97$p98$p99$p100" | ccc gsapl gsrh   gslnsp $gsaprt gprh
             rm gses gsrhum
             if [ "$gcmtsav" = on ] ; then
 echo "XLIN.      174.52032    287.04 RGAS" | ccc xlin gsshum gsrgasm
@@ -284,7 +294,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
+$p97$p98$p99$p100" | ccc gsaplt gstemp gsphi gsrgasm gslnsp $gsaprt gpt gpphi
                rm gsshum gsrgasm
             else
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI" | ccc select npakgg gsphi
@@ -299,7 +309,7 @@ $p97$p98$p99$p100" | ccc gsapzl gsphi gsphis gslnsp gpphi gpt
             fi
                                        # calculate msl pressure
 
-echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsphis pmsl
+echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsphis $gsaprt pmsl
             rm gsphi gstemp gsphis
          fi
          if [ "$rcm" = "on" ] ; then
@@ -385,7 +395,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsu gslnsp gpu
+$p97$p98$p99$p100" | ccc gsapl gsu gslnsp $gsaprm gpu
 echo "GSAPL.    $plv       0.0       0.0$coord$plid
 $p01$p02$p03$p04$p05$p06$p07$p08$p09$p10$p11$p12$p13$p14$p15$p16
 $p17$p18$p19$p20$p21$p22$p23$p24$p25$p26$p27$p28$p29$p30$p31$p32
@@ -393,7 +403,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsv gslnsp gpv
+$p97$p98$p99$p100" | ccc gsapl gsv gslnsp $gsaprm gpv
             rm gsu gsv
          fi
          if [ "$rcm" = "on" ] ; then
@@ -424,7 +434,7 @@ $p33$p34$p35$p36$p37$p38$p39$p40$p41$p42$p43$p44$p45$p46$p47$p48
 $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
-$p97$p98$p99$p100" | ccc gsapl gsw gslnsp gpw
+$p97$p98$p99$p100" | ccc gsapl gsw gslnsp $gsaprt1 gpw
            rm gsw
          fi
                                        # calculate vorticity and divergence
@@ -542,8 +552,10 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
          if [ "$rcm" != "on" ] ; then
             save gpdiv  ${flabel}_gpdiv
          fi
-         save gppsi ${flabel}_gppsi
-         save gpchi ${flabel}_gpchi
+         if [ "$datatype" = "specsig" ] ; then
+            save gppsi ${flabel}_gppsi
+            save gpchi ${flabel}_gpchi
+         fi
       fi
       if [ "$gsrh" = "on" ] ; then
          save gprh  ${flabel}_gprh

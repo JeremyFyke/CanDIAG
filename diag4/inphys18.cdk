@@ -98,17 +98,17 @@ access spphis $mtnfile
 access mask $maskfile
 access sub $subfle
 access soci_in $soci
-HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6` ; if [ "$HOSTIDf6" = 'xc1mom' -o "$HOSTIDf6" = 'xc2mom' -o "$HOSTIDf6" = 'xc3mom' -o "$HOSTIDf6" = 'xc4mom' ] ; then XCPRFX='aprun -n 1 -cc none ' ; fi
+HOSTIDf6=`echo $HOSTID | sed -e 's/eccc.*-ppp/cs/g' -e 's/^ppp/cs/g' | cut -c 1-6`
 # Run look-up table program on high-res veg data.
 
-$XCPRFX lpcrev2 veg fcan lnz0 avw aiw lamax lamin cmass zroot gc licn
+lpcrev2 veg fcan lnz0 avw aiw lamax lamin cmass zroot gc licn
 
 # Extrapolate low-res (1x1) to high-res.
 
-echo '  BOXL2HR.   12' | ccc $XCPRFX boxl2hr ssti_lr ssti
+echo '  BOXL2HR.   12' | ccc boxl2hr ssti_lr ssti
 rm ssti_lr
 
-echo '  BOXL2HR.   12' | ccc $XCPRFX boxl2hr lp_lr lpx
+echo '  BOXL2HR.   12' | ccc boxl2hr lp_lr lpx
 rm lp_lr  
 
 # ll initialization.
@@ -116,24 +116,24 @@ rm lp_lr
 cat lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc licn >> ground_in
 rm  lpx ssti fcan lnz0 avw aiw lamax lamin cmass zroot gc licn
 #
-$XCPRFX icntrld gp spphis control input=icntrl.dat   
-$XCPRFX initg13 control mask sub soci_in ground_in ground 
+icntrld gp spphis control input=icntrl.dat   
+initg13 control mask sub soci_in ground_in ground 
 
 # oxidants (can be straight interpolated since no gc sensitivity).
-$XCPRFX initoxi control gp oxi ggoxi
+initoxi control gp oxi ggoxi
 if [ "$lonsl" = '  192' -a "$nlat" = '   96' ] ; then 
  \mv ggoxi gsoxi
 else
- echo "  EXTFIL. $lonsl$nlat    3" | ccc $XCPRFX extfil ggoxi gsoxi
+ echo "  EXTFIL. $lonsl$nlat    3" | ccc extfil ggoxi gsoxi
 fi
-echo "  LLAGG.  $lonsl$nlat    1    1" | ccc $XCPRFX llagg llo3 o3 
-echo "  NEWNAM.   O3C" | ccc $XCPRFX newnam o3 o3c 
+echo "  LLAGG.  $lonsl$nlat    1    1" | ccc llagg llo3 o3 
+echo "  NEWNAM.   O3C" | ccc newnam o3 o3c 
 
 # ozone.
 
-$XCPRFX ${INOZM} control oz ozone
+${INOZM} control oz ozone
 
 # joinup all to create final AN.
 
-$XCPRFX joinup AN ground chm ozone gsoxi o3c
+joinup AN ground chm ozone gsoxi o3c
 rm lp ground chm ozone ggoxi gsoxi o3c o3
