@@ -198,7 +198,7 @@ bail(){
     bin2txt trinfo trinfo.txt >/dev/null
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
-    source trinfo.txt
+    source ./trinfo.txt
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land
