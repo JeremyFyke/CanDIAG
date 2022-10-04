@@ -104,7 +104,6 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                          stop_date=$chunk_stop_date \
                          nemo_timestep=$nemo_rn_rdt \
                          namelist_file=namelist_cfg \
-                         run_start_date=$( printf "%04d-%02d-%02d" $run_start_year $run_start_month $run_start_day ) \
                          ref_date=$( printf "%04d-%02d-%02d" $run_start_year $run_start_month $run_start_day ) 
   fi
   #  ------------------------------- Run the model.
