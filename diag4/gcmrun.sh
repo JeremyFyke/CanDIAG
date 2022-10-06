@@ -148,6 +148,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
             if (( model_status != 0 )); then
                 # link back to work directory for easy debugging
                 mkdir -p ${WRK_DIR}/model_failures
+                rm -f ${WRK_DIR}/model_failures/$component_output_file
                 ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
             else
                 # save for diagnostic purposes
