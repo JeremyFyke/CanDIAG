@@ -51,7 +51,7 @@ else
   input_rs_mon=$(( chunk_start_month - 1 ))
   input_rs_year=$chunk_start_year
 fi
-input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
 
 #  ----------------------------------- Loop over internal chunks, if needed
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
@@ -167,7 +167,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
         input_rs_mon=$(( chunk_start_month - 1 ))
         input_rs_year=$chunk_start_year
       fi
-      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
   fi
 
   #  --------------------------------- End of loop.
