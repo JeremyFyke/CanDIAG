@@ -124,6 +124,7 @@ fi
 #~~~~~~~~~~~~~~~~~~
 # Diagnostic files
 #~~~~~~~~~~~~~~~~~~
+with_dump_diag=0
 if (( with_dump_diag == 1 )); then
     file_prefix=${diag_uxxx:-dc}
 
@@ -224,5 +225,5 @@ if (( with_dump_config == 1 )) && [[ "$job_stop_date" == "$run_stop_date" ]]; th
     else
         archive_project="crd_cccma"
     fi
-    archive_files -a $archive_name -p $archive_project $config_dir
+    archive-files -n -a $archive_name -p $archive_project $config_dir
 fi
