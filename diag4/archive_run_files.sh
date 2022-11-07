@@ -13,7 +13,7 @@
 if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
-    if [[ $job_start_date == $run_start_date ]] ; then
+    if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
         #--------------------------
         # archive initial restarts 
         #--------------------------
