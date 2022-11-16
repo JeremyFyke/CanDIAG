@@ -124,7 +124,6 @@ fi
 #~~~~~~~~~~~~~~~~~~
 # Diagnostic files
 #~~~~~~~~~~~~~~~~~~
-with_dump_diag=0
 if (( with_dump_diag == 1 )); then
     file_prefix=${diag_uxxx:-dc}
 
