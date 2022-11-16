@@ -51,7 +51,7 @@ else
   input_rs_mon=$(( chunk_start_month - 1 ))
   input_rs_year=$chunk_start_year
 fi
-input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
 
 #  ----------------------------------- Loop over internal chunks, if needed
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
@@ -78,6 +78,14 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                          namelist_file=namelist_cfg \
                          ref_date=$( printf "%04d-%02d-%02d" $run_start_year $run_start_month $run_start_day ) 
   fi
+  #  ------------------------------- Initialize rank specific stdout/stderr files with appropriate read
+  #                                   permissions to allow others to inspect stdout/stderr files
+  total_mpi_tasks=$nnode_o
+  for i in $(seq 1 $total_mpi_tasks); do
+      rank=$((i - 1))
+      touch ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+      chmod +r ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+  done
 
   #  ------------------------------- Run the model.
   cat prunsc
@@ -161,7 +169,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
         input_rs_mon=$(( chunk_start_month - 1 ))
         input_rs_year=$chunk_start_year
       fi
-      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_year )
+      input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
   fi
 
   #  --------------------------------- End of loop.

@@ -106,6 +106,16 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                          namelist_file=namelist_cfg \
                          ref_date=$( printf "%04d-%02d-%02d" $run_start_year $run_start_month $run_start_day ) 
   fi
+
+  #  ------------------------------- Initialize rank specific stdout/stderr files with appropriate read
+  #                                   permissions to allow others to inspect stdout/stderr files
+  total_mpi_tasks=$(( nnode_a + nnode_c + nnode_o )) # nnode_o will be ignored for AMIP runs
+  for i in $(seq 1 $total_mpi_tasks); do
+      rank=$((i - 1))
+      touch ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+      chmod +r ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+  done
+
   #  ------------------------------- Run the model.
   cat prunsc
   launch_message="\n\nModel launching!\n"
@@ -139,6 +149,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
             if (( model_status != 0 )); then
                 # link back to work directory for easy debugging
                 mkdir -p ${WRK_DIR}/model_failures
+                rm -f ${WRK_DIR}/model_failures/$component_output_file
                 ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
             else
                 # save for diagnostic purposes
