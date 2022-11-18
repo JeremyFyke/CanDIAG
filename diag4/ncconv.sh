@@ -53,7 +53,7 @@
   fi
 
   # build argument list
-  if (( CANESM_CMIP == 1 )) ; then
+  if (( PRODUCTION == 1 )) ; then
     pycmor_opts="--prod"
   fi
   pycmor_opts="${pycmor_opts} -L --exptable $ncconv_exptab -r $runid"
