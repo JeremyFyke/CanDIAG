@@ -2,10 +2,6 @@
 # Convert canesm timeseries data into 'cmorized' netcdf data
 #
 #   TODO: assess the parallelization across tables.. this implementation is a hack at best
-#           - we could call config-pycmor multiple times, for each group, instead of manually
-#             creating sub-directories, but it does some extra things that aren't needed
-#               - we could modify it
-#           - monitor if failures occur due multiple process access the same experiment table
 #           - one thing to consider is having parallelization WITHIN pycmor itself, instead of
 #               Clint's gobbly implementation below
 #==================================================
