@@ -30,6 +30,8 @@
   cp -r ${WRK_DIR}/config/netcdf_conv/* .
   assumed_cmor_table_dir=cmip6-cmor-tables/Tables
   assumed_source_cv_dir=CMIP6_CVs
+  assumed_experiment_table_dir="cmip6_experiments"
+  run_experiment_table_dir=$(dirname $ncconv_exptab)
   mkdir -p $(dirname $assumed_cmor_table_dir)
   ln -s ${CONV_DIR}/cmor_tables $assumed_cmor_table_dir
   ln -s ${CONV_DIR}/source_cv_tables $assumed_source_cv_dir
@@ -56,7 +58,7 @@
   if (( PRODUCTION == 1 )) ; then
     pycmor_opts="--prod"
   fi
-  pycmor_opts="${pycmor_opts} -L --exptable $ncconv_exptab -r $runid"
+  pycmor_opts="${pycmor_opts} -L -r $runid"
   pycmor_opts="${pycmor_opts} -d ${CONV_DIR}/variable_tables -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v $version -n $newversion"
 
@@ -82,6 +84,7 @@
         (   cd $work_space;                                                             \
             cp -r ${CONV_DIR}/${assumed_cmor_table_dir}/* $assumed_cmor_table_dir/ ;    \
             cp -r ${CONV_DIR}/${assumed_source_cv_dir}/* $assumed_source_cv_dir/ ;      \
+            cp -r $run_experiment_table_dir $assumed_experiment_table_dir ;             \
             cp ${CONV_DIR}/cccma_user_input.json .;                                     \
             time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
