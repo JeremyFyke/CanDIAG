@@ -15,95 +15,65 @@ echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > i
 echo "C*BINSML      6         1         1" > ic.bins6h
 
 . ggfiles.cdk
-### hourly accumulative variables list to be selected from gs file
-varlist="rofo rof smlt ufs vfs fn zn "
 
-for var in $varlist; do
+########################################################################################################
+### list of 6-hourly accumulative variables to be selected from gs file
+varlist1="rofo rof smlt ufs vfs fn zn "
+
+rm -f ic.xsave
+for var in $varlist1; do
   binsml npakgg/${var^^} $var.6h input=ic.bins6h
 
   ### relable time step
   tstep $var.6h $var input=ic.tstep_model_6h
-done
-
-### hourly instantaneous variables list to be selected from gs file
-varlist="tg wgf wgl sno sicn"
-for var in $varlist; do
-  rsplit npakgg/${var^^} tmp1 tmp2 tmp3 tmp4 tmp5 $var.6h
-
-  ### relable time step
-  tstep $var.6h $var input=ic.tstep_model_6h
-done
-rm -f *.6h tmp*
-
-rm -f ic.xsave
-### 6-hourly variables list to be output
-varlist="rofo rof smlt ufs vfs fn zn tg wgf wgl sno sicn"
-
-for var in $varlist; do
-  #rm -f tmp
-  #if [[ $var == wgft ]]; then
-  #  echo "BINS          3" | ccc bins wgf tmp
-  #  echo "XLIN.             3.        0. WGFT" | ccc xlin tmp wgft
-  #elif [[ $var == wgt ]]; then
-  #  add wgf wgl wgt
-  #  echo "BINS          3" | ccc bins wgt tmp
-  #  echo "XLIN.             3.        0.  WGT" | ccc xlin tmp wgt
-  #fi
-  #rm -f tmp
 
   ### accumulate xsave input card
   echo -e "C*XSAVE       ${var^^}\n" >> ic.xsave
 done
 
+### list of 6-hourly instantaneous variables to be selected from gs file
+varlist2="tg wgf wgl sno sicn snw"
+for var in $varlist2; do
+  if [[ $var == snw ]]; then
+    ### compute snow amount over land (on tile 1 only)
+    tsplit npakgg/SNOT tmp1 tmp2 tmp3 tmp4 tmp5 snot.6h
+    echo "C*SELLEV      1    1" | ccc sellev snot.6h snw.6h
+  else
+    tsplit npakgg/${var^^} tmp1 tmp2 tmp3 tmp4 tmp5 $var.6h
+  fi
+
+  ### relable time step
+  tstep $var.6h $var input=ic.tstep_model_6h
+
+  ### accumulate xsave input card
+  echo -e "C*XSAVE       ${var^^}\n" >> ic.xsave
+done
+
+rm -f *.6h tmp*
+
 access old6h ${flabel}6h
-xsave old6h $varlist new6h input=ic.xsave
+xsave old6h $varlist1 $varlist2 new6h input=ic.xsave
 
 delete old6h
 save new6h ${flabel}6h
 
-#####################################################
-### hourly variables list to be selected from gs file. pnsl is GEM output
-varlist="pnsl lnsp st sq su sv srh pcp pcpc pcpn qfs swa cldt gt fss fdl fsg flg fso fsr olr hfl hfs pblh pwat clwt cict wgf wgl"
-
-for var in $varlist; do
-  ### relable time step
-  tstep npakgg/${var^^} $var input=ic.tstep_model_6h
-done
+########################################################################################################
+### list of 1-hourly variables to be output
+varlist="ps pmsl st sq su sv srh pcp pcpc pcpn qfs swa cldt gt fss fdl fsg flg fso fsr olr hfl hfs pblh pwat clwt cict wgf wgl rofo rof ufs vfs tn"
 
 rm -f ic.xsave
-### hourly variables list to be output
-varlist="ps psl rsus rlus fss fdl olr fso fsr st sq su sv srh pcp pcpc pcpn swa gt cldt qfs hfl hfs pblh pwat clwv cict wgf1 wgt1"
-
 for var in $varlist; do
-  rm -f tmp
   if [[ $var == ps ]]; then
-    expone lnsp tmp
-    echo "XLIN            1.00             PS" | ccc xlin tmp ps
-  elif [[ $var == psl ]]; then
-    echo "XLIN            0.01            PSL" | ccc xlin pnsl psl
-  elif [[ $var == rsus ]]; then
-    sub fss fsg tmp
-    echo "XLIN            1.00           RSUS" | ccc xlin tmp rsus
-  elif [[ $var == rlus ]]; then
-    sub fdl flg tmp
-    echo "XLIN            1.00           RLUS" | ccc xlin tmp rlus
-  elif [[ $var == wgf1 ]]; then
-    # compute first layer hourly wgf1
-    echo "C*SELLEV      1    1" > ic.sellev1
-    sellev wgf tmp input=ic.sellev1 
-    echo "XLIN.             1.        0. WGF1" | ccc xlin tmp wgf1
-  elif [[ $var == wgt1 ]]; then
-    # compute first layer hourly wgt1
-    echo "C*SELLEV      1    1" > ic.sellev1
-    sellev wgf wgf1 input=ic.sellev1 
-    sellev wgl wgl1 input=ic.sellev1 
-    add wgf1 wgl1 tmp
-    echo "XLIN.             1.        0. WGT1" | ccc xlin tmp wgt1
-  elif [[ $var == clwv ]]; then
-    add clwt cict tmp
-    echo "XLIN            1.00           CLWV" | ccc xlin tmp clwv
+    tstep npakgg/LNSP lnsp input=ic.tstep_model_6h
+    expone lnsp tmps
+    echo "XLIN            1.00             PS" | ccc xlin tmps ps
+  elif [[ $var == pmsl ]]; then
+    ### pnsl is the pmsl output directly from GEM
+    tstep npakgg/PNSL pnsl input=ic.tstep_model_6h
+    echo "XLIN            0.01           PMSL" | ccc xlin pnsl pmsl
+  else
+    tstep npakgg/${var^^} $var input=ic.tstep_model_6h
   fi
-  rm -f tmp
 
   ###accumulate xsave input card
   echo -e "C*XSAVE       ${var^^}\n" >> ic.xsave
