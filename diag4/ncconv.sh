@@ -23,11 +23,12 @@
   #   CSS NOTE: pycmor makes hard assumptions about certain files being within
   #               cmip6-cmor-tables/Tables/CMIP6_CV.json as well as some of the source CV files to be within CMIP6_CVs/
   #             As such we have to mimic this directory structure below.. (remove when pycmor is more flexible)
-  cp -r ${WRK_DIR}/config/netcdf_conv/* .
   assumed_cmor_table_dir=cmip6-cmor-tables/Tables
   assumed_source_cv_dir=CMIP6_CVs
   assumed_experiment_table_dir="cmip6_experiments"
   run_experiment_table_dir=$(dirname $ncconv_exptab)
+  cp -r ${WRK_DIR}/config/netcdf_conv/* .
+  cp -r ${run_experiment_table_dir} $assumed_experiment_table_dir
   mkdir -p $(dirname $assumed_cmor_table_dir)
   ln -s ${CONV_DIR}/cmor_tables $assumed_cmor_table_dir
   ln -s ${CONV_DIR}/source_cv_tables $assumed_source_cv_dir
@@ -77,11 +78,11 @@
         mkdir $work_space
         mkdir -p ${work_space}/${assumed_cmor_table_dir}
         mkdir -p ${work_space}/${assumed_source_cv_dir}
-        (   cd $work_space;                                                             \
-            cp -r ${CONV_DIR}/${assumed_cmor_table_dir}/* $assumed_cmor_table_dir/ ;    \
-            cp -r ${CONV_DIR}/${assumed_source_cv_dir}/* $assumed_source_cv_dir/ ;      \
-            cp -r $run_experiment_table_dir $assumed_experiment_table_dir ;             \
-            cp ${CONV_DIR}/cccma_user_input.json .;                                     \
+        (   cd $work_space;                                                                     \
+            cp -r ${CONV_DIR}/${assumed_cmor_table_dir}/* $assumed_cmor_table_dir/          ;   \
+            cp -r ${CONV_DIR}/${assumed_source_cv_dir}/* $assumed_source_cv_dir/            ;   \
+            cp -r ${CONV_DIR}/${assumed_experiment_table_dir} $assumed_experiment_table_dir ;   \
+            cp ${CONV_DIR}/cccma_user_input.json .;                                             \
             time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
     done
 
