@@ -295,7 +295,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
 #                                      select another set of variables (does not exist in CMIP5)
-    gsvars="EV55 EV11 ELIT OLIT ELCC ELCG PLCL RNEW RSNW"
+    gsvars="EV55 EV11 ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -413,7 +413,7 @@
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
-            OFSG HSEA ELIT OLIT ELCC ELCG PLCL RNEW RSNW \
+            OFSG HSEA ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI \
             new_gp new_xp $stat2nd
 
     if [ -s TBND ] ; then
