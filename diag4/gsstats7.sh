@@ -295,10 +295,15 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
 #                                      select another set of variables (does not exist in CMIP5)
-    gsvars="EV55 EV11 ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI"
+    gsvars="EV55 EV11"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+    if [ "$with_lightning" == ".true." ] ; then 
+      gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI"
+      GSVARS=`fmtselname $gsvars`
+      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+    fi
 #                                      select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
     GSVARS=`fmtselname $gsvars`
@@ -413,8 +418,12 @@
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
-            OFSG HSEA ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI \
+            OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ "$with_lightning" == ".true." ] ; then 
+      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI new_gp new_xp $stat2nd
+    fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
