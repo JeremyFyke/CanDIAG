@@ -402,11 +402,11 @@ C
       IF(.NOT.OK) CALL                                XIT('INITG14',-2)   
       WRITE(6,6025) IBUF                                                
 C
-C     IF(IBUF(3).EQ.NC4TO8("SRCF")) THEN
-C       IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL XIT('INITG14',-3) 
-C     ELSE
-C       CALL                                          XIT('INITG14',-4)
-C     ENDIF      
+      IF(IBUF(3).EQ.NC4TO8("SRCF")) THEN
+        IF(IBUF(5).NE.ILG1 .OR. IBUF(6).NE.ILAT) CALL XIT('INITG14',-3) 
+      ELSE
+        CALL                                          XIT('INITG14',-4)
+      ENDIF      
 C---------------------------------------------------------------------
 C     * GET HIGH-RES GLC2000 LAND MASK (-1./0.) INTO ARRAY "HRMASK", FOR USE                                                        
 C     * IN PROCESSING SUBSEQUENT FIELDS.                                                                                            
