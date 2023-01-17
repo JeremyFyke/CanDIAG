@@ -1,5 +1,8 @@
 #!/bin/sh
 
+### this script processes 6-hourly and 1-hourly 2D variables (ryj001 in Jan. 2022)
+### 6-hourly and 3-hourly 3D variables were processed in daily_cordex.sh
+
 if [ -z "$year_offset" ] ; then
   echo "ERROR in daily_cmip6.dk: undefined variable year_offset"
   exit 1
