@@ -7,6 +7,10 @@
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
+  # Change to RAM disk in order to reduce i/o on filing system
+  # This is particulalry helpful when large ensembles are set up
+  cd ${PBSTMPFSDIR}
+
   CONV_DIR=$(pwd)
   source activate ${pycmor_env}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
