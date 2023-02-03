@@ -153,7 +153,7 @@
             bail_msg+=" retries of the rsync command! Why is it failing??"
             bail $bail_msg
         fi
-        rsync -avz $(dirname $tmp_nc_dir)/ $output_dir
+        rsync -av $(dirname $tmp_nc_dir)/ $output_dir
         rsync_status=$?
         count=$((count+1))
         sleep 30

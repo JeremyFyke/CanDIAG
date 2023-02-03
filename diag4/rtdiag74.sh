@@ -19,6 +19,11 @@
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
 # ----------------------------------------------------------------------
+# Change into directory of RAM disk in order to avaoid i/o with 
+# the filing system and run the runtimdiagnostics in RAM
+    cd ${PBSTMPFSDIR}
+
+
 #                                      runtime diagnostic deck version
     version="74"
 
