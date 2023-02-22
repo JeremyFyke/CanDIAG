@@ -23,6 +23,12 @@
     cd ${PBSTMPFSDIR}
 
 # ----------------------------------------------------------------------
+# Change into directory of RAM disk in order to avaoid i/o with 
+# the filing system and run the runtimdiagnostics in RAM
+if [ -z ${CCC_TMPFSDIR} ] ; then
+   cd ${CCC_TMPFSDIR}
+fi
+
 #                                      runtime diagnostic deck version
     version="74"
 
