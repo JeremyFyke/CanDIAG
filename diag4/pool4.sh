@@ -95,7 +95,7 @@
             rm -f modinfo
             xfind gg$n modinfo input=.modinfo_input_card || true
             if [ -s modinfo ] ; then
-              rm empty
+              rm -f empty
               xsave empty modinfo xmodinfo input=.modinfo_input_card
             else
               echo " *** WARNING in pool4.dk:"
