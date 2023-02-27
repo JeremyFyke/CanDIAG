@@ -114,7 +114,7 @@
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_1h
 
     bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
-    bins_issp=`echo  $issp  $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    bins_issp=`echo  $issp  $delt | awk '{printf "%05d",86400/($1*$2)}'`    #ryj001 for RCM 3D dynamics variables
     bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
     bins_isbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
     if [ $isgg -lt $isbeg ] ; then
@@ -196,7 +196,7 @@
 
 # ------------------------------------ sampled gs variables 
 
-        vars="tg wgf wgl gt sno sicn sic snot gtt fare"
+        vars="wgf wgl gt sno sicn sic snot gtt fare tg pblh tn lnsp"
         VARS=`fmtselname ${vars}`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
 
@@ -215,6 +215,14 @@
 
 #                                      compute snow amount over land
         sellev snot snw   input=ic.sellev1
+
+#                                      get sea surface temperature (on tile 5)
+        echo "C*SELLEV      5    5" | ccc sellev gtt gtt5 
+
+#                                      get surface pressure
+        expone lnsp tmps
+        echo "XLIN            1.00             PS" | ccc xlin tmps ps
+        release tmps
 
 #                                      tile-weighted surface temperature over land
         sellev gtt  gtt1  input=ic.sellev1
@@ -267,9 +275,9 @@
 
 #                                      bin daily
         vars=""
-        for v in pmsl tg wgfl gt sno wgf wgl ; do
+        for v in pmsl wgfl gt sno wgf wgl tg pblh tn ps; do
           if [[ $v == pmsl ]]; then
-            binsml $v $v.d input=ic.binsml.issp
+            binsml $v $v.d input=ic.binsml.issp  #ryj001: for RCM, pmsl is 6-hourly, calculated in gpintstat2.sh
           else
             binsml $v $v.d input=ic.binsml.isgg
           fi
@@ -287,7 +295,7 @@
         echo "C*NEWNAM    GTS" | ccc newnam gts gts.1 ; mv gts.1 gts
         vars="$vars gts"
 
-        for v in sicn sic snw ; do
+        for v in sicn sic snw gtt5; do
           binsml $v $v.d input=ic.binsml.istile1
           mv $v.d $v
           vars="$vars $v"
