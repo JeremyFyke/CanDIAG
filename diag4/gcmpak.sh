@@ -419,3 +419,5 @@ delete 3HR na
 delete CTM na
 delete TND na
 delete SIT na
+
+echo "FINAL-SUCCESS"
