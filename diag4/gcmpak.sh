@@ -413,8 +413,8 @@ done
 fi # ! -s SIT
 
 # delete GCM,INV,etc. files
-delete GCM
-delete INV
+delete GCM na
+delete INV na
 delete 3HR na
 delete CTM na
 delete TND na
