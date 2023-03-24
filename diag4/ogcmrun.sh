@@ -101,7 +101,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
       # concatenate each rank specific file together
       component_output_file=${model_rs}ocn_stdout_stderr
       touch $component_output_file
-      for rank in $(seq ${!range_var//:/ }); do
+      for rank in $(seq ${ocn_rank_range//:/ }); do
           echo "========== ${component} mpi rank ${rank} =============" >> $component_output_file
           rank_id=$(printf "mpi rank %4s:" $rank)
           sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
