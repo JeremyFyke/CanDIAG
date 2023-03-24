@@ -145,22 +145,15 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                 sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
             done
 
-            if (( model_status != 0 )); then
-                # link back to work directory for easy debugging
-                mkdir -p ${WRK_DIR}/model_failures
-                rm -f ${WRK_DIR}/model_failures/$component_output_file
-                ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
-            else
-                # save for diagnostic purposes
-                save ${component_output_file} ${component_output_file}
-            fi
+            # save for diagnostic/debuggin purposes
+            save ${component_output_file} ${component_output_file}
         fi
   done
 
-  #  ------------------------------- Exit if model is aborted and provide easy access stdout/stderr
+  #  ------------------------------- Exit if model is aborted
   if (( model_status != 0 )) ; then
     bail_message="The model existed with a non-zero exit status!"
-    bail_message+=" See links under ${WRK_DIR}/model_failures in the run setup directory!"
+    bail_message+=" See saved ${model_rs}*_stdout_stderr files or rank specific files at $(pwd)!"
     bail "$bail_message"
   fi
 
