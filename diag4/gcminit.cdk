@@ -68,13 +68,11 @@ if [ "$initsp" = on ] ; then
   mv ST_nmf ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS
   save ${input_files_prefix}${agcm_restart_identifier} ${input_files_prefix}${agcm_restart_identifier}
 
-  # ---------------------------------- Ensure proper "kount"/"initsp" setting
+  # Set the counter to zero, and turn off INITSP as it has served its purpose.
   kount=0
   initsp=off
 
-  # ---------------------------------- Switch back into original, and cleanup
-  #                                    temporary, subdirectories.
-
+  # Switch back into original, and clean up temporary and subdirectories.
   cd $CWDinit
   ( \rm -rf tmp_gcminit_dir || : )
 
