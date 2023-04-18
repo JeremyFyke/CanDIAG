@@ -460,5 +460,3 @@ echo "$tailfram" > Input_Cards
 .   plot.cdk
 
 rm Input_Cards
-#end_of_script
-#

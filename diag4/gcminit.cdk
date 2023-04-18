@@ -27,11 +27,7 @@ if [ "$initsp" = on ] ; then
 
   #  ----------------------------------- icntrl.dat file
 
-  if [ -n "$icntrldat" ] ; then
-   . $icntrldat.cdk
-  else
-   . icntrldat.cdk
-  fi
+  . $icntrldat.cdk
 
   cat > intrac.dat <<..end_of_data
   intrac2 $itraca $itrvar     1.e-2      240.       45.       30.       00.
