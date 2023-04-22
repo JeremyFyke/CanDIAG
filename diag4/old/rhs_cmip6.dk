@@ -1,0 +1,11 @@
+#deck rhs_cmip6
+jobname=rhs_cmip6 ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. rhs_cmip6.sh
+
+end_of_script
+
+. endjcl.cdk

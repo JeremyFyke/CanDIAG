@@ -1,0 +1,11 @@
+#deck ustats
+jobname=ustat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. ustats.sh
+
+end_of_script
+
+. endjcl.cdk

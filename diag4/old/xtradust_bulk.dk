@@ -1,0 +1,11 @@
+#deck xtradust_bulk
+jobname=xtradust_bulk ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. xtradust_bulk.sh
+
+end_of_script
+
+. endjcl.cdk

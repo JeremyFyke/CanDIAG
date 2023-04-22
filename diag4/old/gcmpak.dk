@@ -1,0 +1,11 @@
+#deck gcmpak
+jobname=gcmpak ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. gcmpak.sh
+
+end_of_script
+
+. endjcl.cdk

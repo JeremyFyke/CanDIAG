@@ -1,0 +1,16 @@
+#deck tsmodsfc
+jobname=tsmodsfc ; time=$gptime ; memory=$memory1
+. comjcl.cdk
+#   Replace -273. by -273.16
+#                  tsmodsfc            dl. - Nov 21/00.
+#   ---------------------------------- save time series of sfc fields:
+#                                      pmsl, pcp, qfs, hfs, ufs, vfs, st, gt,
+#                                      sno, wf, wl, and beg.
+
+cat > Execute_Script <<end_of_script
+
+. tsmodsfc.sh
+
+end_of_script
+
+. endjcl.cdk

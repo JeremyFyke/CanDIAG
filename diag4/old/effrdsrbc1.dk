@@ -1,0 +1,11 @@
+#deck effrdsrbc1
+jobname=effrdsrbc1 ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. effrdsrbc1.sh
+
+end_of_script
+
+. endjcl.cdk

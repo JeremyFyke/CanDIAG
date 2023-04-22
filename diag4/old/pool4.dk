@@ -1,0 +1,11 @@
+#deck pool4
+jobname=pool4; time=$stime; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script << 'end_of_script'
+
+. pool4.sh
+
+end_of_script
+
+. endjcl.cdk

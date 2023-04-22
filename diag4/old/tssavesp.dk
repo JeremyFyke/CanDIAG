@@ -1,0 +1,9 @@
+#deck tssavesp
+jobname=tssavesp ; time=$gptime ; memory=$memory1
+. comjcl.cdk
+
+. tssavesp.sh
+
+end_of_script
+
+. endjcl.cdk

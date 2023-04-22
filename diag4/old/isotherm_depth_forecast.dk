@@ -1,0 +1,11 @@
+#deck isotherm_depth
+jobname=isotherm_depth  ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. isotherm_depth_forecast.sh
+
+end_of_script
+
+. endjcl.cdk

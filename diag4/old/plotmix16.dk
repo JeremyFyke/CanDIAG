@@ -1,0 +1,11 @@
+#deck plotmix16
+jobname=plotmix16 ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. plotmix16.sh
+
+end_of_script
+
+. endjcl.cdk

@@ -1,0 +1,11 @@
+#deck xtrachemp
+jobname=xtrachemp ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. xtrachemp.sh
+
+end_of_script
+
+. endjcl.cdk

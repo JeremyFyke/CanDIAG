@@ -1,0 +1,11 @@
+#deck wstats
+jobname=wstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. wstats.sh
+
+end_of_script
+
+. endjcl.cdk

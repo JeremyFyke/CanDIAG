@@ -1,0 +1,11 @@
+#deck xstats
+jobname=xstats ; time=$gptime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. xstats.sh
+
+end_of_script
+
+. endjcl.cdk

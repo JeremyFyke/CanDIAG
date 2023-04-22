@@ -1,0 +1,13 @@
+#deck ts_save_ocn
+jobname=ts_save_ocn; time=$stime ; memory=$memory1
+.   comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. ts_save_ocn_forecast.sh
+
+end_of_script
+
+. endjcl.cdk
+
+#end_of_job

@@ -1,0 +1,11 @@
+#deck delmodinfo
+jobname=delmodinfo ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. delmodinfo.sh
+
+end_of_script
+
+. endjcl.cdk

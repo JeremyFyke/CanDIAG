@@ -1,0 +1,11 @@
+#deck tstats
+jobname=tstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. tsstats.sh
+
+end_of_script
+
+. endjcl.cdk

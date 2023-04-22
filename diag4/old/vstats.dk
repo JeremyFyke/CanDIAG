@@ -1,0 +1,11 @@
+#deck vstats
+jobname=vstat ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. vstats.sh
+
+end_of_script
+
+. endjcl.cdk

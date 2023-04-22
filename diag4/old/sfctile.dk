@@ -1,0 +1,11 @@
+#deck sfctile
+jobname=sfctile ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. sfctile.sh
+
+end_of_script
+
+. endjcl.cdk

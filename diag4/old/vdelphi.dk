@@ -1,0 +1,11 @@
+#deck vdelphi
+jobname=vdelp ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. vdelphi.sh
+
+end_of_script
+
+. endjcl.cdk

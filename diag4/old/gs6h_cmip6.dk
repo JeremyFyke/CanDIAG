@@ -1,0 +1,11 @@
+#deck gs6h_cmip6
+jobname=gs6h_cmip6; time=$gptime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. gs6h_cmip6.sh
+
+end_of_script
+
+. endjcl.cdk

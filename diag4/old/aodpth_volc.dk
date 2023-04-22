@@ -1,0 +1,11 @@
+#deck aodpth_volc
+jobname=aodpth_volc ; time=$gptime ; memory=$memory3
+. comjcl.cdk
+
+cat > Execute_Script <<end_of_script
+
+. aodpth_volc.sh
+
+end_of_script
+
+. endjcl.cdk

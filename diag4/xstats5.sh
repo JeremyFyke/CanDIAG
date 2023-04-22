@@ -290,12 +290,12 @@ ccc     select npakgg gstrac input=.select_input_card || true
         slx="$slx $xknn"
       else
         echo "Warning: **** $xknn is not found in the model gs file. ****"
-#                                      try XLnn if XKnn is not found
-        if [ -s $xlnn ] ; then
-          slx="$slx $xlnn"
-        else
-          echo "Warning: **** $xlnn is not found in the model gs file. ****"
-        fi
+      fi
+#                                      check for XLnn 
+      if [ -s $xlnn ] ; then
+        slx="$slx $xlnn"
+      else
+        echo "Warning: **** $xlnn is not found in the model gs file. ****"
       fi
 
 #  ----------------------------------- conservation stats (gcm15g+)

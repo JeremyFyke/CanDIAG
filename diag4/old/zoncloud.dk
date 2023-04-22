@@ -1,0 +1,11 @@
+#deck zoncloud
+jobname=zoncloud ; time=$stime ; memory=$memory1
+. comjcl.cdk
+
+cat > Execute_Script <<'end_of_script'
+
+. zoncloud.sh
+
+end_of_script
+
+. endjcl.cdk
