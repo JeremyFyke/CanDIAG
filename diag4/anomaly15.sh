@@ -245,11 +245,15 @@ ccg ggplot dif
     fi
     FLO=$(printf "%10.1f" -50.) ; HI=$(printf "%10.1f" 50.)
     FINC=$(printf "%11.1f" 2.0)
+    echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
+    echo "                -10.       -6.       -2.        2.        6.       10.      100." >>ic.gplotf0
     title="PRECIP ANOMALY [MM/DAY]"
 ccg ggplot  dif
     ICH2=$(printf "%10.1f" 100.)
     FLO=$(printf "%10.1f" -225.) ; HI=$(printf "%10.1f" 225.)
     FINC=$(printf "%11.1f" 50.0)
+    echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
+    echo "               -125.      -75.      -25.       25.       75.      125.    99999." >>ic.gplotf0
     title="PCP REL. ANOM. [%]"
 ccg ggplot rdif
 
@@ -736,9 +740,9 @@ XFIND.        V" |ccc xfind filey uy vy
 #
     echo "SELECT.                 0 999999999    1 LEVS  850  850 NAME  ALL " |ccc select beta beta850
     mlt tdiff beta850 tdif850
-ccc ggstat tdiff
-ccc ggstat beta850
-ccc ggstat tdif850
+    ggstat tdiff
+    ggstat beta850
+    ggstat tdif850
 
     idx=$(printf "%2d" 0)
     if [ "$colourplots" != "on" ] ; then
@@ -963,8 +967,9 @@ ccg ggplot tdif200
 #                                       (mean fields).
 #
 #                                       model run.
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u200y v200y vor200 div200
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u850y v850y vor850 div850
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200y v200y vor200 div200
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u850y v850y vor850 div850
+
     splinv div200 nchi200
     splinv div850 nchi850
     rm u200y v200y u850y v850y vor200 div200 vor850 div850
@@ -975,8 +980,8 @@ ccg ggplot tdif200
     rm nchi200 nchi850 schi200 schi850
 #
 #                                       control run.
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u200x v200x vor200 div200
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u850x v850x vor850 div850
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200x v200x vor200 div200
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u850x v850x vor850 div850
     splinv div200 nchi200
     splinv div850 nchi850
     rm u200x v200x u850x v850x vor200 div200 vor850 div850
@@ -1059,5 +1064,3 @@ echo "$tailfram" > Input_Cards
 .   plot.cdk
 
 rm Input_Cards
-#end_of_script
-#
