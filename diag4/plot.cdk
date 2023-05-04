@@ -1,11 +1,11 @@
 #comdeck plot
-#  "export" needed variables in "plottr". 
+#  "export" needed variables in "plottr".
 #                   plot                ML,EC - Dec 10/04 - FM ------------- plot
 #   ----------------------------------- Preparation of plotting frames.
 #                                       The plotter destination is determined
 #                                       by the appropriate parmsub parameter
-#                                       for plunit as follows: 
-# 
+#                                       for plunit as follows:
+#
 #                                       plunit = "qms"     small size plots
 #                                                 8.5"x11"  on qms lg2200 plotter
 #                                       plunit = "qmsbig"  large size plots
@@ -17,7 +17,7 @@
 #                                       plunit = "sun"     dispose to sun at ccrn
 #
 #   ----------------------------------- Standard plots.
-# 
+#
     export plunit jobname plpfn plfile pldir PDFOUTPUT
-    plottr plunit=$plunit 
+    plottr plunit=$plunit || true
 #   .........................................................................plot
