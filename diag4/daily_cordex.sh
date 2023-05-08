@@ -161,7 +161,7 @@
         vars1="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
         vars1="${vars1} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
         vars1="${vars1} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
-        vars1="${vars1} rofo smlt oufs ovfs zn"           ### extra cordex variabls
+        vars1="${vars1} rofo smlt oufs ovfs zn prhx"           ### extra cordex variabls
 
         vars2="cldl clln rell ctln pwat w055"
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
@@ -175,12 +175,16 @@
         VARS2=`fmtselname $vars2`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS2" | ccc select npakgg $vars2 || true
 #                                      relabel time step
+        ln -sfn pcp prhx 
         for v in $vars ; do
           if [ -s $v ] ; then
             V=`echo $v | tr 'a-z' 'A-Z'`
 #                                      bin daily
             if [[ $v == @(stmn|stmx|swx|srhn|srhx|swxu|swxv) ]]; then  ### these variables are always saved 24-hourly
               cp $v $v.d
+            elif [[ $v == prhx ]]; then
+              ### daily maximum hourly precip (ryj001)
+              echo "C*RECMAX$bins_israd" | ccc recmax pcp $v.d
             else
               binsml $v $v.d input=ic.binsml.israd
             fi
@@ -193,7 +197,6 @@
                " >> ic.xsave
           fi
         done
-
 # ------------------------------------ sampled gs variables 
 
         vars="wgf wgl gt sno sicn sic snot gtt fare tg pblh tn lnsp"

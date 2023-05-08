@@ -124,6 +124,7 @@ $p97$p98$p99$p100" > .gsapl_input_card
     xmp="" # 3d MC on pressure levels
     vin="" # tracer vertical integrals
     xkn="" # lowest level concentrations (XKnn or XLnn)
+    xln=""
     xfn="" # lowest level fluxes
     vmn="" # integrated mass
     vhn="" # hybrid correction
@@ -293,12 +294,12 @@ ccc     select npakgg gstrac input=.select_input_card || true
         xkn="$xkn $xknn"
       else
         echo "Warning: **** $xknn is not found in the model gs file. ****"
-#                                      try XLnn if XKnn is not found
-        if [ -s $xlnn ] ; then
-          xkn="$xkn $xlnn"
-        else
-          echo "Warning: **** $xlnn is not found in the model gs file. ****"
-        fi
+      fi
+#                                      check for XLnn 
+      if [ -s $xlnn ] ; then
+        xln="$xln $xlnn"
+      else
+        echo "Warning: **** $xlnn is not found in the model gs file. ****"
       fi
 
 #  ----------------------------------- conservation stats (gcm15g+)
@@ -364,6 +365,9 @@ ccc     select npakgg gstrac input=.select_input_card || true
     nxkn=`echo $xkn | wc -w`
     echo "Found $nxkn XK diagnostics $xkn"
 
+    nxln=`echo $xln | wc -w`
+    echo "Found $nxln XL diagnostics $xln"
+
     nxfn=`echo $xfn | wc -w`
     echo "Found $nxfn XF diagnostics $xfn"
 
@@ -379,7 +383,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
     nvtn=`echo $vtn | wc -w`
     echo "Found $nvtn VT diagnostics $vtn"
 
-    slx="$vin $xkn $xfn $vmn $vhn $vfn $vtn"
+    slx="$vin $xkn $xln $xfn $vmn $vhn $vfn $vtn"
     nslx=`echo $slx | wc -w`
     echo "Overall, $nslx single-level diagnostics found."
 
