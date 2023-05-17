@@ -10,7 +10,7 @@
 #  ----------------------------------  AEROSOL RADIATIVE PROPERTIES
 #                                      AT BAND 1
 #
-varnames="ODBV EXB2 EXB3 EXBT ODB2 ODB3 ODBT OFB2 OFB3 OFBT ABB2 ABB3 ABBT"
+varnames="ODBV ODSV EXB2 EXB3 EXBT ODB2 ODB3 ODBT OFB2 OFB3 OFBT ABB2 ABB3 ABBT"
 
 ARVARS=$(fmtselname ${varnames})
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS" | ccc select npakgg ${varnames} || true
@@ -20,13 +20,12 @@ echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS" | ccc select npakg
 #
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME EXS1 EXS2 EXS3 EXS4
 SELECT     EXS5 EXST ODS1 ODS2 ODS3 ODS4 ODS5 ODST OFS1 OFS2 OFS3 OFS4 OFS5 OFST
-SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST ODSV" | ccc select npakgg EXS1 EXS2 EXS3 EXS4 \
+SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST" | ccc select npakgg EXS1 EXS2 EXS3 EXS4 \
                     EXS5 EXST ODS1 ODS2 \
                     ODS3 ODS4 ODS5 ODST \
                     OFS1 OFS2 OFS3 OFS4 \
                     OFS5 OFST ABS1 ABS2 \
-                    ABS3 ABS4 ABS5 ABST \
-                    ODSV
+                    ABS3 ABS4 ABS5 ABST
 #
 #  ----------------------------------- MASK OUT REGIONS WITH MISSING VALUES
 #
@@ -45,7 +44,7 @@ fmask ODST OMSK  input=.fmask_input_card
             OFS1 OFS2 OFS3 OFS4 \
             OFS5 OFST ABS1 ABS2 \
             ABS3 ABS4 ABS5 ABST \
-            ODSV AMSK OMSK"
+            AMSK OMSK"
       for ivar in ${varnames} ; do
         if [ -s $ivar ] ; then
           vars="$vars $ivar"
