@@ -1,0 +1,25 @@
+#comdeck agcm_cslm_nudging
+# js: files required for cslm nudging
+
+# access daily ref lswt if defined
+if [ -n "${cslmtreffile}" -a "${cslmtreffile}" != " " -a ! -s CSLMTREFFILE ] ; then
+  access CSLMTREFFILE  ${cslmtreffile}
+fi
+# access daily ice concentration ref if defined
+if [ -n "${cslmireffile}" -a "${cslmireffile}" != " " -a ! -s CSLMIREFFILE ] ; then
+  access CSLMIREFFILE  ${cslmireffile}
+fi
+# access daily amsk if defined
+if [ -n "${cslmamskfile}" -a "${cslmamskfile}" != " " -a ! -s CSLMAMSKFILE ] ; then
+  access CSLMAMSKFILE  ${cslmamskfile}
+fi
+# access cslm bias correction if defined
+if [ -n "${cslmsbcfile}" -a "${cslmsbcfile}" != " " -a ! -s CSLMSBCFILE ] ; then
+  access CSLMSBCFILE  ${cslmsbcfile}
+fi
+
+# access LAKEPARAM lake_param_arc-lake_ed_indices_gg_128x64
+if [ -n "${lakeparamfile}" -a "${lakeparamfile}" != " " -a ! -s LAKEPARAMFILE ] ; then
+  access LAKEPARAMFILE  ${lakeparamfile}
+fi
+
