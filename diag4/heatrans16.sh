@@ -237,6 +237,9 @@ C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
     rm fsga flga hfsa pcpa pcpna pcpra lata x1 x2 x3 x4 x5
     printglb abeg dummy
 
+  ### ryj001: skip following part for global 1x1 grid
+  if (( $nlon -eq 128 )) ; then
+
 #
 #  ------------------------------------ make sea-land masks
 #                                       land and ocean separately
@@ -361,7 +364,11 @@ ccg ggplot obs_begao
 # -----------------------------------    recomputed implied transport
 #                                        with unbiased beg.
 #                                        (unbalanced energy removed)
-    globavg zbego unbalanced.beg
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         1"|ccc globavl zbego unbalanced.beg
+    else
+      globavg zbego unbalanced.beg
+    fi
     echo "XYLIN        1.       -1.        0." | ccc xylin zbego unbalanced.beg corec.zbego
     echo "ZLATINT     GAU   NP" | ccc zlatint corec.zbego corec.zlbego
     echo "XLIN    2.5505E14" | ccc xlin corec.zlbego corec.iheatrans
@@ -452,6 +459,10 @@ ccg ggplot obs_begao
     xmplot curves input=ic.plts
     rm iheatrans.glob iheatrans.atl iheatrans.pac iheatrans.ind
     rm curves
+  else
+    ### plot globavl results for 1x1 grid
+    txtplot input=dummy
+  fi
 #
 tailfram=$(cat $(which tailfram.cdk) |sed '1,2d')
 echo "$tailfram" > Input_Cards
