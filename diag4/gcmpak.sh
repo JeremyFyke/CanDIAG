@@ -37,9 +37,25 @@ fi
 # get the agcm restart file so we can access necessary variables from
 #	the namelists the model used
 access AGCM_RS_BUNDLE ${uxxx}_${runid}_${year_last}_m${mon_last}_agcmrs
-nlat=$(get_namelist_var nlat AGCM_RS_BUNDLE/agcmrs_modl.dat   | awk '{printf "%5d",$1}')	# pad to 5 chars due to
-lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')	#	using input cards..
-echo nlat="$nlat" lonsl="$lonsl"
+nlat=$(get_namelist_var nlat AGCM_RS_BUNDLE/agcmrs_modl.dat   | awk '{printf "%5d",$1}')  # pad to 5 chars due to
+lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')  # using input cards..
+ilev=$(get_namelist_var  ilev AGCM_RS_BUNDLE/agcmrs_modl.dat)
+levs=$(get_namelist_var  levs AGCM_RS_BUNDLE/agcmrs_modl.dat)
+delt=$(get_namelist_var  delt AGCM_RS_BUNDLE/agcmrs_modl.dat)
+isgg=$(get_namelist_var  isgg AGCM_RS_BUNDLE/agcmrs_canam_settings)
+isbeg=$(get_namelist_var isbeg AGCM_RS_BUNDLE/agcmrs_canam_settings)
+israd=$(get_namelist_var israd AGCM_RS_BUNDLE/agcmrs_canam_settings)
+echo ' +PARM' > parm.txt
+echo "nlat=$(trim_whitespace ${nlat})   "  >> parm.txt
+echo "lonsl=$(trim_whitespace ${lonsl}) "  >> parm.txt
+echo "ilev=${ilev}   "  >> parm.txt
+echo "levs=${levs}   "  >> parm.txt
+echo "delt=${delt}   "  >> parm.txt
+echo "isgg=${isgg}   "  >> parm.txt
+echo "isbeg=${isbeg} "  >> parm.txt
+echo "israd=${israd} "  >> parm.txt
+txt2bin parm.txt PARM output=PARM_out
+rm -f PARM_out parm.txt
 
 # access tracers_info and convert to binary
 access TRINFO.txt ${uxxx}_${runid}_${year_last}_m${mon_last}_tracers_info
@@ -79,7 +95,7 @@ fi
 ${pakrs}${FLTEXTNSN} OUTINV inv
 
 # merge TRINFO, INV and PAR records
-joinup datadesc PAR TRIN inv
+joinup datadesc PARM TRIN inv
 
 ######################
 # join GCM tiles
