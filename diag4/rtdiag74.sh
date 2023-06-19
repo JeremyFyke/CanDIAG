@@ -18,6 +18,7 @@
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
+
 # ----------------------------------------------------------------------
 # Change into directory of RAM disk in order to avaoid i/o with 
 # the filing system and run the runtimdiagnostics in RAM
