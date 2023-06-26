@@ -95,3 +95,16 @@ fi
 if [[ $relax == on ]] ; then
   . agcm_nudging.cdk
 fi # $relax = on
+
+#  ----------------------------------- AGCM lake nudging
+
+echo "relax_lake = ${relax_lake}"
+echo "cslmtreffile = ${cslmtreffile}"
+echo "cslmireffile = ${cslmireffile}"
+echo "cslmamskfile = ${cslmamskfile}"
+echo "cslmsbcfile = ${cslmsbcfile}"
+echo "lakeparamfile = ${lakeparamfile}"
+
+if [[ ${relax_lake} == 1 || ${relax_lake} == 2  || ${lake_param} -gt 0 ]] ; then
+  . agcm_cslm_nudging.cdk
+fi

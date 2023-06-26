@@ -22,9 +22,8 @@
 
 .   ggfiles.cdk
 
-#  ---------------------------------- Select variables
-#                                     (the number of variables for one select call
-#                                      must not exceed 86)
+#  Select variables
+#  (the number of variables for one select call must not exceed 86)
 
     gsvars="GTT SNOT ANT FNT TNT RHNT BCNT REFT"
     GSVARS=`fmtselname $gsvars`
