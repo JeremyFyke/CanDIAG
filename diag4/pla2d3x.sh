@@ -17,7 +17,8 @@
 #   varl3d='SSLD RESS VESS DSLD REDS VEDS BCLD REBC VEBC OCLD REOC VEOC AMLD REAM
 #           VEAM BCIC EFFR EFFV CORN CORM RSN1 RSN2 RSN3 RSM1 RSM2 RSM3 PM25 PM10
 #           DM25 DM10'
-   varl3d='PM25 PM10 DM25 DM10'
+   varl3d='PM25 PM10 DM25 DM10 SSLD RESS VESS DSLD REDS VEDS BCLD REBC VEBC OCLD
+           REOC VEOC AMLD REAM VEAM BCIC ZCDN DEPB FR1 FR2'
    varl3dx=''
    varl2d=''
    varl2dx=''
@@ -132,7 +133,7 @@
         i2=`expr $i2 + 1`
       done
    done
-#   
+#
 # save results
 #
    for VL in $varl3d ; do
