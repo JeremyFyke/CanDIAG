@@ -6,16 +6,16 @@ set -x
 
 # Check necessary arguments/environment
 #---------------------------------------
-is_defined $DATAPATH_DB
-is_defined $job_start_year
-is_defined $lndcvrmod
-is_defined $lndcvr
-is_defined $gem_input_dir
-is_on_path access
-is_on_path r.diag
-is_on_path r.date
-is_on_path r.fstliste
-is_on_path editfst
+is_defined $DATAPATH_DB     || { >&2 echo "DATAPATH_DB must be defined!"; exit 1; }
+is_defined $job_start_year  || { >&2 echo "job_start_year must be defined!"; exit 1; }
+is_defined $lndcvrmod       || { >&2 echo "lndcvrmod must be defined!"; exit 1; }
+is_defined $lndcvr          || { >&2 echo "lndcvr must be defined!"; exit 1; }
+is_defined $gem_input_dir   || { >&2 echo "gem_input_dir must be defined!"; exit 1; }
+is_on_path access           || { >&2 echo "access must be on your PATH!"; exit 1; }
+is_on_path r.diag           || { >&2 echo "r.diag must be on your PATH!"; exit 1; }
+is_on_path r.date           || { >&2 echo "r.date must be on your PATH!"; exit 1; }
+is_on_path r.fstliste       || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
+is_on_path editfst          || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 
 # Get the land cover file
 #-------------------------
