@@ -8,12 +8,10 @@
 # Restart files
 #   TODO: there is a notable amount of repeated code in here.. we can probably take a functional
 #           approach to clean this up
-#   TODO: do we really need to have the ability to choose a different archive project for EACH filetype?
-#           we can probably get by with just one switch
 if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
-    if [[ $job_start_date == $run_start_date ]] ; then
+    if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
         #--------------------------
         # archive initial restarts 
         #--------------------------
@@ -210,4 +208,27 @@ if (( with_dump_nc == 1 )); then
 
     # archive the files but maintain part of the file structure within the archive (achieved via '-s')
     archive-files -s ${netcdf_dir}/ -a $archive_name -p $archive_project $files2archive
+fi
+
+#~~~~~~~~~~~~~~
+# Config Files
+#~~~~~~~~~~~~~~
+if (( with_dump_config == 1 )) && [[ "$job_stop_date" == "$run_stop_date" ]]; then
+    # if we're tracking code version, update the config repo first
+    if (( CODE_CHECKS == 1 )); then
+        (( PRODUCTION == 1 )) &&  flgs="" || flgs="-d"
+        strict_check $flgs $runid archivecfgfiles_${job_start_date}_${job_stop_date}
+    fi
+
+    file_prefix=cfg
+    config_dir=${WRK_DIR}/config
+    date_string=$(printf "%04d%02d_%04d%02d" $run_start_year $run_start_month $run_stop_year $run_stop_month)
+    time_stamp=$(date -u +%Y%j%H%M)
+    archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
+    if [[ $canesm_dump_cfg_short_term == "on" ]]; then
+        archive_project="crd_short_term"
+    else
+        archive_project="crd_cccma"
+    fi
+    archive-files -n -a $archive_name -p $archive_project $config_dir
 fi

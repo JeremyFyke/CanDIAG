@@ -7,7 +7,7 @@ source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
 if (( CODE_CHECKS == 1 )); then
     event_year=$(echo $year | awk '{printf "%04d",$1}')
     event_mon=$(echo $mon | awk '{printf "%02d",$1}')
-    (( production == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+    (( PRODUCTION == 1 )) && flgs="" || flgs="-d"   # use 'development' mode if production is off
     strict_check $flgs $runid model-run-${event_year}m${event_mon}
 fi
 
@@ -23,12 +23,27 @@ fi
 #  ----------------------------------- Setup to run in parallel mode.
 source gcm_parallel_setup.sh
 
-#  ----------------------------------- Determine initial chunk dates
-#   these should only be different from job_* date values if internal looping is used
+#  ----------------------------------- Determine initial chunk dates and if we're using internal chunking
+#                                       Noting that _if_ job_stop_date is before the calculated chunk_stop_date
+#                                       then it is assumed the model is to shut down earlier 
+months_run=${months_run:-1}
+months_sofar=$months_run
 chunk_start_year=$(strip_leading_zeros $year)
 chunk_start_month=$(strip_leading_zeros $mon)
 chunk_start_date=$( printf "%04d-%02d-%02d" $chunk_start_year $chunk_start_month 1 )
 chunk_stop_date=$( calc_chunk_stop_date $chunk_start_date $months_run )
+
+if date_precedes $job_stop_date $chunk_stop_date; then
+    # TODO: this is pretty hacky.. we should refactor this script to allow for this is
+    #           a clearer manner
+    #
+    # override the stop date to shut the model down early (for short integration tests)
+    chunk_stop_date=$job_stop_date
+    number_of_internal_chunks=1
+else
+    # following the chunking behaviour defined by months/months_run
+    number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
+fi
 
 # get chunk stop year/month in integer values (no leading zeros)
 chunk_stop_date_array=( ${chunk_stop_date//-/ } )
@@ -49,11 +64,7 @@ input_rs_date_string=$( printf "%04d_m%02d" $input_rs_year $input_rs_mon )
 #  ----------------------------------- Get/Setup AGCM inputs
 source agcm_prelude
 
-#  ----------------------------------- Loop over month chunks (within the job)
-months_run=${months_run:-1}
-number_of_internal_chunks=$(( ( months - 1 )/months_run + 1 ))
-months_sofar=$months_run
-
+#  ----------------------------------- Loop over internal chunks, if needed
 for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   if (( chunk_counter == 1 )); then
     final_internal_chunk=1
@@ -95,28 +106,62 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                          namelist_file=namelist
   fi
 
-  #  ------------------------------- Run the model.
-  # first create output files for each process
-  if [[ -n "$oe_file_list" ]]; then
-    touch $oe_file_list
-    chmod a+r $oe_file_list
-  fi
-  cat prunsc
-  ./prunsc && model_status=$? || model_status=$?
-  echo model_status=$model_status
-
-  #  ------------------------------- print output
-  #
-  for oe_file in $oe_file_list ; do
-    cat $oe_file | sed -e "s/^/$oe_file - /"
+  #  ------------------------------- Initialize rank specific stdout/stderr files with appropriate read
+  #                                   permissions to allow others to inspect stdout/stderr files
+  total_mpi_tasks=$(( nnode_a + nnode_c + nnode_o )) # nnode_o will be ignored for AMIP runs
+  for i in $(seq 1 $total_mpi_tasks); do
+      rank=$((i - 1))
+      touch ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
+      chmod +r ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX}
   done
-  if [[ $debug != on ]] ; then
-    rm $oe_file_list
+
+  #  ------------------------------- Run the model.
+  cat prunsc
+  launch_message="\n\nModel launching!\n"
+  launch_message+=" \tTo see model stdout/stderr as it progresses, go to work dir at\n"
+  launch_message+=" \t\t$(pwd)\n"
+  launch_message+=" \tand see the ${RANK_OUTPUT_PRFX}.\$RANK.${RANK_OUTPUT_SFX} files\n"
+  launch_message+=" \tAGCM ranks = $agcm_rank_range\n"
+  launch_message+=" \tCPL  ranks = $cpl_rank_range\n"
+  if [[ $use_nemo == on ]]; then
+    launch_message+="\tOCN  ranks = $ocn_rank_range\n"
+  fi
+  printf "$launch_message\n\n"
+  ./prunsc && model_status=$? || model_status=$?
+  printf "Model run completed!\n\t model_status=$model_status\n"
+
+  #  ------------------------------- Concatenate the stdout/stderr file by component
+  components="agcm ocn cpl"
+  for component in $components; do
+        range_var=${component}_rank_range
+        # range_var should be populated for all used components
+        if is_defined ${!range_var}; then
+            # concatenate each rank specific file together
+            component_output_file=${model_rs}${component}_stdout_stderr
+            touch $component_output_file
+            for rank in $(seq ${!range_var//:/ }); do
+                echo "========== ${component} mpi rank ${rank} =============" >> $component_output_file
+                rank_id=$(printf "mpi rank %4s:" $rank)
+                sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
+            done
+
+            # save for diagnostic/debuggin purposes
+            save ${component_output_file} ${component_output_file}
+        fi
+  done
+
+  #  ------------------------------- If it exists, save the ocean output file
+  produced_ocean_output_file=ocean.output
+  saved_ocean_output_file=${model_rs}ocean_output
+  if exists $produced_ocean_output_file; then
+    save $produced_ocean_output_file $saved_ocean_output_file
   fi
 
-  #  ------------------------------- Exit if model is aborted.
+  #  ------------------------------- Exit if model is aborted
   if (( model_status != 0 )) ; then
-    bail "Model exited with non-zero exit status!"
+    bail_message="The model existed with a non-zero exit status!"
+    bail_message+=" See saved ${model_rs}*_stdout_stderr files or rank specific files at $(pwd)!"
+    bail "$bail_message"
   fi
 
   #  ----------------------------------- CanAM postlude

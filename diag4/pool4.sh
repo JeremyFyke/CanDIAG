@@ -92,10 +92,10 @@
           remnd=`expr $n % 14` || true
 #                                      select DATA DESCRIPTION records from gg1
           if [ $n -eq 1 ] ; then
-	    rm modinfo
+            rm -f modinfo
             xfind gg$n modinfo input=.modinfo_input_card || true
             if [ -s modinfo ] ; then
-              rm empty
+              rm -f empty
               xsave empty modinfo xmodinfo input=.modinfo_input_card
             else
               echo " *** WARNING in pool4.dk:"
@@ -104,7 +104,7 @@
           fi
 #                                      strip off DATA DESCRIPTION records from gg?
           xdelet gg$n .gg$n input=.modinfo_input_card
-          rm gg$n .gg${n}_Link ; mv .gg$n gg$n
+          rm -f gg$n .gg${n}_Link ; mv .gg$n gg$n
           if [ $remnd -eq 0 -o $n -eq $join ] ; then
             echo "$pool_input_card" >> .pool_input_card
             pool_input_card="          "
@@ -123,7 +123,7 @@
           fi
 #                                      build input cards for xfind and xsave
           args=""
-          rm .xfind_input_card .xsave_input_card
+          rm -f .xfind_input_card .xsave_input_card
           n=1
           while [ $n -le $nvar ] ; do
             var=`echo $poolsubset|cut -f$n -d';'|sed -e's/^ *//g' -e's/ *$//g'`
@@ -138,12 +138,12 @@
           done
 #                                      select and save requested variables
           pool_files1=""
-          rm dummy
+          rm -f dummy
           for f in $pool_files ; do
-            rm $args
+            rm -f $args
             xfind $f    $args     input=.xfind_input_card
             xsave dummy $args .$f input=.xsave_input_card
-            rm $args
+            rm -f $args
             pool_files1="$pool_files1 .$f"
           done
           pool_files=$pool_files1
@@ -155,12 +155,12 @@
 #                                      covm = output with monthly (co)variances
         cat .pool_input_card
         pool tavg stdv covd covm $pool_files input=.pool_input_card
-	release $pool_files
-        rm *ANO_POOL fort.*
+        release $pool_files
+        rm -f *ANO_POOL fort.*
 
 #   ---------------------------------- save the results
         joinup newgp xmodinfo tavg stdv covd covm
         save   newgp ${flabel}$sfx
-	release newgp xmodinfo tavg stdv covd covm
+        release newgp xmodinfo tavg stdv covd covm
 
       done # sfx

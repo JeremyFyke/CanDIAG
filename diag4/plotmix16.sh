@@ -77,12 +77,14 @@ echo "         FLABEL    = $flabel   ">> Input_Cards
 echo "         OBSFILE   = $obsfile  ">> Input_Cards
 echo "         OBSDAY    = $obsday   ">> Input_Cards
 
-    libncar plunit=$plunit
+#    libncar plunit=$plunit
 .   plotid.cdk
 rm Input_Cards
 #
 #   Access model files (gp & xp)
 #
+    release gp xp era gpcp cmap ceres ceresm cerescld warrencld isccp uwisc uwiscm ssmi ssmim snow
+
     access gp ${flabel}gp
     if [ "$stat2nd" != "off" ] ; then
     access xp ${flabel}xp
@@ -105,7 +107,7 @@ rm Input_Cards
     access snow      $obssnow        # SNOW mass
 
 #   ---------------------------------- print out datasets.
-    rm dummy
+    rm -f dummy
     echo "DATATSETS"              >> dummy
     echo "MODEL=$flabel"          >> dummy
     echo "REANAL=$erafile"        >> dummy
@@ -196,6 +198,7 @@ XFIND       1 LH' | ccc xfind era subset
     echo "  FPOW.          -1." |ccc fpow zmil izmil
     globavg mo gmo
     globavg mil gmil
+    rm zmil mil ml mi
     rm sicn data_description
 #
 #   ---------------------------------- pmsl.
@@ -284,7 +287,7 @@ ccg ggplot tcmap
     echo "$run $days MODEL,ERA(R) SCREEN TEMP.                                           " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts input=ic.plts
-    rm tst ztst tost ztost plts
+    rm ztst ztost plts
 #
 #   ---------------------------------- skin temperature.
 
@@ -304,7 +307,7 @@ ccg ggplot tcmap
     echo "$run $days MODEL,ERA(R) SKIN TEMP.                                             " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts input=ic.plts
-    rm tgt ztgt togt ztogt plts
+    rm ztgt ztogt plts
 #
 #   ---------------------------------- snow mass
 
@@ -529,13 +532,13 @@ XFIND         LW cloud-radiative effect at TOA  (W/m2)' | ccc xfind ceresm ocfst
     echo "$run $days MODEL,OBS(R) SW CLD FORCING (TOP)[W/M2]                             " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts input=ic.plts
-    rm mfcst ofcst ofcstm zmfcst zofcst plts
+    rm ocfstm zmcfst zocfst plts
 
     echo "FMSKPLT           -1 NEXT   GT     0.5E0                   1" |ccc fmskplt mcfst mcfstx masks
     echo "FMSKPLT           -1 NEXT   GT     0.5E0                   1" |ccc fmskplt ocfst ocfstx masks
     printglb mcfstx dummy
     printglb ocfstx dummy
-    rm mcfstx ocfstx masks
+    rm mcfst ocfst mcfstx ocfstx masks
 #
 #					 long  wave cloud forcing at the top
 #
@@ -548,13 +551,13 @@ XFIND         LW cloud-radiative effect at TOA  (W/m2)' | ccc xfind ceresm ocfst
     echo "$run $days MODEL,OBS(R) LW CLD FORCING (TOP)[W/M2]                             " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts input=ic.plts
-    rm mfclt ofclt ofcltm zmfclt zofclt plts
+    rm ocfltm zmcflt zocflt plts
 
     echo "FMSKPLT           -1 NEXT   GT     0.5E0                   1" |ccc fmskplt mcflt mcfltx maskl
     echo "FMSKPLT           -1 NEXT   GT     0.5E0                   1" |ccc fmskplt ocflt ocfltx maskl
     printglb mcfltx dummy
     printglb ocfltx dummy
-    rm mcfltx ocfltx
+    rm mcflt ocflt mcfltx ocfltx
 #                                      output global average
     txtplot input=dummy
     rm dummy
@@ -835,6 +838,8 @@ ccg ggplot bego
     echo "$run $days MODEL,OBS(R) NET HEAT FLUX [W/M2]                                   " >>ic.plts
     echo "              2   99  100                                                      " >>ic.plts
     xmplot zplts input=ic.plts
+    rm zmbeg zmbego mo mbeg mbego bego
+    rm xhfl xhfs xhfsl xbalg xflg xfsg
     rm begox zplts hf lf balg zflux zfluxo zfluxl
 #
 #    ---------------------------------- various means.
@@ -937,5 +942,3 @@ echo "$tailfram" > Input_Cards
 .   plot.cdk
 
 rm Input_Cards
-#end_of_script
-#

@@ -1,8 +1,9 @@
 #!/bin/sh
 # Improve code for better handling of model year 001,002,... format.
 #                  spltdiag            sk,dy - Jul 02/2013 - sk
-#                                      Change format of time series from YYYY to YYYYMM
-#   ---------------------------------- Split superlabeled files into time series
+# Change format of time series from YYYY to YYYYMM
+#
+# ---- Split superlabeled files into time series
 #
 # Input diagnostic files are defined as
 #
@@ -16,8 +17,8 @@
 #
 # By default, time series for all variables in diagnostic files are constructed.
 #
-# If only a subset of variables is needed, the list of variables can be specified by 
-# defining a variable $spltdiag_vars as follows:
+# If only a subset of variables is needed, the list of variables can be
+# specified by defining a variable $spltdiag_vars as follows:
 #
 # spltdiag_vars="
 #             ST
@@ -31,7 +32,7 @@
 #
 # The variable names are equal to the superlabels in the diagnostic files and start at column 15.
 #
-#                                     make sure that all necessary parameters are defined
+# make sure that all necessary parameters are defined
     if [ -z "$runid" ] ; then
       echo " *** Error in spltdiag.dk: Model runid is undefined. ***"
       echo " *** Error in spltdiag.dk: Model runid is undefined. ***" >> haltit
@@ -76,23 +77,23 @@
       echo " *** Error in spltdiag.dk: time_stop_month is undefined. ***" >> haltit
       exit 1
     fi
-#                                     set default year_offset if not defined
+#   set default year_offset if not defined
     if [ -z "$year_offset" ] ; then
       year_offset=0
     fi
     time_start_year_off=`expr $time_start_year + $year_offset | $AWK '{printf "%04d",$1}'` # at least 3 digits
     time_stop_year_off=`expr $time_stop_year + $year_offset | $AWK '{printf "%04d",$1}'` # at least 3 digits
-#                                     set spltdiag_keep_last_month=on if not defined
+#   set spltdiag_keep_last_month=on if not defined
     if [ -z "$spltdiag_keep_last_month" ] ; then
       spltdiag_keep_last_month=on
     fi
     
-#                                     diagnostic file type loop
+#   diagnostic file type loop
     for sfx in ${diag_suffix_list} ; do
       [[ -e input_file_list ]]          && rm input_file_list
       [[ -e input_file_list_delete ]]   && rm input_file_list_delete
 
-#                                     year/month loop
+#     year/month loop
       yr=$time_start_year
       while [ $yr -le $time_stop_year ] ; do
         yr=`echo $yr | awk '{printf "%04d", $1}'`
@@ -114,12 +115,13 @@
           access  $yr$mon ${diag_uxxx}_${runid}_${yr}_m${mon}_${sfx}
           sfx1=`echo "$sfx" | cut -c1`
           sfx2=`echo "$sfx" | cut -c2`
-#                                     assume that sfx starting with 'd' are for daily data
+
+#         assume that sfx starting with 'd' are for daily data
           if [ "$daily" = "on" -o "$sfx1" = "d" -o "$sfx2" = "h" -o "$sfx" = "site" ] ; then
-#                                     time steps of daily files are unchanged
+#           time steps of daily files are unchanged
             echo "$yr$mon -1"      >> input_file_list
           else
-#                                     time steps of monthly files are $yr$mon
+#           time steps of monthly files are $yr$mon
             echo "$yr$mon $yr_off$mon" >> input_file_list
           fi
           echo "$yr$mon" >> input_file_list_delete
@@ -127,7 +129,8 @@
         done # mon
         yr=`expr $yr + 1`
       done # yr
-#                                     split input superlabeled files into time series
+
+#     split input superlabeled files into time series
       varskip="    1" # skip all (co)variances X"Y" etc.
       tsnpack=${tsnpack:-"    2"} # repack (default at 2:1)
       if [ "$superlabels" = "off" -o "$superlabels" = "no" ] ; then
@@ -140,7 +143,8 @@
         lname=${lname:-"    0"} # use superlabel in time series file names
         lslab=${lslab:-"    0"} # don't add superlabel
       fi
-#                                     check if spltdiag_vars with variable list is defined
+
+#     check if spltdiag_vars with variable list is defined
       if [ -z "$spltdiag_vars" ] ; then
         nvars="    0"
         spltdiag_vars=""
@@ -157,7 +161,7 @@
       echo "          $varskip$lname$lslab$tsnpack$nvars$linfo
 $spltdiag_vars" | ccc spltslb input_file_list output_var_list
       cat  output_var_list
-#                                     use yyyymm format
+#     use yyyymm format
       time_start_month=`echo $time_start_month | awk '{printf "%02d", $1}'`
       time_stop_month=`echo $time_stop_month | awk '{printf "%02d", $1}'`
       rm -f output_file_list
@@ -166,16 +170,16 @@ $spltdiag_vars" | ccc spltslb input_file_list output_var_list
 	save "$var" "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_${var}"
 	release "$var"
       done # var
-#                                     add *_file_list to output_file_list
+#     add *_file_list to output_file_list
       echo "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_file_list" | tr 'A-Z' 'a-z' >> output_file_list
       save output_file_list "${mts_uxxx}_${runid}_${time_start_year_off}${time_start_month}_${time_stop_year_off}${time_stop_month}_${sfx}_file_list"
       release input_file_list output_var_list
 
-#                                     delete diagnostic files, if requested
+#     delete diagnostic files, if requested
       if [ "$delete_diag_files" = "on" ] ; then
         for f in `cat input_file_list_delete` ; do
 	  if [ "$spltdiag_keep_last_month" = "on" -a "$f" = ${time_stop_year}${time_stop_month} ] ; then
-#                                     keep last month but delete last month for the previous period
+#           keep last month but delete last month for the previous period
 	    yr=`echo $time_start_year | awk '{printf "%04d", $1-1}'`
 	    mon=`echo $time_stop_month | awk '{printf "%02d", $1}'`
 	    release $yr$mon

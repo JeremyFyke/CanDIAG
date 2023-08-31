@@ -32,7 +32,14 @@ SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST ODSV" | ccc select npakgg EXS1 EXS2 EXS
                     OFS5 OFST ABS1 ABS2 \
                     ABS3 ABS4 ABS5 ABST \
                     ODSV
+##
+#  -------------------DUST AND TOTAL OPTICAL DEPTH
+#                     IN DAYLIGHT AND UNDER CLEAR-SKY CONDITIONS
 #
+vars1="ODM3 ODMT ODMK"
+VARS1=$(fmtselname $vars1)
+echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$VARS1" | ccc select npakgg $vars1 || true
+
 #  ----------------------------------- MASK OUT REGIONS WITH MISSING VALUES
 #
 #
@@ -44,21 +51,24 @@ fmask ODST OMSK  input=.fmask_input_card
 #
 #  ----------------------------------  SAVE SELECTED FIELDS
 #
-      statsav EXB1 EXB2 EXB3 EXB4 \
-              EXB5 EXBT ODB1 ODB2 \
-              ODB3 ODB4 ODB5 ODBT \
-              OFB1 OFB2 OFB3 OFB4 \
-              OFB5 OFBT ABB1 ABB2 \
-              ABB3 ABB4 ABB5 ABBT \
-              ODBV \
-              EXS1 EXS2 EXS3 EXS4 \
-              EXS5 EXST ODS1 ODS2 \
-              ODS3 ODS4 ODS5 ODST \
-              OFS1 OFS2 OFS3 OFS4 \
-              OFS5 OFST ABS1 ABS2 \
-              ABS3 ABS4 ABS5 ABST \
-              ODSV AMSK OMSK \
-              new_gp new_xp $stat2nd
+      vars="EXB1 EXB2 EXB3 EXB4 \
+            EXB5 EXBT ODB1 ODB2 \
+            ODB3 ODB4 ODB5 ODBT \
+            OFB1 OFB2 OFB3 OFB4 \
+            OFB5 OFBT ABB1 ABB2 \
+            ABB3 ABB4 ABB5 ABBT \
+            ODBV \
+            EXS1 EXS2 EXS3 EXS4 \
+            EXS5 EXST ODS1 ODS2 \
+            ODS3 ODS4 ODS5 ODST \
+            OFS1 OFS2 OFS3 OFS4 \
+            OFS5 OFST ABS1 ABS2 \
+            ABS3 ABS4 ABS5 ABST \
+            ODSV AMSK OMSK"
+      if [ -s ODMT ] ; then
+        vars="$vars ODM3 ODMT ODMK"
+      fi
+      statsav $vars new_gp new_xp $stat2nd
 
 #   ---------------------------------- save results.
       release oldgp

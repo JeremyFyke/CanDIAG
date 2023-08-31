@@ -100,10 +100,11 @@ echo "         MODEL1    = $model1   ">> Input_Cards
 echo "         MODEL2    = $model2   ">> Input_Cards
 echo "         OBSFILE   = $obsfile  ">> Input_Cards
 
-    libncar plunit=$plunit
+#    libncar plunit=$plunit
 .   plotid.cdk
 rm Input_Cards
 
+    release filex filey gpcp cmap ceres ceresm cerescld uwisc uwiscm snow
 #
 #   ----------------------------------- access the data.
 #
@@ -178,7 +179,7 @@ eor
     fi
 
 #   ---------------------------------- print out datasets.
-    rm dummy
+    rm -f dummy
     echo "DATASETS"               >> dummy
     echo "MODEL1=$model1"         >> dummy
     echo "MODEL2=$model2"         >> dummy
@@ -244,11 +245,15 @@ ccg ggplot dif
     fi
     FLO=$(printf "%10.1f" -50.) ; HI=$(printf "%10.1f" 50.)
     FINC=$(printf "%11.1f" 2.0)
+    echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
+    echo "                -10.       -6.       -2.        2.        6.       10.      100." >>ic.gplotf0
     title="PRECIP ANOMALY [MM/DAY]"
 ccg ggplot  dif
     ICH2=$(printf "%10.1f" 100.)
     FLO=$(printf "%10.1f" -225.) ; HI=$(printf "%10.1f" 225.)
     FINC=$(printf "%11.1f" 50.0)
+    echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
+    echo "               -125.      -75.      -25.       25.       75.      125.    99999." >>ic.gplotf0
     title="PCP REL. ANOM. [%]"
 ccg ggplot rdif
 
@@ -548,31 +553,31 @@ ccg ggplot dif
     title="SKIN TEMP. ANOMALY [K]" ; name="  GT"
 ccg ggplot dif
     rm y x dif
-#                                       sea ice concentration SICN
-    echo "XFIND.        SICN" |ccc xfind filey y
-    echo "XFIND.        ICE " |ccc xfind filex x
-    if [ "$obsdat" = "on" ] ; then
-      echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" |ccc fmskplt x x0
-      sub y x0 dif0
-      echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38                   1" |ccc fmskplt dif0 dif x
-    else
-      sub y x dif
-    fi
-    idx=$(printf "%2d" 0)
-    if [ "$colourplots" != "on" ] ; then
-       ILVL=$(printf "%4d" -1) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
-    else
-       ILVL=$(printf "%4d" -13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
-    fi
-    FLO=$(printf "%10.1f" -1.0) ;  HI=$(printf "%10.1f" 1.0)
-    FINC=$(printf "%11.1f" 0.1)
-    title="SICN ANOMALY" ; name=" ICE"
-    echo "              9  187  184  181  180  140  150  151                              " >ic.gplotf0
-    echo "                 154  157                                                       " >>ic.gplotf0
-    echo "                -0.5      -0.3      -0.2      -0.1       0.1       0.2       0.3" >>ic.gplotf0
-    echo "                 0.5                                                            " >>ic.gplotf0
-ccg ggplot dif
-    rm y x dif
+##                                       sea ice concentration SICN
+#    echo "XFIND.        SICN" |ccc xfind filey y
+#    echo "XFIND.        ICE " |ccc xfind filex x
+#    if [ "$obsdat" = "on" ] ; then
+#      echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" |ccc fmskplt x x0
+#      sub y x0 dif0
+#      echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38                   1" |ccc fmskplt dif0 dif x
+#    else
+#      sub y x dif
+#    fi
+#    idx=$(printf "%2d" 0)
+#    if [ "$colourplots" != "on" ] ; then
+#       ILVL=$(printf "%4d" -1) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
+#    else
+#       ILVL=$(printf "%4d" -13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
+#    fi
+#    FLO=$(printf "%10.1f" -1.0) ;  HI=$(printf "%10.1f" 1.0)
+#    FINC=$(printf "%11.1f" 0.1)
+#    title="SICN ANOMALY" ; name=" ICE"
+#    echo "              9  187  184  181  180  140  150  151                              " >ic.gplotf0
+#    echo "                 154  157                                                       " #>>ic.gplotf0
+#    echo "                -0.5      -0.3      -0.2      -0.1       0.1       0.2       0.3" #>>ic.gplotf0
+#    echo "                 0.5                                                            " #>>ic.gplotf0
+#ccg ggplot dif
+#    rm y x dif
 #                                       precipitable water
 #
     echo "XFIND         PWAT" |ccc xfind filey y
@@ -593,7 +598,7 @@ ccg ggplot dif
     echo "XMPLOT             0 NEXT    1       -6.        5.    1    1                   " >ic.plts
     echo "$run $days PRECIP WAT                                                          " >>ic.plts
     xmplot zdif input=ic.plts
-    rm y pwdat x dif zdif
+    rm y x dif zdif
 #                                       liquid water path
 #
     echo "XFIND.        CLWT" |ccc xfind filey yy
@@ -666,7 +671,7 @@ XFIND.        V" |ccc xfind filey uy vy
     zondev vx zvx vxs
     zondev vy zvy vys
 #
-    rm zux zuy zux zuy zvx zvy zvx zvy
+    rm zux zuy zvx zvy
 #
     square uxs uxs2
     square uys uys2
@@ -691,7 +696,7 @@ XFIND.        V" |ccc xfind filey uy vy
     sub vsuys vsuxs dvs
 
     rzonavg dvs beta seutran
-    rm uxs uys vsuxs vsuys dvs bdvs
+    rm uxs uys vsuxs vsuys dvs
 #
     sub uy ux udif
     rzonavg udif beta zudif
@@ -723,6 +728,7 @@ XFIND.        V" |ccc xfind filey uy vy
 #
     sub vsys vsxs dvs
     rzonavg dvs beta setran
+    rm vsys vsxs vys vxs sdys
 #
     sub y x dif
     rzonavg dif beta zdif
@@ -734,9 +740,9 @@ XFIND.        V" |ccc xfind filey uy vy
 #
     echo "SELECT.                 0 999999999    1 LEVS  850  850 NAME  ALL " |ccc select beta beta850
     mlt tdiff beta850 tdif850
-ccc ggstat tdiff
-ccc ggstat beta850
-ccc ggstat tdif850
+    ggstat tdiff
+    ggstat beta850
+    ggstat tdif850
 
     idx=$(printf "%2d" 0)
     if [ "$colourplots" != "on" ] ; then
@@ -773,7 +779,7 @@ ccg ggplot tdif200
       title="ANOMALY (V*T*)R [M*K/S]"
       echo "                 -6.       -4.       -2.        2.        4.        6.      100." >ic.zplotf0
       ccz zxplot setran
-      rm x y zdif sesd setran
+      rm zdif sesd setran
       if [ "$stat2nd" != "off" ] ; then
 # ------------------------------------- t't'
 
@@ -813,7 +819,6 @@ ccg ggplot tdif200
       rm y x dif zdif
       fi
     fi
-    rm x y zdif sesd setran
 #
 #                                       zonal velocity.
 #
@@ -850,7 +855,7 @@ ccg ggplot tdif200
 #
       sub sdy sdx dif
       rzonavg dif beta zdif
-      rm sdx sdy
+      rm sdx sdy seusd seutran
 
       SCAL=$(printf "%10.2f" 1.E0) ; FLO=$(printf "%10.2f" -1.E2) ; HI=$(printf "%10.2f" 1.E2)
       FINC=$(printf "%10.2f" 0.25) ; ikax=$(printf "%5d" $kax)
@@ -962,8 +967,9 @@ ccg ggplot tdif200
 #                                       (mean fields).
 #
 #                                       model run.
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u200y v200y vor200 div200
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u850y v850y vor850 div850
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200y v200y vor200 div200
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u850y v850y vor850 div850
+
     splinv div200 nchi200
     splinv div850 nchi850
     rm u200y v200y u850y v850y vor200 div200 vor850 div850
@@ -974,8 +980,8 @@ ccg ggplot tdif200
     rm nchi200 nchi850 schi200 schi850
 #
 #                                       control run.
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u200x v200x vor200 div200
-    echo "GWTQD  $lrt$lmt$typ" |ccc gwtqd u850x v850x vor850 div850
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200x v200x vor200 div200
+    echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u850x v850x vor850 div850
     splinv div200 nchi200
     splinv div850 nchi850
     rm u200x v200x u850x v850x vor200 div200 vor850 div850
@@ -1058,5 +1064,3 @@ echo "$tailfram" > Input_Cards
 .   plot.cdk
 
 rm Input_Cards
-#end_of_script
-#

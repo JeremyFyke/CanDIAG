@@ -21,6 +21,12 @@
 source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # ----------------------------------------------------------------------
+# Change into directory of RAM disk in order to avaoid i/o with 
+# the filing system and run the runtimdiagnostics in RAM
+if [ -z ${CCC_TMPFSDIR} ] ; then
+   cd ${CCC_TMPFSDIR}
+fi
+
 #                                      runtime diagnostic deck version
     version="74"
 
@@ -82,20 +88,18 @@ bail(){
     #	the namelists the model used
     rs_bundle=${uxxx}_${runid}_$(printf "%04d_m%02d" $job_stop_year $job_stop_month)_agcmrs
     access AGCM_RS_BUNDLE $rs_bundle
-    ntrac=$(get_namelist_var    ntrac AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
-    nlat=$(get_namelist_var     nlat AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    lonsl=$(get_namelist_var    lonsl AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
-    ilev=$(get_namelist_var     ilev AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    levs=$(get_namelist_var     levs AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    delt=$(get_namelist_var     delt AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    isgg=$(get_namelist_var     isgg AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    isbeg=$(get_namelist_var    isbeg AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
-    israd=$(get_namelist_var    israd AGCM_RS_BUNDLE/modl.dat | awk '{printf "%5d",$1}')
-    ntld=$(get_namelist_var     ntld AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    ntlk=$(get_namelist_var     ntlk AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
-    ntwt=$(get_namelist_var     ntwt AGCM_RS_BUNDLE/modl.dat  | awk '{printf "%5d",$1}')
+    nlat=$(get_namelist_var  nlat AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
+    lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')
+    ilev=$(get_namelist_var  ilev AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
+    levs=$(get_namelist_var  levs AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
+    delt=$(get_namelist_var  delt AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
+    isgg=$(get_namelist_var  isgg AGCM_RS_BUNDLE/agcmrs_canam_settings  | awk '{printf "%5d",$1}')
+    isbeg=$(get_namelist_var isbeg AGCM_RS_BUNDLE/agcmrs_canam_settings | awk '{printf "%5d",$1}')
+    israd=$(get_namelist_var israd AGCM_RS_BUNDLE/agcmrs_canam_settings | awk '{printf "%5d",$1}')
+    ntld=$(get_namelist_var  ntld AGCM_RS_BUNDLE/agcmrs_canam_settings  | awk '{printf "%5d",$1}')
+    ntlk=$(get_namelist_var  ntlk AGCM_RS_BUNDLE/agcmrs_canam_settings  | awk '{printf "%5d",$1}')
+    ntwt=$(get_namelist_var  ntwt AGCM_RS_BUNDLE/agcmrs_canam_settings  | awk '{printf "%5d",$1}')
 
-    [ -z "$ntrac" ] && ntrac=0
     [ -z "$nlat"  ] && bail "nlat is not defined in parm.txt"
     [ -z "$lonsl" ] && bail "lonsl is not defined in parm.txt"
     [ -z "$ilev" ] && bail "ilev is not defined in parm.txt"
