@@ -79,32 +79,47 @@ function monthly_convert {
   fi
   source TRACERS_INFO
 
-  # Obtain and process each model output file within the month
-  #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  # First figure out what file suffixes we need
+  # Figure out what file suffixes we need
   if [[ $output_step_method == "hourly" ]]; then
+      is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
       file_suffix_end=""
       if (( mnt > 0 )) ; then
-         prev_mnt=$(( mnt - 1 ))
-         file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
-         file_out_stop=$(expr ${nmd[$mnt]} * 24)
+        prev_mnt=$(( mnt - 1 ))
+        file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
+        file_out_stop=$(expr ${nmd[$mnt]} * 24)
       else
-         #special case, only for the initial hour to obtain grid description fields
-         file_out_start=${outfreq}
-         file_out_stop=${file_out_start}
+        # special case, only for the initial hour to obtain grid description fields
+        file_out_start=${outfreq}
+        file_out_stop=${file_out_start}
       fi
+      sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
+  elif [[ $output_step_method == "daily" ]]; then
+    file_suffix_end="d"
+    if (( mnt > 0 )); then
+        prev_mnt=$(( mnt - 1 ))
+        file_out_start=$(( nmd[${prev_mnt}] + 1 ))
+        file_out_stop=${nmd[${mnt}]}
+    else
+        # special case, only for the initial hour to obtain grid description fields
+        file_out_start=0
+        file_out_stop=0
+    fi
+    sequence=$( seq ${file_out_start} ${file_out_stop} )
   elif [[ $output_step_method == "monthly" ]]; then
+    # we only need one file
     file_suffix_end="n"
     file_out_start=$mnt
     file_out_stop=$mnt
+    sequence=$mnt
   fi
 
-  for file_out_suffix in $(seq ${file_out_start} ${outfreq} ${file_out_stop}) ; do
+  # Loop over each file within the month
+  for file_out_suffix in ${sequence} ; do
      modfile=${gem_date}_$(printf "%08d" ${file_out_suffix})${file_suffix_end}
      rm -f ccctmp* griddesc.tmp
 
      if [[ $modgrid == U || ${file_out_suffix} == ${runlength} ]]; then
-        # for GYY output on U grid, interpolate data to target GU/GG grid
+        # for GYY output on U grid, interpolate data to target GU/GG grid (uniform grid)
         if [[ $modgrid == U ]] ; then
           # Create a copy of the tictac on target grid here
           cp $GEM_TICTAC_FILE ${modfile}
@@ -150,8 +165,6 @@ EOF
    stdcopi(-1)
    end
 EOF
-           #Disable the next line for now, it crashes r.diag's convert...
-           #${TASK_BIN}/editfst -s zticztac.fst -d ${modfile} -i 0
         fi
      fi
 
@@ -365,8 +378,11 @@ output_files=$(ls GEM_OUTPUT/${gem_date}* )
 test_file=$( echo $output_files | awk '{print $1}' | xargs basename )
 test_step_identifier=$( echo $test_file | awk -F_ '{print $NF}' ) # split by '_' and get last entry
 if [[ $test_step_identifier == *n ]]; then
-    # output files are created monthly and have suffixes ended with "${MONTH_NUM}n"
+    # output files are created monthly and have suffixes ending with "${MONTH_NUM}n"
     output_step_method="monthly"
+elif [[ $test_step_identifier == *d ]]; then
+    # output files are created daily ahd have suffixes ending with "${DAY_NUM}d"
+    output_step_method="daily"
 else
     # output files are created with suffixes that represent the number of hours since the
     #   simulation started
@@ -383,13 +399,14 @@ if [[ $output_step_method == "hourly" ]]; then
 
     # we need to open files every n hours to get the desired vars
     outfreq=$(( issp / 3600 ))
+elif [[ $output_step_method == "daily" ]]; then
+    runlength=${runlength_days}
+    fiststep_file=${gem_date}_$(printf "%08d" 0)d
+    laststep_file=${gem_date}_$(printf "%08d" ${runlength})d
 elif [[ $output_step_method == "monthly" ]]; then
     runlength=${months}
     firststep_file=${gem_date}_$(printf "%08d" 0)n
     laststep_file=${gem_date}_$(printf "%08d" ${runlength})n
-
-    # we only need one file per month
-    outfreq=1
 fi
 
 # make sure we have workable dates
