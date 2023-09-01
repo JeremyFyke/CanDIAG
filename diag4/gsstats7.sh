@@ -300,7 +300,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
     if [ "$with_lightning" == ".true." ] ; then 
-      gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPP"
+      gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX"
       GSVARS=`fmtselname $gsvars`
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
     fi
@@ -422,7 +422,7 @@
             new_gp new_xp $stat2nd
 
     if [ "$with_lightning" == ".true." ] ; then 
-      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPP new_gp new_xp $stat2nd
+      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX new_gp new_xp $stat2nd
     fi
 
     if [ -s TBND ] ; then
