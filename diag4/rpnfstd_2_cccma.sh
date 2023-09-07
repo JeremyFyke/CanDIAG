@@ -21,6 +21,7 @@ is_defined $delt                || { >&2 echo "delt must be defined!"; exit 1; }
 is_defined $isgg                || { >&2 echo "isgg must be defined!"; exit 1; }
 is_defined $isbeg               || { >&2 echo "isbeg must be defined!"; exit 1; }
 is_defined $israd               || { >&2 echo "israd must be defined!"; exit 1; }
+is_defined $issp                || { >&2 echo "issp must be defined!"; exit 1; }
 is_defined $GEM_TICTAC_FILE     || { >&2 echo "GEM_TICTAC_FILE must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path r.fstliste           || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
@@ -50,6 +51,7 @@ FORT_BUFFERED=TRUE ; export FORT_BUFFERED
 FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
 FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
 export OMP_STACKSIZE=2G
+export AWK=awk
 
 function monthly_convert {
   set -x
@@ -88,7 +90,8 @@ function monthly_convert {
         file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
         file_out_stop=$(expr ${nmd[$mnt]} * 24)
       else
-        # special case, only for the initial hour to obtain grid description fields
+        # special case for the zeroth conversion
+        #   we open the initial physics output file to obtain grid description/invariant fields
         file_out_start=${outfreq}
         file_out_stop=${file_out_start}
       fi
@@ -100,17 +103,25 @@ function monthly_convert {
         file_out_start=$(( nmd[${prev_mnt}] + 1 ))
         file_out_stop=${nmd[${mnt}]}
     else
-        # special case, only for the initial hour to obtain grid description fields
-        file_out_start=0
-        file_out_stop=0
+        # special case for the zeroth conversion
+        #   we open the initial physics output file to obtain grid description/invariant fields
+        file_out_start=1
+        file_out_stop=1
     fi
     sequence=$( seq ${file_out_start} ${file_out_stop} )
   elif [[ $output_step_method == "monthly" ]]; then
     # we only need one file
     file_suffix_end="n"
-    file_out_start=$mnt
-    file_out_stop=$mnt
-    sequence=$mnt
+    if (( mnt > 0 )); then
+        file_out_start=$mnt
+        file_out_stop=$mnt
+        sequence=$mnt
+    else
+        # special case, for the zeroth conversion
+        file_out_start=1
+        file_out_stop=1
+        sequence=1
+    fi
   fi
 
   # Loop over each file within the month
