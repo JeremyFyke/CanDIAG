@@ -32,7 +32,6 @@ is_on_path r.diag               || { >&2 echo "r.diag must be on your PATH!"; ex
 is_on_path sortlab              || { >&2 echo "sortlab must be on your PATH!"; exit 1; }
 is_on_path spltall              || { >&2 echo "spltall must be on your PATH!"; exit 1; }
 is_on_path ccc                  || { >&2 echo "ccc must be on your PATH!"; exit 1; }
-is_on_path sortime              || { >&2 echo "sortime must be on your PATH!"; exit 1; }
 is_on_path sortlev              || { >&2 echo "sortlev must be on your PATH!"; exit 1; }
 is_on_path sortvar              || { >&2 echo "sortvar must be on your PATH!"; exit 1; }
 is_on_path select               || { >&2 echo "select must be on your PATH!"; exit 1; }
@@ -307,6 +306,12 @@ EOF
        rm -f $var
      done < .VARTABLE
 
+     # sort the time (in ibuf2) in case there is more than a single
+     #  timestep in each file
+     sortime ccctmp3
+     cat sortout* > ccctmp3
+     rm -f sortout*
+
      # sort vertical levels monotonically
      sortlev ccctmp3 ccctmp4
 
@@ -350,13 +355,9 @@ EOF
       xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
       rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
      else
-       # sort by time in case of GEM output are saved in daily files
-       sortime ccctmp4
-       cat sortout* >> $gsfile
-       rm -f sortout*
+        # simply inject the final file into the gs file
+        cat ccctmp4 >> $gsfile
      fi
-
-
   done
 
   save $gsfile $gsfile
