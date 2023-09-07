@@ -318,42 +318,42 @@ EOF
      # put data description at the begining of each gs file
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
 
-      # Reset output intervals in units of model time-step
-      # get israd (steps of output frequency of accumulated variables)
-      israd=$((israd/delt))
-      # get isgg and isbeg (unit in steps)
-      isgg=$((isgg/delt))
-      isbeg=$((isbeg/delt))
-      rm -f dummy parm.*
-      echo " +PARM                                         "   > parm.txt
-      echo "    nlat=${nlat}                               "  >> parm.txt
-      echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
-      echo "    ilev=${ilev}                               "  >> parm.txt
-      echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-      echo "    delt=${delt}                               "  >> parm.txt
-      echo "    isgg=${isgg}                               "  >> parm.txt
-      echo "    isbeg=${isbeg}                             "  >> parm.txt
-      echo "    israd=${israd}                             "  >> parm.txt
-      txt2bin parm.txt parm.ccc
+        # Reset output intervals in units of model time-step
+        # get israd (steps of output frequency of accumulated variables)
+        israd=$((israd/delt))
+        # get isgg and isbeg (unit in steps)
+        isgg=$((isgg/delt))
+        isbeg=$((isbeg/delt))
+        rm -f dummy parm.*
+        echo " +PARM                                         "   > parm.txt
+        echo "    nlat=${nlat}                               "  >> parm.txt
+        echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
+        echo "    ilev=${ilev}                               "  >> parm.txt
+        echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+        echo "    delt=${delt}                               "  >> parm.txt
+        echo "    isgg=${isgg}                               "  >> parm.txt
+        echo "    isbeg=${isbeg}                             "  >> parm.txt
+        echo "    israd=${israd}                             "  >> parm.txt
+        txt2bin parm.txt parm.ccc
 
-      # access tracers_info and convert to binary
-      echo " +TRIN" > txt2bin_tr.in
-      cat TRACERS_INFO >> txt2bin_tr.in
-      txt2bin txt2bin_tr.in TRIN output=TRINFO_out
-      rm -f TRINFO_out txt2bin_tr.in
+        # access tracers_info and convert to binary
+        echo " +TRIN" > txt2bin_tr.in
+        cat TRACERS_INFO >> txt2bin_tr.in
+        txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+        rm -f TRINFO_out txt2bin_tr.in
 
-      if [[ -e ${workdir}/monthly_convert_00/griddesc.tmp ]]; then
-        sortlev ${workdir}/monthly_convert_00/griddesc.tmp griddesc.ccc
-        cat griddesc.ccc >> parm.ccc
-      fi
+        if [[ -e ${workdir}/monthly_convert_00/griddesc.tmp ]]; then
+          sortlev ${workdir}/monthly_convert_00/griddesc.tmp griddesc.ccc
+          cat griddesc.ccc >> parm.ccc
+        fi
 
-      # merge TRIN and PAR records
-      joinup datadesc TRIN parm.ccc
+        # merge TRIN and PAR records
+        joinup datadesc TRIN parm.ccc
 
-      printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
-      printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
-      xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
-      rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
+        printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
+        printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
+        xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
+        rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
      else
         # simply inject the final file into the gs file
         cat ccctmp4 >> $gsfile
