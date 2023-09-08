@@ -23,7 +23,7 @@ source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
 # ----------------------------------------------------------------------
 # Change into directory of RAM disk in order to avaoid i/o with 
 # the filing system and run the runtimdiagnostics in RAM
-if [ -z ${CCC_TMPFSDIR} ] ; then
+if [ ! -z ${CCC_TMPFSDIR} ] ; then
    cd ${CCC_TMPFSDIR}
 fi
 
