@@ -57,7 +57,6 @@ function monthly_convert {
 
   mnt=$1
   padded_month=$(pad_integer $mnt 2)
-
   gsfile=${uxxx}_${runid}_${job_start_year}_m${padded_month}_gs
   tempdir=${workdir}/monthly_convert_${padded_month}
   mkdir -p ${tempdir}
@@ -438,15 +437,37 @@ else
   setintx=cubique
 fi
 
-#First obtain the grid descrption/masksoil variables
+# First obtain the grid descrption/masksoil variables
 thismnt=0
 monthly_convert $thismnt > ${workdir}/monthly_convert_$(printf "%02d" $thismnt)_job.log 2>&1
 
-# Run the file format conversion script in parallel
+# Run the file format conversion script in parallel, storing the PIDs so we can
+#   check the exit status of each parallel process
+set +x
 for mm in $(seq ${job_start_month} ${job_stop_month}) ; do
-  (monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1) &
-  sleep 3
+    monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1 &
+    pids[${mm}]=$!
+    sleep 3
 done
+echo "Monthly conversion tasks launched!"
+echo "  See monthly_convert_* logs in $(pwd) to monitor them"
 
-wait
-echo "model history files in CCCma format created"
+# Wait for each pid explicitly and check their exit status
+failures=""
+for mm in $(seq ${job_start_month} ${job_stop_month}); do
+    wait ${pids[${mm}]} || failures="${failures} $mm"
+done
+if [[ -z ${failures} ]]; then
+    echo "All conversion tasks completed successfully!"
+    echo "  Model history files in CCCma format created"
+else
+    echo "Failures detected!"
+    for mm in ${failures}; do
+        echo "===================== Output from conversion for month $mm ============================"
+        cat ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log
+        echo ""
+    done
+    exit 1
+fi
+set -x
+
