@@ -15,6 +15,7 @@
 
 if [ -n "$ctem_an"         -a ! -s CTEM_AN_FILE   ] ; then access CTEM_AN_FILE   $ctem_an         na ; fi
 if [ -n "$lndcvr"          -a ! -s LNDCVR18502100 ] ; then access LNDCVR18502100 $lndcvr          na ; fi
+if [ -n "$pop_density"     -a ! -s POPULATION_DENSITY ] ; then access POPULATION_DENSITY $pop_density na ; fi
 
 if [ -n "$emis_co2_file"   -a ! -s EM_CO2         ] ; then access EM_CO2         $emis_co2_file   na ; fi
 if [ -n "$emis_ch4_file"   -a ! -s EM_CH4         ] ; then access EM_CH4         $emis_ch4_file   na ; fi
