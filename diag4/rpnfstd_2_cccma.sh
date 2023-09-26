@@ -81,19 +81,19 @@ function monthly_convert {
 
   # Figure out what file suffixes we need
   if [[ $output_step_method == "hourly" ]]; then
-      is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
-      file_suffix_end=""
-      if (( mnt > 0 )) ; then
-        prev_mnt=$(( mnt - 1 ))
-        file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
-        file_out_stop=$(expr ${nmd[$mnt]} * 24)
-      else
-        # special case for the zeroth conversion
-        #   we open the initial physics output file to obtain grid description/invariant fields
-        file_out_start=${outfreq}
-        file_out_stop=${file_out_start}
-      fi
-      sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
+    is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
+    file_suffix_end=""
+    if (( mnt > 0 )) ; then
+      prev_mnt=$(( mnt - 1 ))
+      file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
+      file_out_stop=$(expr ${nmd[$mnt]} * 24)
+    else
+      # special case for the zeroth conversion
+      #   we open the initial physics output file to obtain grid description/invariant fields
+      file_out_start=${outfreq}
+      file_out_stop=${file_out_start}
+    fi
+    sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
   elif [[ $output_step_method == "daily" ]]; then
     file_suffix_end="d"
     if (( mnt > 0 )); then
@@ -137,8 +137,8 @@ function monthly_convert {
           #       are expected to be on the larger model grid (as opposed to the 'core' physics grid).
           #       Therefore, interpolate all the model output fields at this step to the physics grid
         else
-          read -r ip1 ip2 ip3<<<$(r.fstliste -izfst ${workdir}/GEM_OUTPUT/${modfile} -nomvar "SICN" -col 15-17)
-          editfst -s ${workdir}/GEM_OUTPUT/${modfile} -d ${modfile} <<EOF
+          read -r ip1 ip2 ip3 <<<$(r.fstliste -izfst ${workdir}/gem_output/${modfile} -nomvar "SICN" -col 15-17)
+          editfst -s ${workdir}/gem_output/${modfile} -d ${modfile} <<EOF
    desire(-1,[">>","^^","!!"],-1,-1,$ip1,$ip2)
    end
 EOF
@@ -152,11 +152,11 @@ EOF
       CHAMP(TOUT)
       CHAMP('UV',TOUT)  " > p1.dir
 
-        pgsm -iment ${workdir}/GEM_OUTPUT/${modfile} -ozsrt ${modfile} -i p1.dir
+        pgsm -iment ${workdir}/gem_output/${modfile} -ozsrt ${modfile} -i p1.dir
         rm -f liste p1.dir
 
      else
-        ln -s ${workdir}/GEM_OUTPUT/${modfile} ${modfile}
+        ln -s ${workdir}/gem_output/${modfile} ${modfile}
      fi
 
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
@@ -379,13 +379,13 @@ padded_start_month=$(pad_integer $job_start_month 2)
 padded_stop_year=$(pad_integer   $job_stop_year 4)
 padded_stop_month=$(pad_integer  $job_stop_month 2)
 saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
-access GEM_OUTPUT $saved_output_directory nocp=off
+access gem_output $saved_output_directory nocp=off
 
 # determine the chunking of output files by looking at a single file
 #   Note: we may want to add consideration for different output
 #       step methods
 gem_date=${job_start_date//-/}00
-output_files=$(ls GEM_OUTPUT/${gem_date}* )
+output_files=$(ls gem_output/${gem_date}* )
 test_file=$( echo $output_files | awk '{print $1}' | xargs basename )
 test_step_identifier=$( echo $test_file | awk -F_ '{print $NF}' ) # split by '_' and get last entry
 if [[ $test_step_identifier == *n ]]; then
@@ -429,7 +429,7 @@ if (( dayofyear_start >= dayofyear_stop )) || (( runlength_days > 365 )); then
 fi
 
 # Determine the model grid from the last file
-modgrid=$(r.fstliste -izfst GEM_OUTPUT/${laststep_file} -nomvar TT -col 14)
+modgrid=$(r.fstliste -izfst gem_output/${laststep_file} -nomvar TT -col 14)
 if [[ ${modgrid} == U ]] ; then
   # todo: parameter to control interpolation form GY to GU/GG grid
   setintx=lineair    #lineair or voisin or cubique
