@@ -142,6 +142,10 @@ globavgf(){
       istile=$isgg
     fi
 
+    if [ "$datatype" = "gridsig" ] ; then
+      shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
+    fi
+    
     # number of saves per day
     nsavebeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
     nsavegg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2)}'`
