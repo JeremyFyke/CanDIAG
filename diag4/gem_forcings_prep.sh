@@ -60,6 +60,8 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    elif [ "${transients}" == "gt_sic_sicn" ] ; then
       transients_mode=${amip_bc_mode}
       transient_fields=${amip_bc_fields}
+      input_file=input_amipbc_tmp.fst
+      monthdates=(120112000000 010112000000 020112000000 030112000000 040112000000 050112000000 060112000000 070112000000 080112000000 090112000000 100112000000 110112000000 120112000000 010112000000)
    fi
 
    transients_mode=${transients_mode#-}
@@ -71,47 +73,55 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
       refyear_is_modelyear=0
    fi
 
-   transient_file=${CANAM_GEM_TRANSIENT_DIR}/transient_${refyear}.rpn
-   if ! is_file $transient_file; then
-      >&2 echo "$transient_file doesn't exist!"
-      exit 1
-   fi
-   ln -sf ${transient_file} ${input_file}
-
+   drefyear=$(printf "%04d" ${refyear})
    if [[ "${transients}" == "gt_sic_sicn" ]] ; then
-      input_file=input_amipbc_tmp.fst
-      amipdata_file=$(echo ${CANAM_GEM_AMIP_INPUT_DIR}/*${refyear}* | xargs -n 1 basename)
-      ln -sf ${CANAM_GEM_AMIP_INPUT_DIR}/${amipdata_file} ${input_file}
+      amipdata_file=${CANAM_GEM_AMIP_INPUT_DIR}/amipbc_${drefyear}.rpn
+      if ! is_file $amipdata_file; then
+         >&2 echo "$amipdata_file doesn't exist!"
+         exit 1
+      fi
+      ln -sf ${amipdata_file} ${input_file}
 
       # Exit the for loop if we're running the RCM, 'cos the AMIP BC are hourly instead of monthly
       if [[ "${config}" == "RCM" ]] ; then
          break
       fi
+   else
+      transient_file=${CANAM_GEM_TRANSIENT_DIR}/transient_${drefyear}.rpn
+      if ! is_file $transient_file; then
+         >&2 echo "$transient_file doesn't exist!"
+         exit 1
+      fi
+      ln -sf ${transient_file} ${input_file}
    fi
 
    modeldatetime=()
    refdatetime=()
    refyear_prev=$(( refyear - 1 ))
-   refdatetime+=( $(echo ${refyear_prev}${monthdates[0]}) )
-   modeldatetime+=( $(echo ${modelyear}"010100") )
+   drefyear_prev=$(printf "%04d" ${refyear_prev})
+   dmodelyear=$(printf "%04d" ${modelyear})
+   refdatetime+=( $(echo ${drefyear_prev}${monthdates[0]}) )
+   modeldatetime+=( $(echo ${dmodelyear}"010100") )
    if [ ${refmnt} == 0 ] ; then
       for mm in {1..12} ; do
-         refdatetime+=( $(echo ${refyear}${monthdates[$mm]}) )
-         modeldatetime+=( $(echo ${modelyear}${monthdates[$mm]}) )
+         refdatetime+=( $(echo ${drefyear}${monthdates[$mm]}) )
+         modeldatetime+=( $(echo ${dmodelyear}${monthdates[$mm]}) )
       done
       modelyear_next=$(( modelyear + 1 ))
       refyear_next=$(( refyear + 1 ))
-      refdatetime+=( $(echo ${refyear_next}${monthdates[13]}) )
-      modeldatetime+=( $(echo ${modelyear_next}${monthdates[13]}) )
+      drefyear_next=$(printf "%04d" ${refyear_next})
+      dmodelyear_next=$(printf "%04d" ${modelyear_next})
+      refdatetime+=( $(echo ${drefyear_next}${monthdates[13]}) )
+      modeldatetime+=( $(echo ${dmodelyear_next}${monthdates[13]}) )
    else
-      refdatetime+=( $(echo ${refyear}${monthdates[$refmnt]}) )
-      modeldatetime+=( $(echo ${modelyear}"010100") )
+      refdatetime+=( $(echo ${drefyear}${monthdates[$refmnt]}) )
+      modeldatetime+=( $(echo ${dmodelyear}"010100") )
    fi
 
    for dt in ${!refdatetime[@]} ; do
       incmcdate=$(r.date ${refdatetime[$dt]})
       rm -f dir_transients
-      for fld in $(echo ${transient_fields} | xargs -n 6 -d , | tr ' ' ','); do
+      for fld in $(echo ${transient_fields} | xargs -n 5 -d , | tr ' ' ','); do
          select_fld=$(echo $fld | sed "s|,|','|g")
          echo " desire(-1,['$(echo $fld | sed "s|,|','|g")'],-1,${incmcdate},-1,-1,-1)" >>dir_transients
       done
