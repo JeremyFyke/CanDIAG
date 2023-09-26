@@ -85,8 +85,8 @@ function monthly_convert {
     file_suffix_end=""
     if (( mnt > 0 )) ; then
       prev_mnt=$(( mnt - 1 ))
-      file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
-      file_out_stop=$(expr ${nmd[$mnt]} * 24)
+      file_out_start=$(( nmd[${prev_mnt}] * 24 + outfreq ))
+      file_out_stop=$(( nmd[$mnt] * 24 ))
     else
       # special case for the zeroth conversion
       #   we open the initial physics output file to obtain grid description/invariant fields
