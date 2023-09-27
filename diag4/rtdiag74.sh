@@ -19,6 +19,9 @@
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
 # ----------------------------------------------------------------------
+
+export AWK=awk # legacy requirement for many diagnostic scripts
+
 # Change into directory of RAM disk in order to avoid i/o with
 # the filing system and run the runtime diagnostics in RAM
 if [ -n "${CCC_TMPFSDIR}" ] ; then
@@ -123,8 +126,8 @@ globavgf(){
     [ -z "$isbeg" ] && bail "isbeg is not defined in parm.txt"
     [ -z "$israd" ] && bail "israd is not defined in parm.txt"
     # align parameters for input cards
-    nlat=`echo $nlat | awk '{printf "%5d",$1}'`
-    lonsl=`echo $lonsl | awk '{printf "%5d",$1}'`
+    nlat=$(echo $nlat | awk '{printf "%5d",$1}')
+    lonsl=$(echo $lonsl | awk '{printf "%5d",$1}')
     ilev=$(echo $ilev  | awk '{printf "%5d",$1}')
     levs=$(echo $levs  | awk '{printf "%5d",$1}')
     delt=$(echo $delt  | awk '{printf "%5d",$1}')

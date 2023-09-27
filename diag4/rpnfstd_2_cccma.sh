@@ -21,6 +21,7 @@ is_defined $delt                || { >&2 echo "delt must be defined!"; exit 1; }
 is_defined $isgg                || { >&2 echo "isgg must be defined!"; exit 1; }
 is_defined $isbeg               || { >&2 echo "isbeg must be defined!"; exit 1; }
 is_defined $israd               || { >&2 echo "israd must be defined!"; exit 1; }
+is_defined $issp                || { >&2 echo "issp must be defined!"; exit 1; }
 is_defined $GEM_TICTAC_FILE     || { >&2 echo "GEM_TICTAC_FILE must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path r.fstliste           || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
@@ -31,7 +32,6 @@ is_on_path r.diag               || { >&2 echo "r.diag must be on your PATH!"; ex
 is_on_path sortlab              || { >&2 echo "sortlab must be on your PATH!"; exit 1; }
 is_on_path spltall              || { >&2 echo "spltall must be on your PATH!"; exit 1; }
 is_on_path ccc                  || { >&2 echo "ccc must be on your PATH!"; exit 1; }
-is_on_path sortime              || { >&2 echo "sortime must be on your PATH!"; exit 1; }
 is_on_path sortlev              || { >&2 echo "sortlev must be on your PATH!"; exit 1; }
 is_on_path sortvar              || { >&2 echo "sortvar must be on your PATH!"; exit 1; }
 is_on_path select               || { >&2 echo "select must be on your PATH!"; exit 1; }
@@ -50,13 +50,13 @@ FORT_BUFFERED=TRUE ; export FORT_BUFFERED
 FORT_BUFFERCOUNT=100 ; export FORT_BUFFERCOUNT
 FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
 export OMP_STACKSIZE=2G
+export AWK=awk
 
 function monthly_convert {
   set -x
 
   mnt=$1
   padded_month=$(pad_integer $mnt 2)
-
   gsfile=${uxxx}_${runid}_${job_start_year}_m${padded_month}_gs
   tempdir=${workdir}/monthly_convert_${padded_month}
   mkdir -p ${tempdir}
@@ -81,18 +81,19 @@ function monthly_convert {
 
   # Figure out what file suffixes we need
   if [[ $output_step_method == "hourly" ]]; then
-      is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
-      file_suffix_end=""
-      if (( mnt > 0 )) ; then
-        prev_mnt=$(( mnt - 1 ))
-        file_out_start=$(expr ${nmd[${prev_mnt}]} * 24 + $outfreq)
-        file_out_stop=$(expr ${nmd[$mnt]} * 24)
-      else
-        # special case, only for the initial hour to obtain grid description fields
-        file_out_start=${outfreq}
-        file_out_stop=${file_out_start}
-      fi
-      sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
+    is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
+    file_suffix_end=""
+    if (( mnt > 0 )) ; then
+      prev_mnt=$(( mnt - 1 ))
+      file_out_start=$(( nmd[${prev_mnt}] * 24 + outfreq ))
+      file_out_stop=$(( nmd[$mnt] * 24 ))
+    else
+      # special case for the zeroth conversion
+      #   we open the initial physics output file to obtain grid description/invariant fields
+      file_out_start=${outfreq}
+      file_out_stop=${file_out_start}
+    fi
+    sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
   elif [[ $output_step_method == "daily" ]]; then
     file_suffix_end="d"
     if (( mnt > 0 )); then
@@ -100,17 +101,25 @@ function monthly_convert {
         file_out_start=$(( nmd[${prev_mnt}] + 1 ))
         file_out_stop=${nmd[${mnt}]}
     else
-        # special case, only for the initial hour to obtain grid description fields
-        file_out_start=0
-        file_out_stop=0
+        # special case for the zeroth conversion
+        #   we open the initial physics output file to obtain grid description/invariant fields
+        file_out_start=1
+        file_out_stop=1
     fi
     sequence=$( seq ${file_out_start} ${file_out_stop} )
   elif [[ $output_step_method == "monthly" ]]; then
     # we only need one file
     file_suffix_end="n"
-    file_out_start=$mnt
-    file_out_stop=$mnt
-    sequence=$mnt
+    if (( mnt > 0 )); then
+        file_out_start=$mnt
+        file_out_stop=$mnt
+        sequence=$mnt
+    else
+        # special case, for the zeroth conversion
+        file_out_start=1
+        file_out_stop=1
+        sequence=1
+    fi
   fi
 
   # Loop over each file within the month
@@ -128,8 +137,8 @@ function monthly_convert {
           #       are expected to be on the larger model grid (as opposed to the 'core' physics grid).
           #       Therefore, interpolate all the model output fields at this step to the physics grid
         else
-          read -r ip1 ip2 ip3<<<$(r.fstliste -izfst ${workdir}/GEM_OUTPUT/${modfile} -nomvar "SICN" -col 15-17)
-          editfst -s ${workdir}/GEM_OUTPUT/${modfile} -d ${modfile} <<EOF
+          read -r ip1 ip2 ip3 <<<$(r.fstliste -izfst ${workdir}/gem_output/${modfile} -nomvar "SICN" -col 15-17)
+          editfst -s ${workdir}/gem_output/${modfile} -d ${modfile} <<EOF
    desire(-1,[">>","^^","!!"],-1,-1,$ip1,$ip2)
    end
 EOF
@@ -143,11 +152,11 @@ EOF
       CHAMP(TOUT)
       CHAMP('UV',TOUT)  " > p1.dir
 
-        pgsm -iment ${workdir}/GEM_OUTPUT/${modfile} -ozsrt ${modfile} -i p1.dir
+        pgsm -iment ${workdir}/gem_output/${modfile} -ozsrt ${modfile} -i p1.dir
         rm -f liste p1.dir
 
      else
-        ln -s ${workdir}/GEM_OUTPUT/${modfile} ${modfile}
+        ln -s ${workdir}/gem_output/${modfile} ${modfile}
      fi
 
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
@@ -296,56 +305,58 @@ EOF
        rm -f $var
      done < .VARTABLE
 
+     # sort the time (in ibuf2) in case there is more than a single
+     #  timestep in each file
+     sortime ccctmp3
+     cat sortout* > ccctmp3
+     rm -f sortout*
+
      # sort vertical levels monotonically
      sortlev ccctmp3 ccctmp4
 
      # put data description at the begining of each gs file
      if [[ ${file_out_suffix} -eq ${file_out_start} ]]; then
 
-      # Reset output intervals in units of model time-step
-      # get israd (steps of output frequency of accumulated variables)
-      israd=$((israd/delt))
-      # get isgg and isbeg (unit in steps)
-      isgg=$((isgg/delt))
-      isbeg=$((isbeg/delt))
-      rm -f dummy parm.*
-      echo " +PARM                                         "   > parm.txt
-      echo "    nlat=${nlat}                               "  >> parm.txt
-      echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
-      echo "    ilev=${ilev}                               "  >> parm.txt
-      echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
-      echo "    delt=${delt}                               "  >> parm.txt
-      echo "    isgg=${isgg}                               "  >> parm.txt
-      echo "    isbeg=${isbeg}                             "  >> parm.txt
-      echo "    israd=${israd}                             "  >> parm.txt
-      txt2bin parm.txt parm.ccc
+        # Reset output intervals in units of model time-step
+        # get israd (steps of output frequency of accumulated variables)
+        israd=$((israd/delt))
+        # get isgg and isbeg (unit in steps)
+        isgg=$((isgg/delt))
+        isbeg=$((isbeg/delt))
+        rm -f dummy parm.*
+        echo " +PARM                                         "   > parm.txt
+        echo "    nlat=${nlat}                               "  >> parm.txt
+        echo "    lonsl=$(( lonsl - 1 ))                     "  >> parm.txt
+        echo "    ilev=${ilev}                               "  >> parm.txt
+        echo "    levs=$(( ilev + 1 ))                       "  >> parm.txt
+        echo "    delt=${delt}                               "  >> parm.txt
+        echo "    isgg=${isgg}                               "  >> parm.txt
+        echo "    isbeg=${isbeg}                             "  >> parm.txt
+        echo "    israd=${israd}                             "  >> parm.txt
+        txt2bin parm.txt parm.ccc
 
-      # access tracers_info and convert to binary
-      echo " +TRIN" > txt2bin_tr.in
-      cat TRACERS_INFO >> txt2bin_tr.in
-      txt2bin txt2bin_tr.in TRIN output=TRINFO_out
-      rm -f TRINFO_out txt2bin_tr.in
+        # access tracers_info and convert to binary
+        echo " +TRIN" > txt2bin_tr.in
+        cat TRACERS_INFO >> txt2bin_tr.in
+        txt2bin txt2bin_tr.in TRIN output=TRINFO_out
+        rm -f TRINFO_out txt2bin_tr.in
 
-      if [[ -e ${workdir}/monthly_convert_00/griddesc.tmp ]]; then
-        sortlev ${workdir}/monthly_convert_00/griddesc.tmp griddesc.ccc
-        cat griddesc.ccc >> parm.ccc
-      fi
+        if [[ -e ${workdir}/monthly_convert_00/griddesc.tmp ]]; then
+          sortlev ${workdir}/monthly_convert_00/griddesc.tmp griddesc.ccc
+          cat griddesc.ccc >> parm.ccc
+        fi
 
-      # merge TRIN and PAR records
-      joinup datadesc TRIN parm.ccc
+        # merge TRIN and PAR records
+        joinup datadesc TRIN parm.ccc
 
-      printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
-      printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
-      xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
-      rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
+        printf "C*XSAVE       DATA DESCRIPTION  \n\n"  > ic.xsave
+        printf "C*XSAVE       MODEL OUTPUT      \n\n" >> ic.xsave
+        xsave dummy datadesc ccctmp4 $gsfile input=ic.xsave
+        rm -f ic.xsave dummy parm.* TRIN datadesc griddesc.ccc
      else
-       # sort by time in case of GEM output are saved in daily files
-       sortime ccctmp4
-       cat sortout* >> $gsfile
-       rm -f sortout*
+        # simply inject the final file into the gs file
+        cat ccctmp4 >> $gsfile
      fi
-
-
   done
 
   save $gsfile $gsfile
@@ -368,13 +379,13 @@ padded_start_month=$(pad_integer $job_start_month 2)
 padded_stop_year=$(pad_integer   $job_stop_year 4)
 padded_stop_month=$(pad_integer  $job_stop_month 2)
 saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
-access GEM_OUTPUT $saved_output_directory nocp=off
+access gem_output $saved_output_directory nocp=off
 
 # determine the chunking of output files by looking at a single file
 #   Note: we may want to add consideration for different output
 #       step methods
 gem_date=${job_start_date//-/}00
-output_files=$(ls GEM_OUTPUT/${gem_date}* )
+output_files=$(ls gem_output/${gem_date}* )
 test_file=$( echo $output_files | awk '{print $1}' | xargs basename )
 test_step_identifier=$( echo $test_file | awk -F_ '{print $NF}' ) # split by '_' and get last entry
 if [[ $test_step_identifier == *n ]]; then
@@ -418,7 +429,7 @@ if (( dayofyear_start >= dayofyear_stop )) || (( runlength_days > 365 )); then
 fi
 
 # Determine the model grid from the last file
-modgrid=$(r.fstliste -izfst GEM_OUTPUT/${laststep_file} -nomvar TT -col 14)
+modgrid=$(r.fstliste -izfst gem_output/${laststep_file} -nomvar TT -col 14)
 if [[ ${modgrid} == U ]] ; then
   # todo: parameter to control interpolation form GY to GU/GG grid
   setintx=lineair    #lineair or voisin or cubique
@@ -426,15 +437,37 @@ else
   setintx=cubique
 fi
 
-#First obtain the grid descrption/masksoil variables
+# First obtain the grid descrption/masksoil variables
 thismnt=0
 monthly_convert $thismnt > ${workdir}/monthly_convert_$(printf "%02d" $thismnt)_job.log 2>&1
 
-# Run the file format conversion script in parallel
+# Run the file format conversion script in parallel, storing the PIDs so we can
+#   check the exit status of each parallel process
+set +x
 for mm in $(seq ${job_start_month} ${job_stop_month}) ; do
-  (monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1) &
-  sleep 3
+    monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1 &
+    pids[${mm}]=$!
+    sleep 3
 done
+echo "Monthly conversion tasks launched!"
+echo "  See monthly_convert_* logs in $(pwd) to monitor them"
 
-wait
-echo "model history files in CCCma format created"
+# Wait for each pid explicitly and check their exit status
+failures=""
+for mm in $(seq ${job_start_month} ${job_stop_month}); do
+    wait ${pids[${mm}]} || failures="${failures} $mm"
+done
+if [[ -z ${failures} ]]; then
+    echo "All conversion tasks completed successfully!"
+    echo "  Model history files in CCCma format created"
+else
+    echo "Failures detected!"
+    for mm in ${failures}; do
+        echo "===================== Output from conversion for month $mm ============================"
+        cat ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log
+        echo ""
+    done
+    exit 1
+fi
+set -x
+
