@@ -5,13 +5,38 @@
 #       It also relies on make_file_name_lists, data_file_lists, and other functions within 
 #       CanESM_shell_functions.sh
 
+# Check environment
+is_defined $job_start_date                  || { >&2 echo "job_start_date must be defined!"; exit 1; }
+is_defined $job_start_year                  || { >&2 echo "job_start_year must be defined!"; exit 1; }
+is_defined $job_start_month                 || { >&2 echo "job_start_month must be defined!"; exit 1; }
+is_defined $job_stop_year                   || { >&2 echo "job_stop_year must be defined!"; exit 1; }
+is_defined $job_stop_month                  || { >&2 echo "job_stop_month must be defined!"; exit 1; }
+is_defined $with_dump_rs                    || { >&2 echo "with_dump_rs must be defined!"; exit 1; }
+is_defined $with_dump_hist                  || { >&2 echo "with_dump_hist must be defined!"; exit 1; }
+is_defined $with_dump_diag                  || { >&2 echo "with_dump_diag must be defined!"; exit 1; }
+is_defined $with_dump_tser                  || { >&2 echo "with_dump_tser must be defined!"; exit 1; }
+is_defined $with_dump_nc                    || { >&2 echo "with_dump_nc must be defined!"; exit 1; }
+is_defined $with_dump_config                || { >&2 echo "with_dump_config must be defined!"; exit 1; }
+is_defined $RUNPATH                         || { >&2 echo "RUNPATH must be defined!"; exit 1; }
+is_defined $uxxx                            || { >&2 echo "uxxx must be defined!"; exit 1; }
+is_on_path archive-files                    || { >&2 echo "archive-files must be on your PATH!"; exit 1; }
+is_on_path hpcarchive                       || { >&2 echo "hpcarchive must be on your PATH!"; exit 1; }
+is_on_path make_file_name_list              || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
+is_on_path data_file_lists                  || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
+
 # Restart files
 #   TODO: there is a notable amount of repeated code in here.. we can probably take a functional
 #           approach to clean this up
 if (( with_dump_rs == 1 )); then
+    is_defined $canesm_dump_histRS_suffix_list  || { >&2 echo "canesm_dump_histRS_suffix_list must be defined!"; exit 1; }
+    is_defined $canesm_dump_histRS_prefix       || { >&2 echo "canesm_dump_histRS_prefix must be defined!"; exit 1; }
+
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
     if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
+        is_defined $canesm_dump_histRS0_prefix  || { >&2 echo "canesm_dump_histRS0_prefix must be defined!"; exit 1; }
+        is_defined $restart_year                || { >&2 echo "restart_year must be defined!"; exit 1; }
+        is_defined $restart_month               || { >&2 echo "restart_month must be defined!"; exit 1; }
         #--------------------------
         # archive initial restarts 
         #--------------------------
@@ -72,8 +97,10 @@ fi
 #~~~~~~~~~~~~~~~~
 # History files
 #~~~~~~~~~~~~~~~~
+# archive history files for every month of the chunk
 if (( with_dump_hist == 1 )); then
-    # archive history files for every month of the chunk
+    is_defined $canesm_dump_hist_suffix_list    || { >&2 echo "canesm_dump_hist_suffix_list must be defined!"; exit 1; }
+    is_defined $canesm_dump_hist_prefix         || { >&2 echo "canesm_dump_hist_prefix must be defined!"; exit 1; }
 
     # set constant input variables
     export suffix_list=$canesm_dump_hist_suffix_list
@@ -125,6 +152,7 @@ fi
 # Diagnostic files
 #~~~~~~~~~~~~~~~~~~
 if (( with_dump_diag == 1 )); then
+    is_defined $canesm_dump_diag_suffix_list || { >&2 echo "canesm_dump_diag_suffix_list must be defined!"; exit 1; }
     file_prefix=${diag_uxxx:-dc}
 
     # produce list of files
