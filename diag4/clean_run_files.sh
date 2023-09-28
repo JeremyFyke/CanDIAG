@@ -2,7 +2,7 @@
 # Clean up script to get rid of necessary files from the post processing machines
 #
 #   This script relies on multiple functions in CanESM_shell_functions.sh, and a few other
-#       tools within CCCma_tools (i.e. make_file_name_list/data_file_list)
+#       tools within CCCma_tools (i.e. make_file_name_list/data_file_lists)
 is_defined $runid                   || { >&2 echo "runid must be defined!"; exit 1; }
 is_defined $RUNPATH                 || { >&2 echo "RUNPATH must be defined!"; exit 1; }
 is_defined $job_start_year          || { >&2 echo "job_start_year must be defined!"; exit 1; }
@@ -14,8 +14,8 @@ is_defined $with_delrsFE            || { >&2 echo "with_delrsFE must be defined!
 is_defined $with_deldiag            || { >&2 echo "with_deldiag must be defined!"; exit 1; }
 is_defined $with_del_tser           || { >&2 echo "with_del_tser must be defined!"; exit 1; }
 is_defined $with_del_nc             || { >&2 echo "with_del_nc must be defined!"; exit 1; }
-is_on_path make_file_name_list      || { >&2 echo "make_file_name_lsit must be defined!"; exit 1; }
-is_on_path delete_database_files    || { >&2 echo "delete_database_files!"; exit 1; }
+is_on_path make_file_name_list      || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
+is_on_path data_file_lists          || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
 
 #~~~~~~~~~~~~~~~
 # history files
