@@ -12,10 +12,6 @@
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
   export PATH=${NCCONV_DIR}/bin:${NCCONV_DIR}/pycmor:${PATH}
 
-  # The following variable is set to .true. if running CLASSIC and
-  # can be checked by pycmor to determine the soil layer configuration.
-  export agcm_classic=$agcm_classic
-
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${RUNPATH}/nc_output
