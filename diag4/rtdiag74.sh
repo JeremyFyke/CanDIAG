@@ -6908,7 +6908,7 @@ NEWNAM     CHUM" >> ic.xsave_ann
 
 	mlt annual_burn_frac  dland_frac ltavg${x} # multiply by land fraction to get burn fraction per grid cell
 
-	globavg ltavg${x} ga_burn_area_frac # global avg of annual burn area fraction
+	globavg ltavg${x} _ ga_burn_area_frac # global avg of annual burn area fraction
 
 	# multiply gloab avg burn area frac with global area to get burn area in km2
         echo "C*XLIN     510099699" | ccc xlin ga_burn_area_frac gttm$x
