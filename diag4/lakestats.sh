@@ -8,7 +8,6 @@
 #  Common Sampled Input/Output variables:
 #
 #  LDMX : mixed-layer depth (m)
-#  LRIM : resolved   lake ice mass (Kg/m2)
 #  LRIN : resolved   lake ice fraction
 #  LUIM : unresolved lake ice mass (Kg/m2)
 #  LUIN : unresolved lake ice fraction
@@ -51,13 +50,13 @@
 
 # First, common variables:
 #
-    gsvars="LDMX LZIC LRIM LRIN LUIM LUIN"
+    gsvars="LDMX LZIC LRIN LUIM LUIN"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #  ----------------------------------- compute and save statistics.
 
-    statsav LDMX LZIC LRIM LRIN LUIM LUIN \
+    statsav LDMX LZIC LRIN LUIM LUIN \
             new_gp new_xp $stat2nd
 
 #    if [ "$cslm" = 'on' ] ; then
