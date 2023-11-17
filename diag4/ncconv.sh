@@ -25,11 +25,12 @@
   #             As such we have to mimic this directory structure below.. (remove when pycmor is more flexible)
   assumed_cmor_table_dir=cmip6-cmor-tables/Tables
   assumed_source_cv_dir=CMIP6_CVs
-  assumed_experiment_table_dir="cmip6_experiments"
-  run_experiment_table_dir=$(dirname $ncconv_exptab)
-  cp -r ${WRK_DIR}/config/netcdf_conv/* .
-  cp -r ${run_experiment_table_dir} $assumed_experiment_table_dir
+  assumed_experiment_table="cmip6_experiments/cmip6_experiment.txt"
+  assumed_experiment_table_dir=$(dirname ${assumed_experiment_table})
+  mkdir -p $assumed_experiment_table_dir
   mkdir -p $(dirname $assumed_cmor_table_dir)
+  cp -r ${WRK_DIR}/config/netcdf_conv/* .
+  cp -r $ncconv_exptab $assumed_experiment_table
   ln -s ${CONV_DIR}/cmor_tables $assumed_cmor_table_dir
   ln -s ${CONV_DIR}/source_cv_tables $assumed_source_cv_dir
 
