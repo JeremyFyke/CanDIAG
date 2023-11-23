@@ -35,7 +35,9 @@
   ln -s ${CONV_DIR}/source_cv_tables $assumed_source_cv_dir
 
   # get user table input template
-  cp $NCCONV_DIR/tables/cccma_user_input.json .
+  #     NOTE: we store it with the overly specific name 'cccma_user_input.json'
+  #             to satisfy pycmor's name assumptions (this should be loosened)
+  cp $ncconv_user_table cccma_user_input.json
 
   # set the version component of the output file path
   python $NCCONV_DIR/pycmor/set_dataset_version.py
