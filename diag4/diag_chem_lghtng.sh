@@ -34,7 +34,7 @@
 #
 #  ----  access model history files
 #
-.     ggfiles.cdk
+.   ggfiles.cdk
 #
 #  ----  select required fields
 #

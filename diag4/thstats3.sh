@@ -10,10 +10,12 @@
 #        - Modified for potential temperature SRB Aug96.
 #        - Calculates theta statistics and covariances with u v and w.
 #
-# --- DAP Sept. 28, 2022: converted to shell script
-# --- DAP December 2005
-#   ---- modified to remove geqtz.dk from string
-#      --- necessary calculations included here
+# --- 2023-11-23: Removed save of instantaneous _gptheta because it 
+#                  doesn't seem to be used by any other decks
+# --- 2022-09-28: converted to shell script and removed ztsave so
+#                  zonal averages always done (D. Plummer)
+# --- 2005-12-14: modified to remove geqtz.dk from string with
+#                  necessary calculations included here
 # ------------------------------------------------------------------------------
 
 # Source the list of on/off switches
@@ -72,15 +74,13 @@ $p97$p98$p99$p100" | ccc gsapl getheta gslnsp gptheta
     timavg gptheta theta_tav
     zonavg theta_tav theta_ztav
 
-    if [ "$ztsave" = on ] ; then
-      release oldxp
-      access oldxp ${flabel}xp
-      echo "XSAVE.        POT. TEMP.
+    release oldxp
+    access oldxp ${flabel}xp
+    echo "XSAVE.        POT. TEMP.
 NEWNAM.    POTT" | ccc xsave oldxp  theta_ztav  new1
-      save new1 ${flabel}xp
-      delete oldxp
-      rm new1
-    fi
+    save new1 ${flabel}xp
+    delete oldxp
+    rm new1
 #
     release oldgp
     access oldgp ${flabel}gp
@@ -90,9 +90,6 @@ NEWNAM.    POTT" | ccc xsave oldgp  theta_tav   new1
     delete oldgp
     rm new1
 
-    if [ "$gpthetafile" = on ] ; then
-      save gptheta ${flabel}_gptheta
-    fi
 # --------------------- # rename field as TEMP
     echo "NEWNAM.    TEMP" | ccc newnam gptheta x
 
@@ -129,18 +126,15 @@ NEWNAM.    POTT" | ccc xsave oldgp  theta_tav   new1
       timavg rzxdshvdsh rtzxdshvdsh
 # [<v*x*>] = rtzxdshvdsh = time averaged total meridional eddy flux.
 #   ----------------------------------- output <v*x*> r
-# ---------------------------------------
-      if [ "$ztsave" = on ] ; then
-#     ----------------------------------- saves time average [<v*x*>]
-        release oldxp
-        access oldxp ${flabel}xp
-# ------------------------------ (CARD)
-        echo "XSAVE...      [<V*TH*>]R
+#
+#   ----------------------------------- saves time average [<v*x*>]
+      release oldxp
+      access oldxp ${flabel}xp
+      echo "XSAVE...      [<V*TH*>]R
 NEWNAM.    V.TH" | ccc  xsave oldxp rtzxdshvdsh newxp
-        save newxp ${flabel}xp
-        delete oldxp
-        rm newxp
-      fi
+      save newxp ${flabel}xp
+      delete oldxp
+      rm newxp
 #   ..........................end of ............................ fluxes.
 #
     fi
