@@ -163,10 +163,10 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
       echo "==> For tracer i=$i it=$x xref=$xref xpow=$xpow adv=$adv"
 
-# ------------------------------------ initialize single-level statistics list
+#   Initialize single-level statistics list
       slx=""
 
-#   ---------------------------------- get model files (do this only once)
+#   Get model files (do this only once)
 
       if [ "$xtstat_getdata" = "y" ] ; then
         xtstat_getdata="n"
@@ -241,8 +241,8 @@ ccc     select npakgg gstrac input=.select_input_card || true
         fi
       fi
 
-#   ---------------------------------- 3d tracer statistics
-#                                      MR on model levels
+#    3d tracer statistics
+#    MR on model levels
       gpxstat beta u v w ${x}_ML new_gp new_xp input=.ic_gpxstat_ml
       rm -f ${x}_ML
 #                                      MR on pressure levels
@@ -255,13 +255,10 @@ ccc     select npakgg gstrac input=.select_input_card || true
 #       gpxstat beta u v w ${x}_MC_PL new_gp new_xp input=.ic_gpxstat_pl
 #       rm -f ${x}_MC_PL
 
-#   ---------------------------------- single-level tracer diagnostics.
-#                                      VInn - vertical integral,
-#                                      XKnn/XLnn - lowest level concentration,
-#                                      XFnn - surface flux.
-      vinn="VI$i2"
-      xfnn="XF$i2"
-      xknn="XK$i2"
+#   Single-level tracer diagnostics.
+      vinn="VI$i2"  # VInn - vertical integral
+      xfnn="XF$i2"  # XFnn - surface flux
+      xknn="XK$i2"  # XKnn/XLnn - lowest level concentration
       xlnn="XL$i2"
       rm -f $vinn $xfnn $xlnn $xknn
       if [ -s npakgg/VIXX ] ; then ### added by ryj001
@@ -291,7 +288,7 @@ ccc     select npakgg gstrac input=.select_input_card || true
       else
         echo "Warning: **** $xknn is not found in the model gs file. ****"
       fi
-#     check for XLnn 
+#     check for XLnn
       if [ -s $xlnn ] ; then
         slx="$slx $xlnn"
       else
@@ -343,20 +340,20 @@ ccc     select npakgg gstrac input=.select_input_card || true
       nslx=`echo $slx | wc -w`
       echo "$nslx single-level diagnostics found for tracer $x: $slx"
 
-# ------------------------------------ single-level statistics
+#   single-level statistics
       if [ $nslx -ge 1 ] ; then
         statsav $slx new_gp new_xp $stat2nd
       fi
 #                                      save the first time step for VInn
 #                                      (needed for budget calculations)
       if [ -s $vinn ] ; then
-	echo "                   1         1" > ic.rcopy
+        echo "                   1         1" > ic.rcopy
         rcopy $vinn $vinn.1 input=ic.rcopy
         echo "C*XSAVE       $vinn FIRST TIME STEP
 " > ic.xsave
         xsave new_gp $vinn.1 newgp input=ic.xsave
         mv newgp new_gp
-	rm -f $vinn.1
+        rm -f $vinn.1
       fi
 
       # remove single-level diagnostics

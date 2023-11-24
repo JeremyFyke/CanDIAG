@@ -3,6 +3,7 @@
 #   Phase out disabling the trap in optional processing of
 #   "gs" dataset(s) via "ggfiles.cdk" call.
 #
+#  dp - Sep 22/22 - bug fix on GSOMGAH call for gcm2plus=on
 #
 #                gpintstat2            ec,fm,gjb,dl,sk - Nov 21/13 - fm
 #   ---------------------------------- compute and save Q,T,Z,U,V,W,[VR,DIV]
@@ -142,7 +143,7 @@ echo "SELECT          $t1 $t2 $t3 LEVS-9001 1000      OMET" | ccc select npakgg 
             if [ ! -s gsomeg ] ; then
                                        # w is not found
               if [ "$gcm2plus" = on ] ; then
-                gsomgah sslnsp sstemp ssvort ssdiv gsomeg
+echo "GSOMEGA/H $lon$lat$npg$coord$plid$lay" | ccc gsomgah sslnsp sstemp ssvort ssdiv gsomeg
               fi
               if [ "$gcm1" = on ] ; then
 echo "GSOMEGA/H $lon$lat$npg$coord$plid$lay" | ccc gsomega sslnsp ssvort ssdiv gsomeg
