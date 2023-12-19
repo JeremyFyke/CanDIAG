@@ -59,6 +59,9 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     final_internal_chunk=1
   fi
 
+  # remove execution specific files (for internal chunking)
+  rm -f ocean.output* ${RANK_OUTPUT_PRFX}.* time.step*
+
   echo chunk_start_year=$chunk_start_year chunk_start_month=$chunk_start_month
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
 
