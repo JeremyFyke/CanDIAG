@@ -303,12 +303,6 @@
       GSVARS=`fmtselname $gsvars`
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
     fi
-    
-    if [ "$with_ctem_fire" == ".true." ] ; then 
-      gsvars="EMBC"
-      GSVARS=`fmtselname $gsvars`
-      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-    fi
 
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
@@ -428,9 +422,9 @@
       statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX new_gp new_xp $stat2nd
     fi
 
-    if [ "$with_ctem_fire" == ".true." ] ; then 
-      statsav EMBC new_gp new_xp $stat2nd
-    fi
+ #   if [ "$with_ctem_fire" == ".true." ] ; then 
+ #     statsav EMBC new_gp new_xp $stat2nd
+ #   fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd

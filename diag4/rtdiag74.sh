@@ -227,6 +227,9 @@ bail(){
         gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
 	gsvars="$gsvars ESD DDD WDLD WDDD WDSD ODS3 ODST"
       fi
+ #     if [ "$with_ctem_fire" == ".true." ] ; then
+ #       gsvars="$gsvars EMBC"  
+ #     fi
       if [ "$rtd_ssvars" = "on" ] ; then
         ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
       fi

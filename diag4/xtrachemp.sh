@@ -15,7 +15,7 @@
 #  EAIB : Total black carbon aircraft emissions
 #  ESFB : Total black carbon surface emissions
 #  ESTB : Total black carbon stack emissions
-#  EFIB : Total black carbon vegetation fire emissions
+#  EFIB : Total black carbon vegetation fire emissions. New: EMBC
 #  EAIO : Total organic carbon aircraft emissions
 #  ESFO : Total organic carbon surface emissions
 #  ESTO : Total organic carbon stack emissions
@@ -53,6 +53,7 @@ SELECT     ESFS EAIS ESTS EFIS ESVC ESVE NOXD" | ccc select npakgg WDD4 WDS4 DD4
 #  ---------------------------------- select black carbon-related fields
 #
 echo "SELECT          $r1 $r2 $r3         1    1      ESFB EAIB ESTB EFIB" | ccc select npakgg ESFB EAIB ESTB EFIB
+#echo "SELECT          $r1 $r2 $r3         1    1      EMBC" | ccc select npakgg EMBC
 #
 #  ---------------------------------- select organic carbon-related fields
 #
@@ -69,7 +70,8 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             ESFS EAIS ESTS EFIS \
             ESVC ESVE NOXD \
             ESFB EAIB ESTB EFIB \
-            ESFO EAIO ESTO EFIO \
+         #   EMBC \
+	    ESFO EAIO ESTO EFIO \
             EDSL EDSO \
             new_gp new_xp $stat2nd
 #
