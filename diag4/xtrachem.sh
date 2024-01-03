@@ -24,10 +24,7 @@ SELECT     ESFS EAIS ESTS EFIS ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB
 SELECT     ESFB EAIB ESTB EFIB" | ccc select npakgg WDLB WDDB WDSB DDB \
-                  ESFB EAIB ESTB EFIB
-#
-#echo "SELECT          $r1 $r2 $r3         1    1      EMBC
-#SELECT     EMBC" | ccc select npakgg EMBC 
+                  ESFB EAIB ESTB EFIB 
 #
 #  Select organic carbon-related fields
 #
@@ -57,7 +54,6 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             ESVC ESVE NOXD DOXD \
             WDLB WDDB WDSB DDB \
             ESFB EAIB ESTB EFIB \
-          #  EMBC \
 	    WDLO WDDO WDSO DDO \
             ESFO EAIO ESTO EFIO \
             WDLS WDDS WDSS DDS \

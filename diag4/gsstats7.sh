@@ -422,10 +422,6 @@
       statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX new_gp new_xp $stat2nd
     fi
 
- #   if [ "$with_ctem_fire" == ".true." ] ; then 
- #     statsav EMBC new_gp new_xp $stat2nd
- #   fi
-
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
     fi
