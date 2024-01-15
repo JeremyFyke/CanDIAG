@@ -304,6 +304,12 @@
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
     fi
 
+    if [ "$with_cffeps_plume" == ".true." ] ; then 
+      gsvars="PLH"
+      GSVARS=`fmtselname $gsvars`
+      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+    fi
+
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
     GSVARS=`fmtselname $gsvars`
@@ -420,6 +426,10 @@
 
     if [ "$with_lightning" == ".true." ] ; then 
       statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX new_gp new_xp $stat2nd
+    fi
+
+    if [ "$with_cffeps_plume" == ".true." ] ; then 
+      statsav PLH new_gp new_xp $stat2nd
     fi
 
     if [ -s TBND ] ; then
