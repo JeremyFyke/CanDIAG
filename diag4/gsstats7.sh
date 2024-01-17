@@ -305,7 +305,7 @@
     fi
 
     if [ "$with_cffeps_plume" == ".true." ] ; then 
-      gsvars="PLH"
+      gsvars="PLH FIE"
       GSVARS=`fmtselname $gsvars`
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
     fi
@@ -429,7 +429,7 @@
     fi
 
     if [ "$with_cffeps_plume" == ".true." ] ; then 
-      statsav PLH new_gp new_xp $stat2nd
+      statsav PLH FIE new_gp new_xp $stat2nd
     fi
 
     if [ -s TBND ] ; then
