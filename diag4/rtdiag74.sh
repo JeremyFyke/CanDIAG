@@ -234,7 +234,10 @@ bail(){
 	# add advective tracers
         sstrac="$sstrac BCO BCY OCO OCY SSA SSC DUA DUC DMS SO2 SO4 CO2"
       fi
-
+      if [ "$with_cffeps_plume" = "on" ] ; then
+	# fire plume height
+        gsvars="$gsvars PLH"
+      fi
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
       release gs${mon1}
       access  gs${mon1} ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
@@ -331,7 +334,7 @@ bail(){
     if [ "$CarbL" = "on" ] ; then
 #                                      Land carbon variables
       # CTEM output is in tm file
-      tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
+      tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI FIE"
     fi
 
     if [ -z "$gsvars" -a -z "$ssvars" -a -z "$sstrac" -a -z "$tmvars" ] ; then
