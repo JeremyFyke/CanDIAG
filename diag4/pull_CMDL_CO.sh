@@ -21,6 +21,8 @@
 #
 #  CHANGELOG
 #
+#    2023-11-22: Save individual months to avoid problems when
+#                 diagnostics are done in parallel (D. Plummer)
 #    2023-01-29: Converted to shell script (D. Plummer)
 #    2008-05-28: Version one modified from earlier stand-alone scripts
 # -----------------------------------------------------------------------------
@@ -45,12 +47,9 @@ rm npaksp CO_se
 #
 echo "PULLSTN   2 $delt" | ccc pull_sfc_stns_v2 dummy CO_ge stations1 txtout1
 #
-access oldgp co_cmdl_st_${runid}_${year} na
-if [ -e oldgp ] ; then
-  cat oldgp  txtout1 > temp1
-else
-  mv txtout1 temp1
-fi
-save temp1 co_cmdl_st_${runid}_${year}
-delete oldgp                             na
-rm -f CO_ge stations1 txtout1 temp1
+# -- there should not be a pre-existing output file for this month
+access oldgp co_cmdl_st_${runid}_${year}_m${mon} na
+delete oldgp   na
+save txtout1 co_cmdl_st_${runid}_${year}_m${mon}
+
+rm -f CO_ge stations1 txtout1

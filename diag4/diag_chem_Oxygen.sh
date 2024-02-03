@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to original: hard-code dy1, dy2, dy3
-#                         hard-code deltmin and yearoff
-#                         source the file of switches
+# Amendments to the original: source the file of switches
 #
 #  DESCRIPTION (original name: diag_chem_Oxygen_962b.sh)
 # 
@@ -23,8 +21,7 @@
 #  PARMSUB PARAMETERS
 #
 #    -- chem, coord, days, dnsave, flabel, lat, lon, memory1, model1,
-#       npg, plid, plv, plv2, pmax, pmaxc, pmin, run, stime, t1, t2,
-#       t3, topsig, trchem, ztsave.
+#       npg, plid, plv, plv2, run, stime, t1, t2, t3, topsig.
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -35,9 +32,11 @@
 #
 #  CHANGELOG
 #
-#    2023-01-09: Conversion to shell script and removal of treatment of
-#                 chemical species on a reduced vertical domain by removing
-#                 trchem flag and pmint and pmaxc variables (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables
+#    2023-01-09: Converted to shell script, removed ztsave and the logic
+#                 to support running chemistry on a subset of model levels
+#                 controlled by the trchem switch and pmaxc (D. Plummer)
 #    2014-06-10: Integration of tropospheric ozone column now also outputs
 #                 pressure of the tropopause that was found
 #    2014-06-06: Monthly-average output on model surfaces for CCMI and 
@@ -89,10 +88,13 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-dy1="000000000"; dy2="999999999"; dy3="0192";
-deltmin=7.500
-yearoff=1950
+#
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+#
+#  ---- number of timesteps in one day used for selection of once daily output
+    dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 #
 #  ----  access model history files
 #
@@ -174,26 +176,22 @@ $p97$p98$p99$p100" > .gsapl_input_card
       timavg O3_ge   O3_etav
     fi
 #
-    if [ "$ztsave" = on ] ; then
-#
 #  -- monthly zonal averages
 #
-      zonavg O3P_tav  O3P_ztav
-      zonavg O1D_tav  O1D_ztav
-      zonavg OX_tav   OX_ztav
-      zonavg O3_tav   O3_ztav
-      zonavg O3nd_tav O3nd_ztav
+    zonavg O3P_tav  O3P_ztav
+    zonavg O1D_tav  O1D_ztav
+    zonavg OX_tav   OX_ztav
+    zonavg O3_tav   O3_ztav
+    zonavg O3nd_tav O3nd_ztav
 #
 # -- day/night zonal average of ozone is always done
 #
-      access day_gp ${flabel}_gpday 
-      rzonavg3 O3_gp day_gp O3_z O3_d O3_n
+    access day_gp ${flabel}_gpday 
+    rzonavg3 O3_gp day_gp O3_z O3_d O3_n
 #
-      timavgmsk O3_d O3_dztav
-      timavgmsk O3_n O3_nztav
-      rm O3_z O3_d O3_n
-#
-    fi
+    timavgmsk O3_d O3_dztav
+    timavgmsk O3_n O3_nztav
+    rm O3_z O3_d O3_n
 #
 #  ----  day/night zonal average of other species if dnsave=on
 #
@@ -315,7 +313,7 @@ NEWNAM." | ccc xsave oldip O3P_gp O1d_gp O3_gp O3nd_gp OX_gp newip
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS $dy1 $dy2 $dy3 LEVS-9001 1000 NAME   O3" | ccc select O3_gp O3_dly_gp
+      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME   O3" | ccc select O3_gp O3_dly_gp
       zonavg O3_dly_gp O3_ixp
 #
       release oldix
@@ -326,7 +324,7 @@ NEWNAM." | ccc xsave oldix O3_ixp newix
       delete oldix               na
       rm O3_ixp
 #
-      echo "SELECT.   STEPS $dy1 $dy2 $dy3 LEVS-9001 1000 NAME O3CL" | ccc select xcol xcol_dly
+      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME O3CL" | ccc select xcol xcol_dly
       release oldip
       access oldip ${flabel}ip   na
       echo "XSAVE.        DAILY INSTANTANEOUS O3 COLUMN - DU
@@ -336,9 +334,9 @@ NEWNAM." | ccc xsave oldip xcol_dly newip
       rm xcol_dly
     fi
 #
-      release oldcc
-      access oldcc ${flabel}cc     na
-      echo "XSAVE.        INSTANTANEOUS O3 COLUMN - DU
+    release oldcc
+    access oldcc ${flabel}cc     na
+    echo "XSAVE.        INSTANTANEOUS O3 COLUMN - DU
 NEWNAM.
 XSAVE.        INSTANTANEOUS TROPOSPHERIC O3 COLUMN - DU
 NEWNAM.    O3CT
@@ -346,12 +344,12 @@ XSAVE.        INSTANTANEOUS LAPSE RATE TROPOPAUSE PRESSURE - PA
 NEWNAM.    TPPR
 XSAVE.        INSTANTANEOUS LAPSE RATE TROPOPAUSE TEMPERATURE - K
 NEWNAM.    TPTA" | ccc xsave oldcc xcol trcol tppres tptemp newcc
-      save  newcc ${flabel}cc
-      delete oldcc                 na
-      rm xcol trcol
+    save  newcc ${flabel}cc
+    delete oldcc                 na
+    rm xcol trcol
 #
-      rm *_gp
-      rm *_ge
+    rm *_gp
+    rm *_ge
 #
 # (H) SAVE AVERAGED FIELDS
 #
@@ -359,8 +357,7 @@ NEWNAM.    TPTA" | ccc xsave oldcc xcol trcol tppres tptemp newcc
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model eta levels
 #
-    if [ "$ztsave" = on ] ; then
-      echo "XSAVE.        O_3P
+    echo "XSAVE.        O_3P
 NEWNAM.
 XSAVE.        O_1D
 NEWNAM.
@@ -377,7 +374,6 @@ NEWNAM.
 XSAVE.        O3 COLUMN - DU
 NEWNAM." | ccc xsave oldxp O3P_ztav O1D_ztav O3_ztav O3nd_ztav OX_ztav \
                      O3_dztav O3_nztav xcol_ztav newxp 
-    fi    
 #
     if [ "$dnsave" = on ] ; then
       echo "XSAVE.        O_3P DAY

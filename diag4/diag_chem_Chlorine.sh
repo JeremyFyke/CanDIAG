@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to original: hard-code dy1, dy2, dy3
-#                         hard-code deltmin and yearoff
-#                         source the file of switches
+# Amendments to original: source the file of switches
 #
 #  DESCRIPTION (original name: diag_chem_Chlorine_961c.sh)
 # 
@@ -30,7 +28,7 @@
 #
 #    -- chem, coord, days, dnsave, flabel, lat, lon, memory1, model1,
 #       npg, plid, plv, plv2, pmax, pmaxc, pmin, run, stime, t1, t2,
-#       t3, t4, trchem, ztsave.
+#       t3, t4.
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -40,8 +38,11 @@
 #
 #  CHANGELOG
 #
-#    2023-01-20: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables
+#    2023-01-20: Converted to shell script, removed ztsave and the logic
+#                 to support running chemistry on a subset of model levels
+#                 controlled by the trchem switch (D. Plummer)
 #    2015-04-01: Modified to reflect ClONO2 is now an advected species
 #    2014-06-06: Monthly-average output on model surfaces for CCMI and 
 #                 harmonization of save options iesave, ipsave, gesave
@@ -96,10 +97,14 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-dy1="000000000"; dy2="999999999"; dy3="0192";
-deltmin=7.500
-yearoff=1950
+#
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+#
+#  ---- number of timesteps in one day used for selection of once daily output
+    dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
+
 #
 #  ----  access model history files
 #
@@ -262,26 +267,24 @@ $p97$p98$p99$p100" > .gsapl_input_card
     fi
 #
 # -- monthly zonal averages
-    if [ "$ztsave" = on ] ; then
-      zonavg Cl_tav      Cl_ztav
-      zonavg ClO_tav     ClO_ztav
-      zonavg Cl2_tav     Cl2_ztav
-      zonavg Cl2O2_tav   Cl2O2_ztav
-      zonavg OClO_tav    OClO_ztav
-      zonavg HOCl_tav    HOCl_ztav
-      zonavg ClOx_tav    ClOx_ztav
-      zonavg ClONO2_tav  ClONO2_ztav
-      zonavg C9_tav      C9_ztav
-      zonavg HCl_tav     HCl_ztav
-      zonavg Cly_tav     Cly_ztav
-      zonavg CFC11_tav   CFC11_ztav
-      zonavg CFC12_tav   CFC12_ztav
-      zonavg CCl4_tav    CCl4_ztav
-      zonavg CH3CCl3_tav CH3CCl3_ztav
-      zonavg HCFC22_tav  HCFC22_ztav
-      zonavg CH3Cl_tav   CH3Cl_ztav
-      zonavg Clz_tav     Clz_ztav
-    fi
+    zonavg Cl_tav      Cl_ztav
+    zonavg ClO_tav     ClO_ztav
+    zonavg Cl2_tav     Cl2_ztav
+    zonavg Cl2O2_tav   Cl2O2_ztav
+    zonavg OClO_tav    OClO_ztav
+    zonavg HOCl_tav    HOCl_ztav
+    zonavg ClOx_tav    ClOx_ztav
+    zonavg ClONO2_tav  ClONO2_ztav
+    zonavg C9_tav      C9_ztav
+    zonavg HCl_tav     HCl_ztav
+    zonavg Cly_tav     Cly_ztav
+    zonavg CFC11_tav   CFC11_ztav
+    zonavg CFC12_tav   CFC12_ztav
+    zonavg CCl4_tav    CCl4_ztav
+    zonavg CH3CCl3_tav CH3CCl3_ztav
+    zonavg HCFC22_tav  HCFC22_ztav
+    zonavg CH3Cl_tav   CH3Cl_ztav
+    zonavg Clz_tav     Clz_ztav
 #
 # -- apply day/night mask to a subset of species on the chemistry
 #    sub-domain and calculate day-time and night-time zonal averages
@@ -417,7 +420,7 @@ NEWNAM." | ccc xsave oldip Cl_gp ClO_gp Cl2O2_gp OClO_gp HOCl_gp ClONO2_gp \
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS $dy1 $dy2 $dy3 LEVS-9001 1000 NAME   C3" |
+      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME   C3" |
          ccc select ClO_gp ClO_dly_gp
       zonavg ClO_dly_gp ClO_ixp
 #
@@ -438,8 +441,7 @@ NEWNAM." | ccc xsave oldix ClO_ixp newix
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model levels
 #
-    if [ "$ztsave" = on ] ; then
-      echo "XSAVE.        CL
+    echo "XSAVE.        CL
 NEWNAM.
 XSAVE.        CLO
 NEWNAM.
@@ -478,7 +480,6 @@ NEWNAM.     CLZ" | ccc xsave oldxp Cl_ztav ClO_ztav Cl2_ztav Cl2O2_ztav OClO_zta
                         HOCl_ztav ClOx_ztav ClONO2_ztav C9_ztav HCl_ztav Cly_ztav \
                         CFC11_ztav CFC12_ztav CCl4_ztav CH3CCl3_ztav HCFC22_ztav \
                         CH3Cl_ztav Clz_ztav newxp
-    fi
 #
     if [ "$dnsave" = on ] ; then
       echo "XSAVE.        CL DAY

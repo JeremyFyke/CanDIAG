@@ -12,6 +12,8 @@
 #
 #  CHANGELOG
 #
+#    2023-11-03: Changed to be run after standard cleanall deck and
+#                 only target additional chemical files
 #    2023-02-01: Converted to shell script and borrowed code from
 #                CanESM5 cleanall (D. Plummer)
 #    2015-04-20: Added several gp files of chemical fields
@@ -30,10 +32,6 @@
 
     if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 #
-.   check_diag.cdk
-#
-.   delsplt.cdk
-#
     if [ "$nocleanup" != "on" ] ; then
 #
       for v in gedpde gend gep gerho geshum get gew gewe gez ; do
@@ -41,17 +39,17 @@
         delete $v na
       done
 
-      for v in gpbeta gpday gpepfd gpepfy gpepfz gppv gpq gprh gpt ; do
+      for v in gpday gpepfd gpepfy gpepfz gppv ; do
         access $v ${flabel}_$v nocp na
         delete $v na
       done
 
-      for v in gptbeta gpu gpv gpvres gpw gpwe gpwres gpz ; do
+      for v in gpvres gpwe gpwres ; do
         access $v ${flabel}_$v nocp na
         delete $v na
       done
 
-      for v in gslnsp gthpv gthz pmsl ps ; do
+      for v in gthpv gthz ; do
         access $v ${flabel}_$v nocp na
         delete $v na
       done
@@ -62,3 +60,4 @@
       delete x na
 
     fi
+
