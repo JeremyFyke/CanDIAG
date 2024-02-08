@@ -8,7 +8,7 @@
 # setup working directory, and setup conversion env
 #==================================================
   CONV_DIR=$(pwd)
-  source activate ${pycmor_env}
+  ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
   export PATH=${NCCONV_DIR}/bin:${NCCONV_DIR}/pycmor:${PATH}
 
