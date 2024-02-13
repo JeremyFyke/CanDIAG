@@ -79,17 +79,7 @@ c***********************************************************************
 
         if (.not.ud_init) then
 !--- Initialize udunits
-          if ( len_trim(udunits_data_path).gt.0 ) then
-            ud_dat=trim(udunits_data_path)
-          else if (len_trim(ccrnsrc).gt.0 ) then
-            ud_dat=trim(ccrnsrc) //
-     &            '/ccc2nc_dir/lib/udunits/etc/udunits.dat'
-          else
-            write(6,*)
-     & "date_from_time: Environment variable UDUNITS_DATA is undefined"
-            call xit("DATE_FROM_TIME",-1)
-          endif
-          ret = utopen(trim(ud_dat))
+          ret = utopen()
           if (ret.ne.0) then
             write(6,*)'date_from_time: Cannot open udunits package'
             call xit("DATE_FROM_TIME",-2)
