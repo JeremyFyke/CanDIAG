@@ -1,3 +1,14 @@
+nc2ccc is a converter program between netcdf format and CCCma binary format.
+See its -h output for info on command arguments.
+
+== Feb 2024 ==
+In Feb 2024, Clint Seinen moved nc2ccc into the CanDIAG system, so it could be
+build along with the required candiag library. Additionally, he also removed the hard
+coding of a udunits path, by using a cpp key at compile time. This ensures that the same
+library used at link time is used for the path to the data file. This also makes it easier for
+us to deploy nc2ccc in other systems/platforms.
+
+== May 2022 ==
 In May, 2022 Clint Seinen spent some time to get nc2ccc to compile 
 on the U2 platforms. To do so, the following had to be done:
 
