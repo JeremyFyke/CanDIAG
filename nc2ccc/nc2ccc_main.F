@@ -158,10 +158,10 @@ c.....Initialize variables
       !endif
       !udunits_data_path=" "
       !call getenv("UDUNITS_DATA",udunits_data_path)
-      !if (len_trim(udunits_data_path).le.0) then
-      !  write(6,*)'Unable to read environment variable UDUNITS_DATA'
-      !  call xit("NC2CCC",-2)
-      !endif
+      if (len_trim(udunits_data_path).le.0) then
+        write(6,*)'Unable to read environment variable UDUNITS_DATA'
+        call xit("NC2CCC",-2)
+      endif
       require_gcm_dim_names=.false.
       spval=1e38
       usr_fillvalue=.false.

@@ -1,15 +1,3 @@
-nc2ccc is a compiled conversion tool that converts netcdf files into CCCma format binary files.
-
-== Feb 2024 ==
-Clint Seinen recently moved nc2ccc into CanDIAG so it would be built with the
-CanDIAG libraries.
-
-As part of this work, outside of setting the necessary variables at compilation, he also
-tried to remove hard coded dependencies of CCCma paths. As such, he removed a hard coded path to 
-/home/scrd102/cccma_libs/udunits-1.12.11/etc/udunits.dat in misc_param.f. This got used in ud_time.F
-but Clint found that removing its use still seems to make this tool operable.
-
-== May 2022 ==
 In May, 2022 Clint Seinen spent some time to get nc2ccc to compile 
 on the U2 platforms. To do so, the following had to be done:
 
