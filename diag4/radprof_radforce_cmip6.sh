@@ -251,6 +251,18 @@ elif [ "$radforce_scenario" = "TEST" ] ; then
     gsvars5="$gsvars5 fsr1 frc1 fso1 olr1 olc1 fsl1 fsg1 fcs1 flg1 fcl1 fss1 fdl1 fsc1 flc1"
     gsvars5o="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
     gsvars5o="$gsvars5o fsrt frct fsot olrt olct fslt fgst fcst flgt fclt fsst fdlt fsct flct"
+elif [ "$radforce_scenario" = "RT_TEST" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+    gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
+    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3o="talt tast tclt tcst"
+# These groups below are used for the monthly and/or 6-hourly output
+    gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
+    gsvars4o="hrsr hrlr hscr hlcr hrst hrlt hsct hlct"
+    gsvars5="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
+    gsvars5="$gsvars5 fsr1 frc1 fso1 olr1 olc1 fsl1 fsg1 fcs1 flg1 fcl1 fss1 fdl1 fsc1 flc1"
+    gsvars5o="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
+    gsvars5o="$gsvars5o fsrt frct fsot olrt olct fslt fgst fcst flgt fclt fsst fdlt fsct flct"    
 fi
 
 # Variable to hold all variables that are present
