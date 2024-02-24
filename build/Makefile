@@ -264,6 +264,41 @@ endef
 $(eval $(call NCCRIP_COMPILATION_RULES,$(LIB64_DIR),$(FFLAGS_64BIT),nccrip))
 $(eval $(call NCCRIP_COMPILATION_RULES,$(LIB32_DIR),$(FFLAGS_32BIT),nccrip_float1))
 
+#~~~~~~~~~~~~~~~~~~~~
+# NC2CCC Compilation
+#~~~~~~~~~~~~~~~~~~~~
+# define flags
+NC2CCC_FFLAGS = $(FFLAGS_DEBUG) $(FFLAGS_NETCDF)
+NC2CCC_INCLUDE = -I$(CANESM_UDUNITS_INSTALL_DIR)/include
+NC2CCC_LDFLAGS = $(LIB32_DIR)/libcandiag.a -L$(CANESM_UDUNITS_INSTALL_DIR)/lib -ludunits $(LDFLAGS_NETCDF)
+
+# get generic source/object lists
+NC2CCC_DIR = ../nc2ccc
+NC2CCC_SRC = $(shell ls $(NC2CCC_DIR)/*.f)
+NC2CCC_OBS = $(patsubst $(NC2CCC_DIR)/%,$(LIB32_DIR)/%,$(patsubst %.f, %.o, $(NC2CCC_SRC)))
+
+# define nc2ccc generic compilation rule (its possible we may be able to rely on the generic build rules above
+# 	but that will require testing
+define NC2CCC_OBJECT_RULE
+$(LIB32_DIR)/$(1).o: $(NC2CCC_DIR)/$(1).f
+	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $$< -o $$@
+endef
+$(foreach nc2ccc_src_file,$(NC2CCC_SRC),$(eval $(call NC2CCC_OBJECT_RULE,$(notdir $(basename $(nc2ccc_src_file))))))
+
+# specific rules
+# misc_param needs a cpp macro defined
+$(LIB32_DIR)/misc_param.o: $(NC2CCC_DIR)/misc_param.F
+	$(FC) -c -D_UDUNITS_DATA_PATH=$(CANESM_UDUNITS_INSTALL_DIR)/etc/udunits.dat $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $< -o $@
+
+$(LIB32_DIR)/ud_time.o: $(NC2CCC_DIR)/ud_time.F
+	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $< -o $@
+
+$(LIB32_DIR)/nc2ccc_main.o: $(NC2CCC_DIR)/nc2ccc_main.F $(LIB32_DIR)/cdftype.o $(LIB32_DIR)/misc_param.o $(LIB32_DIR)/ud_time.o $(LIB32_DIR)/var_map.o
+	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CC_INCLUDE) $^ -o $@
+
+nc2ccc: $(NC2CCC_OBS) $(LIB32_DIR)/nc2ccc_main.o $(LIB32_DIR)/ud_time.o $(LIB32_DIR)/misc_param.o $(LIB32_DIR)/libcandiag.a
+	$(FC) -o $(BIN_DIR)/$@ $^ $(NC2CCC_LDFLAGS)
+
 #~~~~~~~~~~~~~~~~~~~~~~~~~
 # Define Target Groupings
 #~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -280,10 +315,10 @@ folders:
 plot_pgms: folders $(PLOT_BIN_TARGETS)
 
 # ALL binaries (excluding plotting programs)
-all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1
+all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1 nc2ccc
 
 # DEFAULT binaries only
-default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1
+default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1 nc2ccc
 
 clean:
 	rm -rf lib* bin

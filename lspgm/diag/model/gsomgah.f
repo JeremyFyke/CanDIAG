@@ -4,14 +4,17 @@ C    1                               GSOMEG,       INPUT,       OUTPUT, )       
 C    2          TAPE11=SSLNSP,TAPE12=SSTEMP,TAPE13=SSVORT,TAPE14=SSDIV, 
 C    3                        TAPE15=GSOMEG, TAPE5=INPUT, TAPE6=OUTPUT) 
 C     -----------------------------------------------------------------         J2
-C                                                                               J2
+C
+C     SEP 22/22 - D. PLUMMER (BUGFIX ON DEFINITION OF LENGTH FOR REAL ARRAYS
+C                   USED AS COMPLEX IN CALLED ROUTINES - AN EVEN NUMBER MUST
+C                   BE USED AS THE LENGTH BECAUSE OF ILH)
 C     JUL 03/03 - A.IRWIN,F.MAJAESS (REVISED FOR F90 AND LINUX PLATFORMS)       J2
 C     FEB 15/94 - F.MAJAESS (REVISE FOR TRUNCATIONS > 99)                       
 C     JAN 13/93 - E. CHAN  (DECODE LEVELS IN 8-WORD LABEL)                      
 C     JUL 13/92 - E. CHAN  (DIMENSION SELECTED VARIABLES AS REAL*8)            
 C     JAN 29/92 - E. CHAN  (CONVERT HOLLERITH LITERALS TO ASCII)              
 C     JAN 24/91 - M.LAZARE, F.MAJAESS                                           
-C                                                                               J2
+C
 CGSOMGAH - CONVERTS ETA (SIGMA/HYBRID) LEVEL Q,D FILES TO VERTICAL              J1
 C                                                         MOTION        3  1 C GJ1
 C                                                                               J3
@@ -76,7 +79,7 @@ C
 
       ! * MAXLG/ILG+2/, MAXX/ILG+1*ILAT/, MAXSP/LA/, MAXMSP/LA*ILEV/, MAXL/ILEV/
       integer, parameter :: MAXMSP = SIZES_LA*SIZES_MAXLEV
-      DATA MAXLG/SIZES_MAXLONP1LAT/, MAXX/SIZES_LONP1xLATxNWORDIO/, 
+      DATA MAXLG/SIZES_LONP2/, MAXX/SIZES_LONP1xLATxNWORDIO/, 
      & MAXSP/SIZES_LA/
       DATA MAXL/SIZES_MAXLEV/
 
@@ -99,16 +102,16 @@ C     * PSDPG, UG, VG AND PSDLG, IN THAT ORDER IN SLICE.
 C     * SLICE(MAXLG,(4*ILEV+3)) 
 C     * TG(MAXLG),ESG(MAXLG),TRACG(ILEV*MAXLG),OMEGAG(MAXLG*ILEV) 
   
-      REAL SLICE(SIZES_MAXLONP1LAT,4*SIZES_MAXLEV+3)
-      REAL TG(SIZES_MAXLONP1LAT),ESG(SIZES_MAXLONP1LAT),
-     & TRACG(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)) 
-      REAL OMEGAG(SIZES_MAXLEV*MAX(SIZES_LONP1+1,SIZES_LAT)) 
-  
+      REAL SLICE(SIZES_LONP2,4*SIZES_MAXLEV+3)
+      REAL TG(SIZES_LONP2),ESG(SIZES_LONP2),
+     & TRACG(SIZES_MAXLEV*SIZES_LONP2) 
+      REAL OMEGAG(SIZES_MAXLEV*SIZES_LONP2) 
+
 C     * WORK FIELDS.
 C     * TRIGS(MAXLG),LSR(2,LM+1),LETA(ILEV),... 
   
       LOGICAL OK,LVECT
-      REAL TRIGS(SIZES_MAXLONP1LAT),SHBJ1(SIZES_MAXLONP1LAT),
+      REAL TRIGS(SIZES_LONP2),SHBJ1(SIZES_LONP2),
      & DB(SIZES_MAXLEV),D2B(SIZES_MAXLEV),SG(SIZES_MAXLEV),
      & SH(SIZES_MAXLEV),SGB(SIZES_MAXLEV),SHB(SIZES_MAXLEV),
      & ACG(SIZES_MAXLEV),BCG(SIZES_MAXLEV),AG(SIZES_MAXLEV), 

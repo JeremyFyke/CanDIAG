@@ -21,8 +21,8 @@
 
 # ----------------------------------------------------------------------
 # Change into directory of RAM disk in order to avaoid i/o with 
-# the filing system and run the runtimdiagnostics in RAM
-if [ -z ${CCC_TMPFSDIR} ] ; then
+# the filing system and run the runtime diagnostics in RAM
+if [ -n ${CCC_TMPFSDIR} ] ; then
    cd ${CCC_TMPFSDIR}
 fi
 
