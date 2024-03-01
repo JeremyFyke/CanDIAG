@@ -14,10 +14,12 @@
 #
 # Calculates theta statistics and covariances with u, v, and w.
 #
-# --- DAP Oct. 14, 2022 : merged in calculation of eddy heat flux (V'T')
-# --- DAP Sept. 28, 2022: converted to shell script
-# --- DAP December 2005 : modified to remove geqtz.dk from string
-#                         necessary calculations included here
+# -- 2023-11-23: Removed save of instantaneous _gptheta because it 
+#                  doesn't seem to be used by any other decks (D. Plummer)
+# -- 2022-10-14: merged in calculation of eddy heat flux (V'T') (D. Plummer)
+# -- 2022-09-28: converted to shell script and removed ztsave (D. Plummer)
+# -- 2005-12-12: modified to remove geqtz.dk from string with
+#                  necessary calculations included here (D. Plummer)
 # ------------------------------------------------------------------------------
 
 # Source the list of on/off switches
@@ -38,7 +40,6 @@ fi
 
 # Pressure and temperature on model layers - calculated in pqtphirho.sh
 access gstemp ${flabel}_get
-#access press  ${flabel}_gep
 access gspres ${flabel}_gep
 
 # Pre-calculated temperature and meridional wind on pressure levels
@@ -51,11 +52,9 @@ access beta1 ${flabel}_gpbeta
 # Convert temp to potential temperature
     
 # Create p0 file
-#echo "XLIN              0.   101325." | ccc xlin press p0
 echo "XLIN              0.   101325." | ccc xlin gspres p0
 
 # Divide p0 by p; raise to power R/Cp
-#div  p0 press pratio
 div  p0 gspres pratio
 echo "FPOW R/CP      0.286" | ccc fpow pratio a
 
@@ -93,16 +92,14 @@ ccc timavg rzvdxd rtzvdxd
 
 # Save fields
 
-if [ "$ztsave" = on ] ; then
-  access oldxp ${flabel}xp
-  echo "XSAVE.        POT. TEMP.
+access oldxp ${flabel}xp
+echo "XSAVE.        POT. TEMP.
 NEWNAM.    POTT
 XSAVE...      [<V*TEMP*>]R
 NEWNAM.    V!T!" | ccc xsave oldxp theta_ztav rtzvdxd newxp
-  save newxp ${flabel}xp
-  delete oldxp
-  rm newxp
-fi
+save newxp ${flabel}xp
+delete oldxp
+rm newxp
 
 if [ "$iesave" = "on" -o "$ipsave" = "on" ] ; then
   access oldip ${flabel}ip  na
@@ -121,10 +118,6 @@ NEWNAM.    POTT" | ccc xsave oldgp  theta_tav  newgp
 save newgp ${flabel}gp
 delete oldgp
 rm newgp
-
-if [ "$gpthetafile" = on ] ; then
-  save gptheta ${flabel}_gptheta
-fi
 
 # *******************************************************************
 # Calculate eddy flux of potential temperature if requested
@@ -156,21 +149,16 @@ if [ "$vxstats" = on ] ; then
 
   # Output <v*x*> r
 
-  if [ "$ztsave" = on ] ; then
-
-    # Saves time average [<v*x*>]
-    access oldxp ${flabel}xp
-    # ------------------------------ (CARD)
-    echo "XSAVE...      [<V*TH*>]R
+  # Saves time average [<v*x*>]
+  access oldxp ${flabel}xp
+  echo "XSAVE...      [<V*TH*>]R
 NEWNAM.    V.TH" | ccc  xsave oldxp rtzvdxd newxp
-    save newxp ${flabel}xp
-    delete oldxp
-    rm newxp
-    fi
+  save newxp ${flabel}xp
+  delete oldxp
+  rm newxp
   rm rzvdxd rtzvdxd
 #   ..........................end of ............................ fluxes.
 fi
 
-#rm getheta gstemp a pratio p0 press
 rm getheta gstemp a pratio p0 gspres
 rm gslnsp gptheta beta1

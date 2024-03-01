@@ -17,7 +17,7 @@
 # ----------------------------------------------- C.McLandress (Jan 9/2007)
 #                                         adapted by M.Sigmond (Jun 6/2007)
 #
-# --- D. Plummer Oct. 17, 2022: converted to shell script and removed plotting
+# -- 2022-10-17: converted to shell script and removed plotting (D. Plummer)
 # ------------------------------------------------------------------------------
 
 # Source the list of on/off switches
@@ -51,8 +51,8 @@ zonavg upwp upwpz
 zonavg vptp vptpz
 rm upvp upwp vptp
 ccc epflux4gaschem upvpz upwpz vptpz uz tz vz wz epfy epfz epfd vres wres
-echo "  RELABL.
-           ZONL           VPTP" | ccc relabl vptpz htflux
+echo "RELABL.    ZONL
+                          VPTP" | ccc relabl vptpz htflux
 
 timavg epfy epfyt
 timavg epfz epfzt
@@ -400,7 +400,7 @@ if [ "$epchecksum" = on ] ; then
   ggstat htfluxt_sum
 fi
      
-# Temporary save of instantaneous fields
+# Temporary save of instantaneous fields for later use
 if [ "$dailysv" = on ] ; then
   save vres ${flabel}_gpvres
   save wres ${flabel}_gpwres
