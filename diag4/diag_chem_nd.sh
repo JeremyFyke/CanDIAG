@@ -4,6 +4,7 @@
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
 # Amendments to the original: source the file of switches
+#
 #  DESCRIPTION
 #
 #  Revised version of standard DENSITY deck. Compute density and
@@ -17,7 +18,7 @@
 #
 #  CHANGELOG
 #
-#    2023-01-09: Converted to shell script
+#    2023-01-09: Converted to shell script, removed ztsave flag
 #    2019-11-01: Combined density_chem_diag (calculation of number
 #                 density on model levels) and diag_chem_nd (monthly
 #                 averaging and saving into diagnostic files)
@@ -103,9 +104,7 @@ $p97$p98$p99$p100" | ccc gsapl nd_ge gslnsp nd_gp
       timavg nd_ge nd_etav
     fi
 #
-    if [ "$ztsave" = on ] ; then
-      zonavg nd_ptav nd_ztav
-    fi
+    zonavg nd_ptav nd_ztav
 #
 # (E) SAVE INSTANTANEOUS FIELDS
 #
@@ -125,13 +124,11 @@ NEWNAM." | ccc xsave oldip nd_gp newip
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model eta surfaces
 #
-    if [ "$ztsave" = on ] ; then
-      access oldxp ${flabel}xp      na
-      echo "XSAVE.        NUMBER DENSITY - 1 OVER CM3
+    access oldxp ${flabel}xp      na
+    echo "XSAVE.        NUMBER DENSITY - 1 OVER CM3
 NEWNAM." | ccc xsave oldxp nd_ztav newxp
-      save   newxp ${flabel}xp
-      delete oldxp                  na
-    fi
+    save   newxp ${flabel}xp
+    delete oldxp                  na
 #
     access oldgp ${flabel}gp      na
     echo "XSAVE.        NUMBER DENSITY - 1 OVER CM3

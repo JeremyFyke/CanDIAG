@@ -32,7 +32,7 @@
 #
 #    -- chem, coord, days, flabel, lat, lon, memory1, model1, npg,
 #       plid, plv, plv2, pmax, pmaxc, pmin, run, stime, r1, r2, r3,
-#       r4, trchem, ztsave.
+#       r4.
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -41,8 +41,7 @@
 #
 #  CHANGELOG
 #
-#    2023-01-27: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-01-27: Converted to shell script and removed ztsave (D. Plummer)
 #    2021-01-16: Harmonization with the set of fields output by the
 #                 971p job and conversion of OH number density to
 #                 mixing ratio with number density
@@ -153,22 +152,20 @@ $p97$p98$p99$p100" > .gsapl_input_card
 #
 # -- monthly zonal averages 
 #
-    if [ "$ztsave" = on ] ; then
-      zonavg CH01_tav   CH01_ztav
-      zonavg CH02_tav   CH02_ztav
-      zonavg CH03_tav   CH03_ztav
-      zonavg CH04_tav   CH04_ztav
-      zonavg CH05_tav   CH05_ztav
-      zonavg CH06_tav   CH06_ztav
-      zonavg CH07_tav   CH07_ztav
-      zonavg CH08_tav   CH08_ztav
-      zonavg CH09_tav   CH09_ztav
-      zonavg CH10_tav   CH10_ztav
-      zonavg CH11_tav   CH11_ztav
-      zonavg CH12_tav   CH12_ztav
-      zonavg CH13_tav   CH13_ztav
-      zonavg CH14_tav   CH14_ztav
-    fi
+    zonavg CH01_tav   CH01_ztav
+    zonavg CH02_tav   CH02_ztav
+    zonavg CH03_tav   CH03_ztav
+    zonavg CH04_tav   CH04_ztav
+    zonavg CH05_tav   CH05_ztav
+    zonavg CH06_tav   CH06_ztav
+    zonavg CH07_tav   CH07_ztav
+    zonavg CH08_tav   CH08_ztav
+    zonavg CH09_tav   CH09_ztav
+    zonavg CH10_tav   CH10_ztav
+    zonavg CH11_tav   CH11_ztav
+    zonavg CH12_tav   CH12_ztav
+    zonavg CH13_tav   CH13_ztav
+    zonavg CH14_tav   CH14_ztav
 #
 #  ---- save time averaged fields
 #
@@ -205,16 +202,14 @@ NEWNAM.
 XSAVE.        OH MIXING RATIO
 NEWNAM.... CH14" > .chsave_input_card
 #
-    if [ "$ztsave" = on ] ; then
-      release oldxp
-      access oldxp ${flabel}xp      na
-      xsave  oldxp CH01_ztav CH02_ztav CH03_ztav CH04_ztav CH05_ztav CH06_ztav \
-                   CH07_ztav CH08_ztav CH09_ztav CH10_ztav CH11_ztav CH12_ztav \
-                   CH13_ztav CH14_ztav newxp input=.chsave_input_card
-      save   newxp ${flabel}xp
-      delete oldxp                  na
-      rm *_ztav
-    fi
+    release oldxp
+    access oldxp ${flabel}xp      na
+    xsave  oldxp CH01_ztav CH02_ztav CH03_ztav CH04_ztav CH05_ztav CH06_ztav \
+                 CH07_ztav CH08_ztav CH09_ztav CH10_ztav CH11_ztav CH12_ztav \
+                 CH13_ztav CH14_ztav newxp input=.chsave_input_card
+    save   newxp ${flabel}xp
+    delete oldxp                  na
+    rm *_ztav
 #
     release oldgp
     access oldgp ${flabel}gp      na

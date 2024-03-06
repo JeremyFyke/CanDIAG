@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to the original: hard-code deltmin and yearoff
-#                             replace crate with 2.000E-12
-#                             source the file of switches
+# Amendments to the original: source the file of switches
 #
 #  DESCRIPTION
 # 
@@ -17,8 +15,7 @@
 #  PARMSUB PARAMETERS
 #
 #    -- crate, delt, chem, coord, flabel, lat, lon, memory1, model1,
-#       npg, plid, plv, pmax, pmin, run, stime, t1, t2, t3, t4,
-#       ztsave.
+#       npg, plid, plv, pmax, pmin, run, stime, t1, t2, t3, t4.
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -27,8 +24,7 @@
 #
 #  CHANGELOG
 #
-#    2023-01-25: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-01-25: Converted to shell script and removed ztsave (D. Plummer)
 #    2014-06-11: Monthly-average output on model surfaces for CCMI and 
 #                 harmonization of save options iesave, ipsave, gesave
 #                 (D. Plummer)
@@ -41,9 +37,10 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-deltmin=7.500
-yearoff=1950
+#
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
 #
 #  ----  access model history files
 #
@@ -72,7 +69,7 @@ yearoff=1950
 #
 #  ----  convert the tracer concentration to an age in years
 #
-    echo "SF6-AGE    2.000E-12 $delt" | ccc sf6-to-age x3_ge age_ge
+    echo "SF6-AGE    $crate $delt" | ccc sf6-to-age x3_ge age_ge
     rm x3_se x3_ge npaksp
 #
 #  ---- interpolate on to constant pressure surfaces
@@ -94,9 +91,7 @@ $p97$p98$p99$p100" | ccc gsapl age_ge gslnsp age_gp
       timavg age_ge age_etav
     fi
 #
-    if [ "$ztsave" = on ] ; then
-      zonavg age_tav age_ztav
-    fi
+    zonavg age_tav age_ztav
 #
 #  ----  save instantaneous fields
 #
@@ -142,14 +137,12 @@ NEWNAM.     AOA" > .aoasave_input_card
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model eta surfaces
 #
-      if [ "$ztsave" = on ] ; then
-        release oldxp
-        access oldxp ${flabel}xp      na
-        xsave  oldxp age_ztav newxp input=.aoasave_input_card
-        save   newxp ${flabel}xp
-        delete oldxp                  na
-        rm age_ztav newxp
-      fi
+      release oldxp
+      access oldxp ${flabel}xp      na
+      xsave  oldxp age_ztav newxp input=.aoasave_input_card
+      save   newxp ${flabel}xp
+      delete oldxp                  na
+      rm age_ztav newxp
 #
       release oldgp
       access oldgp ${flabel}gp      na

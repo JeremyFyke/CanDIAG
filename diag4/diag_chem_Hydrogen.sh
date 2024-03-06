@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to original: hard-code dy1, dy2, dy3
-#                         hard-code deltmin and yearoff
-#                         source the file of switches
+# Amendments to the original: source the file of switches
 #
 #  DESCRIPTION
 # 
@@ -25,7 +23,7 @@
 #
 #    -- chem, coord, days, dnsave, flabel, lat, lon, memory1, model1,
 #       npg, plid, plv, plv2, pmax, pmaxc, pmin, run, stime, t1, t2,
-#       t3, sref, spow, trchem, ztsave.
+#       t3, sref, spow.
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -37,8 +35,11 @@
 #
 #  CHANGELOG
 #
-#    2023-01-16: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables
+#    2023-01-16: Converted to shell script, removed ztsave and the logic
+#                 to support running chemistry on a subset of model levels
+#                 controlled by the trchem switch (D. Plummer)
 #    2015-04-20: Use standard model water in place of T6 tracer for
 #                 total water - requires sref, spow for chemistry decks
 #    2014-06-06: Monthly-average output on model surfaces for CCMI and 
@@ -88,16 +89,19 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-dy1="000000000"; dy2="999999999"; dy3="0192";
-deltmin=7.500
-yearoff=1950
+#
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+#
+#  ---- number of timesteps in one day used for selection of once daily output
+    dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 #
 #  ----  access model history and pre-generated files
 #
-.     ggfiles.cdk
-.     spfiles.cdk
-      access nd_ge  ${flabel}_gend
+.   ggfiles.cdk
+.   spfiles.cdk
+    access nd_ge  ${flabel}_gend
 #
 #  ----  get the surface pressure field
 #
@@ -255,21 +259,19 @@ $p97$p98$p99$p100" > .gsapl_input_card
     fi
 #
 # -- monthly zonal averages
-    if [ "$ztsave" = on ] ; then
-      zonavg H_tav       H_ztav
-      zonavg OH_tav      OH_ztav
-      zonavg HO2_tav     HO2_ztav
-      zonavg HOx_tav     HOx_ztav
-      zonavg H2O2_tav    H2O2_ztav
-      zonavg HX_tav      HX_ztav
-      zonavg H2_tav      H2_ztav
-      zonavg H2O_tav     H2O_ztav
-      zonavg gH2O_tav    gH2O_ztav
-      zonavg sH2O_tav    sH2O_ztav
-      zonavg sH2O_nd_tav sH2O_nd_ztav
-      zonavg WY_tav      WY_ztav
-      zonavg HY_tav      HY_ztav
-    fi
+    zonavg H_tav       H_ztav
+    zonavg OH_tav      OH_ztav
+    zonavg HO2_tav     HO2_ztav
+    zonavg HOx_tav     HOx_ztav
+    zonavg H2O2_tav    H2O2_ztav
+    zonavg HX_tav      HX_ztav
+    zonavg H2_tav      H2_ztav
+    zonavg H2O_tav     H2O_ztav
+    zonavg gH2O_tav    gH2O_ztav
+    zonavg sH2O_tav    sH2O_ztav
+    zonavg sH2O_nd_tav sH2O_nd_ztav
+    zonavg WY_tav      WY_ztav
+    zonavg HY_tav      HY_ztav
 #
 # -- calculate daytime and nighttime averages
     if [ "$dnsave" = on ] ; then
@@ -385,7 +387,7 @@ NEWNAM.    AH2O" | ccc xsave oldip H_gp OH_gp HO2_gp HOx_gp H2O2_gp H2_gp \
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS $dy1 $dy2 $dy3 LEVS-9001 1000 NAME GH2O" |
+      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME GH2O" |
          ccc select gH2O_gp gH2O_dly_gp
       zonavg gH2O_dly_gp gH2O_ixp
 #
@@ -406,8 +408,7 @@ NEWNAM." | ccc xsave oldix gH2O_ixp newix
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model eta levels
 #
-    if [ "$ztsave" = on ] ; then
-      echo "XSAVE.        ATOMIC H
+    echo "XSAVE.        ATOMIC H
 NEWNAM.
 XSAVE.        OH
 NEWNAM.
@@ -435,7 +436,6 @@ XSAVE.        H2O_TOT_2 - 2XCH4 H2O H2 0.5HOX
 NEWNAM.      HY" | ccc xsave oldxp H_ztav OH_ztav HO2_ztav HOx_ztav H2O2_ztav \
                       HX_ztav H2_ztav H2O_ztav gH2O_ztav sH2O_ztav sH2O_nd_ztav \
                       WY_ztav HY_ztav newxp
-    fi    
 #
     if [ "$dnsave" = on ] ; then
       echo "XSAVE.        H DAY
@@ -453,13 +453,11 @@ NEWNAM." | ccc xsave newxp H_dztav OH_dztav HO2_dztav H_nztav OH_nztav HO2_nztav
       mv newxp1 newxp
     fi
 #
-    if [ "$ztsave" = "on" -o "$dnsave" = "on" ] ; then    
-      release old_xp
-      access old_xp ${flabel}xp      na
-      xjoin  old_xp newxp new_xp
-      save   new_xp ${flabel}xp
-      delete old_xp                  na
-    fi
+    release old_xp
+    access old_xp ${flabel}xp      na
+    xjoin  old_xp newxp new_xp
+    save   new_xp ${flabel}xp
+    delete old_xp                  na
 #
     release oldgp
     access oldgp ${flabel}gp       na

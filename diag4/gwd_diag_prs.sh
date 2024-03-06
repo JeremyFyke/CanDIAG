@@ -5,7 +5,6 @@
 #
 # Amendments to original: replace $pmaxl with 1000
 #                         source the file of switches
-#                         replace use of gsapl with gsaspl_lnsp, line 55
 #
 # DAP: Sep 28, 2022 - conversion to straight shell script
 # ------------------------------------------------------------------------------
@@ -52,7 +51,7 @@ echo "SELECT.   STEPS $t1 $t2 $s3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakg
 
 # do for each variable
       for v in FTOX FTOY FTNE FTNW FTNX FTNY TDOX TDOY TDNX TDNY RHOG ; do
-	gsapl_lnsp ${v} gslnsp ${v}_P input=.gsapl_input_card
+	gsapl ${v} gslnsp ${v}_P input=.gsapl_input_card
         timavg ${v}_P  ${v}_PT
         zonavg ${v}_PT ${v}_PTZ
 #        rm ${v}_P

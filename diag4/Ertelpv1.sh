@@ -3,11 +3,12 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to the original: hardcode deltmin and yearoff
-#                             source the file of switches
+# Amendments to the original: source the file of switches
 #
 # ERTELPV - compute Ertel potential vorticity from model files.
 #
+# ---- Calculation of variables required by selstep and daily save 
+#         from available CanESM5 variables, D. Plummer October 2023
 # ---- converted to shell script, D. Plummer January 2023
 # ---- created for CMAM  S.R.Beagley Jan 98.  
 # ---- modified from jnk nov 8/93
@@ -40,9 +41,10 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-deltmin=7.500
-yearoff=1950
+#
+# -- variables for selstep
+yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
 
 # -----------------------------------------------------------------------------
 
