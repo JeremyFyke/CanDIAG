@@ -36,9 +36,17 @@ SELECT     ESFO EAIO ESTO EFIO" | ccc select npakgg WDLO WDDO WDSO DDO \
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDLS WDDS WDSS  DDS" | ccc select npakgg WDLS WDDS WDSS DDS
 #
-#  Select mineral dust-related fields
+#  Select mineral dust-related fields: total dust
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDLD WDDD WDSD  DDD" | ccc select npakgg WDLD WDDD WDSD DDD
+#
+#  Select mineral dust-related fields: fine-mode dust
+#
+echo "SELECT          $r1 $r2 $r3         1    1      WDLA WDDA WDSA  DDA" | ccc select npakgg WDLA WDDA WDSA DDA
+#
+#  Select mineral dust-related fields: coarse-mode dust
+#
+echo "SELECT          $r1 $r2 $r3         1    1      WDLC WDDC WDSC  DDC" | ccc select npakgg WDLC WDDC WDSC DDC
 #
 #  Select DMS-related fields
 #
@@ -58,6 +66,8 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             ESFO EAIO ESTO EFIO \
             WDLS WDDS WDSS DDS \
             WDLD WDDD WDSD DDD \
+            WDLA WDDA WDSA DDA \
+            WDLC WDDC WDSC DDC \
             EDSL EDSO \
             new_gp new_xp $stat2nd
 #

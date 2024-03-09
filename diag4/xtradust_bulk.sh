@@ -9,7 +9,7 @@
 .     ggfiles.cdk
 #   ----------------------------------
 #                                      select mineral dust emission
-echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1       ESD" | ccc select npakgg ESD
+echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1       ESD ESDA ESDC" | ccc select npakgg ESD ESDA ESDC
 #                                      surface properties
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME GUST VGFR SMFR ZSPD" | ccc   select npakgg GUST VGFR SMFR ZSPD
 #                                      dust wind speed
@@ -20,7 +20,7 @@ echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME FALL FA10  FA2  FA1" | ccc
       release npakgg
 
 #  ---------------------------------- Compute and save statistics.
-      statsav ESD \
+      statsav ESD ESDA ESDC \
               GUST VGFR SMFR ZSPD DUWD DUST DUTH USMK \
               FALL FA10 FA2  FA1  \
               new_gp new_xp $stat2nd
