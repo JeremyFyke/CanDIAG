@@ -19,9 +19,9 @@
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
 # ----------------------------------------------------------------------
-# Change into directory of RAM disk in order to avoid i/o with
+# Change into directory of RAM disk in order to avaoid i/o with 
 # the filing system and run the runtime diagnostics in RAM
-if [ -n "${CCC_TMPFSDIR}" ] ; then
+if [ -n ${CCC_TMPFSDIR} ] ; then
    cd ${CCC_TMPFSDIR}
 fi
 
@@ -256,7 +256,7 @@ globavgf(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT  WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT  WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM TBLH"
       if [ "$datatype" = "specsig" ] ; then
         # scalar GHG in gs files
         gsvars="$gsvars CO2 CH4 N2O"
@@ -2137,11 +2137,15 @@ C*XSAVE       TOTAL SOIL MOISTURE EXCL.GLAC./BEDR.(KG/M2)  (${days} ${year_rtdia
 NEWNAM     WGLF" >> ic.xsave
 
 # ------------------------------------ instantaneous first time step total (liquid + frozen) soil moisture (WGF+WGL)
+#                                      need to make number of layers a variable (Vivek)
+
+        # gs01 already exists so we can just ggstat it to find number of soil layers
+        N=`ggstat gs01 | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
 
         x="WGL"
-        echo "C*RCOPY            1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1     $N" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGF"
-        echo "C*RCOPY            1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1     $N" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGLFi"
         add tgsWGLi${m} tgsWGFi${m} tgs${x}${m}
 #                                      dry land
@@ -4469,6 +4473,137 @@ C*XSAVE       LIQUID SOIL MOISTURE EXCL.GLAC.(KG/M2)       (ANN ${year_rtdiag_st
 NEWNAM      WGL
 C*XSAVE       LIQUID SOIL MOISTURE EXCL.GLAC./BEDR.(KG/M2) (ANN ${year_rtdiag_start}-${year})
 NEWNAM      WGL" >> ic.xsave_ann
+
+
+# ------------------------------------ annual liquid soil moisture (WGL) summed over all layers (Vivek)
+
+        x="WGL"
+
+#       we have tgsWGL from the previous calculation which is the annual average of WGL
+#       for individual layers. We need to sum WGL over all soil layers. This means finding
+#       numbers of soil layers
+
+        # gs01 already exists so we can just ggstat it to find number of soil layers
+        N=`ggstat gs01 | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
+
+        # average over N layers
+        echo "          $N" | ccc bins tgs${x} inpbin
+        # multiply by N
+        echo "          $N" | ccc xlin inpbin  tgs${x}_sum
+
+#       global average over land
+        globavgf tgs${x}_sum _ gtgs${x}_sum_l tland_frac
+#       global average over land excluding glaciers
+        globavgf tgs${x}_sum _ gtgs${x}_sum_n nogla_frac
+#       global average over land excluding glaciers/bedrock
+        globavgf tgs${x}_sum _ gtgs${x}_sum_d noglb_frac
+
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}_sum_l gtgs${x}_sum_n gtgs${x}_sum_d"
+        echo "C*XFIND       LIQ.SOIL MOIS.LAND LAYERS+  (KG/M2)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC. LAYERS+ (KG/M2)     (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC/BEDR. LAYERS+ (KG/M2)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       LIQ.SOIL MOIS.LAND LAYERS+  (KG/M2)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC. LAYERS+ (KG/M2)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR. LAYERS+ (KG/M2)(ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL" >> ic.xsave_ann
+
+# ------------------------------------ annual liquid soil moisture (WGL) for top 1 m (Vivek)
+
+#       It is difficult to calculate WGL in top 1 m for the older 3-layer CLASS configuration
+#       because it requires making an assumption about soil moisture profile in the 3rd layer
+#       which is max 3.75 m deep. It also means taking into account the spatially varying 
+#       thickness of the third layer. It's easier to calculate this quantity for the 20-layer
+#       version of CLASSIC with 15 layers in the top 4 m permeable soil layer, and 10 layers
+#       of 0.1 m in the top 1 m. We simply add the WGL in top 10 layers. 
+
+        x="WGL"
+
+        N1=`ggstat gs01 | grep DZG | tail -1 | awk '{print $5}'` # number of soil layers
+
+        if [ $N1 -eq 20 ]; then # i.e. new CLASSIC with 20 layers
+
+           # select 10 layers
+            echo "C*SELECT   STEP         0 999999999    1         1   10 NAME  WGL" | ccc select tgs${x} tgs${x}_10 
+           # average over 10 layers
+           echo "          10" | ccc bins tgs${x}_10 inpbin2
+           # multiply by 10
+           echo "                 10." | ccc xlin inpbin2 tgs${x}_sum2
+ 
+#          global average over land
+           globavgf tgs${x}_sum2 _ gtgs${x}_sum2_l tland_frac
+#          global average over land excluding glaciers
+           globavgf tgs${x}_sum2 _ gtgs${x}_sum2_n nogla_frac
+#          global average over land excluding glaciers/bedrock
+           globavgf tgs${x}_sum2 _ gtgs${x}_sum2_d noglb_frac
+
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}_sum2_l gtgs${x}_sum2_n gtgs${x}_sum2_d"
+        echo "C*XFIND       LIQ.SOIL MOIS.LAND(TOP 1M)  (KG/M2)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 1M) (KG/M2)     (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP 1M) (KG/M2)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       LIQ.SOIL MOIS.LAND(TOP 1M)  (KG/M2)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 1M) (KG/M2)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP 1M) (KG/M2)(ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL" >> ic.xsave_ann
+        fi #  if [ $N1 -eq 20 ]
+
+
+# ------------------------------------ annual liquid soil moisture (WGL) for top 35 cm (Vivek)
+#                                      to compare old CLASS-CTEM and new CLASSIC
+#                                      just add top two layers of CLASS-CTEM (10 and 25 cms)
+#                                      add top three layers of CLASSIC, and half of fourth layer (all are 10 cms thick)
+
+        x="WGL"
+
+        N1=`ggstat gs01 | grep DZG | tail -1 | awk '{print $5}'` # number of soil layers
+
+        if [ $N1 -eq 20 ]; then # i.e. new CLASSIC with 20 layers
+           # add CLASSIC's top 3 layers, and half of 4th layer
+           echo "C*RCOPY            1         3" | ccc rcopy tgs${x} tgs${x}layers_top1
+           # average over 3 layers
+           echo "           3" | ccc bins tgs${x}layers_top1 inpbin2
+           # multiply by 3
+           echo "                  3." | ccc xlin inpbin2 tgs${x}_sum_layers_top1
+           # extract 4th layer, mlt by 0.5
+           echo "C*RCOPY            4         4" | ccc rcopy tgs${x} tgs${x}layers_top2
+           echo "                 0.5" | ccc xlin tgs${x}layers_top2 tgs${x}layers_top25
+           # add the sum of top 3 layers and half of the 4th layer
+           add tgs${x}_sum_layers_top1 tgs${x}layers_top25 tgs${x}_sum_layers_top
+
+        elif [ $N1 -eq 3 ]; then # i.e. old CLASS-CTEM with 3 layers
+           # add CLASS-CTEM's top two layers
+           echo "C*RCOPY            1         2" | ccc rcopy tgs${x} tgs${x}layers_top
+           # average over 2 layers
+           echo "           2" | ccc bins tgs${x}layers_top inpbin2
+           # multiply by 2
+           echo "                  2." | ccc xlin inpbin2 tgs${x}_sum_layers_top
+        fi
+
+#       global average over land
+        globavgf tgs${x}_sum_layers_top _ gtgs${x}_sum_top_layers_l tland_frac
+#       global average over land excluding glaciers
+        globavgf tgs${x}_sum_layers_top _ gtgs${x}_sum_top_layers_n nogla_frac
+#       global average over land excluding glaciers/bedrock
+        globavgf tgs${x}_sum_layers_top _ gtgs${x}_sum_top_layers_d noglb_frac
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}_sum_top_layers_l gtgs${x}_sum_top_layers_n gtgs${x}_sum_top_layers_d"
+        echo "C*XFIND       LIQ.SOIL MOIS.LAND(TOP 35CM)(KG/M2)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 35CM) (KG/M2)   (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP35CM)(KG/M2)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       LIQ.SOIL MOIS.LAND(TOP 35CM)(KG/M2)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 35CM) (KG/M2)   (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP35CM)(KG/M2)(ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL" >> ic.xsave_ann
+
+
+
 
 # ------------------------------------ annual frozen soil moisture (WGF)
 
@@ -6890,22 +7025,23 @@ NEWNAM     CDEB" >> ic.xsave_ann
 NEWNAM     CHUM" >> ic.xsave_ann
 
 # ------------------------------------ annual global CBRN
+#                                      Vivek made some small changes
 
         x="CBRN"
 #                                      find annual mean and global average
         timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
+
 #       treat CBRN differently. I need to find global burned area.
 #       multiply average annual area by 365 to get annual area burned
-        echo "C*XLIN         365.0" | ccc xlin tavg${x} annual_burn_area
 
-#       get area of grid cells
-        if [ -z "$nlat" -o -z "$lonsl" ] ; then
-          echo "Error: **** CarbL: nlat or lonsl are undefined. ****"
-          exit 1
-        fi
+        echo "C*XLIN         365.0" | ccc xlin tavg${x} annual_burn_frac # what we get from CLASSIC is burn fraction
 
-        div annual_burn_area grid_cell_area_fraction fractional_area_burned
-        globavgf fractional_area_burned _ gttm$x
+        mlt annual_burn_frac  dland_frac ltavg${x} # multiply by land fraction to get burn fraction per grid cell
+
+        globavgf ltavg${x} _ ga_burn_area_frac # global avg of annual burn area fraction
+
+        # multiply gloab avg burn area frac with global area to get burn area in km2
+        echo "C*XLIN     510099699" | ccc xlin ga_burn_area_frac gttm$x
 
         rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       GLOBAL BURNED AREA (KM2/YEAR)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann

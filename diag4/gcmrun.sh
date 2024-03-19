@@ -70,6 +70,9 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
     final_internal_chunk=1
   fi
 
+  # remove execution specific files (for internal chunking)
+  rm -f ocean.output* ${RANK_OUTPUT_PRFX}.* time.step*
+
   echo chunk_start_year=$chunk_start_year chunk_start_month=$chunk_start_month
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
 
@@ -149,6 +152,13 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
             save ${component_output_file} ${component_output_file}
         fi
   done
+
+  #  ------------------------------- If it exists, save the ocean output file
+  produced_ocean_output_file=ocean.output
+  saved_ocean_output_file=${model_rs}ocean_output
+  if exists $produced_ocean_output_file; then
+    save $produced_ocean_output_file $saved_ocean_output_file
+  fi
 
   #  ------------------------------- Exit if model is aborted
   if (( model_status != 0 )) ; then

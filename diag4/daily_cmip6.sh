@@ -251,11 +251,11 @@
           mlt gtt6b fare6b gts6b
 	fi
 
-#                                      tile-weighted surface temperature over land and sea-ice
+#       tile-weighted surface temperature over land and sea-ice
         add gts1b gts6b gts16b
         add fare1b fare6b fare16b
 
-#                                      bin daily
+#       bin daily
         vars=""
         for v in pmsl wgfl gt sno wgf wgl ; do
           binsml $v $v.d input=ic.binsml.isgg
@@ -278,14 +278,14 @@
           mv $v.d $v
           vars="$vars $v"
         done
-#                                      relabel time step
+#       relabel time step
         for v in $vars ; do
           if [ -s $v ] ; then
             V=`echo $v | tr 'a-z' 'A-Z'`
             tstep $v gg$v input=ic.tstep_model
-#                                      accumulate variable list
+#           accumulate variable list
             vars_all="$vars_all gg$v"
-#                                      accumulate xsave input card
+#           accumulate xsave input card
             echo "C*XSAVE       $V
                " >> ic.xsave
           fi
@@ -312,8 +312,8 @@
       fi # tier=1
 
 #
-# ------------------------------------ TIER 2: 3D/zonal mean variables on pressure levels
-#                                      (available after gpint*.dk)
+# TIER 2: 
+#      3D/zonal mean variables on pressure levels (available after gpint*.dk)
       if [ $tier -eq 2 ] ; then
         vars_all=""
 
@@ -321,7 +321,7 @@
 
         vars="gpt gprh gpq gpu gpv gpw gpz"
         echo -e "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70\n             50   30   20   10 -500 -100" > ic.sellev
-#                                      access all variables
+#       access all variables
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
@@ -340,17 +340,17 @@
           else
             V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
           fi
-#                                      access
+#         access
           release $v
           access  $v ${flabel}_$v
-#                                      select levels
+#         select levels
           sellev $v $v.l input=ic.sellev
           mv $v.l $v
-#                                      bin daily
+#         bin daily
           binsml $v $v.d input=ic.binsml.isgg
-#                                      relabel time step
+#         relabel time step
           tstep $v.d $v.t input=ic.tstep_model
-#                                      accumulate xsave input card
+#         accumulate xsave input card
           echo "C*XSAVE       $V
                " >> ic.xsave
           vars_all="$vars_all $v.t"
@@ -554,8 +554,7 @@
 # ------------------------------------ (sub)daily on model levels
 
     if [ "$gssave" = "on" ] ; then
-#                                      sampled 6-hourly data on model levels
-#                                      requires gssave=on
+      # sampled 6-hourly data on model levels (requires gssave=on)
       # 3D sigma levels
       gsvars="ps gsq gst gsu gsv"
       rm -f ic.xsave.gs
@@ -573,7 +572,7 @@
         fi
         release $v
         access  $v ${flabel}_$v
-#                                      relable time step
+#                                      relabel time step
         tstep $v $v.1 input=ic.tstep_model_6h ; mv $v.1 $v
 #                                      accumulate xsave input card
         echo "C*XSAVE       $V
