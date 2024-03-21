@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to original: hard-code dy1, dy2, dy3
-#                         hard-code deltim and yearoff
-#                         source the file of switches
+# Amendments to the original: source the file of switches
 #
 #  DESCRIPTION (original name: diag_chem_Nitrogen_962b.sh)
 # 
@@ -32,8 +30,7 @@
 #  PARMSUB PARAMETERS
 #
 #    -- chem, coord, days, dnsave, flabel, lat, lon, memory1, model1,
-#       npg, plid, plv, plv2, pmax, pmaxc, pmin, run, stime, t1, t2,
-#       t3, t4, trchem, ztsave, ge6hcsv.
+#       npg, plid, plv, plv2, run, stime, t1, t2, t3, t4, ge6hcsv.
 #    -- p01-p100 (pressure level set)
 #    -- hybrid parameters for tropospheric NOx and HNO3
 #
@@ -45,8 +42,12 @@
 #
 #  CHANGELOG
 #
-#    2023-01-18: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables and xref/xpow for hybrid
+#                 nitrogen species retrieved from trinfo
+#    2023-01-18: Converted to shell script, removed ztsave and the logic
+#                 to support running chemistry on a subset of model levels
+#                 controlled by the trchem switch (D. Plummer)
 #    2019-11-05: Removed iehcsv option and harmonized everything under iesave
 #    2015-06-23: With removal of advected water (T6), hybrid tracers are
 #                 now tracers 30 and 31
@@ -126,10 +127,42 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-dy1="000000000"; dy2="999999999"; dy3="0192";
-deltmin=7.500
-yearoff=1950
+#
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+#
+#  ---- number of timesteps in one day used for selection of once daily output
+    dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
+#
+#  ----  find the xref and xpow for the hybrid NOx (TA) and HNO3 (TB) tracers
+    i2=1
+    while [ $i2 -le $ntrac ] ; do
+        i2d=`echo $i2 | awk '{printf "%02d",$1}'` # 2-digit tracer number
+        eval x=\${it$i2d}
+        if [[ $x == 'TA' ]] ; then
+            eval xrta=\${xref$i2d}
+            eval xpta=\${xpow$i2d:=1.} # default 1.
+        elif [[ $x == 'TB' ]] ; then
+            eval xrtb=\${xref$i2d}
+            eval xptb=\${xpow$i2d:=1.}
+        fi
+        i2=`expr $i2 + 1`
+    done
+    if [ -z "$xrta" ] ; then
+        echo "Error: **** tracer parameter xref for TA is undefined. ****"
+        exit 1
+    fi
+    if [ -z "$xrtb" ] ; then
+        echo "Error: **** tracer parameter xref for TB is undefined. ****"
+        exit 1
+    fi
+
+    XRTA=`echo $xrta | awk '{printf "%10.2e",$1}'` # 10-character XREF
+    XPTA=`echo $xpta | awk '{printf "%10.2f",$1}'` # 10-character XPOW
+#
+    XRTB=`echo $xrtb | awk '{printf "%10.2e",$1}'`
+    XPTB=`echo $xptb | awk '{printf "%10.2f",$1}'`
 #
 #  ----  access model history files and pre-generated fields
 #
@@ -187,7 +220,7 @@ $p97$p98$p99$p100" > .gsapl_input_card
     echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   TA   TB" |
       ccc select npaksp NXhy_se HNO3hy_se
 #
-    echo "GSTRACX...$coord $itrvar$xref30      $xpow30" > .gstracx_input_card
+    echo "GSTRACX...$coord $itrvar$XRTA$XPTA" > .gstracx_input_card
    
     cat .cofagg_input_card >> .gstracx_input_card
     cat .gsapl_input_card  >> .gstracx_input_card
@@ -195,7 +228,7 @@ $p97$p98$p99$p100" > .gsapl_input_card
     ccc gstracx NXhy_se dum1 dum2 NXt_ge input=.gstracx_input_card
     rm .gstracx_input_card dum1 dum2
     
-    echo "GSTRACX...$coord $itrvar$xref31      $xpow31" > .gstracx_input_card
+    echo "GSTRACX...$coord $itrvar$XRTB$XPTB" > .gstracx_input_card
     cat .cofagg_input_card >> .gstracx_input_card
     cat .gsapl_input_card  >> .gstracx_input_card
 
@@ -303,22 +336,20 @@ $p97$p98$p99$p100" > .gsapl_input_card
     fi
 #
 # -- monthly zonal averages
-    if [ "$ztsave" = on ] ; then
-      zonavg NO_tav       NO_ztav
-      zonavg NO2_tav      NO2_ztav
-      zonavg NOx_tav      NOx_ztav
-      zonavg NO3_tav      NO3_ztav
-      zonavg N2O5_tav     N2O5_ztav
-      zonavg NX_tav       NX_ztav
-      zonavg HNO3_tav     HNO3_ztav
-      zonavg HNO4_tav     HNO4_ztav
-      zonavg NOy_tav      NOy_ztav
-      zonavg NOy2_tav     NOy2_ztav
-      zonavg gHNO3_tav    gHNO3_ztav
-      zonavg sHNO3_tav    sHNO3_ztav
-      zonavg sHNO3_nd_tav sHNO3_nd_ztav
-      zonavg N2O_tav      N2O_ztav
-    fi
+    zonavg NO_tav       NO_ztav
+    zonavg NO2_tav      NO2_ztav
+    zonavg NOx_tav      NOx_ztav
+    zonavg NO3_tav      NO3_ztav
+    zonavg N2O5_tav     N2O5_ztav
+    zonavg NX_tav       NX_ztav
+    zonavg HNO3_tav     HNO3_ztav
+    zonavg HNO4_tav     HNO4_ztav
+    zonavg NOy_tav      NOy_ztav
+    zonavg NOy2_tav     NOy2_ztav
+    zonavg gHNO3_tav    gHNO3_ztav
+    zonavg sHNO3_tav    sHNO3_ztav
+    zonavg sHNO3_nd_tav sHNO3_nd_ztav
+    zonavg N2O_tav      N2O_ztav
 #
 # -- if requested, calculate separate daytime and nighttime
 #     zonal averages
@@ -460,7 +491,7 @@ NEWNAM." | ccc xsave oldip NO_gp NO2_gp NOx_gp NO3_gp N2O5_gp NX_gp \
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS $dy1 $dy2 $dy3 LEVS-9001 1000 NAME NOY2" |
+      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME NOY2" |
          ccc select NOy2_gp NOy2_dly_gp
       zonavg NOy2_dly_gp NOy2_ixp
 #
@@ -481,8 +512,7 @@ NEWNAM." | ccc xsave oldix NOy2_ixp newix
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model eta levels
 #
-    if [ "$ztsave" = on ] ; then
-      echo "XSAVE.        NO
+    echo "XSAVE.        NO
 NEWNAM.
 XSAVE.        NO2
 NEWNAM.
@@ -512,7 +542,6 @@ XSAVE.        N2O
 NEWNAM." | ccc xsave oldxp NO_ztav NO2_ztav NOx_ztav NO3_ztav N2O5_ztav \
                  NX_ztav HNO3_ztav gHNO3_ztav sHNO3_ztav sHNO3_nd_ztav \
                  HNO4_ztav NOy_ztav NOy2_ztav N2O_ztav newxp
-    fi    
 #
     if [ "$dnsave" = on ] ; then
       echo "XSAVE.        NO DAY
@@ -526,13 +555,11 @@ NEWNAM." | ccc xsave newxp NO_dztav NO2_dztav NO_nztav NO2_nztav newxp1
       mv newxp1 newxp
     fi
 #
-    if [ "$ztsave" = "on" -o "$dnsave" = "on" ] ; then
-      release old_xp
-      access old_xp ${flabel}xp      na
-      xjoin  old_xp newxp new_xp
-      save   new_xp ${flabel}xp
-      delete old_xp                  na
-    fi
+    release old_xp
+    access old_xp ${flabel}xp      na
+    xjoin  old_xp newxp new_xp
+    save   new_xp ${flabel}xp
+    delete old_xp                  na
 #
     release oldgp
     access oldgp ${flabel}gp        na
