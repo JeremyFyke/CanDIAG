@@ -4,7 +4,6 @@
 #   ---------------------------------- module to compute monthly mean fields
 #                                      related to output created by xtraconv
 
-.   spfiles.cdk
 .   ggfiles.cdk
 
 #  ---------------------------------- Input fields
