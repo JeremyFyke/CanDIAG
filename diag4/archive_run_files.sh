@@ -97,24 +97,17 @@ if (( with_dump_hist == 1 )); then
         # produce filelist
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
         #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
-        make_file_name_list_fail=0
-        files_found=1
         filelist_name=tmp_arch_hist_${tmp_year}_${tmp_month}
         start_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
         stop_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
-        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || make_file_name_list_fail=1
-        if (( make_file_name_list_fail == 1 )); then
-            if ! is_file $filelist_name; then
-                # no files were found
-                files_found=0
-            else
-                # make_file_name_list failed for an unknown reason, bail
-                bail "Unexpected error from make_file_name_list!"
-            fi
+        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || make_file_name_list_status="failed"
+        if [[ "$make_file_name_list_status" == "failed" ]] && is_file $filelist_name ; then
+            # make_file_name_list failed for an unknown reason, bail
+            bail "Unexpected error from make_file_name_list!"
         fi
 
         # archive files if any were found
-        if (( files_found == 1 )); then
+        if is_file $filelist_name; then
             # extract file entries into a shell var
             files2archive=$(get_file_entries $filelist_name)
 
