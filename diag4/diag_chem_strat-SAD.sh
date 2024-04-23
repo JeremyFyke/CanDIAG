@@ -3,8 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to the original: hard-code deltmin and yearoff
-#                             source the file of switches
+# Amendments to the original: source the file of switches
 #
 #  DESCRIPTION
 # 
@@ -21,8 +20,9 @@
 #
 #  CHANGELOG
 #
-#    2023-01-23: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables
+#    2023-01-23: Converted to shell script and removed ztsave (D. Plummer)
 #    2021-01-21: Convert units from cm^2/cm^3 to m^2/m^3 to align
 #                 with CCMI data request units
 #    2015-07-05: Deck created (D. Plummer)
@@ -31,9 +31,10 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-deltmin=7.500
-yearoff=1950
+#
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
 #
 #  ----  access model history files
 #
@@ -81,10 +82,8 @@ $p97$p98$p99$p100" > .gsapl_input_card
     timavg sts-sad_gp sts-sad_tav
     timavg ice-sad_gp ice-sad_tav
 #
-    if [ "$ztsave" = on ] ; then
-      zonavg sts-sad_tav sts-sad_ztav
-      zonavg ice-sad_tav ice-sad_ztav
-    fi
+    zonavg sts-sad_tav sts-sad_ztav
+    zonavg ice-sad_tav ice-sad_ztav
 #
 #  ----  save instantaneous fields
 #
@@ -138,16 +137,14 @@ NEWNAM." | ccc xsave oldip sts-sad_gp ice-sad_gp newip
 #     xp - time and zonal averaged data on pressure levels
 #     gp - time averaged data on pressure levels
 #
-    if [ "$ztsave" = on ] ; then
-      release oldxp
-      access oldxp ${flabel}xp      na
-      echo "XSAVE.        STS-SULPHATE SURFACE AREA DENSITY - M2 OVER M3
+    release oldxp
+    access oldxp ${flabel}xp      na
+    echo "XSAVE.        STS-SULPHATE SURFACE AREA DENSITY - M2 OVER M3
 NEWNAM.
 XSAVE.        ICE PSC SURFACE AREA DENSITY - M2 OVER M3
 NEWNAM." | ccc xsave oldxp sts-sad_ztav ice-sad_ztav newxp
-      save newxp ${flabel}xp
-      delete oldxp                  na
-    fi
+    save newxp ${flabel}xp
+    delete oldxp                  na
 #
     access oldgp ${flabel}gp      na
     echo "XSAVE.        STS-SULPHATE SURFACE AREA DENSITY - M2 OVER M3

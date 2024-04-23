@@ -34,15 +34,10 @@ ieslct=off
 # Save instantaneous data on constant pressure levels to ip file
 ipsave=off
 
+# Rate of increase for SF6-like age of air tracer (per year)
+crate="2.000E-12"
+
 # Tailored saving of temperature tendencies in _td file
 # That breaks shit so lets not
 #tprhsc_chem=on
 tprhsc_chem=off
-
-# Is chemistry calculated on all model levels? This switch is used 'fill in'
-# chemical fields like ozone from advected fields when chemistry is not
-# calculated on all levels
-trchem=on
-
-# Save zonal-time mean data to xp file
-ztsave=on

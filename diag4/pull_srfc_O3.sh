@@ -25,6 +25,8 @@
 #
 #  CHANGELOG
 #
+#    2023-11-23: Save output as individual months to avoid problems when
+#                 diagnostics are done in parallel (D. Plummer)
 #    2023-01-30: Converted to shell script and removed the logic to support
 #                 running chemistry on a subset of model levels (D. Plummer)
 #    2015-06-26: Name of surface ozone field changed to reflect
@@ -50,13 +52,8 @@ rm npakgg
 #
 echo "PULLSTN.  3 $delt" | ccc pull_sfc_stns_v2 O3_sf O3_ge stations1 txtout1
 #
-access oldgp o3_srfc_st_${runid}_${year} na
-if [ -e oldgp ] ; then
-  cat oldgp  txtout1 > temp1
-else
-  mv txtout1 temp1
-fi
-save temp1 o3_srfc_st_${runid}_${year}
-delete oldgp                             na
-rm -f O3_sf O3_ge stations1 txtout1 temp1
-#
+# -- there should not be a pre-existing output file for this month
+access oldgp o3_srfc_st_${runid}_${year}_m${mon} na
+delete oldgp   na
+save txtout1 o3_srfc_st_${runid}_${year}_m${mon}
+rm -f O3_sf O3_ge stations1 txtout1

@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to original: hard-code dy1, dy2, dy3
-#                         hard-code deltmin and yearoff
-#                         source the file of switches
+# Amendments to original: source the file of switches
 #
 #  DESCRIPTION (original name: diag_chem_Bromine_960d.sh)
 # 
@@ -20,8 +18,7 @@
 #  PARMSUB PARAMETERS
 #
 #    -- chem, coord, days, flabel, lat, lon, memory1, model1, npg,
-#       plid, plv, plv2, pmax, pmaxc, pmin, run, stime, t1, t2, t3,
-#       t4, ztsave.
+#       plid, plv, plv2, pmax, pmaxc, pmin, run, stime, t1, t2, t3, t4
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -30,8 +27,11 @@
 #
 #  CHANGELOG
 #
-#    2023-01-23: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables
+#    2023-01-23: Converted to shell script, removed ztsave and the logic
+#                 to support running chemistry on a subset of model levels
+#                 controlled by the trchem switch (D. Plummer)
 #    2014-06-04: Monthly-average output on model surfaces for CCMI and 
 #                 harmonization of save options iesave, ipsave, gesave
 #                 (D. Plummer)
@@ -73,10 +73,12 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-dy1="000000000"; dy2="999999999"; dy3="0192";
-yearmin=7.500
-yearoff=1950
+#  ---- variables for selstep
+yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+#
+#  ---- number of timesteps in one day used for selection of once daily output
+dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 
 #
 #  ---- access model history files
@@ -197,21 +199,19 @@ $p97$p98$p99$p100" > .gsapl_input_card
     fi
 #
 # -- monthly zonal averages
-    if [ "$ztsave" = on ] ; then
-      zonavg Br_tav     Br_ztav
-      zonavg BrO_tav    BrO_ztav
-      zonavg HOBr_tav   HOBr_ztav
-      zonavg BrCl_tav   BrCl_ztav
-      zonavg BrOx_tav   BrOx_ztav
-      zonavg BrONO2_tav BrONO2_ztav
-      zonavg BX_tav     BX_ztav
-      zonavg HBr_tav    HBr_ztav
-      zonavg Bry_tav    Bry_ztav
-      zonavg CH3Br_tav  CH3Br_ztav
-      zonavg CHBr3_tav  CHBr3_ztav
-      zonavg CH2Br2_tav CH2Br2_ztav
-      zonavg Brz_tav    Brz_ztav
-    fi
+    zonavg Br_tav     Br_ztav
+    zonavg BrO_tav    BrO_ztav
+    zonavg HOBr_tav   HOBr_ztav
+    zonavg BrCl_tav   BrCl_ztav
+    zonavg BrOx_tav   BrOx_ztav
+    zonavg BrONO2_tav BrONO2_ztav
+    zonavg BX_tav     BX_ztav
+    zonavg HBr_tav    HBr_ztav
+    zonavg Bry_tav    Bry_ztav
+    zonavg CH3Br_tav  CH3Br_ztav
+    zonavg CHBr3_tav  CHBr3_ztav
+    zonavg CH2Br2_tav CH2Br2_ztav
+    zonavg Brz_tav    Brz_ztav
 #
 #  ----  save instantaneous fields
 #
@@ -308,7 +308,7 @@ NEWNAM.     BRZ" | ccc xsave oldip Br_gp BrO_gp HOBr_gp BrCl_gp BrOx_gp BrONO2_g
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS $dy1 $dy2 $dy3 LEVS-9001 1000 NAME   BO" |
+      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME   BO" | 
                ccc select BrO_gp BrO_dly_gp
       zonavg BrO_dly_gp BrO_ixp
 #
@@ -320,8 +320,8 @@ NEWNAM." | ccc xsave oldix BrO_ixp newix
       delete oldix                  na
     fi
 #
-      rm *_gp
-      rm *_ge
+    rm *_gp
+    rm *_ge
 #
 #  ----  save time averaged fields
 #
@@ -329,10 +329,9 @@ NEWNAM." | ccc xsave oldix BrO_ixp newix
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model levels
 #
-    if [ "$ztsave" = on ] ; then
-      release oldxp
-      access oldxp ${flabel}xp       na
-      echo "XSAVE.        BR
+    release oldxp
+    access oldxp ${flabel}xp       na
+    echo "XSAVE.        BR
 NEWNAM.
 XSAVE.        BRO
 NEWNAM.
@@ -360,9 +359,8 @@ XSAVE.        BR_TOT - BRY CH3BR 3XCHBR3 2XCH2BR2
 NEWNAM.     BRZ" | ccc xsave oldxp Br_ztav BrO_ztav HOBr_ztav BrCl_ztav BrOx_ztav \
                      BrONO2_ztav BX_ztav HBr_ztav Bry_ztav CH3Br_ztav CHBr3_ztav \
                      CH2Br2_ztav Brz_ztav newxp
-      save newxp ${flabel}xp
-      delete oldxp                   na
-    fi
+    save newxp ${flabel}xp
+    delete oldxp                   na
 #
     release oldgp
     access oldgp ${flabel}gp       na

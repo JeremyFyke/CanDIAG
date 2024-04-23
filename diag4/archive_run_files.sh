@@ -100,16 +100,23 @@ if (( with_dump_hist == 1 )); then
         filelist_name=tmp_arch_hist_${tmp_year}_${tmp_month}
         start_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
         stop_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
-        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
+        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || make_file_name_list_status="failed"
+        if [[ "$make_file_name_list_status" == "failed" ]] && is_file $filelist_name ; then
+            # make_file_name_list failed for an unknown reason, bail
+            bail "Unexpected error from make_file_name_list!"
+        fi
 
-        #   - now extract file entries into a shell var
-        files2archive=$(get_file_entries $filelist_name)
+        # archive files if any were found
+        if is_file $filelist_name; then
+            # extract file entries into a shell var
+            files2archive=$(get_file_entries $filelist_name)
 
-        # archive
-        date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
-        time_stamp=$(date -u +%Y%j%H%M)
-        archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
-        archive-files -c -a $archive_name -p $archive_project $files2archive
+            # archive
+            date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
+            time_stamp=$(date -u +%Y%j%H%M)
+            archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
+            archive-files -c -a $archive_name -p $archive_project $files2archive
+        fi
 
         # increment month
         if (( tmp_month == 12 )); then
@@ -165,7 +172,7 @@ if (( with_dump_tser == 1 )); then
     stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
     data_file_lists $runid $data_directory --start=${start_arg} --stop=${stop_arg}
     if is_zero_size ${file_prefix}_time_series_files; then
-        bail "Failed build timeseries file list!"
+        bail "Failed to build timeseries file list!"
     fi
 
     #   - join rtd/time-series file lists together into a shell variable
