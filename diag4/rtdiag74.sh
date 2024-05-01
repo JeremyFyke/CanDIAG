@@ -18,10 +18,12 @@
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
+source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
+
 # ----------------------------------------------------------------------
 # Change into directory of RAM disk in order to avaoid i/o with 
-# the filing system and run the runtime diagnostics in RAM
-if [ -n ${CCC_TMPFSDIR} ] ; then
+# the filing system and run the runtimdiagnostics in RAM
+if [ ! -z ${CCC_TMPFSDIR} ] ; then
    cd ${CCC_TMPFSDIR}
 fi
 
@@ -74,12 +76,16 @@ bail(){
       exit 1
     fi
 
-    # GET NEEDED VARIABLES FROM THE USED NAMELIST
-    # grid size = nlat, lonsl
+    # First determine the value of ntrac to be used below
+    # to create a list of tracer variable names (itNN)
+    # Also get the grid size (nlat, lonsl)
     # isbeg = coupling frequency and saving frequency of variables sent to coupler. Usually isbeg=12 (3hr), or isbeg=96 (24hr).
     # israd = saving frequency of accumulated variables. Usually israd=96 (24hr)
     # isgg = saving frequency of sampled variables. Usually isgg=24 (6hrs)
     # tiled fields, SIC/SICN and FARE are saved with the same frequency min(isbeg,isgg). Usually =12 (3hr) for ESM, and =24 (6hr) for AMIP.
+
+    # get the agcm restart file so we can access necessary variables from
+    #	the namelists the model used
     rs_bundle=${uxxx}_${runid}_$(printf "%04d_m%02d" $job_stop_year $job_stop_month)_agcmrs
     access AGCM_RS_BUNDLE $rs_bundle
     nlat=$(get_namelist_var  nlat AGCM_RS_BUNDLE/agcmrs_modl.dat  | awk '{printf "%5d",$1}')
@@ -189,8 +195,6 @@ bail(){
     done
     echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
 
-    # Retrieve the value of ntrac (along with other tracers info) to be used below
-    # to create a list of tracer variable names (itNN)
     echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
      ccc select gs$mon1 trinfo ||\
      bail "Unable to extract TRIN record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
@@ -198,8 +202,7 @@ bail(){
     bin2txt trinfo trinfo.txt >/dev/null
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
-    source trinfo.txt
-    echo ntrac=$ntrac
+    source ./trinfo.txt
 
 #     # assign tiles manually (for now)
 #     ilnd=1 # land
