@@ -1,110 +1,100 @@
 #!/bin/bash
-# Setup and bring in AGCM input files
+set -e
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Setup CanAM-GEM for a simulation
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Check required input variables
+#-------------------------------
+is_defined $tmp_rundir                  || { >&2 echo "tmp_rundir must be defined!"; exit 1; }
+is_defined $tmp_workspace               || { >&2 echo "tmp_workspace must be defined!"; exit 1; }
+is_defined $EXEC_STORAGE_DIR            || { >&2 echo "EXEC_STORAGE_DIR must be defined!"; exit 1; }
+is_defined $JOB_SCRIPT_LOCATION         || { >&2 echo "JOB_SCRIPT_LOCATION must be defined!"; exit 1; }
+is_defined $GEM_CONFIG_FILES            || { >&2 echo "GEM_CONFIG_FILES must be defined!"; exit 1; }
+is_defined $GEM_GEOPHY_FILE             || { >&2 echo "GEM_GEOPHY_FILE must be defined!"; exit 1; }
+is_defined $WRK_DIR                     || { >&2 echo "WRK_DIR must be defined!"; exit 1; }
+is_defined $GEM_EXEC                    || { >&2 echo "GEM_EXEC must be defined!"; exit 1; }
+is_defined $GEM_NPEX                    || { >&2 echo "GEM_NPEX must be defined!"; exit 1; }
+is_defined $GEM_NPEY                    || { >&2 echo "GEM_NPEY must be defined!"; exit 1; }
+is_defined $GEM_NGRIDS                  || { >&2 echo "GEM_NGRIDS must be defined!"; exit 1; }
+is_defined $runid                       || { >&2 echo "runid must be defined!"; exit 1; }
+is_defined $input_rs_date_string        || { >&2 echo "input_rs_date_string must be defined!"; exit 1; }
+is_defined $CANESM_SRC_ROOT             || { >&2 echo "CANESM_SRC_ROOT must be defined!"; exit 1; }
+is_defined $lndcvrmod                   || { >&2 echo "lndcvrmod must be defined!"; exit 1; }
+is_defined $job_start_date              || { >&2 echo "job_start_date must be defined!"; exit 1; }
+is_defined $run_start_date              || { >&2 echo "run_start_date must be defined!"; exit 1; }
+is_defined $CANAM_GEM_ALBTAB_FILE       || { >&2 echo "CANAM_GEM_ALBTAB_FILE must be defined!"; exit 1; }
+is_defined $CANAM_GEM_CLIMATOLOGY_FILE  || { >&2 echo "CANAM_GEM_CLIMATOLOGY_FILE must be defined!"; exit 1; }
+is_defined $CANAM_GEM_CONSTANT_FILE     || { >&2 echo "CANAM_GEM_CONSTANT_FILE must be defined!"; exit 1; }
 
-#  ---------------------------------- Set prefix of input files
-input_files_prefix=${uxxx}_${runid}_${input_rs_date_string}_
+# get gem executable
+#--------------------
+cp ${EXEC_STORAGE_DIR}/${GEM_EXEC} $tmp_workspace/
 
-#  --------------------------------- Create initial conditions files
-#                                    conditional on proper setting of
-#                                    model/initsp env. variables.
-if [[ $initsp == on ]] && [[ $job_start_date == $run_start_date ]] ; then
-    # only run the initialization programs if this is the first chunk
-    source gcminit.cdk
+# Setup inputs!
+#--------------
+gem_input_dir=${tmp_rundir}/input
+gem_output_dir=${tmp_rundir}/output
+gem_config_dir=${tmp_workspace}/cfg_0000
+mkdir -p ${gem_output_dir}/cfg_0000
+mkdir -p ${gem_config_dir}
+
+# get and prep forcing files
+mkdir -p $gem_input_dir/cfg_0000/MODEL_INPUT
+source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_forcings_prep.sh
+
+# get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
+#   or we're at the beginning of a run
+if [[ $((10#$lndcvrmod)) == "12345" ]] || [[ $run_start_date == $job_start_date ]]; then
+    source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_lndcvr_prep.sh
 fi
 
-# Copy in AGCM exec
-! is_defined $agcm_exec && bail "agcm_exec must be defined!"
-cp ${EXEC_STORAGE_DIR}/$agcm_exec .
+# get albedo forcing table
+alb_target=${gem_input_dir}/cfg_0000/MODEL_INPUT/albtab.fst
+ln -s $CANAM_GEM_ALBTAB_FILE $alb_target
 
-# get agcm namelist files for this run
-for f in $agcm_namelists; do
-    cp ${WRK_DIR}/config/namelists/${f} .
+# get solar variablility file
+solvar_target=${gem_input_dir}/cfg_0000/MODEL_INPUT/varsolar.fst
+ln -s $CANAM_GEM_VARSOLAR_FILE $solvar_target
+
+# get the constants file
+# TODO: should we be getting these from an input file?
+constant_target=${gem_input_dir}/cfg_0000/constantes
+ln -s $CANAM_GEM_CONSTANT_FILE $constant_target
+
+# get the climatology file
+clim_target=${gem_input_dir}/cfg_0000/CLIMATO
+ln -s $CANAM_GEM_CLIMATOLOGY_FILE $clim_target
+
+# potentially get lake nudging file
+if (( relax_lake > 0 )) || (( lake_param > 0 )); then
+    # source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_lkn_prep.sh
+    >&2 echo "Lake nudging not yet supported"
+    exit 1
+fi
+
+# get CanAM-GEM config files
+for fl in $GEM_CONFIG_FILES; do
+    cp ${WRK_DIR}/config/${fl} $gem_config_dir/
 done
 
-#  --------------------------------- Access AGCM restart bundle and pull out RS/TS files
-access ${input_files_prefix}${agcm_restart_identifier} ${input_files_prefix}${agcm_restart_identifier} nocp=off
-mv ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
-mv ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
+# get the GEOPHY file (defines land mask)
+mkdir -p $gem_input_dir/cfg_0000/GEOPHY
+cp $GEM_GEOPHY_FILE $gem_input_dir/cfg_0000/GEOPHY/Gem_geophy.fst
 
-#  ----------------------------------- Access multi-year boundary condition
-#                                      files through the coupler.
+# get the physics input file
+rm -f ${gem_input_dir}/cfg_0000/physics_input_table
+cp ${WRK_DIR}/config/physics_input_table ${gem_input_dir}/cfg_0000/
 
-# individual netcdf files for GT/SICN/SIC
-if [ "${coupler_specified_bc_file_gt}" != "" ] ; then
-  access coupler_specified_bc_file_gt.nc ${coupler_specified_bc_file_gt}.nc
-elif [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file_gt.nc ${coupler_specified_bc_file}_gt.nc
-fi
-if [ "${coupler_specified_bc_file_sicn}" != "" ] ; then
-  access coupler_specified_bc_file_sicn.nc ${coupler_specified_bc_file_sicn}.nc
-elif [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file_sicn.nc ${coupler_specified_bc_file}_sicn.nc
-fi
-if [ "${coupler_specified_bc_file_sic}" != "" ] ; then
-  access coupler_specified_bc_file_sic.nc ${coupler_specified_bc_file_sic}.nc
-elif [ "${coupler_specified_bc_file}" != "" ] ; then
-  access coupler_specified_bc_file_sic.nc ${coupler_specified_bc_file}_sic.nc
-fi
-# GT/SICN/SIC climatologies in one file
-if [ "${coupler_specified_bc_file_clim}" != "" ] ; then
-  access coupler_specified_bc_file.nc ${coupler_specified_bc_file_clim}.nc
-fi
-# additional GT anomaly
-if [ "${coupler_specified_bc_file_gtano}" != "" ] ; then
-  access coupler_specified_bc_file_gtano.nc ${coupler_specified_bc_file_gtano}.nc
-fi
+# Restart file
+#--------------
+agcm_input_rs=mc_${runid}_${input_rs_date_string}_agcmrs
+access $agcm_input_rs $agcm_input_rs nocp=off
+source $JOB_SCRIPT_LOCATION/gem-prep-restart.sh
 
-if [ ! -s LAKES  ] ; then
-  access LAKES  $lakes  na
-fi
-if [ ! -s TARGET ] ; then
-  access TARGET $target na
-fi
+# setup environment
+#-------------------
+# Gem input card
+export CCARD_ARGS="-dom_start 0 -dom_end 0 -dom_last 0 -npex $GEM_NPEX -npey $GEM_NPEY -ngrids $GEM_NGRIDS -smtdyn 0 -smtphy 0 -along_Y .true. -input $gem_input_dir -output $gem_output_dir"
 
-#  ----------------------------------- Access extra GCM input files.
-
-. gcm_access_extra.cdk
-. cgcm_access_extra.cdk
-
-if [ -n "$spfilt" -a ! -f "SPFILT" ] ; then
-  access SPFILT $spfilt
-fi
-
-# Access files required when gas-phase chemistry is switched on.
-if [ -n "$ssadtran" -a ! -f "SSADF" ] ; then
-  access SSADF $ssadtran
-fi
-if [ -n "$initso4" -a ! -f "SULPHATE" ] ; then
-  access SULPHATE $initso4
-fi
-if [ -n "$jtab1" -a ! -f "JTAB1" ] ; then
-  access JTAB1 $jtab1
-fi
-if [ -n "$jtab2" -a ! -f "JTAB2" ] ; then
-  access JTAB2 $jtab2
-fi
-if [ -n "$emisfile" -a ! -f "SFCEMIS" ] ; then
-  access SFCEMIS $emisfile
-fi
-if [ -n "$acftemfl" -a ! -f "ACFTEMIS" ] ; then
-  access ACFTEMIS $acftemfl
-fi
-
-#  ----------------------------------- AGCM nudging
-
-if [[ $relax == on ]] ; then
-  . agcm_nudging.cdk
-fi # $relax = on
-
-#  ----------------------------------- AGCM lake nudging
-
-echo "relax_lake = ${relax_lake}"
-echo "cslmtreffile = ${cslmtreffile}"
-echo "cslmireffile = ${cslmireffile}"
-echo "cslmamskfile = ${cslmamskfile}"
-echo "cslmsbcfile = ${cslmsbcfile}"
-echo "lakeparamfile = ${lakeparamfile}"
-
-if [[ ${relax_lake} == 1 || ${relax_lake} == 2  || ${lake_param} -gt 0 ]] ; then
-  . agcm_cslm_nudging.cdk
-fi
+# Gem mpi tasks
+CANAMGEM_MPI_TASKS=$(( GEM_NPEX * GEM_NPEY * GEM_NGRIDS ))
