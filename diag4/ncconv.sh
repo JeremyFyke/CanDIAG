@@ -8,6 +8,7 @@
 # setup working directory, and setup conversion env
 #==================================================
   CONV_DIR=$(pwd)
+  source activate ${pycmor_env}
   eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
   export PATH=${NCCONV_DIR}/bin:${NCCONV_DIR}/pycmor:${PATH}
@@ -15,32 +16,24 @@
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${RUNPATH}/nc_output
-  tmp_nc_dir=output/CMIP6
+  tmp_nc_dir=output/${ncconv_conv_project}
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
   # get run tables
-  #   CSS NOTE: pycmor makes hard assumptions about certain files being within
-  #               cmip6-cmor-tables/Tables/CMIP6_CV.json as well as some of the source CV files to be within CMIP6_CVs/
-  #             As such we have to mimic this directory structure below.. (remove when pycmor is more flexible)
-  assumed_cmor_table_dir=cmip6-cmor-tables/Tables
-  assumed_source_cv_dir=CMIP6_CVs
-  assumed_experiment_table="cmip6_experiments/cmip6_experiment.txt"
-  assumed_experiment_table_dir=$(dirname ${assumed_experiment_table})
-  mkdir -p $assumed_experiment_table_dir
-  mkdir -p $(dirname $assumed_cmor_table_dir)
-  cp -r ${WRK_DIR}/config/netcdf_conv/* .
-  cp -r $ncconv_exptab $assumed_experiment_table
-  ln -s ${CONV_DIR}/cmor_tables $assumed_cmor_table_dir
-  ln -s ${CONV_DIR}/source_cv_tables $assumed_source_cv_dir
+  # assumed_experiment_table_dir="cmip6_experiments"
+  assumed_experiment_table_dir="experiments_table" # check this
 
-  # get user table input template
-  #     NOTE: we store it with the overly specific name 'cccma_user_input.json'
-  #             to satisfy pycmor's name assumptions (this should be loosened)
-  cp $ncconv_user_table cccma_user_input.json
+  run_experiment_table_dir=$(dirname $ncconv_exptab)
+  # cp -r ${WRK_DIR}/config/netcdf_conv projects
+  cp -r ${WRK_DIR}/config/netcdf_conv/projects projects
 
-  # set the version component of the output file path
-  python $NCCONV_DIR/pycmor/set_dataset_version.py
+
+  echo "Run experiment table dir: $run_experiment_table_dir"
+  ls $run_experiment_table_dir
+
+  cp -r ${run_experiment_table_dir} $assumed_experiment_table_dir
+  experiments_table_file="${assumed_experiment_table_dir}/experiments.txt"
 
 #=================
 #   run pycmor
@@ -48,19 +41,29 @@
   # check if user provided a list of tables to convert
   if [[ -n $ncconv_tabs2conv ]]; then
     # use user defined list
-    tabs2conv="$ncconv_tabs2conv"
+    #tabs2conv="$ncconv_tabs2conv"
+    tabs2conv="Amon"
   else
     # use default cmorlist from pycmor.cfg
-    tabs2conv="$cmorlist"
+    # tabs2conv="$cmorlist"
+    tabs2conv="Amon"
   fi
 
   # build argument list
   if (( PRODUCTION == 1 )) ; then
     pycmor_opts="--prod"
   fi
+  
+  echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
+
+  echo "pycmor project name: ${ncconv_conv_project}"
+
   pycmor_opts="${pycmor_opts} -L -r $runid"
   pycmor_opts="${pycmor_opts} -p ${ncconv_conv_project} -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
+  pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
+
+  echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
   # check if we want to run the conversion in parallel groups
   if [[ "$tabs2conv" == *"|"* ]]; then
@@ -133,6 +136,7 @@
       echo "No $f produced"
     fi
   done
+
 
   #-- clean old tar file
   [[ -f $log_tar_file ]] && rm -f $log_tar_file
