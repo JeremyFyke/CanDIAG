@@ -34,7 +34,7 @@ cd $tmp_workspace
 #~~~~~~~~~~~
 # GEM SETUP
 #~~~~~~~~~~~
-source ${JOB_SCRIPT_LOCATION}/canam-gem-run-setup.sh
+source ${CANESM_SRC_ROOT}/CanDIAG/diag4/agcm_prelude
 update_gem_counters start_date=$chunk_start_date \
                     stop_date=$chunk_stop_date \
                     gem_timestep=$gem_timestep \
@@ -120,7 +120,7 @@ fi
 #~~~~~~~~~~~~~~~
 # GEM TEARDOWN
 #~~~~~~~~~~~~~~~
-time source ${JOB_SCRIPT_LOCATION}/canam-gem-run-post.sh
+source ${CANESM_SRC_ROOT}/CanDIAG/diag4/agcm_postlude
 
 #~~~~~~~~~~~~~~~
 # CPL TEARDOWN

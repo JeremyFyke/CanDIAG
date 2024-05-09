@@ -8,7 +8,6 @@ set -e
 is_defined $tmp_rundir                  || { >&2 echo "tmp_rundir must be defined!"; exit 1; }
 is_defined $tmp_workspace               || { >&2 echo "tmp_workspace must be defined!"; exit 1; }
 is_defined $EXEC_STORAGE_DIR            || { >&2 echo "EXEC_STORAGE_DIR must be defined!"; exit 1; }
-is_defined $JOB_SCRIPT_LOCATION         || { >&2 echo "JOB_SCRIPT_LOCATION must be defined!"; exit 1; }
 is_defined $GEM_CONFIG_FILES            || { >&2 echo "GEM_CONFIG_FILES must be defined!"; exit 1; }
 is_defined $GEM_GEOPHY_FILE             || { >&2 echo "GEM_GEOPHY_FILE must be defined!"; exit 1; }
 is_defined $WRK_DIR                     || { >&2 echo "WRK_DIR must be defined!"; exit 1; }
@@ -74,22 +73,23 @@ fi
 
 # get CanAM-GEM config files
 for fl in $GEM_CONFIG_FILES; do
-    cp ${WRK_DIR}/config/${fl} $gem_config_dir/
+    cp ${WRK_DIR}/config/namelists/${fl} $gem_config_dir/
 done
+
+# we need to move the physics_input_table into the input directory (help imsi)
+is_file ${gem_config_dir}/physics_input_table || bail "agcm_prelude: no physics_input_table detected!"
+rm -f ${gem_input_dir}/cfg_0000/physics_input_table
+mv ${gem_config_dir}/physics_input_table ${gem_input_dir}/cfg_0000/
 
 # get the GEOPHY file (defines land mask)
 mkdir -p $gem_input_dir/cfg_0000/GEOPHY
 cp $GEM_GEOPHY_FILE $gem_input_dir/cfg_0000/GEOPHY/Gem_geophy.fst
 
-# get the physics input file
-rm -f ${gem_input_dir}/cfg_0000/physics_input_table
-cp ${WRK_DIR}/config/physics_input_table ${gem_input_dir}/cfg_0000/
-
 # Restart file
 #--------------
 agcm_input_rs=mc_${runid}_${input_rs_date_string}_agcmrs
 access $agcm_input_rs $agcm_input_rs nocp=off
-source $JOB_SCRIPT_LOCATION/gem-prep-restart.sh
+source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_prep_restart.sh
 
 # setup environment
 #-------------------

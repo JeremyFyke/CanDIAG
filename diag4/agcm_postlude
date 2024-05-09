@@ -9,7 +9,6 @@ set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 is_defined $chunk_stop_year     || { >&2 echo "chunk_stop_year must be defined!"; exit 1; }
 is_defined $chunk_stop_month    || { >&2 echo "chunk_stop_month must be defined!"; exit 1; }
-is_defined $JOB_SCRIPT_LOCATION || { >&2 echo "JOB_SCRIPT_LOCATION must be defined!"; exit 1;}
 
 #~~~~~~~~~~~~~~~~~
 # Set environment
@@ -19,7 +18,7 @@ unset CCARD_ARGS # this needs to be cleared to avoid messing with other RPN tool
 #~~~~~~~~~~~~~~~~~~~~~~~
 # Prep GEM restart files
 #~~~~~~~~~~~~~~~~~~~~~~~
-source $JOB_SCRIPT_LOCATION/gem-bundle-restart.sh
+source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_bundle_restart.sh
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Bundle the AGCM restart and save it
@@ -35,4 +34,4 @@ save ${model_rs}${agcm_restart_identifier} ${model_rs}${agcm_restart_identifier}
 #~~~~~~~~~~~~~~~~~~~
 # Save output files
 #~~~~~~~~~~~~~~~~~~~
-time source $JOB_SCRIPT_LOCATION/gem-save-output.sh
+source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_save_output.sh
