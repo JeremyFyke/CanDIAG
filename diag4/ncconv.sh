@@ -41,12 +41,10 @@
   # check if user provided a list of tables to convert
   if [[ -n $ncconv_tabs2conv ]]; then
     # use user defined list
-    #tabs2conv="$ncconv_tabs2conv"
-    tabs2conv="Amon"
+    tabs2conv="$ncconv_tabs2conv"
   else
     # use default cmorlist from pycmor.cfg
-    # tabs2conv="$cmorlist"
-    tabs2conv="Amon"
+    tabs2conv="$cmorlist"
   fi
 
   # build argument list
