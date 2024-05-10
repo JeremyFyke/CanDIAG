@@ -53,10 +53,6 @@
   if (( PRODUCTION == 1 )) ; then
     pycmor_opts="--prod"
   fi
-  
-  echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
-
-  echo "pycmor project name: ${ncconv_conv_project}"
 
   pycmor_opts="${pycmor_opts} -L -r $runid"
   pycmor_opts="${pycmor_opts} -p ${ncconv_conv_project} -k ${chunk}"
