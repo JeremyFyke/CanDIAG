@@ -8,7 +8,6 @@
 # setup working directory, and setup conversion env
 #==================================================
   CONV_DIR=$(pwd)
-  source activate ${pycmor_env}
   eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
   export PATH=${NCCONV_DIR}/bin:${NCCONV_DIR}/pycmor:${PATH}
@@ -33,7 +32,7 @@
   ls $run_experiment_table_dir
 
   cp -r ${run_experiment_table_dir} $assumed_experiment_table_dir
-  experiments_table_file="${assumed_experiment_table_dir}/experiments.txt"
+  experiments_table_file="${assumed_experiment_table_dir}/$(basename $ncconv_exptab)"
 
 #=================
 #   run pycmor
