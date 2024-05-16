@@ -22,6 +22,12 @@ model_rs=$( printf "mc_${runid}_%04d_m%02d_" $chunk_stop_year $chunk_stop_month 
 input_rs_date_string=$( printf "%04d_m%02d" $restart_year $restart_month )        # used to define the restarts we NEED
 current_year=$job_start_year                                                      # TODO: replace this in nemo_prelude to avoid this duplication
 
+if (( CODE_CHECKS == 1 )); then
+    [[ $PRODUCTION -eq 1 ]] && flgs="" || flgs="-d"   # use 'development' mode if production is off
+    strict_check $flgs $runid model-run-${chunk_start_date}
+    [[ $? -ne 0 ]] && exit 1
+fi
+
 #~~~~~~~~~~~~~~~~~~~~~
 # setup directories
 #~~~~~~~~~~~~~~~~~~~~~
