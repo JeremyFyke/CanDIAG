@@ -138,6 +138,9 @@ if (( with_dump_hist == 1 )); then
         archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
         archive-files -c -a $archive_name -p $archive_project $files2archive
 
+        # break if config =='OMIP' because only annual historical files are produce then
+        [[ $config == "OMIP" ]] && break
+        
         # increment month
         if (( tmp_month == 12 )); then
             tmp_month=1
@@ -145,6 +148,8 @@ if (( with_dump_hist == 1 )); then
         else
             tmp_month=$((tmp_month+1))
         fi
+        
+        
     done
 fi
 
