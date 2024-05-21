@@ -24,7 +24,7 @@
   assumed_experiment_table_dir="experiments_table" # check this
 
   run_experiment_table_dir=$(dirname $ncconv_exptab)
-  # cp -r ${WRK_DIR}/config/netcdf_conv projects
+
   cp -r ${WRK_DIR}/config/netcdf_conv/projects projects
 
 
@@ -41,9 +41,11 @@
   if [[ -n $ncconv_tabs2conv ]]; then
     # use user defined list
     tabs2conv="$ncconv_tabs2conv"
+
   else
     # use default cmorlist from pycmor.cfg
     tabs2conv="$cmorlist"
+
   fi
 
   # build argument list
@@ -55,6 +57,7 @@
   pycmor_opts="${pycmor_opts} -p ${ncconv_conv_project} -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
+  pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
