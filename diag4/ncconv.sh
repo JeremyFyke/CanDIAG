@@ -1,4 +1,5 @@
 #!/bin/bash
+
 # Convert canesm timeseries data into 'cmorized' netcdf data
 #
 #   TODO: assess the parallelization across tables.. this implementation is a hack at best
@@ -20,17 +21,9 @@
   log_storage_dir=$(dirname $log_tar_file)
 
   # get run tables
-  # assumed_experiment_table_dir="cmip6_experiments"
-  assumed_experiment_table_dir="experiments_table" # check this
-
+  assumed_experiment_table_dir="experiments_table"
   run_experiment_table_dir=$(dirname $ncconv_exptab)
-
   cp -r ${WRK_DIR}/config/netcdf_conv/projects projects
-
-
-  echo "Run experiment table dir: $run_experiment_table_dir"
-  ls $run_experiment_table_dir
-
   cp -r ${run_experiment_table_dir} $assumed_experiment_table_dir
   experiments_table_file="${assumed_experiment_table_dir}/$(basename $ncconv_exptab)"
 
