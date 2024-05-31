@@ -2,11 +2,10 @@
 #  Add "check_diag.cdk" call to allow checking on saved diagnostic datasets.
 #
 #                  cleanall            sk - Mar 19/14 - fm --------------cleanall
-#   ---------------------------------- purge all temporary files from a
-#                                      diagnostic string.
+#   --- Purge all temporary files from a diagnostic string.
 if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:='on'} ; export dpalist ; fi
 .     check_diag.cdk
-#                                      remove splitted variables
+#                                      remove split variables
 .     delsplt.cdk
 
     if [ "$nocleanup" != "on" ] ; then
@@ -25,7 +24,7 @@ if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:=
         done
       fi
 
-#                                      remove tracers on pressure levels
+#     remove tracers on pressure levels
       if [ "$gpxsave" = "on" ] ; then
         eval ntrac=\${ntrac:=0}
         i=1

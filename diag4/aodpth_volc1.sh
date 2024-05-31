@@ -27,10 +27,10 @@ SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST" | ccc select npakgg EXS1 EXS2 EXS3 EXS
                     OFS5 OFST ABS1 ABS2 \
                     ABS3 ABS4 ABS5 ABST
 ##
-#  -------------------DUST AND TOTAL OPTICAL DEPTH
+#  -------------------DUST AND TOTAL OPTICAL DEPTH, AAOD, AE
 #                     IN DAYLIGHT AND UNDER CLEAR-SKY CONDITIONS
 #
-vars1="ODM3 ODMT ODMK"
+vars1="ODM3 ODMT ABMT OFMT ODMK"
 VARS1=$(fmtselname $vars1)
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$VARS1" | ccc select npakgg $vars1 || true
 
@@ -53,7 +53,7 @@ fmask ODST OMSK  input=.fmask_input_card
             ABS3 ABS4 ABS5 ABST \
             AMSK OMSK"
       if [ -s ODMT ] ; then
-        vars="$vars ODM3 ODMT ODMK"
+        vars="$vars ODM3 ODMT ABMT OFMT ODMK"
       fi
       for ivar in ${varnames} ; do
         if [ -s $ivar ] ; then

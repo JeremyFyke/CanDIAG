@@ -2,13 +2,16 @@
 # ---------------------------------------------------------------------------
 # EP flux diagnostics for CMIP6. Based on deck for QBOi (cmamdyn_epflux2.dk) 
 # Formulation follows AHL87. 
-# Deck outputs monthly and daily mean zonal wind tendency due 
-# to EP flux divergence, meridional and vertical components of EP flux, 
+#
+# Deck outputs monthly and daily mean zonal wind tendency due to 
+# EP flux divergence, meridional and vertical components of EP flux, 
 # meridional residual velocity (v*), vertical residual velocity (w* in m/s), 
 # residual streamfunction computed from v* and meridional heat flux. 
 # Daily means saved if dxsave=on. Log pressure coordinates used.  
+#
 # Options to: (1) decompose all fluxes into different zonal wavenumber bands
-# (used only if nbands > 0); (2) plot monthly mean results.
+# (used only if nbands > 0); 
+#             (2) plot monthly mean results.
 #                                                       C. McL (2 Nov 2015)
 #  Some parmsubs and flags:
 #      dxsave = flag to save daily zonal (mean) data
@@ -18,23 +21,29 @@
 #    (2) based on qboi_epflux.dk but program EPFLUX used instead of EPFLUX99; 
 #        daily mean heat flux computed & saved; flags xp24save_epdiag and 
 #        xp24save_extra added (C.McL. 8 Apr 2016)
-#    (3) replace equal signs in superlabels with blanks since "=" may cause a problem 
-#        accessing timeseries files when dumping to CFS (C.McL. 14 Dec 2016)
-#    (4) compute/save daily & monthly mean advection terms in TEM eqn (C.McL. Nov/18) 
-#    (5) Simplified flags, changed file names (xp24-->dx), and renamed (cmamdyn_epflux2.dk --> epflux_cmip6.dk) (MS, 5 Feb 2019)
-#    (6) Simplified daily binning code, and corrected time labelling,  
-#	 Shortened superlabels for U tendency due to TEM, renamed fortran program to epflux_cmip6 (MS, 13 Feb 2019)
-#    (7) Save monthly data in zp instead of xp files, added representative zonal means of u,v,w,t and z 
-#        (to avoid having to convert all xp variables to timeseries) (MS, 7 Mar 2019)
+#    (3) replace equal signs in superlabels with blanks since "=" may cause a
+#        problem accessing timeseries files when dumping to CFS
+#        (C.McL. 14 Dec 2016)
+#    (4) compute/save daily & monthly mean advection terms in TEM eqn
+#        (C.McL. Nov/18) 
+#    (5) Simplified flags, changed file names (xp24-->dx), and renamed
+#        (cmamdyn_epflux2.dk --> epflux_cmip6.dk) (MS, 5 Feb 2019)
+#    (6) Simplified daily binning code, and corrected time labelling.  
+#	 Shortened superlabels for U tendency due to TEM, renamed fortran
+#        program to epflux_cmip6 (MS, 13 Feb 2019)
+#    (7) Save monthly data in zp instead of xp files, added representative
+#        zonal means of u,v,w,t and z (to avoid having to convert all xp
+#        variables to timeseries) (MS, 7 Mar 2019)
 # ---------------------------------------------------------------------------
-#                                    - C.McLandress (Jan 9/2007)
-#				     - adapted by M.Sigmond (Jun 6/2007)
-#                                    - bug in relab corrected M.Sigmond (Jul 19/2013)            
-#                                    - use program epflux99 which permits increased
-#                                      resolution between 10 and 100 hPa (CM May/15)
-#                                    - compute mass stremfunction (CM Oct/15)
-#                                    - xp24save added (CM Oct/15)
-#                                    - remove plotting (SK Oct/19)
+#
+#  - C.McLandress (Jan 9/2007)
+#  - adapted by M.Sigmond (Jun 6/2007)
+#  - bug in relab corrected M.Sigmond (Jul 19/2013)            
+#  - use program epflux99 which permits increased resolution between 10
+#    and 100 hPa (CM May/15)
+#  - compute mass stremfunction (CM Oct/15)
+#  - xp24save added (CM Oct/15)
+#  - remove plotting (SK Oct/19)
 
      access u ${flabel}_gpu
      access v ${flabel}_gpv

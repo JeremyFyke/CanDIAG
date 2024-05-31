@@ -10,12 +10,11 @@
 #
       if [ -d $spltdir -a \
        \( "$splitfiles" = 'on' -o "$splitfiles_sp" = 'on' \) -a "$splitfiles_sp" != 'off' ] ; then
-#                                      make symlink if $spltdir exists and
-#                                      split mode is on
+#       make symlink if $spltdir exists and split mode is on
         rm -f npaksp
         ln -s $spltdir npaksp
       else
-#                                      build the command line for looper
+#       build the command line for looper
         if [ "$datatype" = "specsig" ] ; then
           loopline='access x$counter \${model$counter}ss'
         elif [ "$datatype" = "specpr" ] ; then
@@ -24,7 +23,7 @@
           echo " *** Error in spfiles.cdk: invalid value for datatype. ***"
           echo " ***                       Use specsig or specpr.      ***"
         fi
-#                                      convert to 2-digit years
+#       convert to 2-digit years
         if [ "$amip2" = 'on' ] ; then
           echo "  TSTEP.                           YYYYMMDDHH       YYMMDDHH" > .tstep_input_card
           loopline=$loopline'
@@ -32,19 +31,19 @@
           rm -f x${counter} .x${counter}_Link
           mv _x$counter x$counter'
         fi
-#                                      access files by running the looper
+#       access files by running the looper
         rm -f x[1-9x]* .x[1-9]*_Link
 .       looper.cdk
 
         if [ \( "$splitfiles" = 'on' -o "$splitfiles_sp" = 'on' \) -a "$splitfiles_sp" != 'off' ] ; then
-#                                      split mode is on, split the files
+#         split mode is on, split the files
 .         spltall.cdk
-#                                      create a symlink to spltdir
+#         create a symlink to spltdir
           rm -f npaksp
           ln -s $spltdir npaksp
 
         else
-#                                      split mode is off, join up the files
+#         split mode is off, join up the files
 .         joinfil.cdk
           mv xall npaksp
         fi
