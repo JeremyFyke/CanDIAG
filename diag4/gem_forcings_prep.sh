@@ -10,15 +10,15 @@ is_defined $CANAM_GEM_TRANSIENT_DIR || { >&2 echo "CANAM_GEM_TRANSIENT_DIR must 
 is_defined $job_start_year          || { >&2 echo "job_start_year must be defined!"; exit 1; }
 is_defined $config                  || { >&2 echo "config must be defined!"; exit 1; }
 is_defined $bc_emis_fields          || { >&2 echo "bc_emis_fields must be defined!"; exit 1; }
-is_defined $bc_emis_fields_en
+is_defined $bc_emis_fields_en       || { >&2 echo "bc_emis_fields_en must be defined!"; exit 1; }
 is_defined $oc_emis_fields          || { >&2 echo "oc_emis_fields must be defined!"; exit 1; }
-is_defined $oc_emis_fields_en
+is_defined $oc_emis_fields_en       || { >&2 echo "oc_emis_fields_en must be defined!"; exit 1; }
 is_defined $su_emis_fields          || { >&2 echo "su_emis_fields must be defined!"; exit 1; }
-is_defined $su_emis_fields_en
+is_defined $su_emis_fields_en       || { >&2 echo "su_emis_fields_en must be defined!"; exit 1; }
 is_defined $oz_conc_fields          || { >&2 echo "oz_conc_fields must be defined!"; exit 1; }
-is_defined $oz_conc_fields_en
+is_defined $oz_conc_fields_en       || { >&2 echo "oz_conc_fields_en must be defined!"; exit 1; }
 is_defined $vtau_fields             || { >&2 echo "vtau_fields must be defined!"; exit 1; }
-is_defined $vtau_fields_en
+is_defined $vtau_fields_en          || { >&2 echo "vtau_fields_en must be defined!"; exit 1; }
 is_defined $em_aerosol_scn_mode     || { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
 is_defined $conc_ozone_scn_mode     || { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
 is_defined $vtau_scn_mode           || { >&2 echo "vtau_scn_mode must be defined!"; exit 1; }
