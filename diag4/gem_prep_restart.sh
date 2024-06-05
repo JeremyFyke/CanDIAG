@@ -34,15 +34,7 @@ fi
 #~~~~~~~~~~~~~~~~~~
 # Dynamics restart
 #~~~~~~~~~~~~~~~~~~
-# TODO: test if we actually need the analysis/physics file (it should be covered by the physcs restart, no?)
-# TODO: test if we really need to extract fields by date, or otherwise
-
 #-- create directory locations
-# NOTE: we currently need to clear these from the stored input directory
-rm -rf ${gem_input_dir}/cfg_0000/ANALYSIS
-rm -rf ${gem_input_dir}/cfg_0000/MODEL_ANALYSIS
-rm -rf ${gem_input_dir}/cfg_0000/MODEL_INREP
-
 date_string=$(printf "%04d%02d%02d.000000" $job_start_year $job_start_month $job_start_day)
 phys_fields_dir=${gem_input_dir}/cfg_0000/MODEL_ANALYSIS/VALID_${date_string}
 dyn_fields_dir=${gem_input_dir}/cfg_0000/MODEL_INREP/VALID_${date_string}
