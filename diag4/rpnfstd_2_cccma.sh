@@ -450,7 +450,7 @@ for mm in $(seq ${job_start_month} ${job_stop_month}) ; do
     sleep 3
 done
 echo "Monthly conversion tasks launched!"
-echo "  See monthly_convert_* logs in $(pwd) to monitor them"
+echo "  See monthly_convert_* logs in ${workdir} to monitor them"
 
 # Wait for each pid explicitly and check their exit status
 failures=""
