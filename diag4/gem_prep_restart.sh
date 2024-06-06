@@ -23,7 +23,8 @@ is_on_path editfst                  || { >&2 echo "editfst must exist!"; exit 1 
 #~~~~~~~~~~~~~~~~~
 if (( agcm_init == 1 )) && [[ $job_start_date == $run_start_date ]]; then
     # do nothing. we are spinning up the physics
-    echo "Ignoring AGCM physics restart file.. doing cold spin-up"
+    echo "Ignoring AGCM physics restart file.. doing cold physics start"
+    echo "  and will add extra fields to the analysis file"
 else
     # NOTE: we currently need this fake tar file as a signal file for GEM
     touch ${gem_input_dir}/cfg_0000/BUSPER.tar

@@ -8,6 +8,7 @@ set -x
 #---------------------------------------
 is_defined $CANAM_GEM_TRANSIENT_DIR || { >&2 echo "CANAM_GEM_TRANSIENT_DIR must be defined!"; exit 1; }
 is_defined $job_start_year          || { >&2 echo "job_start_year must be defined!"; exit 1; }
+is_defined $run_start_year          || { >&2 echo "run_start_year must be defined!"; exit 1; }
 is_defined $config                  || { >&2 echo "config must be defined!"; exit 1; }
 is_defined $bc_emis_fields          || { >&2 echo "bc_emis_fields must be defined!"; exit 1; }
 is_defined $bc_emis_fields_en       || { >&2 echo "bc_emis_fields_en must be defined!"; exit 1; }
@@ -25,6 +26,9 @@ is_defined $vtau_scn_mode           || { >&2 echo "vtau_scn_mode must be defined
 is_defined $gem_input_dir           || { >&2 echo "gem_input_dir must be defined!"; exit 1; }
 is_on_path r.date                   || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 is_on_path editfst                  || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+if (( agcm_init == 1 )); then
+    is_defined $dyn_fields_dir  || { >&2 echo "agcm_init = 1! dyn_fields_dir must be defined and point to where the dynamics restart is!"; exit 1; }
+fi
 if [[ "${config}" == "AMIP" ]] ; then
     is_defined $amip_bc                     || { >&2 echo "amip_bc must be defined!"; exit 1; }
     is_defined $amip_bc_fields              || { >&2 echo "amip_bc_fields must be defined!"; exit 1; }
@@ -160,7 +164,8 @@ EOF
       continue
    fi
 
-   if [ ${run_start_year} == ${yyyy} ] ; then
+   if [ ${job_start_year} == ${run_start_year} ] && (( agcm_init == 1 )); then
+      # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
       incmcdate=$(r.date ${refdatetime0})
       oucmcdate=$(r.date ${modeldatetime0})
       rm -f dir_transients tmp_emis_anal
@@ -212,11 +217,13 @@ EOF
 fi
 
 if [ -e tmp_emis_anal ] ; then
+   # only triggered for physics cold starts
    editfst -s input_transient_tmp.fst -d analysis.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
-   editfst -s canam_gem_analysis_file -d analysis.fst -i << EOF2
+
+   editfst -s $dyn_fields_dir/dynfields.fst -d analysis.fst -i << EOF2
  desire(-1,['!!'])
  end
 EOF2

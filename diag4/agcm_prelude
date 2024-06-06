@@ -29,13 +29,23 @@ is_defined $CANAM_GEM_CONSTANT_FILE     || { >&2 echo "CANAM_GEM_CONSTANT_FILE m
 #--------------------
 cp ${EXEC_STORAGE_DIR}/${GEM_EXEC} $tmp_workspace/
 
-# Setup inputs!
-#--------------
+# Setup file structure
+#----------------------
 gem_input_dir=${tmp_rundir}/input
 gem_output_dir=${tmp_rundir}/output
 gem_config_dir=${tmp_workspace}/cfg_0000
 mkdir -p ${gem_output_dir}/cfg_0000
+mkdir -p ${gem_input_dir}/cfg_0000
 mkdir -p ${gem_config_dir}
+
+# Restart file
+#--------------
+agcm_input_rs=mc_${runid}_${input_rs_date_string}_agcmrs
+access $agcm_input_rs $agcm_input_rs nocp=off
+source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_prep_restart.sh
+
+# Setup additional inputs
+#------------------------
 
 # get and prep forcing files
 mkdir -p $gem_input_dir/cfg_0000/MODEL_INPUT
@@ -60,9 +70,14 @@ ln -s $CANAM_GEM_VARSOLAR_FILE $solvar_target
 constant_target=${gem_input_dir}/cfg_0000/constantes
 ln -s $CANAM_GEM_CONSTANT_FILE $constant_target
 
-# get the ipemi file and prep ANALYSIS file
-#   CONFIRM WITH AGCM GROUP WHEN THIS IS NEEDED/APPROPRIATE
-#   is the analysis file only needed when we don't have a physics restart?
+# get the ipemi file and extra fields to the analysis file before putting it
+#   in the desired location
+#
+# NOTE: the forcings prep script above adds fields to analysis.fst when agcm_init==1
+#       to support a physics cold start
+#
+# TODO:  CONFIRM WITH AGCM GROUP WHEN THIS IS NEEDED/APPROPRIATE
+#           is the analysis file only needed when we don't have a physics restart?
 analysis_target=${gem_input_dir}/cfg_0000/ANALYSIS
 cp ${CANAM_GEM_IPEMI_FILE} ipemi.fst
 editfst -s ipemi.fst -d analysis.fst -i << EOF
@@ -114,11 +129,6 @@ mv ${gem_config_dir}/physics_input_table ${gem_input_dir}/cfg_0000/
 mkdir -p $gem_input_dir/cfg_0000/GEOPHY
 cp $GEM_GEOPHY_FILE $gem_input_dir/cfg_0000/GEOPHY/Gem_geophy.fst
 
-# Restart file
-#--------------
-agcm_input_rs=mc_${runid}_${input_rs_date_string}_agcmrs
-access $agcm_input_rs $agcm_input_rs nocp=off
-source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_prep_restart.sh
 
 # setup environment
 #-------------------
