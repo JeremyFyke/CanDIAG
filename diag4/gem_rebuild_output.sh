@@ -68,14 +68,23 @@ function rebuild_output_step(){
     # For the given datestring/output step combo:
     #   1. Find all files associated with it
     #   2. Use editfst to combine them into one file
+    #
+    #   NOTES:
+    #       - editfst can only handle a certain amount of files at once.
+    #           As such, we limit the amount of files we send in at once
+    #           via 'max_files_at_once'
     local date_string
     local output_step
     local input_dir
     local output_dir
     local file_list
+    local sub_list
+    local file_array
     local dest_file
     local num_files
+    local max_files_at_once=100
     local f
+    local i
 
     # set args and downstream vars
     date_string=$1
@@ -109,12 +118,16 @@ function rebuild_output_step(){
 
     # rebuild!
     #   TODO: get some documentation on how the below editfst commands work..
-    editfst -s ${file_list} -d ${dest_file} -i <<EOF
+    file_array=( $file_list )
+    for (( i = 0; i < ${#file_array[@]}; i += max_files_at_once )); do
+        sub_list="${file_array[@]:i:max_files_at_once}"
+        editfst -s ${sub_list} -d ${dest_file} -i <<EOF
 exclure (-1,[">>","^^","^>","!!"])
 EOF
-    editfst -s ${file_list} -d ${dest_file} -e -i <<EOF
+        editfst -s ${sub_list} -d ${dest_file} -e -i <<EOF
 desire (-1,[">>","^^","^>","!!"])
 EOF
+    done
 
     cd -
 }
