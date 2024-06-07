@@ -105,8 +105,18 @@ while true; do
         #   storing the PID so we can check the exit status
         background_proc_num=$((background_proc_num + 1)) 
         log_file=${work_dir}/tmp.dc_${runid}_${year}${mon}.log
-        ( cd $tmp_dir; \
-          source ${work_dir}/${merged_diag_script} > $log_file 2>&1 ) &
+
+        # TEMPORARY - some of the agcm diag decks are failing in
+        #   other CanAMg diagnostics (GEM suite) but the error handling
+        #   isn't robust to catch them. As such, to mimic those diag
+        #   pipelines we need to set allow_candiag_deck_failures="yes"
+        if [[ "$allow_candiag_deck_failures" == "yes" ]]; then
+            ( cd $tmp_dir; \
+              source ${work_dir}/${merged_diag_script} > $log_file 2>&1 || : ) &
+        else
+            ( cd $tmp_dir; \
+              source ${work_dir}/${merged_diag_script} > $log_file 2>&1 ) &
+        fi
         pids[$background_proc_num]=$!
         year_months[$background_proc_num]="${year}${mon}"
     else
