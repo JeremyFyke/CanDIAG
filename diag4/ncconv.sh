@@ -1,4 +1,5 @@
 #!/bin/bash
+
 # Convert canesm timeseries data into 'cmorized' netcdf data
 #
 #   TODO: assess the parallelization across tables.. this implementation is a hack at best
@@ -8,22 +9,23 @@
 # setup working directory, and setup conversion env
 #==================================================
   CONV_DIR=$(pwd)
-  source activate ${pycmor_env}
+  eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
   export PATH=${NCCONV_DIR}/bin:${NCCONV_DIR}/pycmor:${PATH}
 
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${RUNPATH}/nc_output
-  tmp_nc_dir=output/CMIP6
+  tmp_nc_dir=output/${ncconv_conv_project}
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
   # get run tables
-  assumed_experiment_table_dir="cmip6_experiments"
+  assumed_experiment_table_dir="experiments_table"
   run_experiment_table_dir=$(dirname $ncconv_exptab)
-  cp -r ${WRK_DIR}/config/netcdf_conv projects
+  cp -r ${WRK_DIR}/config/netcdf_conv/projects projects
   cp -r ${run_experiment_table_dir} $assumed_experiment_table_dir
+  experiments_table_file="${assumed_experiment_table_dir}/$(basename $ncconv_exptab)"
 
 #=================
 #   run pycmor
@@ -32,18 +34,25 @@
   if [[ -n $ncconv_tabs2conv ]]; then
     # use user defined list
     tabs2conv="$ncconv_tabs2conv"
+
   else
     # use default cmorlist from pycmor.cfg
     tabs2conv="$cmorlist"
+
   fi
 
   # build argument list
   if (( PRODUCTION == 1 )) ; then
     pycmor_opts="--prod"
   fi
+
   pycmor_opts="${pycmor_opts} -L -r $runid"
   pycmor_opts="${pycmor_opts} -p ${ncconv_conv_project} -k ${chunk}"
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
+  pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
+  pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+
+  echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
   # check if we want to run the conversion in parallel groups
   if [[ "$tabs2conv" == *"|"* ]]; then
@@ -116,6 +125,7 @@
       echo "No $f produced"
     fi
   done
+
 
   #-- clean old tar file
   [[ -f $log_tar_file ]] && rm -f $log_tar_file
