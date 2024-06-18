@@ -25,10 +25,6 @@ done
 access ${input_files_prefix}${agcm_restart_identifier} ${input_files_prefix}${agcm_restart_identifier} nocp=off
 mv ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDRS OLDRS
 mv ${input_files_prefix}${agcm_restart_identifier}/${agcm_restart_identifier}_OLDTS OLDTS
-if [[ "${agcm32bit}" == "off" ]] ; then
-  pakrs2_float1 OLDRS OLDRS_packed ; mv OLDRS_packed OLDRS
-  pakrs2_float1 OLDTS OLDTS_packed ; mv OLDTS_packed OLDTS
-fi
 
 #  ----------------------------------- Access multi-year boundary condition
 #                                      files through the coupler.
