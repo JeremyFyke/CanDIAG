@@ -129,3 +129,19 @@ if (( with_del_nc == 1 )); then
     rm -f $filelist
     find $netcdf_dir -type d -empty -delete
 fi
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# GEM/RCM model output in rpn format files
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+if (( with_delhistRPN == 1 )); then
+  for outdir in ${ARCHIVE_hubs} ; do
+    cd ${RUNPATH}/${outdir}
+    rm -f ${job_start_year}010100_*
+  done
+fi
+
+if (( with_delrsGEM == 1 )); then
+  rm -f ${RUNPATH}/restart/${job_start_year}010100_laststep.fst
+  rm -f ${RUNPATH}/restart/BUSPER4spinphy_$((job_start_year+1))0101.000000.tar
+fi
+

@@ -109,7 +109,7 @@ if (( with_dump_hist == 1 )); then
         date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
-        archive-files -c -a $archive_name -p $archive_project $files2archive
+        archive-files -c -a $archive_name -p $archive_project $files2archive &
 
         # increment month
         if (( tmp_month == 12 )); then
@@ -119,6 +119,7 @@ if (( with_dump_hist == 1 )); then
             tmp_month=$((tmp_month+1))
         fi
     done
+    wait
 fi
 
 #~~~~~~~~~~~~~~~~~~
@@ -231,4 +232,24 @@ if (( with_dump_config == 1 )) && [[ "$job_stop_date" == "$run_stop_date" ]]; th
         archive_project="crd_cccma"
     fi
     archive-files -n -a $archive_name -p $archive_project $config_dir
+fi
+
+#~~~~~~~~~~~~~~~~~~~~~
+# GEM/RCM rstart Files
+#~~~~~~~~~~~~~~~~~~~~~
+if (( with_dump_GEMrs = 1 )); then
+  # archive
+  date_string=$(printf "%04d%02d" $((job_start_year+1)) $job_start_month)
+  time_stamp=$(date -u +%Y%j%H%M)
+  archive_name=rs_${runid}_${date_string}_${time_stamp}
+  if [[ $canesm_dump_GEMrs_short_term == "on" ]]; then
+      archive_project="crd_short_term"
+  else
+      archive_project="crd_cccma"
+  fi
+  mkdir -p $archive_name
+  cp -p ${RUNPATH}/restart/${job_start_year}010100_laststep.fst $archive_name
+  cp -p ${RUNPATH}/restart/BUSPER4spinphy_$((job_start_year+1))0101.000000.tar $archive_name
+
+  hpcarchive -a $archive_name -p $archive_project -c $archive_name
 fi
