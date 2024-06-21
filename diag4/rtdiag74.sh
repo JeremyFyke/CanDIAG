@@ -19,7 +19,7 @@
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
 # ----------------------------------------------------------------------
-# Change into directory of RAM disk in order to avaoid i/o with 
+# Change into directory of RAM disk in order to avoid i/o with 
 # the filing system and run the runtime diagnostics in RAM
 #if [ -n "${CCC_TMPFSDIR}" ] ; then
 #   cd ${CCC_TMPFSDIR}
@@ -261,6 +261,12 @@ globavgf(){
         # scalar GHG in gs files
         gsvars="$gsvars CO2 CH4 N2O"
       fi
+      # dust sources/sinks
+      # The dust sources and sinks are: emissions(ESDA/ESDC), dry deposition (DDA/DDC), wet deposition from deep convection (WDDA/WDDC), wet deposition from shallow convection (WDSA/WDSC), and wet deposition from stratiform clouds (WDLA/WDLC). 
+      # Fine dust: esda, dda, wdda, wdsa, wdla
+      # Coarse dust: esdc, ddc, wddc, wdsc, wdlc
+      gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
+      gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
         gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
         gsvars="$gsvars ESD DDD WDLD WDDD WDSD ODS3 ODST"
@@ -2658,8 +2664,7 @@ NEWNAM      REF" >> ic.xsave
         timavg ggs${x}o${m} tggs${x}o${m}
 
         rtdlist="$rtdlist tggs${x}g${m} tggs${x}l${m} tggs${x}o${m}"
-        echo "
-C*XFIND       SNOW ALBEDO GLOBAL                           (${days} ${year_rtdiag_start}-${yearm1})
+        echo "C*XFIND       SNOW ALBEDO GLOBAL                           (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO LAND                             (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO OCEAN                            (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       SNOW ALBEDO GLOBAL                           (${days} ${year_rtdiag_start}-${year})
@@ -3018,6 +3023,225 @@ NEWNAM     VI${i2}" >> ic.xsave
         fi
         i2=`expr $i2 + 1`
         done # $ntrac
+
+# ------------------------------------ sampled global burdens of non-CO2 tracers first time step of each month
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VS${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        echo "C*RCOPY               1            1" | ccc rcopy gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}f
+
+        rtdlist="$rtdlist gtgs${x}${m}f"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG-S) FIRST STEP       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG-S) FIRST STEP       (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG) FIRST STEP         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG) FIRST STEP         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ sampled global burdens of non-CO2 tracers last time step of each month
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VS${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}l
+
+        rtdlist="$rtdlist gtgs${x}${m}l"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG-S) LAST STEP        (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG-S) LAST STEP        (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG) LAST STEP          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG) LAST STEP          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly ESDA fine dust emission
+
+        x="ESDA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       ESDA FINE DUST EMISSION (1E6KG/S)            (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       ESDA FINE DUST EMISSION (1E6KG/S)            (${days} ${year_rtdiag_start}-${year})
+NEWNAM     ESDA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly DDA fine dust dry deposition
+
+        x="DDA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       DDA FINE DUST DRY DEPOSITION (1E6KG/S)       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       DDA FINE DUST DRY DEPOSITION (1E6KG/S)       (${days} ${year_rtdiag_start}-${year})
+NEWNAM      DDA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDDA fine dust wet depostion from deep convection
+
+        x="WDDA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDDA FINE DUST WET DEP.DEEP CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDDA FINE DUST WET DEP.DEEP CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDDA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDSA fine dust wet depostion from shallow convection
+
+        x="WDSA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDSA FINE DUST WET DEP.SHAL.CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDSA FINE DUST WET DEP.SHAL.CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDSA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDLA fine dust wet depostion from stratiform clouds
+
+        x="WDLA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDLA FINE DUST WET DEP.STRATIFORM(1E6KG/S)   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDLA FINE DUST WET DEP.STRATIFORM(1E6KG/S)   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDLA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly ESDC coarse dust emission
+
+        x="ESDC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       ESDC COARSE DUST EMISSION (1E6KG/S)          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       ESDC COARSE DUST EMISSION (1E6KG/S)          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     ESDC" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly ESDC coarse dust emission
+
+        x="DDC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       DDC COARSE DUST DRY DEPOSITION (1E6KG/S)     (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       DDC COARSE DUST DRY DEPOSITION (1E6KG/S)     (${days} ${year_rtdiag_start}-${year})
+NEWNAM      DDC" >> ic.xsave
+        fi
+	
+# ------------------------------------ monthly WDDC coarse dust wet depostion from deep convection
+
+        x="WDDC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDDC COARSE DUST WET DEP.DEEP CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDDC COARSE DUST WET DEP.DEEP CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDDC" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDSC coarse dust wet depostion from shallow convection
+
+        x="WDSC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDSC COARSE DUST WET DEP.SHAL.CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDSC COARSE DUST WET DEP.SHAL.CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDSC" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDLC coarse dust wet depostion from stratiform clouds
+
+        x="WDLC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDLC COARSE DUST WET DEP.STRATIFORM(1E6KG/S) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDLC COARSE DUST WET DEP.STRATIFORM(1E6KG/S) (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDLC" >> ic.xsave
+        fi
 
 # ------------------------------------ monthly global mass of non-CO2 tracers
 
@@ -4985,8 +5209,7 @@ NEWNAM      REF" >> ic.xsave_ann
         timavg ggs${x}o01 tggs${x}o _ _ ggs${x}o02 ggs${x}o03 ggs${x}o04 ggs${x}o05 ggs${x}o06 ggs${x}o07 ggs${x}o08 ggs${x}o09 ggs${x}o10 ggs${x}o11 ggs${x}o12
 
         rtdlist_ann="$rtdlist_ann tggs${x}g tggs${x}l tggs${x}o"
-        echo "
-C*XFIND       SNOW ALBEDO GLOBAL                           (ANN ${year_rtdiag_start}-${yearm1})
+        echo "C*XFIND       SNOW ALBEDO GLOBAL                           (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO LAND                             (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO OCEAN                            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SNOW ALBEDO GLOBAL                           (ANN ${year_rtdiag_start}-${year})
@@ -7680,6 +7903,6 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ make copy to common location
 
     #canam_rtd_dest_dir=${canam_rtd_dest_dir} # default location for rtd files
-    [ -z "$canam_rtd_staging_dir" ] && "RTDIAG canam_rtd_dest_dir not defined"
+    [ -z "$canam_rtd_staging_dir" ] && echo "RTDIAG canam_rtd_dest_dir not defined"
     rm -f        $canam_rtd_staging_dir/$rtdfile
     cp -p newrtd $canam_rtd_staging_dir/$rtdfile
