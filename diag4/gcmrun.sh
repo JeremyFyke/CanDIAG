@@ -43,8 +43,9 @@ cd $tmp_workspace
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/agcm_prelude
 update_gem_counters start_date=$chunk_start_date \
                     stop_date=$chunk_stop_date \
-                    gem_timestep=$gem_timestep \
                     namelist_file=$gem_config_dir/model_settings.nml
+                    output_settings_file=$gem_config_dir/output_settings
+                    prefinal_output_step_offset=$((issp / 3600))
 
 #~~~~~~~~~~~
 # CPL SETUP
