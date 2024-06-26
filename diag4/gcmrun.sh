@@ -43,8 +43,8 @@ cd $tmp_workspace
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/agcm_prelude
 update_gem_counters start_date=$chunk_start_date \
                     stop_date=$chunk_stop_date \
-                    namelist_file=$gem_config_dir/model_settings.nml
-                    output_settings_file=$gem_config_dir/output_settings
+                    namelist_file=$gem_config_dir/model_settings.nml \
+                    output_settings_file=$gem_config_dir/output_settings \
                     prefinal_output_step_offset=$((issp / 3600))
 
 #~~~~~~~~~~~
@@ -86,11 +86,17 @@ done
 # define the run command
 run_command="mpirun -outfile-pattern rank.%r.oe -errfile-pattern rank.%r.oe" 
 run_command+=" -n $CANAMGEM_MPI_TASKS -env OMP_NUM_THREADS $GEM_OMP_THREADS ./${GEM_EXEC}"
+agcm_rank_range=0:$(( CANAMGEM_MPI_TASKS - 1 ))
+components="agcm"
 if (( USE_CANCPL == 1 )); then
     run_command+=" : -n $CPL_MPI_TASKS -env OMP_NUM_THREADS $CPL_OMP_THREADS ./${coupler_exec}"
+    cpl_rank_range=${CANAMGEM_MPI_TASKS}:$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS - 1 ))
+    components="$components cpl"
 fi
 if (( USE_OCN == 1 )); then
     run_command+=" : -n $OCN_MPI_TASKS -env OMP_NUM_THREADS $OCN_OMP_THREADS ./${nemo_exec}"
+    ocn_rank_range=$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS )):$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS + OCN_MPI_TASKS - 1 ))
+    components="$components ocn"
 fi
 echo "Executing:"
 echo "  $run_command"
@@ -99,11 +105,7 @@ export FOR_DUMP_CORE_FILE=1
 # run the model!
 time $run_command && model_status=$? || model_status=$?
 
-# store outputs by component
-agcm_rank_range=0:$(( CANAMGEM_MPI_TASKS - 1 ))
-cpl_rank_range=${CANAMGEM_MPI_TASKS}:$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS - 1 ))
-ocn_rank_range=$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS )):$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS + OCN_MPI_TASKS - 1 ))
-components="agcm ocn cpl"
+# store outputs by active component
 for component in $components; do
     range_var=${component}_rank_range
     component_output_file=${model_rs}${component}_stdout_stderr
