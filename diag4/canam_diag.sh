@@ -25,6 +25,8 @@ is_defined $isbeg               || { >&2 echo "isbeg must be defined!"; exit 1;}
 is_defined $ilev                || { >&2 echo "ilev must be defined!"; exit 1;}
 is_defined $g1                  || { >&2 echo "g1 must be defined!"; exit 1;}
 is_defined $g2                  || { >&2 echo "g2 must be defined!"; exit 1;}
+is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1;}
+is_defined $diag_uxxx           || { >&2 echo "diag_uxxx (diag file prefix) must be defined!"; exit 1;}
 is_on_path merge_diag_scripts   || { >&2 echo "merge_diag_scripts must be on your PATH!"; exit 1;}
 
 export AWK=awk
@@ -32,14 +34,6 @@ export AWK=awk
 #~~~~~~~~~~~~~~~~~~~~~
 # Set downstream vars
 #~~~~~~~~~~~~~~~~~~~~~
-# file name suffix
-if [[ $config == "ESM" ]]; then
-    diag_uxxx="dc"
-    uxxx="mc"
-else
-    diag_uxxx="da"
-    uxxx="ma"
-fi
 
 # land mask file and used diag lat/lon vars
 resol=${canam_diag_lon}_${canam_diag_lat}

@@ -16,6 +16,7 @@ is_defined $GEM_NPEX                    || { >&2 echo "GEM_NPEX must be defined!
 is_defined $GEM_NPEY                    || { >&2 echo "GEM_NPEY must be defined!"; exit 1; }
 is_defined $GEM_NGRIDS                  || { >&2 echo "GEM_NGRIDS must be defined!"; exit 1; }
 is_defined $runid                       || { >&2 echo "runid must be defined!"; exit 1; }
+is_defined $uxxx                        || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1;}
 is_defined $input_rs_date_string        || { >&2 echo "input_rs_date_string must be defined!"; exit 1; }
 is_defined $CANESM_SRC_ROOT             || { >&2 echo "CANESM_SRC_ROOT must be defined!"; exit 1; }
 is_defined $lndcvrmod                   || { >&2 echo "lndcvrmod must be defined!"; exit 1; }
@@ -40,7 +41,7 @@ mkdir -p ${gem_config_dir}
 
 # Restart file
 #--------------
-agcm_input_rs=mc_${runid}_${input_rs_date_string}_agcmrs
+agcm_input_rs=${uxxx}_${runid}_${input_rs_date_string}_agcmrs
 access $agcm_input_rs $agcm_input_rs nocp=off
 source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_prep_restart.sh
 

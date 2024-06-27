@@ -23,6 +23,7 @@ is_defined $isbeg               || { >&2 echo "isbeg must be defined!"; exit 1; 
 is_defined $israd               || { >&2 echo "israd must be defined!"; exit 1; }
 is_defined $issp                || { >&2 echo "issp must be defined!"; exit 1; }
 is_defined $GEM_TICTAC_FILE     || { >&2 echo "GEM_TICTAC_FILE must be defined!"; exit 1; }
+is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
 is_on_path access               || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path r.fstliste           || { >&2 echo "r.fstliste must be on your PATH!"; exit 1; }
 is_on_path editfst              || { >&2 echo "editfst must be on your PATH!"; exit 1; }
@@ -368,12 +369,6 @@ EOF
 #--------------------------------------------------------------------
 workdir=$(pwd)
 
-# Access the output directory
-if [[ $config == "ESM" ]]; then
-    uxxx=mc
-else
-    uxxx=ma
-fi
 padded_start_year=$(pad_integer  $job_start_year 4)
 padded_start_month=$(pad_integer $job_start_month 2)
 padded_stop_year=$(pad_integer   $job_stop_year 4)

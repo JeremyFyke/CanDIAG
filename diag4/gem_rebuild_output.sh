@@ -11,18 +11,14 @@ is_defined $config                      || { >&2 echo "$script_name: config must
 is_defined $nprocs_rebuild_agcm_tiles   || { >&2 echo "$script_name: nprocs_rebuild_agcm_tiles must be defined!"; exit 1;}
 is_defined $job_start_year              || { >&2 echo "$script_name: job_start_year must be defined!"; exit 1;}
 is_defined $job_start_month             || { >&2 echo "$script_name: job_start_month must be defined!"; exit 1;}
+is_defined $uxxx                        || { >&2 echo "$script_name: uxxx (model file prefix) must be defined!"; exit 1; }
 is_on_path access                       || { >&2 echo "$script_name: access must be your PATH!"; exit 1;}
 is_on_path editfst                      || { >&2 echo "$script_name: editfst must be on your PATH!"; exit 1;}
 
 #~~~~~~~~~~~~~~~~~~~~~~~~
 # Get the GEM output file
 #~~~~~~~~~~~~~~~~~~~~~~~~
-if [[ $config == "ESM" ]]; then
-    file_prefix=mc
-else
-    file_prefix=ma
-fi
-
+file_prefix=$uxxx
 padded_year=$(pad_integer $job_start_year 4)
 padded_month=$(pad_integer $job_start_month 2)
 stored_file=${file_prefix}_${runid}_${padded_year}_m${padded_month}_tiled_gem
