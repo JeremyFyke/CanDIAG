@@ -7,7 +7,7 @@
 #~~~~~~~~~~~~~~~
 # history files
 #~~~~~~~~~~~~~~~
-if (( with_delhistFE == 1 )); then
+if (( with_delhist == 1 )); then
     # build list of files to delete
 
     # -- determine inputs to make_file_name_list
