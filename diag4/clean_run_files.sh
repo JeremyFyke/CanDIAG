@@ -35,7 +35,7 @@ fi
 #~~~~~~~~~~~~~~~
 # restart files
 #~~~~~~~~~~~~~~~
-if (( with_delrsFE == 1 )); then
+if (( with_delrs == 1 )); then
     # build list of files to delete
     export suffix_list=${mdeleteRS_suffix_list}
     export prefix_list=${uxxx}
