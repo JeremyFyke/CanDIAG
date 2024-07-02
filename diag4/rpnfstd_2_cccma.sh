@@ -85,10 +85,11 @@ function monthly_convert {
   if [[ $output_step_method == "hourly" ]]; then
     is_defined $outfreq || { >&2 echo "outfreq must be defined!"; exit 1; }
     file_suffix_end=""
+    start_mnth_minus1=$(( chunk_start_month - 1 ))
     if (( mnt > 0 )) ; then
       prev_mnt=$(( mnt - 1 ))
-      file_out_start=$(( nmd[${prev_mnt}] * 24 + outfreq ))
-      file_out_stop=$(( nmd[$mnt] * 24 ))
+      file_out_start=$(( nmd[${prev_mnt}] * 24 + outfreq - nmd[${start_mnth_minus1}] * 24 ))
+      file_out_stop=$(( nmd[$mnt] * 24 - nmd[${start_mnth_minus1}] * 24))
     else
       # special case for the zeroth conversion
       #   we open the initial physics output file to obtain grid description/invariant fields
@@ -98,10 +99,11 @@ function monthly_convert {
     sequence=$(seq ${file_out_start} ${outfreq} ${file_out_stop})
   elif [[ $output_step_method == "daily" ]]; then
     file_suffix_end="d"
+    start_mnth_minus1=$(( chunk_start_month - 1 ))
     if (( mnt > 0 )); then
         prev_mnt=$(( mnt - 1 ))
-        file_out_start=$(( nmd[${prev_mnt}] + 1 ))
-        file_out_stop=${nmd[${mnt}]}
+        file_out_start=$(( nmd[${prev_mnt}] + 1 - nmd[${start_mnth_minus1}] ))
+        file_out_stop=$(( nmd[${mnt}] - nmd[${start_mnth_minus1}] ))
     else
         # special case for the zeroth conversion
         #   we open the initial physics output file to obtain grid description/invariant fields
@@ -372,7 +374,7 @@ workdir=$(pwd)
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 first_chunk="yes"
 for n in $(seq ${num_model_chunks_per_post_proc}); do
-    cd $work_dir
+    cd $workdir
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # Determine dates for this chunk
