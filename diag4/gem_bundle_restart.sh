@@ -6,21 +6,20 @@ set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 is_defined $tmp_workspace                || { >&2 echo "tmp_workspace must be defined!"; exit 1; }
 is_defined $gem_output_dir               || { >&2 echo "gem_output_dir must be defined!"; exit 1; }
-is_defined $chunk_start_year             || { >&2 echo "chunk_start_year must be defined!"; exit 1; }
-is_defined $chunk_start_month            || { >&2 echo "chunk_start_month must be defined!"; exit 1; }
-is_defined $chunk_start_day              || { >&2 echo "chunk_start_day must be defined!"; exit 1; }
+is_defined $chunk_start_date             || { >&2 echo "chunk_start_date must be defined!"; exit 1; }
+is_defined $chunk_stop_date              || { >&2 echo "chunk_stop_date must be defined!"; exit 1; }
 is_defined $GEM_BUILD_DIR                || { >&2 echo "GEM_BUILD_DIR must be defined!"; exit 1; }
 is_defined $gemphys_rstrt_inp_prefix     || { >&2 echo "gemphys_rstrt_inp_prefix must be defined!"; exit 1;}
 is_defined $gemphys_rstrt_bundle         || { >&2 echo "gemphys_rstrt_bundle must be defined!"; exit 1;}
 is_defined $gemdyn_rstrt_inp_prefix_list || { >&2 echo "gemdyn_rstrt_inp_prefix_list must be defined!"; exit 1; }
 is_on_path editfst                       || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Set environment/configs for restart prep
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# TODO: these need to be set in our configuration files
-gem_date_string=$( printf "%04d%02d%02d" $chunk_start_year $chunk_start_month $chunk_start_day )
-gem_next_date_string=$( printf "%04d%02d%02d" $((chunk_start_year+1)) $chunk_start_month $chunk_start_day )
+#~~~~~~~~~~~~~~~~~
+# Set date strings
+#~~~~~~~~~~~~~~~~~
+next_start_date=$(increment_day $chunk_stop_date 1)
+gem_date_string=$( echo $chunk_start_date | sed "s/-//g" )
+gem_next_date_string=$( echo $next_start_date | sed "s/-//g" )
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Make sure we are in a clean space

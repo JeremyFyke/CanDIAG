@@ -17,6 +17,7 @@ is_defined $job_stop_year       || { >&2 echo "job_stop_year must be defined!"; 
 is_defined $job_stop_month      || { >&2 echo "job_stop_month must be defined!"; exit 1; }
 is_defined $config              || { >&2 echo "config must be defined!"; exit 1; }
 is_defined $POSTPROC_CHUNK_SIZE || { >&2 echo "POSTPROC_CHUNK_SIZE must be defined!"; exit 1; }
+is_defined $months              || { >&2 echo "months (model chunk size) must be defined!"; exit 1; }
 is_defined $delt                || { >&2 echo "delt must be defined!"; exit 1; }
 is_defined $isgg                || { >&2 echo "isgg must be defined!"; exit 1; }
 is_defined $isbeg               || { >&2 echo "isbeg must be defined!"; exit 1; }
@@ -58,7 +59,7 @@ function monthly_convert {
 
   mnt=$1
   padded_month=$(pad_integer $mnt 2)
-  gsfile=${uxxx}_${runid}_${job_start_year}_m${padded_month}_gs
+  gsfile=${uxxx}_${runid}_${chunk_start_year}_m${padded_month}_gs # chunk_start_year defined before this function gets called
   tempdir=${workdir}/monthly_convert_${padded_month}
   mkdir -p ${tempdir}
   cd ${tempdir}
@@ -368,101 +369,134 @@ EOF
 # Script start
 #--------------------------------------------------------------------
 workdir=$(pwd)
+num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
+first_chunk="yes"
+for n in $(seq ${num_model_chunks_per_post_proc}); do
+    cd $work_dir
 
-padded_start_year=$(pad_integer  $job_start_year 4)
-padded_start_month=$(pad_integer $job_start_month 2)
-padded_stop_year=$(pad_integer   $job_stop_year 4)
-padded_stop_month=$(pad_integer  $job_stop_month 2)
-saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
-access gem_output $saved_output_directory nocp=off
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # Determine dates for this chunk
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    date_array=( $(determine_job_dates segment_start_date=$job_start_date job_chunk_duration=$months num_chunks_ran=$((n-1))) )
 
-# determine the chunking of output files by looking at a single file
-#   Note: we may want to add consideration for different output
-#       step methods
-gem_date=${job_start_date//-/}00
-output_files=$(ls gem_output/${gem_date}* )
-test_file=$( echo $output_files | awk '{print $1}' | xargs basename )
-test_step_identifier=$( echo $test_file | awk -F_ '{print $NF}' ) # split by '_' and get last entry
-if [[ $test_step_identifier == *n ]]; then
-    # output files are created monthly and have suffixes ending with "${MONTH_NUM}n"
-    output_step_method="monthly"
-elif [[ $test_step_identifier == *d ]]; then
-    # output files are created daily ahd have suffixes ending with "${DAY_NUM}d"
-    output_step_method="daily"
-else
-    # output files are created with suffixes that represent the number of hours since the
-    #   simulation started
-    output_step_method="hourly"
-fi
+    # populate start vars
+    chunk_start_date=${date_array[0]}
+    chunk_start_array=( ${chunk_start_date//-/ } )
+    padded_start_year=${chunk_start_array[0]}
+    padded_start_month=${chunk_start_array[1]}
+    padded_start_day=${chunk_start_array[2]}
+    chunk_start_year=$(strip_leading_zeros $padded_start_year)
+    chunk_start_month=$(strip_leading_zeros $padded_start_month)
+    chunk_start_day=$(strip_leading_zeros $padded_start_day)
 
-# get the length of model run, according to the output step method
-#   and determine first and last output files for this job
-runlength_days=$( days_between $job_start_date $job_stop_date )
-if [[ $output_step_method == "hourly" ]]; then
-    runlength=$(( runlength_days * 24 ))
-    firststep_file=${gem_date}_$(printf "%08d" 0)
-    laststep_file=${gem_date}_$(printf "%08d" ${runlength})
+    # populate stop vars
+    chunk_stop_date=${date_array[1]}
+    chunk_stop_array=( ${chunk_stop_date//-/ } )
+    padded_stop_year=${chunk_stop_array[0]}
+    padded_stop_month=${chunk_stop_array[1]}
+    padded_stop_day=${chunk_stop_array[2]}
+    chunk_stop_year=$(strip_leading_zeros $padded_stop_year)
+    chunk_stop_month=$(strip_leading_zeros $padded_stop_month)
+    chunk_stop_day=$(strip_leading_zeros $padded_stop_day)
 
-    # we need to open files every n hours to get the desired vars
-    outfreq=$(( issp / 3600 ))
-elif [[ $output_step_method == "daily" ]]; then
-    runlength=${runlength_days}
-    fiststep_file=${gem_date}_$(printf "%08d" 0)d
-    laststep_file=${gem_date}_$(printf "%08d" ${runlength})d
-elif [[ $output_step_method == "monthly" ]]; then
-    runlength=${months}
-    firststep_file=${gem_date}_$(printf "%08d" 0)n
-    laststep_file=${gem_date}_$(printf "%08d" ${runlength})n
-fi
+    #~~~~~~~~~~~~~~~~~~~
+    # Get the input file
+    #~~~~~~~~~~~~~~~~~~~
+    [[ -d gem_output ]] && rm -rf gem_output
+    saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
+    access gem_output $saved_output_directory nocp=off
 
-# make sure we have workable dates
-# TODO: this needs to be generalized to support going across year boundaries
-dayofyear_start=$( conv_month_day_to_day_of_year $job_start_month $job_start_day )
-dayofyear_stop=$(  conv_month_day_to_day_of_year $job_stop_month $job_stop_day   )
-if (( dayofyear_start >= dayofyear_stop )) || (( runlength_days > 365 )); then
-    bail "rpnfstd_2_cccma.sh: currently assumes it runs in chunks less than or a year and doesn't cross year boundaries!"
-fi
+    # determine the chunking of output files by looking at a single file
+    #   Note: we may want to add consideration for different output
+    #       step methods
+    gem_date=${chunk_start_date//-/}00
+    output_files=$(ls gem_output/${gem_date}* )
+    test_file=$( echo $output_files | awk '{print $1}' | xargs basename )
+    test_step_identifier=$( echo $test_file | awk -F_ '{print $NF}' ) # split by '_' and get last entry
+    if [[ $test_step_identifier == *n ]]; then
+        # output files are created monthly and have suffixes ending with "${MONTH_NUM}n"
+        output_step_method="monthly"
+    elif [[ $test_step_identifier == *d ]]; then
+        # output files are created daily ahd have suffixes ending with "${DAY_NUM}d"
+        output_step_method="daily"
+    else
+        # output files are created with suffixes that represent the number of hours since the
+        #   simulation started
+        output_step_method="hourly"
+    fi
 
-# Determine the model grid from the last file
-modgrid=$(r.fstliste -izfst gem_output/${laststep_file} -nomvar TT -col 14)
-if [[ ${modgrid} == U ]] ; then
-  # todo: parameter to control interpolation form GY to GU/GG grid
-  setintx=lineair    #lineair or voisin or cubique
-else
-  setintx=cubique
-fi
+    # get the length of model run, according to the output step method
+    #   and determine first and last output files for this job
+    runlength_days=$( days_between $chunk_start_date $chunk_stop_date )
+    if [[ $output_step_method == "hourly" ]]; then
+        runlength=$(( runlength_days * 24 ))
+        firststep_file=${gem_date}_$(printf "%08d" 0)
+        laststep_file=${gem_date}_$(printf "%08d" ${runlength})
 
-# First obtain the grid descrption/masksoil variables
-thismnt=0
-monthly_convert $thismnt > ${workdir}/monthly_convert_$(printf "%02d" $thismnt)_job.log 2>&1
+        # we need to open files every n hours to get the desired vars
+        outfreq=$(( issp / 3600 ))
+    elif [[ $output_step_method == "daily" ]]; then
+        runlength=${runlength_days}
+        fiststep_file=${gem_date}_$(printf "%08d" 0)d
+        laststep_file=${gem_date}_$(printf "%08d" ${runlength})d
+    elif [[ $output_step_method == "monthly" ]]; then
+        runlength=${months}
+        firststep_file=${gem_date}_$(printf "%08d" 0)n
+        laststep_file=${gem_date}_$(printf "%08d" ${runlength})n
+    fi
 
-# Run the file format conversion script in parallel, storing the PIDs so we can
-#   check the exit status of each parallel process
-set +x
-for mm in $(seq ${job_start_month} ${job_stop_month}) ; do
-    monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1 &
-    pids[${mm}]=$!
-    sleep 3
-done
-echo "Monthly conversion tasks launched!"
-echo "  See monthly_convert_* logs in ${workdir} to monitor them"
+    # make sure we have workable dates
+    # TODO: this needs to be generalized to support going across year boundaries
+    dayofyear_start=$( conv_month_day_to_day_of_year $chunk_start_month $chunk_start_day )
+    dayofyear_stop=$(  conv_month_day_to_day_of_year $chunk_stop_month $chunk_stop_day   )
+    if (( dayofyear_start >= dayofyear_stop )) || (( runlength_days > 365 )); then
+        bail "rpnfstd_2_cccma.sh: currently assumes it runs in chunks less than or a year and doesn't cross year boundaries!"
+    fi
 
-# Wait for each pid explicitly and check their exit status
-failures=""
-for mm in $(seq ${job_start_month} ${job_stop_month}); do
-    wait ${pids[${mm}]} || failures="${failures} $mm"
-done
-if [[ -z ${failures} ]]; then
-    echo "All conversion tasks completed successfully!"
-    echo "  Model history files in CCCma format created"
-else
-    echo "Failures detected!"
-    for mm in ${failures}; do
-        echo "===================== Output from conversion for month $mm ============================"
-        cat ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log
-        echo ""
+    # Determine the model grid from the last file
+    modgrid=$(r.fstliste -izfst gem_output/${laststep_file} -nomvar TT -col 14)
+    if [[ ${modgrid} == U ]] ; then
+      # todo: parameter to control interpolation form GY to GU/GG grid
+      setintx=lineair    #lineair or voisin or cubique
+    else
+      setintx=cubique
+    fi
+
+    # First obtain the grid descrption/masksoil variables
+    if [[ $first_chunk == "yes" ]]; then
+        thismnt=0
+        monthly_convert $thismnt > ${workdir}/monthly_convert_$(printf "%02d" $thismnt)_job.log 2>&1
+    fi
+
+    # Run the file format conversion script in parallel, storing the PIDs so we can
+    #   check the exit status of each parallel process
+    set +x
+    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}) ; do
+        monthly_convert $mm > ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log 2>&1 &
+        pids[${mm}]=$!
+        sleep 3
     done
-    exit 1
-fi
-set -x
+    echo "Monthly conversion tasks launched!"
+    echo "  See monthly_convert_* logs in ${workdir} to monitor them"
 
+    # Wait for each pid explicitly and check their exit status
+    failures=""
+    for mm in $(seq ${chunk_start_month} ${chunk_stop_month}); do
+        wait ${pids[${mm}]} || failures="${failures} $mm"
+    done
+    if [[ -z ${failures} ]]; then
+        echo "All conversion tasks completed successfully!"
+        echo "  Model history files in CCCma format created"
+    else
+        echo "Failures detected!"
+        for mm in ${failures}; do
+            echo "===================== Output from conversion for month $mm ============================"
+            cat ${workdir}/monthly_convert_$(printf "%02d" ${mm})_job.log
+            echo ""
+        done
+        exit 1
+    fi
+    set -x
+
+    first_chunk="no"
+done
