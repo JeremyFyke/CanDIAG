@@ -404,9 +404,9 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     #~~~~~~~~~~~~~~~~~~~
     # Get the input file
     #~~~~~~~~~~~~~~~~~~~
-    [[ -d gem_output ]] && rm -rf gem_output
+    [[ -e gem_output ]] && rm -rf gem_output
     saved_output_directory=${uxxx}_${runid}_${padded_start_year}_m${padded_start_month}_gem
-    access gem_output $saved_output_directory nocp=off
+    access gem_output $saved_output_directory
 
     # determine the chunking of output files by looking at a single file
     #   Note: we may want to add consideration for different output
