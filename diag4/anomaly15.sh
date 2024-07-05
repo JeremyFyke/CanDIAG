@@ -104,7 +104,7 @@ echo "         OBSFILE   = $obsfile  ">> Input_Cards
 .   plotid.cdk
 rm Input_Cards
 
-    release filex filey gpcp cmap ceres ceresm cerescld uwisc uwiscm snow
+    release filex filey gpcp cmap pcpe5 pcpce5 ceres ceresm cerescld uwisc uwiscm snow
 #
 #   ----------------------------------- access the data.
 #
@@ -113,6 +113,8 @@ rm Input_Cards
     if [ "$obsdat" = "on" ] ; then
       access gpcp      $obspcp_gpcp      # GPCP (precipitation) data
       access cmap      $obspcp_cmap      # CMAP (precipitation) data
+      access pcpe5     $obspcp_era5      # ERA5 (precipitation) data
+      access pcpce5    $obspcpc_era5     # ERA5 (convective precipitation) data
       access ceres     $obsceres         # Ceres climatology
       access ceresm    $obsceres_msk     # Ceres climatology mask file
       access cerescld  $ceres_cld        # Ceres climatology cloud
@@ -150,6 +152,11 @@ eor
         mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
         printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg filex filex.1 ; mv filex.1 filex
+	for v in pcpe5 pcpce5; do
+	  printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+	  # convert to mm/day
+	  echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+	done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
         for v in gpcp cmap; do
@@ -164,6 +171,11 @@ eor
       else
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
         echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg filex filex.1 ; mv filex.1 filex
+	for v in pcpe5 pcpce5; do
+	  echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg $v $v.1 ; mv $v.1 $v
+	  # convert to mm/day
+	  echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+	done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution
         for v in gpcp cmap ; do
@@ -207,7 +219,7 @@ eor
        ILVL=$(printf "%4d" 13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     fi
     FLO=$(printf "%10.1f" -100.) ; HI=$(printf "%10.1f" 100.)
-    FINC=$(printf "%11.1f" 2.0)
+    FINC=$(printf "%10.1f" 2.)
     echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
     echo "                -10.       -6.       -2.        2.        6.       10.      100." >>ic.gplotf0
     title="PMSL ANOMALY [MB]" ; name=".   "
@@ -244,14 +256,14 @@ ccg ggplot dif
        ILVL=$(printf "%4d" 13) ; ICH1="1  0" ; ICH2=$(printf "%10.1f" 1.) ; name=".   "
     fi
     FLO=$(printf "%10.1f" -50.) ; HI=$(printf "%10.1f" 50.)
-    FINC=$(printf "%11.1f" 2.0)
+    FINC=$(printf "%10.1f" 2.)
     echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
     echo "                -10.       -6.       -2.        2.        6.       10.      100." >>ic.gplotf0
     title="PRECIP ANOMALY [MM/DAY]"
 ccg ggplot  dif
     ICH2=$(printf "%10.1f" 100.)
     FLO=$(printf "%10.1f" -225.) ; HI=$(printf "%10.1f" 225.)
-    FINC=$(printf "%11.1f" 50.0)
+    FINC=$(printf "%10.1f" 50.)
     echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
     echo "               -125.      -75.      -25.       25.       75.      125.    99999." >>ic.gplotf0
     title="PCP REL. ANOM. [%]"
@@ -296,7 +308,7 @@ ccg ggplot rdif
        ILVL=$(printf "%4d" 13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     fi
     FLO=$(printf "%10.1f" -105.) ; HI=$(printf "%10.1f" 105.)
-    FINC=$(printf "%11.1f" 10.0)
+    FINC=$(printf "%10.1f" 10.)
     title="(MOD-CERES) TOT.OVERLAP.CLOUD ANOM.[%]" ; name="CLDO"
     echo "              7  187  184  181  140  151  154  157                              " >ic.gplotf0
     echo "                -25.      -15.       -5.        5.       15.       25.          " >>ic.gplotf0
@@ -367,7 +379,7 @@ ccg ggplot dif
       rm mask
     fi
     FLO=$(printf "%10.1f" -102.) ; HI=$(printf "%10.1f" 102.)
-    FINC=$(printf "%11.1f" 4.0)
+    FINC=$(printf "%10.1f" 4.)
     title="LPA ANOMALY [%]" ; name=" LPA"
     echo "              7  187  184  181  140  151  154  157                              " >ic.gplotf0
     echo "                -10.       -6.       -2.        2.        6.       10.          " >>ic.gplotf0
@@ -416,7 +428,7 @@ ccg ggplot dif
     sub y x dif
     globavg dif
     FLO=$(printf "%10.1f" -205.) ; HI=$(printf "%10.1f" 205.)
-    FINC=$(printf "%11.1f" 10.0)
+    FINC=$(printf "%10.1f" 10.)
     title="FSR ANOMALY [W/M2]" ; name=" FSR"
     echo "              7  187  184  181  140  151  154  157                              " >ic.gplotf0
     echo "                -25.      -15.       -5.        5.       15.       25.          " >>ic.gplotf0
@@ -534,7 +546,7 @@ ccg ggplot dif
     fi
     sub y x dif
     FLO=$(printf "%10.1f" -50.) ;  HI=$(printf "%10.1f" 50.)
-    FINC=$(printf "%11.1f" 1.0)
+    FINC=$(printf "%10.1f" 1.)
     title="SCREEN TEMP. ANOMALY [K]" ; name="  ST"
     echo "              9  187  184  181  180  140  150  151                              " >ic.gplotf0
     echo "                 154  157                                                       " >>ic.gplotf0
@@ -570,7 +582,7 @@ ccg ggplot dif
 #       ILVL=$(printf "%4d" -13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
 #    fi
 #    FLO=$(printf "%10.1f" -1.0) ;  HI=$(printf "%10.1f" 1.0)
-#    FINC=$(printf "%11.1f" 0.1)
+#    FINC=$(printf "%10.1f" 0.1)
 #    title="SICN ANOMALY" ; name=" ICE"
 #    echo "              9  187  184  181  180  140  150  151                              " >ic.gplotf0
 #    echo "                 154  157                                                       " #>>ic.gplotf0
@@ -589,7 +601,7 @@ ccg ggplot dif
        ILVL=$(printf "%4d" 13) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     fi
     FLO=$(printf "%10.1f" -90.0) ;  HI=$(printf "%10.1f" 90.0)
-    FINC=$(printf "%11.1f" 2.0)
+    FINC=$(printf "%10.1f" 2.)
     title="PRECIP. WATER ANOMALY [MM]" ; name=" PCP"
     echo "              7  187  184  181  140  151  154  157                              " >ic.gplotf0
     echo "                -10.       -6.       -2.        2.        6.       10.          " >>ic.gplotf0
@@ -629,7 +641,7 @@ ccg ggplot dif
        ILVL=$(printf "%4d" 16) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     fi
     FLO=$(printf "%10.1f" -130.0) ; HI=$(printf "%10.1f" 130.0)
-    FINC=$(printf "%11.1f" 20.0)
+    FINC=$(printf "%10.1f" 20.)
     title="LIQUID WATER PATH ANOMALY [G/M2]" ; name="    "
     echo "          0  13  124  120  117  113  109  107  141                              " >ic.gplotf0
     echo "                 106  105  104  102  101  100                                   " >>ic.gplotf0
@@ -751,7 +763,7 @@ XFIND.        V" |ccc xfind filey uy vy
        ILVL=$(printf "%4d" -12) ; ICH1=$(printf "%4d" 0) ; ICH2=$(printf "%10.1f" 1.)
     fi
     FLO=$(printf "%10.1f" -50.) ; HI=$(printf "%10.1f" 50.)
-    FINC=$(printf "%11.1f" 2.0)
+    FINC=$(printf "%10.1f" 2.)
     title="T850 ANOMALY [K]" ; name="   T"
     echo "              7  187  184  180  140  150  154  157                              " >ic.gplotf0
     echo "                -10.       -6.       -2.        2.        6.       10.      100." >>ic.gplotf0

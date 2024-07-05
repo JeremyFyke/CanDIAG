@@ -3,9 +3,7 @@
 # This script is only included in the merged_diag_script grouping when
 # gas-phase chemistry is run in MAM mode. BW, June 2023
 #
-# Amendments to original: hard-code deltmin and yearoff
-#                         source the file of switches
-#                         replace gsapl with gsapl_lnsp, lines 81, 82
+# Amendments to original: source the file of switches
 #
 #  DESCRIPTION (original name: diag_chem_dtrcrs_961u.sh)
 # 
@@ -20,8 +18,7 @@
 #  PARMSUB PARAMETERS
 #
 #    -- crate, delt, chem, coord, flabel, lat, lon, memory1, model1,
-#       npg, plid, plv, pmax, pmin, run, stime, t1, t2, t3, t4,
-#       ztsave.
+#       npg, plid, plv, pmax, pmin, run, stime, t1, t2, t3, t4.
 #    -- p01-p100 (pressure level set)
 #
 #  PREREQUISITES
@@ -30,8 +27,11 @@
 #
 #  CHANGELOG
 #
-#    2023-01-25: Converted to shell script and removed the logic to support
-#                 running chemistry on a subset of model levels (D. Plummer)
+#    2023-10-27: Calculation of variables required by selstep and daily save 
+#                 from available CanESM5 variables
+#    2023-01-25: Converted to shell script, removed ztsave and the logic
+#                 to support running chemistry on a subset of model levels
+#                 controlled by the trchem switch (D. Plummer)
 #    2015-03-19: Created from standard strat age-of-air 
 #                diagnostic (D. Plummer)
 # -----------------------------------------------------------------------------
@@ -39,9 +39,9 @@
 # Source the list of on/off switches
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
-# Define variables in lieu of reading them off a jobfile
-deltmin=7.500
-yearoff=1950
+#  ---- variables for selstep
+    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
 #
 #  ----  access model history files
 .   spfiles.cdk
@@ -78,8 +78,8 @@ $p49$p50$p51$p52$p53$p54$p55$p56$p57$p58$p59$p60$p61$p62$p63$p64
 $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
 $p97$p98$p99$p100" > .gsapl_input_card
-    gsapl_lnsp x1_ge gslnsp x1_gp input=.gsapl_input_card
-    gsapl_lnsp x2_ge gslnsp x2_gp input=.gsapl_input_card
+    gsapl x1_ge gslnsp x1_gp input=.gsapl_input_card
+    gsapl x2_ge gslnsp x2_gp input=.gsapl_input_card
 #
 #  ----  create monthly and zonal averages
 #
@@ -91,10 +91,8 @@ $p97$p98$p99$p100" > .gsapl_input_card
       timavg x2_ge x2_etav
     fi
 #
-    if [ "$ztsave" = on ] ; then
-      zonavg x1_tav x1_ztav
-      zonavg x2_tav x2_ztav
-    fi
+    zonavg x1_tav x1_ztav
+    zonavg x2_tav x2_ztav
 #
 # -- xsave card is the same for all calls
     echo "XSAVE.        STRATOSPHERIC OZONE
@@ -147,14 +145,12 @@ NEWNAM." > .xsave_input_card
 #     gp - time averaged data on pressure levels
 #     ge - time averaged data on model eta surfaces
 #
-    if [ "$ztsave" = on ] ; then
-      release oldxp
-      access oldxp ${flabel}xp      na
-      xsave  oldxp x1_ztav x2_ztav newxp input=.xsave_input_card
-      save   newxp ${flabel}xp
-      delete oldxp                  na
-      rm *_ztav newxp
-    fi
+    release oldxp
+    access oldxp ${flabel}xp      na
+    xsave  oldxp x1_ztav x2_ztav newxp input=.xsave_input_card
+    save   newxp ${flabel}xp
+    delete oldxp                  na
+    rm *_ztav newxp
 #
     release oldgp
     access oldgp ${flabel}gp      na

@@ -18,10 +18,11 @@
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
+
 # ----------------------------------------------------------------------
-# Change into directory of RAM disk in order to avaoid i/o with 
-# the filing system and run the runtimdiagnostics in RAM
-if [ -z ${CCC_TMPFSDIR} ] ; then
+# Change into directory of RAM disk in order to avoid i/o with 
+# the filing system and run the runtime diagnostics in RAM
+if [ -n ${CCC_TMPFSDIR} ] ; then
    cd ${CCC_TMPFSDIR}
 fi
 
@@ -222,7 +223,13 @@ bail(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT CO2 CH4 N2O WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM TBLH"
+      # dust sources/sinks
+      # The dust sources and sinks are: emissions(ESDA/ESDC), dry deposition (DDA/DDC), wet deposition from deep convection (WDDA/WDDC), wet deposition from shallow convection (WDSA/WDSC), and wet deposition from stratiform clouds (WDLA/WDLC). 
+      # Fine dust: esda, dda, wdda, wdsa, wdla
+      # Coarse dust: esdc, ddc, wddc, wdsc, wdlc
+      gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
+      gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
         gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
 	gsvars="$gsvars ESD DDD WDLD WDDD WDSD ODS3 ODST"
@@ -1074,8 +1081,7 @@ C*XFIND       SKIN TEMPERATURE OPEN WATER TILE MAX (K)     (${days} ${year_rtdia
 C*XFIND       SKIN TEMPERATURE SEA ICE TILE MAX (K)        (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE LAND TILE MIN (K)           (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SKIN TEMPERATURE OPEN WATER TILE MIN (K)     (${days} ${year_rtdiag_start}-${yearm1})
-C*XFIND       SKIN TEMPERATURE SEA ICE TILE MIN (K)        (${days} ${year_rtdiag_start}-${yearm1})
-" >> ic.xfind
+C*XFIND       SKIN TEMPERATURE SEA ICE TILE MIN (K)        (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       SKIN TEMPERATURE LAND TILE (K)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM      GTT
 C*XSAVE       SKIN TEMPERATURE OPEN WATER TILE (K)         (${days} ${year_rtdiag_start}-${year})
@@ -2033,11 +2039,15 @@ C*XSAVE       TOTAL SOIL MOISTURE EXCL.GLAC./BEDR.(KG/M2)  (${days} ${year_rtdia
 NEWNAM     WGLF" >> ic.xsave
 
 # ------------------------------------ instantaneous first time step total (liquid + frozen) soil moisture (WGF+WGL)
+#                                      need to make number of layers a variable (Vivek)
+
+        # gs01 already exists so we can just ggstat it to find number of soil layers
+        N=`ggstat gs01 | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
 
         x="WGL"
-        echo "C*RCOPY            1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1     $N" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGF"
-        echo "C*RCOPY            1         3" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1     $N" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGLFi"
         add tgsWGLi${m} tgsWGFi${m} tgs${x}${m}
 #                                      dry land
@@ -2552,8 +2562,7 @@ NEWNAM      REF" >> ic.xsave
         timavg ggs${x}o${m} tggs${x}o${m}
 
         rtdlist="$rtdlist tggs${x}g${m} tggs${x}l${m} tggs${x}o${m}"
-        echo "
-C*XFIND       SNOW ALBEDO GLOBAL                           (${days} ${year_rtdiag_start}-${yearm1})
+        echo "C*XFIND       SNOW ALBEDO GLOBAL                           (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO LAND                             (${days} ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO OCEAN                            (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       SNOW ALBEDO GLOBAL                           (${days} ${year_rtdiag_start}-${year})
@@ -2912,6 +2921,225 @@ NEWNAM     VI${i2}" >> ic.xsave
         fi
         i2=`expr $i2 + 1`
         done # $ntrac
+
+# ------------------------------------ sampled global burdens of non-CO2 tracers first time step of each month
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VS${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        echo "C*RCOPY               1            1" | ccc rcopy gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}f
+
+        rtdlist="$rtdlist gtgs${x}${m}f"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG-S) FIRST STEP       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG-S) FIRST STEP       (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG) FIRST STEP         (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG) FIRST STEP         (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ sampled global burdens of non-CO2 tracers last time step of each month
+
+        i2=1
+        while [ $i2 -le $ntrac ] ; do
+#                                      determine tracer name
+        i2=`echo $i2 | awk '{printf "%02i", $1}'` # 2-digit tracer number
+        eval trac=\${it$i2}
+        x="VS${i2}"
+        if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
+        nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} tgs${x}${m}
+#                                      global
+        globavg tgs${x}${m} _ gtavg
+#                                      convert Kg m-2 to Gg = 1e6 kg
+        gmlt gtavg globe_area_km2 gtgs${x}${m}l
+
+        rtdlist="$rtdlist gtgs${x}${m}l"
+        if [ "$trac" = "SO2" -o "$trac" = "SO4" -o "$trac" = "DMS" -o "$trac" = "HPO" ] ; then
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG-S) LAST STEP        (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG-S) LAST STEP        (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        else
+          echo "C*XFIND       $trac BURDEN GLOBAL (1E6KG) LAST STEP          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+          echo "C*XSAVE       $trac BURDEN GLOBAL (1E6KG) LAST STEP          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     VS${i2}" >> ic.xsave
+        fi
+        fi
+        i2=`expr $i2 + 1`
+        done # $ntrac
+
+# ------------------------------------ monthly ESDA fine dust emission
+
+        x="ESDA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       ESDA FINE DUST EMISSION (1E6KG/S)            (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       ESDA FINE DUST EMISSION (1E6KG/S)            (${days} ${year_rtdiag_start}-${year})
+NEWNAM     ESDA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly DDA fine dust dry deposition
+
+        x="DDA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       DDA FINE DUST DRY DEPOSITION (1E6KG/S)       (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       DDA FINE DUST DRY DEPOSITION (1E6KG/S)       (${days} ${year_rtdiag_start}-${year})
+NEWNAM      DDA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDDA fine dust wet depostion from deep convection
+
+        x="WDDA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDDA FINE DUST WET DEP.DEEP CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDDA FINE DUST WET DEP.DEEP CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDDA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDSA fine dust wet depostion from shallow convection
+
+        x="WDSA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDSA FINE DUST WET DEP.SHAL.CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDSA FINE DUST WET DEP.SHAL.CONV.(1E6KG/S)   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDSA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDLA fine dust wet depostion from stratiform clouds
+
+        x="WDLA"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDLA FINE DUST WET DEP.STRATIFORM(1E6KG/S)   (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDLA FINE DUST WET DEP.STRATIFORM(1E6KG/S)   (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDLA" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly ESDC coarse dust emission
+
+        x="ESDC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       ESDC COARSE DUST EMISSION (1E6KG/S)          (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       ESDC COARSE DUST EMISSION (1E6KG/S)          (${days} ${year_rtdiag_start}-${year})
+NEWNAM     ESDC" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly ESDC coarse dust emission
+
+        x="DDC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       DDC COARSE DUST DRY DEPOSITION (1E6KG/S)     (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       DDC COARSE DUST DRY DEPOSITION (1E6KG/S)     (${days} ${year_rtdiag_start}-${year})
+NEWNAM      DDC" >> ic.xsave
+        fi
+	
+# ------------------------------------ monthly WDDC coarse dust wet depostion from deep convection
+
+        x="WDDC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDDC COARSE DUST WET DEP.DEEP CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDDC COARSE DUST WET DEP.DEEP CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDDC" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDSC coarse dust wet depostion from shallow convection
+
+        x="WDSC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDSC COARSE DUST WET DEP.SHAL.CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDSC COARSE DUST WET DEP.SHAL.CONV.(1E6KG/S) (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDSC" >> ic.xsave
+        fi
+
+# ------------------------------------ monthly WDLC coarse dust wet depostion from stratiform clouds
+
+        x="WDLC"
+        if [ -s gs${x}${m} ] ; then
+        timavg gs${x}${m} tgs${x}${m}
+#                                      global mean
+        globavg tgs${x}${m} _ gtgs${x}${m}
+#                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
+        gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
+
+        rtdlist="$rtdlist gtgs${x}${m}g"
+        echo "C*XFIND       WDLC COARSE DUST WET DEP.STRATIFORM(1E6KG/S) (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
+        echo "C*XSAVE       WDLC COARSE DUST WET DEP.STRATIFORM(1E6KG/S) (${days} ${year_rtdiag_start}-${year})
+NEWNAM     WDLC" >> ic.xsave
+        fi
 
 # ------------------------------------ monthly global mass of non-CO2 tracers
 
@@ -4343,6 +4571,137 @@ NEWNAM      WGL
 C*XSAVE       LIQUID SOIL MOISTURE EXCL.GLAC./BEDR.(KG/M2) (ANN ${year_rtdiag_start}-${year})
 NEWNAM      WGL" >> ic.xsave_ann
 
+
+# ------------------------------------ annual liquid soil moisture (WGL) summed over all layers (Vivek)
+
+        x="WGL"
+
+#       we have tgsWGL from the previous calculation which is the annual average of WGL
+#       for individual layers. We need to sum WGL over all soil layers. This means finding
+#       numbers of soil layers
+
+        # gs01 already exists so we can just ggstat it to find number of soil layers
+        N=`ggstat gs01 | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
+
+        # average over N layers
+        echo "          $N" | ccc bins tgs${x} inpbin
+        # multiply by N
+        echo "          $N" | ccc xlin inpbin  tgs${x}_sum
+
+#       global average over land
+        globavg tgs${x}_sum _ gtgs${x}_sum_l tland_frac
+#       global average over land excluding glaciers
+        globavg tgs${x}_sum _ gtgs${x}_sum_n nogla_frac
+#       global average over land excluding glaciers/bedrock
+        globavg tgs${x}_sum _ gtgs${x}_sum_d noglb_frac
+
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}_sum_l gtgs${x}_sum_n gtgs${x}_sum_d"
+        echo "C*XFIND       LIQ.SOIL MOIS.LAND LAYERS+  (KG/M2)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC. LAYERS+ (KG/M2)     (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC/BEDR. LAYERS+ (KG/M2)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       LIQ.SOIL MOIS.LAND LAYERS+  (KG/M2)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC. LAYERS+ (KG/M2)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR. LAYERS+ (KG/M2)(ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL" >> ic.xsave_ann
+
+# ------------------------------------ annual liquid soil moisture (WGL) for top 1 m (Vivek)
+
+#       It is difficult to calculate WGL in top 1 m for the older 3-layer CLASS configuration
+#       because it requires making an assumption about soil moisture profile in the 3rd layer
+#       which is max 3.75 m deep. It also means taking into account the spatially varying 
+#       thickness of the third layer. It's easier to calculate this quantity for the 20-layer
+#       version of CLASSIC with 15 layers in the top 4 m permeable soil layer, and 10 layers
+#       of 0.1 m in the top 1 m. We simply add the WGL in top 10 layers. 
+
+        x="WGL"
+
+        N1=`ggstat gs01 | grep DZG | tail -1 | awk '{print $5}'` # number of soil layers
+
+        if [ $N1 -eq 20 ]; then # i.e. new CLASSIC with 20 layers
+
+           # select 10 layers
+            echo "C*SELECT   STEP         0 999999999    1         1   10 NAME  WGL" | ccc select tgs${x} tgs${x}_10 
+           # average over 10 layers
+           echo "          10" | ccc bins tgs${x}_10 inpbin2
+           # multiply by 10
+           echo "                 10." | ccc xlin inpbin2 tgs${x}_sum2
+ 
+#          global average over land
+           globavg tgs${x}_sum2 _ gtgs${x}_sum2_l tland_frac
+#          global average over land excluding glaciers
+           globavg tgs${x}_sum2 _ gtgs${x}_sum2_n nogla_frac
+#          global average over land excluding glaciers/bedrock
+           globavg tgs${x}_sum2 _ gtgs${x}_sum2_d noglb_frac
+
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}_sum2_l gtgs${x}_sum2_n gtgs${x}_sum2_d"
+        echo "C*XFIND       LIQ.SOIL MOIS.LAND(TOP 1M)  (KG/M2)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 1M) (KG/M2)     (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP 1M) (KG/M2)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       LIQ.SOIL MOIS.LAND(TOP 1M)  (KG/M2)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 1M) (KG/M2)     (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP 1M) (KG/M2)(ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL" >> ic.xsave_ann
+        fi #  if [ $N1 -eq 20 ]
+
+
+# ------------------------------------ annual liquid soil moisture (WGL) for top 35 cm (Vivek)
+#                                      to compare old CLASS-CTEM and new CLASSIC
+#                                      just add top two layers of CLASS-CTEM (10 and 25 cms)
+#                                      add top three layers of CLASSIC, and half of fourth layer (all are 10 cms thick)
+
+        x="WGL"
+
+        N1=`ggstat gs01 | grep DZG | tail -1 | awk '{print $5}'` # number of soil layers
+
+        if [ $N1 -eq 20 ]; then # i.e. new CLASSIC with 20 layers
+           # add CLASSIC's top 3 layers, and half of 4th layer
+           echo "C*RCOPY            1         3" | ccc rcopy tgs${x} tgs${x}layers_top1
+           # average over 3 layers
+           echo "           3" | ccc bins tgs${x}layers_top1 inpbin2
+           # multiply by 3
+           echo "                  3." | ccc xlin inpbin2 tgs${x}_sum_layers_top1
+           # extract 4th layer, mlt by 0.5
+           echo "C*RCOPY            4         4" | ccc rcopy tgs${x} tgs${x}layers_top2
+           echo "                 0.5" | ccc xlin tgs${x}layers_top2 tgs${x}layers_top25
+           # add the sum of top 3 layers and half of the 4th layer
+           add tgs${x}_sum_layers_top1 tgs${x}layers_top25 tgs${x}_sum_layers_top
+
+        elif [ $N1 -eq 3 ]; then # i.e. old CLASS-CTEM with 3 layers
+           # add CLASS-CTEM's top two layers
+           echo "C*RCOPY            1         2" | ccc rcopy tgs${x} tgs${x}layers_top
+           # average over 2 layers
+           echo "           2" | ccc bins tgs${x}layers_top inpbin2
+           # multiply by 2
+           echo "                  2." | ccc xlin inpbin2 tgs${x}_sum_layers_top
+        fi
+
+#       global average over land
+        globavg tgs${x}_sum_layers_top _ gtgs${x}_sum_top_layers_l tland_frac
+#       global average over land excluding glaciers
+        globavg tgs${x}_sum_layers_top _ gtgs${x}_sum_top_layers_n nogla_frac
+#       global average over land excluding glaciers/bedrock
+        globavg tgs${x}_sum_layers_top _ gtgs${x}_sum_top_layers_d noglb_frac
+
+        rtdlist_ann="$rtdlist_ann gtgs${x}_sum_top_layers_l gtgs${x}_sum_top_layers_n gtgs${x}_sum_top_layers_d"
+        echo "C*XFIND       LIQ.SOIL MOIS.LAND(TOP 35CM)(KG/M2)          (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 35CM) (KG/M2)   (ANN ${year_rtdiag_start}-${yearm1})
+C*XFIND       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP35CM)(KG/M2)(ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       LIQ.SOIL MOIS.LAND(TOP 35CM)(KG/M2)          (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 35CM) (KG/M2)   (ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL
+C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP35CM)(KG/M2)(ANN ${year_rtdiag_start}-${year})
+NEWNAM      WGL" >> ic.xsave_ann
+
+
+
+
 # ------------------------------------ annual frozen soil moisture (WGF)
 
         x="WGF"
@@ -4692,8 +5051,7 @@ NEWNAM      REF" >> ic.xsave_ann
         timavg ggs${x}o01 tggs${x}o _ _ ggs${x}o02 ggs${x}o03 ggs${x}o04 ggs${x}o05 ggs${x}o06 ggs${x}o07 ggs${x}o08 ggs${x}o09 ggs${x}o10 ggs${x}o11 ggs${x}o12
 
         rtdlist_ann="$rtdlist_ann tggs${x}g tggs${x}l tggs${x}o"
-        echo "
-C*XFIND       SNOW ALBEDO GLOBAL                           (ANN ${year_rtdiag_start}-${yearm1})
+        echo "C*XFIND       SNOW ALBEDO GLOBAL                           (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO LAND                             (ANN ${year_rtdiag_start}-${yearm1})
 C*XFIND       SNOW ALBEDO OCEAN                            (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SNOW ALBEDO GLOBAL                           (ANN ${year_rtdiag_start}-${year})
@@ -6763,23 +7121,23 @@ NEWNAM     CDEB" >> ic.xsave_ann
 NEWNAM     CHUM" >> ic.xsave_ann
 
 # ------------------------------------ annual global CBRN
+#                                      Vivek made some small changes
 
         x="CBRN"
 #                                      find annual mean and global average
         timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
+
 #       treat CBRN differently. I need to find global burned area.
 #       multiply average annual area by 365 to get annual area burned
-        echo "C*XLIN         365.0" | ccc xlin tavg${x} annual_burn_area
 
-#       get area of grid cells
-        if [ -z "$nlat" -o -z "$lonsl" ] ; then
-          echo "Error: **** CarbL: nlat or lonsl are undefined. ****"
-          exit 1
-        fi
-        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    0" | ccc mkwght grid_cell_area_fraction
+        echo "C*XLIN         365.0" | ccc xlin tavg${x} annual_burn_frac # what we get from CLASSIC is burn fraction
 
-        div annual_burn_area grid_cell_area_fraction fractional_area_burned
-        globavg fractional_area_burned _ gttm$x
+	mlt annual_burn_frac  dland_frac ltavg${x} # multiply by land fraction to get burn fraction per grid cell
+
+	globavg ltavg${x} _ ga_burn_area_frac # global avg of annual burn area fraction
+
+	# multiply gloab avg burn area frac with global area to get burn area in km2
+        echo "C*XLIN     510099699" | ccc xlin ga_burn_area_frac gttm$x
 
         rtdlist_ann="$rtdlist_ann gttm$x"
         echo "C*XFIND       GLOBAL BURNED AREA (KM2/YEAR)                (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
@@ -7299,6 +7657,6 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ make copy to common location
 
     #canam_rtd_dest_dir=${canam_rtd_dest_dir} # default location for rtd files
-    [ -z "$canam_rtd_staging_dir" ] && "RTDIAG canam_rtd_dest_dir not defined"
+    [ -z "$canam_rtd_staging_dir" ] && echo "RTDIAG canam_rtd_dest_dir not defined"
     rm -f        $canam_rtd_staging_dir/$rtdfile
     cp -p newrtd $canam_rtd_staging_dir/$rtdfile

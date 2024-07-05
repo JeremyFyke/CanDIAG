@@ -64,7 +64,6 @@
 #
 #  SCLD : cloud fraction
 #   RHC : relative humidity
-#  TACN : optical depth
 #   CLW : cloud water content
 #   CIC : cloud ice content
 #  CLDT : total overlapped cloud amount
@@ -268,7 +267,7 @@
 
     gsvars="UFS OUFS VFS OVFS BWG \
      PCP PCPC PCPN PWAT QFS SQ SU SV \
-     CLD TACN CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
+     CLD CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
      FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
      PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG RIVO \
      TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
@@ -283,7 +282,7 @@
     gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
-     FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
+     FSAM FLAM FSAN FLAN PWM FSDC OFSG HSEA \
      WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
@@ -304,12 +303,10 @@
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
     fi
 
-  # Removed since I want these daily
-  #  if [ "$with_cffeps_plume" == ".true." ] ; then 
-  #    gsvars="PLH FIE"
-  #    GSVARS=`fmtselname $gsvars`
-  #    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-  #  fi
+#   select another set of variables (does not exist in CanAM-GEM)
+    gsvars="QHM QFM QTM"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
@@ -405,7 +402,7 @@
 
     statsav UFS  OUFS VFS  OVFS TAUA OTAUA SU SV \
             PCP  PCPC PCPN PWAT QFS  BWG  SQ \
-            SCLD RHC  TACN CLW  CIC  CLDT CLWT CICT \
+            SCLD RHC  CLW  CIC  CLDT CLWT CICT \
             PBLH TCV  DR \
             FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN \
             HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
@@ -440,6 +437,10 @@
 
     if [ -s EV55 ] ; then
       statsav EV55 EV11 new_gp new_xp $stat2nd
+    fi
+
+    if [ -s QHM ] ; then
+      statsav QHM QFM QTM new_gp new_xp $stat2nd
     fi
 
 #   monthly extremes

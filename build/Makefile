@@ -57,7 +57,7 @@ ALL_DIAG_64BIT_BIN_SOURCE  = $(DIAG_BIN_SOURCE)
 ALL_DIAG_64BIT_BIN_TARGETS = $(addprefix $(BIN_DIR)/, $(notdir $(basename $(ALL_DIAG_64BIT_BIN_SOURCE))))
 
 # define sublist of 64bit targets to allow for smaller/shorter compilation by default
-DEFAULT_DIAG_64BIT_PGMS = add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup joinpio mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr initg14 pakgcm9 rstime splinv pakrs unpakrs perturb pakrs2 paktnd perturb_winds gcmrcpy
+DEFAULT_DIAG_64BIT_PGMS = add beta betao bin2txt bins binsml chabin cofagg cwinds delhat div epflux_cmip6 expone fmask fmskplt frall gadd gdiv ggacof ggstat globavg globavl globavw gmlt gpxstat gsapl gsapl_lnsp gsaplt gsapres gshumh gsmslph gstracx gsub gwtqd joinrtd joinup joinpio mag2d mkwght mlt mstrfcn newnam rcopy recmax recmin relabl rmax rmerge rmergeml rmin murge rsplit rzonavg select repack sellev separmc spltall spltslb sqroot square statsav sub taphi timavg timmax timmin tstep txt2bin window xfind xjoin xlin xsave xylin zonavg lpcrev2 lpcrev3 icntrld initgs9 initgs9r initss9 initss9r icntrlc boxl2hr boxl2hr2 initg14 initg15 pakgcm9 rstime splinv pakrs unpakrs perturb pakrs2 paktnd perturb_winds gcmrcpy
 
 # List the diagnostics programs used only when gas-phase chemistry is active in
 # MAM mode. Most of these are specific to gas-phase chemistry and a few are
@@ -80,7 +80,7 @@ DEFAULT_DIAG_64BIT_BIN_TARGETS		= $(addprefix $(BIN_DIR)/, $(notdir $(basename $
 
 # define sublist 32bit target list
 #	NOTE: we only need a subset of these, and we append "_float1" to differentiate between the 64bit counter parts
-DEFAULT_DIAG_32BIT_PGMS = unpakrs rcopy newnam murge pakrs pakgcm9 perturb select repack separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy lpcrev2 icntrld initgs9 initss9 boxl2hr initg14
+DEFAULT_DIAG_32BIT_PGMS = unpakrs rcopy newnam murge pakrs pakgcm9 perturb select repack separmc rstime joinup pakgcm8 pakrs2 joinpio sub paktnd perturb_winds ggstat gcmrcpy lpcrev2 lpcrev3 icntrld initgs9 initss9 boxl2hr boxl2hr2 initg14 initg15
 
 # Attach the names of the gas-phase chemistry programs to the 32-bit list
 DEFAULT_DIAG_32BIT_PGMS += $(GAS_CHEM_DIAG_PGMS)
@@ -264,6 +264,41 @@ endef
 $(eval $(call NCCRIP_COMPILATION_RULES,$(LIB64_DIR),$(FFLAGS_64BIT),nccrip))
 $(eval $(call NCCRIP_COMPILATION_RULES,$(LIB32_DIR),$(FFLAGS_32BIT),nccrip_float1))
 
+#~~~~~~~~~~~~~~~~~~~~
+# NC2CCC Compilation
+#~~~~~~~~~~~~~~~~~~~~
+# define flags
+NC2CCC_FFLAGS = $(FFLAGS_DEBUG) $(FFLAGS_NETCDF)
+NC2CCC_INCLUDE = -I$(CANESM_UDUNITS_INSTALL_DIR)/include
+NC2CCC_LDFLAGS = $(LIB32_DIR)/libcandiag.a -L$(CANESM_UDUNITS_INSTALL_DIR)/lib -ludunits $(LDFLAGS_NETCDF)
+
+# get generic source/object lists
+NC2CCC_DIR = ../nc2ccc
+NC2CCC_SRC = $(shell ls $(NC2CCC_DIR)/*.f)
+NC2CCC_OBS = $(patsubst $(NC2CCC_DIR)/%,$(LIB32_DIR)/%,$(patsubst %.f, %.o, $(NC2CCC_SRC)))
+
+# define nc2ccc generic compilation rule (its possible we may be able to rely on the generic build rules above
+# 	but that will require testing
+define NC2CCC_OBJECT_RULE
+$(LIB32_DIR)/$(1).o: $(NC2CCC_DIR)/$(1).f
+	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $$< -o $$@
+endef
+$(foreach nc2ccc_src_file,$(NC2CCC_SRC),$(eval $(call NC2CCC_OBJECT_RULE,$(notdir $(basename $(nc2ccc_src_file))))))
+
+# specific rules
+# misc_param needs a cpp macro defined
+$(LIB32_DIR)/misc_param.o: $(NC2CCC_DIR)/misc_param.F
+	$(FC) -c -D_UDUNITS_DATA_PATH=$(CANESM_UDUNITS_INSTALL_DIR)/etc/udunits.dat $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $< -o $@
+
+$(LIB32_DIR)/ud_time.o: $(NC2CCC_DIR)/ud_time.F
+	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $< -o $@
+
+$(LIB32_DIR)/nc2ccc_main.o: $(NC2CCC_DIR)/nc2ccc_main.F $(LIB32_DIR)/cdftype.o $(LIB32_DIR)/misc_param.o $(LIB32_DIR)/ud_time.o $(LIB32_DIR)/var_map.o
+	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CC_INCLUDE) $^ -o $@
+
+nc2ccc: $(NC2CCC_OBS) $(LIB32_DIR)/nc2ccc_main.o $(LIB32_DIR)/ud_time.o $(LIB32_DIR)/misc_param.o $(LIB32_DIR)/libcandiag.a
+	$(FC) -o $(BIN_DIR)/$@ $^ $(NC2CCC_LDFLAGS)
+
 #~~~~~~~~~~~~~~~~~~~~~~~~~
 # Define Target Groupings
 #~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -280,10 +315,10 @@ folders:
 plot_pgms: folders $(PLOT_BIN_TARGETS)
 
 # ALL binaries (excluding plotting programs)
-all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1
+all_diag_bins: folders $(ALL_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1 nc2ccc
 
 # DEFAULT binaries only
-default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1
+default_bins: folders $(DEFAULT_DIAG_64BIT_BIN_TARGETS) $(DEFAULT_DIAG_32BIT_BIN_TARGETS) candiag_mwe.exe nccrip nccrip_float1 nc2ccc
 
 clean:
 	rm -rf lib* bin

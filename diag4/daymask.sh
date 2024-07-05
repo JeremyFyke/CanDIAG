@@ -22,8 +22,9 @@
 #
 #  CHANGELOG
 #
-#    2023-01-08: Converted to shell script and removed the logic to support
-#                running chemistry on a subset of model levels (D. Plummer)
+#    2023-01-08: Converted to shell script, removed ztsave and the logic
+#                to support running chemistry on a subset of model levels
+#                controlled by trchem (D. Plummer)
 #    2014-08-06: Include changes for CMAM20 high-frequency output and
 #                standardize from gp6save to ipsave flag
 #    2008-04-24: Minor clean-up to reduce size of log-file (D. Plummer)
