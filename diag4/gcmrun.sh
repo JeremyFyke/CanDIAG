@@ -66,7 +66,7 @@ if (( USE_OCN == 1 )); then
     update_nemo_counters start_date=$chunk_start_date \
                          stop_date=$chunk_stop_date \
                          nemo_timestep=$nemo_rn_rdt \
-                         namelist_file=namelist_cfg \
+                         namelist_file=namelist \
                          ref_date=${run_start_date}
 fi
 
