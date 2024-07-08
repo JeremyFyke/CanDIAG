@@ -36,7 +36,7 @@ fi
 #~~~~~~~~~~~~~~~
 # history files
 #~~~~~~~~~~~~~~~
-if (( with_delhistFE == 1 )); then
+if (( with_delhist == 1 )); then
     # build list of files to delete
 
     # -- determine inputs to make_file_name_list
@@ -64,7 +64,7 @@ fi
 #~~~~~~~~~~~~~~~
 # restart files
 #~~~~~~~~~~~~~~~
-if (( with_delrsFE == 1 )); then
+if (( with_delrs == 1 )); then
     # build list of files to delete
     export suffix_list=${mdeleteRS_suffix_list}
     export prefix_list=${uxxx}
