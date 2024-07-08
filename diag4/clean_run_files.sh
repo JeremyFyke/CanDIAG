@@ -154,6 +154,8 @@ fi
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # GEM/RCM model output in rpn format files
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# NOTE: only used within the RCM system once canamg global development moves to centralized system.
+#   this should be cleaned up/removed when all systems are running in the same manner
 if (( with_delhistRPN == 1 )); then
   for outdir in ${ARCHIVE_hubs} ; do
     cd ${RUNPATH}/${outdir}

@@ -265,7 +265,9 @@ fi
 #~~~~~~~~~~~~~~~~~~~~~
 # GEM/RCM rstart Files
 #~~~~~~~~~~~~~~~~~~~~~
-if (( with_dump_GEMrs = 1 )); then
+# NOTE: only used within the RCM system once canamg global development moves to centralized system.
+#   this should be cleaned up/removed when all systems are running in the same manner
+if (( with_dump_GEMrs == 1 )); then
   # archive
   date_string=$(printf "%04d%02d" $((job_start_year+1)) $job_start_month)
   time_stamp=$(date -u +%Y%j%H%M)
