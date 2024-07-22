@@ -1,9 +1,0 @@
-#comdeck smooths
-#                  smooths             ml. - sept 6/83 ------------------smooths
-#   ---------------------------------- performs spectral truncation of scalar
-#                                      variables.
-      ggacof x spx
-      rm x
-      cofagg spx x
-      rm spx
-#   .....................................................................smooths
