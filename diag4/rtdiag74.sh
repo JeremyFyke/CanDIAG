@@ -3035,7 +3035,7 @@ NEWNAM     VI${i2}" >> ic.xsave
         if [ "$trac" != "CO2" -a -s gs${x}${m} ] ; then
         echo "C*RCOPY               1            1" | ccc rcopy gs${x}${m} tgs${x}${m}
 #                                      global
-        globavg tgs${x}${m} _ gtavg
+        globavgf tgs${x}${m} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}${m}f
 
@@ -3065,7 +3065,7 @@ NEWNAM     VS${i2}" >> ic.xsave
         nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
         echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} tgs${x}${m}
 #                                      global
-        globavg tgs${x}${m} _ gtavg
+        globavgf tgs${x}${m} _ gtavg
 #                                      convert Kg m-2 to Gg = 1e6 kg
         gmlt gtavg globe_area_km2 gtgs${x}${m}l
 
@@ -3089,7 +3089,7 @@ NEWNAM     VS${i2}" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3105,7 +3105,7 @@ NEWNAM     ESDA" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3121,7 +3121,7 @@ NEWNAM      DDA" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3137,7 +3137,7 @@ NEWNAM     WDDA" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3153,7 +3153,7 @@ NEWNAM     WDSA" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3169,7 +3169,7 @@ NEWNAM     WDLA" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3185,7 +3185,7 @@ NEWNAM     ESDC" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3201,7 +3201,7 @@ NEWNAM      DDC" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3217,7 +3217,7 @@ NEWNAM     WDDC" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
@@ -3233,7 +3233,7 @@ NEWNAM     WDSC" >> ic.xsave
         if [ -s gs${x}${m} ] ; then
         timavg gs${x}${m} tgs${x}${m}
 #                                      global mean
-        globavg tgs${x}${m} _ gtgs${x}${m}
+        globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert Kg m-2 s-1 to Gg s-1 = 1e6 kg s-1
         gmlt gtgs${x}${m} globe_area_km2 gtgs${x}${m}g
 
