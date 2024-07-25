@@ -8,7 +8,6 @@ is_defined $tmp_workspace                || { >&2 echo "tmp_workspace must be de
 is_defined $gem_output_dir               || { >&2 echo "gem_output_dir must be defined!"; exit 1; }
 is_defined $chunk_start_date             || { >&2 echo "chunk_start_date must be defined!"; exit 1; }
 is_defined $chunk_stop_date              || { >&2 echo "chunk_stop_date must be defined!"; exit 1; }
-is_defined $GEM_BUILD_DIR                || { >&2 echo "GEM_BUILD_DIR must be defined!"; exit 1; }
 is_defined $gemphys_rstrt_inp_prefix     || { >&2 echo "gemphys_rstrt_inp_prefix must be defined!"; exit 1;}
 is_defined $gemphys_rstrt_bundle         || { >&2 echo "gemphys_rstrt_bundle must be defined!"; exit 1;}
 is_defined $gemdyn_rstrt_inp_prefix_list || { >&2 echo "gemdyn_rstrt_inp_prefix_list must be defined!"; exit 1; }
