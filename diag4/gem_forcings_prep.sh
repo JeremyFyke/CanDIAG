@@ -32,7 +32,6 @@ run_forcing_dir=$gem_input_dir/cfg_0000/MODEL_INPUT
 mkdir -p $run_forcing_dir
 
 modelyear=$job_start_year
-modelyear_prev=$(( modelyear - 1 ))
 monthdates=(121600000000 011600000000 021412000000 031600000000 041512000000 051600000000 061512000000 071600000000 081600000000 091512000000 101600000000 111512000000 121600000000 011600000000)
 
 bc_emis_fields='BAIP,BSHP,BSFP,BSTP,BFIP,BBIP'
@@ -106,18 +105,20 @@ for transients in su_emis bc_emis oc_emis oz_conc vtau ${amip_bc} ; do
    transients_mode=${transients_mode#-}
    if [ ${transients_mode} -le 1000 ] ; then
       refyear=${modelyear}
-      refyear_is_modelyear=1
+      # Limit the reference years to the input data years of availability
+      if [ ${modelyear} -gt 2014 ] ; then
+         refyear=2014
+      fi
+      if [ ${modelyear} -lt 1850 ] ; then
+         refyear=1850
+      fi
    else
       refyear=$(echo $((10#${transients_mode})) | cut -c1-4)
-      refyear_is_modelyear=0
    fi
 
-   # Limit the reference years to the input data years of availability
-   if [ ${modelyear} -gt 2014 ] ; then
-      refyear=2014
-   fi
-   if [ ${modelyear} -lt 1850 ] ; then
-      refyear=1850
+   refyear_is_modelyear=0
+   if [ ${modelyear} == ${refyear} ] ; then
+      refyear_is_modelyear=1
    fi
    
    drefyear=$(printf "%04d" ${refyear})
