@@ -29,6 +29,8 @@ is_defined $CANAM_GEM_SRF_AUX_FILE      || { >&2 echo "CANAM_GEM_SRF_AUX_FILE mu
 is_defined $CANAM_GEM_IPEMI_FILE        || { >&2 echo "CANAM_GEM_IPEMI_FILE must be defined!"; exit 1; }
 is_defined $CANAM_GEM_OXIDANTS_FILE     || { >&2 echo "CANAM_GEM_OXIDANTS_FILE must be defined!"; exit 1; }
 is_defined $CANAM_GEM_CONSTANT_FILE     || { >&2 echo "CANAM_GEM_CONSTANT_FILE must be defined!"; exit 1; }
+is_on_path editfst                      || { >&2 echo "editfst must be on your PATH!"; exit 1; }
+is_on_path access                       || { >&2 echo "access must be on your PATH!"; exit 1; }
 
 # get gem executable
 #--------------------
@@ -79,6 +81,14 @@ ln -s $CANAM_GEM_ALBTAB_FILE $alb_target
 # get solar variablility file
 solvar_target=${gem_input_dir}/cfg_0000/MODEL_INPUT/varsolar.fst
 ln -s $CANAM_GEM_VARSOLAR_FILE $solvar_target
+
+# Get PAM Look-up tables, if enabled
+if [ "${pam_opt}" = ".true." ] ; then
+  [ ! -s COAGDAT ]  && access COAGDAT  $coagdat na
+  [ ! -s ACTDAT1 ]  && access ACTDAT1  $actdat1 na
+  [ ! -s SSDAT   ]  && access SSDAT    $ssdat na
+  mv COAGDAT ACTDAT1 SSDAT ${gem_input_dir}/cfg_0000/MODEL_INPUT/
+fi
 
 # get the constants file
 # TODO: should we be getting these from an input file?
