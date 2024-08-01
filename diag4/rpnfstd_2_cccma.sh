@@ -54,6 +54,64 @@ FORT_BLOCKSIZE=1048576 ; export FORT_BLOCKSIZE
 export OMP_STACKSIZE=2G
 export AWK=awk
 
+function rotate_wind {
+  ### rotate uu vv; su sv; ufs vfs and oufs ovfs from tic/tac wind to lon/lat wind, if they exist
+  set -x
+
+  infile=$1
+  outfile=$2
+  
+  export BIG_TMPDIR=$(pwd)
+  
+  wind=""
+  for var in uu vv su sv ufs vfs oufs ovfs suu svv suum svvm; do
+    cvar=$(printf "%-4s" ${var^^})
+    [[ $(r.fstliste -izfst $infile -nomvar "${cvar}" -col 1) ]] && wind="$wind $var"
+  done
+
+  rm -f $wind *.rot
+  r.diag select $infile $wind -name $wind
+  r.diag enleve $infile cccWindTmp -name $wind
+
+  if [[ -e uu ]]; then
+    ### sort uu and vv
+    rm -f u1 v1
+    r.diag fsttri -s uu -d u1 -ip1 1
+    r.diag fsttri -s vv -d v1 -ip1 1
+    ### rotate sorted uu and vv
+    r.diag ggvecz u1 v1 uu.rot vv.rot
+    rm -f u1 v1
+  fi
+
+  if [[ -e suu ]]; then
+    ### sort suu and svv
+    rm -f u1 v1
+    r.diag fsttri -s suu -d u1 -ip1 1
+    r.diag fsttri -s svv -d v1 -ip1 1
+    ### rotate sorted uu and vv
+    r.diag ggvecz u1 v1 suu.rot svv.rot
+    rm -f u1 v1
+  fi
+
+  if [[ -e suum ]]; then
+    ### sort suum and svvm
+    rm -f u1 v1
+    r.diag fsttri -s suum -d u1 -ip1 1
+    r.diag fsttri -s svvm -d v1 -ip1 1
+    ### rotate sorted uu and vv
+    r.diag ggvecz u1 v1 suum.rot svvm.rot
+    rm -f u1 v1
+  fi
+
+  ### rotate surface vectors
+  [[ -e su   ]] && r.diag ggvecz   su   sv   su.rot   sv.rot
+  [[ -e ufs  ]] && r.diag ggvecz  ufs  vfs  ufs.rot  vfs.rot
+  [[ -e oufs ]] && r.diag ggvecz oufs ovfs oufs.rot ovfs.rot
+
+  r.diag joinup $outfile cccWindTmp *.rot 
+  rm -f $wind *.rot
+}
+
 function monthly_convert {
   set -x
 
@@ -73,7 +131,7 @@ function monthly_convert {
   # XKnn/XLnn - lowest level concentration,
   # XFnn - surface flux.
   #tracer diagnostics
-  tracer_diag_fields=(VIXX XFXX XKXX XLXX)
+  tracer_diag_fields=(VIXX VMXX VSXX XFXX XKXX XLXX)
 
   # get the run's tracer info
   if [[ ! -e TRACERS_INFO ]]; then
@@ -154,6 +212,8 @@ EOF
       GRILLE(TAPE2,$ip1,$ip2,$ip3)
       HEURE(TOUT)
       CHAMP(TOUT)
+      CHAMP('USMK',TOUT)
+      CHAMP('VSXX',TOUT)
       CHAMP('UV',TOUT)  " > p1.dir
 
         pgsm -iment ${workdir}/gem_output/${modfile} -ozsrt ${modfile} -i p1.dir
@@ -196,8 +256,11 @@ EOF
      [[ -z $(r.fstliste -izfst $modfile -nomvar "PX") && $(r.fstliste -izfst $modfile -nomvar "TT") ]] && d.compute_pressure -s $modfile -d $modfile -var all_levels
 
      # remove ES from rpn file to avoid conflict with SHUM(HU), which will be converted into ES in ccc format
-     [[ -z $(r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp0 || r.diag enleve $modfile ./ccctmp0 -name es
+     [[ -z $(r.fstliste -izfst $modfile -nomvar "ES") ]] && mv $modfile ccctmp || r.diag enleve $modfile ./ccctmp -name es
 
+     # Rotate wind fields to true East/North
+     rotate_wind ccctmp ccctmp0
+     
      # convert SHUM into ES. Don't forget to set moist=Q in ccc diag package
      r.diag convert -opktyp PK92 -es SHUM -pmslmb -rpn ccctmp0 -ccrn ./ccctmp1
 
