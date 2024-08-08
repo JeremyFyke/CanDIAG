@@ -162,6 +162,8 @@
         vars1="${vars1} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
         vars1="${vars1} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
         vars1="${vars1} rofo smlt oufs ovfs zn prhx"           ### extra cordex variabls
+        vars1="${vars1} t0lk tslk luin lzic lflx "             ### lake nudging variabls
+        vars1="${vars1} fare qfst fsgt flgt "                  ### variables on tiles
 
         vars2="cldl clln rell ctln pwat w055"
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
@@ -200,6 +202,10 @@
 # ------------------------------------ sampled gs variables 
 
         vars="wgf wgl gt sno sicn sic snot gtt fare tg pblh tn lnsp"
+        if [[ -s npakgg/UBLI ]]; then
+          varsbli="ubli vbli tbli qbli"  # instantaneous boundary layer variables
+          vars="$vars $varsbli"
+        fi
         VARS=`fmtselname ${vars}`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
 
@@ -278,7 +284,7 @@
 
 #                                      bin daily
         vars=""
-        for v in pmsl wgfl gt sno wgf wgl tg pblh tn ps; do
+        for v in pmsl wgfl gt sno wgf wgl tg pblh tn ps $varsbli; do
           if [[ $v == pmsl ]]; then
             binsml $v $v.d input=ic.binsml.issp  #ryj001: for RCM, pmsl is 6-hourly or 3-hourly, calculated in gpintstat2.sh
           else
@@ -630,6 +636,12 @@
         fi
         release $v
         access  $v ${flabel}_$v
+
+#                                      select 6-hourly data from 3-hourly output (ryj001 in Jan. 2023)
+        if [[ $((issp*delt/3600)) == 3 ]]; then
+          s6=$(echo $issp|awk '{printf "%4d",$1*2}')    # steps in 6 hours
+          echo "C*SELECT   STEP         0 999999999 $s6     -900199999 NAME  ALL" | ccc select $v tmp;  mv tmp $v
+        fi
 #                                      relable time step
         tstep $v $v.1 input=ic.tstep_model_6h ; mv $v.1 $v
 #                                      accumulate xsave input card
