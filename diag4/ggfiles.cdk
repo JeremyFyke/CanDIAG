@@ -42,7 +42,7 @@
 #                                      create a symlink to spltdir
           rm -f npakgg
           ln -s $spltdir npakgg
-          chmod -R a-w $spltdir
+
         else
 #                                      split mode is off, join up the files
 .         joinfil.cdk

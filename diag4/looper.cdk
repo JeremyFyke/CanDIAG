@@ -28,7 +28,7 @@
 #   *    of model gp files.
 #   *
 
-#   * if 'join' is not define, it is assigned a value of 1.
+#   * if 'join' is not defined, it is assigned a value of 1.
       if [ -z "$join" ] ; then
          join=1
          echo '*** Parameter join undefined. It is now set to be 1. ***'

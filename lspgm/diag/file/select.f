@@ -25,7 +25,7 @@ C                                     RE-OPEN THE SAME UNIT NUMBER AFTERWARDS.)
 C     JUL 03/03 - A.IRWIN,F.MAJAESS (REVISED FOR F90 AND LINUX PLATFORMS)
 C     MAR 26/02 - S.KHARIN (INCREASE NUMBER OF SELECTED VARIABLE TO 18 BY
 C                           READING THE NAMES FROM THE 2ND INPUT CARD;
-C                          'IN' MAY BE A DIRECTORY WITH SPLITTED VARIABLES;
+C                          'IN' MAY BE A DIRECTORY WITH SPLIT VARIABLES;
 C                          ABORT IF OUTPUT FILES DON'T MATCH THE INPUT CARD;
 C                          ABORT IF OUTPUT FILES ARE EMPTY;
 C                          THE NAME ' ALL' FOR SELECTING ALL VARIABLES IS NOT
@@ -48,12 +48,12 @@ C                                                                               
 CPURPOSE - SELECTS/MAKES SYMBOLIC LINKS TO UP TO 86 NAMED VARIABLES,            B3
 C          AT EQUAL TIMESTEP INTERVALS BETWEEN TWO SPECIFIED TIMESTEPS          B3
 C          AND BETWEEN TWO SPECIFIED LEVELS FROM A FILE OR DIRECTORY WHERE      B3
-C          SPLITTED VARIABLE ARE LOCATED.                                       B3
+C          SPLIT VARIABLE ARE LOCATED.                                       B3
 C          NOTE - STEP NUMBERS IN FILE 'IN' ARE ASSUMED TO BE INCREASING.       B3
 C                 THERE MUST BE A VALID VARIABLE NAME SPECIFIED FOR EACH        B3
 C                 OUTPUT FILE. OTHERWISE, THE PROGRAM WILL ABORT.               B3
 C                 THE VARIABLE NAME '4H ALL' IS NOT ALLOWED WHEN THE FIRST      B3
-C                 ARGUMENT IS A DIRECTORY WITH SPLITTED FILES.                  B3
+C                 ARGUMENT IS A DIRECTORY WITH SPLIT FILES.                  B3
 C                                                                               B3
 CINPUT FILE...                                                                  B3
 C                                                                               B3
@@ -101,7 +101,7 @@ C      NAME1     = FIRST VARIABLE TO BE SELECTED FOR FILE S1.                   
 C                = ' ALL' TO SELECT ALL VARIABLES FROM THE INPUT FILE.          B5
 C                = 'LALL' THE SAME AS ABOVE BUT ALSO TO KEEP SUPERLABELS.       B5
 C                  THE NAMES ' ALL'/'LALL' ARE NOT ALLOWED IF THE FIRST         B5
-C                  ARGUMENT IS A DIRECTORY WITH SPLITTED FILES.                 B5
+C                  ARGUMENT IS A DIRECTORY WITH SPLIT FILES.                 B5
 C      NAME2     = SECOND VARIABLE TO BE SELECTED FOR FILE S2.                  B5
 C        ...                                                                    B5
 C      NAME86    = FOURTH VARIABLE TO BE SELECTED FOR FILE S86.                 B5
@@ -145,7 +145,7 @@ C
 C
 C     * ITAB  - NAME,NTMIN,NTMAX,LEVMIN,LEVMAX FROM .VARTABLE
 C     * NROUT - THE NUMBER OF RECORDS SELECTED FOR EACH OUTPUT FILE
-C     * FNAM  - SPLITTED VARIABLE FILE NAMES
+C     * FNAM  - SPLIT VARIABLE FILE NAMES
 C     * LSEL  - LOGICAL SWITCH FOR SELECTING A SUBSET OR MAKING A SYM LINK
 C
       INTEGER ITAB(5),NAME(NFOUTMX),NROUT(NFOUTMX)
@@ -217,7 +217,7 @@ C
      1                    (NAME(I),I=1,MIN(4,NFOUT))                            B4
 
 C
-C     * MODIFY POSSIBLE '9999999999' ENTERED NT1/NT2Â VALUE TO '999999999'
+C     * MODIFY POSSIBLE '9999999999' ENTERED NT1/NT2ï¿½ VALUE TO '999999999'
 C
       IF (ABS(NT81).EQ.I109) THEN
        IF(NT81.LT.0) THEN
@@ -390,6 +390,8 @@ C
       IF (.NOT.OK .OR. (NT.GT.NT2.AND..NOT.LINF.AND..NOT.LEOF)) THEN
         WRITE(6,6040) NRIN,(NROUT(I),I=1,NFOUT)
         DO I=1,NFOUT
+          ITNF=10+I
+          CLOSE(ITNF)
           IF (NROUT(I).EQ.0) THEN
             WRITE(6,6070)NAME(I)
             LMISS=.TRUE.
@@ -497,7 +499,7 @@ C
       DO I=1,NFOUT
         IF (LSEL(I)) THEN
 C
-C         * SELECT FROM A SPLITTED FILE...
+C         * SELECT FROM A SPLIT FILE...
 C
           WRITE(6,6090) ARG(1)(1:LENARG1),FNAM(I)
 C
@@ -572,7 +574,7 @@ C
           WRITE(6,6080) ARG(1)(1:LENARG1),FNAM(I)
         ELSE
 C
-C         * MAKE A SYMLINK TO A SPLITTED FILE...
+C         * MAKE A SYMLINK TO A SPLIT FILE...
 C         *
 C         * ENSURE THE CLOSURE OF THE ASSOCIATED UNIT NUMBER ...
 C
@@ -618,7 +620,7 @@ C---------------------------------------------------------------------
  6065 FORMAT(' NO RECORDS SELECTED')
  6070 FORMAT(' NO RECORDS IN THE INPUT FILE FALLS WITHIN',
      +       ' THE SPECIFIED TIMESTEP OR LEVEL RANGE FOR NAME=',A4)
- 6080 FORMAT(' SPLITTED FILE ',A,'/',A,' DOES NOT EXIST.')
+ 6080 FORMAT(' SPLIT FILE ',A,'/',A,' DOES NOT EXIST.')
  6090 FORMAT(' SELECT FROM FILE ',A,'/',A)
  6095 FORMAT(' MAKE SYM LINK TO ',A,'/',A)
       END

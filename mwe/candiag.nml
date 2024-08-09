@@ -1,0 +1,7 @@
+&candiag
+file_prefix='OUTGCM'
+year=5550
+month=01
+num_tiles=16
+invariables='TEMP', 'LNSP', 'VORT', ' DIV', '  ST', 'CLDT'
+/

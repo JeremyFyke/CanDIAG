@@ -259,13 +259,12 @@
 #  QFM : moisture holefill correction    averaged/accumulated over month.
 #  QTM : moisture |physics tendency|     averaged/accumulated over month.
 
-#  ---------------------------------- access gs files
+#  access gs files
 
 .   ggfiles.cdk
 
-#  ---------------------------------- Select variables
-#                                     (the number of variables for one select call
-#                                      must not exceed 86)
+#  Select variables (the number of variables for one select call
+#                    must not exceed 86)
 
     gsvars="UFS OUFS VFS OVFS BWG \
      PCP PCPC PCPN PWAT QFS SQ SU SV \
@@ -275,12 +274,12 @@
      TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
-#                                      rename CLD to SCLD (for backward compatibility)
+#   rename CLD to SCLD (for backward compatibility)
     mv CLD SCLD
-#                                      rename RH to RHC (for backward compatibility)
+#   rename RH to RHC (for backward compatibility)
     mv RH RHC
 
-#                                      select another set of variables (do not exceed 86 vars!)
+#   select another set of variables (do not exceed 86 vars!)
     gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
@@ -289,27 +288,26 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
-#                                      select another set of variables (may not exist in older runs)
+#   select another set of variables (may not exist in older runs)
     gsvars="TBND EA55 RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
-#                                      select another set of variables (does not exist in CMIP5)
+#   select another set of variables (does not exist in CMIP5)
     gsvars="EV55 EV11"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
-#                                      select tiled BEGL/BEGK/BEGO/BEGI/FARE
+#   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
     release npakgg
 
-#  ----------------------------------- Derivative variables computation
-#                                      (mainly based on eng_stat4.dk)
+#   Derivative variables computation (mainly based on eng_stat4.dk)
 
-#  ----------------------------------- earth-atmosphere fluxes
+#   earth-atmosphere fluxes
 
     sub FSO  FSLO FSI
     sub FSI  FSR  FSAG
@@ -325,13 +323,13 @@
     sub FLTC FLGC FLAC
     rm FSAX FLAX
 
-#  ----------------------------------- energy budgets
+#   energy budgets
 
     add FSAG FLAG BALT
     add FSG  FLG  BALG
     rm FSAG FLAG
 
-#   ---------------------------------- local planetary albedo.
+#   local planetary albedo.
 
     if [ "$albedo_monthly" != "off" ] ; then
       timavg FSR .tFSR
@@ -341,7 +339,7 @@
       div    FSR  FSO  LPA
     fi
 
-#   ---------------------------------- local clear-sky planetary albedo.
+#   local clear-sky planetary albedo.
 
     if [ "$albedo_monthly" != "off" ] ; then
       timavg FSRC .tFSRC
@@ -350,10 +348,8 @@
       div  FSRC   FSO  LPAC
     fi
 
-#   ---------------------------------- ground albedo. limit fsrg to
-#                                      non-negative values to avoid problems
-#                                      with small numerical differences
-#                                      when fss is near zero.
+#   Ground albedo. Limit fsrg to non-negative values to avoid problems
+#   with small numerical differences when fss is near zero.
     sub    FSS   FSG  fsrg
     if [ "$albedo_monthly" != "off" ] ; then
       timavg fsrg tfsrg
@@ -364,7 +360,7 @@
     fi
     rm fsrg
 
-#   ---------------------------------- cloud forcings
+#   cloud forcings
 
     sub FSRC FSR  CFST
     sub FSG  FSGC CFSB
@@ -373,13 +369,13 @@
     add CFST CFLT CFT
     add CFSB CFLB CFB
 
-#   ---------------------------------- surface wind stresses
+#   surface wind stresses
 
     mag2d  UFS  VFS  TAUA
     mag2d OUFS OVFS OTAUA
-#                                      convert K->C
-#   ---------------------------------- screen temperature and daily maximum/
-#                                      minimum screen temperature.
+
+#   convert K->C
+#   screen temperature and daily maximum/minimum screen temperature.
 
     echo ' XLIN          1.0E0 -2.7316E2' > .xlin_input_card
     for x in ST STMX STMN GT ; do
@@ -387,12 +383,12 @@
       mv .$x $x
     done
 
-#   ---------------------------------- set FN=0,ZN=0,SNO=0 when FN is small
+#   set FN=0,ZN=0,SNO=0 when FN is small
     echo "C*FMASK           -1 NEXT   GT     1.e-4" | ccc fmask FN FN_mask
     mlt FN FN_mask FN1 ; mv FN1 FN
     mlt ZN FN_mask ZN1 ; mv ZN1 ZN
 
-#  ----------------------------------- compute and save statistics.
+#   compute and save statistics.
 
     statsav UFS  OUFS VFS  OVFS TAUA OTAUA SU SV \
             PCP  PCPC PCPN PWAT QFS  BWG  SQ \
@@ -424,7 +420,7 @@
       statsav EV55 EV11 new_gp new_xp $stat2nd
     fi
 
-#   ---------------------------------- monthly extremes
+#   monthly extremes
     VARMAX="PCP STMX"
     if [ -s SWA ] ; then
       VARMAX="$VARMAX SWA"
@@ -443,14 +439,12 @@
     fi
     statsav $VARMIN new_gp new_xp timmin
 
-#   ---------------------------------- use snow temp. to mask out some
-#                                      snow-related variables
+#   use snow temperature to mask out some snow-related variables
     echo "C*FMASK           -1 NEXT   GT     1.e-4" | ccc fmask TN TN_mask
     statsav mask=TN_mask AN TN RHON new_gp new_xp off
 
-#  ----------------------------------- compute albedos only where FSO > 5 W/m2
-#                                      (~1% of max FSO) to avoid areas where
-#                                      albedos are unreliable.
+#   compute albedos only where FSO > 5 W/m2 (~1% of max FSO) to avoid areas
+#   where albedos are unreliable.
 
     echo ' FMASK            -1   -1   GT        5.' > .fmask_input_card_alb
 
@@ -466,7 +460,7 @@
       statsav mask=MFSS SALB     new_gp new_xp $stat2nd
     fi
 
-#  ----------------------------------- compute BEGL/BEGK/BEGI/BEGO/BEGT using FARE
+#   compute BEGL/BEGK/BEGI/BEGO/BEGT using FARE
 
 #   BEG* are saved every $isbeg time steps
 #   FARE is saved every min($isgg,$isbeg) time steps
@@ -475,7 +469,8 @@
     else
       isfare=$isbeg
     fi
-#                                      select ocean water and sea ice fractions
+
+#   select ocean water and sea ice fractions
     ilnd=1 # land
     iulk=2 # unresolved lakes
     irwt=3 # resolved lakes water
@@ -487,7 +482,7 @@
     echo "C*SELLEV      1$iwat" | ccc sellev FARE FAREw # fraction of ocean open water tile
     echo "C*SELLEV      1$isic" | ccc sellev FARE FAREi # fraction of ocean sea ice tile
 
-#                                      synchronize FARE frequency with that of BEG*
+#   synchronize FARE frequency with that of BEG*
     if [ $isfare -lt $isbeg ] ; then
       nspl=`expr $isbeg / $isfare`
       splt=""
@@ -499,17 +494,19 @@
       rsplit FAREw $splt ; mv dum1 FAREw ; release dum*
       rsplit FAREi $splt ; mv dum1 FAREi ; release dum*
     fi
-#                                      rescale fluxes over the whole grid cell
+
+#   rescale fluxes over the whole grid cell
     mlt BEGL FAREl BEGLl ; mv BEGLl BEGL
     mlt BEGK FAREk BEGKk ; mv BEGKk BEGK
     mlt BEGO FAREw BEGOw ; mv BEGOw BEGO
     mlt BEGI FAREi BEGIi ; mv BEGIi BEGI
-#                                      total ocean flux
+
+#   total ocean flux
     add BEGO BEGI BEGT
-#                                      compute monthly means
+#   compute monthly means
     statsav BEGL BEGK BEGO BEGI BEGT new_gp new_xp $stat2nd
 
-#   ---------------------------------- save results.
+#   Save results.
 
       release oldgp
       access  oldgp ${flabel}gp

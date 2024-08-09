@@ -5,6 +5,7 @@
 #                                      Added site history files.
 #                                      DA - AUG 12/21
 #                                      Repack tracers_info to gs and ss files too.
+source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
 
 # Packer executables
 pakrs=${pakrs:='pakrs2'}
@@ -411,11 +412,3 @@ for m in `seq $mon 1 $mon_last12` ; do
   save site${y}${m} ${uxxx}_${runid}_${y}_m${m}_site
 done
 fi # ! -s SIT
-
-# delete GCM,INV,etc. files
-delete GCM
-delete INV
-delete 3HR na
-delete CTM na
-delete TND na
-delete SIT na

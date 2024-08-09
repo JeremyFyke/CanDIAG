@@ -147,7 +147,7 @@
 
 # The following are perturbations between current and adjusted atmosphere.
 # The "*" can be "1" or "2" but the perturbation depends on what radiative forcing
-# scenario was used (RF_SCENARIO).
+# scenario was used (radforce_scenario).
 
 # LAU* -> Upward all-sky longwave radiation flux profiles in perturbed atmosphere
 # SAU* -> Upward all-sky shortwave radiation flux profiles in perturbed atmosphere
@@ -201,37 +201,33 @@
 # Determine the radiative forcing scenario.
 # This script currently handles 4XCO2, GHAN and 4XCO2_GHAN.
 # ===============================================================
-echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" | ccc select npakgg parm
-bin2txt parm parm.txt
-RF_SCENARIO=`grep RF_SCENARIO= parm.txt | gawk -F= '{print $2}' | gawk '{$1=$1};1'`
-
 # ===============================================================
 # Read in the variables from the gs file.
-# The variables and names depend on the value of RF_SCENARIO.
+# The variables and names depend on the value of radforce_scenario.
 # ===============================================================
 
-if [ "$RF_SCENARIO" = "4XCO2" ] ; then
+if [ "$radforce_scenario" = "4XCO2" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4"
     gsvars3="lau1 sau1 lcu1 scu1"
     gsvars3o="tal4 tas4 tcl4 tcs4"
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
     gsvars4o="hrsr hrlr hscr hlcr hrs4 hrl4 hsc4 hlc4"
-elif [ "$RF_SCENARIO" = "GHAN" ] ; then
+elif [ "$radforce_scenario" = "GHAN" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="laug saug ladg sadg lcug scug lcdg scdg"
     gsvars3="lau1 sau1 lcu1 scu1"
     gsvars3o="talg tasg tclg tcsg"
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
     gsvars4o="hrsr hrlr hscr hlcr hrsg hrlg hscg hlcg"
-elif [ "$RF_SCENARIO" = "4XCO2_GHAN" ] ; then
+elif [ "$radforce_scenario" = "4XCO2_GHAN" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1 lau2 sau2 lad2 sad2 lcu2 scu2 lcd2 scd2"
     gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4 laug saug ladg sadg lcug scug lcdg scdg"
     gsvars3="lau1 sau1 lcu1 scu1 lau2 sau2 lcu2 scu2"
     gsvars3o="tal4 tas4 tcl4 tcs4 talg tasg tclg tcsg"
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1 hrs2 hrl2 hsc2 hlc2"
     gsvars4o="hrsr hrlr hscr hlcr hrs4 hrl4 hsc4 hlc4 hrsg hrlg hscg hlcg"
-elif [ "$RF_SCENARIO" = "VOL" ] ; then
+elif [ "$radforce_scenario" = "VOL" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="lauv sauv ladv sadv lcuv scuv lcdv scdv"
     gsvars3="lau1 sau1 lcu1 scu1"
@@ -243,7 +239,7 @@ elif [ "$RF_SCENARIO" = "VOL" ] ; then
     gsvars5="$gsvars5 fsr1 frc1 fso1 olr1 olc1 fsl1 fsg1 fcs1 flg1 fcl1 fss1 fdl1 fsc1 flc1"
     gsvars5o="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
     gsvars5o="$gsvars5o fsrv frcv fsov olrv olcv fslv fgsv fcsv flgv fclv fssv fdlv fscv flcv"
-elif [ "$RF_SCENARIO" = "TEST" ] ; then
+elif [ "$radforce_scenario" = "TEST" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
     gsvars3="lau1 sau1 lcu1 scu1"
@@ -255,6 +251,18 @@ elif [ "$RF_SCENARIO" = "TEST" ] ; then
     gsvars5="$gsvars5 fsr1 frc1 fso1 olr1 olc1 fsl1 fsg1 fcs1 flg1 fcl1 fss1 fdl1 fsc1 flc1"
     gsvars5o="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
     gsvars5o="$gsvars5o fsrt frct fsot olrt olct fslt fgst fcst flgt fclt fsst fdlt fsct flct"
+elif [ "$radforce_scenario" = "RT_TEST" ] ; then
+    gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
+    gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
+    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3o="talt tast tclt tcst"
+# These groups below are used for the monthly and/or 6-hourly output
+    gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
+    gsvars4o="hrsr hrlr hscr hlcr hrst hrlt hsct hlct"
+    gsvars5="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
+    gsvars5="$gsvars5 fsr1 frc1 fso1 olr1 olc1 fsl1 fsg1 fcs1 flg1 fcl1 fss1 fdl1 fsc1 flc1"
+    gsvars5o="fsrr frcr fsor olrr olcr fslr fsgr fcsr flgr fclr fssr fdlr fscr flcr"
+    gsvars5o="$gsvars5o fsrt frct fsot olrt olct fslt fgst fcst flgt fclt fsst fdlt fsct flct"    
 fi
 
 # Variable to hold all variables that are present
@@ -319,8 +327,8 @@ if [ ! -z "${outvars}" ] ; then
   fi
 fi
 
-# Save the 6-hourly output only if RF_SCENARIO = "VOL" or RF_SCENARIO = "TEST"
-if [ "$RF_SCENARIO" = "VOL" -o "$RF_SCENARIO" = "TEST" ] ; then
+# Save the 6-hourly output only if radforce_scenario = "VOL" or radforce_scenario = "TEST"
+if [ "$radforce_scenario" = "VOL" -o "$radforce_scenario" = "TEST" ] ; then
    # Prepare the input cards
    echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
 
