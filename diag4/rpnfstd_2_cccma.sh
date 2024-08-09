@@ -499,7 +499,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})
 
         # we need to open files every n hours to get the desired vars
-        outfreq=$(( issp / 3600 ))
+        outfreq=$(( isgg / 3600 ))
     elif [[ $output_step_method == "daily" ]]; then
         runlength=${runlength_days}
         fiststep_file=${gem_date}_$(printf "%08d" 0)d

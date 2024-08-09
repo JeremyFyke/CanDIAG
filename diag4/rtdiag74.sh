@@ -132,14 +132,10 @@ globavgf(){
     isbeg=$(echo $isbeg | awk '{printf "%5d",$1}')
     israd=$(echo $israd | awk '{printf "%5d",$1}')
 
-    if [ "$datatype" = "specsig" ] ; then
-      if [ $isgg -lt $isbeg ] ; then
-        istile=$isgg
-      else
-        istile=$isbeg
-      fi
-    else
+    if [ $isgg -lt $isbeg ] ; then
       istile=$isgg
+    else
+      istile=$isbeg
     fi
 
     if [ "$datatype" = "gridsig" ] ; then
