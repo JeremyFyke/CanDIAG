@@ -104,8 +104,8 @@ if [ -e ./dir_frac ]; then
  desire(-1,['^^','>>','^>'])
  end
 EOF
-fi
 
 #--------------------
 rm -f $gem_input_dir/cfg_0000/MODEL_INPUT/lndcvr_file.fst
 mv lndcvr_file.fst $gem_input_dir/cfg_0000/MODEL_INPUT/lndcvr_file.fst
+fi

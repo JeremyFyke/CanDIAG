@@ -60,14 +60,12 @@ source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_forcings_prep.sh
 
 # get prep the land cover inputs if we are updating it constantly (i.e. lndcvrmod = 12345)
 #   or we're at the beginning of a run
-if [ "${agcm_classic}" != ".true." ] ; then
+if [ "${agcm_classic}" == ".true." ] ; then
   srf_aux_fields="'WETS','LGT1'"
-  if [[ $((10#$lndcvrmod)) == "12345" ]] || [[ $run_start_date == $job_start_date ]]; then
-      source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_lndcvr_prep.sh
-  fi
+  source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_lndcvr_prep_classic.sh
 else
   srf_aux_fields="'WETS'"
-  source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_lndcvr_prep_classic.sh 
+  source $CANESM_SRC_ROOT/CanDIAG/diag4/gem_lndcvr_prep.sh
 fi
 editfst -s ${CANAM_GEM_SRF_AUX_FILE} -d analysis.fst -i << EOF
  desire(-1,[${srf_aux_fields}])

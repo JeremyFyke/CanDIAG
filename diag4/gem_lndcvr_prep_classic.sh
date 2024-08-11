@@ -50,7 +50,7 @@ if [ -n "${next_year}" ] ; then
 fi
 
 date_string=$(printf "%04d%02d%02d000000" ${modelyear} $job_start_month $job_start_day)
-oucmcdate=$(${TASK_BIN}/r.date ${date_string})
+oucmcdate=$(r.date ${date_string})
 cat << EOF > ./dir_frac
    desire(-1,"FRAC",-1,-1,-1,-1,-1)
    zap(-1,"FCNP",-1,${oucmcdate},-1,-1,-1)
@@ -67,15 +67,15 @@ EOF2
 fi
 
 if [ -e ./dir_frac ]; then
-  ${TASK_BIN}/editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i ./dir_frac
-  ${TASK_BIN}/editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i  << EOF
+  editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i ./dir_frac
+  editfst -s lndcvr_tmp.fst -d lndcvr_file.fst -i  << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
 fi
 if [ -e ./dir_frac2 ]; then
-  ${TASK_BIN}/editfst -s lndcvr_tmp2.fst -d lndcvr_file.fst -i ./dir_frac2
-  ${TASK_BIN}/editfst -s lndcvr_tmp2.fst -d lndcvr_file.fst -i  << EOF
+  editfst -s lndcvr_tmp2.fst -d lndcvr_file.fst -i ./dir_frac2
+  editfst -s lndcvr_tmp2.fst -d lndcvr_file.fst -i  << EOF
  desire(-1,['^^','>>','^>'])
  end
 EOF
