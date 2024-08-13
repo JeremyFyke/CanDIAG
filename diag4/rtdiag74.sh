@@ -241,10 +241,10 @@ bail(){
 	# add advective tracers
         sstrac="$sstrac BCO BCY OCO OCY SSA SSC DUA DUC DMS SO2 SO4 CO2"
       fi
-      if [ "$with_cffeps_plume" = "on" ] ; then
-	# fire plume height
-        gsvars="$gsvars PLH"
-      fi
+    #  if [ "$with_cffeps_plume" = "on" ] ; then
+ #       # fire plume height
+ #       gsvars="$gsvars PLH"
+ #     fi
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
       release gs${mon1}
       access  gs${mon1} ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
