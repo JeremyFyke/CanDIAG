@@ -44,7 +44,12 @@ mkdir -p $dyn_fields_dir
 
 #-- store files and store names in content
 # dyn fields
-mv $agcm_input_rs/$gemdyn_rstrt_bundle $dyn_fields_dir/dynfields.fst
+if (( agcm_init == 1 )) && [[ $job_start_date == $run_start_date ]]; then
+   is_defined $gemdyn_init_file || { >&2 echo "gemdyn_init_file must be defined!"; exit 1 ;}
+   cp $gemdyn_init_file $dyn_fields_dir/dynfields.fst
+else
+   mv $agcm_input_rs/$gemdyn_rstrt_bundle $dyn_fields_dir/dynfields.fst
+fi
 echo "1" > $dyn_fields_dir/content
 echo "dynfields.fst" >> $dyn_fields_dir/content
 

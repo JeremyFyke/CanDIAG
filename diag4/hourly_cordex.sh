@@ -62,7 +62,11 @@ save new6h ${flabel}6h
 
 ########################################################################################################
 ### list of 1-hourly variables to be output
-varlist="ps pmsl st sq su sv srh pcp pcpc pcpn qfs swa cldt gt fss fdl fsg flg fso fsr olr hfl hfs pblh pwat clwt cict wgf wgl rofo rof ufs vfs tn"
+if [[ -s npakgg/UBLI ]]; then
+  varsbli="ubli vbli tbli qbli"  # instantaneous boundary layer variables
+fi
+
+varlist="ps pmsl st sq su sv srh pcp pcpc pcpn qfs swa cldt gt fss fdl fsg flg fso fsr olr hfl hfs pblh pwat clwt cict wgf wgl rofo rof ufs vfs tn $varsbli"
 
 rm -f ic.xsave
 for var in $varlist; do
@@ -71,9 +75,9 @@ for var in $varlist; do
     expone lnsp tmps
     echo "XLIN            1.00             PS" | ccc xlin tmps ps
   elif [[ $var == pmsl ]]; then
-    ### pnsl is the pmsl output directly from GEM
+    ### pnsl is the pmsl output directly from GEM in hPa
     tstep npakgg/PNSL pnsl input=ic.tstep_model_6h
-    echo "XLIN            0.01           PMSL" | ccc xlin pnsl pmsl
+    echo "XLIN            1.00           PMSL" | ccc xlin pnsl pmsl
   else
     tstep npakgg/${var^^} $var input=ic.tstep_model_6h
   fi
@@ -85,4 +89,3 @@ done
 xsave old1h $varlist new1h input=ic.xsave
 
 save new1h ${flabel}1h
-

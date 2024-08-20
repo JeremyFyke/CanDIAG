@@ -300,7 +300,7 @@ $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
 $p97$p98$p99$p100" | ccc gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
             fi
-            rm gsshum gsrgasm
+            #rm gsshum gsrgasm
          else
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI" | ccc select npakgg gsphi
 echo "GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
@@ -357,7 +357,7 @@ $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
 $p97$p98$p99$p100" | ccc gsapl gsv gslnsp gpv
          fi
-         rm gsu gsv
+         #rm gsu gsv
 
                                        # calculate w on pressure grid.
          if [[ $gempsav == on ]] ; then
@@ -492,9 +492,9 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
       fi
       save pmsl  ${flabel}_pmsl
 
-#   ---------------------------------- save gs files (only for specsig)
+#   ---------------------------------- save gs files (only for specsig and gridsig)
 
-      if [ "$datatype" = "specsig" -a "$gssave" = "on" ] ; then
+      if [ "$datatype" = "specsig" -o "$gssave" = "on" ] ; then
         save gsshum ${flabel}_gsq
         save gsphi  ${flabel}_gsz
         save gstemp ${flabel}_gst

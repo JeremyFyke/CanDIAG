@@ -257,6 +257,13 @@
 #  QHM : moisture hybrid correction      averaged/accumulated over month.
 #  QFM : moisture holefill correction    averaged/accumulated over month.
 #  QTM : moisture |physics tendency|     averaged/accumulated over month.
+#
+#  Bounday layer u/v/t/q
+#
+# UBLI : Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]
+# VBLI : Instantaneous magnitude of notherly wind compnent at heights above ground  [m/s]
+# TBLI : Instantaneous air temperature at heights above ground [K]
+# QBLI : Instantaneous specific humidity at heights above ground [kg/kg]
 
 #  access gs files
 
@@ -299,6 +306,11 @@
 
 #   select another set of variables (does not exist in CanAM-GEM)
     gsvars="QHM QFM QTM"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
+#   select boundary layer variables
+    gsvars="UBLI VBLI TBLI QBLI "
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -426,6 +438,10 @@
 
     if [ -s QHM ] ; then
       statsav QHM QFM QTM new_gp new_xp $stat2nd
+    fi
+
+    if [ -s UBLI ] ; then
+      statsav UBLI VBLI TBLI QBLI new_gp new_xp $stat2nd
     fi
 
 #   monthly extremes
