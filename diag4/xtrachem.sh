@@ -13,24 +13,29 @@ SELECT     SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4" | ccc select npakgg WDL6 WDD6 WDS
                   SLO3 SLHP SDO3 SDHP \
                   SSO3 SSHP DOX4
 #
-#  Select sulphur dioxide-related fields
+#  Select sulphur dioxide-related fields: misc
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDL4 WDD4 WDS4  DD4
-SELECT     ESFS EAIS ESTS EFIS ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
-                  ESFS EAIS ESTS EFIS \
+SELECT     ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
                   ESVC ESVE NOXD DOXD
 #
-#  Select black carbon-related fields
+#  Select sulphur dioxide-related fields: prescribed emissions
+#
+echo "SELECT          $r1 $r2 $r3         1    1     ESFS EAIS ESTS EFIS ESHS
+SELECT     EBIS EFFS EABS ESAS" | ccc select npakgg ESFS EAIS ESTS EFIS \
+                  ESHS EBIS EFFS EABS ESAS
+#
+#  Select black carbon-related fields: deposition (simulated) + emissions (prescribed)
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB
-SELECT     ESFB EAIB ESTB EFIB" | ccc select npakgg WDLB WDDB WDSB DDB \
-                  ESFB EAIB ESTB EFIB
+SELECT     ESFB EAIB ESTB EFIB ESHB EBIB EFFB EABB ESAB" | ccc select npakgg WDLB WDDB WDSB DDB \
+           ESFB EAIB ESTB EFIB ESHB EBIB EFFB EABB ESAB
 #
-#  Select organic carbon-related fields
+#  Select organic carbon-related fields: deposition (simulated) + emissions (prescribed)
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDLO WDDO WDSO  DDO
-SELECT     ESFO EAIO ESTO EFIO" | ccc select npakgg WDLO WDDO WDSO DDO \
-                  ESFO EAIO ESTO EFIO
+SELECT     ESFO EAIO ESTO EFIO ESHO EBIO EFFO EABO ESAO" | ccc select npakgg WDLO WDDO WDSO DDO \
+                  ESFO EAIO ESTO EFIO ESHO EBIO EFFO EABO ESAO
 #
 #  Select sea salt-related fields
 #
@@ -59,11 +64,14 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             SSO3 SSHP DOX4 \
             WDL4 WDD4 WDS4 DD4 \
             ESFS EAIS ESTS EFIS \
+            EBIS ESHS EFFS EABS ESAS \
             ESVC ESVE NOXD DOXD \
             WDLB WDDB WDSB DDB \
             ESFB EAIB ESTB EFIB \
+            EBIB ESHB EFFB EABB ESAB \
             WDLO WDDO WDSO DDO \
             ESFO EAIO ESTO EFIO \
+            EBIO ESHO EFFO EABO ESAO \
             WDLS WDDS WDSS DDS \
             WDLD WDDD WDSD DDD \
             WDLA WDDA WDSA DDA \
