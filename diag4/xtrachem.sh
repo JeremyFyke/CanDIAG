@@ -21,7 +21,7 @@ SELECT     ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
 #
 #  Select sulphur dioxide-related fields: prescribed emissions
 #
-echo "SELECT          $r1 $r2 $r3         1    1     ESFS EAIS ESTS EFIS ESHS
+echo "SELECT          $r1 $r2 $r3         1    1      ESFS EAIS ESTS EFIS ESHS
 SELECT     EBIS EFFS EABS ESAS" | ccc select npakgg ESFS EAIS ESTS EFIS \
                   ESHS EBIS EFFS EABS ESAS
 #
