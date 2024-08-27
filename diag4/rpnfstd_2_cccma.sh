@@ -207,14 +207,15 @@ EOF
         fi
 
         echo "
-      SORTIE(STD,4000,R)
-      SETINTX($setintx)
-      GRILLE(TAPE2,$ip1,$ip2,$ip3)
-      HEURE(TOUT)
-      CHAMP(TOUT)
-      CHAMP('USMK',TOUT)
-      CHAMP('VSXX',TOUT)
-      CHAMP('UV',TOUT)  " > p1.dir
+      sortie(STD,4000,R)
+      setintx($setintx)
+      grille(TAPE2,$ip1,$ip2,$ip3)
+      heure(TOUT)
+      compac=origin
+      champ(TOUT)
+      champ('USMK',TOUT)
+      champ('VSXX',TOUT)
+      champ('UV',TOUT)  " > p1.dir
 
         pgsm -iment ${workdir}/gem_output/${modfile} -ozsrt ${modfile} -i p1.dir
         rm -f liste p1.dir
@@ -499,7 +500,11 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
         laststep_file=${gem_date}_$(printf "%08d" ${runlength})
 
         # we need to open files every n hours to get the desired vars
-        outfreq=$(( isgg / 3600 ))
+        if [[ $isgg -lt $isbeg ]] ; then
+           outfreq=$(( isgg / 3600 ))
+        else
+           outfreq=$(( isbeg / 3600 ))
+        fi
     elif [[ $output_step_method == "daily" ]]; then
         runlength=${runlength_days}
         fiststep_file=${gem_date}_$(printf "%08d" 0)d
