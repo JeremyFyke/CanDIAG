@@ -14,8 +14,10 @@ is_defined $with_delrsFE            || { >&2 echo "with_delrsFE must be defined!
 is_defined $with_deldiag            || { >&2 echo "with_deldiag must be defined!"; exit 1; }
 is_defined $with_del_tser           || { >&2 echo "with_del_tser must be defined!"; exit 1; }
 is_defined $with_del_nc             || { >&2 echo "with_del_nc must be defined!"; exit 1; }
-is_on_path make_file_name_list      || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
-is_on_path data_file_lists          || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
+
+# TEMPORARY REMOVAL OF THIS CHECK FOR GEM SUITE
+#is_on_path make_file_name_list      || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
+#is_on_path data_file_lists          || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
 
 #~~~~~~~~~~~~~~~
 # history files
