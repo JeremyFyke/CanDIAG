@@ -21,7 +21,7 @@ is_defined $gem_input_dir          || { >&2 echo "gem_input_dir must be defined!
 is_on_path r.date                  || { >&2 echo "r.date must be on your PATH!"; exit 1; }
 is_on_path editfst                 || { >&2 echo "editfst must be on your PATH!"; exit 1; }
 if (( agcm_init == 1 )); then
-    is_defined $dyn_fields_dir  || { >&2 echo "agcm_init = 1! dyn_fields_dir must be defined and point to where the dynamics restart is!"; exit 1; }
+    is_defined $gemdyn_init_file  || { >&2 echo "agcm_init = 1! gemdyn_init_file must be defined and point to the dynamics initialization file!"; exit 1; }
 fi
 if [[ "${config}" == "AMIP" ]] ; then
     is_defined $amip_bc_mode                || { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
@@ -194,7 +194,7 @@ EOF
       continue
    fi
 
-   if [ ${job_start_year} == ${run_start_year} ] && (( agcm_init == 1 )); then
+   if [ ${job_start_year} == ${run_start_year} ]; then
       # doing a PHYSICS cold start - need to add more fields to the input "analysis file"
       incmcdate=$(r.date ${refdatetime0})
       oucmcdate=$(r.date ${modeldatetime0})
@@ -208,17 +208,19 @@ EOF
  stdcopi(-1)
 EOF
       editfst -s ${input_file} -d tmp_emis_anal -i ./dir_transients
-      IFS=', ' read -r -a infields <<< "${transient_fields}"
-      IFS=', ' read -r -a infields_en <<< "${transient_fields_en}"
-      rm -f dir_transients
-      for ifl in ${!infields[@]} ; do
-         fld=${infields[$ifl]}
-         echo " desire(-1,['$fld'],-1,${oucmcdate},-1,-1,-1)" >>dir_transients
-         echo " zap(-1,['${infields_en[$ifl]}'],-1,-1,-1,-1,-1)" >>dir_transients
-         echo " stdcopi(-1)" >>dir_transients
-      done
+      if [ $agcm_init == 1 ] ; then
+        IFS=', ' read -r -a infields <<< "${transient_fields}"
+        IFS=', ' read -r -a infields_en <<< "${transient_fields_en}"
+        rm -f dir_transients
+        for ifl in ${!infields[@]} ; do
+           fld=${infields[$ifl]}
+           echo " desire(-1,['$fld'],-1,${oucmcdate},-1,-1,-1)" >>dir_transients
+           echo " zap(-1,['${infields_en[$ifl]}'],-1,-1,-1,-1,-1)" >>dir_transients
+           echo " stdcopi(-1)" >>dir_transients
+        done
 
-      editfst -s tmp_emis_anal -d analysis.fst -i ./dir_transients
+        editfst -s tmp_emis_anal -d analysis.fst -i ./dir_transients
+      fi
    fi
 
 done #transients_loop
@@ -252,7 +254,7 @@ if [ -e tmp_emis_anal ] ; then
  end
 EOF
 
-   editfst -s $dyn_fields_dir/dynfields.fst -d analysis.fst -i << EOF2
+   editfst -s $gemdyn_init_file -d analysis.fst -i << EOF2
  desire(-1,['!!'])
  end
 EOF2
