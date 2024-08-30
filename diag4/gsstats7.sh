@@ -297,6 +297,12 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+    if [ "$with_lightning" == ".true." ] ; then 
+      gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX"
+      GSVARS=`fmtselname $gsvars`
+      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+    fi
+
 #   select another set of variables (does not exist in CanAM-GEM)
     gsvars="QHM QFM QTM"
     GSVARS=`fmtselname $gsvars`
@@ -415,6 +421,15 @@
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ "$with_lightning" == ".true." ] ; then 
+      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX new_gp new_xp $stat2nd
+    fi
+
+ # removed since I want these daily
+  #  if [ "$with_cffeps_plume" == ".true." ] ; then 
+  #    statsav PLH FIE new_gp new_xp $stat2nd
+  #  fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
