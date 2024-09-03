@@ -104,10 +104,9 @@ if (( USE_OCN == 1 )); then
     ocn_rank_range=$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS )):$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS + OCN_MPI_TASKS - 1 ))
     components="$components ocn"
 fi
-if [[ $config != "AMIP" ]]; then # AMIP use the SAS model with different filenames
-    run_command="mv namelist_cfg namelist_sas_cfg && mv namelist_ref namelist_sas_ref && $run_command \
-              && mv time_sas.step time.step && mv sas.output ocean.output && mv timing_sas.output timing.output \
-              && mv namelist_sas_cfg namelist_cfg && mv namelist_sas_ref namelist_ref"
+if [[ $config == "AMIP" ]]; then # AMIP use the SAS model with different filenames
+    ln -s  namelist_cfg namelist_sas_cfg && ln -s namelist_ref namelist_sas_ref
+    ln -s time_sas.step time.step && ln -s sas.output ocean.output && ln -s timing_sas.output timing.output 
 fi
 echo "Executing:"
 echo "  $run_command"
