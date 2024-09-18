@@ -29,7 +29,7 @@ is_on_path editfst                  || { >&2 echo "editfst must be on your PATH!
 if (( agcm_init == 1 )); then
     is_defined $dyn_fields_dir  || { >&2 echo "agcm_init = 1! dyn_fields_dir must be defined and point to where the dynamics restart is!"; exit 1; }
 fi
-if [[ "${config}" == "AMIP" ]] ; then
+if [[ "${amip_bc_in_gem}" == "on" ]] ; then
     is_defined $amip_bc                     || { >&2 echo "amip_bc must be defined!"; exit 1; }
     is_defined $amip_bc_fields              || { >&2 echo "amip_bc_fields must be defined!"; exit 1; }
     is_defined $amip_bc_mode                || { >&2 echo "amip_bc_mode must be defined!"; exit 1 ;}
@@ -208,8 +208,8 @@ editfst -s input_transient_tmp.fst -d canam_gem_forcings.fst -i << EOF
 EOF
 
 
-# Finally merge the file containing the transients forcings with the AMIP forcing data
-if [[ "$config" == "AMIP" ]] ; then
+# Finally merge the file containing the transients forcings with the AMIP forcing data (with  "${amip_bc_in_gem}" == "on" only)
+if [[ "${amip_bc_in_gem}" == "on" ]] ; then
    editfst -s input_amipbc_tmp.fst -d canam_gem_forcings.fst -i << EOF
  desire(-1,['^^','>>','^>'])
  end
