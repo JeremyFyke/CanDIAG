@@ -63,7 +63,7 @@ fi
 #~~~~~~~~~~~
 # OCN SETUP
 #~~~~~~~~~~~
-if (( USE_OCN == 1 )); then
+if (( USE_OCN == 1 || USE_SAS == 1 )); then
     source ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
     update_nemo_counters start_date=$chunk_start_date \
                          stop_date=$chunk_stop_date \
@@ -95,16 +95,16 @@ if (( USE_ATM == 1 )); then
 fi
 if (( USE_CANCPL == 1 )); then
     run_command+=" -n $CPL_MPI_TASKS -env OMP_NUM_THREADS $CPL_OMP_THREADS ./${coupler_exec} "
-    (( USE_OCN == 1 )) && run_command+=" : "  # add the double point to link with ${nemo_exec} only if USE_OCN == 1 
+    (( USE_OCN == 1 || USE_SAS == 1 )) && run_command+=" : "  # add the double point to link with ${nemo_exec} only if USE_OCN == 1 
     cpl_rank_range=${CANAMGEM_MPI_TASKS}:$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS - 1 ))
     components="$components cpl"
 fi
-if (( USE_OCN == 1 )); then
+if (( USE_OCN == 1 || USE_SAS == 1 )); then
     run_command+=" -n $OCN_MPI_TASKS -env OMP_NUM_THREADS $OCN_OMP_THREADS ./${nemo_exec} "
     ocn_rank_range=$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS )):$(( CANAMGEM_MPI_TASKS + CPL_MPI_TASKS + OCN_MPI_TASKS - 1 ))
     components="$components ocn"
 fi
-if [[ $config == "AMIP" ]]; then # AMIP use the SAS model with different filenames
+if (( USE_SAS == 1 )); then # the SAS model use with different filenames
     ln -s  namelist_cfg namelist_sas_cfg && ln -s namelist_ref namelist_sas_ref
     ln -s time_sas.step time.step && ln -s sas.output ocean.output && ln -s timing_sas.output timing.output 
 fi
@@ -153,6 +153,6 @@ fi
 #~~~~~~~~~~~~~~
 # OCN TEARDOWN
 #~~~~~~~~~~~~~~
-if (( USE_OCN == 1 )); then
+if (( USE_OCN == 1 || USE_SAS == 1 )); then
     source ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_postlude
 fi
