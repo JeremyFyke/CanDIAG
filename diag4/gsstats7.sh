@@ -257,6 +257,13 @@
 #  QHM : moisture hybrid correction      averaged/accumulated over month.
 #  QFM : moisture holefill correction    averaged/accumulated over month.
 #  QTM : moisture |physics tendency|     averaged/accumulated over month.
+#
+#  Bounday layer u/v/t/q
+#
+# UBLI : Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]
+# VBLI : Instantaneous magnitude of notherly wind compnent at heights above ground  [m/s]
+# TBLI : Instantaneous air temperature at heights above ground [K]
+# QBLI : Instantaneous specific humidity at heights above ground [kg/kg]
 
 #  access gs files
 
@@ -269,8 +276,11 @@
      PCP PCPC PCPN PWAT QFS SQ SU SV \
      CLD CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
      FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
-     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG RIVO \
+     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG \
      TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
+    if [[ "$agcm_river_routing" == ".true." ]]; then
+       gsvars="$gsvars RIVO"
+    fi
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 #   rename CLD to SCLD (for backward compatibility)
@@ -299,6 +309,11 @@
 
 #   select another set of variables (does not exist in CanAM-GEM)
     gsvars="QHM QFM QTM"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
+#   select boundary layer variables
+    gsvars="UBLI VBLI TBLI QBLI "
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -401,7 +416,7 @@
             FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN \
             HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
             PIVF PIVL QFVF QFVL ROFV QFN  PIN  ROFN ROVG PIG \
-            QFG  ROFO ROF  QFVG RIVO \
+            QFG  ROFO ROF  QFVG \
             TV   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
             WVF  WVL  SNO  WGF  WGL  WSNO ZPND GA   GFLX \
             HBL  ILMO PET  ROFB ROFS UE   WTAB \
@@ -416,6 +431,10 @@
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
+    if [ -s RIVO ] ; then
+      statsav RIVO new_gp new_xp $stat2nd
+    fi
+
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
     fi
@@ -426,6 +445,10 @@
 
     if [ -s QHM ] ; then
       statsav QHM QFM QTM new_gp new_xp $stat2nd
+    fi
+
+    if [ -s UBLI ] ; then
+      statsav UBLI VBLI TBLI QBLI new_gp new_xp $stat2nd
     fi
 
 #   monthly extremes

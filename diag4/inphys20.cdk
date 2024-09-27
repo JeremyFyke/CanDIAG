@@ -1,0 +1,75 @@
+#comdeck inphys20
+#
+#
+#                  inphys20             ML. - Apr 20/2024 - ML ------ inphys20
+#                                       Based on previous inphys19 for "CLASS-CTEM",
+#                                       but specific for CLASSIC. New {sand,clay,orgm} are 20 levels
+#                                       instead of 3 levels.
+#                                       - new input fields for soil and vegetation, from Ed Chan. These are
+#                                         at 0.05 degree resolution. Previous soil dataset was 1x1 and previous
+#                                         vegetation was 1/12 x 1/12 reduced from GLC2000 native dataset.
+#                                       - new glacier input field from Ed Chan, also at 0.05 degree resolution,
+#                                         as opposed to GLC at 1/12 x 1/12.
+#                                       - the new soils dataset has "missing" data over glaciers and water; we
+#                                         combine that with the glacier dataset to produce the land/water dataset
+#                                         at 0.05 degree resolution, used in the new "initg15.f".
+#                                       - we need new versions of "lpcrev2.f" -> "lpcrev3.f" and "boxl2hr.f" ->
+#                                         "boxl2hr2.f" to support using 0.05 degree resolution instead of 1/12 x 1/12.
+#                                         N=20 is now hard-coded in "boxl2hr2.f" since tied to high-resolution supported.
+#                                         Also, "ggstat.f" is modified to support the 0.05 degree input files.
+#                                       - the monthly {SST,SIC,SICN}, ie file "ssti", has been removed since no longer
+#                                         part of the initialization.
+#                                       - "boxl2hr2.f" the soil colour field to provide high-res input.
+#                                       - use Jason's new soil colour field at 0.25 deg resolution instead of 0.50 deg.
+
+access glacf $glacier
+access glc $land_cover_fractions
+access soil_texture $soil_texture
+access sdep $soil_depth
+cat soil_texture sdep > soil_data
+rm  soil_texture sdep
+
+#
+access soil_start_lr $soil_start
+#
+access lp_lr $llphys
+#
+access gp $gpinit
+access spphis $mtnfile
+access mask $maskfile
+ggstat mask
+access sub $subfle
+access soci_inx $soci
+echo "SELECT.                 1         1    1 LEVS    1    1 NAME LNDM SOCI" |ccc select soci_inx lndm soci
+cat lndm soci > soci_in
+ggstat soci_in
+rm soci_inx lndm soci
+access flakr $flakr
+access flaku $flaku
+ggstat flaku
+
+# Run look-up table program on high-res veg data. 
+
+lpcrev3 glc fcan lnz0 avw aiw lamax lamin cmass zroot
+cat fcan lnz0 avw aiw lamax lamin cmass zroot > veg
+rm  fcan lnz0 avw aiw lamax lamin cmass zroot glc
+
+boxl2hr2 lp_lr lpx
+rm lp_lr
+
+boxl2hr2 soil_start_lr soil_start
+rm soil_start_lr
+
+boxl2hr2 soci_in soci
+
+init_exit_status=0
+
+icntrld gp spphis control input=icntrl.dat
+#
+echo "  INITG15.      0.05  0.4  30.0   4.0" | ccc initg15 control mask flaku flakr soil_data veg glacf sub soci lpx soil_start fwat AN > init.log 2>&1 || init_exit_status=$?
+if (( init_exit_status != 0 )); then
+    echo "INITIALIATION PROGRAM FAILED SEE init.log at"
+    echo "  $(pwd)"
+    exit 1
+fi
+
