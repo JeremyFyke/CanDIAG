@@ -114,7 +114,7 @@
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_1h
 
     bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
-    bins_issp=`echo  $issp  $delt | awk '{printf "%05d",86400/($1*$2)}'`    #ryj001 for RCM 3D dynamics variables
+    bins_issp=`echo  $issp  $delt | awk '{printf "%05d",86400/($1*$2)}'`    #ryj001 for RCM 3D dynamics variables 6-hourly or 3-hourly
     bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
     bins_isbeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
     if [ $isgg -lt $isbeg ] ; then
@@ -161,7 +161,7 @@
         vars1="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
         vars1="${vars1} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
         vars1="${vars1} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
-        vars1="${vars1} rofo smlt oufs ovfs zn"           ### extra cordex variabls
+        vars1="${vars1} rofo smlt oufs ovfs zn prhx"           ### extra cordex variabls
 
         vars2="cldl clln rell ctln pwat w055"
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
@@ -175,12 +175,16 @@
         VARS2=`fmtselname $vars2`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS2" | ccc select npakgg $vars2 || true
 #                                      relabel time step
+        ln -sfn pcp prhx 
         for v in $vars ; do
           if [ -s $v ] ; then
             V=`echo $v | tr 'a-z' 'A-Z'`
 #                                      bin daily
             if [[ $v == @(stmn|stmx|swx|srhn|srhx|swxu|swxv) ]]; then  ### these variables are always saved 24-hourly
               cp $v $v.d
+            elif [[ $v == prhx ]]; then
+              ### daily maximum hourly precip (ryj001)
+              echo "C*RECMAX$bins_israd" | ccc recmax pcp $v.d
             else
               binsml $v $v.d input=ic.binsml.israd
             fi
@@ -193,7 +197,6 @@
                " >> ic.xsave
           fi
         done
-
 # ------------------------------------ sampled gs variables 
 
         vars="wgf wgl gt sno sicn sic snot gtt fare tg pblh tn lnsp"
@@ -277,7 +280,7 @@
         vars=""
         for v in pmsl wgfl gt sno wgf wgl tg pblh tn ps; do
           if [[ $v == pmsl ]]; then
-            binsml $v $v.d input=ic.binsml.issp  #ryj001: for RCM, pmsl is 6-hourly, calculated in gpintstat2.sh
+            binsml $v $v.d input=ic.binsml.issp  #ryj001: for RCM, pmsl is 6-hourly or 3-hourly, calculated in gpintstat2.sh
           else
             binsml $v $v.d input=ic.binsml.isgg
           fi
@@ -445,11 +448,19 @@
 #                                      select level subset
             if [ "$v" != "pmsl" ] ; then
               sellev $v $v.l input=ic.sellev.6h
-              mv $v.l $v
+            else
+              cp $v $v.l
+            fi
+
+#                                      select 6-hourly data from 3-hourly output (ryj001 in Jan. 2023)
+            if [[ $((issp*delt/3600)) == 3 ]]; then
+              s6=$(echo $issp|awk '{printf "%4d",$1*2}')    # steps in 6 hours
+              echo "C*SELECT   STEP         0 999999999 $s6     -900199999 NAME  ALL" | ccc select $v.l tmp
+              mv tmp $v.l
             fi
           fi
 #                                      relabel time step
-          tstep $v $v.t.6h input=ic.tstep_model_6h
+          tstep $v.l $v.t.6h input=ic.tstep_model_6h
 #                                      accumulate xsave input card
           echo "C*XSAVE       ${V}
                " >> ic.xsave.6h
@@ -474,6 +485,67 @@
 #   ---------------------------------- save results.
 
         save old ${flabel}6h
+
+# ------------------------------------ 3D pressure level 3-h variables (ryj001 in Jan. 2023)
+
+      if [[ $((issp*delt/3600)) == 3 ]]; then
+        rm -f ic.xsave.3h
+        vars_all=""
+        vars="pmsl gpu gpv gpt gpq gpw gpz" 
+        echo -e "SELLEV       11 1000  925  850  750  700  600  500  400  300  250  200" > ic.sellev.3h
+        
+        for v in $vars ; do
+          if [ "$v" = "gpt" ] ; then
+            V="TEMP"
+          elif [ "$v" = "gpq" ] ; then
+            V="SHUM"
+          elif [ "$v" = "gpu" ] ; then
+            V="U"
+          elif [ "$v" = "gpv" ] ; then
+            V="V"
+          elif [ "$v" = "gpz" ] ; then
+            V="PHI"
+          elif [ "$v" = "gpw" ] ; then
+            V="OMEG"
+          elif [ "$v" = "pmsl" ] ; then
+            V="PMSL"
+          fi
+
+          release $v
+          access $v ${flabel}_$v
+#                                    select level subset
+          if [ "$v" != "pmsl" ] ; then
+            sellev $v $v.l input=ic.sellev.3h
+          else
+            cp $v $v.l
+          fi
+#                                      relabel time step
+          tstep $v.l $v.t.3h input=ic.tstep_model_6h
+#                                      accumulate xsave input card
+          echo "C*XSAVE       ${V}
+               " >> ic.xsave.3h
+             vars_all="$vars_all $v.t.3h"
+        done # vars
+
+# ------------------------------------ xsave
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm -f old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave.3h > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave.3h > ic.xsave1 ; mv ic.xsave1 ic.xsave.3h
+        done
+
+#   ---------------------------------- save results.
+
+        save old ${flabel}3h
+      fi
 
 # ------------------------------------ zonal mean pressure level daily
 # access beta for representative zonal avg 

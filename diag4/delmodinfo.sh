@@ -69,12 +69,6 @@ echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME PHIS LNSP" | ccc select np
       fi
       expone gslnsp sfprx
 
-      if [ "$rcm" = "on" ] ; then
-#                                      convert pressure to mb
-echo "XLIN            0.01" | ccc xlin sfprx sfprx1
-        mv   sfprx1 sfprx
-      fi
-
 echo "NEWNAM       PS" | ccc newnam sfprx PS
       rm sfprx
 

@@ -7,7 +7,7 @@ source ${CANESM_SRC_ROOT}/CCCma_tools/tools/CanESM_shell_functions.sh
 if (( CODE_CHECKS == 1 )); then
     event_year=$(echo $year | awk '{printf "%04d",$1}')
     event_mon=$(echo $mon | awk '{printf "%02d",$1}')
-    (( PRODUCTION == 1 )) && flgs="-tx" || flgs="-tdx"   # use 'development' mode if production is off
+    (( PRODUCTION == 1 )) && flgs="" || flgs="-d"   # use 'development' mode if production is off
     strict_check $flgs $runid model-run-${event_year}m${event_mon}
 fi
 
@@ -69,6 +69,9 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
   if (( chunk_counter == 1 )); then
     final_internal_chunk=1
   fi
+
+  # remove execution specific files (for internal chunking)
+  rm -f ocean.output* ${RANK_OUTPUT_PRFX}.* time.step*
 
   echo chunk_start_year=$chunk_start_year chunk_start_month=$chunk_start_month
   echo chunk_stop_year=$chunk_stop_year chunk_stop_month=$chunk_stop_month
@@ -146,22 +149,22 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
                 sed -e "s/^/$rank_id/" ${RANK_OUTPUT_PRFX}.${rank}.${RANK_OUTPUT_SFX} >> $component_output_file
             done
 
-            if (( model_status != 0 )); then
-                # link back to work directory for easy debugging
-                mkdir -p ${WRK_DIR}/model_failures
-                rm -f ${WRK_DIR}/model_failures/$component_output_file
-                ln -s $(pwd)/${component_output_file} ${WRK_DIR}/model_failures/$component_output_file
-            else
-                # save for diagnostic purposes
-                save ${component_output_file} ${component_output_file}
-            fi
+            # save for diagnostic/debuggin purposes
+            save ${component_output_file} ${component_output_file}
         fi
   done
 
-  #  ------------------------------- Exit if model is aborted and provide easy access stdout/stderr
+  #  ------------------------------- If it exists, save the ocean output file
+  produced_ocean_output_file=ocean.output
+  saved_ocean_output_file=${model_rs}ocean_output
+  if exists $produced_ocean_output_file; then
+    save $produced_ocean_output_file $saved_ocean_output_file
+  fi
+
+  #  ------------------------------- Exit if model is aborted
   if (( model_status != 0 )) ; then
     bail_message="The model existed with a non-zero exit status!"
-    bail_message+=" See links under ${WRK_DIR}/model_failures in the run setup directory!"
+    bail_message+=" See saved ${model_rs}*_stdout_stderr files or rank specific files at $(pwd)!"
     bail "$bail_message"
   fi
 
