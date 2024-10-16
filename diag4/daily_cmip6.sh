@@ -166,7 +166,7 @@
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
 
         if [ "$with_cffeps_plume" == ".true." ] ; then 
-           vars3="plh"
+           vars3="plh plm"
            vars="${vars1} ${vars2} ${vars3}"
 	else
            vars="${vars1} ${vars2}"
