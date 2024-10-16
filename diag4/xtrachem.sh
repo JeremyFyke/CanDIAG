@@ -57,8 +57,37 @@ echo "SELECT          $r1 $r2 $r3         1    1      WDLC WDDC WDSC  DDC" | ccc
 #
 echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select npakgg EDSL EDSO
 #
+#  Select fire emissions (only if using interactive fires)
+#
+if [ "$with_ctem_fire" == ".true." ] ; then
+  echo "SELECT          $r1 $r2 $r3         1    1      EMBC EMOC EMS2" | ccc select npakgg EMBC EMOC EMS2
+fi
+#
 #  Compute and save statistics.
 #
+if [ "$with_ctem_fire" == ".true." ] ; then
+
+    statsav WDL6 WDD6 WDS6 DD6 \
+            SLO3 SLHP SDO3 SDHP \
+            SSO3 SSHP DOX4 \
+            WDL4 WDD4 WDS4 DD4 \
+            ESFS EAIS ESTS EFIS \
+            EBIS ESHS EFFS EABS ESAS \
+            ESVC ESVE NOXD DOXD \
+            WDLB WDDB WDSB DDB \
+            ESFB EAIB ESTB EFIB \
+            EBIB ESHB EFFB EABB ESAB \
+            WDLO WDDO WDSO DDO \
+            ESFO EAIO ESTO EFIO \
+            EBIO ESHO EFFO EABO ESAO \
+            WDLS WDDS WDSS DDS \
+            WDLD WDDD WDSD DDD \
+            WDLA WDDA WDSA DDA \
+            WDLC WDDC WDSC DDC \
+            EDSL EDSO \
+            EMBC EMOC EMS2 \
+            new_gp new_xp $stat2nd
+else
     statsav WDL6 WDD6 WDS6 DD6 \
             SLO3 SLHP SDO3 SDHP \
             SSO3 SSHP DOX4 \
@@ -78,6 +107,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             WDLC WDDC WDSC DDC \
             EDSL EDSO \
             new_gp new_xp $stat2nd
+fi
 #
 #  Save results.
 #
