@@ -148,7 +148,7 @@ XFIND       1 LH' | ccc xfind era subset
       shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
       mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
-      printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg era era.1 ; mv era.1 era
+      printf "LLAGG     $nlon$mlat    1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg era era.1 ; mv era.1 era
       for v in pcpe5 pcpce5; do
 	printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
 	# convert to mm/day
@@ -157,7 +157,7 @@ XFIND       1 LH' | ccc xfind era subset
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
       for v in gpcp cmap isccp; do
-      printf "LLAGG     $nlon$mlat   -5    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+      printf "LLAGG     $nlon$mlat   -1    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
       done
 
 # interpolate 1x1 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
@@ -167,7 +167,7 @@ XFIND       1 LH' | ccc xfind era subset
 
 # interpolate Warren clouds 5x5 degree dataset on unshifted LAT/LON grid to the target resolution (area-weighted)
       for v in warrencld; do
-      printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+      printf "LLAGG     $nlon$mlat    1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
       done
 
     else

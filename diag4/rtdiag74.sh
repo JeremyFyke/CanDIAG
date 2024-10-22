@@ -756,6 +756,7 @@ NEWNAM     MON1" >> ic.xsave
           mlt globe_area globe_favg_shp globe_area_shp
           # averaged soil level depth
           echo "C*BINS       -1" | ccc bins gsDZG${mon1}  gsDZGavg
+          N_soil=`ggstat gsDZG${mon1} | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
         fi # m=1
       fi # gsvars
 
@@ -2140,13 +2141,10 @@ NEWNAM     WGLF" >> ic.xsave
 # ------------------------------------ instantaneous first time step total (liquid + frozen) soil moisture (WGF+WGL)
 #                                      need to make number of layers a variable (Vivek)
 
-        # gs01 already exists so we can just ggstat it to find number of soil layers
-        N=`ggstat gs01 | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
-
         x="WGL"
-        echo "C*RCOPY            1     $N" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1     $N_soil" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGF"
-        echo "C*RCOPY            1     $N" | ccc rcopy gs${x}${m} tgs${x}i${m}
+        echo "C*RCOPY            1     $N_soil" | ccc rcopy gs${x}${m} tgs${x}i${m}
         x="WGLFi"
         add tgsWGLi${m} tgsWGFi${m} tgs${x}${m}
 #                                      dry land
@@ -4722,13 +4720,10 @@ NEWNAM      WGL" >> ic.xsave_ann
 #       for individual layers. We need to sum WGL over all soil layers. This means finding
 #       numbers of soil layers
 
-        # gs01 already exists so we can just ggstat it to find number of soil layers
-        N=`ggstat gs01 | grep DZG | tail -1 | awk '{printf "%5d", $5}'` # number of soil layers
-
         # average over N layers
-        echo "          $N" | ccc bins tgs${x} inpbin
+        echo "          $N_soil" | ccc bins tgs${x} inpbin
         # multiply by N
-        echo "          $N" | ccc xlin inpbin  tgs${x}_sum
+        echo "          $N_soil" | ccc xlin inpbin  tgs${x}_sum
 
 #       global average over land
         globavgf tgs${x}_sum _ gtgs${x}_sum_l tland_frac
@@ -4760,9 +4755,7 @@ NEWNAM      WGL" >> ic.xsave_ann
 
         x="WGL"
 
-        N1=`ggstat gs01 | grep DZG | tail -1 | awk '{print $5}'` # number of soil layers
-
-        if [ $N1 -eq 20 ]; then # i.e. new CLASSIC with 20 layers
+        if [ $N_soil -eq 20 ]; then # i.e. new CLASSIC with 20 layers
 
            # select 10 layers
             echo "C*SELECT   STEP         0 999999999    1         1   10 NAME  WGL" | ccc select tgs${x} tgs${x}_10 
@@ -4789,7 +4782,7 @@ C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC.(TOP 1M) (KG/M2)     (ANN ${year_rtdiag_st
 NEWNAM      WGL
 C*XSAVE       LIQ.SOIL MOIS.EXCL.GLAC/BEDR.(TOP 1M) (KG/M2)(ANN ${year_rtdiag_start}-${year})
 NEWNAM      WGL" >> ic.xsave_ann
-        fi #  if [ $N1 -eq 20 ]
+        fi #  if [ $N_soil -eq 20 ]
 
 
 # ------------------------------------ annual liquid soil moisture (WGL) for top 35 cm (Vivek)
@@ -4799,9 +4792,7 @@ NEWNAM      WGL" >> ic.xsave_ann
 
         x="WGL"
 
-        N1=`ggstat gs01 | grep DZG | tail -1 | awk '{print $5}'` # number of soil layers
-
-        if [ $N1 -eq 20 ]; then # i.e. new CLASSIC with 20 layers
+        if [ $N_soil -eq 20 ]; then # i.e. new CLASSIC with 20 layers
            # add CLASSIC's top 3 layers, and half of 4th layer
            echo "C*RCOPY            1         3" | ccc rcopy tgs${x} tgs${x}layers_top1
            # average over 3 layers
@@ -4814,7 +4805,7 @@ NEWNAM      WGL" >> ic.xsave_ann
            # add the sum of top 3 layers and half of the 4th layer
            add tgs${x}_sum_layers_top1 tgs${x}layers_top25 tgs${x}_sum_layers_top
 
-        elif [ $N1 -eq 3 ]; then # i.e. old CLASS-CTEM with 3 layers
+        elif [ $N_soil -eq 3 ]; then # i.e. old CLASS-CTEM with 3 layers
            # add CLASS-CTEM's top two layers
            echo "C*RCOPY            1         2" | ccc rcopy tgs${x} tgs${x}layers_top
            # average over 2 layers
