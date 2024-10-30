@@ -61,6 +61,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
 #
 if [ "$with_ctem_fire" == ".true." ] ; then
   echo "SELECT          $r1 $r2 $r3         1    1      EMBC EMOC EMS2" | ccc select npakgg EMBC EMOC EMS2
+  # later maybe add DOMB NUMF (if not on classic side)
 fi
 #
 #  Compute and save statistics.
