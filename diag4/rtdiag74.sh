@@ -17,8 +17,6 @@
 #                           Default is 3, i.e., the current year plus previous two years.
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
-
-
 # ----------------------------------------------------------------------
 # Change into directory of RAM disk in order to avoid i/o with 
 # the filing system and run the runtime diagnostics in RAM
@@ -7467,6 +7465,7 @@ NEWNAM     CW2D" >> ic.xsave_ann
 # ------------------------------------ annual global NMFI
 
         x="NMFI"
+        if [ -s tm${x}01 ] ; then
 #                                      find annual mean and global average
         timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
         mlt tavg${x} dland_frac ltavg${x}
@@ -7478,6 +7477,7 @@ NEWNAM     CW2D" >> ic.xsave_ann
         echo "C*XFIND       NUMBER OF FIRES PER GRID CELL      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       NUMBER OF FIRES PER GRID CELL      (ANN ${year_rtdiag_start}-${year})
 NEWNAM     NMFI" >> ic.xsave_ann
+        fi
 
 
 # ------------------------------------ annual global CLAI
