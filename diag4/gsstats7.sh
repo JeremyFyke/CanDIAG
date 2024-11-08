@@ -123,7 +123,6 @@
 #  ROFV : Total water flow from bottom of vegetation canopy
 #  ROVG : Water flow from bottom of vegetation canopy onto bare soil
 #  QFVG : Water extraction from soil layers due to transpiration
-#  RIVO : River runoff
 #
 # 3) Energy storage terms:
 #
@@ -278,9 +277,6 @@
      FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
      PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG \
      TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
-    if [[ "$agcm_river_routing" == ".true." ]]; then
-       gsvars="$gsvars RIVO"
-    fi
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 #   rename CLD to SCLD (for backward compatibility)
@@ -430,10 +426,6 @@
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
-
-    if [ -s RIVO ] ; then
-      statsav RIVO new_gp new_xp $stat2nd
-    fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd

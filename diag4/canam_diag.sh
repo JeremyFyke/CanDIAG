@@ -29,8 +29,6 @@ is_defined $uxxx                || { >&2 echo "uxxx (model file prefix) must be 
 is_defined $diag_uxxx           || { >&2 echo "diag_uxxx (diag file prefix) must be defined!"; exit 1;}
 is_on_path merge_diag_scripts   || { >&2 echo "merge_diag_scripts must be on your PATH!"; exit 1;}
 
-export AWK=awk
-
 #~~~~~~~~~~~~~~~~~~~~~
 # Set downstream vars
 #~~~~~~~~~~~~~~~~~~~~~
@@ -56,8 +54,6 @@ plid="$(printf "%10.2f" $plid)"
 
 # vars to satisfy downstream scripting
 #   NOTE: we should assess the need for these
-export CANDIAG_TMPDIR=$(pwd)
-export username=$(whoami)
 datatype=$canam_diag_datatype
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -151,7 +151,7 @@ eor
         shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
         mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
-        printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg filex filex.1 ; mv filex.1 filex
+        printf "LLAGG     $nlon$mlat    1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg filex filex.1 ; mv filex.1 filex
 	for v in pcpe5 pcpce5; do
 	  printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
 	  # convert to mm/day
@@ -160,7 +160,7 @@ eor
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
         for v in gpcp cmap; do
-        printf "LLAGG     $nlon$mlat   -5    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+        printf "LLAGG     $nlon$mlat   -1    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
         done
 
 # interpolate 1x1 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
