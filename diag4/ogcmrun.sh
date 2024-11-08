@@ -73,11 +73,13 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   #  ----------------------------------- NEMO setup
   if [[ $use_nemo == on ]]; then
-    . ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
+     
+    source ${CANESM_SRC_ROOT}/CanNEMO/lib/nemo_prelude
     update_nemo_counters start_date=$chunk_start_date \
                          stop_date=$chunk_stop_date \
                          nemo_timestep=$nemo_rn_rdt \
-                         namelist_file=namelist
+                         namelist_file=namelist_cfg \
+                         ref_date=$( printf "%04d-%02d-%02d" $run_start_year $run_start_month $run_start_day ) 
   fi
   #  ------------------------------- Initialize rank specific stdout/stderr files with appropriate read
   #                                   permissions to allow others to inspect stdout/stderr files
