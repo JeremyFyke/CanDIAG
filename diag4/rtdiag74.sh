@@ -138,86 +138,50 @@ globavgf(){
       istile=$isbeg
     fi
 
-    if [ "$datatype" = "gridsig" ] ; then
-      shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-    fi
-    
-    # number of saves per day
-    nsavebeg=`echo $isbeg $delt | awk '{printf "%05d",86400/($1*$2)}'`
-    nsavegg=`echo $isgg $delt | awk '{printf "%05d",86400/($1*$2)}'`
+    # number of saves per day for tiled variables
     nsavetile=`echo $istile $delt | awk '{printf "%05d",86400/($1*$2)}'`
 
     echo nlat=$nlat lonsl=$lonsl ilev=$ilev levs=$levs delt=$delt isgg=$isgg isbeg=$isbeg istile=$istile israd=$israd
-    echo nsavebeg=$nsavebeg nsavegg=$nsavegg nsavetile=$nsavetile
+    echo nsavetile=$nsavetile
+
+    if [ "$datatype" = "gridsig" ] ; then
+      shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
+      echo "shiftdy=$shiftdy"
+    fi
 
     # ISTILE vs. ISRAD
     if [ $istile -gt $israd ] ; then
       # FARE is saved less frequently than other accumulated variables (ISTILE<ISRAD).
-      # Bin variables to match FARE frequency.
-      nbind=`expr $istile / $israd`
-      nspld=1
+      nvrad=`expr $istile / $israd` # bin size for israd variables
+      nfrad=1 # bin size for FARE
     elif [ $istile -lt $israd ] ; then
       # FARE is saved more frequently than other accumulated variables  (ISTILE>ISRAD).
-      # Select a subset of FARE to match variables frequency.
-      nbind=1
-      nspld=`expr $israd / $istile`
+      nvrad=1 # bin size for israd variables
+      nfrad=`expr $israd / $istile` # bin size for FARE
     else
       # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISRAD).
       # No binning or splitting is needed.
-      nbind=1
-      nspld=1
+      nvrad=1 # bin size for israd variables
+      nfrad=1 # bin size for variables
     fi
-    spltd=""
-    for n in `seq 1 1 $nspld` ; do
-      spltd="$spltd dumd$n"
-    done
-    echo israd=$israd istile=$istile nbind=$nbind nspld=$nspld spltd=$spltd
+    echo israd=$israd istile=$istile nvrad=$nvrad nfrad=$nfrad
 
     # ISTILE vs. ISBEG
     if [ $istile -gt $isbeg ] ; then
       # FARE is saved less frequently than other accumulated variables (ISTILE<ISBEG).
-      # Bin variables to match FARE frequency.
-      nbinb=`expr $istile / $isbeg`
-      nsplb=1
+      nvbeg=`expr $istile / $isbeg` # bin size for isbeg variables
+      nfbeg=1 # bin size for FARE
     elif [ $istile -lt $isbeg ] ; then
       # FARE is saved more frequently than other accumulated variables  (ISTILE>ISBEG).
-      # Select a subset of FARE to match variables frequency.
-      nbinb=1
-      nsplb=`expr $isbeg / $istile`
+      nvbeg=1 # bin size for isbeg variables
+      nfbeg=`expr $isbeg / $istile` # bin size for FARE
     else
       # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISBEG).
       # No binning or splitting is needed.
-      nbinb=1
-      nsplb=1
+      nvbeg=1 # bin size for isbeg variables
+      nfbeg=1 # bin size for FARE
     fi
-    spltb=""
-    for n in `seq 1 1 $nsplb` ; do
-      spltb="$spltb dumb$n"
-    done
-    echo isbeg=$isbeg istile=$istile nbinb=$nbinb nsplb=$nsplb spltb=$spltb
-
-    # ISTILE vs. ISGG
-    if [ $istile -gt $isgg ] ; then
-      # FARE is saved less frequently than other accumulated variables (ISTILE<ISGG).
-      # Bin variables to match FARE frequency.
-      nbing=`expr $istile / $isgg`
-      nsplg=1
-    elif [ $istile -lt $isgg ] ; then
-      # FARE is saved more frequently than other accumulated variables  (ISTILE>ISGG).
-      # Select a subset of FARE to match variables frequency.
-      nbing=1
-      nsplg=`expr $isgg / $istile`
-    else
-      # FARE is saved with the same frequency as other accumulated variables (ISTILE=ISGG).
-      # No binning or splitting is needed.
-      nbing=1
-      nsplg=1
-    fi
-    spltg=""
-    for n in `seq 1 1 $nsplg` ; do
-      spltg="$spltg dumg$n"
-    done
-    echo isgg=$isgg istile=$istile nbing=$nbing nsplg=$nsplg spltg=$spltg
+    echo isbeg=$isbeg istile=$istile nvbeg=$nvbeg nfbeg=$nfbeg
 
     # Retrieve the value of ntrac (along with other tracers info) to be used below
     # to create a list of tracer variable names (itNN)
@@ -231,10 +195,6 @@ globavgf(){
     source trinfo.txt
     echo ntrac=$ntrac
 
-#     # assign tiles manually (for now)
-#     ilnd=1 # land
-#     iwat=2 # ocean sea water
-#     isic=3 # ocean sea ice
     # assign tiles manually (for now)
     ilnd=1 # land
     iulk=2 # unresolved lakes
@@ -258,7 +218,7 @@ globavgf(){
         gsvars="$gsvars CO2 CH4 N2O"
       fi
       # dust sources/sinks
-      # The dust sources and sinks are: emissions(ESDA/ESDC), dry deposition (DDA/DDC), wet deposition from deep convection (WDDA/WDDC), wet deposition from shallow convection (WDSA/WDSC), and wet deposition from stratiform clouds (WDLA/WDLC). 
+      # The dust sources and sinks are: emissions(ESDA/ESDC), dry deposition (DDA/DDC), wet deposition from deep convection (WDDA/WDDC), wet deposition from shallow convection (WDSA/WDSC), and wet deposition from stratiform clouds (WDLA/WDLC).
       # Fine dust: esda, dda, wdda, wdsa, wdla
       # Coarse dust: esdc, ddc, wddc, wdsc, wdlc
       gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
@@ -331,13 +291,13 @@ globavgf(){
 
 #   check if CarbL need to be set to on or off
 
-    carbl_sfx="tm"
+    tm_sfx="tm"
     release tm$mon1
-    access  tm$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_${carbl_sfx} na
+    access  tm$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_${tm_sfx} na
     if [ ! -s tm$mon1 ] ; then
       # try gs file (in GEM)
-      carbl_sfx="gs"
-      access  tm$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_${carbl_sfx} na
+      tm_sfx="gs"
+      access  tm$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_${tm_sfx} na
     fi
 
     if [ -s tm$mon1 ] ; then
@@ -766,7 +726,7 @@ NEWNAM     MON1" >> ic.xsave
         fi # m=1
       fi # gsvars
 
-#                                      select area tiles (these are AGCM grid-cell fractions) istile=min(isbeg,isgg)
+#                                      select area tiles = 3h
       x="FARE"
       echo "C*SELLEV      1$ilnd" | ccc sellev gs${x}${m} gs${x}l${m} # fraction of dry land
       echo "C*SELLEV      1$iwat" | ccc sellev gs${x}${m} gs${x}w${m} # fraction of ocean sea water
@@ -774,9 +734,20 @@ NEWNAM     MON1" >> ic.xsave
       echo "C*SELLEV      1$iulk" | ccc sellev gs${x}${m} gs${x}ul${m} # fraction over unresolved lakes
       echo "C*SELLEV      1$irwt" | ccc sellev gs${x}${m} gs${x}rw${m} # fraction of resolved lakes water
       echo "C*SELLEV      1$iric" | ccc sellev gs${x}${m} gs${x}ri${m} # fraction of resolved lakes ice
+#                                      add sea water and sea ice tiles = ocean tiles
+      add gs${x}i${m} gs${x}w${m} gs${x}o${m}
+      # compute israd means by binning $nfrad values
+      for s in l w i ; do
+        echo "C*BINS    $nfrad" | ccc bins gs${x}${s}${m} gs${x}d${s}${m}
+      done
+      # compute isbeg means by binning $nfbeg values
+      for s in l w i ; do
+        echo "C*BINS    $nfbeg" | ccc bins gs${x}${s}${m} gs${x}g${s}${m}
+      done
 #                                      these are needed when computing ocean averages
-      gdiv gs${x}w${m} ocean_frac gs${x}wo${m} #  sea water fraction (ocean portion fraction)
-      gdiv gs${x}i${m} ocean_frac gs${x}io${m} #  sea ice fraction (ocean portion fraction)
+      for s in dw di gw gi ; do
+        gdiv gs${x}${s}${m} ocean_frac gs${x}${s}o${m} # ocean portion fraction
+      done
 
       # fraction averages
       globavgf gs${x}l${m} _ gs${x}l${m}_favg
@@ -786,13 +757,6 @@ NEWNAM     MON1" >> ic.xsave
       mlt globe_area gs${x}l${m}_favg gs${x}l${m}_area
       mlt globe_area gs${x}w${m}_favg gs${x}w${m}_area
       mlt globe_area gs${x}i${m}_favg gs${x}i${m}_area
-
-#                                      select subset of FARE to match is* frequencies
-      for s in l w i ul rw ri wo io ; do
-        rsplit gs${x}${s}${m} $spltd ; mv dumd1 gs${x}d${s}${m} # israd -> istile
-        rsplit gs${x}${s}${m} $spltb ; mv dumb1 gs${x}b${s}${m} # isbeg -> istile
-        rsplit gs${x}${s}${m} $spltg ; mv dumg1 gs${x}g${s}${m} # isgg  -> istile
-      done
 
 #                                      ss file variables and tracers
       if [ -n "$ssvars" -o -n "$sstrac" ] ; then
@@ -820,10 +784,10 @@ NEWNAM     MON1" >> ic.xsave
         done
       fi # gstrac
 
-#                                      tm file
+#                                      tm file -> now gs file in GEM
       if [ -n "$tmvars" ] ; then
         release tm${m}
-        access  tm${m} ${uxxx}_${runid}_${yr}_m${m}_${carbl_sfx}
+        access  tm${m} ${uxxx}_${runid}_${yr}_m${m}_${tm_sfx}
         TMVARS=`fmtselname $tmvars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$TMVARS" | ccc select tm${m} $tmvars || true
         for x in $tmvars ; do
@@ -1101,22 +1065,24 @@ NEWNAM       GT" >> ic.xsave
         mlt gs${x}i${m}  gs${y}i${m}  gs${x}ig${m}
         mlt gs${x}ul${m} gs${y}ul${m} gs${x}ulg${m}
 #                                      add sea water and sea ice tiles = ocean tiles
-        add gs${y}i${m}  gs${y}w${m}   gs${y}o${m}
         add gs${x}wg${m} gs${x}ig${m}  gs${x}og${m}
+        rm -f gs${x}l${m} gs${x}w${m} gs${x}i${m} gs${x}ul${m}
 #                                      daily max
-        echo "C*RECMAX    $nsavebeg" | ccc recmax gs${x}lg${m}   gs${x}lgx${m}
-        echo "C*RECMAX    $nsavebeg" | ccc recmax gs${x}wg${m}   gs${x}wgx${m}
-        echo "C*RECMAX    $nsavebeg" | ccc recmax gs${x}ig${m}   gs${x}igx${m}
+        echo "C*RECMAX    $nsavetile" | ccc recmax gs${x}lg${m}   gs${x}lgx${m}
+        echo "C*RECMAX    $nsavetile" | ccc recmax gs${x}wg${m}   gs${x}wgx${m}
+        echo "C*RECMAX    $nsavetile" | ccc recmax gs${x}ig${m}   gs${x}igx${m}
 #                                      daily min
-        echo "C*RECMIN    $nsavebeg" | ccc recmin gs${x}lg${m}   gs${x}lgn${m}
-        echo "C*RECMIN    $nsavebeg" | ccc recmin gs${x}wg${m}   gs${x}wgn${m}
-        echo "C*RECMIN    $nsavebeg" | ccc recmin gs${x}ig${m}   gs${x}ign${m}
+        echo "C*RECMIN    $nsavetile" | ccc recmin gs${x}lg${m}   gs${x}lgn${m}
+        echo "C*RECMIN    $nsavetile" | ccc recmin gs${x}wg${m}   gs${x}wgn${m}
+        echo "C*RECMIN    $nsavetile" | ccc recmin gs${x}ig${m}   gs${x}ign${m}
+
 #                                      global mean of X*f: <X*f>
         globavgf gs${x}lg${m}  _ ggs${x}lg${m}
         globavgf gs${x}wg${m}  _ ggs${x}wg${m}
         globavgf gs${x}ig${m}  _ ggs${x}ig${m}
         globavgf gs${x}og${m}  _ ggs${x}og${m}
         globavgf gs${x}ulg${m} _ ggs${x}ulg${m}
+        rm -f gs${x}lg${m} gs${x}wg${m} gs${x}ig${m} gs${x}og${m} gs${x}ulg${m}
 
         globavgf gs${x}lgx${m} _ ggs${x}lgx${m}
         globavgf gs${x}wgx${m} _ ggs${x}wgx${m}
@@ -1124,6 +1090,7 @@ NEWNAM       GT" >> ic.xsave
         globavgf gs${x}lgn${m} _ ggs${x}lgn${m}
         globavgf gs${x}wgn${m} _ ggs${x}wgn${m}
         globavgf gs${x}ign${m} _ ggs${x}ign${m}
+        rm -f gs${x}lgx${m} gs${x}wgx${m} gs${x}igx${m} gs${x}lgn${m} gs${x}wgn${m} gs${x}ign${m}
 #                                      global mean of f: <f>
         globavgf gs${y}l${m}  _ ggs${y}l${m}
         globavgf gs${y}w${m}  _ ggs${y}w${m}
@@ -1416,15 +1383,16 @@ C*XSAVE       SNOWFALL RATE 30S-90S (MM/DAY)               (${days} ${year_rtdia
 NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave
+        rm -f tgs${x}${m}
 
-# ------------------------------------ monthly snowfall PCPN over tiles (israd >= istile) - not accurate over water and ice!
+# ------------------------------------ monthly snowfall PCPN over tiles (israd) - not accurate over water and ice!
 
         x="PCPN"
-        y="FARE"
+        y="FAREd" # binned over $nfrad values
 #                                      spread over grid cell
-        mlt gs${x}${m} gs${y}dl${m} gs${x}lg${m}
-        mlt gs${x}${m} gs${y}dw${m} gs${x}wg${m}
-        mlt gs${x}${m} gs${y}di${m} gs${x}ig${m}
+        mlt gs${x}${m} gs${y}l${m} gs${x}lg${m}
+        mlt gs${x}${m} gs${y}w${m} gs${x}wg${m}
+        mlt gs${x}${m} gs${y}i${m} gs${x}ig${m}
 #                                      global mean
         globavgf gs${x}lg${m} _ ggs${x}lg${m}
         globavgf gs${x}wg${m} _ ggs${x}wg${m}
@@ -1550,13 +1518,13 @@ NEWNAM      ROF" >> ic.xsave
 NEWNAM     RIVO" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BWGI (isbeg >= istile)
+# ------------------------------------ monthly BWGI (isbeg)
 
         x="BWGI" # freshwater flux P-E over sea ice
-        z="FARE" # fractional areas
-        if [ -s gs${x}${m} -a -s gs${z}${m} ] ; then
+        z="FAREg" # binned over $nfbeg values
+        if [ -s gs${x}${m} -a -s gs${z}io${m} ] ; then
 #                                      spread over ocean portion of grid cell
-        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
+        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
 
         timavg gs${x}${m}i tgs${x}${m}i
 #                                      ocean mean
@@ -1570,13 +1538,13 @@ NEWNAM     RIVO" >> ic.xsave
 NEWNAM     BWGI" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BWGO (isbeg >= istile)
+# ------------------------------------ monthly BWGO (isbeg)
 
         y="BWGO" # freshwater flux P-E over ocean
-        z="FARE" # fractional areas
-        if [ -s gs${y}${m} -a -s gs${z}${m} ] ; then
+        z="FAREg" # binned over $nfbeg values
+        if [ -s gs${y}${m} -a -s gs${z}wo${m} ] ; then
 #                                      spread over ocean portion of grid cell
-        mlt gs${y}${m} gs${z}bwo${m} gs${y}${m}w
+        mlt gs${y}${m} gs${z}wo${m} gs${y}${m}w
 
         timavg gs${y}${m}w tgs${y}${m}w
 #                                      ocean mean
@@ -2038,6 +2006,7 @@ NEWNAM     CLDO" >> ic.xsave
           sub gsBALT${m} gsFAM${m}  gsBALX${m}
 #
           sub gsBALT${m} gsFLAM${m} gsBALP${m}
+          rm -f gsFSI${m} gsFAM${m}
         fi
 
 # ------------------------------------ monthly soil temperature (TG)
@@ -2472,6 +2441,7 @@ NEWNAM      SNO" >> ic.xsave
         echo "C*RCOPY            1         1" | ccc rcopy gs${x}bg${m}  fgs${x}bg${m}
         echo "C*RCOPY            1         1" | ccc rcopy gs${x}ig${m}  fgs${x}ig${m}
         echo "C*RCOPY            1         1" | ccc rcopy gs${x}ulg${m} fgs${x}ulg${m}
+        rm -f gs${x}lg${m} gs${x}ng${m} gs${x}dg${m} gs${x}cg${m} gs${x}bg${m}
 
         globavgf tgs${x}lg${m}  _ gtgs${x}lg${m}
         globavgf tgs${x}ng${m}  _ gtgs${x}ng${m}
@@ -2649,10 +2619,12 @@ NEWNAM      REF" >> ic.xsave
         globavgf gs${x}g${m} _ ggs${x}g${m}
         globavgf gs${x}l${m} _ ggs${x}l${m}
         globavgf gs${x}o${m} _ ggs${x}o${m}
+        rm -f gs${x}g${m} gs${x}l${m} gs${x}o${m}
 
         globavgf gs${y}g${m} _ ggs${y}g${m}
         globavgf gs${y}l${m} _ ggs${y}l${m}
         globavgf gs${y}o${m} _ ggs${y}o${m}
+        rm -f gs${y}g${m} gs${y}l${m} gs${y}o${m}
 
         div ggs${x}g${m} ggs${y}g${m} ggs${x}g${m}.1 ; mv ggs${x}g${m}.1 ggs${x}g${m}
         div ggs${x}l${m} ggs${y}l${m} ggs${x}l${m}.1 ; mv ggs${x}l${m}.1 ggs${x}l${m}
@@ -2737,16 +2709,16 @@ NEWNAM      BEG
 C*XSAVE       NET SFC ENERGY LAND BEG (W/M2)               (${days} ${year_rtdiag_start}-${year})
 NEWNAM      BEG" >> ic.xsave
 
-# ------------------------------------ monthly BEGI/BEGO (isbeg >= istile)
+# ------------------------------------ monthly BEGI/BEGO (isbeg)
 
         x="BEGI" # heat flux over sea ice
         y="BEGO" # heat flux over sea water
-        z="FARE" # fractional areas
-        if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
+        z="FAREg" # binned over $nfbeg values
+        if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}io${m} -a -s gs${z}wo${m} ] ; then
 
         # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
-        mlt gs${y}${m} gs${z}bwo${m} gs${y}${m}w
+        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
+        mlt gs${y}${m} gs${z}wo${m} gs${y}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
         timavg gs${y}${m}w tgs${y}${m}w
@@ -2763,7 +2735,7 @@ C*XSAVE       NET SFC ENERGY OPEN WATER BEGO (W/M2)        (${days} ${year_rtdia
 NEWNAM     BEGO" >> ic.xsave
         fi
 
-# ------------------------------------ monthly BEGL (isbeg >= istile)
+# ------------------------------------ monthly BEGL
 
         x="BEGL"
         if [ -s gs${x}${m} ] ; then
@@ -2777,16 +2749,16 @@ NEWNAM     BEGO" >> ic.xsave
 NEWNAM     BEGL" >> ic.xsave
         fi
 
-# ------------------------------------ monthly FSGI/FSGO (isbeg >= istile)
+# ------------------------------------ monthly FSGI/FSGO (isbeg)
 
         x="FSGI" # heat flux over sea ice
         y="FSGO" # heat flux over sea water
-        z="FARE" # fractional areas
-        if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}${m} ] ; then
+        z="FAREg" # binned over $nfbeg values
+        if [ -s gs${x}${m} -a -s gs${y}${m} -a -s gs${z}io${m} -a -s gs${z}wo${m} ] ; then
 
         # spread fluxes over ocean portion of a grid cell
-        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
-        mlt gs${y}${m} gs${z}bwo${m} gs${y}${m}w
+        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
+        mlt gs${y}${m} gs${z}wo${m} gs${y}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
         timavg gs${y}${m}w tgs${y}${m}w
@@ -2803,13 +2775,13 @@ C*XSAVE       NET SFC SOLAR FLUX OPEN WATER FSGO (W/M2)    (${days} ${year_rtdia
 NEWNAM     FSGO" >> ic.xsave
        fi
 
-# ------------------------------------ monthly PCP over sea water and sea ice (israd >= istile) - not accurate!
+# ------------------------------------ monthly PCP over sea water and sea ice (israd) - not accurate!
 
         x="PCP"
-        y="FARE"
+        y="FAREd" # binned over $nfrad values
 #                                      spread over ocean portion of grid cell
-        mlt gs${x}${m} gs${y}dio${m} gs${x}${m}i
-        mlt gs${x}${m} gs${y}dwo${m} gs${x}${m}w
+        mlt gs${x}${m} gs${y}io${m} gs${x}${m}i
+        mlt gs${x}${m} gs${y}wo${m} gs${x}${m}w
 
         timavg gs${x}${m}i tgs${x}${m}i
         timavg gs${x}${m}w tgs${x}${m}w
@@ -2828,13 +2800,13 @@ NEWNAM      PCP
 C*XSAVE       PRECIPITATION OVER OPEN WATER (MM/DAY)       (${days} ${year_rtdiag_start}-${year})
 NEWNAM      PCP" >> ic.xsave
 
-# ------------------------------------ monthly HFLI (isbeg >= istile)
+# ------------------------------------ monthly HFLI (isbeg)
 
         x="HFLI" # heat flux over sea ice
-        z="FARE" # fractional areas
-        if [ -s gs${x}${m} -a -s gs${z}${m} ] ; then
+        z="FAREg" # binned over $nfbeg values
+        if [ -s gs${x}${m} -a -s gs${z}io${m} ] ; then
 #                                      spread over ocean portion of grid cell
-        mlt gs${x}${m} gs${z}bio${m} gs${x}${m}i
+        mlt gs${x}${m} gs${z}io${m} gs${x}${m}i
 
         timavg gs${x}${m}i tgs${x}${m}i
 #                                      ocean mean
@@ -4049,7 +4021,7 @@ NEWNAM       GT
 C*XSAVE       SKIN TEMPERATURE NINO3 (K)                   (ANN ${year_rtdiag_start}-${year})
 NEWNAM       GT" >> ic.xsave_ann
 
-# ------------------------------------ annual tile GTT (land/sea water/sea ice tiles) (istile=min(isbeg,isgg))
+# ------------------------------------ annual tile GTT (land/sea water/sea ice tiles) (istile)
 
         x="GTT"
         y="FARE"
@@ -4340,7 +4312,7 @@ NEWNAM     PCPN
 C*XSAVE       SNOWFALL RATE 30S-30N (MM/DAY)               (ANN ${year_rtdiag_start}-${year})
 NEWNAM     PCPN" >> ic.xsave_ann
 
-# ------------------------------------ annual snowfall PCPN over tiles (israd >= istile) - not accurate over water and ice!
+# ------------------------------------ annual snowfall PCPN over tiles (israd) - not accurate over water and ice!
 
         x="PCPN"
 #                                      time average
@@ -4732,17 +4704,17 @@ NEWNAM      WGL" >> ic.xsave_ann
 
 #       It is difficult to calculate WGL in top 1 m for the older 3-layer CLASS configuration
 #       because it requires making an assumption about soil moisture profile in the 3rd layer
-#       which is max 3.75 m deep. It also means taking into account the spatially varying 
+#       which is max 3.75 m deep. It also means taking into account the spatially varying
 #       thickness of the third layer. It's easier to calculate this quantity for the 20-layer
 #       version of CLASSIC with 15 layers in the top 4 m permeable soil layer, and 10 layers
-#       of 0.1 m in the top 1 m. We simply add the WGL in top 10 layers. 
+#       of 0.1 m in the top 1 m. We simply add the WGL in top 10 layers.
 
         x="WGL"
 
         if [ $N_soil -eq 20 ]; then # i.e. new CLASSIC with 20 layers
 
            # select 10 layers
-            echo "C*SELECT   STEP         0 999999999    1         1   10 NAME  WGL" | ccc select tgs${x} tgs${x}_10 
+            echo "C*SELECT   STEP         0 999999999    1         1   10 NAME  WGL" | ccc select tgs${x} tgs${x}_10
            # average over 10 layers
            echo "          10" | ccc bins tgs${x}_10 inpbin2
            # multiply by 10
@@ -6592,7 +6564,7 @@ NEWNAM     $x" >> ic.xsave_ann
             else
               add gtgs${f} gtgs${x}  gtgs${x}.1 ; mv gtgs${x}.1 gtgs${x}
             fi
-           done
+          done
           rtdlist_ann="$rtdlist_ann gtgs${x}"
           echo "C*XFIND       TOTAL BLACK CARBON EMISSIONS (KG/M2/S)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
           echo "C*XSAVE       TOTAL BLACK CARBON EMISSIONS (KG/M2/S)       (ANN ${year_rtdiag_start}-${year})
@@ -6966,9 +6938,7 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         x="VS${iCO2}"
 #                                      CO2 burden at the end of a year
         if [ -s gs${x}${m} ] ; then
-        nrec=`echo $LEN2 $isgg $delt | awk '{printf "%5d", $1*86400/($2*$3)}'`
-        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} gs${x}last
-        globavgf gs${x}last _ gtavg
+        globavgf gs${x}${m} _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
@@ -7732,6 +7702,9 @@ NEWNAM     FRAC" >> ic.xsave_ann
         rtdlist0=`echo "$rtdlist0" | cut -f$nvarmaxp1- -d' '`
         tail -n +$nvarmax2p1 ic.xsave0 > ic.xsave1 ; mv ic.xsave1 ic.xsave0
       done
+
+      # some clean up
+      rm -f gsFARE*${m}
     done # month loop
 
 # ------------------------------------ xsave annual rtd statistics (split into batches of no more that $nvarmax variables)
