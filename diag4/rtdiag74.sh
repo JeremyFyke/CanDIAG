@@ -212,7 +212,7 @@ globavgf(){
 
 # ------------------------------------ Physical atmosphere variables
     if [ "$PhysA" = "on" ] ; then
-      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT  WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO W055 W110 QRM1 XRM1 PWM QHM QFM QTM TBLH"
+      gsvars="$gsvars ST STMX STMN SQ SRH FN SNO SIC SICN LUIN LUIM LRIN LRIM GT FSR FSG FSGC FLG FLGC FDL OLR FSLO FSA FLA FSAM FLAM BEG BEGI BEGO BEGL FSGI FSGO HFLI BWGI BWGO HFS HFL BWG PCP PCPC PCPN QFS QFSL ROF RIVO FSO CLDT CLDO FSS FSSC FSD FSDC PWAT  WGL WGF WVL WVF WSNO ZPND TG TV RHON REF BCSN FMI RES AN TN TBEG TBEI TBES SBEG SBEI SBES TSNN TBWG TTG1 TWG1 FARE GTT SNOT ECO2 FCOO CO2L W055 W110 QRM1 XRM1 PWM QHM QFM QTM TBLH"
       if [ "$datatype" = "specsig" ] ; then
         # scalar GHG in gs files
         gsvars="$gsvars CO2 CH4 N2O"
@@ -254,7 +254,7 @@ globavgf(){
         fi
       else
         # set CarbA="off" in GEM for now.  Needs to be revised for GEM!
-        CarbA="off"
+        CarbA="on"
       fi
 
 #                                      find AGCM tracers
@@ -6806,7 +6806,7 @@ NEWNAM     $x" >> ic.xsave_ann
 # ------------------------------------ global surface CO2 MMR beginning of year
 
         if [ -n "$iCO2" ] ; then
-        x="XL${iCO2}"
+        x="CO2L"
 #                                      CO2 concentration at the beginning of a year
         echo "C*RCOPY            1         1" | ccc rcopy gs${x}${m} tgs${x}day1
         globavgf tgs${x}day1 _ gtgs${x}day1
@@ -6818,7 +6818,7 @@ NEWNAM     $x" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann gtgs${x}day1"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION $MON1 1 (PPMV)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SURFACE CO2 CONCENTRATION $MON1 1 (PPMV)       (ANN ${year_rtdiag_start}-${year})
-NEWNAM     XL${iCO2}" >> ic.xsave_ann
+NEWNAM     CO2L" >> ic.xsave_ann
         fi
 
 # ------------------------------------ global CO2 beginning of year, based on daily mean burdens
@@ -6880,7 +6880,7 @@ NEWNAM     VM${iCO2}" >> ic.xsave
 # ------------------------------------ monthly global surface CO2 MMR
 
         if [ -n "$iCO2" ] ; then
-        x="XL${iCO2}"
+        x="CO2L"
         timavg gs${x}${m} tgs${x}${m}
         globavgf tgs${x}${m} _ gtgs${x}${m}
 #                                      convert  surface CO2 MMR to PPMV
@@ -6891,7 +6891,7 @@ NEWNAM     VM${iCO2}" >> ic.xsave
         rtdlist="$rtdlist gtgs${x}${m}"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (${days} ${year_rtdiag_start}-${yearm1})" >> ic.xfind
         echo "C*XSAVE       SURFACE CO2 CONCENTRATION (PPMV)             (${days} ${year_rtdiag_start}-${year})
-NEWNAM     XL${iCO2}" >> ic.xsave
+NEWNAM     CO2L" >> ic.xsave
         fi
 
         if [ $m -eq $mon2 -a $nmon -eq 12 ] ; then
@@ -6899,7 +6899,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave
 # ------------------------------------ global surface CO2 MMR end of year
 
         if [ -n "$iCO2" ] ; then
-        x="XL${iCO2}"
+        x="CO2L"
 #                                      CO2 concentration at the end of a year
         nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
         echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} tgs${x}last
@@ -6912,7 +6912,7 @@ NEWNAM     XL${iCO2}" >> ic.xsave
         rtdlist_ann="$rtdlist_ann gtgs${x}last"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION $MON2$LEN2 (PPMV)       (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SURFACE CO2 CONCENTRATION $MON2$LEN2 (PPMV)       (ANN ${year_rtdiag_start}-${year})
-NEWNAM     XL${iCO2}" >> ic.xsave_ann
+NEWNAM     CO2L" >> ic.xsave_ann
         fi
 
 # ------------------------------------ global CO2 burden end of year, daily mean
@@ -6965,7 +6965,7 @@ NEWNAM     XF${iCO2}" >> ic.xsave_ann
 
 # ------------------------------------ annual global surface CO2 MMR->PPMV
 
-        x="XL${iCO2}"
+        x="CO2L"
         timavg gs${x}01 tgs${x} _ _ gs${x}02 gs${x}03 gs${x}04 gs${x}05 gs${x}06 gs${x}07 gs${x}08 gs${x}09 gs${x}10 gs${x}11 gs${x}12
         globavgf tgs${x} _ gtavg
 #                                      convert  surface CO2 MMR to PPMV
@@ -6976,11 +6976,11 @@ NEWNAM     XF${iCO2}" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann gtgs${x}"
         echo "C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SURFACE CO2 CONCENTRATION (PPMV)             (ANN ${year_rtdiag_start}-${year})
-NEWNAM     XL${iCO2}" >> ic.xsave_ann
+NEWNAM     CO2L" >> ic.xsave_ann
 
 # ------------------------------------ annual max/min global surface CO2 MMR (for monthly means)
 
-        x="XL${iCO2}"
+        x="CO2L"
         timmax gtgs${x}01 gtgs${x}max gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
         timmin gtgs${x}01 gtgs${x}min gtgs${x}02 gtgs${x}03 gtgs${x}04 gtgs${x}05 gtgs${x}06 gtgs${x}07 gtgs${x}08 gtgs${x}09 gtgs${x}10 gtgs${x}11 gtgs${x}12
 
@@ -6988,9 +6988,9 @@ NEWNAM     XL${iCO2}" >> ic.xsave_ann
         echo "C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (MAX ${year_rtdiag_start}-${yearm1})
 C*XFIND       SURFACE CO2 CONCENTRATION (PPMV)             (MIN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
         echo "C*XSAVE       SURFACE CO2 CONCENTRATION (PPMV)             (MAX ${year_rtdiag_start}-${year})
-NEWNAM     XL${iCO2}
+NEWNAM     CO2L
 C*XSAVE       SURFACE CO2 CONCENTRATION (PPMV)             (MIN ${year_rtdiag_start}-${year})
-NEWNAM     XL${iCO2}" >> ic.xsave_ann
+NEWNAM     CO2L" >> ic.xsave_ann
 
         fi # $iCO2
 
