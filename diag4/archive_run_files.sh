@@ -21,8 +21,8 @@ if (( with_dump_rs == 1 )); then
         export suffix_list=$canesm_dump_histRS0_suffix_list
         export prefix_list=${uxxx}
         export runid
-        start_arg=$(printf "%04d:%02d" $restart_year $restart_month)
-        stop_arg=$(printf "%04d:%02d" $restart_year $restart_month)
+        start_arg=$(printf "%04d:%02d" $job_restart_year $job_restart_month)
+        stop_arg=$(printf "%04d:%02d" $job_restart_year $job_restart_month)
         filelist_name=tmp_arch_rs0_filelist
         make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
@@ -30,7 +30,7 @@ if (( with_dump_rs == 1 )); then
         files2archive=$(get_file_entries $filelist_name)
 
         # archive
-        date_string=$(printf "%04d_m%02d" $restart_year $restart_month)
+        date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
         if [[ $canesm_dump_histRS_short_term == "on" ]]; then
