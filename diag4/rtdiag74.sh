@@ -231,8 +231,12 @@ bail(){
       gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
       gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
-        gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
-	gsvars="$gsvars ESD DDD WDLD WDDD WDSD ODS3 ODST"
+        gsvars="$gsvars ESVC ESVE WDL6 WDD6 WDS6  DD6 SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4 WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO  ESD  DDD WDLD WDDD WDSD ODS3 ODST"
+        if [ "$switch_new_lltrans" == ".true." ] ; then
+          gsvars="$gsvars EAIS ESHS ESTS EFFS EABS EFIS ESAS EAIB ESHB ESTB EFFB EABB EFIB ESAB EAIO ESHO ESTO EFFO EABO EFIO ESAO"
+        else
+           gsvars="$gsvars ESFS EAIS ESTS EFIS ESFB EAIB ESTB EFIB ESFO EAIO ESTO EFIO"
+        fi
       fi
       if [ "$rtd_ssvars" = "on" ] ; then
         ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
@@ -6438,9 +6442,14 @@ NEWNAM       ES" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann $rtdlistadd"
         fi
 
-# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE
+# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE (old sectors)
+#                                                                         or TSUE = EAIS+ESHS+ESTS+EFFS+EABS+EFIS+ESAS+ESVC+ESVE  (new sectors)
         x="TSUE"
-        xs="ESFS EAIS ESTS EFIS ESVC ESVE"
+	if [ "$switch_new_lltrans" == ".true." ] ; then
+          xs="EAIS ESHS ESTS EFFS EABS EFIS ESAS ESVC ESVE"
+        else 
+          xs="ESFS EAIS ESTS EFIS ESVC ESVE"
+	fi 
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6458,9 +6467,14 @@ NEWNAM       ES" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB
+# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB (old sectors)
+#                                                                             or TBCE = EAIB+ESHB+ESTB+EFFB+EABB+EFIB+ESAB (new sectors)
         x="TBCE"
-        xs="ESFB EAIB ESTB EFIB"
+	if [ "$switch_new_lltrans" == ".true." ] ; then
+          xs="EAIB ESHB ESTB EFFB EABB EFIB ESAB"
+        else 
+          xs="ESFB EAIB ESTB EFIB"
+	fi 
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6478,9 +6492,14 @@ NEWNAM     $x" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
+#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
+#                                                                              or TOCE = EAIO+ESHO+ESTO+EFFO+EABO+EFIO+ESAO (new sectors)
         x="TOCE"
-        xs="ESFO EAIO ESTO EFIO"
+	if [ "$switch_new_lltrans" == ".true." ] ; then
+          xs="EAIO ESHO ESTO EFFO EABO EFIO ESAO"
+        else 
+          xs="ESFO EAIO ESTO EFIO"
+	fi 
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
