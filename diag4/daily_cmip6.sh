@@ -319,7 +319,7 @@
 
 # ------------------------------------ 3D pressure level daily
 
-        vars="gpt gprh gpq gpu gpv gpw gpz"
+        vars="gpt gpq gpu gpv gpw gpz"
         echo -e "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70\n             50   30   20   10 -500 -100" > ic.sellev
 #       access all variables
         for v in $vars ; do
@@ -377,8 +377,18 @@
 
         rm -f ic.xsave.6h
         vars_all=""
-        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
-        echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
+        #vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi " # sui svi - sampled SU/SV - not available yet
+        vars="pmsl gpu gpv gpt gpq gpw gpz                        " # gppsi gpchi only available for spectral model
+        vars_tr="gpduc gpdua gpssa gpssc gpdms gpso2 gpso4 gpbco gpbcy gpoco gpocy gpco2" # tracers for spectra analysis
+
+        for v in $vars $vars_tr; do
+          case "$v" in
+              (gpduc|gpdua|gpssa|gpssc|gpdms|gpso2|gpso4|gpbco|gpbcy|gpoco|gpocy|gpco2)
+              echo "SELLEV        5  700  500  100   50   10" > ic.sellev.6h
+          ;;
+          *)
+              echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
+        esac
 
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
@@ -454,7 +464,8 @@
         save old ${flabel}6h
 
 # ------------------------------------ 1-h variables
-
+      save1h=off
+      if [ "$save1h" = "on" ] ; then
         rm -f ic.xsave.1h
         vars_all=""
         vars="pchf pshf plhf" # 1-h precipitation components
@@ -489,13 +500,13 @@
 #   ---------------------------------- save results.
 
         save old ${flabel}1h
-
+      fi
 # ------------------------------------ zonal mean pressure level daily
 # access beta for representative zonal avg
         access beta ${flabel}_gpbeta
 
         vars_all=""
-        vars="gpt gprh gpq gpu gpv gpw gpz"
+        vars="gpt gpq gpu gpv gpw gpz"
 
 #                                      access all variables
         for v in $vars ; do

@@ -33,6 +33,9 @@ is_on_path merge_diag_scripts   || { >&2 echo "merge_diag_scripts must be on you
 # Set downstream vars
 #~~~~~~~~~~~~~~~~~~~~~
 
+# year needed to compute the correct timestamps for diagnostics
+year_offset = $((job_start_year-1))
+
 # land mask file and used diag lat/lon vars
 resol=${canam_diag_lon}_${canam_diag_lat}
 mask=land_mask_${resol}
