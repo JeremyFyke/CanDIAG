@@ -381,16 +381,16 @@
         vars="pmsl gpu gpv gpt gpq gpw gpz                        " # gppsi gpchi only available for spectral model
         vars_tr="gpduc gpdua gpssa gpssc gpdms gpso2 gpso4 gpbco gpbcy gpoco gpocy gpco2" # tracers for spectra analysis
 
+        echo -e "SELLEV       10  925  850  700  600  500  250  200  100   50   10" > ic.sellev.6h
         for v in $vars $vars_tr; do
-          case "$v" in
-              (gpduc|gpdua|gpssa|gpssc|gpdms|gpso2|gpso4|gpbco|gpbcy|gpoco|gpocy|gpco2)
-              echo "SELLEV        5  700  500  100   50   10" > ic.sellev.6h
-          ;;
-          *)
-              echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
-        esac
+        #  case "$v" in
+        #      (gpduc|gpdua|gpssa|gpssc|gpdms|gpso2|gpso4|gpbco|gpbcy|gpoco|gpocy|gpco2)
+        #      echo "SELLEV        5  700  500  100   50   10" > ic.sellev.6h
+        #  ;;
+        #  *)
+        #      echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
+        #esac
 
-        for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
           elif [ "$v" = "gprh" ] ; then
