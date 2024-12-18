@@ -269,8 +269,11 @@
      PCP PCPC PCPN PWAT QFS SQ SU SV \
      CLD CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
      FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
-     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG RIVO \
+     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG \
      TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
+    if [[ "$agcm_river_routing" == ".true." ]]; then
+       gsvars="$gsvars RIVO"
+    fi
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 #   rename CLD to SCLD (for backward compatibility)
@@ -401,7 +404,7 @@
             FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN \
             HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
             PIVF PIVL QFVF QFVL ROFV QFN  PIN  ROFN ROVG PIG \
-            QFG  ROFO ROF  QFVG RIVO \
+            QFG  ROFO ROF  QFVG \
             TV   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
             WVF  WVL  SNO  WGF  WGL  WSNO ZPND GA   GFLX \
             HBL  ILMO PET  ROFB ROFS UE   WTAB \
@@ -415,6 +418,10 @@
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ -s RIVO ] ; then
+      statsav RIVO new_gp new_xp $stat2nd
+    fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
