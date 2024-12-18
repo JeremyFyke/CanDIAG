@@ -221,11 +221,18 @@ globavgf(){
       # The dust sources and sinks are: emissions(ESDA/ESDC), dry deposition (DDA/DDC), wet deposition from deep convection (WDDA/WDDC), wet deposition from shallow convection (WDSA/WDSC), and wet deposition from stratiform clouds (WDLA/WDLC).
       # Fine dust: esda, dda, wdda, wdsa, wdla
       # Coarse dust: esdc, ddc, wddc, wdsc, wdlc
+      # Total dust: esd, ddd, wddd, wdsd, wdld
       gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
       gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
-        gsvars="$gsvars ESFS EAIS ESTS EFIS ESVC ESVE  ESFB EAIB ESTB EFIB  ESFO EAIO ESTO EFIO  WDL6 WDD6 WDS6  DD6  SLO3 SLHP SDO3 SDHP SSO3 SSHP  DOX4  WDLB WDDB WDSB  DDB  WDLO WDDO WDSO  DDO"
-        gsvars="$gsvars ESD DDD WDLD WDDD WDSD ODS3 ODST"
+        # aerosol emissions (including both old and new sectors; will only use the ones that are defined). Don't include EBI{BOS} (old sector BIO*) because it's not needed in totals.
+        gsvars="$gsvars ESFS EAIS ESHS ESTS EFFS EABS EFIS ESAS" # BC
+        gsvars="$gsvars ESFB EAIB ESHB ESTB EFFB EABB EFIB ESAB" # OC
+        gsvars="$gsvars ESFO EAIO ESHO ESTO EFFO EABO EFIO ESAO" # SO2
+        # aerosol deposition terms
+        gsvars="$gsvars WDL6 WDD6 WDS6  DD6 WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
+        # more xtrachem vars
+        gsvars="$gsvars ESVC ESVE SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4 ESD  DDD WDLD WDDD WDSD ODS3 ODST"
       fi
       if [ "$rtd_ssvars" = "on" ] ; then
         ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
@@ -6530,10 +6537,15 @@ NEWNAM       ES" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann $rtdlistadd"
         fi
 
-# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE
+# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE (old sectors)
+#                                                                         or TSUE = EAIS+ESHS+ESTS+EFFS+EABS+EFIS+ESAS+ESVC+ESVE  (new sectors)
         x="TSUE"
-        xs="ESFS EAIS ESTS EFIS ESVC ESVE"
-        xs="ESFS EAIS ESTS ESVC ESVE"
+        # infer value of switch_new_lltrans based on existence of new-sector var EFFS
+        if [ -s gsEFFS01 ] ; then
+          xs="EAIS ESHS ESTS EFFS EABS EFIS ESAS ESVC ESVE" # new sectors
+        else 
+          xs="ESFS EAIS ESTS EFIS ESVC ESVE" # old sectors
+        fi
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6551,9 +6563,15 @@ NEWNAM       ES" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB
+# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB (old sectors)
+#                                                                             or TBCE = EAIB+ESHB+ESTB+EFFB+EABB+EFIB+ESAB (new sectors)
         x="TBCE"
-        xs="ESFB EAIB ESTB EFIB"
+	# infer value of switch_new_lltrans based on existence of new-sector var EFFB
+	if [ -s gsEFFB01 ] ; then
+          xs="EAIB ESHB ESTB EFFB EABB EFIB ESAB" # new sectors
+        else 
+          xs="ESFB EAIB ESTB EFIB" # old sectors
+	fi 
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6571,9 +6589,15 @@ NEWNAM     $x" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
+#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
+#                                                                              or TOCE = EAIO+ESHO+ESTO+EFFO+EABO+EFIO+ESAO (new sectors)
         x="TOCE"
-        xs="ESFO EAIO ESTO EFIO"
+	# infer value of switch_new_lltrans based on existence of new-sector var EFFO
+	if [ -s gsEFFO01 ] ; then
+          xs="EAIO ESHO ESTO EFFO EABO EFIO ESAO" # new sectors
+        else 
+          xs="ESFO EAIO ESTO EFIO" # old sectors
+	fi 
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
