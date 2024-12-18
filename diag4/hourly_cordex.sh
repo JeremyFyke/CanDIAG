@@ -21,7 +21,7 @@ echo "C*BINSML      6         1         1" > ic.bins6h
 
 ########################################################################################################
 ### list of 6-hourly accumulative variables to be selected from gs file
-varlist1="rofo rof smlt ufs vfs fn zn "
+varlist1="rofo rof smlt ufs vfs fn zn fssc fdlc fsgc flgc fsrc olrc"
 
 rm -f ic.xsave
 for var in $varlist1; do
@@ -66,7 +66,7 @@ if [[ -s npakgg/UBLI ]]; then
   varsbli="ubli vbli tbli qbli"  # instantaneous boundary layer variables
 fi
 
-varlist="ps pmsl st sq su sv srh pcp pcpc pcpn qfs swa cldt gt fss fdl fsg flg fso fsr olr hfl hfs pblh pwat clwt cict wgf wgl rofo rof ufs vfs tn $varsbli"
+varlist="ps pmsl st sq su sv srh pcp pcpc pcpn qfs swa cldt gt fss fsd fdl fsg flg fso fsr olr hfl hfs pblh pwat clwt cict wgf wgl rofo rof ufs vfs tn $varsbli"
 
 rm -f ic.xsave
 for var in $varlist; do
