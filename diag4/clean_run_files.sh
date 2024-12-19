@@ -11,7 +11,7 @@ if (( with_del_tiled_hist == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $mdeleteTILEDHIST_suffix_list; then 
         :
-    elif is_defined $mdeleteTILEDHIST_suffix_list_common && is_defined $mdeleteTILEDHIST_suffix_list_agcm && is_defined $mdeleteTILEDHIST_suffix_list_ocean; then
+    elif is_defined $mdeleteTILEDHIST_suffix_list_common || is_defined $mdeleteTILEDHIST_suffix_list_agcm || is_defined $mdeleteTILEDHIST_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export mdeleteTILEDHIST_suffix_list="${mdeleteTILEDHIST_suffix_list_common} ${mdeleteTILEDHIST_suffix_list_agcm} ${mdeleteTILEDHIST_suffix_list_ocean}"
     else
@@ -49,7 +49,7 @@ if (( with_delhist == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $mdeleteHIST_suffix_list; then 
         :
-    elif is_defined $mdeleteHIST_suffix_list_common && is_defined $mdeleteHIST_suffix_list_agcm && is_defined $mdeleteHIST_suffix_list_ocean; then
+    elif is_defined $mdeleteHIST_suffix_list_common || is_defined $mdeleteHIST_suffix_list_agcm || is_defined $mdeleteHIST_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export mdeleteHIST_suffix_list="${mdeleteHIST_suffix_list_common} ${mdeleteHIST_suffix_list_agcm} ${mdeleteHIST_suffix_list_ocean}"
     else
@@ -87,7 +87,7 @@ if (( with_delrs == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $mdeleteRS_suffix_list; then 
         :
-    elif is_defined $mdeleteRS_suffix_list_common && is_defined $mdeleteRS_suffix_list_agcm && is_defined $mdeleteRS_suffix_list_ocean; then
+    elif is_defined $mdeleteRS_suffix_list_common || is_defined $mdeleteRS_suffix_list_agcm || is_defined $mdeleteRS_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean}"
     else
@@ -123,7 +123,7 @@ if (( with_deldiag == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $mdeleteDIAG_suffix_list; then 
         :
-    elif is_defined $mdeleteDIAG_suffix_list_common && is_defined $mdeleteDIAG_suffix_list_agcm && is_defined $mdeleteDIAG_suffix_list_ocean; then
+    elif is_defined $mdeleteDIAG_suffix_list_common || is_defined $mdeleteDIAG_suffix_list_agcm || is_defined $mdeleteDIAG_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export mdeleteDIAG_suffix_list="${mdeleteDIAG_suffix_list_common} ${mdeleteDIAG_suffix_list_agcm} ${mdeleteDIAG_suffix_list_ocean}"
     else

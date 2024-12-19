@@ -19,7 +19,7 @@ if (( with_dump_rs == 1 )); then
         # We need to check for existence of lists and concat if necessary
         if is_defined $canesm_dump_histRS0_suffix_list; then 
             :
-        elif is_defined $canesm_dump_histRS0_suffix_list_common && is_defined $canesm_dump_histRS0_suffix_list_agcm && is_defined $canesm_dump_histRS0_suffix_list_ocean; then
+        elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean; then
             #concatenate lists from agcm, common, and ocean
             export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean}"
         else
@@ -67,7 +67,7 @@ if (( with_dump_rs == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_histRS_suffix_list; then 
         :
-    elif is_defined $canesm_dump_histRS_suffix_list_common && is_defined $canesm_dump_histRS_suffix_list_agcm && is_defined $canesm_dump_histRS_suffix_list_ocean; then
+    elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean}"
     else
@@ -116,7 +116,7 @@ if (( with_dump_hist == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_hist_suffix_list; then 
         :
-    elif is_defined $canesm_dump_hist_suffix_list_common && is_defined $canesm_dump_hist_suffix_list_agcm && is_defined $canesm_dump_hist_suffix_list_ocean; then
+    elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean}"
     else
@@ -190,7 +190,7 @@ if (( with_dump_diag == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_diag_suffix_list; then 
         :
-    elif is_defined $canesm_dump_diag_suffix_list_common && is_defined $canesm_dump_diag_suffix_list_agcm && is_defined $canesm_dump_diag_suffix_list_ocean; then
+    elif is_defined $canesm_dump_diag_suffix_list_common || is_defined $canesm_dump_diag_suffix_list_agcm || is_defined $canesm_dump_diag_suffix_list_ocean; then
         #concatenate lists from agcm, common, and ocean
         export canesm_dump_diag_suffix_list="${canesm_dump_diag_suffix_list_common} ${canesm_dump_diag_suffix_list_agcm} ${canesm_dump_diag_suffix_list_ocean}"
     else
