@@ -252,22 +252,26 @@ fi
 #~~~~~~~~~~~~~~
 # Config Files
 #~~~~~~~~~~~~~~
-if (( with_dump_config == 1 )) && [[ "$job_stop_date" == "$run_stop_date" ]]; then
-    # if we're tracking code version, update the config repo first
-    if (( CODE_CHECKS == 1 )); then
-        (( PRODUCTION == 1 )) &&  flgs="" || flgs="-d"
-        strict_check $flgs $runid archivecfgfiles_${job_start_date}_${job_stop_date}
-    fi
+if (( with_dump_config == 1 )) ; then
+    # we do this at the beginning and end of a run segment
+    if [[ "$job_start_date" == "$run_segment_start_date" ]] || [[ "$job_stop_date" == "$run_segment_stop_date" ]]; then
 
-    file_prefix=cfg
-    config_dir=${WRK_DIR}/config
-    date_string=$(printf "%04d%02d_%04d%02d" $run_start_year $run_start_month $run_stop_year $run_stop_month)
-    time_stamp=$(date -u +%Y%j%H%M)
-    archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_cfg_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
+        # if we're tracking code version, update the config repo first
+        if (( CODE_CHECKS == 1 )); then
+            (( PRODUCTION == 1 )) &&  flgs="" || flgs="-d"
+            strict_check $flgs $runid archivecfgfiles_${job_start_date}_${job_stop_date}
+        fi
+
+        file_prefix=cfg
+        config_dir=${WRK_DIR}/config
+        date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+        time_stamp=$(date -u +%Y%j%H%M)
+        archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
+        if [[ $canesm_dump_cfg_short_term == "on" ]]; then
+            archive_project="crd_short_term"
+        else
+            archive_project="crd_cccma"
+        fi
+        archive-files -n -a $archive_name -p $archive_project $config_dir
     fi
-    archive-files -n -a $archive_name -p $archive_project $config_dir
 fi
