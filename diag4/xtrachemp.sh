@@ -6,20 +6,52 @@
 #
 #  Output variables:
 #
-#  1) Anthropogenic emission fluxes
+#  1) Prescribed (anthro+burning) emission fluxes
+#
+#    ** both old and new sectors **
 #
 #  EAIS : Total sulphur aircraft emissions
-#  ESFS : Total sulphur surface emissions
+#  ESHS : Total sulphur shipping emissions
 #  ESTS : Total sulphur stack emissions
-#  EFIS : Total sulphur vegetation fire emissions
+#  EFIS : Total sulphur fire plume emissions
 #  EAIB : Total black carbon aircraft emissions
-#  ESFB : Total black carbon surface emissions
+#  ESHB : Total black carbon shipping emissions
 #  ESTB : Total black carbon stack emissions
-#  EFIB : Total black carbon vegetation fire emissions
+#  EFIB : Total black carbon fire plume emissions
 #  EAIO : Total organic carbon aircraft emissions
-#  ESFO : Total organic carbon surface emissions
+#  ESHO : Total organic carbon shipping emissions
 #  ESTO : Total organic carbon stack emissions
-#  EFIO : Total organic carbon vegetation fire emissions
+#  EFIO : Total organic carbon fire plume emissions
+#
+#    ** old emission sectors only **
+#
+#  ESFS : Total sulphur surface emissions (ant+burn)
+#  EBIS : Total sulphur surface biomass burning emissions 
+#  ESFB : Total black carbon surface emissions (ant+burn)
+#  EBIB : Total black carbon surface biomass burning emissions 
+#  ESFO : Total organic carbon surface emissions (ant+burn)
+#  EBIO : Total organic carbon surface biomass burning emissions 
+#
+#    ** new emission sectors only **
+#
+#  EFFS: Sulphur emissions from surface fossil fuels
+#  EABS: Sulphur emissions from surface anthro biomass burning
+#  ESAS: Sulphur emissions from surface natural biomass burning
+#
+#    ** note on prescribed emissions **
+#
+#  With the old emission sectors, PAM used the following emissions: 
+#     surface fossil fuel: ESFX-EBIX-ESHX
+#     above-surface fossil fuel: ESTX
+#     surface biomass burning: EBIX
+#     above-surface burning: EFIX
+#     surface shipping: ESHX
+#     aviation: EAIX 
+#  The total emissions of any species was equal to ESFX + ESTX + EAIX + EFIX, 
+#  which were the sectors used by the bulk scheme.
+#  With the new emission sectors there is no subtraction, 
+#  so the total emissions of any species = the sum of all sectors.
+#
 #
 #  2) Natural emission fluxes
 #
@@ -46,17 +78,44 @@ echo "SELECT          $r1 $r2 $r3         1    1      DOX4" | ccc select npakgg 
 #  ---------------------------------- select sulphur dioxide-related fields
 #
 echo "SELECT          $r1 $r2 $r3         1    1      WDD4 WDS4  DD4 DOXD
-SELECT     ESFS EAIS ESTS EFIS ESVC ESVE NOXD" | ccc select npakgg WDD4 WDS4 DD4 DOXD \
-                  ESFS EAIS ESTS EFIS \
+SELECT     ESVC ESVE NOXD" | ccc select npakgg WDD4 WDS4 DD4 DOXD \
                   ESVC ESVE NOXD
 #
-#  ---------------------------------- select black carbon-related fields
+#  ---------------------------------- select sulphur dioxide emissions
 #
-echo "SELECT          $r1 $r2 $r3         1    1      ESFB EAIB ESTB EFIB" | ccc select npakgg ESFB EAIB ESTB EFIB
+both_lltrans_vars="EAIS ESHS ESTS EFIS"
+new_lltrans_vars="EFFS EABS ESAS"
+old_lltrans_vars="ESFS EBIS"
+VARS1=$(fmtselname ${both_lltrans_vars})
+VARS2=$(fmtselname ${new_lltrans_vars})
+VARS3=$(fmtselname ${old_lltrans_vars})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${both_lltrans_vars}
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS2" | ccc select npakgg ${new_lltrans_vars} || true
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS3" | ccc select npakgg ${old_lltrans_vars} || true
 #
-#  ---------------------------------- select organic carbon-related fields
+#  ---------------------------------- select black carbon emissions
 #
-echo "SELECT          $r1 $r2 $r3         1    1      ESFO EAIO ESTO EFIO" | ccc select npakgg ESFO EAIO ESTO EFIO
+both_lltrans_vars="EAIB ESHB ESTB EFIB"
+new_lltrans_vars="EFFB EABB ESAB"
+old_lltrans_vars="ESFB EBIB"
+VARS1=$(fmtselname ${both_lltrans_vars})
+VARS2=$(fmtselname ${new_lltrans_vars})
+VARS3=$(fmtselname ${old_lltrans_vars})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${both_lltrans_vars}
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS2" | ccc select npakgg ${new_lltrans_vars} || true
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS3" | ccc select npakgg ${old_lltrans_vars} || true
+#
+#  ---------------------------------- select organic carbon emissions
+#
+both_lltrans_vars="EAIO ESHO ESTO EFIO"
+new_lltrans_vars="EFFO EABO ESAO"
+old_lltrans_vars="ESFO EBIO"
+VARS1=$(fmtselname ${both_lltrans_vars})
+VARS2=$(fmtselname ${new_lltrans_vars})
+VARS3=$(fmtselname ${old_lltrans_vars})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${both_lltrans_vars}
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS2" | ccc select npakgg ${new_lltrans_vars} || true
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS3" | ccc select npakgg ${old_lltrans_vars} || true
 #
 #  ---------------------------------- select DMS-related fields
 #
@@ -64,14 +123,21 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
 #
 #  ----------------------------------- compute and save statistics.
 #
-    statsav DOX4 \
+    vars1="DOX4 \
             WDD4 WDS4 DD4 DOXD \
-            ESFS EAIS ESTS EFIS \
             ESVC ESVE NOXD \
-            ESFB EAIB ESTB EFIB \
-            ESFO EAIO ESTO EFIO \
             EDSL EDSO \
-            new_gp new_xp $stat2nd
+            EAIS ESTS EFIS ESHS \
+            EAIB ESTB EFIB ESHB \
+            EAIO ESTO EFIO ESHO"
+
+     if [ -s EABS ] ; then
+       vars2="EFFS EABS ESAS EFFB EABB ESAB EFFO EABO EFIO"
+     else
+       vars2="ESFS EBIS ESFB EBIB ESFO EBIO"
+     fi
+     vars="$vars1 $vars2"
+     statsav $vars new_gp new_xp $stat2nd
 #
 #  ----------------------------------- save results.
 #

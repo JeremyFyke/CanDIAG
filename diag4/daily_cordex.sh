@@ -161,21 +161,25 @@
         vars1="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
         vars1="${vars1} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
         vars1="${vars1} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
-        vars1="${vars1} rofo smlt oufs ovfs zn prhx"           ### extra cordex variabls
-        vars1="${vars1} t0lk tslk luin lzic lflx "             ### lake nudging variabls
-        vars1="${vars1} fare qfst fsgt flgt "                  ### variables on tiles
 
         vars2="cldl clln rell ctln pwat w055"
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
         vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
 
-        vars="${vars1} ${vars2}"
+        # Extra cordex variables, including lake nudging variables and variables on tile
+        vars3="rofo smlt oufs ovfs zn prhx"
+        vars3="${vars3} t0lk tslk luin lzic lflx "
+        vars3="${vars3} fare qfst fsgt flgt "
+
+        vars="${vars1} ${vars2} ${vars3}"
 
         VARS1=`fmtselname $vars1`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS1" | ccc select npakgg $vars1 || true
         VARS2=`fmtselname $vars2`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS2" | ccc select npakgg $vars2 || true
+        VARS3=`fmtselname $vars3`
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS3" | ccc select npakgg $vars3 || true
 #                                      relabel time step
         ln -sfn pcp prhx 
         for v in $vars ; do

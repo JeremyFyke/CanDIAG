@@ -319,7 +319,7 @@ echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gspmslph gstemp gslnsp gsp
          else
 echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsphis pmsl
          fi
-         rm gsphi gstemp gsphis
+         #rm gsphi gstemp gsphis
                                        # calculate u and v on pressure grid.
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME    U    V" | ccc select npakgg gsu gsv
          if [[ $gempsav == on ]] ; then

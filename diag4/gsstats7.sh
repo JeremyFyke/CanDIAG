@@ -274,9 +274,7 @@
     gsvars="UFS OUFS VFS OVFS BWG \
      PCP PCPC PCPN PWAT QFS SQ SU SV \
      CLD CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
-     FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
-     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG \
-     TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
+     FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 #   rename CLD to SCLD (for backward compatibility)
@@ -285,10 +283,20 @@
     mv RH RHC
 
 #   select another set of variables (do not exceed 86 vars!)
+    gsvars="FSGG FLGG HFSG HFLG HMFG HFCG PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG \
+     QFG ROFO ROF QFVG TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
+#   select another set of variables (do not exceed 86 vars!)
     gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
-     BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
-     FSAM FLAM FSAN FLAN PWM FSDC OFSG HSEA \
+     BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
+#   select another set of variables (do not exceed 86 vars!)
+    gsvars="FSAM FLAM FSAN FLAN PWM FSDC OFSG HSEA \
      WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
@@ -423,7 +431,7 @@
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
-            FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
+            FSAM FLAM FSAN FLAN PWM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
