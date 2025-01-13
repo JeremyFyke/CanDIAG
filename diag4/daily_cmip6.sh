@@ -474,7 +474,7 @@
         for n in {01..33}; do
           var="3H$n"
           echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
-          if [[ -e $var ]]; then
+          if [[ -s $var ]]; then
              ### rename variable
              V=$(printf "%4s" ${v3h[$((10#$n))]})
              echo "C*NEWNAM   $V" | ccc newnam $var $var.3t
@@ -483,8 +483,7 @@
              tstep $var.3t $var.3h input=ic.tstep_accmodel_1h
 
              ### accumulate xsave input card
-             echo "C*XSAVE       ${V}
-                  " >> ic.xsave.3h
+             echo -e "C*XSAVE       ${V}\n" >> ic.xsave.3h
              vars_all="$vars_all $var.3h"
           fi
         done
