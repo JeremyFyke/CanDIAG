@@ -488,6 +488,24 @@
           fi
         done
 
+        acculist="SWI SRHI PCPI PCNI PCCI QFSI QFNI QFVI UFII VFII HFLI"
+        acculist="$acculist HFSI FDLL FLGI FSSI FSIG FSCI FGCI FLCI FSOI FSRI OLRI"
+        acculist="$acculist OLCI FRCI PWTI CLDL CLWI CICI BLTI PSMI CDCI CSCI GTL"
+        acculist="$acculist TCDI BCDI STL STDL SUL SVL"
+
+        for var in $acculist; do
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
+          if [[ -s $var ]]; then
+             ### relabel time step
+             tstep $var $var.3h input=ic.tstep_accmodel_1h
+
+             ### accumulate xsave input card
+             V=$(printf "%4s" ${var})
+             echo -e "C*XSAVE       ${V}\n" >> ic.xsave.3h
+             vars_all="$vars_all $var.3h"
+          fi
+        done
+
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         rm -f old
         while [ -n "$vars0" ] ; do
