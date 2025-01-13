@@ -32,7 +32,7 @@
       ###  compute and save standard statistics for all variables
       rm -f old_tp new_tp dummy
       rcm="on"  # to avoid calculating zonal averages
-      statsav $instlist $acculist old_tp dummy "off"
+      statsav $acculist old_tp dummy "off"
       rcm="off" # set rcm back to off
      
       ### save the first time step for instantaneous variables (needed for budget calculations)
@@ -44,7 +44,7 @@
         rcopy $var $var.1 input=ic.rcopy
         ### accumulate variables and input cards for xsave
         varstep1="$varstep1 $var.1"
-        echo -e "C*XSAVE       $var first time step\n"  >> ic.xsave
+        echo -e "C*XSAVE       $var\n"  >> ic.xsave
       done
      
       xsave old_tp $varstep1 new_tp input=ic.xsave
