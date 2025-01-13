@@ -463,6 +463,49 @@
 
         save old ${flabel}6h
 
+# ------------------------------------ 3-h variables
+     ### canam_gem now has all history files saved in the gs directory
+     if [[ $splitfiles == off ]]; then
+        ### first variable in the array has index 0, will not be used in the loop
+        v3h=(V3H CLDT HFL HFS ROF WGL WGF PCP PCPC PCPL PCPS PCPN FDL FDLC FLG FSS FSSC FSD FSG FSGC SQ ST SU SV OLR FSR OLRC FSRC FSO PWAT CLWT CICT PMSL STDA)
+        rm -f ic.xsave.3h
+        vars_all=""
+
+        for n in {01..33}; do
+          var="3H$n"
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
+          if [[ -e $var ]]; then
+             ### rename variable
+             V=$(printf "%4s" ${v3h[$((10#$n))]})
+             echo "C*NEWNAM   $V" | ccc newnam $var $var.3t
+
+             ### relabel time step
+             tstep $var.3t $var.3h input=ic.tstep_accmodel_1h
+
+             ### accumulate xsave input card
+             echo "C*XSAVE       ${V}
+                  " >> ic.xsave.3h
+             vars_all="$vars_all $var.3h"
+          fi
+        done
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm -f old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave.3h > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave.3h > ic.xsave1 ; mv ic.xsave1 ic.xsave.3h
+        done
+
+        ### save results.
+        save old ${flabel}3h
+     fi
+
 # ------------------------------------ 1-h variables
       save1h=off
       if [ "$save1h" = "on" ] ; then
