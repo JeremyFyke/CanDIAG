@@ -3,7 +3,6 @@
 #   ---------------------------------- compute statistics on all fields
 #                                      in tm file
 
-#  ---------------------------------- access tm files
     ### canam_gem now has all history files saved in the gs directory
     if [[ $splitfiles == off ]]; then
       . ggfiles.cdk
@@ -52,6 +51,7 @@
       save new_tp ${flabel}tp
 
     else
+#  ---------------------------------- access tm files
       splitfiles_tm="on"
       spltdir=${splitdir:-"$CANDIAG_TMPDIR/tmp_${flabel}_${username}_npaktm"}
       wrkdir=`pwd`
