@@ -51,6 +51,7 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+  if (( with_nemo_compress==1 )); then pycmor_opts="${pycmor_opts} --deflate-level 2" ; fi
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
