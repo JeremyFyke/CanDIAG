@@ -87,6 +87,10 @@ if [ "$with_ctem_fire" == ".true." ] ; then
   echo "SELECT          $r1 $r2 $r3         1    1      EMBC EMOC EMS2" | ccc select npakgg EMBC EMOC EMS2
   # later maybe add DOMB NUMF (if not on classic side)
 fi
+
+#if [ "$with_cffeps_plume" == ".true." ] ; then
+#  echo "SELECT          $r1 $r2 $r3         1    1      NMFI FIE" | ccc select npakgg NMFI FIE
+#fi
 #
 #  Compute and save statistics.
 #
@@ -112,6 +116,17 @@ fi
        vars2="ESFS EBIS ESFB EBIB ESFO EBIO"
     fi
     vars="$vars1 $vars2"
+
+    if [ "$with_ctem_fire" == ".true." ] ; then 
+      vars3="EMBC EMOC EMS2"
+      vars="$vars $vars3"
+    fi
+    
+  #   if [ "$with_cffeps_plume" == ".true." ] ; then 
+  #    vars4="NMFI FIE"
+  #    vars="$vars $vars4"
+  #  fi   
+    
     statsav $vars new_gp new_xp $stat2nd
 #
 #  Save results.
