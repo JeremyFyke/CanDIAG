@@ -346,7 +346,7 @@ bail(){
     if [ "$CarbL" = "on" ] ; then
 #                                      Land carbon variables
       # CTEM output is in tm file  # [CW]: add DOMB (dry organic matter burned) later
-      tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI NMFI"
+      tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI NMFI FIE"
     fi
 
     if [ -z "$gsvars" -a -z "$ssvars" -a -z "$sstrac" -a -z "$tmvars" ] ; then
@@ -7504,6 +7504,22 @@ NEWNAM     CW2D" >> ic.xsave_ann
 NEWNAM     NMFI" >> ic.xsave_ann
         fi
 
+# ------------------------------------ annual global FIEN
+
+        x="FIE"
+        if [ -s tm${x}01 ] ; then
+#                                      find annual mean and global average
+        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
+        mlt tavg${x} dland_frac ltavg${x}
+        globavg ltavg${x} _ gtavg
+#                                      fire energy for plume height
+        echo "C*XLIN    1" | ccc xlin gtavg gttm$x
+
+        rtdlist_ann="$rtdlist_ann gttm$x"
+        echo "C*XFIND       NUMBER OF FIRES PER GRID CELL      (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
+        echo "C*XSAVE       NUMBER OF FIRES PER GRID CELL      (ANN ${year_rtdiag_start}-${year})
+NEWNAM     FIE" >> ic.xsave_ann
+        fi
 
 # ------------------------------------ annual global CLAI
 
