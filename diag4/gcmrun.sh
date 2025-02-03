@@ -41,11 +41,17 @@ cd $tmp_workspace
 # GEM SETUP
 #~~~~~~~~~~~
 if (( USE_ATM == 1 )); then
+  if (( agcm_init == 1 )) && [[ $job_start_date == $run_start_date ]]; then
+     phys_from_rest=.true.
+  else
+     phys_from_rest=.false.
+  fi
   source ${CANESM_SRC_ROOT}/CanAM/scripts/agcm_prelude
   update_gem_counters start_date=$chunk_start_date \
                     stop_date=$chunk_stop_date \
                     namelist_file=$gem_config_dir/model_settings.nml \
                     output_settings_file=$gem_config_dir/output_settings \
+                    phys_from_rest_switch=$phys_from_rest \
                     prefinal_output_step_offset=$((issp / 3600))
 fi
 
