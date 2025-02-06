@@ -35,6 +35,7 @@
 
 #
 #  ---- number of timesteps in one day used for selection of once daily output
+    dy1="000000000"; dy2="999999999"
     dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 #
 # ---- access history files and pre-computed fields of variables on
@@ -64,75 +65,75 @@
 #
 # ---- select daily fields on requested pressure levels
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   10   10 NAME    U" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   10   10 NAME    U" |
        ccc select u u_10
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   50   50 NAME    U" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   50   50 NAME    U" |
        ccc select u u_50
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  100  100 NAME    U" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  100  100 NAME    U" |
        ccc select u u_100
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  500  500 NAME    U" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  500  500 NAME    U" |
        ccc select u u_500
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS 1000 1000 NAME    U" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS 1000 1000 NAME    U" |
        ccc select u u_1000
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   10   10 NAME    V" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   10   10 NAME    V" |
        ccc select v v_10
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   50   50 NAME    V" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   50   50 NAME    V" |
        ccc select v v_50
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  100  100 NAME    V" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  100  100 NAME    V" |
        ccc select v v_100
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  500  500 NAME    V" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  500  500 NAME    V" |
       ccc select v v_500
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS 1000 1000 NAME    V" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS 1000 1000 NAME    V" |
        ccc select v v_1000
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   50   50 NAME   WE" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   50   50 NAME   WE" |
        ccc select w w_50
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   10   10 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   10   10 NAME TEMP" |
        ccc select t t_10
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   30   30 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   30   30 NAME TEMP" |
        ccc select t t_30
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   50   50 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   50   50 NAME TEMP" |
        ccc select t t_50
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   70   70 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   70   70 NAME TEMP" |
        ccc select t t_70
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  100  100 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  100  100 NAME TEMP" |
        ccc select t t_100
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  500  500 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  500  500 NAME TEMP" |
        ccc select t t_500
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS 1000 1000 NAME TEMP" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS 1000 1000 NAME TEMP" |
        ccc select t t_1000
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   10   10 NAME  PHI" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   10   10 NAME  PHI" |
        ccc select z z_10
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS   50   50 NAME  PHI" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS   50   50 NAME  PHI" |
        ccc select z z_50
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  100  100 NAME  PHI" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  100  100 NAME  PHI" |
        ccc select z z_100
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  500  500 NAME  PHI" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  500  500 NAME  PHI" |
        ccc select z z_500
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS 1000 1000 NAME  PHI" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS 1000 1000 NAME  PHI" |
        ccc select z z_1000
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  840  840 NAME   PV" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  840  840 NAME   PV" |
        ccc select pv pv_840k
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS  480  480 NAME   PV" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS  480  480 NAME   PV" |
        ccc select pv pv_480k
 #
     access gslnsp ${flabel}_gslnsp na
     if [ ! -s gslnsp ] ; then
       if [ "$datatype" = "gridsig" ] ; then
-        echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS    1    1 NAME LNSP" |
+        echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS    1    1 NAME LNSP" |
            ccc select npakgg gslnsp
       else
-        echo "SELECT    STEPS 000000000 999999999 $dyfrq LEVS    1    1 NAME LNSP" |
+        echo "SELECT    STEPS $dy1 $dy2 $dyfrq LEVS    1    1 NAME LNSP" |
            ccc select npaksp sslnsp
         echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg sslnsp gslnsp
         rm sslnsp
       fi
     else
-      echo "SELECT    STEPS 000000000 999999999 $dyfrq LEVS    1    1 NAME LNSP" |
+      echo "SELECT    STEPS $dy1 $dy2 $dyfrq LEVS    1    1 NAME LNSP" |
          ccc select gslnsp work1
       mv work1 gslnsp
     fi
@@ -140,11 +141,11 @@
 # -- surface pressure to Pa
     expone gslnsp sfpr
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS    1    1 NAME   ST   GT" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS    1    1 NAME   ST   GT" |
        ccc select npakgg ta_srf tg_srf
     echo "SELECT.   STEPS $r1 $r2 $r3 LEVS    1    1 NAME STMX STMN" |
        ccc select npakgg stmx stmn
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS    1    1 NAME  SNO SICN" |
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS    1    1 NAME  SNO SICN" |
        ccc select npakgg sno sicn
 #
 # ---- save instantaneous fields
@@ -227,20 +228,20 @@ NEWNAM." | ccc xsave oldip u_10 u_50 u_100 u_500 u_1000 v_10 v_50 v_100 v_500 v_
 #
 # ---- calculated daily instantaneous cross sections
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME    U" | ccc select u u_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME    U" | ccc select u u_dly
     zonavg u_dly u_dzav
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME TEMP" | ccc select t t_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME TEMP" | ccc select t t_dly
     zonavg t_dly t_dzav
 #
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME  PHI" | ccc select z z_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME  PHI" | ccc select z z_dly
     zonavg z_dly z_dzav
 
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME VRES" | ccc select vres vres_dly
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME WRES" | ccc select wres wres_dly
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME EPFY" | ccc select epfy epfy_dly
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME EPFZ" | ccc select epfz epfz_dly
-    echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME EPFD" | ccc select epfd epfd_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME VRES" | ccc select vres vres_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME WRES" | ccc select wres wres_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME EPFY" | ccc select epfy epfy_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME EPFZ" | ccc select epfz epfz_dly
+    echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME EPFD" | ccc select epfd epfd_dly
 #
 # ---- save cross sections
 #
