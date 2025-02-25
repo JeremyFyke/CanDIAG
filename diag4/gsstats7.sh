@@ -297,11 +297,13 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
-    if [ "$with_lightning" == ".true." ] ; then 
-      gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX"
-      GSVARS=`fmtselname $gsvars`
-      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-    fi
+    gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
+    gsvars="ELNI"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
 #   select another set of variables (does not exist in CanAM-GEM)
     gsvars="QHM QFM QTM"
@@ -422,14 +424,13 @@
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
-    if [ "$with_lightning" == ".true." ] ; then 
-      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW ELNI CAPX new_gp new_xp $stat2nd
+    if [ -s ELIT ] ; then
+      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX new_gp new_xp $stat2nd
     fi
 
- # removed since I want these daily
-  #  if [ "$with_cffeps_plume" == ".true." ] ; then 
-  #    statsav PLH FIE new_gp new_xp $stat2nd
-  #  fi
+    if [ -s ELNI ] ; then
+      statsav ELNI new_gp new_xp $stat2nd
+    fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd

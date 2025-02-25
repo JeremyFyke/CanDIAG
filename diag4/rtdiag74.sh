@@ -243,13 +243,10 @@ bail(){
         ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
       fi
       if [ "$rtd_sstrac" = "on" ] ; then
-	# add advective tracers
+      # add advective tracers
         sstrac="$sstrac BCO BCY OCO OCY SSA SSC DUA DUC DMS SO2 SO4 CO2"
       fi
-    #  if [ "$with_cffeps_plume" = "on" ] ; then
- #       # fire plume height
- #       gsvars="$gsvars PLH"
- #     fi
+
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
       release gs${mon1}
       access  gs${mon1} ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
@@ -345,7 +342,7 @@ bail(){
 
     if [ "$CarbL" = "on" ] ; then
 #                                      Land carbon variables
-      # CTEM output is in tm file  # [CW]: add DOMB (dry organic matter burned) later
+      # CTEM output is in tm file
       tmvars="$tmvars CVEG CDEB CHUM CFNP CFNE CFRV CFGP CFNB CFLV CFLD CFLH CFRH CFHT CFLF CFRD CFFD CFFV CBRN WFRA CH4H CH4N CW1D CW2D CLAI"
     fi
 
@@ -7471,22 +7468,6 @@ NEWNAM     CW1D" >> ic.xsave_ann
         echo "C*XSAVE       NPP WETLND EMIS DYN WETLAND AREA (TG CH4/Y)  (ANN ${year_rtdiag_start}-${year})
 NEWNAM     CW2D" >> ic.xsave_ann
         fi
-
-## ------------------------------------ annual global DOMB
-#
-#        x="DOMB"
-##                                      find annual mean and global average
-#        timavg tm${x}01 tavg${x} _ _ tm${x}02 tm${x}03 tm${x}04 tm${x}05 tm${x}06 tm${x}07 tm${x}08 tm${x}09 tm${x}10 tm${x}11 tm${x}12
-#        mlt tavg${x} dland_frac ltavg${x}
-#        globavg ltavg${x} _ gtavg
-##                                      dry organic matter burned
-#        echo "C*XLIN    1" | ccc xlin gtavg gttm$x
-#
-#        rtdlist_ann="$rtdlist_ann gttm$x"
-#        echo "C*XFIND       DRY ORGANIC MATTER CONSUMED BY FIRE (kg/m2)     (ANN ${year_rtdiag_start}-${yearm1})" >> ic.xfind_ann
-#        echo "C*XSAVE       DRY ORGANIC MATTER CONSUMED BY FIRE (kg/m2)     (ANN ${year_rtdiag_start}-${year})
-#NEWNAM     DOMB" >> ic.xsave_ann
-
 
 # ------------------------------------ annual global CLAI
 
