@@ -162,7 +162,7 @@
 
         vars2="cldl clln rell ctln pwat w055"
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
-        vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
+        #vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
 
         vars="${vars1} ${vars2}"
