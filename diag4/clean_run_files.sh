@@ -2,27 +2,21 @@
 # Clean up script to get rid of necessary files from the post processing machines
 #
 #   This script relies on multiple functions in CanESM_shell_functions.sh, and a few other
-#       tools within CCCma_tools (i.e. make_file_name_list/data_file_lists)
-is_defined $runid                   || { >&2 echo "runid must be defined!"; exit 1; }
-is_defined $RUNPATH                 || { >&2 echo "RUNPATH must be defined!"; exit 1; }
-is_defined $job_start_year          || { >&2 echo "job_start_year must be defined!"; exit 1; }
-is_defined $job_start_month         || { >&2 echo "job_start_month must be defined!"; exit 1; }
-is_defined $job_stop_year           || { >&2 echo "job_stop_year must be defined!"; exit 1; }
-is_defined $job_stop_month          || { >&2 echo "job_stop_month must be defined!"; exit 1; }
-is_defined $with_delhistFE          || { >&2 echo "with_delhistFE must be defined!"; exit 1; }
-is_defined $with_delrsFE            || { >&2 echo "with_delrsFE must be defined!"; exit 1; }
-is_defined $with_deldiag            || { >&2 echo "with_deldiag must be defined!"; exit 1; }
-is_defined $with_del_tser           || { >&2 echo "with_del_tser must be defined!"; exit 1; }
-is_defined $with_del_nc             || { >&2 echo "with_del_nc must be defined!"; exit 1; }
-
-# TEMPORARY REMOVAL OF THIS CHECK FOR GEM SUITE
-#is_on_path make_file_name_list      || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
-#is_on_path data_file_lists          || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
+#       tools within CCCma_tools (i.e. make_file_name_list/data_file_list)
 
 #~~~~~~~~~~~~~~~
 # tiled files
 #~~~~~~~~~~~~~~~
 if (( with_del_tiled_hist == 1 )); then
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteTILEDHIST_suffix_list; then 
+        :
+    elif is_defined $mdeleteTILEDHIST_suffix_list_common || is_defined $mdeleteTILEDHIST_suffix_list_agcm || is_defined $mdeleteTILEDHIST_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteTILEDHIST_suffix_list="${mdeleteTILEDHIST_suffix_list_common} ${mdeleteTILEDHIST_suffix_list_agcm} ${mdeleteTILEDHIST_suffix_list_ocean}"
+    else
+        bail "mdeleteTILEDHIST_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
 
     lsuffix_list=$(echo "$mdeleteTILEDHIST_suffix_list" | tr '[:upper:]' '[:lower:]')
 
@@ -52,10 +46,18 @@ fi
 # history files
 #~~~~~~~~~~~~~~~
 if (( with_delhistFE == 1 )); then
-    is_defined $mdeleteHIST_suffix_list || { >&2 echo "mdeleteHIST_suffix_list must be defined!"; exit 1; }
-    is_defined $uxxx                    || { >&2 echo "uxxx must be defined!"; exit 1; }
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteHIST_suffix_list; then 
+        :
+    elif is_defined $mdeleteHIST_suffix_list_common || is_defined $mdeleteHIST_suffix_list_agcm || is_defined $mdeleteHIST_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteHIST_suffix_list="${mdeleteHIST_suffix_list_common} ${mdeleteHIST_suffix_list_agcm} ${mdeleteHIST_suffix_list_ocean}"
+    else
+        bail "mdeleteHIST_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
 
     # build list of files to delete
+
     # -- determine inputs to make_file_name_list
     export suffix_list=${mdeleteHIST_suffix_list}
     export prefix_list=${uxxx}
@@ -82,8 +84,15 @@ fi
 # restart files
 #~~~~~~~~~~~~~~~
 if (( with_delrsFE == 1 )); then
-    is_defined $mdeleteRS_suffix_list   || { >&2 echo "mdeleteRS_suffix_list must be defined!"; exit 1; }
-    is_defined $uxxx                    || { >&2 echo "uxxx must be defined!"; exit 1; }
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteRS_suffix_list; then 
+        :
+    elif is_defined $mdeleteRS_suffix_list_common || is_defined $mdeleteRS_suffix_list_agcm || is_defined $mdeleteRS_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean}"
+    else
+        bail "mdeleteRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
 
     # build list of files to delete
     export suffix_list=${mdeleteRS_suffix_list}
@@ -111,8 +120,15 @@ fi
 # diagnostic files
 #~~~~~~~~~~~~~~~~~~
 if (( with_deldiag == 1 )); then
-    is_defined $mdeleteDIAG_suffix_list || { >&2 echo "mdeleteDIAG_suffix_list must be defined!"; exit 1; }
-    is_defined $mdeleteDIAG_prefix_list || { >&2 echo "mdeleteDIAG_prefix_list must be defined!"; exit 1; }
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteDIAG_suffix_list; then 
+        :
+    elif is_defined $mdeleteDIAG_suffix_list_common || is_defined $mdeleteDIAG_suffix_list_agcm || is_defined $mdeleteDIAG_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteDIAG_suffix_list="${mdeleteDIAG_suffix_list_common} ${mdeleteDIAG_suffix_list_agcm} ${mdeleteDIAG_suffix_list_ocean}"
+    else
+        bail "mdeleteDIAG_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
 
     # build list of files to delete
     export suffix_list=${mdeleteDIAG_suffix_list}
