@@ -167,6 +167,8 @@
 
         vars3="plhe plm"
 
+        vars="${vars1} ${vars2} ${vars3}"
+
         VARS1=`fmtselname $vars1`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS1" | ccc select npakgg $vars1 || true
         VARS2=`fmtselname $vars2`
