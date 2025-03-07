@@ -17,8 +17,6 @@
 #                           Default is 3, i.e., the current year plus previous two years.
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
-
-
 # ----------------------------------------------------------------------
 # Change into directory of RAM disk in order to avoid i/o with 
 # the filing system and run the runtime diagnostics in RAM
@@ -246,7 +244,7 @@ bail(){
         ssvars="$ssvars TEMP ES TMPN ESN TMPR ESR"
       fi
       if [ "$rtd_sstrac" = "on" ] ; then
-	# add advective tracers
+      # add advective tracers
         sstrac="$sstrac BCO BCY OCO OCY SSA SSC DUA DUC DMS SO2 SO4 CO2"
       fi
 
