@@ -34,7 +34,7 @@ fi
 tmp_rundir=$(pwd)/..    # above the "work" directory created by maestro
 local_bin_dir=${tmp_rundir}/bin
 tmp_workspace=${tmp_rundir}/work
-mkdir $local_bin_dir
+mkdir -p $local_bin_dir
 cd $tmp_workspace
 
 #~~~~~~~~~~~
