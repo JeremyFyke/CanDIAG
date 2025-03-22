@@ -9,7 +9,7 @@
 
       varinst="CVEG CDEB CHUM CLAI CVGL CVGS CVGR WFRA CURF BRFR C3CR C4CR \
                CRPF C3GR C4GR GRSF BDTF BETF NDTF NETF TREE VEGF C3PF C4PF \
-               CLND CPRD NNH4 NNO3 NVEG NDEB NHUM NVLE NVRO NVST MALD"
+               CLND CPRD NH4M NO3M NVEG NDEB NHUM NVLE NVRO NVST MALD"
       GSVARS=`fmtselname $varinst`
       echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $varinst || true
      
