@@ -19,7 +19,7 @@ chunk_stop_day=$job_stop_day
 # set some downstream date containing vars
 model=$( printf "${uxxx}_${runid}_%04d_m%02d_" $chunk_start_year $chunk_start_month )
 model_rs=$( printf "${uxxx}_${runid}_%04d_m%02d_" $chunk_stop_year $chunk_stop_month ) # used to define the restarts we will PRODUCE
-input_rs_date_string=$( printf "%04d_m%02d" $restart_year $restart_month )        # used to define the restarts we NEED
+input_rs_date_string=$( printf "%04d_m%02d" $job_restart_year $job_restart_month )        # used to define the restarts we NEED
 current_year=$job_start_year                                                      # TODO: replace this in nemo_prelude to avoid this duplication
 
 if (( CODE_CHECKS == 1 )); then
