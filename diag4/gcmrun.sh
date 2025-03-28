@@ -51,8 +51,7 @@ if (( USE_ATM == 1 )); then
                     stop_date=$chunk_stop_date \
                     namelist_file=$gem_config_dir/model_settings.nml \
                     output_settings_file=$gem_config_dir/output_settings \
-                    phys_from_rest_switch=$phys_from_rest \
-                    prefinal_output_step_offset=$((issp / 3600))
+                    phys_from_rest_switch=$phys_from_rest
 fi
 
 #~~~~~~~~~~~

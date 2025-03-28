@@ -55,7 +55,7 @@ C         UTENDWTEM (TENDENCY OF EASTWARD WIND DUE TO TEM UPWARD WIND ADVECTION)
 C----------------------------------------------------------------------------
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (MAXLAT=130, MAXLEV=100)
+      PARAMETER (MAXLAT=721, MAXLEV=100)
 C
       LOGICAL OK, OK1, OK2, OK3, OK4, OK5, OK6, OK7
       REAL*8 SINY(MAXLAT),COSY(MAXLAT),RAD(MAXLAT)

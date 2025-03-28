@@ -431,7 +431,7 @@
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
-            FSAM FLAM FSAN FLAN PWM  FSDC \
+            FSAM FLAM FSAN FLAN PWM FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
 

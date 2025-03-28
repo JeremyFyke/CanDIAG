@@ -18,7 +18,7 @@ C         MPSI - MASS STREAMFUNCTION (KG/M/S)
 C----------------------------------------------------------------------------
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-      PARAMETER (MAXLAT=100, MAXLEV=100)
+      PARAMETER (MAXLAT=721, MAXLEV=100)
 C
       LOGICAL OK
       REAL*8 SINY(MAXLAT),COSY(MAXLAT),RAD(MAXLAT)
