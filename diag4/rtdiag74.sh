@@ -18,14 +18,12 @@
 #                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
-source $CANESM_SRC_ROOT/CCCma_tools/tools/CanESM_shell_functions.sh
-
 # ----------------------------------------------------------------------
-# Change into directory of RAM disk in order to avaoid i/o with 
-# the filing system and run the runtimdiagnostics in RAM
-if [ ! -z ${CCC_TMPFSDIR} ] ; then
-   cd ${CCC_TMPFSDIR}
-fi
+# Change into directory of RAM disk in order to avoid i/o with 
+# the filing system and run the runtime diagnostics in RAM
+#if [ -n "${CCC_TMPFSDIR}" ] ; then
+#   cd ${CCC_TMPFSDIR}
+#fi
 
 #                                      runtime diagnostic deck version
     version="74"
@@ -185,6 +183,8 @@ globavgf(){
     fi
     echo isbeg=$isbeg istile=$istile nvbeg=$nvbeg nfbeg=$nfbeg
 
+    # Retrieve the value of ntrac (along with other tracers info) to be used below
+    # to create a list of tracer variable names (itNN)
     echo "C*SELECT   STEP         0         0    1         0    0 NAME TRIN" |\
      ccc select gs$mon1 trinfo ||\
      bail "Unable to extract TRIN record from ${uxxx}_${runid}_${yr1}_m${mon1}_gs"
@@ -192,7 +192,8 @@ globavgf(){
     bin2txt trinfo trinfo.txt >/dev/null
     [ ! -s trinfo.txt ] && bail "trinfo.txt is missing or empty"
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
-    source ./trinfo.txt
+    source trinfo.txt
+    echo ntrac=$ntrac
 
     # assign tiles manually (for now)
     ilnd=1 # land
