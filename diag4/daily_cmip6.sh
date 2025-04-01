@@ -162,7 +162,7 @@
 
         vars2="cldl clln rell ctln pwat w055"
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
-        vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
+        #vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
 
         vars3="plhe plm"
@@ -323,7 +323,7 @@
 
 # ------------------------------------ 3D pressure level daily
 
-        vars="gpt gprh gpq gpu gpv gpw gpz"
+        vars="gpt gpq gpu gpv gpw gpz"
         echo -e "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70\n             50   30   20   10 -500 -100" > ic.sellev
 #       access all variables
         for v in $vars ; do
@@ -381,10 +381,20 @@
 
         rm -f ic.xsave.6h
         vars_all=""
-        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
-        echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
+        #vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi " # sui svi - sampled SU/SV - not available yet
+        vars="pmsl gpu gpv gpt gpq gpw gpz                        " # gppsi gpchi only available for spectral model
+        vars_tr="gpduc gpdua gpssa gpssc gpdms gpso2 gpso4 gpbco gpbcy gpoco gpocy gpco2" # tracers for spectra analysis
 
-        for v in $vars ; do
+        echo -e "SELLEV       10  925  850  700  600  500  250  200  100   50   10" > ic.sellev.6h
+        for v in $vars $vars_tr; do
+        #  case "$v" in
+        #      (gpduc|gpdua|gpssa|gpssc|gpdms|gpso2|gpso4|gpbco|gpbcy|gpoco|gpocy|gpco2)
+        #      echo "SELLEV        5  700  500  100   50   10" > ic.sellev.6h
+        #  ;;
+        #  *)
+        #      echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
+        #esac
+
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
           elif [ "$v" = "gprh" ] ; then
@@ -457,8 +467,69 @@
 
         save old ${flabel}6h
 
-# ------------------------------------ 1-h variables
+# ------------------------------------ 3-h variables
+     ### canam_gem now has all history files saved in the gs directory
+     if [[ $splitfiles == off ]]; then
+        ### first variable in the array has index 0, will not be used in the loop
+        v3h=(V3H CLDT HFL HFS ROF WGL WGF PCP PCPC PCPL PCPS PCPN FDL FDLC FLG FSS FSSC FSD FSG FSGC SQ ST SU SV OLR FSR OLRC FSRC FSO PWAT CLWT CICT PMSL STDA)
+        rm -f ic.xsave.3h
+        vars_all=""
 
+        for n in {01..33}; do
+          var="3H$n"
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
+          if [[ -s $var ]]; then
+             ### rename variable
+             V=$(printf "%4s" ${v3h[$((10#$n))]})
+             echo "C*NEWNAM   $V" | ccc newnam $var $var.3t
+
+             ### relabel time step
+             tstep $var.3t $var.3h input=ic.tstep_accmodel_1h
+
+             ### accumulate xsave input card
+             echo -e "C*XSAVE       ${V}\n" >> ic.xsave.3h
+             vars_all="$vars_all $var.3h"
+          fi
+        done
+
+        acculist="SWI SRHI PCPI PCNI PCCI QFSI QFNI QFVI UFII VFII HFLI"
+        acculist="$acculist HFSI FDLL FLGI FSSI FSIG FSCI FGCI FLCI FSOI FSRI OLRI"
+        acculist="$acculist OLCI FRCI PWTI CLDL CLWI CICI BLTI PSMI CDCI CSCI GTL"
+        acculist="$acculist TCDI BCDI STL STDL SUL SVL"
+
+        for var in $acculist; do
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
+          if [[ -s $var ]]; then
+             ### relabel time step
+             tstep $var $var.3h input=ic.tstep_accmodel_1h
+
+             ### accumulate xsave input card
+             V=$(printf "%4s" ${var})
+             echo -e "C*XSAVE       ${V}\n" >> ic.xsave.3h
+             vars_all="$vars_all $var.3h"
+          fi
+        done
+
+        vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        rm -f old
+        while [ -n "$vars0" ] ; do
+          vars1=`echo "$vars0" | cut -f1-80 -d' '`
+          head -160 ic.xsave.3h > ic.xsave1
+          echo vars=$vars1
+          cat ic.xsave1
+          xsave old $vars1 new input=ic.xsave1
+          mv new old
+          vars0=`echo "$vars0" | cut -f81- -d' '`
+          tail -n +161 ic.xsave.3h > ic.xsave1 ; mv ic.xsave1 ic.xsave.3h
+        done
+
+        ### save results.
+        save old ${flabel}3h
+     fi
+
+# ------------------------------------ 1-h variables
+      save1h=off
+      if [ "$save1h" = "on" ] ; then
         rm -f ic.xsave.1h
         vars_all=""
         vars="pchf pshf plhf" # 1-h precipitation components
@@ -493,13 +564,13 @@
 #   ---------------------------------- save results.
 
         save old ${flabel}1h
-
+      fi
 # ------------------------------------ zonal mean pressure level daily
 # access beta for representative zonal avg
         access beta ${flabel}_gpbeta
 
         vars_all=""
-        vars="gpt gprh gpq gpu gpv gpw gpz"
+        vars="gpt gpq gpu gpv gpw gpz"
 
 #                                      access all variables
         for v in $vars ; do

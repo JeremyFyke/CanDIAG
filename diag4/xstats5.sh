@@ -272,6 +272,8 @@ ccc     select npakgg gstrac input=.select_input_card || true
       rm -f ${x}_ML
 #                                      MR on pressure levels
       gpxstat beta u v w ${x} new_gp new_xp input=.ic_gpxstat_pl
+# save 3D tracers on pressure levels to be used in daily_cmip6.sh
+      save ${x}   ${flabel}_gp${x,,}      
       rm -f ${x}
 #                                      MC on model levels
       gpxstat beta u v w ${x}_MC new_gp new_xp input=.ic_gpxstat_ml
