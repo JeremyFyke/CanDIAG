@@ -1,0 +1,111 @@
+setup:
+  stages:
+    - monthly
+
+  constants:
+    - const: &chunk_3d {time: 8, lat: -1, lon: -1, level: -1}
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+
+monthly:
+  variables:
+    - ABST:
+        rename: abs550aer
+    - PBLH:
+        rename: bldep
+    - CO2:
+        scale: 28.970/44.011*1E6
+        rename: co2
+        chunks: *chunk_3d_t4
+    - DMS:
+        scale: 0.9
+        rename: dms
+        chunks: *chunk_3d_t4
+    - DDB:
+        rename: drybc
+    - DDD:
+        rename: drydust
+    - DD4:
+        scale: 2
+        rename: dryso2
+    - DD6:
+        scale: 3
+        rename: dryso4
+    - ESD:
+        rename: emidust
+    #- ESFS:
+    #    rename: emiso4
+    - CLWT:
+        rename: lwp
+    - ODST:
+        rename: od550aer
+    - od550csaer:
+        branch: ODST
+        rename: od550csaer
+    - ODS3:
+        rename: od550dust
+    - ODS2:
+        rename: od550ss
+    #- ??:
+    #    scale: 100.0
+    #    rename: ps
+    - SO2:
+        scale: 0.9
+        rename: so2
+        chunks: *chunk_3d_t4
+    #- ESFB:
+    #    destination: null
+    - EAIB:
+        destination: null
+    - ESTB:
+        destination: null 
+    - EFIB:
+        destination: null
+    - EDSL:
+        destination: null
+    - EDSO:
+        destination: null
+    - EAIS:
+        destination: null
+    - ESTS:
+        destination: null
+    - EFIS:
+        destination: null
+    - ESVC:
+        destination: null
+    - ESVE:
+        destination: null
+    - NOXD:
+        destination: null
+    - DOXD:
+        destination: null
+    - WDSB:
+        destination: null
+    - WDDB:
+        destination: null
+    - WDLB:
+        destination: null
+    - WDSD:
+        destination: null
+    - WDDD:
+        destination: null
+    - WDLD:
+        destination: null
+    - WDS4:
+        destination: null
+    - WDD4:
+        destination: null
+    - WDL4:
+        destination: null
+    - WDS6:
+        destination: null
+    - WDD6:
+        destination: null
+    - WDL6:
+        destination: null
+    #- emibc: "ESFB+EAIB+ESTB+EFIB"
+    - emidms: "1.94*(EDSL+EDSO)"
+    #- emiso2: "2.00*(ESFS+EAIS+ESTS+EFIS+ESVC+ESVE+NOXD+DOXD)"
+    - wetbc: "WDLB+WDDB+WDSB"
+    - wetdust: "WDLD+WDDD+WDSD"
+    - wetso2: "2.00*(WDL4+WDD4+WDS4)"
+    - wetso4: "3.00*(WDL6+WDD6+WDS6)"

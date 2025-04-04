@@ -1,0 +1,127 @@
+setup:
+  stages:
+    - daily
+    - monthly
+
+  constants:
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+
+monthly:
+  reuse: daily
+  variables:
+    - CLND:
+        rename: cLand
+    - C3CR:
+        scale: 100
+        rename: cropFracC3
+    - C4CR:
+        scale: 100
+        rename: cropFracC4
+    - CHUM:
+        rename: cSoil
+    - CVGS:
+        rename: cStem
+    - cWood:
+        branch: CVGS
+        rename: cWood
+    - CFLV:
+        scale: 12E-9
+        rename: fDeforestToAtmos
+    - CFLF:
+        scale: 12E-9
+        rename: fVegLitterSenescence
+    - C3GR:
+        scale: 100
+        rename: grassFracC3
+    - C4GR:
+        scale: 100
+        rename: grassFracC4
+    #- VSXX:
+    #    chunks: *chunk_3d_t4
+    #    destination: null 
+    - VI13:
+        rename: loadso4
+        #scale: 3  # scaling done in daily
+    - VI07:
+        destination: null
+    - VI08:
+        destination: null
+    - loadss: "VI07+VI08"
+    - VI09:
+        destination: null
+    - VI10:
+        destination: null
+    - loaddust: "VI09+VI10"
+    - CFNE:
+        scale: 12E-9
+        rename: nep
+    - CFNB:
+        scale: 12E-9
+        rename: netAtmosLandCO2Flux
+    - CFNS:
+        scale: 12E-9
+        rename: nppStem
+    #- ??:
+    #    rename: ps
+    - BDTF:
+        scale: 100
+        rename: treeFracBdlDcd
+    - BETF:
+        scale: 100
+        rename: treeFracBdlEvg
+    - NDTF:
+        scale: 100
+        rename: treeFracNdlDcd
+    - NETF:
+        scale: 100
+        rename: treeFracNdlEvg
+    #- ??:
+    #    rename: utendogw
+    - VEGF:
+        scale: 100
+        rename: vegFrac
+    #- ??:
+    #    rename: vtendogw
+    - CW1D:
+        scale: 12E-9
+        rename: wetlandCH4prod
+    - WFRA:
+        scale: 12E-9
+        rename: wetlandFrac
+    - CFLD:
+        destination: null
+    - CFLH:
+        destination: null
+    - FSSC:
+        destination: null
+    - FSDC:
+        destination: null
+    - FSS:
+        destination: null
+    - FSD:
+        destination: null
+    - WGF:
+        rename: mrsfl
+        chunks: *chunk_3d_t4
+    - WGL:
+        rename: mrsll
+        chunks: *chunk_3d_t4
+    - fDeforestToProduct: "(CFLD*CFLH)*12E-9"
+    - rsdscsdiff: "FSSC-FSDC"
+    - rsdsdiff: "FSS-FSD"
+    - mrsol: "WGL+WGF"
+    - mrlso:
+        branch: WGL
+        dag:
+          dag:
+              - name: soil_sum          # (1) sum over soil levels axis
+                function: xr.self.sum
+                args: [WGL]
+                kwargs:
+                    dim: level
+              - name: mrlso_integrated  # (2) rename
+                function: xr.self.rename
+                args: [soil_sum]
+                kwargs:
+                   mrsll: mrlso
+          output: mrlso_integrated

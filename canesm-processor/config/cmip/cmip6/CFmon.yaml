@@ -1,0 +1,28 @@
+setup:
+  stages:
+    - daily
+    - monthly
+
+  constants:
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+
+monthly:
+  reuse: daily
+  variables:
+    - CIC:
+        rename: cli
+        chunks: *chunk_3d_t4
+    - CLD:
+        scale: 100
+        rename: cls
+    - CLW:
+        rename: clw
+    - RKH:
+        rename: edt
+        chunks: *chunk_3d_t4
+    - RKQ:
+        rename: evu
+        chunks: *chunk_3d_t4
+    #- ??:
+    #    rename: ps
+    #    scale: 100

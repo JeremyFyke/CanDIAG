@@ -1,0 +1,49 @@
+setup:
+  stages:
+    - daily
+
+  constants:
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level2: -1, level3: -1, level1: -1}
+
+daily:
+  variables:
+    - CICT:
+        rename: clivi
+    - FDLC:
+        rename: rldscs
+    - OLRC:
+        rename: rlutcs
+    - FSSC:
+        rename: rsdscs
+    - FSO:
+        rename: rsdt
+    - FSR:
+        rename: rsut
+    - FSRC:
+        rename: rsutcs
+    #- TT:
+    #    rename: ta700
+    #    chunks: *chunk_3d_t4
+    #    # Extract from 3D array on pressure levels
+    #- WW:
+    #    rename: wap500
+    #    chunks: *chunk_3d_t4
+    #    # Extract from 3D array on pressure levels
+    - BCD:
+        destination: null
+    - TCD:
+        destination: null
+    - CDCB:
+        destination: null
+    - ccb:
+        compute: "BCD/CDCB"  # next: mask CDCB <= 0
+        mask: CDCB <= 0
+    - cct:
+        compute: "TCD/CDCB"  # next: mask CDCB <= 0
+        mask: CDCB <= 0
+    - CLWT:
+        destination: null
+    - FSGC:
+        destination: null
+    - clwvi: "CICT+CLWT"
+    - rsuscs: "FSSC-FSGC"

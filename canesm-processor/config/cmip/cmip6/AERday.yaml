@@ -1,0 +1,45 @@
+setup:
+  stages:
+    - daily
+
+  constants:
+    - const: &chunk_3d_t2 {time: 2, lat: -1, lon: -1, level: -1}
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+
+daily:
+  variables:
+    - ODST:
+        rename: odd550aer
+    #- ua10:
+    #    branch: UU
+    #    rename: ua10
+    #    # Extract from 3D array on pressure levels
+    #    chunks: *chunk_3d_t4
+    - GZ:
+        destination: null
+        scale: 1/9.81
+        chunks: *chunk_3d_t4
+    #- zg10:
+    #    branch: GZ
+    #    #scale: 1/9.81
+    #    rename: zg10
+    #    chunks: *chunk_3d_t4
+    #    # Extract from 3D array on pressure levels
+    #- zg100:
+    #    branch: GZ
+    #    #scale: 1/9.81
+    #    rename: zg100
+    #    chunks: *chunk_3d_t4
+    #    # Extract from 3D array on pressure levels
+    #- zg1000:
+    #    branch: GZ
+    #    #scale: 1/9.81
+    #    rename: zg1000
+    #    chunks: *chunk_3d_t4
+    #    #    # Extract from 3D array on pressure levels
+    #- zg500:
+    #    branch: GZ
+    #    #scale: 1/9.81
+    #    rename: zg500
+    #    chunks: *chunk_3d_t4
+    #    # Extract from 3D array on pressure levels
