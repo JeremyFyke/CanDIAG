@@ -8,6 +8,12 @@
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
+  # Change to RAM disk in order to reduce i/o on filing system
+  # This is particulalry helpful when large ensembles are set up
+  if [ -z ${CCC_TMPFSDIR} ] ; then
+     cd ${CCC_TMPFSDIR}
+  fi
+ 
   CONV_DIR=$(pwd)
   eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv

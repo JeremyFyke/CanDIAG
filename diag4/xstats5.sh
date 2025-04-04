@@ -118,19 +118,6 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
 #   Process tracers
 
-    xrl="" # 3d MR on model levels
-    xrp="" # 3d MR on pressure levels
-    xml="" # 3d MC on model levels
-    xmp="" # 3d MC on pressure levels
-    vin="" # tracer vertical integrals
-    xkn="" # lowest level concentrations (XKnn or XLnn)
-    xln=""
-    xfn="" # lowest level fluxes
-    vmn="" # integrated mass
-    vhn="" # hybrid correction
-    vfn="" # holefill correction
-    vtn="" # |physics tendency|
-
     xtstat_getdata="y"
     i=1
     while [ $i -le $ntracf ] ; do
@@ -176,7 +163,10 @@ $p97$p98$p99$p100" > .gsapl_input_card
 
       echo "==> For tracer i=$i it=$x xref=$xref xpow=$xpow adv=$adv"
 
-#   get model files (do this only once)
+#   Initialize single-level statistics list
+      slx=""
+
+#   Get model files (do this only once)
 
       if [ "$xtstat_getdata" = "y" ] ; then
         xtstat_getdata="n"
@@ -227,10 +217,6 @@ ccc     select npaksp sstrac input=.select_input_card || true
           cat .gsapl_input_card  >> .gstracx_input_card
           gstracx sstrac gslnsp gsrho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
           rm -f sstrac
-          xrl="$xrl ${x}_ML"    # MR on model levels
-          xrp="$xrp ${x}"       # MR on pressure levels
-          xml="$xml ${x}_MC"    # MC on model levels
-#           xmp="$xmp ${x}_MC_PL" # MC on pressure levels
         fi
 
 #  ----------------------------------- grid-sigma or adv=0 case.
@@ -252,12 +238,22 @@ ccc     select npakgg gstrac input=.select_input_card || true
           cat .gsapl_input_card >> .gstracx_input_card
           gstracx gstrac gslnsp gsrho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
           rm -f gstrac
-          xrl="$xrl ${x}_ML"    # MR on model levels
-          xrp="$xrp ${x}"       # MR on pressure levels
-          xml="$xml ${x}_MC"    # MC on model levels
-#           xmp="$xmp ${x}_MC_PL" # MC on pressure levels
         fi
       fi
+
+#    3d tracer statistics
+#    MR on model levels
+      gpxstat beta u v w ${x}_ML new_gp new_xp input=.ic_gpxstat_ml
+      rm -f ${x}_ML
+#                                      MR on pressure levels
+      gpxstat beta u v w ${x} new_gp new_xp input=.ic_gpxstat_pl
+      rm -f ${x}
+#                                      MC on model levels
+      gpxstat beta u v w ${x}_MC new_gp new_xp input=.ic_gpxstat_ml
+      rm -f ${x}_MC
+#                                      MC on pressure levels
+#       gpxstat beta u v w ${x}_MC_PL new_gp new_xp input=.ic_gpxstat_pl
+#       rm -f ${x}_MC_PL
 
 #   Single-level tracer diagnostics.
       vinn="VI$i2"  # VInn - vertical integral
@@ -276,25 +272,25 @@ ccc     select npakgg gstrac input=.select_input_card || true
       fi
 #     check for VInn
       if [ -s $vinn ] ; then
-        vin="$vin $vinn"
+        slx="$slx $vinn"
       else
         echo "Warning: **** $vinn is not found in the model gs file. ****"
       fi
 #     check for XFnn
       if [ -s $xfnn ] ; then
-        xfn="$xfn $xfnn"
+        slx="$slx $xfnn"
       else
         echo "Warning: **** $xfnn is not found in the model gs file. ****"
       fi
 #     check for XKnn
       if [ -s $xknn ] ; then
-        xkn="$xkn $xknn"
+        slx="$slx $xknn"
       else
         echo "Warning: **** $xknn is not found in the model gs file. ****"
       fi
-#     check for XLnn 
+#     check for XLnn
       if [ -s $xlnn ] ; then
-        xln="$xln $xlnn"
+        slx="$slx $xlnn"
       else
         echo "Warning: **** $xlnn is not found in the model gs file. ****"
       fi
@@ -318,135 +314,53 @@ ccc     select npakgg gstrac input=.select_input_card || true
 
 #     check for VMnn
       if [ -s $vmnn ] ; then
-        vmn="$vmn $vmnn"
+        slx="$slx $vmnn"
       else
         echo "Warning: **** $vmnn is not found in the model gs file. ****"
       fi
 #     check for VHnn
       if [ -s $vhnn ] ; then
-        vhn="$vhn $vhnn"
+        slx="$slx $vhnn"
       else
         echo "Warning: **** $vhnn is not found in the model gs file. ****"
       fi
 #     check for VFnn
       if [ -s $vfnn ] ; then
-        vfn="$vfn $vfnn"
+        slx="$slx $vfnn"
       else
         echo "Warning: **** $vfnn is not found in the model gs file. ****"
       fi
 #     check for VTnn
       if [ -s $vtnn ] ; then
-        vtn="$vtn $vtnn"
+        slx="$slx $vtnn"
       else
         echo "Warning: **** $vtnn is not found in the model gs file. ****"
       fi
 
-      i=`expr $i + 1`
-    done
+      nslx=`echo $slx | wc -w`
+      echo "$nslx single-level diagnostics found for tracer $x: $slx"
 
-    nxrl=`echo $xrl | wc -w`
-    echo "Process $nxrl 3D MR on model levels $xrl "
-
-    nxrp=`echo $xrp | wc -w`
-    echo "Process $nxpl 3D MR on pressure levels $xrp "
-
-    nxml=`echo $xml | wc -w`
-    echo "Process $nxml 3D MC on model levels $xml "
-
-#     nxmp=`echo $xmp | wc -w`
-#     echo "Process $nxpl 3D MC on pressure levels $xmp "
-
-    nvin=`echo $vin | wc -w`
-    echo "Found $nvin VI diagnostics $vin"
-
-    nxkn=`echo $xkn | wc -w`
-    echo "Found $nxkn XK diagnostics $xkn"
-
-    nxln=`echo $xln | wc -w`
-    echo "Found $nxln XL diagnostics $xln"
-
-    nxfn=`echo $xfn | wc -w`
-    echo "Found $nxfn XF diagnostics $xfn"
-
-    nvmn=`echo $vmn | wc -w`
-    echo "Found $nvmn VM diagnostics $vmn"
-
-    nvhn=`echo $vhn | wc -w`
-    echo "Found $nvhn VH diagnostics $vhn"
-
-    nvfn=`echo $vfn | wc -w`
-    echo "Found $nvfn VF diagnostics $vfn"
-
-    nvtn=`echo $vtn | wc -w`
-    echo "Found $nvtn VT diagnostics $vtn"
-
-    slx="$vin $xkn $xln $xfn $vmn $vhn $vfn $vtn"
-    nslx=`echo $slx | wc -w`
-    echo "Overall, $nslx single-level diagnostics found."
-
-#   3d tracer statistics
-#   MR on model levels
-    xrl0=`echo "$xrl" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-    while [ -n "$xrl0" ] ; do
-#     process maximum 80 tracers at a time
-      xrl1=`echo "$xrl0" | cut -f1-80 -d' '`
-      gpxstat beta u v w $xrl1 new_gp new_xp input=.ic_gpxstat_ml
-      xrl0=`echo "$xrl0" | cut -f81- -d' '`
-    done
-#   MR on pressure levels
-    xrp0=`echo "$xrp" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-    while [ -n "$xrp0" ] ; do
-#     process maximum 80 tracers at a time
-      xrp1=`echo "$xrp0" | cut -f1-80 -d' '`
-      gpxstat beta u v w $xrp1 new_gp new_xp input=.ic_gpxstat_pl
-      xrp0=`echo "$xrp0" | cut -f81- -d' '`
-    done
-#   MC on model levels
-    xml0=`echo "$xml" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-    while [ -n "$xml0" ] ; do
-#     process maximum 80 tracers at a time
-      xml1=`echo "$xml0" | cut -f1-80 -d' '`
-      gpxstat beta u v w $xml1 new_gp new_xp input=.ic_gpxstat_ml
-      xml0=`echo "$xml0" | cut -f81- -d' '`
-    done
-# #   MC on pressure levels
-#     xmp0=`echo "$xmp" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-#     while [ -n "$xmp0" ] ; do
-# #                                      process maximum 80 tracers at a time
-#       xmp1=`echo "$xmp0" | cut -f1-80 -d' '`
-#       gpxstat beta u v w $xmp1 new_gp new_xp input=.ic_gpxstat_pl
-#       xmp0=`echo "$xmp0" | cut -f81- -d' '`
-#     done
-
-# single-level statistics
-    if [ $nslx -ge 1 ] ; then
-      slx=`echo "$slx" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-      while [ -n "$slx" ] ; do
-#       process maximum 180 tracers at a time
-        slx1=`echo "$slx" | cut -f1-180 -d' '`
-        statsav $slx1 new_gp new_xp $stat2nd
-        slx=`echo "$slx" | cut -f181- -d' '`
-      done
-    fi
-
-#   save the first time step for VInn (needed for budget calculations)
-    if [ $nvin -ge 1 ] ; then
-      echo "                   1         1" > ic.rcopy
-      vin=`echo "$vin" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-      while [ -n "$vin" ] ; do
-        vin1=""
-        rm -f ic.xsave
-        for vi in $vin ; do
-          rcopy $vi $vi.1 input=ic.rcopy
-          vin1="$vin1 $vi.1"
-          echo "C*XSAVE       $vi FIRST TIME STEP
-" >> ic.xsave
-        done
-        xsave new_gp $vin1 newgp input=ic.xsave
+#   single-level statistics
+      if [ $nslx -ge 1 ] ; then
+        statsav $slx new_gp new_xp $stat2nd
+      fi
+#                                      save the first time step for VInn
+#                                      (needed for budget calculations)
+      if [ -s $vinn ] ; then
+        echo "                   1         1" > ic.rcopy
+        rcopy $vinn $vinn.1 input=ic.rcopy
+        echo "C*XSAVE       $vinn FIRST TIME STEP
+" > ic.xsave
+        xsave new_gp $vinn.1 newgp input=ic.xsave
         mv newgp new_gp
-        vin=`echo "$vin" | cut -f81- -d' '`
-      done
-    fi
+        rm -f $vinn.1
+      fi
+
+      # remove single-level diagnostics
+      rm -f $slx
+
+      i=`expr $i + 1`
+    done # $trac
 
 #   Save results.
 
