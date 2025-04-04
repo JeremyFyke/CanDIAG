@@ -90,10 +90,11 @@ source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
 #
 #  ---- variables for selstep
-    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
-    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+    yearoff=`echo "$year_offset" | awk '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt" | awk '{printf "%5d", $0/60.}'`
 #
 #  ---- number of timesteps in one day used for selection of once daily output
+    dy1="000000000"; dy2="999999999"
     dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 #
 #  ----  access model history files
@@ -313,7 +314,7 @@ NEWNAM." | ccc xsave oldip O3P_gp O1d_gp O3_gp O3nd_gp OX_gp newip
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME   O3" | ccc select O3_gp O3_dly_gp
+      echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME   O3" | ccc select O3_gp O3_dly_gp
       zonavg O3_dly_gp O3_ixp
 #
       release oldix
@@ -324,7 +325,7 @@ NEWNAM." | ccc xsave oldix O3_ixp newix
       delete oldix               na
       rm O3_ixp
 #
-      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME O3CL" | ccc select xcol xcol_dly
+      echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME O3CL" | ccc select xcol xcol_dly
       release oldip
       access oldip ${flabel}ip   na
       echo "XSAVE.        DAILY INSTANTANEOUS O3 COLUMN - DU

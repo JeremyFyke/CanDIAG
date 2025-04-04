@@ -47,8 +47,8 @@ source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
 #
 #  ---- variables for selstep
-    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
-    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+    yearoff=`echo "$year_offset" | awk '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt" | awk '{printf "%5d", $0/60.}'`
 
 # Access required files, including previously calculated met fields on model
 # levels by the geqtz2 and gpww decks.
@@ -266,7 +266,7 @@ XSAVE.        CONVECTIVE UPDRAFT MASS FLUX - KG OVER M2 OVER SEC
 NEWNAM." | ccc xsave oldge acc_ps_tav gstemp_etav gsu_etav gsv_etav gswe_etav \
                      gsphi_etav gsshum_etav delz_etav delm_etav \
                      cmflux_etav new2
-#
+
         if [ "$tprhsc_chem" = on ] ; then
           echo "XSAVE.        TTPS ON MODEL LEVELS - K OVER SEC
 NEWNAM.

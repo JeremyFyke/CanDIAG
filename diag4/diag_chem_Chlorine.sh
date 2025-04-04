@@ -99,10 +99,11 @@ source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
 #
 #  ---- variables for selstep
-    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
-    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+    yearoff=`echo "$year_offset" | awk '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt" | awk '{printf "%5d", $0/60.}'`
 #
 #  ---- number of timesteps in one day used for selection of once daily output
+    dy1="000000000"; dy2="999999999"
     dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 
 #
@@ -420,7 +421,7 @@ NEWNAM." | ccc xsave oldip Cl_gp ClO_gp Cl2O2_gp OClO_gp HOCl_gp ClONO2_gp \
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME   C3" |
+      echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME   C3" |
          ccc select ClO_gp ClO_dly_gp
       zonavg ClO_dly_gp ClO_ixp
 #

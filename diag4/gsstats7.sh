@@ -297,6 +297,14 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+    gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
+    gsvars="ELNI"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
 #   select another set of variables (does not exist in CanAM-GEM)
     gsvars="QHM QFM QTM"
     GSVARS=`fmtselname $gsvars`
@@ -415,6 +423,14 @@
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ -s ELIT ] ; then
+      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX new_gp new_xp $stat2nd
+    fi
+
+    if [ -s ELNI ] ; then
+      statsav ELNI new_gp new_xp $stat2nd
+    fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
