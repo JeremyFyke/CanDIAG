@@ -12,7 +12,11 @@ is_defined $job_stop_month    || { >&2 echo "job_stop_month must be defined!"; e
 is_defined $uxxx              || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
 is_on_path access             || { >&2 echo "access must be on your PATH!"; exit 1; }
 
-pipeline_config=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor/config/cmip/core_cmip6.yaml
+if [[ "$full_cmorization" == "off" ]]; then
+  pipeline_config=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor/config/cmip/dev_cmip6.yaml
+else
+  pipeline_config=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor/config/cmip/core_cmip6.yaml
+fi
 for mm in $(seq $job_start_month $job_stop_month) ; do
   mo=$(printf "%02d" ${mm})
   saved_nc_output_directory=${uxxx}_${runid}_${job_start_year}_m${mo}_nc
