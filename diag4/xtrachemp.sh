@@ -17,7 +17,7 @@
 #  EAIB : Total black carbon aircraft emissions
 #  ESHB : Total black carbon shipping emissions
 #  ESTB : Total black carbon stack emissions
-#  EFIB : Total black carbon fire plume emissions
+#  EFIB : Total black carbon vegetation fire emissions. New: EMBC
 #  EAIO : Total organic carbon aircraft emissions
 #  ESHO : Total organic carbon shipping emissions
 #  ESTO : Total organic carbon stack emissions

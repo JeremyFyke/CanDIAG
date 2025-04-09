@@ -129,10 +129,11 @@ source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
 #
 #  ---- variables for selstep
-    yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
-    deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+    yearoff=`echo "$year_offset" | awk '{printf "%4d", $0+1}'`
+    deltmin=`echo "$delt" | awk '{printf "%5d", $0/60.}'`
 #
 #  ---- number of timesteps in one day used for selection of once daily output
+    dy1="000000000"; dy2="999999999"
     dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 #
 #  ----  find the xref and xpow for the hybrid NOx (TA) and HNO3 (TB) tracers
@@ -491,7 +492,7 @@ NEWNAM." | ccc xsave oldip NO_gp NO2_gp NOx_gp NO3_gp N2O5_gp NX_gp \
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME NOY2" |
+      echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME NOY2" |
          ccc select NOy2_gp NOy2_dly_gp
       zonavg NOy2_dly_gp NOy2_ixp
 #
