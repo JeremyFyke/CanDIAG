@@ -20,14 +20,18 @@ echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS" | ccc select npakg
 #
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME EXS1 EXS2 EXS3 EXS4
 SELECT     EXS5 EXST ODS1 ODS2 ODS3 ODS4 ODS5 ODST OFS1 OFS2 OFS3 OFS4 OFS5 OFST
-SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST ODSV" | ccc select npakgg EXS1 EXS2 EXS3 EXS4 \
+SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST" | ccc select npakgg EXS1 EXS2 EXS3 EXS4 \
                     EXS5 EXST ODS1 ODS2 \
                     ODS3 ODS4 ODS5 ODST \
                     OFS1 OFS2 OFS3 OFS4 \
                     OFS5 OFST ABS1 ABS2 \
-                    ABS3 ABS4 ABS5 ABST \
-                    ODSV
-##
+                    ABS3 ABS4 ABS5 ABST
+#
+#  ------ STRATOSPHERIC AEROSOL OPTICAL DEPTH AT 550 NM (TYPE 1)
+#
+echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME ODSV" | ccc select npakgg ODSV || true
+
+#
 #  -------------------DUST AND TOTAL OPTICAL DEPTH, AAOD, AE
 #                     IN DAYLIGHT AND UNDER CLEAR-SKY CONDITIONS
 #
@@ -52,9 +56,12 @@ fmask ODST OMSK  input=.fmask_input_card
             OFS1 OFS2 OFS3 OFS4 \
             OFS5 OFST ABS1 ABS2 \
             ABS3 ABS4 ABS5 ABST \
-            ODSV AMSK OMSK"
+            AMSK OMSK"
       if [ -s ODMT ] ; then
         vars="$vars ODM3 ODMT ABMT OFMT ODMK"
+      fi
+      if [ -s ODSV ] ; then
+        vars="$vars ODSV"
       fi
       for ivar in ${varnames} ; do
         if [ -s $ivar ] ; then
