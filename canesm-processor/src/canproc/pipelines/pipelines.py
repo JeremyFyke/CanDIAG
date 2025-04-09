@@ -3,10 +3,12 @@ from canproc.pipelines.utils import (
     format_variables,
     format_stages,
     get_name_from_dict,
+    get_md_from_dict,
     include_pipelines,
     merge_pipelines,
     canesm_52_filename,
     canesm_6_filename,
+    source_filename,
     parse_formula,
     check_dag_args_for_name,
     merge_variables,
@@ -87,7 +89,7 @@ class Pipeline:
 
         # first pass to get all the setup stages and merge them together
         # this is necessary so we can apply the setup to each pipeline stage
-        setup = {}
+        setup = self.config["setup"]
         for pipeline in pipelines:
             pipeline = yaml.safe_load(open(pipeline, "r"))
             if "setup" in pipeline:
@@ -131,6 +133,7 @@ class Pipeline:
                 # skip already created variables to preserve from_file information
                 if name not in self.variables:
                     from_file = True
+
                     if isinstance(var, dict):
 
                         # if its computed its always not from file,
@@ -146,7 +149,11 @@ class Pipeline:
 
                     self.variables[name] = Variable(
                         name,
-                        get_filename=self.file_lookup,
+                        get_filename=(
+                            source_filename(var[name]["source"])
+                            if isinstance(var, dict) and "source" in var[name]
+                            else self.file_lookup
+                        ),
                         from_file=from_file,
                     )
 
@@ -304,8 +311,11 @@ class Pipeline:
                         getattr(variable, key)(arg, reuse_from_tag=tag)
 
             else:
+                if key == "metadata":  # update metadata
+                    # TODO: should we be using `assign_attrs` or merging dictionaries from previous stages?
+                    variable.metadata = get_md_from_dict(operations[key])
                 # keys that are option and not operations
-                if key in ["reuse", "encoding"]:
+                elif key in ["reuse", "encoding", "source"]:
                     continue
                 else:
                     try:
@@ -354,6 +364,7 @@ class Pipeline:
         kwargs = {"destination": destination}
         if "encoding" in operations:
             kwargs["encoding"] = operations["encoding"]
+        kwargs["metadata"] = self.variables[name].metadata
 
         if write:
             try:

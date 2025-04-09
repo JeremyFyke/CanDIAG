@@ -1,13 +1,18 @@
 import xarray as xr
 import numpy as np
 import logging
+from datetime import datetime
 from canproc.processors.xarray_ops import to_array, to_dataset
+import canproc
 
 
 def open_mfdataset(*args, **kwargs):
 
-    return xr.open_mfdataset(*args, **kwargs)
-    # return xr.open_dataset(*args)
+    try:
+        return xr.open_mfdataset(*args, **kwargs)
+    except Exception as e:
+        print(e)
+    #  return xr.open_dataset(*args)
 
 
 def to_netcdf(
@@ -26,7 +31,27 @@ def to_netcdf(
         else:
             kwargs["encoding"] = {var: kwargs["encoding"] for var in data.data_vars}
 
+    if "metadata" in kwargs:
+        md = kwargs.pop("metadata")
+        data = add_metadata(data, md)
+    dt = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data.attrs["info"] = (
+        f"File produced using canesm-processor version {canproc.__version__} on {dt}."
+    )
+
     return data.to_netcdf(filename, **kwargs)
+
+
+def add_metadata(data, metadata):
+    for var in data.data_vars:
+        for key in metadata.keys():
+            if key == "min" and metadata["min"]:
+                data[var].attrs["min"] = data[var].values.min()
+            elif key == "max" and metadata["max"]:
+                data[var].attrs["max"] = data[var].values.max()
+            else:
+                data[var].attrs[key] = metadata[key]
+    return data
 
 
 def select_region(

@@ -24,6 +24,7 @@ class Variable:
     def __init__(
         self,
         name: str,
+        metadata: dict = {},
         get_filename: Callable | None = None,
         from_file: bool = True,
     ):
@@ -33,6 +34,8 @@ class Variable:
         ----------
         name : str
             name given to the variable. Used for generating function names
+        metadata : dict, optional
+            dictionary of metadata assigned to variable
         get_filename : Callable | None, optional
             method used to get the filename for opening the dataset, by default None
         from_file : bool, optional
@@ -47,6 +50,7 @@ class Variable:
         self.output: list[str] = []
         self.tags: dict[str, str] = {}
         self.operations: list[DAGProcess] = []
+        self.metadata = metadata
         self.from_file = from_file
         self.allowed_operations = [
             "shift",

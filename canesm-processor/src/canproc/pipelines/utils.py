@@ -2,11 +2,12 @@ from canproc.dag import DAGProcess
 from pathlib import Path
 import logging
 import yaml
-from typing import Literal, Any
+from typing import Literal, Any, Callable
 import re
 import uuid
 import ast
 import numpy as np
+import glob
 
 
 class MergeException(ValueError):
@@ -46,7 +47,17 @@ def canesm_52_filename(input_dir: Path, variable: str) -> str:
 
 
 def canesm_6_filename(input_dir: Path, variable: str) -> str:
+    # return (input_dir / "*" / f"{variable}.nc").as_posix()
     return (input_dir / f"{variable}.nc").as_posix()
+
+
+def source_filename(format: str) -> Callable[[Path, str], str]:
+
+    def filename(input_dir: Path, variable: str):
+        return format.replace("{input}", input_dir.as_posix()).replace("{variable}", variable)
+        # return glob.glob(fname)
+
+    return filename
 
 
 def get_name_from_dict(data: dict | str):
@@ -54,6 +65,17 @@ def get_name_from_dict(data: dict | str):
         return data
     # add check for multiple keys
     return list(data.keys())[0]  # probably don't need to create a list
+
+
+def get_md_from_dict(metadata: dict, fill_defaults: bool = True):
+
+    if fill_defaults:
+        basic_md = ["units", "long_name"]
+        for md in basic_md:
+            if md not in metadata.keys():
+                metadata[md] = "N/A"
+
+    return metadata
 
 
 def include_pipelines(config: Path) -> list[list | str]:
@@ -110,7 +132,7 @@ def format_stages(pipeline: dict):
         if stage == "setup":
             continue
 
-        for key in ["encoding"]:
+        for key in ["encoding", "source"]:
             if key in pipeline[stage]:
                 continue
 
@@ -151,7 +173,7 @@ def format_variables(pipeline: dict):
                 variable[name] = {"compute": variable[name]}
                 pipeline[stage]["variables"][idx] = variable
 
-        for key in ["reuse", "resample", "encoding", "cycle", "area_mean"]:
+        for key in ["reuse", "resample", "encoding", "cycle", "area_mean", "source"]:
 
             if key not in pipeline[stage]:
                 continue
@@ -162,11 +184,12 @@ def format_variables(pipeline: dict):
                     variable = {variable: {key: pipeline[stage][key]}}
                 else:
                     name = get_name_from_dict(variable)
+
                     # computed variables are derived from resampled so don't resample again.
-                    if key == "resample" and "compute" in variable[name]:
+                    if (key == "resample" or key == "cycle") and "compute" in variable[name]:
                         continue
-                    if key == "cycle" and "compute" in variable[name]:
-                        continue
+                    # if key == "cycle" and "compute" in variable[name]:
+                    # continue
 
                     # don't overwrite variable values if they already exist
                     if key in variable[name]:

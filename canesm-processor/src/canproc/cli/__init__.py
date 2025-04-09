@@ -1,12 +1,11 @@
 import click
 import json
 from canproc import DAG, merge
-from canproc.runners import DaskRunner
-from canproc.pipelines.pipelines import canesm_pipeline, Pipeline
+from canproc.runners import DaskRunner, DaskDistributedRunner
+from canproc.pipelines.pipelines import Pipeline
 import os
-import logging
-import yaml
 from pathlib import Path
+import logging
 
 
 @click.command()
@@ -39,15 +38,27 @@ def run(dags, scheduler):
 @click.command()
 @click.argument("config", nargs=1, type=click.Path(exists=True))
 @click.argument("input", nargs=1, type=click.Path(exists=True))
+@click.argument("output", nargs=1, type=click.Path(), default=None, required=False)
 @click.option(
-    "--output",
-    default=None,
-    help="location of the output data",
-)
-@click.option(
+    "-s",
     "--scheduler",
     default="threads",
-    help="The dask scheduler to be used, threads, processes or single-threaded",
+    type=click.Choice(["threads", "processes", "distributed", "single-threaded", "syncronous"]),
+    help="The dask scheduler to be used, threads, processes, distributed or single-threaded",
+)
+@click.option(
+    "-w",
+    "--workers",
+    default=80,
+    type=int,
+    help="number of workers that will be used for distributed runner.",
+)
+@click.option(
+    "-t",
+    "--threads_per_worker",
+    default=1,
+    type=int,
+    help="number of threads per worker when using distributed runner",
 )
 @click.option(
     "--dry-run",
@@ -55,9 +66,15 @@ def run(dags, scheduler):
     default=False,
     help="print the created dag but do not run, useful for debugging",
 )
-def process_pipeline(config, input, output, scheduler, dry_run):
+def process_pipeline(config, input, output, scheduler, workers, threads_per_worker, dry_run):
     """Run a data pipeline
 
+    \b
+    CONFIG: Path to the config file
+    INPUT: Directory containing the input files
+    OUTPUT: Directory where output files will be written
+
+    \b
     Example
     -------
 
@@ -69,7 +86,7 @@ def process_pipeline(config, input, output, scheduler, dry_run):
     dag = pipeline.render()
 
     if dry_run:  # useful for testing
-        print(dag)
+        click.echo(dag)
         return
 
     if output is None:
@@ -80,6 +97,9 @@ def process_pipeline(config, input, output, scheduler, dry_run):
     for directory in pipeline.directories.values():
         os.makedirs(directory, exist_ok=True)
 
-    # print(f'{dag}')
-    runner = DaskRunner(scheduler=scheduler)
+    if scheduler == "distributed":
+        runner = DaskDistributedRunner(workers=workers, threads_per_worker=threads_per_worker)
+    else:
+        runner = DaskRunner(scheduler=scheduler)
+
     runner.run(dag)
