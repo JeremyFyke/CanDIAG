@@ -421,9 +421,3 @@ for m in `seq $mon 1 $mon_last12` ; do
   save site${y}${m} ${uxxx}_${runid}_${y}_m${m}_site
 done
 fi # ! -s SIT
-
-# delete GCM,INV,etc. files
-echo list_agcm_del=$list_agcm_del
-fdb mdelete $list_agcm_del || true
-
-echo "FINAL-SUCCESS"
