@@ -50,8 +50,13 @@ txt2bin txt2bin_tr.in TRIN output=TRINFO_out
 rm -f TRINFO_out txt2bin_tr.in
 
 # access GCM model files
+list_agcm_del=""
 access GCM ${uxxx}_${runid}_${year}_m${mon}_gcm
+list_agcm_del+=" ${uxxx}_${runid}_${year}_m${mon}_gcm"
+
+# time invariant files
 access INV ${uxxx}_${runid}_${year}_m${mon}_inv
+list_agcm_del+=" ${uxxx}_${runid}_${year}_m${mon}_inv"
 
 # access 3HR model files
 access 3HR ${uxxx}_${runid}_${year}_m${mon}_3hr na
@@ -159,6 +164,7 @@ done
 ######################
 # 3HR files (if exist)
 if [ -s 3HR ] ; then
+list_agcm_del+=" ${uxxx}_${runid}_${year}_m${mon}_3hr"
 
 # join 3HR tiles
 for m in `seq $mon 1 $mon_last12` ; do
@@ -259,6 +265,7 @@ fi # ! -s 3HR
 ######################
 # CTEM files (if exist)
 if [ -s CTM ] ; then
+list_agcm_del+=" ${uxxx}_${runid}_${year}_m${mon}_ctm"
 
 # join CTM tiles
 for m in `seq $mon 1 $mon_last12` ; do
@@ -327,6 +334,7 @@ fi # ! -s CTM
 ######################
 # TEND files (if exist)
 if [ -s TND ] ; then
+list_agcm_del+=" ${uxxx}_${runid}_${year}_m${mon}_tnd"
 
 # join TND tiles
 for m in `seq $mon 1 $mon_last12` ; do
@@ -395,6 +403,7 @@ fi # ! -s TND
 ######################
 # SITE files (if exist)
 if [ -s SIT ] ; then
+list_agcm_del+=" ${uxxx}_${runid}_${year}_m${mon}_sit"
 
 for m in `seq $mon 1 $mon_last12` ; do
   if [ $m -gt 12 ] ; then

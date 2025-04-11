@@ -8,6 +8,12 @@
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
+  # Change to RAM disk in order to reduce i/o on filing system
+  # This is particulalry helpful when large ensembles are set up
+  if [ -z ${CCC_TMPFSDIR} ] ; then
+     cd ${CCC_TMPFSDIR}
+  fi
+ 
   CONV_DIR=$(pwd)
   eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
@@ -58,7 +64,7 @@
   # check if we want to run the conversion in parallel groups
   if [[ "$tabs2conv" == *"|"* ]]; then
     # create an array for each group
-    readarray -d "|" -t table_groups <<< "$tabs2conv"
+    IFS='|' read -r -a table_groups <<< "$tabs2conv"
 
     # we need to run pycmor in temporary work spaces so the parallel processes
     #   don't interfere with each other. Here we define the basename for these dirs

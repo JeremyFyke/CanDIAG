@@ -83,7 +83,7 @@ rm Input_Cards
 #
 #   Access model files (gp & xp)
 #
-    release gp xp era gpcp cmap ceres ceresm cerescld warrencld isccp uwisc uwiscm ssmi ssmim snow
+    release gp xp era gpcp cmap pcpe5 pcpce5 ceres ceresm cerescld warrencld isccp uwisc uwiscm ssmi ssmim snow
 
     access gp ${flabel}gp
     if [ "$stat2nd" != "off" ] ; then
@@ -95,6 +95,8 @@ rm Input_Cards
     access era       ${erafile}gp    # ERA climatology file
     access gpcp      $obspcp_gpcp    # GPCP (precipitation) data
     access cmap      $obspcp_cmap    # CMAP (precipition) data (Xie&Arkin)
+    access pcpe5     $obspcp_era5    # ERA5 (precipitation) data
+    access pcpce5    $obspcpc_era5   # ERA5 (convective precipitation) data
     access ceres     $obsceres       # Ceres climatology file
     access ceresm    $obsceres_msk   # Ceres climatology mask file
     access cerescld  $ceres_cld      # Ceres climatology cloud
@@ -113,6 +115,8 @@ rm Input_Cards
     echo "REANAL=$erafile"        >> dummy
     echo "GPCP=$obspcp_gpcp"      >> dummy
     echo "CMAP=$obspcp_cmap"      >> dummy
+    echo "ERA5 PCP=$obspcp_era5"  >> dummy
+    echo "ERA5 PCPC=$obspcpc_era5">> dummy
     echo "CERES=$obsceres"        >> dummy
     echo "CERES_CLD=$ceres_cld"   >> dummy
     echo "WARREN_CLD=$warren_cld" >> dummy
@@ -145,6 +149,11 @@ XFIND       1 LH' | ccc xfind era subset
       mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
       printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg era era.1 ; mv era.1 era
+      for v in pcpe5 pcpce5; do
+	printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+	# convert to mm/day
+	echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+      done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
       for v in gpcp cmap isccp; do
@@ -164,6 +173,11 @@ XFIND       1 LH' | ccc xfind era subset
     else
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
       echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg era era.1 ; mv era.1 era
+      for v in pcpe5 pcpce5; do
+	echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg $v $v.1 ; mv $v.1 $v
+	# convert to mm/day
+	echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+      done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
       for v in gpcp cmap isccp; do
@@ -213,7 +227,7 @@ XFIND       1 LH' | ccc xfind era subset
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" 900.)
     HI=$(printf "%10.1f" 1100.)
-    FINC=$(printf "%11.1f" 5.0)
+    FINC=$(printf "%10.1f" 5.)
 ccg ggplot tpmsl
     zonavg tpmsl ztpmsl
 #                                      observed data.
@@ -236,11 +250,11 @@ ccg ggplot tpmslo
 #   ---------------------------------- convert to mm/day.
     echo "XLIN          86400.        0." |ccc xlin tpcp1 tpcp
     echo "              7  140  180  185  187  189  153  159                              " >ic.gplotf0
-    echo "                  2.        4.        6.        8.       12.       20.       24." >>ic.gplotf0
+    echo "                  2.        4.        6.        8.       12.       20.      999." >>ic.gplotf0
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" 0.)
     HI=$(printf "%10.1f" 50.)
-    FINC=$(printf "%11.1f" 2.0)
+    FINC=$(printf "%10.1f" 2.)
     title="TOTAL MODEL PRECIP.[MM/DAY]"
 ccg ggplot tpcp
     printglb tpcp dummy
@@ -254,6 +268,10 @@ ccg ggplot tpcp
     echo "XFIND         PCP1" |ccc xfind cmap tcmap
     echo "FMASK                NEXT   LE     1.E30" |ccc fmask tcmap mask
     rzonavg tcmap mask ztcmap
+#                                      observed data - ERA5
+    echo "XFIND         PCP" |ccc xfind pcpe5 tpcpe5
+    echo "FMASK                NEXT   LE     1.E30" |ccc fmask tpcpe5 mask
+    rzonavg tpcpe5 mask ztpcpe5
 #                                      plot out observed data.
     title="GPCP PRECIP.[MM/DAY]"
 ccg ggplot tgpcp
@@ -263,13 +281,85 @@ ccg ggplot tgpcp
 ccg ggplot tcmap
     printglb tcmap dummy
 
-    joinup plts ztpcp ztgpcp ztcmap
-    echo "XMPLOT PCP         0 NEXT    1        0.       10.    1    3                   8" >ic.plts
-    echo "$run $days MODEL,GPCP(R),CMAP(B) PRECIP.[MM/DAY]                               " >>ic.plts
-    echo "              3   99  100  120                                                 " >>ic.plts
+    title="ERA5 PRECIP.[MM/DAY]"
+ccg ggplot tpcpe5
+    printglb tpcpe5 dummy
+
+    joinup plts ztpcp ztgpcp ztcmap ztpcpe5
+    echo "XMPLOT PCP         0 NEXT    1        0.       10.    1    4                   8" >ic.plts
+    echo "$run $days MODEL,GPCP(R),CMAP(B),ERA5(G) PRECIP.[MM/DAY]                       " >>ic.plts
+    echo "              4   99  100  120  112                                            " >>ic.plts
     xmplot plts input=ic.plts
-    rm gpcp cmap tgpcp tcmap ztgpcp ztcmap ztpcp plts mask
+    rm gpcp cmap tgpcp tcmap ztgpcp ztcmap ztpcp ztpcpe5 plts mask
 #
+#
+#   ---------------------------------- pcpc
+#
+#                                      model data.
+    echo "XFIND         PCPC" |ccc xfind gp tpcpc1
+#   ---------------------------------- convert to mm/day.
+    echo "XLIN          86400.        0." |ccc xlin tpcpc1 tpcpc
+    echo "              7  140  180  185  187  189  153  159                              " >ic.gplotf0
+    echo "                  1.        2.        4.        6.        8.       12.       20." >>ic.gplotf0
+    idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
+    FLO=$(printf "%7.1f" 0.)
+    HI=$(printf "%10.1f" 50.)
+    FINC=$(printf "%10.1f" 1.)
+    title="MODEL CONV.PRECIP.[MM/DAY]"
+ccg ggplot tpcpc
+    printglb tpcpc dummy
+    zonavg tpcpc ztpcpc
+    rm tpcpc1
+#                                      observed data - ERA5
+    echo "XFIND         PCPC" |ccc xfind pcpce5 tpcpce5
+    echo "FMASK                NEXT   LE     1.E30" |ccc fmask tpcpce5 mask
+    rzonavg tpcpce5 mask ztpcpce5
+#                                      plot out observed data.
+    title="ERA5 CONV.PRECIP.[MM/DAY]"
+ccg ggplot tpcpce5
+    printglb tpcpce5 dummy
+
+    joinup plts ztpcpc ztpcpce5
+    echo "XMPLOT PCP         0 NEXT    1        0.        6.    1    2                   8" >ic.plts
+    echo "$run $days MODEL,ERA5(G) CONV.PRECIP.[MM/DAY]                                  " >>ic.plts
+    echo "              2   99  112                                                      " >>ic.plts
+    xmplot plts input=ic.plts
+    rm ztpcpc ztpcpce5 plts mask
+
+#   ---------------------------------- pcpc/pcp ratio
+#
+#                                      model data.
+    echo "XFIND         PCPC" |ccc xfind gp tpcpc
+    echo "XFIND         PCP" |ccc xfind gp tpcp
+    div tpcpc tpcp tpcpr
+    echo "              7  140  180  185  187  189  153  159                              " >ic.gplotf0
+    echo "                 0.1       0.2       0.3       0.5       0.7       0.9        2." >>ic.gplotf0
+    idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
+    FLO=$(printf "%7.1f" 0.)
+    HI=$(printf "%10.1f" 50.)
+    FINC=$(printf "%10.1f" 0.1)
+    title="MODEL PCPC/PCP RATIO[1]"
+ccg ggplot tpcpr
+    printglb tpcpr dummy
+    zonavg tpcpr ztpcpr
+#                                      observed data - ERA5
+    echo "XFIND         PCPC" |ccc xfind pcpce5 tpcpce5
+    echo "XFIND         PCP" |ccc xfind pcpe5 tpcpe5
+    div tpcpce5 tpcpe5 tpcpre5
+#                                      plot out observed data.
+    title="ERA5 PCPC/PCP RATIO[1]"
+ccg ggplot tpcpre5
+    printglb tpcpre5 dummy
+    zonavg tpcpre5 ztpcpre5
+
+    joinup plts ztpcpr ztpcpre5
+    echo "XMPLOT PCP         0 NEXT    1        0.        1.    1    2                   8" >ic.plts
+    echo "$run $days MODEL,ERA5(G) PCPC/PCP RATIO[1]                                     " >>ic.plts
+    echo "              2   99  112                                                      " >>ic.plts
+    xmplot plts input=ic.plts
+    rm ztpcpr ztpcpre5 plts
+
+    #
 #   ---------------------------------- screen temperature.
     echo "XFIND         ST  " |ccc xfind gp tst
     zonavg tst ztst
@@ -315,7 +405,7 @@ ccg ggplot tcmap
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" 0.)
     HI=$(printf "%10.1f" 500.)
-    FINC=$(printf "%11.1f" -9.0)
+    FINC=$(printf "%10.1f" -9.)
     title="SNOW MASS [KG/M2]"
     echo "              8  140  180  185  187  189  153  157                              " >ic.gplotf0
     echo "                 159                                                            " >>ic.gplotf0
@@ -326,31 +416,31 @@ ccg ggplot tcmap
 ccg ggplot tsno
     printglb tsno dummy
 #                                      Blended obs snow mass
-    echo "XFIND  OBS    SNO" |ccc xfind snow tosno
+    echo "XFIND  OBS    SNO" |ccc xfind snow tosno1
 #                                      replace missing with 0.
-    echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" | ccc fmskplt tosno tosno0 ; mv tosno0 tosno
+    echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" | ccc fmskplt tosno1 tosno
     title="SNOW MASS OBS. [KG/M2]"
 ccg ggplot tosno
     printglb tosno dummy
 #                                      ERA snow mass
     echo "XFIND  ERA    DSNO" |ccc xfind era tedsno
     echo "XLIN            1.E3        0." |ccc xlin tedsno tesno
+    echo "C* FMSKPLT        -1 NEXT   LT       500" | ccc fmskplt tesno tesno_msk; mv tesno_msk tesno
     title="SNOW MASS ERA [KG/M2]"
 ccg ggplot tesno
     printglb tesno dummy
 #                                      plot out zonal snow masses over land
+    echo "C* FMSKPLT        -1 NEXT   LT0.9999E+38    1        0.    1" | ccc fmskplt tosno1 tosno
     mlt tsno  flnd tsnol
     mlt tosno flnd tosnol
-    mlt tesno flnd tesnol
     zonavg tsnol  ztsno
     zonavg tosnol ztosno
-    zonavg tesnol ztesno
-    joinup plts ztsno ztosno ztesno
-    echo "XMPLOT SNO         0 NEXT    1        0.      300.    1    3                   8" >ic.plts
-    echo "$run $days MODEL,OBS.(R),ERA(B) SNO MASS                                       " >>ic.plts
-    echo "              3   99  100  120                                                 " >>ic.plts
+    joinup plts ztsno ztosno
+    echo "XMPLOT SNO         0 NEXT    1        0.      200.    1    2                   8" >ic.plts
+    echo "$run $days MODEL,OBS.(R) SNO MASS                                              " >>ic.plts
+    echo "              2   99  100                                                      " >>ic.plts
     xmplot plts input=ic.plts
-    rm tsno tsnol ztsno tosno tosnol ztosno tesno tesnol ztesno plts
+    rm tsno tsnol ztsno tosno tosnol ztosno tesno plts
 #
 #   ---------------------------------- cloud and energy budget plots.
 #
@@ -378,7 +468,7 @@ ccg ggplot tesno
     idx=$(printf "%2d" -1) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" 0.)
     HI=$(printf "%10.1f" 1.)
-    FINC=$(printf "%11.1f" 2.E-10)
+    FINC=$(printf "%10.1f" 0.2)
     title="CLDT"
     echo "              5  128  124  117  105  102                                        " >ic.gplotf0
     echo "                  .2        .4        .6        .8        1.                    " >>ic.gplotf0
@@ -442,7 +532,7 @@ ccg ggplot ttocld_warren
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" 0.)
     HI=$(printf "%10.1f" 450.)
-    FINC=$(printf "%11.1f" 30.0)
+    FINC=$(printf "%10.1f" 30.)
     echo "             12  122  120  118  114  108  106  105                              " >ic.gplotf0
     echo "                 104  103  102  101  100                                        " >>ic.gplotf0
     echo "                 30.       60.       90.      120.      150.      180.      210." >>ic.gplotf0
@@ -795,7 +885,7 @@ XFIND         PCP' | ccc xfind gp beg pcp
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" -500.)
     HI=$(printf "%10.1f" 500.)
-    FINC=$(printf "%11.1f" 25.0)
+    FINC=$(printf "%10.1f" 25.)
     echo "              7  181  140  150  152  154  156  158                          " >ic.gplotf0
     echo "                -25.       25.       75.      125.      175.      225.      " >>ic.gplotf0
     title="SURFACE RADIATIVE FLUX [W/M2]"
@@ -822,7 +912,7 @@ XFIND         LH' | ccc xfind era xfsg xflg xhfs xhfl
     idx=$(printf "%2d" 0) ; ILVL=$(printf "%2d" 13)
     FLO=$(printf "%7.1f" -900.)
     HI=$(printf "%10.1f" 900.)
-    FINC=$(printf "%11.1f" 25.0)
+    FINC=$(printf "%10.1f" 25.)
     title="SURFACE ENERGY FLUX [W/M2]"
     echo "              7  186  183  180  140  150  153  156                              " >ic.gplotf0
     echo "               -125.      -75.      -25.       25.       75.      125.          " >>ic.gplotf0
