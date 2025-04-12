@@ -1,5 +1,5 @@
 #!/bin/bash
-source activate /home/aya001/.conda/envs/canproc
+source activate py3_canesm-processor_v1
 
 export CANPROC_DIR=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor
 export PATH=${CANPROC_DIR}/src:${CANPROC_DIR}/src/canproc:${PATH}
