@@ -1,42 +1,50 @@
-      PROGRAM RSPLIT
-C     PROGRAM RSPLIT (IN,       OUT1,...,       OUT88,      OUTPUT,     )       B2
-C    1          TAPE1=IN,TAPE11=OUT1,...,TAPE98=OUT88,TAPE6=OUTPUT)
-C     -------------------------------------------------------------             B2
-C                                                                               B2
-C     JAN 21/09 - S. KHARIN (FIX A BUG IN SKIPPING SUPERLABELS.                 B2
-C                            INCREASE NUMBER OF FILES FROM 60 TO 88).           B2
-C                                                                               B2
-CRSPLIT  - SPLITS INPUT FILE IN UP TO 88 FILES, RECORD BY RECORD.       1 88    B1
-C                                                                               B3
-CAUTHOR  - S. KHARIN                                                            B3
-C                                                                               B3
-CPURPOSE - SPLITS INPUT FILE IN UP TO 88 FILES, RECORD BY RECORD.               B3
-C          SUPERLABELS/CHAR ARE IGNORED.                                        B3
-C                                                                               B3
-CINPUT FILE...                                                                  B3
-C                                                                               B3
-C     IN = INPUT FILE.                                                          B3
-C                                                                               B3
-COUTPUT FILES...                                                                B3
-C                                                                               B3
-C   OUT1 = IN(1), IN(N+1), IN(2N+1), ...                                        B3
-C   OUT2 = IN(2), IN(N+2), IN(2N+2), ...                                        B3
-C     ...                                                                       B3
-C   OUTN = IN(N), IN(2N),  IN(3N), ...                                          B3
-C          WHERE N IS THE NUMBER OF OUTPUT FILES.                               B3
-C
-C--------------------------------------------------------------------------
-C
+      program rsplit
+!     program rsplit (in,       out1,     ...,       out88,      output   )
+!                TAPE1=IN   TAPE11=OUT1,  ...,  TAPE98=OUT88  TAPE6=OUTPUT)
+!     -----------------------------------------------------------------------
+!
+!     JAN 21/09 - S. KHARIN (FIX A BUG IN SKIPPING SUPERLABELS.
+!                            INCREASE NUMBER OF FILES FROM 60 TO 88).
+!
+! RSPLIT  - Splits input file into individual output files per record,
+!           up to a maximum 88 output files.
+!
+! AUTHOR  - S. KHARIN
+!
+! PURPOSE - SPLITS INPUT FILE IN UP TO 88 FILES, RECORD BY RECORD.
+!           SUPERLABELS/CHAR ARE IGNORED.
+!
+! INPUT FILE...
+!
+!     IN = INPUT FILE.
+!
+! OUTPUT FILES...
+!
+!   OUT1 = IN(1), IN(N+1), IN(2N+1), ...
+!   OUT2 = IN(2), IN(N+2), IN(2N+2), ...
+!   ...
+!   OUTN = IN(N), IN(2N),  IN(3N), ...
+!          WHERE N IS THE NUMBER OF OUTPUT FILES.
+!
+!--------------------------------------------------------------------------
+!
       use diag_sizes, only : SIZES_BLONP1xBLATxNWORDIO
 
-      LOGICAL OK
-C
-      COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
-C
-      DATA LA/SIZES_BLONP1xBLATxNWORDIO/
-C---------------------------------------------------------------------
-      NF=90
-      CALL JCLPNT(NF,1,11,12,13,14,15,16,17,18,19,20,
+      implicit none
+
+      logical :: ok
+      integer :: n, nc4to8, nf, nrec, nset
+
+      integer, dimension(8) :: ibuf
+      integer, dimension(SIZES_BLONP1xBLATxNWORDIO) :: idat
+      common/icom/ ibuf, idat
+
+      integer, parameter :: la=SIZES_BLONP1xBLATxNWORDIO
+
+! ------------------------------------------------------------------------
+      nf = 90
+      !write(6,*) "rsplit: before jclpnt: nf =", nf
+      call jclpnt(nf,1,11,12,13,14,15,16,17,18,19,20,
      1                 21,22,23,24,25,26,27,28,29,30,
      2                 31,32,33,34,35,36,37,38,39,40,
      3                 41,42,43,44,45,46,47,48,49,50,
@@ -45,44 +53,55 @@ C---------------------------------------------------------------------
      6                 71,72,73,74,75,76,77,78,79,80,
      7                 81,82,83,84,85,86,87,88,89,90,
      8                 91,92,93,94,95,96,97,98,6)
-      NF=NF-2
-      WRITE(6,6010) NF
-      IF(NF.LT.1)CALL                              XIT('RSPLIT',-1)
-      REWIND 1
-      DO N=1,NF
-        REWIND 10+N
-      ENDDO
-C
-      NREC=0
-      NSET=0
- 100  CONTINUE
-      DO N=1,NF
- 110    CALL RECGET(1,-1,-1,-1,-1,IBUF,LA,OK)
-        IF (.NOT.OK) THEN
-          WRITE(6,6020) NREC,NSET
-C
-C         * ABORT IF INPUT FILE IS NOT A MULTIPLE OF THE NUMBER OF OUTPUT FILES
-C
-          IF(NSET.EQ.0.OR.N.NE.1) CALL             XIT('RSPLIT',-2)
-          CALL PRTLAB(IBUF)
-          CALL                                     XIT('RSPLIT',0)
-        ENDIF
-C
-C       * SKIP SUPERLABELS/CHAR
-C
-        IF(IBUF(1).EQ.NC4TO8("LABL").OR.
-     +     IBUF(1).EQ.NC4TO8("CHAR"))GOTO 110
-        NREC=NREC+1
-        IF(NREC.EQ.1) CALL PRTLAB(IBUF)
-C
-C       * SAVE RECORD
-C
-        CALL RECPUT(10+N,IBUF)
-      ENDDO
-      NSET=NSET+1
-      GO TO 100
-C-----------------------------------------------------------------------------
- 6010 FORMAT(' SPLIT INPUT FILE INTO ',I5,' FILES, RECORD BY RECORD.')
- 6020 FORMAT(' PROCESSED RECORDS FROM INPUT FILE :',I10/
-     1       '     SAVED RECORDS IN  OUTPUT FILES:',I10)
-      END
+
+      !write(6,*) "rsplit: after jclpnt: nf =", nf
+      nf = nf - 2
+      write(6,6010) nf
+      if (nf < 1) call xit('RSPLIT', -1)
+
+      rewind 1
+      do n = 1, nf
+        rewind 10 + n
+      enddo
+
+      nrec = 0
+      nset = 0
+
+ 100  continue
+      write(6,*) "rsplit: before the loop over nf"
+      do n = 1, nf
+        write(6,'(a,3(2x,i4))') "rsplit: n, nrec, nset", n, nrec, nset
+
+ 110    call recget (1, -1, -1, -1, -1, ibuf, la, ok)
+        call prtlab(ibuf)
+        if (.not. ok) then
+          write(6,6020) nrec, nset
+          call prtlab(ibuf)
+
+!         Abort if input file is not a multiple of the number of output files
+          ! Meaning what? length of the input file? number of variables?
+
+          if (nset == 0 .or. n /= 1) call xit('RSPLIT',-2)
+          call prtlab(ibuf)
+          call xit('RSPLIT', 0)
+        endif
+
+!       Skip superlabels or characters
+        if(ibuf(1) == nc4to8("LABL") .or.
+     +     ibuf(1) == nc4to8("CHAR")) goto 110
+        nrec = nrec + 1
+        if (nrec == 1) call prtlab(ibuf)
+
+!       Save record
+        call recput(10+n, ibuf)
+
+      enddo
+
+      nset =  nset + 1
+      go to 100
+! ----------------------------------------------------------------------------
+ 6010 format(' Split input file into ',i5,' files, record by record.')
+ 6020 format(' Processed records from input file :', i10/
+     &       '     Saved records in  output files:', i10)
+! ----------------------------------------------------------------------------
+      end program rsplit
