@@ -29,15 +29,15 @@ yearm1=$(pad_integer $yearm1 4)
 if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearly assumptions
     # get the previous rtd file and append to it
     access previous_rtd_file sc_${runid}_${year_rtdiag_start}01_${yearm1}12_classic_rtd.nc
-    python ${repolocation}pyRTD_main.py $WRK_DIR  $year previous_year
+    python ${repolocation}/pyRTD_main.py $WRK_DIR  $year previous_year
 else
     # start fresh
-    python ${repolocation}pyRTD_main.py $WRK_DIR  $year
+    python ${repolocation}/pyRTD_main.py $WRK_DIR  $year
 fi
 
 # post  process CLASSIC rtd to add variables from rtd_post_processing.json
 # QUESTION: what is this doing?
-python ${repolocation}pyRTD_post_processing.py classic_rtd.nc
+python ${repolocation}/pyRTD_post_processing.py classic_rtd.nc
 
 # save
 classicrtdfile=sc_${runid}_${year_rtdiag_start}01_${year}12_classic_rtd.nc
