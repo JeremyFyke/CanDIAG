@@ -46,6 +46,8 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type, offline_parame
             file=f
         )        
 
+    # remove variables
+    variables_to_remove = []
     for v in unique_list:
 
         # check if CCCma file is there first (for N cycle vars)
@@ -79,8 +81,14 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type, offline_parame
                 print(
                     'CCCma file does not exist for {}, abandoning nccrip'.format(v),
                     file=f
-                )                    
+                )
+            variables_to_remove.append(v)
+    
+    # remove variables
+    for v in variables_to_remove:
+        unique_list.remove(v)
 
+    return unique_list
 
 def _create_ncdf_nccrip_name(stdout_file, variable, month, file_type, offline_parameters=None):
 
@@ -118,149 +126,78 @@ def _load_ncdf_files(stdout_file, variables, file_type, year, month, offline_par
     combined_ds = None
     frequencies_combined_ds = {}
     unique_list = list(set(variables))
-    for v in unique_list:
 
-        with open(stdout_file, 'a') as f:
-            print(
-                '',
-                file=f
-            )            
+    # NIC ADDED THIS
+    if file_type == 'tm':
+        file_type = 'gs'
 
-        with open(stdout_file, 'a') as f:
-            print(
-                'attempting to load {}'.format(v),
-                file=f
-            )        
+    print(f"NIC UNIQUE LIST: {unique_list}")
 
-        file_name = _create_ncdf_nccrip_name(stdout_file, v, month, file_type, offline_parameters)
-
-        with open(stdout_file, 'a') as f:
-            print(
-                'loaded file name for {} as {}'.format(v,file_name),
-                file=f
-            )       
-
+    for variable in unique_list:
+        print("NIC VARIABLE: ", variable)
+        file_name = _create_ncdf_nccrip_name(stdout_file, variable, month, file_type, offline_parameters)
+        print("NIC FILE NAME: ", file_name)
+        # Check if the file exists
+        print(xr.load_dataset(file_name))
         if not exists(file_name):
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    ' _load_ncdf_files check, file_name not there: {}'.format(file_name),
-                    file=f
-                )
-
+            _log_message(stdout_file, f"File not found: {file_name}")
             continue
 
-        if v in FIX_VARIABLES:
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    ' {} in FIX_VARIABLES: loading into xarray'.format(v),
-                    file=f
-                )    
-
+        try:
             temp_ds = xr.load_dataset(file_name)
+            _log_message(stdout_file, f"Loaded dataset for {variable}")
+        except Exception as e:
+            _log_message(stdout_file, f"Error loading {file_name}: {e}")
+            continue
 
-            with open(stdout_file, 'a') as f:
-                print(
-                    ' {} loaded into xarray'.format(v),
-                    file=f
-                )    
-
+        if variable in FIX_VARIABLES:
             temp_ds = temp_ds.isel(time=0).drop_vars('time')
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    temp_ds,
-                    file=f
-                )    
-
         else:
-
-            # TODO move the time and lev correction to a separate function
-            with open(stdout_file, 'a') as f:
-                print(
-                    ' {} not in FIX_VARIABLES: loading into xarray'.format(v),
-                    file=f
-                )        
-
-            try:
-                temp_ds = xr.load_dataset(file_name)
-            except Exception as e:
-                with open(stdout_file, 'a') as f:
-                    print(
-                        'error in loading {} is : {}'.format(file_name,e),
-                        file=f
-                    )    
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    temp_ds,
-                    file=f
-                )             
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    'creating time labels for {}'.format(v),
-                    file=f
-                )   
-
             temp_ds = create_time_labels(temp_ds, year, month)
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    temp_ds,
-                    file=f
-                )       
-
-            time_size = temp_ds.dims['time']
-            if time_size not in frequencies_combined_ds.values():
-                new_name = 'time'
-                if len(frequencies_combined_ds) > 0:
-                    new_name = 'time' + str(len(frequencies_combined_ds))
-                    temp_ds = temp_ds.rename({'time': new_name})
-                frequencies_combined_ds[new_name] = time_size
-            else:
-                frequency = [key for key, val in frequencies_combined_ds.items()
-                             if val == time_size]
-                temp_ds = temp_ds.rename({'time': frequency[0]})
-
-            if 'lev' in temp_ds.dims:
-                temp_ds = temp_ds.rename({'lev': 'level'})
-                if combined_ds is not None:
-                    level_coords = [
-                        coord for coord in combined_ds.coords if coord.startswith('level')]
-                    new_level = True
-                    for level_coord in level_coords:
-                        # Check if the level coordinate exists in combined_ds and the values match
-                        if (combined_ds.coords[level_coord] == temp_ds.coords['level']).all():
-                            # Rename the 'level' coordinate to match the level coordinate in xarray a
-                            temp_ds = temp_ds.rename({'level': level_coord})
-                            new_level = False
-                            break  # Exit loop after renaming
-
-                    if new_level:
-                        temp_ds = temp_ds.rename(
-                            {'level': 'level'+str(len(level_coords))})
-                        
-        with open(stdout_file, 'a') as f:
-            print(
-                '{} done, onto next variable'.format(v),
-                file=f
-            )   
+            temp_ds = _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds)
 
         temp_ds = temp_ds.sel(lon=temp_ds.lon != 360.0)
-        if combined_ds is None:
-            combined_ds = temp_ds
-        else:
-            combined_ds = combined_ds.merge(temp_ds)
+        print(f"NIC TEMP DS: {temp_ds}")
+        print("combined_ds")
+        print(combined_ds)
+        combined_ds = temp_ds if combined_ds is None else combined_ds.merge(temp_ds)
 
-    with open(stdout_file, 'a') as f:
-        print(
-            '_load_ncdf_files function reaching endpoint',
-            file=f
-        )   
+    print("NIC COMBINED DS")
+    print(combined_ds)
 
+    _log_message(stdout_file, "_load_ncdf_files function reached endpoint")
     return combined_ds
+
+
+def _log_message(stdout_file, message):
+    """Helper function to log messages to the stdout file."""
+    with open(stdout_file, 'a') as f:
+        print(message, file=f)
+
+
+def _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds):
+    """Handle time and level dimensions in the dataset."""
+    time_size = temp_ds.sizes['time']
+    if time_size not in frequencies_combined_ds.values():
+        new_time_name = f"time{len(frequencies_combined_ds)}" if frequencies_combined_ds else "time"
+        temp_ds = temp_ds.rename({'time': new_time_name})
+        frequencies_combined_ds[new_time_name] = time_size
+    else:
+        existing_time_name = next(key for key, val in frequencies_combined_ds.items() if val == time_size)
+        temp_ds = temp_ds.rename({'time': existing_time_name})
+
+    if 'lev' in temp_ds.sizes:
+        temp_ds = temp_ds.rename({'lev': 'level'})
+        if combined_ds is not None:
+            level_coords = [coord for coord in combined_ds.coords if coord.startswith('level')]
+            for level_coord in level_coords:
+                if (combined_ds.coords[level_coord] == temp_ds.coords['level']).all():
+                    temp_ds = temp_ds.rename({'level': level_coord})
+                    break
+            else:
+                temp_ds = temp_ds.rename({'level': f"level{len(level_coords)}"})
+
+    return temp_ds
 
 
 def _load_files_after_january(
@@ -307,20 +244,15 @@ def load_annual_file_nccrip(stdout_file,variables, year, file_type):
 
     # This is for the 1st month only to also get the fixed variables if needed.
     if file_type == 'gs':
-        _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type) # working fine
-        annual_ds = _load_ncdf_files(stdout_file, variables + FIX_VARIABLES, file_type, year, 1)
+        common_variables = _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type) # working fine
+        print("NIC PRINT")
+        print(stdout_file, common_variables, file_type, year)
+        annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
         with open(stdout_file, 'a') as f:
-            print('',file=f)        
-        with open(stdout_file, 'a') as f:
-            print(
-                'annual_ds created by _load_ncdf_files, printing below',
-                file=f
-            )             
-        with open(stdout_file, 'a') as f:
-            print(
-                annual_ds,
-                file=f
-            )                 
+            f.write('\n')
+            f.write('annual_ds created by _load_ncdf_files, printing below\n')
+            f.write(f'{annual_ds}\n')
+    
         variables_present = [var for var in FIX_VARIABLES if var in annual_ds.variables]
         fixed_variables_ds = annual_ds[variables_present]
         fixed_variables_ds['NO_GLACIER_BINARY'] = xr.where(
@@ -331,8 +263,8 @@ def load_annual_file_nccrip(stdout_file,variables, year, file_type):
         variables_present = [var for var in variables if var in annual_ds.variables]
         annual_ds = annual_ds[variables_present]
     else:
-        _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
-        annual_ds = _load_ncdf_files(stdout_file, variables, file_type, year, 1)
+        common_variables = _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
+        annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
         with open(stdout_file, 'a') as f:
             print('',file=f)        
         with open(stdout_file, 'a') as f:
@@ -347,18 +279,16 @@ def load_annual_file_nccrip(stdout_file,variables, year, file_type):
             )             
 
     # Check if there are variables to be loaded (one could load FIX_VARIABLES only)
-    if variables:
-        # for m in range(2, 13):
-        #     _nccrip_2_ncdf_file(variables, m, file_type)
-        #     monthly_temp_ds = _load_ncdf_files(variables, file_type, year, m)
-        #     annual_ds = annual_ds.merge(monthly_temp_ds)
+    if common_variables:
         try:
-            annual_ds = _load_files_after_january(stdout_file,
-                                                variables, 
-                                                file_type, 
-                                                year, 
-                                                annual_ds,
-                                                offline_parameters=None)
+            annual_ds = _load_files_after_january(
+                stdout_file,
+                common_variables, 
+                file_type, 
+                year, 
+                annual_ds,
+                offline_parameters=None
+            )
         except Exception as e:
             with open(stdout_file, 'a') as f:
                 print(

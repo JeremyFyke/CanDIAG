@@ -28,7 +28,7 @@ yearm1=$(( year - 1 ))
 yearm1=$(pad_integer $yearm1 4)
 if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearly assumptions
     # get the previous rtd file and append to it
-    access previous_rtd_file sc_${runid}_${year_rtdiag_start}01_${yearm1}12_classic_rtd.nc
+    access previous_year sc_${runid}_${year_rtdiag_start}01_${yearm1}12_classic_rtd.nc
     python ${repolocation}/pyRTD_main.py $WRK_DIR  $year previous_year
 else
     # start fresh

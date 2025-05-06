@@ -28,7 +28,7 @@ class OperationValues:
 
 def create_yearly_data(monthly_ds, dict_options, var):
     """Generate yearly quantities for all variable on the dataset based on monthly values."""
-    yearly_final_ds = monthly_ds.resample(time='Y').sum()
+    yearly_final_ds = monthly_ds.resample(time='YE').sum()
     yearly_final_ds = yearly_final_ds.rename({'time': 'time_year'})
 
     if yearly_final_ds[var].operation in OPERATIONS_YEARLY_MEAN:
@@ -211,7 +211,7 @@ def _calculate_global_sum(grid_data, cell_area, offset, scale, grid_data_fractio
 def global_sum_of_monthly_sums(grid_data, cell_area, operation_values,
                                grid_data_fraction):
     """Calculate monthly sums for each grid cell then calculate the global sum."""
-    monthly_sum = grid_data.resample(time='1M').sum(dim='time', skipna=True)
+    monthly_sum = grid_data.resample(time='1ME').sum(dim='time', skipna=True)
 
     # getting 1st day of each month only to correct the label later
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
@@ -263,7 +263,7 @@ def avg_N_levels_global_mean_of_monthly_averages(grid_data,
 def global_mean_of_monthly_averages(grid_data, cell_area, operation_values,
                                     grid_data_fraction):
     """Calculate the mean of each month for each grid cell then the global mean."""
-    monthly_means = grid_data.resample(time='1M').mean(dim='time')
+    monthly_means = grid_data.resample(time='1ME').mean(dim='time')
 
     # getting 1st day of each month only to correct the label later
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
@@ -285,7 +285,7 @@ def global_mean_of_monthly_averages(grid_data, cell_area, operation_values,
 def global_sum_of_monthly_averages(grid_data, cell_area, operation_values,
                                    grid_data_fraction):
     """Calculate sum of each month for each grid cell then the global mean."""
-    monthly_means = grid_data.resample(time='1M').mean(dim='time')
+    monthly_means = grid_data.resample(time='1ME').mean(dim='time')
 
     # getting 1st day of each month only to correct the label later
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
@@ -327,7 +327,7 @@ def global_sum_last_day_month(grid_data, global_area, operation_values,
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
     time_1st_day_each_month = grid_data.sel(time=mask_time).time
 
-    last_day_each_month = grid_data.resample(time='1M').last()
+    last_day_each_month = grid_data.resample(time='1ME').last()
     global_sum = _calculate_global_sum(last_day_each_month,
                                        global_area,
                                        operation_values.offset,
