@@ -8,8 +8,7 @@ from common import DAYS_IN_MONTH
 # lists that define the type of annual aggregation of an operation.
 # If the yearly quantity of the operation IS NOT THE SUM OF ALL MONTHS
 # then the name of the operation should be in one of the lists below.
-OPERATIONS_YEARLY_MEAN = ['global_mean_of_monthly_averages',
-                          'avg_N_levels_global_mean_of_monthly_averages']
+OPERATIONS_YEARLY_MEAN = ['global_mean_of_monthly_averages', 'avg_N_levels_global_mean_of_monthly_averages']
 OPERATIONS_YEARLY_1st_DAY = ['global_sum_1st_day_month']
 OPERATIONS_YEARLY_last_DAY = ['global_sum_last_day_month']
 
@@ -52,7 +51,7 @@ def variable_combination(grid_data, variables, expression):
     grid_datas = [grid_data[var] for var in variables]
     final_data = grid_datas[0]
     for op, data in zip(expression.split(','), grid_datas[1:]):
-        final_data = eval('final_data' + op + 'data')
+        final_data = eval(f'final_data {op} data')
 
     return final_data
 
@@ -149,41 +148,22 @@ def call_operation(grid_data, variable, var_name, dict_options, grid_area,
                                                                            operation_values,
                                                                            dict_options)
 
-    if 'global_sum_of_monthly_averages' == operation:
-        monthly_ds = global_sum_of_monthly_averages(final_grid_data,
-                                                    final_grid_area,
-                                                    operation_values,
-                                                    final_land_frac)
-    elif 'global_sum_1st_day_month' == operation:
-        monthly_ds = global_sum_1st_day_month(final_grid_data,
-                                              final_grid_area,
-                                              operation_values,
-                                              final_land_frac)
-    elif 'global_sum_last_day_month' == operation:
-        monthly_ds = global_sum_last_day_month(final_grid_data,
-                                               final_grid_area,
-                                               operation_values,
-                                               final_land_frac)
-    elif 'global_mean_of_monthly_averages' == operation:
-        monthly_ds = global_mean_of_monthly_averages(final_grid_data,
-                                                     final_grid_area,
-                                                     operation_values,
-                                                     final_land_frac)
-    elif 'global_sum_of_monthly_sums' == operation:
-        monthly_ds = global_sum_of_monthly_sums(final_grid_data,
-                                                final_grid_area,
-                                                operation_values,
-                                                final_land_frac)
-    elif 'add_N_levels_global_mean_of_monthly_averages' == operation:
-        monthly_ds = add_N_levels_global_mean_of_monthly_averages(final_grid_data,
-                                                                  final_grid_area,
-                                                                  operation_values,
-                                                                  final_land_frac)
-    elif 'avg_N_levels_global_mean_of_monthly_averages' == operation:
-        monthly_ds = avg_N_levels_global_mean_of_monthly_averages(final_grid_data,
-                                                                  final_grid_area,
-                                                                  operation_values,
-                                                                  final_land_frac)
+    # Mapping operations to their corresponding functions
+    operation_functions = {
+        'global_sum_of_monthly_averages': global_sum_of_monthly_averages,
+        'global_sum_1st_day_month': global_sum_1st_day_month,
+        'global_sum_last_day_month': global_sum_last_day_month,
+        'global_mean_of_monthly_averages': global_mean_of_monthly_averages,
+        'global_sum_of_monthly_sums': global_sum_of_monthly_sums,
+        'add_N_levels_global_mean_of_monthly_averages': add_N_levels_global_mean_of_monthly_averages,
+        'avg_N_levels_global_mean_of_monthly_averages': avg_N_levels_global_mean_of_monthly_averages,
+    }
+    operation_func = operation_functions.get(operation)
+
+    if operation_func:
+        monthly_ds = operation_func(final_grid_data, final_grid_area, operation_values, final_land_frac)
+    else:
+        raise ValueError(f"Unsupported operation: {operation}")
 
     monthly_ds = _add_ncdf_attributes(monthly_ds, dict_options, variable,
                                       operation, operation_values, var_name)
@@ -273,10 +253,8 @@ def global_mean_of_monthly_averages(grid_data, cell_area, operation_values,
     if grid_data_fraction is not None:
         land_area = (cell_area * grid_data_fraction)
 
-    global_mean = (monthly_means * land_area).sum(['lat', 'lon'],
-                                                  skipna=True)/land_area.sum(['lat', 'lon'], skipna=True)
+    global_mean = (monthly_means * land_area).sum(['lat', 'lon'], skipna=True)/land_area.sum(['lat', 'lon'], skipna=True)
     global_mean = (global_mean + operation_values.offset) * operation_values.scale
-
     global_mean['time'] = time_1st_day_each_month
 
     return global_mean

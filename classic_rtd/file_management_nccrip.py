@@ -1,153 +1,81 @@
 """Perform operations related to IO of CCCma and grid area files."""
-from os.path import exists, join, splitext
+from os.path import exists
 import xarray as xr
 import subprocess
 import os
-from dataclasses import dataclass
 
-from common import FIX_VARIABLES, create_time_labels, create_file_names_offline
+from common import FIX_VARIABLES, create_time_labels, log_message
 
-# TODO remove this long path and use regular nccrip
-NCCRIP_PATH = "/space/hall5/sitestore/eccc/crd/ccrn/users/rva001/2023/look_at_fire_in_CLASSIC_in_CanESM/nccrip_linux64_ppp5"
 
-@dataclass
-class OfflineParameters:
-    """Values of paramters to load the CCCma files offline."""
+NCCRIP_PATH = f"{os.environ.get('WRK_DIR')}/executables/bin_diag/nccrip_float1"
 
-    year: int 
-    runid: int
-    run_path: str
 
-def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type, offline_parameters=None):
+def _run_nccrip(stdout_file, folder_name, variable):
+    """Run nccrip on the given file name."""
+    result = subprocess.run(
+        [
+            NCCRIP_PATH,
+            '-nopfx',
+            f'{folder_name}/{variable}'
+        ],
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    log_message(stdout_file, f"Actual output file name from nccrip for {variable}: {result.stdout.strip()}")
+
+
+def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type):
     """Use nccrip to generate the ncdf file."""
     unique_list = list(set(variables))
 
     # for CanESM6, all variables now under "gsXX" ("tm" no longer produced)
     if file_type == 'tm':
         file_type = 'gs'
+    folder_name = f"{file_type}{str(month).zfill(2)}"
 
-    if offline_parameters is None:
-        folder_name = file_type + str(month).zfill(2)
-    else:
-        folder_name = create_file_names_offline(offline_parameters.runid, 
-                                              offline_parameters.year, 
-                                              str(month).zfill(2),
-                                              file_type)
-        folder_name = join(offline_parameters.run_path, offline_parameters.runid, 
-                         'data', folder_name)        
+    log_message(stdout_file, f"Current working directory is {os.getcwd()}")
+    log_message(stdout_file, f"folder_name is {folder_name}")
 
-    with open(stdout_file, 'a') as f:
-        print(
-            'Current working directory is {}'.format(os.getcwd()),
-            file=f
-        )
-        print(
-            'folder_name is {}'.format(folder_name),
-            file=f
-        )        
-
-    # remove variables
-    variables_to_remove = []
-    for v in unique_list:
-
+    for var in unique_list:
         # check if CCCma file is there first (for N cycle vars)
-        if exists('{}/{}'.format(folder_name,v)):
-            
-            result = subprocess.run([NCCRIP_PATH, 
-                                    '-no_default_meta',
-                                    '-nopfx',
-                                    '{}/{}'.format(folder_name,v)], 
-                                    capture_output=True, 
-                                    text=True, 
-                                    check=True)
-            
-            # Extract the output file name from the result
-            output = result.stdout.strip()
-            with open(stdout_file, 'a') as f:
-                print(
-                    'Actual output file name from nccrip for {}: {}'.format(v,output),
-                    file=f
-                )        
-
+        if exists(f'{folder_name}/{var}'):
+            _run_nccrip(stdout_file, folder_name, var)
             # fix name and put it under gs folder
             os.rename(
-                src='x_{}.nc'.format(v.lower()),
-                dst='{}/{}'.format(folder_name,'x_{}.nc'.format(v.lower()))
-            )  
-
+                src=f'x_{var.lower()}.nc',
+                dst=f'{folder_name}/x_{var.lower()}.nc'
+            )
         else:
-
-            with open(stdout_file, 'a') as f:
-                print(
-                    'CCCma file does not exist for {}, abandoning nccrip'.format(v),
-                    file=f
-                )
-            variables_to_remove.append(v)
-    
-    # remove variables
-    for v in variables_to_remove:
-        unique_list.remove(v)
+            log_message(stdout_file, f'CCCma file does not exist for {var}, abandoning nccrip')
+            unique_list.remove(var)  # remove variables that don't have a CCCma file
 
     return unique_list
 
-def _create_ncdf_nccrip_name(stdout_file, variable, month, file_type, offline_parameters=None):
 
-    if offline_parameters is None:
-        # saving original file_name:
-        # file_name = file_type + str(month).zfill(2) + \
-        #     '_x_' + variable.lower() + '.nc'
-        # example of actual file name in new CanESM6 environment before adding -nopfx: "gs01/rofb_x_rofb.nc"
-        file_name = file_type + str(month).zfill(2) + \
-            '/' + 'x_' + variable.lower() + '.nc'        
-        # with open(stdout_file, 'a') as f:
-        #     print(
-        #         'expected filename to be produced for {} via _create_ncdf_nccrip_name: {}"'.format(variable,file_name),
-        #         file=f
-        #     )                
-            
-    else:
-        file_name = create_file_names_offline(offline_parameters.runid, 
-                                              offline_parameters.year, 
-                                              str(month).zfill(2),
-                                              file_type)
-        file_name = file_name[:10] + '_' + variable.lower() + '.nc'
-        file_name = join(offline_parameters.run_path, offline_parameters.runid, 
-                         'data', file_name)
-                
-    # if variable in FIX_VARIABLES: note Jan 14: not sure if this is necessary
-    #     base_name, _ = splitext(file_name)
-    #     file_name = base_name + '_data_desc.nc'            
-    
-    return file_name
+def _create_ncdf_nccrip_name(variable, month, file_type):
+    """Create the ncdf file name for nccrip."""
+    return f"{file_type}{str(month).zfill(2)}/x_{variable.lower()}.nc"
 
 
-def _load_ncdf_files(stdout_file, variables, file_type, year, month, offline_parameters=None):
+def _load_ncdf_files(stdout_file, variables, file_type, year, month):
     """Load the nc files generated previously using nccrip."""
     combined_ds = None
     frequencies_combined_ds = {}
     unique_list = list(set(variables))
 
-    # NIC ADDED THIS
-    if file_type == 'tm':
-        file_type = 'gs'
-
-    print(f"NIC UNIQUE LIST: {unique_list}")
-
     for variable in unique_list:
-        print("NIC VARIABLE: ", variable)
-        file_name = _create_ncdf_nccrip_name(stdout_file, variable, month, file_type, offline_parameters)
-        print("NIC FILE NAME: ", file_name)
+        file_name = _create_ncdf_nccrip_name(variable, month, file_type)
         # Check if the file exists
-        print(xr.load_dataset(file_name))
         if not exists(file_name):
-            _log_message(stdout_file, f"File not found: {file_name}")
+            log_message(stdout_file, f"File not found: {file_name}")
             continue
 
         try:
             temp_ds = xr.load_dataset(file_name)
-            _log_message(stdout_file, f"Loaded dataset for {variable}")
+            log_message(stdout_file, f"Loaded dataset for {variable}")
         except Exception as e:
-            _log_message(stdout_file, f"Error loading {file_name}: {e}")
+            log_message(stdout_file, f"Error loading {file_name}: {e}")
             continue
 
         if variable in FIX_VARIABLES:
@@ -157,22 +85,10 @@ def _load_ncdf_files(stdout_file, variables, file_type, year, month, offline_par
             temp_ds = _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds)
 
         temp_ds = temp_ds.sel(lon=temp_ds.lon != 360.0)
-        print(f"NIC TEMP DS: {temp_ds}")
-        print("combined_ds")
-        print(combined_ds)
         combined_ds = temp_ds if combined_ds is None else combined_ds.merge(temp_ds)
 
-    print("NIC COMBINED DS")
-    print(combined_ds)
-
-    _log_message(stdout_file, "_load_ncdf_files function reached endpoint")
+    log_message(stdout_file, "_load_ncdf_files function reached endpoint")
     return combined_ds
-
-
-def _log_message(stdout_file, message):
-    """Helper function to log messages to the stdout file."""
-    with open(stdout_file, 'a') as f:
-        print(message, file=f)
 
 
 def _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds):
@@ -202,27 +118,27 @@ def _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds):
 
 def _load_files_after_january(
     stdout_file,
-    variables, 
-    file_type, 
+    variables,
+    file_type,
     year, 
-    original_ds, 
-    offline_parameters=None
+    original_ds,
 ):
     # Check if there are variables to be loaded (one could load FIX_VARIABLES only)
     for month in range(2, 13):
-        _nccrip_2_ncdf_file(stdout_file, variables, month, file_type, offline_parameters)
-        monthly_temp_ds = _load_ncdf_files(stdout_file,
-                                           variables, 
-                                           file_type, 
-                                           year, 
-                                           month, 
-                                           offline_parameters)
+        _nccrip_2_ncdf_file(stdout_file, variables, month, file_type)
+        monthly_temp_ds = _load_ncdf_files(
+            stdout_file,
+            variables,
+            file_type,
+            year,
+            month,
+        )
         original_ds = original_ds.merge(monthly_temp_ds)
 
     return original_ds
 
 
-def load_annual_file_nccrip(stdout_file,variables, year, file_type):
+def load_annual_file_nccrip(stdout_file, variables, year, file_type):
     """Generate ncdf files (using nccrip), load and combine the files.
 
     It will load all the monhtly files for the defined variables and combine
@@ -244,64 +160,43 @@ def load_annual_file_nccrip(stdout_file,variables, year, file_type):
 
     # This is for the 1st month only to also get the fixed variables if needed.
     if file_type == 'gs':
-        common_variables = _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type) # working fine
-        print("NIC PRINT")
-        print(stdout_file, common_variables, file_type, year)
+        common_variables = _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type)  # working fine
         annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
-        with open(stdout_file, 'a') as f:
-            f.write('\n')
-            f.write('annual_ds created by _load_ncdf_files, printing below\n')
-            f.write(f'{annual_ds}\n')
-    
+        log_message(stdout_file, '')
+        log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
+        log_message(stdout_file, f'{annual_ds}')
+
         variables_present = [var for var in FIX_VARIABLES if var in annual_ds.variables]
         fixed_variables_ds = annual_ds[variables_present]
         fixed_variables_ds['NO_GLACIER_BINARY'] = xr.where(
             fixed_variables_ds['DPTH'] < -3.5, 0, 1)
         fixed_variables_ds['NO_GLACIER_OR_BEDROCK_BINARY'] = xr.where(
-            fixed_variables_ds['DPTH'] <= -3.0, 0, 1)
-        
+            fixed_variables_ds['DPTH'] <= -3.0, 0, 1
+        )
+
         variables_present = [var for var in variables if var in annual_ds.variables]
         annual_ds = annual_ds[variables_present]
     else:
         common_variables = _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
         annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
-        with open(stdout_file, 'a') as f:
-            print('',file=f)        
-        with open(stdout_file, 'a') as f:
-            print(
-                'annual_ds created by _load_ncdf_files, printing below',
-                file=f
-            )             
-        with open(stdout_file, 'a') as f:
-            print(
-                annual_ds,
-                file=f
-            )             
+        log_message(stdout_file, '')
+        log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
+        log_message(stdout_file, f'{annual_ds}')
 
     # Check if there are variables to be loaded (one could load FIX_VARIABLES only)
     if common_variables:
         try:
             annual_ds = _load_files_after_january(
                 stdout_file,
-                common_variables, 
-                file_type, 
-                year, 
+                common_variables,
+                file_type,
+                year,
                 annual_ds,
-                offline_parameters=None
             )
         except Exception as e:
-            with open(stdout_file, 'a') as f:
-                print(
-                    'error in _load_files_after_january is : {}'.format(e),
-                    file=f
-                )                
+            log_message(stdout_file, f"Error in _load_files_after_january: {e}")
 
-    # glacier binary mask (DPTH=-4)     
-    with open(stdout_file, 'a') as f:
-        print('',file=f)
-    with open(stdout_file, 'a') as f:
-        print(
-            'load_annual_file_nccrip function reached endpoint',
-            file=f
-        )            
+    # glacier binary mask (DPTH=-4)
+    log_message(stdout_file, "")
+    log_message(stdout_file, "load_annual_file_nccrip function reached endpoint")
     return annual_ds, fixed_variables_ds
