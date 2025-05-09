@@ -120,7 +120,7 @@ def _load_files_after_january(
     stdout_file,
     variables,
     file_type,
-    year, 
+    year,
     original_ds,
 ):
     # Check if there are variables to be loaded (one could load FIX_VARIABLES only)
