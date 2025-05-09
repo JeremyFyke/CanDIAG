@@ -1,0 +1,2058 @@
+{    
+    "TG" :
+    { 
+        "ncdf_name":
+        {
+            "TG_global_mean_over_land_top_1m":{
+                "operation": "avg_N_levels_global_mean_of_monthly_averages",
+                "offset": -273.15, 
+                "short description":"Ground temperature top 1m", 
+                "description":"Ground temperature averaged over top 1m", 
+                "comment":"",
+                "fraction": "FLND",
+                "unit": "C",
+                "number_of_levels": 10,
+                "include": 1
+            },
+            "TG_global_mean_over_land_top_1m_no_glacier":{
+                "operation": "avg_N_levels_global_mean_of_monthly_averages",
+                "offset": -273.15, 
+                "short description":"Ground temperature top 1m excl glaciers", 
+                "description":"Ground temperature averaged over top 1m excluding glacial cells", 
+                "comment":"",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",                
+                "unit": "C",
+                "number_of_levels": 10,
+                "include": 1
+            }            
+        },
+        "file_type": "gs"
+    },
+    "WGF" :
+    { 
+        "ncdf_name":
+        {
+            "WGF_global_sum_over_land_top_1m":{
+                "short description":"Frozen soil moisture top 1m", 
+                "description":"Frozen soil moisture summed over top 1m", 
+                "comment":"",
+                "fraction": "FLND",
+                "unit": "kg/m2",
+                "operation": "add_N_levels_global_mean_of_monthly_averages",
+                "number_of_levels": 10,
+                "include": 1
+            },
+            "WGF_global_sum_over_land_top_1m_no_glacier":{
+                "short description":"Frozen soil moisture top 1m excl glaciers", 
+                "description":"Frozen soil moisture summed over top 1m excluding glacial cells", 
+                "comment":"",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "kg/m2",
+                "operation": "add_N_levels_global_mean_of_monthly_averages",
+                "number_of_levels": 10,
+                "include": 1
+            }            
+        },
+        "file_type": "gs"
+    },
+    "WGL" :
+    { 
+        "ncdf_name":
+        {
+            "WGL_global_sum_over_land":{
+                "short description":"Liquid soil moisture top 1m", 
+                "description":"Liquid soil moisture summed over top 1m", 
+                "comment":"",
+                "fraction": "FLND",
+                "unit": "kg/m2",
+                "operation": "add_N_levels_global_mean_of_monthly_averages",
+                "number_of_levels": 0,
+                "include": 1
+            },
+            "WGL_global_sum_over_land_no_glacier":{
+                "short description":"Liquid soil moisture top 1m excl glaciers", 
+                "description":"Liquid soil moisture summed over top 1m excluding glacial cells", 
+                "comment":"",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "kg/m2",
+                "operation": "add_N_levels_global_mean_of_monthly_averages",
+                "number_of_levels": 0,
+                "include": 1
+            }            
+        },
+        "file_type": "gs"
+    },
+    "HFL" :
+    { 
+        "ncdf_name":
+        {
+            "HFL_global_mean_over_land":{
+                "description":"Latent heat flux over land",
+                "comment":"",
+                "fraction": "FLND",
+                "unit": "W/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },
+            "HFL_global_mean_over_land_no_glacier":{
+                "description":"Latent heat flux over land excluding glacial cells",
+                "comment":"",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "W/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "HFL_global_mean_over_land_plus_lakes":{
+                "short description":"Latent heat flux over land+lakes",
+                "description":"Latent heat flux over land plus lakes",
+                "comment":"",
+                "fraction": "FLND,FLKU",
+                "fraction_combination": "+",
+                "unit": "W/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "HFS" :
+    { 
+        "ncdf_name":
+        {
+            "HFS_global_mean_over_land":{
+                "short description":"Sensible heat flux over land",
+                "description":"Sensible heat flux over land",
+                "comment":"",
+                "fraction": "FLND",
+                "unit": "W/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },
+            "HFS_global_mean_over_land_no_glacier":{
+                "short description":"Sensible heat flux over land excl glaciers",
+                "description":"Sensible heat flux over land excluding glacial cells",
+                "comment":"",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "W/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "HFS_global_mean_over_land_plus_lakes":{
+                "short description":"Sensible heat flux over land+lakes",
+                "description":"Sensible heat flux over land plus lakes",
+                "comment":"",
+                "fraction": "FLND,FLKU",
+                "fraction_combination": "+",
+                "unit": "W/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "ROF" :
+    { 
+        "ncdf_name":
+        {
+            "ROF_global_sum_over_land":{
+                "scale": 8.64E-11,
+                "description":"Runoff sum over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "ROF_global_sum_over_land_no_glacier":{
+                "scale": 8.64E-11,
+                "description":"Runoff sum over land excluding glacial cells", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },            
+            "ROF_global_mean_over_land":{
+                "scale": 86400,
+                "description":"Runoff mean over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },
+            "ROF_global_mean_over_land_no_glacier":{
+                "scale": 86400,
+                "description":"Runoff mean over land excluding glacial cells", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "ROF_global_mean_over_land_25S_90S":{
+                "scale": 86400,
+                "description":"Runoff mean over land 25S-90S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": -25,
+                "final_lat": -90,
+                "include": 1
+            },
+            "ROF_global_mean_over_land_0N_25N":{
+                "scale": 86400,
+                "description":"Runoff mean over land 0N-25N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "ROF_global_mean_over_land_0S_25S":{
+                "scale": 86400,
+                "description":"Runoff mean over land 0S-25S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "ROF_global_mean_over_land_25N_90N":{
+                "scale": 86400,
+                "description":"Runoff mean over land 25N-90N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "ROFO" :
+    { 
+        "ncdf_name":
+        {
+            "ROFO_global_sum_over_land":{
+                "scale": 8.64E-11,
+                "description":"Surface runoff sum over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "ROFO_global_sum_over_land_no_glacier":{
+                "scale": 8.64E-11,
+                "description":"Surface runoff sum over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },            
+            "ROFO_global_mean_over_land":{
+                "scale": 86400,
+                "description":"Surface runoff mean over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },
+            "ROFO_global_mean_over_land_no_glacier":{
+                "scale": 86400,
+                "description":"Surface runoff mean over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "ROFO_global_mean_over_land_25N_90N":{
+                "scale": 86400,
+                "description":"Surface runoff mean over land 25N-90N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "ROFO_global_mean_over_land_0N_25N":{
+                "scale": 86400,
+                "description":"Surface runoff mean over land 0N-25N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "ROFO_global_mean_over_land_0S_25S":{
+                "scale": 86400,
+                "description":"Surface runoff mean over land 0S-25S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "ROFO_global_mean_over_land_25S_90S":{
+                "scale": 86400,
+                "description":"Surface runoff mean over land 25S-90S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": -25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "ROFB" :
+    { 
+        "ncdf_name":
+        {
+            "ROFB_global_sum_over_land":{
+                "scale": 8.64E-11,
+                "description":"Baseflow runoff sum over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "ROFB_global_sum_over_land_no_glacier":{
+                "scale": 8.64E-11,
+                "description":"Baseflow runoff sum over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },            
+            "ROFB_global_mean_over_land":{
+                "scale": 86400,
+                "description":"Baseflow runoff mean over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },
+            "ROFB_global_mean_over_land_no_glacier":{
+                "scale": 86400,
+                "description":"Baseflow runoff mean over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "ROFB_global_mean_over_land_25N_90N":{
+                "scale": 86400,
+                "description":"Baseflow runoff mean over land 25N-90N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "ROFB_global_mean_over_land_0N_25N":{
+                "scale": 86400,
+                "description":"Baseflow runoff mean over land 0N-25N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "ROFB_global_mean_over_land_0S_25S":{
+                "scale": 86400,
+                "description":"Baseflow runoff mean over land 0S-25S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "ROFB_global_mean_over_land_25S_90S":{
+                "scale": 86400,
+                "description":"Baseflow runoff mean over land 25S-90S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": -25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "QFSL" :
+    { 
+        "ncdf_name":
+        {
+            "QFSL_global_sum_over_land":{
+                "scale": 8.64E-11,
+                "description":"Evaporation sum over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "QFSL_global_sum_over_land_no_glacier":{
+                "scale": 8.64E-11,
+                "description":"Evaporation sum over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },            
+            "QFSL_global_mean_over_land":{
+                "scale": 86400,
+                "description":"Evaporation mean over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },
+            "QFSL_global_mean_over_land_no_glacier":{
+                "scale": 86400,
+                "description":"Evaporation mean over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "QFSL_global_mean_over_land_25N_90N":{
+                "scale": 86400,
+                "description":"Evaporation mean over land 25N-90N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "QFSL_global_mean_over_land_0N_25N":{
+                "scale": 86400,
+                "description":"Evaporation mean over land 0N-25N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "QFSL_global_mean_over_land_0S_25S":{
+                "scale": 86400,
+                "description":"Evaporation mean over land 0S-25S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "QFSL_global_mean_over_land_25S_90S":{
+                "scale": 86400,
+                "description":"Evaporation mean over land 25S-90S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": -25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "PCP" :
+    { 
+        "ncdf_name":
+        {
+            "PCP_global_sum_over_land":{
+                "scale": 8.64E-11,
+                "description":"Precipitation sum over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "PCP_global_sum_over_land_no_glacier":{
+                "scale": 8.64E-11,
+                "description":"Precipitation sum over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day x (1/1000) = m/day x m2 (cell area and then summed) = m3/day x N days in month = m3/month x (1/1000 x 10^9) = 1000 km3/month. 86400 x (1/1000) x (1/1000) x (1/10^9) = 86400/10^15 = 8.64E-11",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination": "*",
+                "unit": "1000 km3/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },            
+            "PCP_global_mean_over_land":{
+                "scale": 86400,
+                "description":"Precipitation mean over land", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },            
+            "PCP_global_mean_over_land_no_glacier":{
+                "scale": 86400,
+                "description":"Precipitation mean over land excluding glaciers", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND,NO_GLACIER_BINARY",
+                "fraction_combination":"*",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            },                        
+            "PCP_global_mean_over_land_25N_90N":{
+                "scale": 86400,
+                "description":"Precipitation mean over land 25N-90N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "PCP_global_mean_over_land_0N_25N":{
+                "scale": 86400,
+                "description":"Precipitation mean over land 0N-25N", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "PCP_global_mean_over_land_0S_25S":{
+                "scale": 86400,
+                "description":"Precipitation mean over land 0S-25S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "PCP_global_mean_over_land_25S_90S":{
+                "scale": 86400,
+                "description":"Precipitation mean over land 25S-90S", 
+                "comment":" kg/m2.s = mm/s x 86400 = mm/day",
+                "fraction": "FLND",
+                "unit": "mm/day",
+                "operation": "global_mean_of_monthly_averages",
+                "initial_lat": -25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "gs"
+    },
+    "CBRN" : 
+    { 
+        "ncdf_name":
+        {
+            "CBRN_global_sum":{
+                "scale": 1e-12,
+                "description":"Global area burned", 
+                "comment":"Sum area burned fractions over a month. Multiply by cell area then sum over globe. This gives global sum in m2. Divide by 10^6 to convert to km2. Divide by 10^6 to convert to million km2. So the scalar becomes 1E-6 x 1E-6 = 1E-12 ",
+                "fraction": "FLND",
+                "unit": "million km2",
+                "operation": "global_sum_of_monthly_sums",
+                "include": 1
+            },
+            "CBRN_global_sum_25N_90N":{
+                "scale": 1e-12,
+                "description":"Area burned sum 25N-90N", 
+                "comment":"Sum area burned fractions over a month. Multiply by cell area then sum over globe. This gives global sum in m2. Divide by 10^6 to convert to km2. Divide by 10^6 to convert to million km2. So the scalar becomes 1E-6 x 1E-6 = 1E-12 ",
+                "fraction": "FLND",
+                "unit": "milion km2",
+                "operation": "global_sum_of_monthly_sums",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CBRN_global_sum_0N_25N":{
+                "scale": 1e-12,
+                "description":"Area burned sum 0N-25N", 
+                "comment":"Sum area burned fractions over a month. Multiply by cell area then sum over globe. This gives global sum in m2. Divide by 10^6 to convert to km2. Divide by 10^6 to convert to million km2. So the scalar becomes 1E-6 x 1E-6 = 1E-12 ",
+                "fraction": "FLND",
+                "unit": "milion km2",
+                "operation": "global_sum_of_monthly_sums",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CBRN_global_sum_0S_25S":{
+                "scale": 1e-12,
+                "description":"Area burned sum 0S-25S", 
+                "comment":"Sum area burned fractions over a month. Multiply by cell area then sum over globe. This gives global sum in m2. Divide by 10^6 to convert to km2. Divide by 10^6 to convert to million km2. So the scalar becomes 1E-6 x 1E-6 = 1E-12 ",
+                "fraction": "FLND",
+                "unit": "milion km2",
+                "operation": "global_sum_of_monthly_sums",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CBRN_global_sum_25S_90S":{
+                "scale": 1e-12,
+                "description":"Area burned sum 25S-90S", 
+                "comment":"Sum area burned fractions over a month. Multiply by cell area then sum over globe. This gives global sum in m2. Divide by 10^6 to convert to km2. Divide by 10^6 to convert to million km2. So the scalar becomes 1E-6 x 1E-6 = 1E-12 ",
+                "fraction": "FLND",
+                "unit": "milion km2",
+                "operation": "global_sum_of_monthly_sums",
+                "initial_lat": -25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },    
+    "CFGP" :
+    { 
+        "ncdf_name":
+        {
+            "CFGP_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global gross primary productivity", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFGP_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global gross primary productivity 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFGP_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global gross primary productivity 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFGP_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global gross primary productivity 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFGP_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global gross primary productivity 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFNP" :
+    { 
+        "ncdf_name":
+        {
+            "CFNP_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global net primary productivity", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFNP_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global net primary productivity 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFNP_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global net primary productivity 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFNP_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global net primary productivity 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFNP_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global net primary productivity 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CFNE" :
+    { 
+        "ncdf_name":
+        {
+            "CFNE_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global net ecosystem productivity", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFNE_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global net ecosystem productivity 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFNE_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global net ecosystem productivity 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFNE_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global net ecosystem productivity 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFNE_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global net ecosystem productivity 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFLF" :
+    { 
+        "ncdf_name":
+        {
+            "CFLF_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter fall flux", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFLF_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter fall flux 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFLF_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter fall flux 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFLF_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter fall flux 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFLF_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter fall flux 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFHT" :
+    { 
+        "ncdf_name":
+        {
+            "CFHT_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global humification transfer flux from litter to soil C pool",
+                "short_description": "Humification transfer from litter to soil",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFHT_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global humification transfer flux from litter to soil C pool 25N-90N",
+                "short_description": "Humification transfer from litter to soil 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFHT_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global humification transfer flux from litter to soil C pool 0N-25N",
+                "short_description": "Humification transfer from litter to soil 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFHT_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global humification transfer flux from litter to soil C pool 0S-25S",
+                "short_description": "Humification Transfer from Litter to Soil 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFHT_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global humification transfer flux from litter to soil C pool 25S-90S",
+                "short_description": "Humification transfer from litter to soil 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFRV" :
+    { 
+        "ncdf_name":
+        {
+            "CFRV_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global autotrophic respiration", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFRV_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global autotrophic respiration 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFRV_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global autotrophic respiration 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFRV_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global autotrophic respiration 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFRV_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global autotrophic respiration 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFNB" :
+    { 
+        "ncdf_name":
+        {
+            "CFNB_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global net biome productivity", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFNB_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global net biome productivity 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFNB_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global net biome productivity 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFNB_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global net biome productivity 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFNB_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global net biome productivity 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFRD" :
+    { 
+        "ncdf_name":
+        {
+            "CFRD_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter heterotrophic respiration", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFRD_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter heterotrophic respiration 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFRD_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter heterotrophic respiration 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFRD_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter heterotrophic respiration 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFRD_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global litter heterotrophic respiration 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CFRH" :
+    { 
+        "ncdf_name":
+        {
+            "CFRH_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global soil heterotrophic respiration", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFRH_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Global soil heterotrophic respiration 25N-90N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFRH_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Global soil heterotrophic respiration 0N-25N", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFRH_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Global soil heterotrophic respiration 0S-25S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFRH_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Global soil heterotrophic respiration 25S-90S", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CFRD,CFRH" : 
+    { 
+        "ncdf_name":
+        {
+            "CFRD_CFRH_global_sum_total_heterotrophic_respiration":{
+                "scale": 1.0377504e-15,
+                "description":"Total global heterotrophic respiration from litter and soil ", 
+                "short_description": "Global heterotrophic respiration litter + soil",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "variable_combination": "+",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFLV" :
+    { 
+        "ncdf_name":
+        {
+            "CFLV_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global combustion flxes from vegetation due to LUC", 
+                "short_description": "LUC combustion fluxes from vegetation",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFLD" :
+    { 
+        "ncdf_name":
+        {
+            "CFLD_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global flux of deforested biomass added to litter/paper pool", 
+                "short_description": "LUC deforestation biomass to litter",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFLH" :
+    { 
+        "ncdf_name":
+        {
+            "CFLH_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global flux of deforested biomass added to soil C/furniture pool",
+                "short_description": "LUC deforestation biomass flux to soil C",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFLV,CFLD,CFLH" : 
+    { 
+        "ncdf_name":
+        {
+            "CFLV_CFLD_CFLH_global_sum_total_deforested_biomass":{
+                "scale": 1.0377504e-15,
+                "description":"Total deforested biomass", 
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "variable_combination": "+,+",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CLND" : 
+    { 
+        "ncdf_name":
+        {
+            "CLND_global_sum":{
+                "scale": 1e-12,
+                "description":"Global land carbon (first day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            },
+            "CLND_global_sum_last_day":{
+                "scale": 1e-12,
+                "description":"Global land carbon (last day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_last_day_month",
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CVEG" : 
+    { 
+        "ncdf_name":
+        {
+            "CVEG_global_sum":{
+                "scale": 1e-12,
+                "description":"Global vegetation biomass (first day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            },
+            "CVEG_global_sum_last_day":{
+                "scale": 1e-12,
+                "description":"Global vegetation biomass (last day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_last_day_month",
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CDEB" : 
+    { 
+        "ncdf_name":
+        {
+            "CDEB_global_sum":{
+                "scale": 1e-12,
+                "description":"Global litter biomass (first day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            },
+            "CDEB_global_sum_last_day":{
+                "scale": 1e-12,
+                "description":"Global litter biomass (last day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_last_day_month",
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CHUM" : 
+    { 
+        "ncdf_name":
+        {
+            "CHUM_global_sum":{
+                "scale": 1e-12,
+                "description":"Global soil C mass (first day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            },
+            "CHUM_global_sum_last_day":{
+                "scale": 1e-12,
+                "description":"Global soil C mass (last day)", 
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_last_day_month",
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CLAI" : 
+    { 
+        "ncdf_name":
+        {
+            "CLAI_global_mean":{
+                "description":"Globally averaged leaf area index", 
+                "comment":"",
+                "fraction": "FLND",
+                "unit": "m2/m2",
+                "operation": "global_mean_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFFV" :
+    { 
+        "ncdf_name":
+        {
+            "CFFV_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from vegetation combustion", 
+                "short_description": "Vegetation fire emissions",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFFV_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from vegetation combustion 25N-90N", 
+                "short_description": "Vegetation fire emissions 25N-90N",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFFV_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from vegetation combustion 0N-25N", 
+                "short_description": "Vegetation fire emissions 0N-25N",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFFV_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from vegetation combustion 0S-25S", 
+                "short_description": "Vegetation fire emissions 0S-25S",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFFV_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from vegetation combustion 25S-90S", 
+                "short_description": "Vegetation fire emissions 25N-90S",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFFD" :
+    { 
+        "ncdf_name":
+        {
+            "CFFD_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from litter combustion", 
+                "short_description": "Litter fire emissions",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            },
+            "CFFD_global_sum_25N_90N":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from litter combustion 25N-90N", 
+                "short_description": "Litter fire emissions 25N-90N",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 90,
+                "final_lat": 25,
+                "include": 1
+            },
+            "CFFD_global_sum_0N_25N":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from litter combustion 0N-25N", 
+                "short_description": "Litter fire emissions 0N-25N",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 25,
+                "final_lat": 0,
+                "include": 1
+            },
+            "CFFD_global_sum_0S_25S":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from litter combustion 0S-25S", 
+                "short_description": "Litter fire emissions 0S-25S",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat": 0,
+                "final_lat": -25,
+                "include": 1
+            },
+            "CFFD_global_sum_25S_90S":{
+                "scale": 1.0377504e-15,
+                "description":"Fire emissions from litter combustion 25S-90S", 
+                "short_description": "Litter fire emissions 25S-90S",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "initial_lat":-25,
+                "final_lat": -90,
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CFFV,CFFD" : 
+    { 
+        "ncdf_name":
+        {
+            "CFFV_CFFD_global_sum_total_fire_emissions":{
+                "scale": 1.0377504e-15,
+                "description":"Total fire emissions from litter and vegetation combustion", 
+                "short_description": "Litter and vegetation fire emissions",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "variable_combination": "+",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFGP,CFRV,CFRH,CFRD,CFNB,CFFV,CFFD" : 
+    { 
+        "ncdf_name":
+        {
+            "CFGP_CFRV_CFRH_CFRD_CFNB_CFFV_CFFD_global_sum_of_monthly_averages":{
+                "scale": 1.0377504e-15,
+                "description":"Net flux without LUC, should be zero in runs without LUC", 
+                "short_description": "Net flux check, zero without LUC",
+                "comment":"Check if net flux calculated using individual components is zero without LUC",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "variable_combination": "-,-,-,-,-,-",
+                "include": 0
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFGP,CFRV,CFRH,CFRD,CFNB,CFFV,CFFD,CFPD,CFLV" :
+    {
+        "ncdf_name":
+        {
+            "CFGP_CFRV_CFRH_CFRD_CFNB_CFFV_CFFD_CFPD_CFLV_global_sum_of_monthly_averages":{
+                "scale": 1.0377504e-15,
+                "description":"Net flux without LUC, should be zero in runs with or without LUC",
+                "short_description": "Net flux check, zero with[out] LUC",
+                "comment":"Check if net flux calculated using individual components is zero with or without LUC",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "variable_combination": "-,-,-,-,-,-,-,-",
+                "include": 0
+            }
+        },
+        "file_type": "tm"
+    },
+    "CPRD" : 
+    { 
+        "ncdf_name":
+        {
+            "CPRD_global_sum":{
+                "scale": 1e-12,
+                "description":"Global carbon mass in products of land-use change", 
+                "short_description": "LUC products pool (first day)",
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            },
+            "CPRD_global_sum_last_day":{
+                "scale": 1e-12,
+                "description":"Global carbon mass in products of land-use change (last day)", 
+                "short_description": "LUC products pool (last day)",
+                "comment":"to go from Kg C/m2 to Pg C, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E12 to get Pg C",
+                "fraction": "FLND",
+                "unit": "Pg C",
+                "operation": "global_sum_last_day_month",
+                "include": 1
+            }            
+        },
+        "file_type": "tm"
+    },
+    "CHUM,CVEG,CDEB,CPRD" : 
+    { 
+        "ncdf_name":
+        {
+            "CVEG_CHUM_CDEB_CPRD_global_sum_of_first_day_of_year":{
+                "scale": 1e-12,
+                "description":"Sum of four land carbon pools for the first day of the year", 
+                "short_description": "Sum of four land carbon pools for the first day of the year",
+                "comment":"To check if NBP calculated from pools matches NBP from fluxes",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_1st_day_month",
+                "variable_combination": "+,+,+",
+                "include": 1
+            }  
+        },        
+        "file_type": "tm"
+    },        
+    "CVEG,CHUM,CDEB,CPRD" : 
+    { 
+        "ncdf_name":
+        {
+            "CVEG_CHUM_CDEB_CPRD_global_sum_of_last_day_of_year":{
+                "scale": 1e-12,
+                "description":"Sum of four land carbon pools for the last day of the year", 
+                "short_description": "Sum of four land carbon pools for the last day of the year",
+                "comment":"To check if NBP calculated from pools matches NBP from fluxes",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_last_day_month",
+                "variable_combination": "+,+,+",
+                "include": 1
+            }         
+        },        
+        "file_type": "tm"
+    },    
+    "NNH4" : 
+    { 
+        "ncdf_name":
+        {
+            "NNH4_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of mineral ammonium in the soil",
+                "short_description": "Soil mineral NH4 mass (first day)", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NNO3" : 
+    { 
+        "ncdf_name":
+        {
+            "NNO3_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of mineral nitrate in the soil", 
+                "short_description": "Soil mineral NO3 mass (first day)",
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NVEG" : 
+    { 
+        "ncdf_name":
+        {
+            "NVEG_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of nitrogen in vegetation", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NDEB" : 
+    { 
+        "ncdf_name":
+        {
+            "NDEB_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of nitrogen in litter", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NHUM" : 
+    { 
+        "ncdf_name":
+        {
+            "NHUM_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of nitrogen in soil", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NVLE" : 
+    { 
+        "ncdf_name":
+        {
+            "NVLE_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of nitrogen in leaves", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NVST" : 
+    { 
+        "ncdf_name":
+        {
+            "NVST_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of nitrogen in stems", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NVRO" : 
+    { 
+        "ncdf_name":
+        {
+            "NVRO_global_sum":{
+                "scale": 1e-9,
+                "description":"Global mass of nitrogen in roots", 
+                "comment":"to go from Kg N/m2 to Tg N, 1) the function already multiplies by grid cell area and then sums over all grid cells, 2) so we just need to divide by 1E9 to get Tg C",
+                "fraction": "FLND",
+                "unit": "Tg N",
+                "operation": "global_sum_1st_day_month",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "CFPD" :
+    { 
+        "ncdf_name":
+        {
+            "CFPD_global_sum":{
+                "scale": 1.0377504e-15,
+                "description":"Global CO2 flux of decomposition out of product pools to atmosphere", 
+                "short_description": "Decomposition flux from LUC product pools",
+                "comment":"to go from u-mol CO2-C/m2.s to Pg C/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3)divide by 10^6 (mol), 4) x 12.011 gC, 5) divide by 10^15 for Pg C. = ((86400 x 12.011) / (10^6 x 10^15)) = 1.0377504e-15 ",
+                "fraction": "FLND",
+                "unit": "Pg C/month",
+                "annual_unit": "Pg C/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFBN" :
+    { 
+        "ncdf_name":
+        {
+            "NFBN_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Global biological nitrogen fixation", 
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFDE" :
+    { 
+        "ncdf_name":
+        {
+            "NFDE_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Global nitrogen deposition on land", 
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFFE" :
+    { 
+        "ncdf_name":
+        {
+            "NFFE_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total nitrogen added for cropland fertilisation (artificial and manure)", 
+                "short_description": "Nitrogen added for crop fertilisation",
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFGN" :
+    { 
+        "ncdf_name":
+        {
+            "NFGN_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total nitrogen lost to the atmosphere (including NHx, NOx, N2O, N2) from all processes except fire", 
+                "short_description": "Nitrogen loss, all gases (non-fire)",
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFGF" :
+    { 
+        "ncdf_name":
+        {
+            "NFGF_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total nitrogen lost to the atmosphere (including NHx, NOx, N2O, N2) from fire", 
+                "short_description": "Nitrogen loss to atmosphere from fires",
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFGA" :
+    { 
+        "ncdf_name":
+        {
+            "NFGA_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total nitrogen lost to the atmosphere (sum of NHx, NOx, N2O, N2)", 
+                "short_description": "Nitrogen loss to atmosphere, all gases including fire",
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFNM": { 
+        "ncdf_name": {
+            "NFNM_global_sum": {
+                "scale": 8.64e-5,
+                "description": "Net nitrogen release from soil and litter as the outcome of nitrogen immobilisation and gross mineralisation", 
+                "short_description": "Net N mineralization from soil+litter pools",
+                "comment": "to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFOX" :
+    { 
+        "ncdf_name":
+        {
+            "NFOX_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total land NOx flux", 
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFUP" :
+    { 
+        "ncdf_name":
+        {
+            "NFUP_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total plant nitrogen uptake", 
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+    "NFVS": 
+    { 
+        "ncdf_name": {
+            "NFVS_global_sum": {
+                "scale": 8.64e-5,
+                "description": "Total nitrogen mass flux from vegetation directly to soil", 
+                "short_description": "N mass flux vegetation to soil",
+                "comment": "to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    },
+        "NF2O" :
+    { 
+        "ncdf_name":
+        {
+            "NF2O_global_sum":{
+                "scale": 8.64e-5,
+                "description":"Total land N2O flux", 
+                "comment":"to go from kg N/m2.s to Tg N/month, 1) x 86400 (/day) 2) x Number of months in a day (/month), 3) divide by 10^9 for Tg N. = ((86400) / (10^9)) = 8.64e-5 ",
+                "fraction": "FLND",
+                "unit": "Tg N/month",
+                "annual_unit": "Tg N/year",
+                "operation": "global_sum_of_monthly_averages",
+                "include": 1
+            }
+        },
+        "file_type": "tm"
+    }
+}
