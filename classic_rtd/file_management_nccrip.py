@@ -30,9 +30,7 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type):
     unique_list = list(set(variables))
 
     # for CanESM6, all variables now under "gsXX" ("tm" no longer produced)
-    if file_type == 'tm':
-        file_type = 'gs'
-    folder_name = f"{file_type}{str(month).zfill(2)}"
+    folder_name = f'{file_type}{str(month).zfill(2)}'
 
     log_message(stdout_file, f"Current working directory is {os.getcwd()}")
     log_message(stdout_file, f"folder_name is {folder_name}")
@@ -47,7 +45,7 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type):
                 dst=f'{folder_name}/x_{var.lower()}.nc'
             )
         else:
-            log_message(stdout_file, f'CCCma file does not exist for {var}, abandoning nccrip')
+            log_message(stdout_file, f'CCCma file does not exist in {folder_name}/{var}, abandoning nccrip')
             unique_list.remove(var)  # remove variables that don't have a CCCma file
 
     return unique_list
@@ -65,13 +63,12 @@ def _load_ncdf_files(stdout_file, variables, file_type, year, month):
     unique_list = list(set(variables))
 
     for variable in unique_list:
+        log_message(stdout_file, f"Attempting to load: {variable}")
+        # all files are in the gsXX folder
         file_name = _create_ncdf_nccrip_name(variable, month, file_type)
-        # Check if the file exists
-        if not exists(file_name):
-            log_message(stdout_file, f"File not found: {file_name}")
-            continue
 
         try:
+            # Check if the file loads properly
             temp_ds = xr.load_dataset(file_name)
             log_message(stdout_file, f"Loaded dataset for {variable}")
         except Exception as e:
@@ -160,7 +157,8 @@ def load_annual_file_nccrip(stdout_file, variables, year, file_type):
 
     # This is for the 1st month only to also get the fixed variables if needed.
     if file_type == 'gs':
-        common_variables = _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type)  # working fine
+        #  common variables are properly converted netcdf files
+        common_variables = _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type)
         annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
         log_message(stdout_file, '')
         log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
@@ -178,7 +176,9 @@ def load_annual_file_nccrip(stdout_file, variables, year, file_type):
         annual_ds = annual_ds[variables_present]
     else:
         common_variables = _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
-        annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
+        # for CanESM6, all variables now under "gsXX" ("tm" no longer produced)
+        # hard code at gs
+        annual_ds = _load_ncdf_files(stdout_file, common_variables, "gs", year, 1)
         log_message(stdout_file, '')
         log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
         log_message(stdout_file, f'{annual_ds}')

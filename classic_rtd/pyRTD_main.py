@@ -123,12 +123,12 @@ if __name__ == '__main__':
 
     print('Arguments received. Starting RTD.')
 
-    stdout_file = os.path.join(args['WRK_DIR'], 'pyrtd_stdout.txt')
+    stdout_file = os.path.join(args['WRK_DIR'], '.pyrtd_stdout.txt')
     with open(stdout_file, 'a'):
         pass
 
     current_datetime = datetime.now()
-    log_message(stdout_file, "")
+    log_message(stdout_file, "", mode='w')
     log_message(stdout_file, "")
     log_message(stdout_file, f"testing diagnostic loop at {current_datetime}")
 

@@ -86,11 +86,6 @@ if __name__ == '__main__':
                    args['run_path'],
                    args['previous_ncdf_file'])
 
-    # runid = 'ral-canesm-24jan-04'
-    # year = 6000
-    # run_path = '/fs/homeu2/eccc/crd/ccrn_shr/ral003/hall6/canesm_runs'
-    # rtd_ds = _main(runid, year, run_path)
-
     print('Saving RTD file.')
     print(rtd_ds)
     rtd_ds.to_netcdf('classic_rtd.nc')

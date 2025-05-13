@@ -48,39 +48,45 @@ def create_yearly_data(monthly_ds, dict_options, var):
 
 def variable_combination(grid_data, variables, expression):
     """Combine 2 or more variables according to an expression. For instance varA+varB."""
+    # Define operations
+    operations = {
+        '+': lambda x, y: x + y,
+        '-': lambda x, y: x - y,
+        '*': lambda x, y: x * y,
+        '/': lambda x, y: x / y,
+    }
+
     grid_datas = [grid_data[var] for var in variables]
     final_data = grid_datas[0]
     for op, data in zip(expression.split(','), grid_datas[1:]):
-        final_data = eval(f'final_data {op} data')
+        final_data = operations[op](final_data, data)
 
     return final_data
 
 
 def _select_final_grid(grid_data, grid_area, land_frac, operation_values, dict_options):
-    """Selection of latitude range and fraction of land to be used."""
-    final_grid_data = grid_data
-    final_grid_area = grid_area
-    final_land_frac = land_frac
+    """Select latitude range and optionally combine land fraction variables."""
+
     if operation_values.initial_lat is not None:
-        final_grid_data = grid_data.sel(lat=slice(operation_values.final_lat,
-                                                  operation_values.initial_lat))
-        final_grid_area = grid_area.sel(lat=slice(operation_values.final_lat,
-                                                  operation_values.initial_lat))
-        final_land_frac = land_frac.sel(lat=slice(operation_values.final_lat,
-                                                  operation_values.initial_lat))
+        lat_slice = slice(operation_values.final_lat, operation_values.initial_lat)
+        grid_data = grid_data.sel(lat=lat_slice)
+        grid_area = grid_area.sel(lat=lat_slice)
+        land_frac = land_frac.sel(lat=lat_slice)
 
-    if operation_values.fraction is not None:
-        fraction_list = operation_values.fraction.split(',')                
-        if len(fraction_list) > 1:
-            final_land_frac = variable_combination(final_land_frac,
-                                                   fraction_list,
-                                                   dict_options['fraction_combination'])
-        else:
-            final_land_frac = final_land_frac[operation_values.fraction]
+    if operation_values.fraction is None:
+        return grid_data, grid_area, None
+
+    fraction_list = operation_values.fraction.split(',')
+    if len(fraction_list) > 1:
+        land_frac = variable_combination(
+            land_frac,
+            fraction_list,
+            dict_options['fraction_combination']
+        )
     else:
-        final_land_frac = None
+        land_frac = land_frac[operation_values.fraction]
 
-    return final_grid_data, final_grid_area, final_land_frac
+    return grid_data, grid_area, land_frac
 
 
 def _add_ncdf_attributes(calculated_ds, dict_options, variable, operation,
@@ -165,10 +171,11 @@ def call_operation(grid_data, variable, var_name, dict_options, grid_area,
     else:
         raise ValueError(f"Unsupported operation: {operation}")
 
-    monthly_ds = _add_ncdf_attributes(monthly_ds, dict_options, variable,
-                                      operation, operation_values, var_name)
+    monthly_ds = _add_ncdf_attributes(
+        monthly_ds, dict_options, variable, operation, operation_values, var_name
+    )
     annually_ds = create_yearly_data(monthly_ds, dict_options, var_name)
-    monthly_ds = monthly_ds.rename_vars({var_name: 'monthly_' + var_name})
+    monthly_ds = monthly_ds.rename_vars({var_name: f'monthly_{var_name}'})
     calculated_ds = xr.merge([monthly_ds, annually_ds])
 
     del operation_values

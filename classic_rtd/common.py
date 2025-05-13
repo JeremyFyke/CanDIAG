@@ -17,9 +17,9 @@ FIX_VARIABLES = ['FLND', 'FLKU', 'FLKR', 'DPTH']
 DAYS_IN_MONTH = np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 
 
-def log_message(stdout_file, message):
+def log_message(stdout_file, message, mode='a'):
     """Helper function to log messages to the stdout file."""
-    with open(stdout_file, 'a') as f:
+    with open(stdout_file, mode) as f:
         print(message, file=f)
 
 
