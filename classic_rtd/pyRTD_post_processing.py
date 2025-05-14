@@ -9,7 +9,7 @@ from operations import variable_combination
 def _main_post_processing(original_ncdf):
 
     print('Loading json file.')
-    script_dir = dirname(__file__) #<-- absolute dir the script is in
+    script_dir = dirname(__file__)  # <-- absolute dir the script is in
     with open(join(script_dir, 'rtd_post_processing.json')) as f:
         rtd_post_processing = json.load(f)
 
