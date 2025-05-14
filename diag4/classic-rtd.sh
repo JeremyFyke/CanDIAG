@@ -18,15 +18,11 @@ is_defined $keep_old_rtdiag         || keep_old_rtdiag=off
 is_defined $keep_old_rtdiag_number  || keep_old_rtdiag_number=3
 
 # set memray executable location
-memray_executable=/fs/homeu2/eccc/crd/ords/ccrn/rna001/DEVELOPMENT/land-rtd/nic-land-rtds/memrayenv/bin/memray
-memray_output=/home/rna001/DEVELOPMENT/land-rtd/nic-rtds-53v2/
 # Set local params
 repolocation=${CANESM_SRC_ROOT}/CanDIAG/classic_rtd
 
 # activate environment
-# eval $classic_rtd_env_command
-source /fs/homeu2/eccc/crd/ords/ccrn/rna001/DEVELOPMENT/land-rtd/nic-land-rtds/memrayenv/bin/activate
-
+eval $classic_rtd_env_command
 
 # run rtd 
 yearm1=$(( year - 1 ))
@@ -34,18 +30,15 @@ yearm1=$(pad_integer $yearm1 4)
 if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearly assumptions
     # get the previous rtd file and append to it
     access previous_year sc_${runid}_${year_rtdiag_start}01_${yearm1}12_classic_rtd.nc
-    # python ${repolocation}/pyRTD_main.py $year previous_year
-    ${memray_executable} run -f -o ${memray_output}/subsequent_years.bin ${repolocation}/pyRTD_main.py $year previous_year
+    python ${repolocation}/pyRTD_main.py $year previous_year
 else
     # start fresh
-    ${memray_executable} run -f -o ${memray_output}/first_years.bin ${repolocation}/pyRTD_main.py $year
-    # python ${repolocation}/pyRTD_main.py $year
+    python ${repolocation}/pyRTD_main.py $year
 fi
 
 # post  process CLASSIC rtd to add variables from rtd_post_processing.json
 # QUESTION: what is this doing?
-# python ${repolocation}/pyRTD_post_processing.py classic_rtd.nc
-${memray_executable} run -f -o ${memray_output}/postprocessing_years.bin ${repolocation}/pyRTD_post_processing.py classic_rtd.nc
+python ${repolocation}/pyRTD_post_processing.py classic_rtd.nc
 
 # save
 classicrtdfile=sc_${runid}_${year_rtdiag_start}01_${year}12_classic_rtd.nc
