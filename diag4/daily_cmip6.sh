@@ -165,12 +165,16 @@
         #vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
 
-        vars="${vars1} ${vars2}"
+        vars3="plhe plm"
+
+        vars="${vars1} ${vars2} ${vars3}"
 
         VARS1=`fmtselname $vars1`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS1" | ccc select npakgg $vars1 || true
         VARS2=`fmtselname $vars2`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS2" | ccc select npakgg $vars2 || true
+        VARS3=`fmtselname $vars3`
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS3" | ccc select npakgg $vars3 || true
 #                                      relabel time step
         for v in $vars ; do
           if [ -s $v ] ; then

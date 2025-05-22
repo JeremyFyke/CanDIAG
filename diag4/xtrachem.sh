@@ -81,6 +81,12 @@ echo "SELECT          $r1 $r2 $r3         1    1      WDLC WDDC WDSC  DDC" | ccc
 #
 echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select npakgg EDSL EDSO
 #
+#  Select fire emissions (only if using interactive fires)
+#
+ctem_fire_vars="EMBC EMOC EMS2"
+VARS1=$(fmtselname ${ctem_fire_vars})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${ctem_fire_vars} || true
+#
 #  Compute and save statistics.
 #
     vars1="WDL6 WDD6 WDS6 DD6 \
@@ -105,6 +111,12 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
        vars2="ESFS EBIS ESFB EBIB ESFO EBIO"
     fi
     vars="$vars1 $vars2"
+
+    if [ -s EMBC ] ; then
+      vars3="EMBC EMOC EMS2"
+      vars="$vars $vars3"
+    fi
+    
     statsav $vars new_gp new_xp $stat2nd
 #
 #  Save results.

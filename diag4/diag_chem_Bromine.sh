@@ -74,10 +74,11 @@
 source ${CANESM_SRC_ROOT}/CanDIAG/diag4/gaschem_diag_switches.sh
 
 #  ---- variables for selstep
-yearoff=`echo "$year_offset"  | $AWK '{printf "%4d", $0+1}'`
-deltmin=`echo "$delt"         | $AWK '{printf "%5d", $0/60.}'`
+yearoff=`echo "$year_offset" | awk '{printf "%4d", $0+1}'`
+deltmin=`echo "$delt" | awk '{printf "%5d", $0/60.}'`
 #
 #  ---- number of timesteps in one day used for selection of once daily output
+dy1="000000000"; dy2="999999999"
 dyfrq=`echo $delt | awk '{printf "%04d",86400/$1}'`
 
 #
@@ -308,7 +309,7 @@ NEWNAM.     BRZ" | ccc xsave oldip Br_gp BrO_gp HOBr_gp BrCl_gp BrOx_gp BrONO2_g
     fi
 #
     if [ "$dailysv" = on ] ; then
-      echo "SELECT.   STEPS 000000000 999999999 $dyfrq LEVS-9001 1000 NAME   BO" | 
+      echo "SELECT.   STEPS $dy1 $dy2 $dyfrq LEVS-9001 1000 NAME   BO" | 
                ccc select BrO_gp BrO_dly_gp
       zonavg BrO_dly_gp BrO_ixp
 #
