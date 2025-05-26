@@ -1,5 +1,6 @@
 """Perform operations related to IO of CCCma and grid area files."""
 from os.path import exists
+from pathlib import Path
 import xarray as xr
 import subprocess
 import os
@@ -51,45 +52,38 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type):
     return unique_list
 
 
-def _create_ncdf_nccrip_name(variable, month, file_type):
-    """Create the ncdf file name for nccrip."""
-    return f"{file_type}{str(month).zfill(2)}/x_{variable.lower()}.nc"
-
-
-def _load_ncdf_files(stdout_file, variables, file_type, year, month):
+def _load_mfncdf_files(stdout_file, variables, year):
     """Load the nc files generated previously using nccrip."""
-    combined_ds = None
+    combined_ds = xr.Dataset()
     frequencies_combined_ds = {}
     unique_list = list(set(variables))
 
+    base = Path.cwd()
     for variable in unique_list:
         log_message(stdout_file, f"Attempting to load: {variable}")
-        # all files are in the gsXX folder
-        file_name = _create_ncdf_nccrip_name(variable, month, file_type)
+        log_message(stdout_file, f"Loading variable with mfdataset: {variable}")
+        matches = list(base.glob(f'gs??/x_{variable.lower()}.nc'))
 
-        try:
-            # Check if the file loads properly
-            temp_ds = xr.load_dataset(file_name)
-            log_message(stdout_file, f"Loaded dataset for {variable}")
-        except Exception as e:
-            log_message(stdout_file, f"Error loading {file_name}: {e}")
-            continue
+        log_message(stdout_file, f"Loaded dataset for {variable}")
 
         if variable in FIX_VARIABLES:
+            temp_ds = xr.open_dataset(matches[0])[variable]
             temp_ds = temp_ds.isel(time=0).drop_vars('time')
         else:
-            temp_ds = create_time_labels(temp_ds, year, month)
+            temp_ds = xr.open_mfdataset(matches)[variable]
+            temp_ds = create_time_labels(temp_ds, year)
             temp_ds = _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds)
 
         temp_ds = temp_ds.sel(lon=temp_ds.lon != 360.0)
-        combined_ds = temp_ds if combined_ds is None else combined_ds.merge(temp_ds)
+        combined_ds = combined_ds.merge(temp_ds)
 
-    log_message(stdout_file, "_load_ncdf_files function reached endpoint")
     return combined_ds
 
 
 def _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds):
-    """Handle time and level dimensions in the dataset."""
+    """Handle time and level dimensions in the dataset. This adds a unique
+    name if there are different frequencies in the time dimension. Same for levels
+    """
     time_size = temp_ds.sizes['time']
     if time_size not in frequencies_combined_ds.values():
         new_time_name = f"time{len(frequencies_combined_ds)}" if frequencies_combined_ds else "time"
@@ -113,26 +107,33 @@ def _handle_time_and_level(temp_ds, frequencies_combined_ds, combined_ds):
     return temp_ds
 
 
-def _load_files_after_january(
+def _rip_and_load_files(
     stdout_file,
     variables,
     file_type,
     year,
-    original_ds,
 ):
-    # Check if there are variables to be loaded (one could load FIX_VARIABLES only)
-    for month in range(2, 13):
+    """Generate ncdf files (using nccrip), load and combine the files.
+    It will load all the monhtly files for the defined variables and combine
+    the monthly values in one annual dataset.
+    Args:
+        variables (list): variables to be selected and returned in the.
+        file_type (string): if tm or gs file.
+        year (int): Year of the run.
+    Returns:
+        new_ds (datasets): ds with all the values of the year.
+    """
+    for month in range(1, 13):
+        log_message(stdout_file, f"Processing month: {month}")
         _nccrip_2_ncdf_file(stdout_file, variables, month, file_type)
-        monthly_temp_ds = _load_ncdf_files(
-            stdout_file,
-            variables,
-            file_type,
-            year,
-            month,
-        )
-        original_ds = original_ds.merge(monthly_temp_ds)
+    new_ds = _load_mfncdf_files(stdout_file, variables, year)
 
-    return original_ds
+    log_message(stdout_file, f"Variables: {variables}")
+    log_message(stdout_file, "Now attempting to load data arrays!")
+
+    log_message(stdout_file, f"New dataset: {new_ds}")
+
+    return new_ds
 
 
 def load_annual_file_nccrip(stdout_file, variables, year, file_type):
@@ -155,11 +156,9 @@ def load_annual_file_nccrip(stdout_file, variables, year, file_type):
     variables = ','.join(variables).split(',')
     fixed_variables_ds = None
 
-    # This is for the 1st month only to also get the fixed variables if needed.
     if file_type == 'gs':
         #  common variables are properly converted netcdf files
-        common_variables = _nccrip_2_ncdf_file(stdout_file, variables + FIX_VARIABLES, 1, file_type)
-        annual_ds = _load_ncdf_files(stdout_file, common_variables, file_type, year, 1)
+        annual_ds = _rip_and_load_files(stdout_file, variables + FIX_VARIABLES, file_type, year)
         log_message(stdout_file, '')
         log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
         log_message(stdout_file, f'{annual_ds}')
@@ -178,25 +177,11 @@ def load_annual_file_nccrip(stdout_file, variables, year, file_type):
         common_variables = _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
         # for CanESM6, all variables now under "gsXX" ("tm" no longer produced)
         # hard code at gs
-        annual_ds = _load_ncdf_files(stdout_file, common_variables, "gs", year, 1)
+        annual_ds = _rip_and_load_files(stdout_file, common_variables, "gs", year,)
         log_message(stdout_file, '')
         log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
         log_message(stdout_file, f'{annual_ds}')
 
-    # Check if there are variables to be loaded (one could load FIX_VARIABLES only)
-    if common_variables:
-        try:
-            annual_ds = _load_files_after_january(
-                stdout_file,
-                common_variables,
-                file_type,
-                year,
-                annual_ds,
-            )
-        except Exception as e:
-            log_message(stdout_file, f"Error in _load_files_after_january: {e}")
-
-    # glacier binary mask (DPTH=-4)
     log_message(stdout_file, "")
     log_message(stdout_file, "load_annual_file_nccrip function reached endpoint")
     return annual_ds, fixed_variables_ds

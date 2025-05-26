@@ -2,10 +2,18 @@
 import argparse
 import os
 from datetime import datetime
+import sys
+import traceback
 
 import xarray as xr
 
-from common import adjust_annual_ds, combine_previous_dataset, generate_grid_area, load_json, log_message
+from common import (
+    adjust_annual_ds,
+    combine_previous_dataset,
+    generate_grid_area,
+    load_json,
+    log_message,
+)
 from file_management_nccrip import load_annual_file_nccrip
 from operations import call_operation, variable_combination
 
@@ -15,9 +23,7 @@ def _main_nccrip(stdout_file, year, previous_data=None):
     print('Loading json file.')
     rtd_config, variables = load_json()
 
-    # removing hefty layered variables
-    vars_to_remove = ['TG', 'WGL', 'WGF']
-    variables['gs'] = [v for v in variables['gs'] if v not in vars_to_remove]
+    variables['gs'] = [v for v in variables['gs']]
 
     print('Converting annual gs files to nc files using nccrip.')
     annual_gs, land_fractions = load_annual_file_nccrip(stdout_file, variables['gs'], year, 'gs')
@@ -80,12 +86,9 @@ def _main_nccrip(stdout_file, year, previous_data=None):
                         except Exception as e:
                             log_message(stdout_file, f"error in variable_combination: {e}")
 
-                    try:
-                        operation_ds = call_operation(
-                            annual_ds, v, var_key, var_values, area, land_fractions
-                        )
-                    except Exception as e:
-                        log_message(stdout_file, f"error in call_operation: {e}")
+                    operation_ds = call_operation(
+                        annual_ds, v, var_key, var_values, area, land_fractions, stdout_file
+                    )
 
                     if rtd_dataset is None:
                         rtd_dataset = operation_ds
@@ -130,15 +133,22 @@ if __name__ == '__main__':
     current_datetime = datetime.now()
     log_message(stdout_file, "", mode='w')
     log_message(stdout_file, "")
-    log_message(stdout_file, f"testing diagnostic loop at {current_datetime}")
+    log_message(stdout_file, f"running diagnostic loop at {current_datetime}")
 
-    rtd_ds = _main_nccrip(stdout_file, int(args['year']), args['previous_ncdf_file'])
+    try:
+        rtd_ds = _main_nccrip(stdout_file, int(args['year']), args['previous_ncdf_file'])
+    except Exception as e:
+        log_message(stdout_file, "")
+        log_message(stdout_file, "Error in RTD main loop:")
+        log_message(stdout_file, str(e))
+        log_message(stdout_file, traceback.format_exc())
+        log_message(stdout_file, sys.stdout.read())
+        sys.exit(1)
 
-    log_message(stdout_file, "")
-    log_message(stdout_file, "End of testing")
-    log_message(stdout_file, "")
     log_message(stdout_file, "Saving RTD file.")
-    log_message(stdout_file, str(rtd_ds))
+    log_message(stdout_file, rtd_ds)
+    log_message(stdout_file, f"Size of rtd_ds: {rtd_ds.nbytes / (1024**3)} GB")
+    log_message(stdout_file, "")
 
     rtd_ds.to_netcdf('classic_rtd.nc')
 

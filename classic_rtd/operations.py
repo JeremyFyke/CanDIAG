@@ -3,7 +3,7 @@ import numpy as np
 import xarray as xr
 from dataclasses import dataclass
 
-from common import DAYS_IN_MONTH
+from common import DAYS_IN_MONTH, log_message
 
 # lists that define the type of annual aggregation of an operation.
 # If the yearly quantity of the operation IS NOT THE SUM OF ALL MONTHS
@@ -110,7 +110,7 @@ def _add_ncdf_attributes(calculated_ds, dict_options, variable, operation,
 
 
 def call_operation(grid_data, variable, var_name, dict_options, grid_area,
-                   land_frac):
+                   land_frac, stdout_file):
     """Perform operation on a dataArray and returns a dataset with calculated monthly values.
        Selections (lat range, layers, etc.) are performed before the operation and conversions
        (scale, offset, etc.) are performed after the operation.
@@ -148,11 +148,9 @@ def call_operation(grid_data, variable, var_name, dict_options, grid_area,
     ) if key in OperationValues.__annotations__.keys()}
     operation_values = OperationValues(**filtered_dict)
 
-    final_grid_data, final_grid_area, final_land_frac = _select_final_grid(grid_data,
-                                                                           grid_area,
-                                                                           land_frac,
-                                                                           operation_values,
-                                                                           dict_options)
+    final_grid_data, final_grid_area, final_land_frac = _select_final_grid(
+        grid_data, grid_area, land_frac, operation_values, dict_options
+    )
 
     # Mapping operations to their corresponding functions
     operation_functions = {
@@ -167,13 +165,17 @@ def call_operation(grid_data, variable, var_name, dict_options, grid_area,
     operation_func = operation_functions.get(operation)
 
     if operation_func:
-        monthly_ds = operation_func(final_grid_data, final_grid_area, operation_values, final_land_frac)
+        monthly_ds = operation_func(final_grid_data, final_grid_area, operation_values, final_land_frac).compute()
     else:
         raise ValueError(f"Unsupported operation: {operation}")
 
     monthly_ds = _add_ncdf_attributes(
         monthly_ds, dict_options, variable, operation, operation_values, var_name
     )
+
+    log_message(stdout_file, f"Operation: {operation}")
+    log_message(stdout_file, f"Variable: {variable}")
+
     annually_ds = create_yearly_data(monthly_ds, dict_options, var_name)
     monthly_ds = monthly_ds.rename_vars({var_name: f'monthly_{var_name}'})
     calculated_ds = xr.merge([monthly_ds, annually_ds])
