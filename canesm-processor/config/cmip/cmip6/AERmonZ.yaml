@@ -1,27 +1,33 @@
 setup:
-  stages:
-    - monthly
-    - zonal
-
   chunks:
-          chunk_3d: {time: 8, lat: -1, lon: -1, level: -1}
-          chunk_3d_lv2: {time: 4, lat: -1, lon: -1, level: -1}
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+    chunk_3d_t8:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 8
+  stages:
+  - monthly
+  - zonal
 
 zonal:
   reuse: monthly
   variables:
-    - TT:
-        rename: ta
-        chunks: ${chunks.chunk_3d}
-    - UU:
-        rename: ua
-        chunks: ${chunks.chunk_3d}
-    - VV:
-        rename: va
-        chunks: ${chunks.chunk_3d}
-    - GZ:
-        #divide: 9.81   # already done in monthly
-        rename: zg
-        chunks: ${chunks.chunk_3d_lv2}
-    #- ??:
-    #    rename: vt100
+  - TT:
+      chunks: ${chunks.chunk_3d_t8}
+      rename: ta
+  - UU:
+      chunks: ${chunks.chunk_3d_t8}
+      rename: ua
+  - VV:
+      chunks: ${chunks.chunk_3d_t8}
+      rename: va
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+  #- ??:
+  #    rename: vt100

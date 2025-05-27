@@ -1,28 +1,31 @@
 setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
   stages:
-    - daily
-    - monthly
-
-  constants:
-    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+  - daily
+  - monthly
 
 monthly:
   reuse: daily
   variables:
-    - CIC:
-        rename: cli
-        chunks: *chunk_3d_t4
-    - CLD:
-        scale: 100
-        rename: cls
-    - CLW:
-        rename: clw
-    - RKH:
-        rename: edt
-        chunks: *chunk_3d_t4
-    - RKQ:
-        rename: evu
-        chunks: *chunk_3d_t4
-    #- ??:
-    #    rename: ps
-    #    scale: 100
+  - CIC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: cli
+  - CLD:
+      rename: cls
+      scale: 100
+  - CLW:
+      rename: clw
+  - RKH:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: edt
+  - RKQ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: evu
+  #- ??:
+  #    rename: ps
+  #    scale: 100

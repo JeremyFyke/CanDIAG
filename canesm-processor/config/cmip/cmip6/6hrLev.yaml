@@ -1,23 +1,26 @@
 setup:
-  stages:
-    - hourly
-
   chunks:
-          chunk_3d_t4: {time: 4, lat: -1, lon: -1, level1: -1, level2: -1, level3: -1}
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - hourly
 
 hourly:
   variables:
-    #- QQ:
-    #    rename: hus
-    #    chunks: ${chunks.chunk_3d}
-    #- ??:
-    #    rename: ps
-    - TT:
-        rename: ta
-        chunks: ${chunks.chunk_3d_t4}
-    - UU:
-        rename: ua
-        chunks: ${chunks.chunk_3d_t4}
-    - VV:
-        rename: va
-        chunks: ${chunks.chunk_3d_t4}
+  #- QQ:
+  #    rename: hus
+  #    chunks: ${chunks.chunk_3d}
+  #- ??:
+  #    rename: ps
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va

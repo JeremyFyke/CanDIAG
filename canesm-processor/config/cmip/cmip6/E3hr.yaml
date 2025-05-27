@@ -1,25 +1,23 @@
 setup:
   stages:
-    - e3hr
+  - e3hr
 
 e3hr:
   variables:
-    - 3H31:
-        rename: clivi
-    - 3H29:
-        rename: prw
-    - 3H32:
-        rename: psl
-    - 3H24:
-        rename: rlut
-    - 3H26:
-        rename: rlutcs
-    - 3H28:
-        rename: rsdt
-    - 3H25:
-        rename: rsut
-    - 3H30:
-        destination: null
-    - 3H31:
-        destination: null
-    - CLWVI: "'3H30'+'3H31'"
+  - 3H24:
+      rename: rlut
+  - 3H25:
+      rename: rsut
+  - 3H26:
+      rename: rlutcs
+  - 3H28:
+      rename: rsdt
+  - 3H29:
+      rename: prw
+  - 3H30:
+      destination: null
+  - 3H31:
+      destination: clivi
+  - 3H32:
+      rename: psl
+  - CLWVI: '''3H30''+''3H31'''
