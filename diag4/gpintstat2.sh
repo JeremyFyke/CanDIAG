@@ -224,14 +224,15 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
                                        # calculate q,t,phi on pressure grid.
 
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES TEMP LNSP PHIS" | ccc select npakgg gses gstemp gslnsp gsphis
-if [[ $issp -gt $isgg ]]; then  ### add by ryj001
-  ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
-  s1=$(echo $issp|awk '{printf "%9d",$1}')
-  s3=$(echo $issp|awk '{printf "%4d",$1}')
-  echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
-fi
+         if [[ $issp -gt $isgg ]]; then  ### add by ryj001
+           ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
+           s1=$(echo $issp|awk '{printf "%9d",$1}')
+           s3=$(echo $issp|awk '{printf "%4d",$1}')
+echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
+         fi
 
                                        # select RH from gs files
+         gsrh="on"
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   RH" | ccc select npakgg gsrh
 
          if [[ $gempsav == on ]] ; then
