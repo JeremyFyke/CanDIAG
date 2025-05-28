@@ -2,3 +2,4 @@ xarray
 cdo
 cftime
 netcdf4
+dask
