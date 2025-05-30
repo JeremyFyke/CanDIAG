@@ -1,0 +1,111 @@
+{    
+    "annual_ROF_PCP_ratio_of_global_mean_over_land" :
+    { 
+	"scale": 1.0,
+	"offset": 0.0,
+        "variables": ["annual_ROF_global_mean_over_land","annual_PCP_global_mean_over_land"], 
+        "description":"Runoff/Precipitation ratio over land",
+        "comment":"R/P ratio over land calculated using ROF and PCP",
+        "unit": "-",
+        "variable_combination": "/",
+        "annual_unit": "-",
+        "category": "CLASSIC physics water fluxes",
+        "include": 1
+    },
+    "annual_QFSL_PCP_ratio_of_global_mean_over_land" :
+    { 
+	"scale": 1.0,
+	"offset": 0.0,
+        "variables": ["annual_QFSL_global_mean_over_land","annual_PCP_global_mean_over_land"], 
+        "description":"Evaporation/Precipitation ratio over land",
+        "comment":"E/P ratio over land calculated using QFSL and PCP",
+        "unit": "-",
+        "variable_combination": "/",
+        "annual_unit": "-",
+        "category": "CLASSIC physics water fluxes",
+        "include": 1
+    },
+    "annual_CFNP_CFGP_ratio_of_global_mean_over_land" :
+    { 
+	"scale": 1.0,
+	"offset": 0.0,
+        "variables": ["annual_CFNP_global_sum","annual_CFGP_global_sum"], 
+        "description":"Net/Gross primary productivity ratio over land",
+        "comment":"NPP/GPP ratio over land calculated using CFNP and CFGP",
+        "unit": "-",
+        "variable_combination": "/",
+        "annual_unit": "-",
+        "category": "CLASSIC C fluxes",
+        "include": 1
+    },
+    "annual_carbon_budget_check" :
+    { 
+    "scale": 1.0,
+    "offset": 0.0,
+        "variables": ["annual_CVEG_CHUM_CDEB_CPRD_global_sum_of_last_day_of_year","annual_CVEG_CHUM_CDEB_CPRD_global_sum_of_first_day_of_year","annual_CFNB_global_sum"], 
+        "description":"Carbon pools of the last day of year minus the first day of the year minus NBP from fluxes",
+        "short_description":"C_land(365) - C_land(1) - NBP from fluxes (should be ~zero)",
+        "pulldown_menu_description":"Annual carbon budget check",
+        "comment":"-",
+        "unit": "Pg C/year",
+        "variable_combination": "-,-",
+        "annual_unit": "Pg C",
+        "category": "CLASSIC C fluxes",
+        "include": 1
+    },
+    "annual_NBP_pools_based_for_checking" :
+    { 
+    "scale": 1.0,
+    "offset": 0.0,
+        "variables": ["annual_CVEG_CHUM_CDEB_CPRD_global_sum_of_last_day_of_year","annual_CVEG_CHUM_CDEB_CPRD_global_sum_of_first_day_of_year"], 
+        "description":"NBP calculated by subtracting first day from last day of the year for sum of all C pools",
+        "short_description":"Pools based NBP = C_land(365) - C_land(1)",
+        "pulldown_menu_description":"Pools based NBP (CFNB)",
+        "comment":"-",
+        "unit": "Pg C/year",
+        "variable_combination": "-",
+        "annual_unit": "Pg C",
+        "category": "CLASSIC C fluxes",
+        "include": 1
+    },
+    "annual_CVEG_NVEG_ratio_of_global_sums" :
+    {
+        "scale": 1e+3,
+        "offset": 0.0,
+        "variables": ["annual_CVEG_global_sum","annual_NVEG_global_sum"],
+        "description":"C:N ratio of vegetation pool (CVEG/NVEG)",
+        "comment":"C:N ratio of vegetation calculated using CVEG and NVEG.",
+        "unit": "-",
+        "variable_combination": "/",
+        "annual_unit": "-",
+        "category": "CLASSIC N pools",
+        "include": 1
+    },
+    "annual_CDEB_NDEB_ratio_of_global_sums" :
+    {
+        "scale": 1e+3,
+        "offset": 0.0,
+        "variables": ["annual_CDEB_global_sum","annual_NDEB_global_sum"],
+        "description":"C:N ratio of litter pool (CDEB/NDEB)",
+        "comment":"C:N ratio of litter calculated using CDEB and NDEB.",
+        "unit": "-",
+        "variable_combination": "/",
+        "annual_unit": "-",
+        "category": "CLASSIC N pools",
+        "include": 1
+    },
+    "annual_CHUM_NHUM_ratio_of_global_sums" :
+    {
+        "scale": 1e+3,
+        "offset": 0.0,
+        "variables": ["annual_CHUM_global_sum","annual_NHUM_global_sum"],
+        "description":"C:N ratio of soil pool (CHUM/NHUM)",
+        "comment":"C:N ratio of soil calculated using CHUM and NHUM",
+        "unit": "-",
+        "variable_combination": "/",
+        "annual_unit": "-",
+        "category": "CLASSIC N pools",
+        "include": 1
+    }
+}
+

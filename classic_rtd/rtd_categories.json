@@ -1,0 +1,21 @@
+{    
+    "physics":
+    {
+        "state variables":["TG","WGF","WGL"],
+        "water":{
+            "fluxes":["ROF","ROFO","ROFB","QFSL","PCP"]
+        },
+        "energy":{
+            "fluxes":["HFL","HFS"]
+        }        
+
+    },
+    "C": {
+        "pools":["CBRN","CLND","CVEG","CDEB","CHUM","CLAI","CPRD","CHUM,CVEG,CDEB,CPRD","CVEG,CHUM,CDEB,CPRD"],
+        "fluxes":["CFGP","CFNP","CFNE","CFLF","CFHT","CFRV","CFNB","CFRD","CFRH","CFRD,CFRH","CFLV","CFLD","CFLH","CFLV,CFLD,CFLH","CFFV","CFFD","CFFV,CFFD","CFGP,CFRV,CFRH,CFRD,CFNB,CFFV,CFFD","CFPD"]
+    },
+    "N": {
+        "pools":["NH4M","NO3M","NVEG","NDEB","NHUM","NVLE","NVST","NVRO"],
+        "fluxes":["NFBN","NFDE","NFFE","NFGN","NFGF","NFGA","NFNM","NFOX","NFUP","NFVS","NF2O"]
+    }
+}
