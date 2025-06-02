@@ -52,7 +52,7 @@ if [[ "$keep_old_rtdiag" == "off" ]]; then
     difference=$((year - year_rtdiag_start)) 
     if [ $difference -gt $keep_old_rtdiag_number ]; then # ASSUMPTION: this relies on the yearly assumptions
         year2del=$(( year - keep_old_rtdiag_number ))
-        year2del=$(( pad_integer $year2del 4 ))
+        year2del=$( pad_integer $year2del 4 )
         release old
         access  old sc_${runid}_${year_rtdiag_start}01_${year2del}12_classic_rtd.nc na nocp
         delete  old na || true
