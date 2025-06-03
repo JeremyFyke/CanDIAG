@@ -1,0 +1,81 @@
+setup:
+  stages:
+    - cf3hr
+
+cf3hr:
+  variables:
+    - CDCI:
+        rename: ci
+    - CICI:
+        rename: clivi
+    - CLDL:
+        rename: clt
+    - QFSI:
+        rename: evspsbl
+    - HFSI:
+        rename: hfls
+    - HFLI:
+        rename: hfss
+    - SRHI:
+        rename: hurs
+    - PCPI:
+        rename: pr
+    - PCCI:
+        rename: prc
+    - PCNI:
+        rename: prsn
+    - PWTI:
+        rename: prw
+    - PSMI:
+        scale: 100
+        rename: psl
+    - FDLL:
+        rename: rlds
+    - FLCI:
+        rename: rldscs
+    - OLRI:
+        rename: rlut
+    - OLCI:
+        rename: rlutcs
+    - FSSI:
+        rename: rsds
+    - FSCI:
+        rename: rsdscs
+    - FSOI:
+        rename: rsdt
+    - FSRI:
+        rename: rsut
+    - FRCI:
+        rename: rsutcs
+    - BLTI:
+        rename: rtmt
+    - CSCI:
+        rename: sci
+    - SWI:
+        rename: sfcWind
+    - UFII:
+        rename: tauu
+    - VFII:
+        rename: tauv
+    - GTL:
+        rename: ts
+    - FDLL:
+        destination: null
+    - FLGI:
+        destination: null
+    - FSSI:
+        destination: null
+    - FSIG:
+        destination: null
+    - FSCI:
+        destination: null
+    - FGCI:
+        destination: null
+    - QFNI:
+        destination: null
+    - QFVI:
+        destination: null
+    - rlus: "FDLL-FLGI"
+    - rsus: "FSSI-FSIG"
+    - rsuscs: "FSCI-FGCI"
+    - sbl: "QFNI+QFVI"

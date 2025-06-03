@@ -1,0 +1,120 @@
+setup:
+  stages:
+    - daily
+
+  constants:
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+    - const: &chunk_3d_t2 {time: 2, lat: -1, lon: -1, level: -1}
+
+daily:
+  variables:
+    - CLDT:
+        scale: 100.0
+        rename: clt
+    - HFL:
+        rename: hfls
+    - HFS:
+        rename: hfss
+    - RH:
+        scale: 100.0
+        rename: hur
+        chunks: *chunk_3d_t4
+    - SRH:
+        scale: 100.0
+        rename: hurs
+    - SRHX:
+        scale: 100.0
+        rename: hursmax
+    - SRHN:
+        scale: 100.0
+        rename: hursmin
+    #- QQ:
+    #     rename: hus
+    - SQ:
+        rename: huss
+    - ROF:
+        rename: mrro
+    - PCP:
+        rename: pr
+    - PCPC:
+        rename: prc
+    - PCPN:
+        rename: prsn
+    #- ??:
+    #    rename: psl
+    - FDL:
+        rename: rlds
+    - FLG:
+        rename: rls
+    - OLR:
+        rename: rlut
+    - FSS:
+        rename: rsds
+    - FSG:
+        rename: rss
+    - rlus: "FDL-FLG"
+    - rsus: "FSS-FSG"
+    - SWA:
+        rename: sfcWind
+    - SWX:
+        rename: sfcWindmax
+    #- ??:
+    #    rename: snc
+    - TT:
+        rename: ta
+        chunks: *chunk_3d_t4
+    - ST:
+        rename: tas
+    - STMX:
+        rename: tasmax
+    - STMN:
+        rename: tasmin
+    - GTT:
+        rename: tslsi
+    - UU:
+        rename: ua
+        chunks: *chunk_3d_t4
+    - SU:
+        rename: uas
+        chunks: *chunk_3d_t4
+    - VV:
+        rename: va
+        chunks: *chunk_3d_t4
+    - SV:
+        rename: vas
+    - OMET:
+        rename: wap
+        chunks: *chunk_3d_t4
+    - GZ:
+        rename: zg
+        scale: 1/9.81
+        chunks: *chunk_3d_t4
+    - WGL:
+        destination: null
+        chunks: *chunk_3d_t4
+    - WGF:
+        destination: null
+        chunks: *chunk_3d_t4
+    - mrso:
+        compute: "WGL+WGF"
+        dag:
+          dag:
+            - name: soil_sum
+              function: xr.self.sum
+              args: [mrso]
+              kwargs:
+                dim: level # sum over soil levels axis
+          output: soil_sum
+    - mrsos:
+        compute: "WGL+WGF"
+        #select:
+        #  sfclevel2: -1
+        # Sum over upper 10 cm; For CLASS-CTEM this is layer next to surface, different in CLASSIC?
+        dag:
+          dag:
+            - name: soil_top
+              function: xr.self.isel
+              args: [mrsos]
+              kwargs:
+                level: -1
+          output: soil_top

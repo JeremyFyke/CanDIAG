@@ -1,0 +1,152 @@
+setup :
+  stages:
+    - daily
+    - monthly
+
+  constants:
+    - const: &chunk_3d {time: 8, lat: -1, lon: -1, level: -1}
+    - const: &chunk_3d_t4 {time: 4, lat: -1, lon: -1, level: -1}
+      
+monthly:
+  reuse: daily
+  variables:
+    - CLD:
+        scale: 100.0
+        rename: cls
+        chunks: *chunk_3d_t4
+    - CIC:
+        rename: cli
+        chunks: *chunk_3d_t4
+    - CICT:
+        rename: clivi
+    - CLDT:
+        scale: 100.0
+        rename: clt
+    - CLW:
+        rename: clw
+    - CO2:
+        scale: 28.970/44.011*1E6
+        rename: co2
+        chunks: *chunk_3d_t4
+    #- VSXX:
+    #    chunks: ${chunks.chunk_3d}
+    #    destination: null
+    - VI16:
+        rename: co2mass
+    - QFS:
+        rename: evspsbl
+    - HFL:
+        rename: hfls
+    - HFS:
+        rename: hfss
+    - RH:
+        scale: 100.0
+        rename: hur
+        chunks: *chunk_3d_t4
+    - SRH:
+        scale: 100.0
+        rename: hurs
+    #- QQ:
+    #    rename: hus
+    - SQ:
+        rename: huss
+    - PCP:
+        rename: pr
+    - PCPC:
+        rename: prc
+    - PCPN:
+        rename: prsn
+    - PWAT:
+        rename: pnw
+    - FDL:
+        rename: rlds
+    - FDLC:
+        rename: rldscs
+    - OLR:
+        rename: rlut
+    - OLRC:
+        rename: rlutcs
+    - FSS:
+        rename: rsds
+    - FSSC:
+        rename: rsdscs
+    - FSO:
+        rename: rsdt
+    - FSR:
+        rename: rsut
+    - FSRC:
+        rename: rsutcs
+    - CSCB:
+        rename: sci
+    - SWA:
+        rename: sfcWind
+    - TT:
+        rename: ta
+        chunks: *chunk_3d_t4
+    - ST:
+        shift: 273.15
+        rename: tas
+    - STMX:
+        shift: 273.15
+        rename: tasmax
+    - STMN:
+        shift: 273.15
+        rename: tasmin
+    - UFS:
+        scale: -1.0
+        rename: tauu
+    - VFS:
+        scale: -1.0
+        rename: tauv
+    - GTA:
+        shift: 273.15
+        rename: ts
+    - UU:
+        rename: ua
+        chunks: *chunk_3d_t4
+    - SU:
+        rename: uas
+    - VV:
+        rename: va
+        chunks: *chunk_3d_t4
+    - SV:
+        rename: vas
+    - OMET:
+        rename: wap
+        chunks: *chunk_3d_t4
+    - GZ:
+        scale: 1/9.81
+        rename: zg
+        chunks: *chunk_3d_t4
+    - CDCB:
+        rename: ci
+    - BCD:
+        destination: null
+    - TCD:
+        destination: null
+    - QFN:
+        destination: null
+    - QFVF:
+        destination: null
+    - FSLO:
+        destination: null
+    - FSG:
+        destination: null
+    - FSGC:
+        destination: null
+    - FLG:
+        destination: null
+    - CLWT:
+        destination: null
+    - ccb:
+        compute: "BCD/CDCB"  # next: mask CDCB <= 0
+        mask: CDCB <= 0
+    - cct:
+        compute: "TCD/CDCB"  # next: mask CDCB <= 0
+        mask: CDCB <= 0
+    - clwvi: "CLWT+CICT"
+    - rlus: "FDL-FLG"
+    - rsus: "FSS-FSG"
+    - rsuscs: "FSSC-FSGC"
+    - sbl: "QFN+QFVF"
+    - rtmt: "((FSO-FSLO)-FSR)+(FSLO-OLR)" # Only valid for 5.1 physics!
