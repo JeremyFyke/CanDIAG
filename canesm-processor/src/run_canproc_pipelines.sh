@@ -27,7 +27,7 @@ for mm in $(seq $job_start_month $job_stop_month) ; do
   saved_nc_output_directory=${uxxx}_${runid}_${job_start_year}_m${mo}_nc
   access canproc_inp_dir/agcm_output_${mo} $saved_nc_output_directory
 done
-time python3 ${CANPROC_DIR}/src/canproc-pipeline.py $pipeline_config $diag_input_dir $diag_output_dir -s distributed -w 40 -t 1
+time python3 ${CANPROC_DIR}/src/canproc-pipeline.py $pipeline_config $diag_input_dir $diag_output_dir -s distributed -w 10 -t 1
 
 mkdir -p $RUNPATH/canproc_nc_output
 mv $diag_output_dir/diags $RUNPATH/canproc_nc_output/diags${job_start_year}${job_start_month}_${job_stop_year}${job_stop_month}

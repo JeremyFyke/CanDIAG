@@ -64,6 +64,10 @@ def _load_mfncdf_files(stdout_file, variables, year):
         log_message(stdout_file, f"Loading variable with mfdataset: {variable}")
         matches = list(base.glob(f'gs??/x_{variable.lower()}.nc'))
 
+        if not matches:
+            log_message(stdout_file, f"_load_mfncdf_files check, {variable} not there")
+            continue
+
         log_message(stdout_file, f"Loaded dataset for {variable}")
 
         if variable in FIX_VARIABLES:

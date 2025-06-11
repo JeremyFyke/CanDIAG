@@ -1,67 +1,79 @@
 setup:
   stages:
-    - 3hr
+  - 3hr
 
 3hr:
   variables:
-    - 3H01:
-        rename: clt
-    - 3H02:
-        rename: hfls
-    - 3H03:
-        rename: hfss
-    - 3H04:
-        rename: mrro
-    - 3H07:
-        rename: pr
-    - 3H08:
-        rename: prc
-    - 3H11:
-        rename: prsn
-    #- ??:
-    #    rename: ps
-    - 3H12:
-        rename: rlds
-    - 3H13:
-        rename: rldscs
-    - 3H14:
-        destination: null
-    - 3H15:
-        rename: rsds
-    - 3H16:
-        rename: rsdscs
-    - 3H17:
-        destination: null
-    - 3H18:
-        destination: null
-    - 3H19:
-        destination: null
-    - 3H20:
-        rename: huss
-    - 3H21:
-        rename: tas
-    #- ??:
-    #    rename: tos
-    #- ??:
-    #    rename: tslsi
-    - 3H22:
-        rename: uas
-    - 3H23:
-        rename: vas
-    - 3H05:
-        destination: null
-    - 3H06:
-        destination: null
-    - mrsos: "'3H05'+'3H06'" # next, extract top layer
-        #dag:
-        #  dag:
-        #    - name: mrsos_top
-        #      function: xr.self.isel
-        #      args: [mrsos]
-        #      kwargs:
-        #        level: -1
-        #  output: mrsos_top
-    - rlus: "'3H12'-'3H14'"
-    - rsdsdiff: "'3H15'-'3H17'"
-    - rsus: "'3H15'-'3H18'"
-    - rsuscs: "'3H16'-'3H19'"
+  - 3H01:
+      rename: clt
+  - 3H02:
+      rename: hfls
+  - 3H03:
+      rename: hfss
+  - 3H04:
+      rename: mrro
+  - 3H05:
+      destination: null
+  - 3H06:
+      destination: null
+  - 3H07:
+      rename: pr
+  - 3H08:
+      rename: prc
+  - 3H11:
+      rename: prsn
+  - 3H12:
+      rename: rlds
+  - 3H13:
+      rename: rldscs
+  - 3H14:
+      destination: null
+  - 3H15:
+      rename: rsds
+  - 3H16:
+      rename: rsdscs
+  - 3H17:
+      destination: null
+  - 3H18:
+      destination: null
+  - 3H19:
+      destination: null
+  - 3H20:
+      rename: huss
+  - 3H21:
+      rename: tas
+  - 3H22:
+      rename: uas
+  - 3H23:
+      rename: vas
+  #- ??:
+  #    rename: tos
+  #- ??:
+  #    rename: tslsi
+  #- ??:
+  #    rename: ps
+  - mrsos:
+      compute: '''3H05''+''3H06'''
+      metadata:
+        long_name: Moisture in Upper Portion of Soil Column
+        units: kg m-2
+  - rlus:
+      compute: '''3H12''-''3H14'''
+      metadata:
+        long_name: Surface Upwelling Longwave Radiation
+        units: W m-2
+  - rsdsdiff:
+      compute: '''3H15''-''3H17'''
+      metadata:
+        long_name: Surface Diffuse Downwelling Shortwave Radiation
+        units: W m-2
+  - rsus:
+      compute: '''3H15''-''3H18'''
+      metadata:
+        long_name: Surface Upwelling Shortwave Radiation
+        units: W m-2
+  - rsuscs:
+      compute: '''3H16''-''3H19'''
+      metadata:
+        long_name: Surface Upwelling Clear-Sky Shortwave Radiation
+        units: W m-2

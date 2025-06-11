@@ -1,35 +1,37 @@
 setup:
-  stages:
-    - hourly
-
   chunks:
-          chunk_3d_t2: {time: 2, lat: -1, lon: -1, level1: -1, level2: -1, level3: -1}
-          chunk_3d_t4: {time: 4, lat: -1, lon: -1, level1: -1, level2: -1, level3: -1}
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - hourly
 
 hourly:
   variables:
-    #- QQ:
-    #    rename: hus
-    #- ??:
-    #    rename: psl
-    #- ??:
-    #    rename: rv850  # Need to compute the vorticity?
-    - TT:
-        rename: ta
-        chunks: ${chunks.chunk_3d_t4}
-    - UU:
-        rename: ua
-        chunks: ${chunks.chunk_3d_t4}
-    - VV:
-        rename: va
-        chunks: ${chunks.chunk_3d_t4}
-    - GZ:
-        scale: 1/9.81
-        rename: zg
-        chunks: ${chunks.chunk_3d_t4}
-    #- zg500:
-    #    branch: GZ
-    #    #scale: 1/9.81
-    #    # Extract from 3D array
-    #    rename: zg500
-    #    chunks: ${chunks.chunk_3d_t4}
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+      scale: 1/9.81
+  #- zg500:
+  #    branch: GZ
+  #    #scale: 1/9.81
+  #    # Extract from 3D array
+  #    rename: zg500
+  #    chunks: ${chunks.chunk_3d_t4}
+  #- QQ:
+  #    rename: hus
+  #- ??:
+  #    rename: psl
+  #- ??:
+  #    rename: rv850
