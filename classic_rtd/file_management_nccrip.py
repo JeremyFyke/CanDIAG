@@ -7,7 +7,7 @@ import os
 from common import FIX_VARIABLES, create_time_labels, create_file_names_offline
 
 
-NCCRIP_PATH = f"{os.environ.get('WRK_DIR')}/executables/bin_diag/nccrip_float1"
+NCCRIP_PATH = f"{os.environ.get('EXEC_STORAGE_DIR')}/bin_diag/nccrip_float1"
 
 
 def _get_month_str(month):
