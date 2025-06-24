@@ -64,8 +64,8 @@ globavgf(){
   if [ "$gridtype" = "gaussian" ] ; then
     globavg "$@"
   elif [ "$gridtype" = "uniform" ] ; then
-    # assume uniform lat/lon grid shifted from the poles by ${shiftdy} and with cyclic longitude
-    echo "C* GLOBAVL${shiftdy}         1"|ccc globavl "$@"
+    # assume uniform lat/lon grid shifted from the poles by ${shiftdy} and with no cyclic longitude
+    echo "C* GLOBAVL${shiftdy}         0"|ccc globavl "$@"
   else
     echo "ERROR: invalid gridtype=$gridtype"
     exit 1
@@ -488,11 +488,12 @@ NEWNAM     MON1" >> ic.xsave
       if [ $nlat -eq 180 ] ; then
 	# Uniform 1x1 grid
 	echo "nlat=$nlat lonsl=$lonsl"
-	echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    2" | ccc mkwght grid_cell_area_fraction
+        # RSK: modified parameters for no cyclic longitude
+	echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  0 0    2" | ccc mkwght grid_cell_area_fraction
 
 	# NINO3.4 (5S-5N; 170W-120W=190E-240E)
 	wind_nino34="  191  241   86   95"
-	wght_nino34="C*MKWGHT    180    1  360    1  1801 1 0    2"
+	wght_nino34="C*MKWGHT    180    1  360    1  1801 0 0    2"
 	wgi1_nino34=".500000000"
 	wgi2_nino34=".500000000"
 	wgj1_nino34="1.00000000"
@@ -500,7 +501,7 @@ NEWNAM     MON1" >> ic.xsave
 
 	# NINO4 (5S-5N; 160E-150W =160E-210E)
 	wind_nino4="  161  211   86   95"
-	wght_nino4="C*MKWGHT    180    1  360    1  1801 1 0    2"
+	wght_nino4="C*MKWGHT    180    1  360    1  1801 0 0    2"
 	wgi1_nino4=".500000000"
 	wgi2_nino4=".500000000"
 	wgj1_nino4="1.00000000"
@@ -508,7 +509,7 @@ NEWNAM     MON1" >> ic.xsave
 
 	# NINO3 (5S-5N; 90W-150W =210E-270E)
 	wind_nino3="  211  271   86   95"
-	wght_nino3="C*MKWGHT    180    1  360    1  1801 1 0    2"
+	wght_nino3="C*MKWGHT    180    1  360    1  1801 0 0    2"
 	wgi1_nino3=".500000000"
 	wgi2_nino3=".500000000"
 	wgj1_nino3="1.00000000"
