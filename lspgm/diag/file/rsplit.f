@@ -43,7 +43,6 @@
 
 ! ------------------------------------------------------------------------
       nf = 90
-      !write(6,*) "rsplit: before jclpnt: nf =", nf
       call jclpnt(nf,1,11,12,13,14,15,16,17,18,19,20,
      1                 21,22,23,24,25,26,27,28,29,30,
      2                 31,32,33,34,35,36,37,38,39,40,
@@ -54,7 +53,6 @@
      7                 81,82,83,84,85,86,87,88,89,90,
      8                 91,92,93,94,95,96,97,98,6)
 
-      !write(6,*) "rsplit: after jclpnt: nf =", nf
       nf = nf - 2
       write(6,6010) nf
       if (nf < 1) call xit('RSPLIT', -1)
@@ -68,9 +66,7 @@
       nset = 0
 
  100  continue
-      write(6,*) "rsplit: before the loop over nf"
       do n = 1, nf
-        write(6,'(a,3(2x,i4))') "rsplit: n, nrec, nset", n, nrec, nset
 
  110    call recget (1, -1, -1, -1, -1, ibuf, la, ok)
         call prtlab(ibuf)
