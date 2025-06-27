@@ -1,0 +1,33 @@
+setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+    chunk_3d_t8:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 8
+  stages:
+  - monthly
+  - zonal
+
+zonal:
+  reuse: monthly
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_3d_t8}
+      rename: ta
+  - UU:
+      chunks: ${chunks.chunk_3d_t8}
+      rename: ua
+  - VV:
+      chunks: ${chunks.chunk_3d_t8}
+      rename: va
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+  #- ??:
+  #    rename: vt100

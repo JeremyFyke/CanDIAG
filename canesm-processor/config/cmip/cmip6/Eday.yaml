@@ -1,0 +1,122 @@
+setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - level_select
+  - daily
+
+daily:
+  reuse: level_select
+  variables:
+  - WGL:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mrsfl
+  - WGF:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mrsll
+  - mrsol:
+      compute: WGL+WGF
+      metadata:
+        long_name: Total Water Content of Soil Layer
+        units: kg m-2
+  - PWAT:
+      rename: prw
+  - UFS:
+      rename: tauu
+  - VFS:
+      rename: tauv
+  - GT:
+      rename: ts
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+  - OMET:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: wap
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+      scale: 1/9.81
+  - VI03:
+      destination: null
+  - VI04:
+      destination: null
+  - loadbc:
+      compute: VI03+VI04
+      metadata:
+        long_name: Load of Black Carbon Aerosol
+        units: kg m-2
+  - VI05:
+      destination: null
+  - VI06:
+      destination: null
+  - loaddoa: 1.4*(VI05+VI06)
+  - VI07:
+      destination: null
+  - VI08:
+      destination: null
+  - loadss:
+      compute: VI07+VI08
+      metadata:
+        long_name: Load of Sea-Salt Aerosol
+        units: kg m-2
+  - VI09:
+      destination: null
+  - VI10:
+      destination: null
+  - loaddust:
+      compute: VI09+VI10
+      metadata:
+        long_name: Load of Dust
+        units: kg m-2
+  - VI13:
+      rename: loadso4
+      scale: 3.0
+  - VI16:
+      destination: null
+  - FSSC:
+      destination: null
+  - FSDC:
+      destination: null
+  - rsdscsdiff:
+      compute: FSSC-FSDC
+      metadata:
+        long_name: Surface Diffuse Downwelling Clear Sky Shortwave Radiation
+        units: W m-2
+  - FSS:
+      destination: null
+  - FSD:
+      destination: null
+  - rsdsdiff:
+      compute: FSS-FSD
+      metadata:
+        long_name: Surface Diffuse Downwelling Shortwave Radiation
+        units: W m-2
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+  #- ta800:
+  #    branch: TT
+  #    rename: ta800
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    # Extract from 3D array on pressure levels
+  #- ta850:
+  #    branch: TT
+  #    rename: ta850
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    # Extract from 3D array on pressure levels
+  #- QQ:
+  #    rename: hus
+  #    chunks: ${chunks.chunk_3d_t4}
+  #- hus850:
+  #    branch: QQ
+  #    rename: hus850
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    # Extract from 3D array on pressure levels

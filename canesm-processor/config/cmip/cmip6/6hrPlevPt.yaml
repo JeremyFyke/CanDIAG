@@ -1,0 +1,37 @@
+setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - hourly
+
+hourly:
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+      scale: 1/9.81
+  #- zg500:
+  #    branch: GZ
+  #    #scale: 1/9.81
+  #    # Extract from 3D array
+  #    rename: zg500
+  #    chunks: ${chunks.chunk_3d_t4}
+  #- QQ:
+  #    rename: hus
+  #- ??:
+  #    rename: psl
+  #- ??:
+  #    rename: rv850

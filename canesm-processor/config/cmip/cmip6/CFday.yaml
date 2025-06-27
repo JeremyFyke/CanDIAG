@@ -1,0 +1,66 @@
+setup:
+  constants:
+  - const:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - daily
+
+daily:
+  variables:
+  - CICT:
+      rename: clivi
+  - FDLC:
+      rename: rldscs
+  - OLRC:
+      rename: rlutcs
+  - FSSC:
+      rename: rsdscs
+  - FSO:
+      rename: rsdt
+  - FSR:
+      rename: rsut
+  - FSRC:
+      rename: rsutcs
+  #- TT:
+  #    rename: ta700
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    # Extract from 3D array on pressure levels
+  #- WW:
+  #    rename: wap500
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    # Extract from 3D array on pressure levels
+  - BCD:
+      destination: null
+  - TCD:
+      destination: null
+  - CDCB:
+      destination: null
+  - ccb:
+      compute: BCD/CDCB
+      mask: CDCB <= 0
+      metadata:
+        long_name: Air Pressure at Convective Cloud Base
+        units: Pa
+  - cct:
+      compute: TCD/CDCB
+      mask: CDCB <= 0
+      metadata:
+        long_name: Air Pressure at Convective Cloud Top
+        units: Pa
+  - CLWT:
+      destination: null
+  - FSGC:
+      destination: null
+  - clwvi:
+      compute: CICT+CLWT
+      metadata:
+        long_name: Condensed Water Path
+        units: kg m-2
+  - rsuscs:
+      compute: FSSC-FSGC
+      metadata:
+        long_name: Surface Upwelling Clear-Sky Shortwave Radiation
+        units: W m-2

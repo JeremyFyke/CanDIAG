@@ -1,0 +1,31 @@
+setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - daily
+  - monthly
+
+monthly:
+  reuse: daily
+  variables:
+  - CIC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: cli
+  - CLD:
+      rename: cls
+      scale: 100
+  - CLW:
+      rename: clw
+  - RKH:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: edt
+  - RKQ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: evu
+  #- ??:
+  #    rename: ps
+  #    scale: 100

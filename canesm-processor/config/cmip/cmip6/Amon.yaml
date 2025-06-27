@@ -1,0 +1,181 @@
+setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - daily
+  - monthly
+
+monthly:
+  reuse: daily
+  variables:
+  - CLD:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: cls
+      scale: 100.0
+  - CIC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: cli
+  - CICT:
+      rename: clivi
+  - CLDT:
+      rename: clt
+      scale: 100.0
+  - CLW:
+      rename: clw
+  - CO2:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: co2
+      scale: 28.970/44.011*1E6
+  - VI16:
+      rename: co2mass
+  - QFS:
+      rename: evspsbl
+  - HFL:
+      rename: hfls
+  - HFS:
+      rename: hfss
+  - RH:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: hur
+      scale: 100.0
+  - SRH:
+      rename: hurs
+      scale: 100.0
+  - SQ:
+      rename: huss
+  #- QQ:
+  #    rename: hus
+  - PCP:
+      rename: pr
+  - PCPC:
+      rename: prc
+  - PCPN:
+      rename: prsn
+  - PWAT:
+      rename: pnw
+  - FDL:
+      rename: rlds
+  - FDLC:
+      rename: rldscs
+  - OLR:
+      rename: rlut
+  - OLRC:
+      rename: rlutcs
+  - FSS:
+      rename: rsds
+  - FSSC:
+      rename: rsdscs
+  - FSO:
+      rename: rsdt
+  - FSR:
+      rename: rsut
+  - FSRC:
+      rename: rsutcs
+  - CSCB:
+      rename: sci
+  - SWA:
+      rename: sfcWind
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+  - ST:
+      rename: tas
+      shift: 273.15
+  - STMX:
+      rename: tasmax
+      shift: 273.15
+  - STMN:
+      rename: tasmin
+      shift: 273.15
+  - UFS:
+      rename: tauu
+      scale: -1.0
+  - VFS:
+      rename: tauv
+      scale: -1.0
+  - GTA:
+      rename: ts
+      shift: 273.15
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+  - SU:
+      rename: uas
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+  - SV:
+      rename: vas
+  - OMET:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: wap
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+      scale: 1/9.81
+  - CDCB:
+      rename: ci
+  - BCD:
+      destination: null
+  - TCD:
+      destination: null
+  - QFN:
+      destination: null
+  - QFVF:
+      destination: null
+  - FSLO:
+      destination: null
+  - FSG:
+      destination: null
+  - FSGC:
+      destination: null
+  - FLG:
+      destination: null
+  - CLWT:
+      destination: null
+  - ccb:
+      compute: BCD/CDCB
+      mask: CDCB <= 0
+      metadata:
+        long_name: Air Pressure at Convective Cloud Base
+        units: Pa
+  - cct:
+      compute: TCD/CDCB
+      mask: CDCB <= 0
+      metadata:
+        long_name: Air Pressure at Convective Cloud Top
+        units: Pa
+  - clwvi:
+      compute: CLWT+CICT
+      metadata:
+        long_name: Condensed Water Path
+        units: kg m-2
+  - rlus:
+      compute: FDL-FLG
+      metadata:
+        long_name: Surface Upwelling Longwave Radiation
+        units: W m-2
+  - rsus:
+      compute: FSS-FSG
+      metadata:
+        long_name: Surface Upwelling Shortwave Radiation
+        units: W m-2
+  - rsuscs:
+      compute: FSSC-FSGC
+      metadata:
+        long_name: Surface Upwelling Clear-Sky Shortwave Radiation
+        units: W m-2
+  - sbl:
+      compute: QFN+QFVF
+      metadata:
+        long_name: Surface Snow and Ice Sublimation Flux
+        units: kg m-2 s-1
+  - rtmt:
+      compute: ((FSO-FSLO)-FSR)+(FSLO-OLR)  # Only valid for 5.1 physics!
+      metadata:
+        long_name: Net Downward Radiative Flux at Top of Model
+        units: W m-2

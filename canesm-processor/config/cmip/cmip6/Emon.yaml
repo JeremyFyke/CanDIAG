@@ -1,0 +1,159 @@
+setup:
+  chunks:
+    chunk_3d_t4:
+      lat: -1
+      level: -1
+      lon: -1
+      time: 4
+  stages:
+  - daily
+  - monthly
+
+monthly:
+  reuse: daily
+  variables:
+  - CLND:
+      rename: cLand
+  - C3CR:
+      rename: cropFracC3
+      scale: 100
+  - C4CR:
+      rename: cropFracC4
+      scale: 100
+  - CHUM:
+      rename: cSoil
+  - CVGS:
+      rename: cStem
+  - cWood:
+      branch: CVGS
+      metadata:
+        long_name: Carbon Mass in Wood
+        units: kg m-2
+      rename: cWood
+  - CFLV:
+      rename: fDeforestToAtmos
+      scale: 12E-9
+  - CFLF:
+      rename: fVegLitterSenescence
+      scale: 12E-9
+  - C3GR:
+      rename: grassFracC3
+      scale: 100
+  - C4GR:
+      rename: grassFracC4
+      scale: 100
+  - VI13:
+      rename: loadso4
+  - VI07:
+      destination: null
+  - VI08:
+      destination: null
+  - loadss:
+      compute: VI07+VI08
+      metadata:
+        long_name: Load of Sea-Salt Aerosol
+        units: kg m-2
+  - VI09:
+      destination: null
+  - VI10:
+      destination: null
+  - loaddust:
+      compute: VI09+VI10
+      metadata:
+        long_name: Load of Dust
+        units: kg m-2
+  - CFNE:
+      rename: nep
+      scale: 12E-9
+  - CFNB:
+      rename: netAtmosLandCO2Flux
+      scale: 12E-9
+  - CFNS:
+      rename: nppStem
+      scale: 12E-9
+  - BDTF:
+      rename: treeFracBdlDcd
+      scale: 100
+  - BETF:
+      rename: treeFracBdlEvg
+      scale: 100
+  - NDTF:
+      rename: treeFracNdlDcd
+      scale: 100
+  - NETF:
+      rename: treeFracNdlEvg
+      scale: 100
+  - VEGF:
+      rename: vegFrac
+      scale: 100
+  - CW1D:
+      rename: wetlandCH4prod
+      scale: 12E-9
+  - WFRA:
+      rename: wetlandFrac
+      scale: 12E-9
+  - CFLD:
+      destination: null
+  - CFLH:
+      destination: null
+  - FSSC:
+      destination: null
+  - FSDC:
+      destination: null
+  - FSS:
+      destination: null
+  - FSD:
+      destination: null
+  - WGF:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mrsfl
+  - WGL:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mrsll
+  #- ??:
+  #    rename: ps
+  #- ??:
+  #    rename: utendogw
+  #- ??:
+  #    rename: vtendogw
+  - fDeforestToProduct:
+      compute: (CFLD*CFLH)*12E-9
+      metadata:
+        long_name: Deforested Biomass That Goes into Product Pool as a Result of Anthropogenic
+          Land-Use Change
+        units: kg m-2 s-1
+  - rsdscsdiff:
+      compute: FSSC-FSDC
+      metadata:
+        long_name: Surface Diffuse Downwelling Clear Sky Shortwave Radiation
+        units: W m-2
+  - rsdsdiff:
+      compute: FSS-FSD
+      metadata:
+        long_name: Surface Diffuse Downwelling Shortwave Radiation
+        units: W m-2
+  - mrsol:
+      compute: WGL+WGF
+      metadata:
+        long_name: Total Water Content of Soil Layer
+        units: kg m-2
+  - mrlso:
+      branch: WGL
+      dag:
+        dag:
+        - args:
+          - WGL
+          function: xr.self.sum
+          kwargs:
+            dim: level
+          name: soil_sum
+        - args:
+          - soil_sum
+          function: xr.self.rename
+          kwargs:
+            mrsll: mrlso
+          name: mrlso_integrated
+        output: mrlso_integrated
+      metadata:
+        long_name: Soil Liquid Water Content
+        units: kg m-2
