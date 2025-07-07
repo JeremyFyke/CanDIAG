@@ -8,58 +8,39 @@
 #
 #  Select sulphate-related fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDL6 WDD6 WDS6  DD6
-SELECT     SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4" | ccc select npakgg WDL6 WDD6 WDS6 DD6 \
-                  SLO3 SLHP SDO3 SDHP \
-                  SSO3 SSHP DOX4
+varlist="WDL6 WDD6 WDS6  DD6 SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}                  
 #
 #  Select sulphur dioxide-related fields: misc
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDL4 WDD4 WDS4  DD4
-SELECT     ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
-                  ESVC ESVE NOXD DOXD
+varlist="WDL4 WDD4 WDS4  DD4 ESVC ESVE NOXD DOXD"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  Select sulphur dioxide-related fields: prescribed emissions
 #
-both_lltrans_vars="EAIS ESHS ESTS EFIS"
-new_lltrans_vars="EFFS EABS ESAS"
-old_lltrans_vars="ESFS EBIS"
-VARS1=$(fmtselname ${both_lltrans_vars})
-VARS2=$(fmtselname ${new_lltrans_vars})
-VARS3=$(fmtselname ${old_lltrans_vars})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${both_lltrans_vars}
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS2" | ccc select npakgg ${new_lltrans_vars} || true
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS3" | ccc select npakgg ${old_lltrans_vars} || true
+varlist="EAIS EFFS EABS ESHS ESTS EFIS ESAS"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  Select black and organic carbon deposition fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB
-SELECT     WDLO WDDO WDSO  DDO" | ccc select npakgg WDLB WDDB WDSB DDB \
-                  WDLO WDDO WDSO DDO
+varlist="WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  Select black carbon prescribed emissions
 #
-both_lltrans_vars="EAIB ESHB ESTB EFIB"
-new_lltrans_vars="EFFB EABB ESAB"
-old_lltrans_vars="ESFB EBIB"
-VARS1=$(fmtselname ${both_lltrans_vars})
-VARS2=$(fmtselname ${new_lltrans_vars})
-VARS3=$(fmtselname ${old_lltrans_vars})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${both_lltrans_vars}
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS2" | ccc select npakgg ${new_lltrans_vars} || true
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS3" | ccc select npakgg ${old_lltrans_vars} || true
+varlist="EAIB EFFB EABB ESHB ESTB EFIB ESAB"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  Select organic carbon prescribed emissions
 #
-both_lltrans_vars="EAIO ESHO ESTO EFIO"
-new_lltrans_vars="EFFO EABO ESAO"
-old_lltrans_vars="ESFO EBIO"
-VARS1=$(fmtselname ${both_lltrans_vars})
-VARS2=$(fmtselname ${new_lltrans_vars})
-VARS3=$(fmtselname ${old_lltrans_vars})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${both_lltrans_vars}
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS2" | ccc select npakgg ${new_lltrans_vars} || true
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS3" | ccc select npakgg ${old_lltrans_vars} || true
+varlist="EAIO EFFO EABO ESHO ESTO EFIO ESAO"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  Select sea salt-related fields
 #
@@ -89,7 +70,7 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
 #
 #  Compute and save statistics.
 #
-    vars1="WDL6 WDD6 WDS6 DD6 \
+    vars="WDL6 WDD6 WDS6 DD6 \
             SLO3 SLHP SDO3 SDHP \
             SSO3 SSHP DOX4 \
             WDL4 WDD4 WDS4 DD4 \
@@ -101,20 +82,16 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
             WDLA WDDA WDSA DDA \
             WDLC WDDC WDSC DDC \
             EDSL EDSO \
-            EAIS ESTS EFIS ESHS \
-            EAIB ESTB EFIB ESHB \
-            EAIO ESTO EFIO ESHO"
-
-    if [ -s EFFS ] ; then
-       vars2="EFFS EABS ESAS EFFB EABB ESAB EFFO EABO ESAO"
-    else
-       vars2="ESFS EBIS ESFB EBIB ESFO EBIO"
-    fi
-    vars="$vars1 $vars2"
+            EAIS EFFS EABS ESTS \
+            ESHS ESAS EFIS \
+            EAIB EFFB EABB ESTB \
+            ESHB ESAB EFIB \
+            EAIO EFFO EABO ESTO \
+            ESHO ESAO EFIO"
 
     if [ -s EMBC ] ; then
-      vars3="EMBC EMOC EMS2"
-      vars="$vars $vars3"
+      vars2="EMBC EMOC EMS2"
+      vars="$vars $vars2"
     fi
     
     statsav $vars new_gp new_xp $stat2nd
