@@ -1,0 +1,6 @@
+xarray
+numpy
+cdo
+cftime
+netcdf4
+dask
