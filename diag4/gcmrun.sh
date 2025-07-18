@@ -163,7 +163,7 @@ for chunk_counter in $(seq $number_of_internal_chunks -1 1) ; do # count DOWN
 
   #  ------------------------------- Exit if model is aborted
   if (( model_status != 0 )) ; then
-    bail_message="The model existed with a non-zero exit status!"
+    bail_message="The model exited with a non-zero exit status!"
     bail_message+=" See saved ${model_rs}*_stdout_stderr files or rank specific files at $(pwd)!"
     bail "$bail_message"
   fi
