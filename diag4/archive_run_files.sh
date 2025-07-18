@@ -253,6 +253,8 @@ fi
 # Config Files
 #~~~~~~~~~~~~~~
 if (( with_dump_config == 1 )) ; then
+    is_defined $canesm_dump_cfg_files || { >&2 echo "canesm_dump_cfg_files must be defined if 'with_dump_config' == 1"; exit 1; }
+
     # we do this at the beginning and end of a run segment
     if [[ "$job_start_date" == "$run_segment_start_date" ]] || [[ "$job_stop_date" == "$run_segment_stop_date" ]]; then
 
@@ -263,7 +265,6 @@ if (( with_dump_config == 1 )) ; then
         fi
 
         file_prefix=cfg
-        config_dir=${WRK_DIR}/config
         date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
@@ -272,6 +273,6 @@ if (( with_dump_config == 1 )) ; then
         else
             archive_project="crd_cccma"
         fi
-        archive-files -n -a $archive_name -p $archive_project $config_dir
+        archive-files -n -a $archive_name -p $archive_project $canesm_dump_cfg_files
     fi
 fi
