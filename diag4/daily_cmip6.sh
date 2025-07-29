@@ -26,7 +26,7 @@
 #      pmsl
 #      fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb
 #      cldl clln rell ctln fsdc fsd pwat w055
-#      vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13
+#      vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13 vi14 vi15 vi16 vi17
 #
 #      COSP related variables:
 #      sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm
@@ -41,7 +41,7 @@
 #      pmsl
 #      fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb
 #      cldl clln rell ctln fsdc fsd pwat w055
-#      vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13
+#      vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13 vi14 vi15 vi16 vi17
 #
 #      COSP related variables:
 #      sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm
@@ -161,7 +161,7 @@
         vars1="${vars1} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
 
         vars2="cldl clln rell ctln pwat w055"
-        vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
+        vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13 vi14 vi15 vi16 vi17"
         vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
 

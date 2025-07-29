@@ -21,11 +21,15 @@ SELECT     EAB4 ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
 #
 #  Select black carbon fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1     EABB WDLB WDDB WDSB  DDB" | ccc select npakgg EABB WDLB WDDB WDSB DDB
+echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB" | ccc select npakgg WDLB WDDB WDSB DDB
 #
 #  Select organic carbon fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1     EABO WDLO WDDO WDSO  DDO" | ccc select npakgg EABO WDLO WDDO WDSO DDO
+echo "SELECT          $r1 $r2 $r3         1    1      WDLO WDDO WDSO  DDO" | ccc select npakgg WDLO WDDO WDSO DDO
+#
+#  Select black and organic carbon emissions
+#
+echo "SELECT          $r1 $r2 $r3         1    1      EABB EABO" | ccc select npakgg EABB EABO
 #
 #  Select sea salt-related fields
 #
