@@ -15,9 +15,9 @@ SELECT     SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4" | ccc select npakgg WDL6 WDD6 WDS
 #
 #  Select sulphur dioxide-related fields: misc
 #
-echo "SELECT          $r1 $r2 $r3         1    1      EAS2 WDL4 WDD4 WDS4  DD4
+echo "SELECT          $r1 $r2 $r3         1    1      WDL4 WDD4 WDS4  DD4
 SELECT     EAB4 ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
-                  EAB4 ESVC ESVE NOXD DOXD EAS2
+                  EAB4 ESVC ESVE NOXD DOXD
 #
 #  Select black carbon fields
 #
