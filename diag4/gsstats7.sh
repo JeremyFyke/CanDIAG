@@ -71,7 +71,9 @@
 #  CLWT : integrated cloud water path
 #  CICT : integrated cloud ice path
 #  TBND : frequency of times temperature passed to radiation out of bounds
-#  EA55 : aerosol extinction at 550 nm
+#  ECAE : aerosol extinction at 550 nm - all species
+#  ECDU : aerosol extinction at 550 nm - mineral dust only
+#  ECSS : aerosol extinction at 550 nm - sea salt only
 #  EV55 : stratospheric aerosol extinction at 550 nm
 #  EV11 : stratospheric aerosol extinction at 11 microns
 #   RKM : eddy viscosity coefficient for momentum
@@ -291,7 +293,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (may not exist in older runs)
-    gsvars="TBND EA55 RKM RKH RKQ"
+    gsvars="TBND RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -445,7 +447,11 @@
     fi
 
     if [ -s TBND ] ; then
-      statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
+      statsav TBND RKM RKH RKQ new_gp new_xp $stat2nd
+    fi
+
+    if [ -s ECAE ] ; then
+      statsav ECAE ECDU ECSS new_gp new_xp $stat2nd
     fi
 
     if [ -s EV55 ] ; then
