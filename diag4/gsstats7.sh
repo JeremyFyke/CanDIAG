@@ -295,6 +295,11 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+#   select another set of variables (new aerosol extinction diagnostics)
+    gsvars="ECAE ECDU ECSS"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
 #   select another set of variables (does not exist in CMIP5)
     gsvars="EV55 EV11"
     GSVARS=`fmtselname $gsvars`
