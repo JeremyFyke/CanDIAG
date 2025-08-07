@@ -613,6 +613,8 @@ NEWNAM     MON1" >> ic.xsave
         for x in $gsvars1 ; do
           if [ -s $x ] ; then
             mv $x gs${x}${m}
+          else
+            rm -f $x
           fi
         done
 
@@ -775,6 +777,8 @@ NEWNAM     MON1" >> ic.xsave
         for x in $ssvars $sstrac ; do
           if [ -s $x ] ; then
             mv $x ss${x}${m}
+          else
+            rm -f $x
           fi
         done
       fi # ssvars sstrac
@@ -788,6 +792,8 @@ NEWNAM     MON1" >> ic.xsave
         for x in $gstrac ; do
           if [ -s $x ] ; then
             mv $x gs${x}${m}
+          else
+            rm -f $x
           fi
         done
       fi # gstrac
@@ -801,6 +807,8 @@ NEWNAM     MON1" >> ic.xsave
         for x in $tmvars ; do
           if [ -s $x ] ; then
             mv $x tm${x}${m}
+          else
+            rm -f $x
           fi
         done
       fi # tmvars

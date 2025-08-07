@@ -25,7 +25,7 @@
 #
 ccg(){
   if [ "$datatype" = "gridsig" ] ; then
-     avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+     avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
   else
      globavg $2 _ gavg_$2
      avg=$(ggstat gavg_$2 | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
@@ -40,8 +40,8 @@ ccg(){
 # --- Define a function to print out global average
 printglb(){
   if [ "$datatype" = "gridsig" ] ; then
-     glbline1=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
-     glbline2=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
+     glbline1=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
+     glbline2=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
   else
      glbline1=$(globavg $1 | head -1 | awk '{printf "%-30s",$2}')
      glbline2=$(globavg $1 | grep SURFACE | head -1 | cut -c45-73)
@@ -153,7 +153,7 @@ XFIND.        PCPN" | ccc xfind ggf fsgf flgf hfsf pcpf pcpnf
       shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
       mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
       for s in w p s f ; do
-        printf "LLAGG     $nlon$mlat   -5    0     1.E38      0.5       0.5     1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_balt$s obs_balt$s.1 ; mv obs_balt$s.1 obs_balt$s
+        printf "LLAGG     $nlon$mlat 1 -5    0     1.E38      0.5       0.5     1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_balt$s obs_balt$s.1 ; mv obs_balt$s.1 obs_balt$s
       done
     else
       for s in w p s f ; do
@@ -190,7 +190,7 @@ XFIND.        LH" | ccc xfind obsf obs_fsgf obs_flgf obs_hfsf obs_hflf
 #                                       interpolate to target resolution
     if [ "$datatype" = "gridsig" ] ; then
       for s in w p s f ; do
-        printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_beg$s obs_beg$s.1 ; mv obs_beg$s.1 obs_beg$s
+        printf "LLAGG     $nlon$mlat 1  5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_beg$s obs_beg$s.1 ; mv obs_beg$s.1 obs_beg$s
       done
     else
       for s in w p s f ; do
@@ -365,7 +365,7 @@ ccg ggplot obs_begao
 #                                        with unbiased beg.
 #                                        (unbalanced energy removed)
     if [ "$datatype" = "gridsig" ] ; then
-      echo "C* GLOBAVL${shiftdy}         1"|ccc globavl zbego unbalanced.beg
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl zbego unbalanced.beg
     else
       globavg zbego unbalanced.beg
     fi
