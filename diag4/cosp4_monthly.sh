@@ -66,7 +66,7 @@
 # CLHC,CLHM -> High cloud fraction from lidar and occurrence count
 # CLMC,CLMM -> Middle cloud fraction from lidar and occurrence count
 # CLLC,CLLM -> Low cloud fraction from lidar and occurrence count
-# CLTC,CLTM -> Total cloud fraction from lidar and occurrence count
+# CLTC,CLTN -> Total cloud fraction from lidar and occurrence count
 # CLCP,CLCM -> Cloud fraction profile from lidar and occurrence count
 # CCCP,CCCM -> Cloud fraction detected by lidar but not radar
 
@@ -206,7 +206,7 @@
 # CLHC,CLHM -> High cloud fraction from lidar and occurrence count
 # CLMC,CLMM -> Middle cloud fraction from lidar and occurrence count
 # CLLC,CLLM -> Low cloud fraction from lidar and occurrence count
-# CLTC,CLTM -> Total cloud fraction from lidar and occurrence count
+# CLTC,CLTN -> Total cloud fraction from lidar and occurrence count
 # CLCP,CLCM -> Cloud fraction profile from lidar and occurrence count
 # CCCP,CCCM -> Cloud fraction detected by lidar but not radar
 # SR*       -> Backscattering ratio/height histogram
@@ -340,7 +340,7 @@
 # CLHC = CLHC/CLHM (weighted by "valid observation", i.e., backscatter above threshold)
 # CLMC = CLMC/CLMM (weighted by "valid observation", i.e., backscatter above threshold)
 # CLLC = CLLC/CLLM (weighted by "valid observation", i.e., backscatter above threshold)
-# CLTC = CLTC/CLTM (weighted by "valid observation", i.e., backscatter above threshold)
+# CLTC = CLTC/CLTN (weighted by "valid observation", i.e., backscatter above threshold)
 # CLCP = CLCP/CLCM (weighted by "valid observation", i.e., backscatter above threshold)
 # CCCP = CCCP/CCCM (weighted by "valid observation", i.e., backscatter above threshold)
 # CL1C = CL1C/CL1M (weighted by "valid observation", i.e., backscatter above threshold)
@@ -459,7 +459,7 @@
 
 # ----------------------------------- Select CALIPSO and CloudSat cloud fraction fields at once
 
-    varnames="clhc clhm clmc clmm cllc cllm cltc cltm cctm clcp clcm cccp cccm"
+    varnames="clhc clhm clmc clmm cllc cllm cltc cltn cctm clcp clcm cccp cccm"
     varnames="${varnames} cl1c cl2c cl3c cl4c cl1m cl2m cl3m cl4m"
     varnames="${varnames} ci1c ci2c ci3c ci4c ci1m ci2m ci3m ci4m"
     varnames="${varnames} cu1c cu2c cu3c cu4c cu1m cu2m cu3m cu4m"
