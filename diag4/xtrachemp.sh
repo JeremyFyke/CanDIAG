@@ -8,29 +8,9 @@
 #
 #  1) Prescribed (anthro+burning) emission fluxes
 #
-#  EAIB : black carbon aircraft emissions
-#  EFFB : black carbon surface fossil fuel emissions 
-#  EABB : black carbon surface anthro biomass burning emissions
-#  ESHB : black carbon shipping emissions
-#  ESTB : black carbon stack emissions
-#  ESAB : black carbon surface fire emissions
-#  EFIB : black carbon vegetation fire emissions.
-#
-#  EAIO : organic carbon aircraft emissions
-#  EFFO : organic carbon surface fossil fuel emissions 
-#  EABO : organic carbon surface anthro biomass burning emissions
-#  ESHO : organic carbon shipping emissions
-#  ESTO : organic carbon stack emissions
-#  ESAO : organic carbon surface fire emissions
-#  EFIO : organic carbon fire plume emissions
-#
-#  EAIS : sulphur aircraft emissions
-#  EFFS : sulphur surface fossil fuel emissions 
-#  EABS : sulphur surface anthro biomass burning emissions
-#  ESHS : sulphur shipping emissions
-#  ESTS : sulphur stack emissions
-#  ESAS : sulphur surface fire emissions
-#  EFIS : sulphur fire plume emissions
+#  EAB4 : Total sulphur anthro and biomass burning emissions
+#  EABB : Total black carbon anthro and biomass burning emissions
+#  EABO : Total organic carbon anthro and biomass burning emissions
 #
 #  2) Natural emission fluxes
 #
@@ -66,17 +46,9 @@ varlist="EAIS EFFS EABS ESHS ESTS EFIS ESAS"
 VARS1=$(fmtselname ${varlist})
 echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
-#  ---------------------------------- select black carbon emissions
+#  ---------------------------------- select black and organic carbon emissions
 #
-varlist="EAIB EFFB EABB ESHB ESTB EFIB ESAB"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
-#
-#  ---------------------------------- select organic carbon emissions
-#
-varlist="EAIO EFFO EABO ESHO ESTO EFIO ESAO"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
+echo "SELECT          $r1 $r2 $r3         1    1      EABB EABO" | ccc select npakgg EABB EABO
 #
 #  ---------------------------------- select DMS-related fields
 #
@@ -88,12 +60,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             WDD4 WDS4 DD4 DOXD \
             ESVC ESVE NOXD \
             EDSL EDSO \
-            EAIS EFFS EABS ESTS \
-            ESHS ESAS EFIS \
-            EAIB EFFB EABB ESTB \
-            ESHB ESAB EFIB \
-            EAIO EFFO EABO ESTO \
-            ESHO ESAO EFIO"
+            EAB4 EABB EABO"
 
      statsav $vars new_gp new_xp $stat2nd
 #

@@ -14,33 +14,21 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
 #
 #  Select sulphur dioxide-related fields: misc
 #
-varlist="WDL4 WDD4 WDS4  DD4 ESVC ESVE NOXD DOXD"
+varlist="WDL4 WDD4 WDS4  DD4 ESVC ESVE NOXD DOXD EAB4"
 VARS1=$(fmtselname ${varlist})
 echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
-#  Select sulphur dioxide-related fields: prescribed emissions
+#  Select black and organic carbon emissions
 #
-varlist="EAIS EFFS EABS ESHS ESTS EFIS ESAS"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
+echo "SELECT          $r1 $r2 $r3         1    1      EABB EABO" | ccc select npakgg EABB EABO
 #
-#  Select black and organic carbon deposition fields
+#  Select black carbon deposition fields
 #
-varlist="WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
+echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB" | ccc select npakgg WDLB WDDB WDSB DDB
 #
-#  Select black carbon prescribed emissions
+#  Select organic carbon deposition fields
 #
-varlist="EAIB EFFB EABB ESHB ESTB EFIB ESAB"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
-#
-#  Select organic carbon prescribed emissions
-#
-varlist="EAIO EFFO EABO ESHO ESTO EFIO ESAO"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
+echo "SELECT          $r1 $r2 $r3         1    1      WDLO WDDO WDSO  DDO" | ccc select npakgg WDLO WDDO WDSO DDO
 #
 #  Select sea salt-related fields
 #
@@ -82,12 +70,7 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
             WDLA WDDA WDSA DDA \
             WDLC WDDC WDSC DDC \
             EDSL EDSO \
-            EAIS EFFS EABS ESTS \
-            ESHS ESAS EFIS \
-            EAIB EFFB EABB ESTB \
-            ESHB ESAB EFIB \
-            EAIO EFFO EABO ESTO \
-            ESHO ESAO EFIO"
+            EAB4 EABB EABO"
 
     if [ -s EMBC ] ; then
       vars2="EMBC EMOC EMS2"

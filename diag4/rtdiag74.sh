@@ -225,10 +225,8 @@ globavgf(){
       gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
       gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
-        # aerosol emissions (including both old and new sectors; will only use the ones that are defined). Don't include EBI{BOS} (old sector BIO*) because it's not needed in totals.
-        gsvars="$gsvars EAIB ESHB ESTB EFFB EABB EFIB ESAB" # BC
-        gsvars="$gsvars EAIO ESHO ESTO EFFO EABO EFIO ESAO" # OC
-        gsvars="$gsvars EAIS ESHS ESTS EFFS EABS EFIS ESAS" # SO2
+        # aerosol emissions (total anthro + biomass burning)
+        gsvars="$gsvars EABB EABO EAB4" # BC, OC, SO2
         # aerosol deposition terms
         gsvars="$gsvars WDL6 WDD6 WDS6  DD6 WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
         # more xtrachem vars
@@ -6546,9 +6544,9 @@ NEWNAM       ES" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann $rtdlistadd"
         fi
 
-# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = EAIS+ESHS+ESTS+EFFS+EABS+EFIS+ESAS+ESVC+ESVE
+# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = EAB4+ESVC+ESVE
         x="TSUE"
-        xs="EAIS ESHS ESTS EFFS EABS EFIS ESAS ESVC ESVE"
+        xs="EAB4 ESVC ESVE"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6566,9 +6564,9 @@ NEWNAM       ES" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = EAIB+ESHB+ESTB+EFFB+EABB+EFIB+ESAB
+# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = EABB
         x="TBCE"
-        xs="EAIB ESHB ESTB EFFB EABB EFIB ESAB" # new sectors
+        xs="EABB"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6587,9 +6585,9 @@ NEWNAM     $x" >> ic.xsave_ann
         fi
 
 
-#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = EAIO+ESHO+ESTO+EFFO+EABO+EFIO+ESAO
+#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = EABO
         x="TOCE"
-        xs="EAIO ESHO ESTO EFFO EABO EFIO ESAO" # new sectors
+        xs="EABO"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
