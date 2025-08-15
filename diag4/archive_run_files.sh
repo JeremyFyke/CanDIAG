@@ -28,26 +28,41 @@ is_on_path data_file_lists                  || { >&2 echo "data_file_lists must 
 #   TODO: there is a notable amount of repeated code in here.. we can probably take a functional
 #           approach to clean this up
 if (( with_dump_rs == 1 )); then
-    is_defined $canesm_dump_histRS_suffix_list  || { >&2 echo "canesm_dump_histRS_suffix_list must be defined!"; exit 1; }
-    is_defined $canesm_dump_histRS_prefix       || { >&2 echo "canesm_dump_histRS_prefix must be defined!"; exit 1; }
-
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
     if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
-        is_defined $canesm_dump_histRS0_prefix  || { >&2 echo "canesm_dump_histRS0_prefix must be defined!"; exit 1; }
-        is_defined $restart_year                || { >&2 echo "restart_year must be defined!"; exit 1; }
-        is_defined $restart_month               || { >&2 echo "restart_month must be defined!"; exit 1; }
+        is_defined $job_restart_year                || { >&2 echo "job_restart_year must be defined!"; exit 1; }
+        is_defined $job_restart_month               || { >&2 echo "job_restart_month must be defined!"; exit 1; }
         #--------------------------
         # archive initial restarts 
         #--------------------------
+
+        # We need to check for existence of lists and concat if necessary
+        if is_defined $canesm_dump_histRS0_suffix_list; then 
+            :
+        elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean; then
+            #concatenate lists from agcm, common, and ocean
+            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean}"
+        else
+            bail "canesm_dump_histRS0_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+        fi 
+
+        #bandaid for histRS0 in Maestro case
+        if is_defined $months_rs; then
+            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list//months_rs/${months_rs}}"
+        fi
+        if is_defined $months_ab; then
+            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list//months_ab/${months_ab}}"
+        fi
+
         # produce list of files
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
         #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
         export suffix_list=$canesm_dump_histRS0_suffix_list
         export prefix_list=${uxxx}
         export runid
-        start_arg=$(printf "%04d:%02d" $restart_year $restart_month)
-        stop_arg=$(printf "%04d:%02d" $restart_year $restart_month)
+        start_arg=$(printf "%04d:%02d" $job_restart_year $job_restart_month)
+        stop_arg=$(printf "%04d:%02d" $job_restart_year $job_restart_month)
         filelist_name=tmp_arch_rs0_filelist
         make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
@@ -55,7 +70,7 @@ if (( with_dump_rs == 1 )); then
         files2archive=$(get_file_entries $filelist_name)
 
         # archive
-        date_string=$(printf "%04d_m%02d" $restart_year $restart_month)
+        date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
         if [[ $canesm_dump_histRS_short_term == "on" ]]; then
@@ -69,6 +84,25 @@ if (( with_dump_rs == 1 )); then
     #------------------------------------------------------------------------
     # archive produced restarts (associated with the end of the model chunk)
     #------------------------------------------------------------------------
+
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $canesm_dump_histRS_suffix_list; then 
+        :
+    elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean}"
+    else
+        bail "canesm_dump_histRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
+
+    #bandaid for histRS in Maestro case
+    if is_defined $months_rs; then
+        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list//months_rs/${months_rs}}"
+    fi
+    if is_defined $months_ab; then
+        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list//months_ab/${months_ab}}"
+    fi
+
     # produce list of files
     #   - first run legacy scrip make_file_name_list to produce key/value pair file 
     export suffix_list=$canesm_dump_histRS_suffix_list
@@ -97,10 +131,23 @@ fi
 #~~~~~~~~~~~~~~~~
 # History files
 #~~~~~~~~~~~~~~~~
-# archive history files for every month of the chunk
 if (( with_dump_hist == 1 )); then
-    is_defined $canesm_dump_hist_suffix_list    || { >&2 echo "canesm_dump_hist_suffix_list must be defined!"; exit 1; }
-    is_defined $canesm_dump_hist_prefix         || { >&2 echo "canesm_dump_hist_prefix must be defined!"; exit 1; }
+    # archive history files for every month of the chunk
+
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $canesm_dump_hist_suffix_list; then 
+        :
+    elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean}"
+    else
+        bail "canesm_dump_hist_suffix_list or model specific lists are not defined!"
+    fi 
+
+    #bandaid for hist in Maestro case
+    if is_defined $months_gs; then 
+        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list//months_gs/${months_gs}}"
+    fi
 
     # set constant input variables
     export suffix_list=$canesm_dump_hist_suffix_list
@@ -147,7 +194,7 @@ if (( with_dump_hist == 1 )); then
 
         # break if config =='OMIP' because only annual historical files are produce then
         [[ $config == "OMIP" ]] && break
-        
+
         # increment month
         if (( tmp_month == 12 )); then
             tmp_month=1
@@ -155,7 +202,6 @@ if (( with_dump_hist == 1 )); then
         else
             tmp_month=$((tmp_month+1))
         fi
-        
     done
 fi
 
@@ -163,8 +209,17 @@ fi
 # Diagnostic files
 #~~~~~~~~~~~~~~~~~~
 if (( with_dump_diag == 1 )); then
-    is_defined $canesm_dump_diag_suffix_list || { >&2 echo "canesm_dump_diag_suffix_list must be defined!"; exit 1; }
     file_prefix=${diag_uxxx:-dc}
+
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $canesm_dump_diag_suffix_list; then 
+        :
+    elif is_defined $canesm_dump_diag_suffix_list_common || is_defined $canesm_dump_diag_suffix_list_agcm || is_defined $canesm_dump_diag_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export canesm_dump_diag_suffix_list="${canesm_dump_diag_suffix_list_common} ${canesm_dump_diag_suffix_list_agcm} ${canesm_dump_diag_suffix_list_ocean}"
+    else
+        bail "canesm_dump_diag_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
 
     # produce list of files
     #   - first run legacy scrip make_file_name_list to produce key/value pair file 
