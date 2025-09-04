@@ -290,7 +290,7 @@ $(foreach nc2ccc_src_file,$(NC2CCC_SRC),$(eval $(call NC2CCC_OBJECT_RULE,$(notdi
 $(LIB32_DIR)/misc_param.o: $(NC2CCC_DIR)/misc_param.F
 	$(FC) -c -D_UDUNITS_DATA_PATH=$(CANESM_UDUNITS_INSTALL_DIR)/etc/udunits.dat $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $< -o $@
 
-$(LIB32_DIR)/ud_time.o: $(NC2CCC_DIR)/ud_time.F
+$(LIB32_DIR)/ud_time.o: $(NC2CCC_DIR)/ud_time.F $(LIB32_DIR)/misc_param.o
 	$(FC) -c $(NC2CCC_FFLAGS) $(NC2CCC_INCLUDE) $< -o $@
 
 $(LIB32_DIR)/nc2ccc_main.o: $(NC2CCC_DIR)/nc2ccc_main.F $(LIB32_DIR)/cdftype.o $(LIB32_DIR)/misc_param.o $(LIB32_DIR)/ud_time.o $(LIB32_DIR)/var_map.o
