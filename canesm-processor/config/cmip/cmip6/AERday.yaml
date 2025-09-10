@@ -9,6 +9,7 @@ daily:
       metadata:
         long_name: "Ambient Aerosol Optical Thickness at 550nm"
         units: "1"
+        cell_methods: "time: mean"
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       destination: null
