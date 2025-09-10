@@ -1,10 +1,4 @@
 setup:
-  chunks:
-    chunk_3d_t4:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - daily
   - monthly
@@ -12,20 +6,37 @@ setup:
 monthly:
   reuse: daily
   variables:
-  - CIC:
+  - clis:
+      branch: CIC  # branched from Amon
       chunks: ${chunks.chunk_3d_t4}
-      rename: cli
-  - CLD:
-      rename: cls
-      scale: 100
-  - CLW:
-      rename: clw
+      metadata:
+        long_name: "Mass Fraction of Stratiform Cloud Ice"
+        units: "1"
+  - cls:
+      branch: CLD  # branched from Amon
+      metadata:
+        long_name: "Percentage Cover of Stratiform Cloud"
+        units: "%"
+  - clws:
+      branch: CLW  # branched from Amon
+      metadata:
+        long_name: "Mass Fraction of Stratiform Cloud Liquid Water"
+        units: "1"
   - RKH:
       chunks: ${chunks.chunk_3d_t4}
       rename: edt
+      metadata:
+        long_name: "Eddy Diffusivity Coefficient for Temperature"
+        units: "m2 s-1"
   - RKQ:
       chunks: ${chunks.chunk_3d_t4}
       rename: evu
+      metadata:
+        long_name: "Eddy Viscosity Coefficient for Momentum"
+        units: "m2 s-1"
   #- ??:
   #    rename: ps
   #    scale: 100
+  #    metadata:
+  #      long_name: "Surface Air Pressure"
+  #      units: "Pa"

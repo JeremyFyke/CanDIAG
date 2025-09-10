@@ -1,10 +1,4 @@
 setup:
-  chunks:
-    chunk_3d_t4:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - level_select
   - daily
@@ -15,35 +9,65 @@ daily:
   - WGL:
       chunks: ${chunks.chunk_3d_t4}
       rename: mrsfl
+      metadata:
+        long_name: "Frozen Water Content of Soil Layer"
+        units: "kg m-2"
   - WGF:
       chunks: ${chunks.chunk_3d_t4}
       rename: mrsll
+      metadata:
+        long_name: "Liquid Water Content of Soil Layer"
+        units: "kg m-2"
   - mrsol:
       compute: WGL+WGF
       metadata:
-        long_name: Total Water Content of Soil Layer
-        units: kg m-2
+        long_name: "Total Water Content of Soil Layer"
+        units: "kg m-2"
   - PWAT:
       rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
   - UFS:
       rename: tauu
+      metadata:
+        long_name: "Surface Downward Eastward Wind Stress"
+        units: "Pa"
   - VFS:
       rename: tauv
+      metadata:
+        long_name: "Surface Downward Northward Wind Stress"
+        units: "Pa"
   - GT:
       rename: ts
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
   - UU:
       chunks: ${chunks.chunk_3d_t4}
       rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
   - VV:
       chunks: ${chunks.chunk_3d_t4}
       rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
   - OMET:
       chunks: ${chunks.chunk_3d_t4}
       rename: wap
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg
       scale: 1/9.81
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
   - VI03:
       destination: null
   - VI04:
@@ -51,13 +75,17 @@ daily:
   - loadbc:
       compute: VI03+VI04
       metadata:
-        long_name: Load of Black Carbon Aerosol
-        units: kg m-2
+        long_name: "Load of Black Carbon Aerosol"
+        units: "kg m-2"
   - VI05:
       destination: null
   - VI06:
       destination: null
-  - loaddoa: 1.4*(VI05+VI06)
+  - loadoa: 
+      compute: 1.4*(VI05+VI06)
+      metadata:
+        long_name: "Load of Dry Aerosol Organic Matter"
+        units: "kg m-2"
   - VI07:
       destination: null
   - VI08:
@@ -65,8 +93,8 @@ daily:
   - loadss:
       compute: VI07+VI08
       metadata:
-        long_name: Load of Sea-Salt Aerosol
-        units: kg m-2
+        long_name: "Load of Sea-Salt Aerosol"
+        units: "kg m-2"
   - VI09:
       destination: null
   - VI10:
@@ -74,11 +102,14 @@ daily:
   - loaddust:
       compute: VI09+VI10
       metadata:
-        long_name: Load of Dust
-        units: kg m-2
+        long_name: "Load of Dust"
+        units: "kg m-2"
   - VI13:
       rename: loadso4
       scale: 3.0
+      metadata:
+        long_name: "Load of SO4"
+        units: "kg m-2"
   - VI16:
       destination: null
   - FSSC:
@@ -88,8 +119,8 @@ daily:
   - rsdscsdiff:
       compute: FSSC-FSDC
       metadata:
-        long_name: Surface Diffuse Downwelling Clear Sky Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Diffuse Downwelling Clear Sky Shortwave Radiation"
+        units: "W m-2"
   - FSS:
       destination: null
   - FSD:
@@ -97,26 +128,41 @@ daily:
   - rsdsdiff:
       compute: FSS-FSD
       metadata:
-        long_name: Surface Diffuse Downwelling Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Diffuse Downwelling Shortwave Radiation"
+        units: "W m-2"
   - TT:
       chunks: ${chunks.chunk_3d_t4}
       rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
   #- ta800:
   #    branch: TT
   #    rename: ta800
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
+  #    metadata:
+  #      long_name: "Air Temperature"
+  #      units: "K"
   #- ta850:
   #    branch: TT
   #    rename: ta850
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
+  #    metadata:
+  #      long_name: "Air Temperature"
+  #      units: "K"
   #- QQ:
   #    rename: hus
   #    chunks: ${chunks.chunk_3d_t4}
+  #    metadata:
+  #      long_name": "Specific Humidity"
+  #      units: "1"
   #- hus850:
   #    branch: QQ
   #    rename: hus850
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
+  #    metadata:
+  #      long_name": "Specific Humidity"
+  #      units: "1"

@@ -6,61 +6,140 @@ cf3hr:
   variables:
   - CDCI:
       rename: ci
+      metadata:
+        long_name: "Fraction of Time Convection Occurs in Cell"
+        units: "1"
   - CICI:
       rename: clivi
+      metadata:
+        long_name: "Ice Water Path"
+        units: "kg m-2"
   - CLDL:
       rename: clt
+      metadata:
+        long_name: "Total Cloud Cover Percentage"
+        units: "%"
   - QFSI:
       rename: evspsbl
+      metadata:
+        long_name: "Evaporation Including Sublimation and Transpiration"
+        units: "kg m-2 s-1"
   - HFSI:
       rename: hfls
+      metadata:
+        long_name: "Surface Upward Latent Heat Flux"
+        units: "W m-2"
   - HFLI:
       rename: hfss
+      metadata:
+        long_name: "Surface Upward Sensible Heat Flux"
+        units: "W m-2"
   - SRHI:
       rename: hurs
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
   - PCPI:
       rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
   - PCCI:
       rename: prc
+      metadata:
+        long_name: "Convective Precipitation"
+        units: "kg m-2 s-1"
   - PCNI:
       rename: prsn
+      metadata:
+        long_name: "Snowfall Flux"
+        units: "kg m-2 s-1"
   - PWTI:
       rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
   - PSMI:
       rename: psl
       scale: 100
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
   - FDLL:
       rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
   - FLCI:
       rename: rldscs
+      metadata:
+        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
+        units: "W m-2"
   - OLRI:
       rename: rlut
+      metadata:
+        long_name: "TOA Outgoing Longwave Radiation"
+        units: "W m-2"
   - OLCI:
       rename: rlutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
+        units: "W m-2"
   - FSSI:
       rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
   - FSCI:
       rename: rsdscs
+      metadata:
+        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - FSOI:
       rename: rsdt
+      metadata:
+        long_name: "TOA Incident Shortwave Radiation"
+        units: "W m-2"
   - FSRI:
       rename: rsut
+      metadata:
+        long_name: "TOA Outgoing Shortwave Radiation"
+        units: "W m-2"
   - FRCI:
       rename: rsutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - BLTI:
       rename: rtmt
+      metadata:
+        long_name: "Net Downward Radiative Flux at Top of Model"
+        units: "W m-2"
   - CSCI:
       rename: sci
+      metadata:
+        long_name: "Fraction of Time Shallow Convection Occurs"
+        units: "1"
   - SWI:
       rename: sfcWind
+      metadata:
+        long_name: "Near-Surface Wind Speed"
+        units: "m s-1"
   - UFII:
       rename: tauu
+      metadata:
+        long_name: "Surface Downward Eastward Wind Stress"
+        units: "Pa"
   - VFII:
       rename: tauv
+      metadata:
+        long_name: "Surface Downward Northward Wind Stress"
+        units: "Pa"
   - GTL:
       rename: ts
-  - FDLL:
-      destination: null
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
   - FLGI:
       destination: null
   - FSSI:
@@ -80,25 +159,25 @@ cf3hr:
   - clwvi:
       compute: CICI+CLWI
       metadata:
-        long_name: Condensed Water Path
-        units: kg m-2
+        long_name: "Condensed Water Path"
+        units: "kg m-2"
   - rlus:
       compute: FDLL-FLGI
       metadata:
-        long_name: Surface Upwelling Longwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
   - rsus:
       compute: FSSI-FSIG
       metadata:
-        long_name: Surface Upwelling Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Shortwave Radiation"
+        units: "W m-2"
   - rsuscs:
       compute: FSCI-FGCI
       metadata:
-        long_name: Surface Upwelling Clear-Sky Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - sbl:
       compute: QFNI+QFVI
       metadata:
-        long_name: Surface Snow and Ice Sublimation Flux
-        units: kg m-2 s-1
+        long_name: "Surface Snow and Ice Sublimation Flux"
+        units: "kg m-2 s-1"

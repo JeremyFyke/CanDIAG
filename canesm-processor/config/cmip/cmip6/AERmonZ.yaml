@@ -1,14 +1,12 @@
 setup:
   chunks:
-    chunk_3d_t4:
+    chunk_zonal_t4:
       lat: -1
       level: -1
-      lon: -1
       time: 4
-    chunk_3d_t8:
+    chunk_zonal_t8:
       lat: -1
       level: -1
-      lon: -1
       time: 8
   stages:
   - monthly
@@ -18,16 +16,31 @@ zonal:
   reuse: monthly
   variables:
   - TT:
-      chunks: ${chunks.chunk_3d_t8}
+      chunks: ${chunks.chunk_zonal_t8}
       rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
   - UU:
-      chunks: ${chunks.chunk_3d_t8}
+      chunks: ${chunks.chunk_zonal_t8}
       rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
   - VV:
-      chunks: ${chunks.chunk_3d_t8}
+      chunks: ${chunks.chunk_zonal_t8}
       rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
   - GZ:
-      chunks: ${chunks.chunk_3d_t4}
+      chunks: ${chunks.chunk_zonal_t4}
       rename: zg
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
   #- ??:
   #    rename: vt100
+  #    metadata:
+  #      long_name: "Northward Eddy Temperature Flux"
+  #      units: "K m s-1"

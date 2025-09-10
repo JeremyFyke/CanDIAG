@@ -2,9 +2,6 @@ setup:
   stages:
     - level_select
 
-  chunks:
-    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
-
 level_select:
   variables:
     - VSXX:

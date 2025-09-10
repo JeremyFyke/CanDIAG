@@ -1,10 +1,4 @@
 setup:
-  chunks:
-    chunk_3d_t4:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - daily
 
@@ -13,92 +7,191 @@ daily:
   - CLDT:
       rename: clt
       scale: 100.0
+      metadata:
+        long_name: "Total Cloud Cover Percentage"
+        units: "%"
   - HFL:
       rename: hfls
+      metadata:
+        long_name: "Surface Upward Latent Heat Flux"
+        units: "W m-2"
   - HFS:
       rename: hfss
+      metadata:
+        long_name: "Surface Upward Sensible Heat Flux"
+        units: "W m-2"
   - RH:
       chunks: ${chunks.chunk_3d_t4}
       rename: hur
       scale: 100.0
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
   - SRH:
       rename: hurs
       scale: 100.0
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
   - SRHX:
       rename: hursmax
       scale: 100.0
+      metadata:
+        long_name: "Daily Maximum Near-Surface Relative Humidity"
+        units: "%"
   - SRHN:
       rename: hursmin
       scale: 100.0
+      metadata:
+        long_name: "Daily Minimum Near-Surface Relative Humidity"
+        units: "%"
   #- ??:
   #    rename: snc
+  #    metadata:
+  #      long_name: "Snow Area Percentage"
+  #      units: "%"
   #- QQ:
   #     rename: hus
+  #     metadata:
+  #       long_name: "Specific Humidity"
+  #       units: "1"
   #- ??:
   #    rename: psl
+  #    metadata:
+  #      long_name: "Sea Level Pressure"
+  #      units: "Pa"
   - SQ:
       rename: huss
+      metadata:
+        long_name: "Near-Surface Specific Humidity"
+        units: "1"
   - ROF:
       rename: mrro
+      metadata:
+        long_name: "Total Runoff"
+        units: "kg m-2 s-1"
   - PCP:
       rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
   - PCPC:
       rename: prc
+      metadata:
+        long_name: "Convective Precipitation"
+        units: "kg m-2 s-1"
   - PCPN:
       rename: prsn
+      metadata:
+        long_name: "Snowfall Flux"
+        units: "kg m-2 s-1"
   - FDL:
       rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
   - FLG:
       rename: rls
+      metadata:
+        long_name: "Net Longwave Surface Radiation"
+        units: "W m-2"
   - OLR:
       rename: rlut
+      metadata:
+        long_name: "TOA Outgoing Longwave Radiation"
+        units: "W m-2"
   - FSS:
       rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
   - FSG:
       rename: rss
+      metadata:
+        long_name: "Net Shortwave Surface Radiation"
+        units: "W m-2"
   - rlus:
       compute: FDL-FLG
       metadata:
-        long_name: Surface Upwelling Longwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
   - rsus:
       compute: FSS-FSG
       metadata:
-        long_name: Surface Upwelling Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Shortwave Radiation"
+        units: "W m-2"
   - SWA:
       rename: sfcWind
+      metadata:
+        long_name: "Daily-Mean Near-Surface Wind Speed"
+        units: "m s-1"
   - SWX:
       rename: sfcWindmax
+      metadata:
+        long_name: "Daily Maximum Near-Surface Wind Speed"
+        units: "m s-1"
   - TT:
       chunks: ${chunks.chunk_3d_t4}
       rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
   - ST:
       rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
   - STMX:
       rename: tasmax
+      metadata:
+        long_name: "Daily Maximum Near-Surface Air Temperature"
+        units: "K"
   - STMN:
       rename: tasmin
+      metadata:
+        long_name: "Daily Minimum Near-Surface Air Temperature"
+        units: "K"
   - GTT:
       rename: tslsi
+      metadata:
+        long_name: "Surface Temperature Where Land or Sea Ice"
+        units: "K"
   - UU:
       chunks: ${chunks.chunk_3d_t4}
       rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
   - SU:
       chunks: ${chunks.chunk_3d_t4}
       rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
   - VV:
       chunks: ${chunks.chunk_3d_t4}
       rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
   - SV:
       rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
   - OMET:
       chunks: ${chunks.chunk_3d_t4}
       rename: wap
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg
       scale: 1/9.81
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
   - WGL:
       chunks: ${chunks.chunk_3d_t4}
       destination: null
@@ -109,27 +202,25 @@ daily:
       compute: WGL+WGF
       dag:
         dag:
-        - args:
-          - mrso
-          function: xr.self.sum
-          kwargs:
-            dim: level
-          name: soil_sum
+          - name: soil_sum
+            function: xr.self.sum
+            args: [mrso]
+            kwargs:
+              dim: level # sum over soil levels axis
         output: soil_sum
       metadata:
-        long_name: Total Soil Moisture Content
-        units: kg m-2
+        long_name: "Total Soil Moisture Content"
+        units: "kg m-2"
   - mrsos:
       compute: WGL+WGF
       dag:
         dag:
-        - args:
-          - mrsos
-          function: xr.self.isel
-          kwargs:
-            level: -1
-          name: soil_top
+          - name: soil_top
+            function: xr.self.isel
+            args: [mrsos]
+            kwargs:
+              level: -1
         output: soil_top
       metadata:
-        long_name: Moisture in Upper Portion of Soil Column
-        units: kg m-2
+        long_name: "Moisture in Upper Portion of Soil Column"
+        units: "kg m-2"

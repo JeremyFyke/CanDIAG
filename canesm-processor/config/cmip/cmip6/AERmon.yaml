@@ -1,10 +1,4 @@
 setup:
-  chunks:
-    chunk_3d_t4:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - monthly
 
@@ -12,51 +6,98 @@ monthly:
   variables:
   - ABST:
       rename: abs550aer
+      metadata:
+        long_name: "Ambient Aerosol Absorption Optical Thickness at 550nm"
+        units: "1"
   - PBLH:
       rename: bldep
+      metadata:
+        long_name: "Boundary Layer Depth"
+        units: "m"
   - CO2:
       chunks: ${chunks.chunk_3d_t4}
       rename: co2
       scale: 28.970/44.011*1E6
+      metadata:
+        long_name: "Mole Fraction of CO2"
+        units: "mol mol-1"
   - DMS:
       chunks: ${chunks.chunk_3d_t4}
       rename: dms
       scale: 0.9
+      metadata:
+        long_name: "Dimethyl Sulphide (DMS) Mole Fraction"
+        units: "mol mol-1"
   - DDB:
       rename: drybc
+      metadata:
+        long_name: "Dry Deposition Rate of Black Carbon Aerosol Mass"
+        units: "kg m-2 s-1"
   - DDD:
       rename: drydust
+      metadata:
+        long_name: "Dry Deposition Rate of Dust"
+        units: "kg m-2 s-1"
   - DD4:
       rename: dryso2
       scale: 2
+      metadata:
+        long_name: "Dry Deposition Rate of SO2"
+        units: "kg m-2 s-1"
   - DD6:
       rename: dryso4
       scale: 3
+      metadata:
+        long_name: "Dry Deposition Rate of SO4"
+        units: "kg m-2 s-1"
   - ESD:
       rename: emidust
+      metadata:
+        long_name: "Total Emission Rate of Dust"
+        units: "kg m-2 s-1"
   #- ESFS:
   #    rename: emiso4
+  #    metadata:
+  #      long_name: "Total Direct Emission Rate of SO4"
+  #      units: "kg m-2 s-1"
   #- ??:
   #    scale: 100.0
   #    rename: ps
+  #    metadata:
+  #      long_name: "Surface Air Pressure"
+  #      units: "Pa"
   - CLWT:
       rename: lwp
+      metadata:
+        long_name: "Liquid Water Path"
+        units: "kg m-2"
   - ODST:
       rename: od550aer
+      metadata:
+        long_name: "Ambient Aerosol Optical Thickness at 550nm"
+        units: "1"
   - od550csaer:
       branch: ODST
       metadata:
         long_name: Ambient Aerosol Optical Thickness at 550nm
         units: '1'
-      rename: od550csaer
   - ODS3:
       rename: od550dust
+      metadata:
+        long_name: "Dust Optical Thickness at 550nm"
+        units: "1"
   - ODS2:
       rename: od550ss
+      metadata:
+        long_name: "Sea-Salt Aerosol Optical Depth at 550nm"
+        units: "1"
   - SO2:
       chunks: ${chunks.chunk_3d_t4}
       rename: so2
       scale: 0.9
+      metadata:
+        long_name: "SO2 Volume Mixing Ratio"
+        units: "mol mol-1"
   - EAIB:
       destination: null
   - ESTB:
@@ -105,30 +146,38 @@ monthly:
       destination: null
   - WDL6:
       destination: null
-  #- emibc: ESFB+EAIB+ESTB+EFIB
-  #- emiso2: 2.00*(ESFS+EAIS+ESTS+EFIS+ESVC+ESVE+NOXD+DOXD)
+  #- emibc:
+  #    compute: ESFB+EAIB+ESTB+EFIB
+  #    metadata:
+  #      long_name: "Total Emission Rate of Black Carbon Aerosol Mass"
+  #      units: "kg m-2 s-1"
+  #- emiso2:
+  #    compute: 2.00*(ESFS+EAIS+ESTS+EFIS+ESVC+ESVE+NOXD+DOXD)
+  #    metadata:
+  #      long_name: "Total Emission Rate of SO2"
+  #      units: "kg m-2 s-1"
   - emidms:
       compute: 1.94*(EDSL+EDSO)
       metadata:
-        long_name: Total Emission Rate of DMS
-        units: kg m-2 s-1
+        long_name: "Total Emission Rate of DMS"
+        units: "kg m-2 s-1"
   - wetbc:
       compute: WDLB+WDDB+WDSB
       metadata:
-        long_name: Wet Deposition Rate of Black Carbon Aerosol Mass
-        units: kg m-2 s-1
+        long_name: "Wet Deposition Rate of Black Carbon Aerosol Mass"
+        units: "kg m-2 s-1"
   - wetdust:
       compute: WDLD+WDDD+WDSD
       metadata:
-        long_name: Wet Deposition Rate of Dust
-        units: kg m-2 s-1
+        long_name: "Wet Deposition Rate of Dust"
+        units: "kg m-2 s-1"
   - wetso2:
       compute: 2.00*(WDL4+WDD4+WDS4)
       metadata:
-        long_name: Wet Deposition Rate of SO2
-        units: kg m-2 s-1
+        long_name: "Wet Deposition Rate of SO2"
+        units: "kg m-2 s-1"
   - wetso4:
       compute: 3.00*(WDL6+WDD6+WDS6)
       metadata:
-        long_name: Wet Deposition Rate of SO4
-        units: kg m-2 s-1
+        long_name: "Wet Deposition Rate of SO4"
+        units: "kg m-2 s-1"

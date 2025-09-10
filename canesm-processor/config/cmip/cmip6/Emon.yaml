@@ -1,10 +1,4 @@
 setup:
-  chunks:
-    chunk_3d_t4:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - daily
   - monthly
@@ -14,36 +8,66 @@ monthly:
   variables:
   - CLND:
       rename: cLand
+      metadata:
+        long_name: "Total Carbon in All Terrestrial Carbon Pools"
+        units: "kg m-2"
   - C3CR:
       rename: cropFracC3
       scale: 100
+      metadata:
+        long_name: "Percentage Cover by C3 Crops"
+        units: "%"
   - C4CR:
       rename: cropFracC4
       scale: 100
+      metadata:
+        long_name: "Percentage Cover by C4 Crops"
+        units: "%"
   - CHUM:
       rename: cSoil
+      metadata:
+        long_name: "Carbon Mass in Model Soil Pool"
+        units: "kg m-2"
   - CVGS:
       rename: cStem
+      metadata:
+        long_name: "Carbon Mass in Stem"
+        units: "kg m-2"
   - cWood:
       branch: CVGS
       metadata:
-        long_name: Carbon Mass in Wood
-        units: kg m-2
+        long_name: "Carbon Mass in Wood"
+        units: "kg m-2"
       rename: cWood
   - CFLV:
       rename: fDeforestToAtmos
       scale: 12E-9
+      metadata:
+        long_name: "Deforested Biomass That Goes into Atmosphere as a Result of Anthropogenic Land-Use Change [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
   - CFLF:
       rename: fVegLitterSenescence
       scale: 12E-9
+      metadata:
+        long_name: "Total Carbon Mass Flux from Vegetation to Litter as a Result of Leaf, Branch, and Root Senescence"
+        units: "kg m-2 s-1"
   - C3GR:
       rename: grassFracC3
       scale: 100
+      metadata:
+        long_name: "C3 Natural Grass Area Percentage"
+        units: "%"
   - C4GR:
       rename: grassFracC4
       scale: 100
+      metadata:
+        long_name: "C4 Natural Grass Area Percentage"
+        units: "%"
   - VI13:
       rename: loadso4
+      metadata:
+        long_name: "Load of SO4"
+        units: "kg m-2"
   - VI07:
       destination: null
   - VI08:
@@ -51,8 +75,8 @@ monthly:
   - loadss:
       compute: VI07+VI08
       metadata:
-        long_name: Load of Sea-Salt Aerosol
-        units: kg m-2
+        long_name: "Load of Sea-Salt Aerosol"
+        units: "kg m-2"
   - VI09:
       destination: null
   - VI10:
@@ -60,38 +84,68 @@ monthly:
   - loaddust:
       compute: VI09+VI10
       metadata:
-        long_name: Load of Dust
-        units: kg m-2
+        long_name: "Load of Dust"
+        units: "kg m-2"
   - CFNE:
       rename: nep
       scale: 12E-9
+      metadata:
+        long_name: "Net Carbon Mass Flux out of Atmosphere Due to Net Ecosystem Productivity on Land [kgC m-2 s-1]"
+        units: "kg m-2"
   - CFNB:
       rename: netAtmosLandCO2Flux
       scale: 12E-9
+      metadata:
+        long_name: "Net Flux of CO2 Between Atmosphere and Land (Positive into Land) as a Result of All Processes [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
   - CFNS:
       rename: nppStem
       scale: 12E-9
+      metadata:
+        long_name: "Net Primary Production Allocated to Stem as Carbon Mass Flux [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
   - BDTF:
       rename: treeFracBdlDcd
       scale: 100
+      metadata:
+        long_name: "Broadleaf Deciduous Tree Area Percentage"
+        units: "%"
   - BETF:
       rename: treeFracBdlEvg
       scale: 100
+      metadata:
+        long_name: "Broadleaf Evergreen Tree Area Percentage"
+        units: "%"
   - NDTF:
       rename: treeFracNdlDcd
       scale: 100
+      metadata:
+        long_name: "Needleleaf Deciduous Tree Area Percentage"
+        units: "%"
   - NETF:
       rename: treeFracNdlEvg
       scale: 100
+      metadata:
+        long_name: "Needleleaf Evergreen Tree Area Percentage"
+        units: "%"
   - VEGF:
       rename: vegFrac
       scale: 100
+      metadata:
+        long_name: "Total Vegetated Percentage Cover"
+        units: "%"
   - CW1D:
       rename: wetlandCH4prod
       scale: 12E-9
+      metadata:
+        long_name: "Grid Averaged Methane Production (Methanogenesis) from Wetlands"
+        units": "kg m-2 s-1"
   - WFRA:
       rename: wetlandFrac
       scale: 12E-9
+      metadata:
+        long_name: "Wetland Percentage Cover"
+        units: "%"
   - CFLD:
       destination: null
   - CFLH:
@@ -107,53 +161,65 @@ monthly:
   - WGF:
       chunks: ${chunks.chunk_3d_t4}
       rename: mrsfl
+      metadata:
+        long_name: "Frozen Water Content of Soil Layer"
+        units: "kg m-2"
   - WGL:
       chunks: ${chunks.chunk_3d_t4}
       rename: mrsll
+      metadata:
+        long_name: "Liquid Water Content of Soil Layer"
+        units: "kg m-2"
   #- ??:
   #    rename: ps
+  #    metadata:
+  #      long_name: "Surface Air Pressure"
+  #      units: "Pa"
   #- ??:
   #    rename: utendogw
+  #    metadata:
+  #      long_name: "Eastward Acceleration Due to Orographic Gravity Wave Drag"
+  #      units: "m s-2"
   #- ??:
   #    rename: vtendogw
+  #    metadata:
+  #      long_name: "Northward Acceleration Due to Orographic Gravity Wave Drag"
+  #      units: "m s-2"
   - fDeforestToProduct:
       compute: (CFLD*CFLH)*12E-9
       metadata:
-        long_name: Deforested Biomass That Goes into Product Pool as a Result of Anthropogenic
-          Land-Use Change
-        units: kg m-2 s-1
+        long_name: "Deforested Biomass That Goes into Product Pool as a Result of Anthropogenic Land-Use Change"
+        units: "kg m-2 s-1"
   - rsdscsdiff:
       compute: FSSC-FSDC
       metadata:
-        long_name: Surface Diffuse Downwelling Clear Sky Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Diffuse Downwelling Clear Sky Shortwave Radiation"
+        units: "W m-2"
   - rsdsdiff:
       compute: FSS-FSD
       metadata:
-        long_name: Surface Diffuse Downwelling Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Diffuse Downwelling Shortwave Radiation"
+        units: "W m-2"
   - mrsol:
       compute: WGL+WGF
       metadata:
-        long_name: Total Water Content of Soil Layer
-        units: kg m-2
+        long_name: "Total Water Content of Soil Layer"
+        units: "kg m-2"
   - mrlso:
       branch: WGL
       dag:
         dag:
-        - args:
-          - WGL
-          function: xr.self.sum
-          kwargs:
-            dim: level
-          name: soil_sum
-        - args:
-          - soil_sum
-          function: xr.self.rename
-          kwargs:
-            mrsll: mrlso
-          name: mrlso_integrated
+          - name: soil_sum          # (1) sum over soil levels axis
+            function: xr.self.sum
+            args: [WGL]
+            kwargs:
+              dim: level
+          - name: mrlso_integrated  # (2) rename
+            function: xr.self.rename
+            args: [soil_sum]
+            kwargs:
+              mrsll: mrlso
         output: mrlso_integrated
       metadata:
-        long_name: Soil Liquid Water Content
-        units: kg m-2
+        long_name: "Soil Liquid Water Content"
+        units: "kg m-2"

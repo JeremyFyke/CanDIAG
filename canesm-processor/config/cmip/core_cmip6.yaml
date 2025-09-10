@@ -16,6 +16,8 @@ setup:
   encoding:
     dtype: float32
     _FillValue: 1.0e+20
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
 
 # Custom Pipelines
 pipelines:

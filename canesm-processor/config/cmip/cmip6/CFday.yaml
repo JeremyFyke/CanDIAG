@@ -1,10 +1,4 @@
 setup:
-  constants:
-  - const:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - daily
 
@@ -12,26 +6,53 @@ daily:
   variables:
   - CICT:
       rename: clivi
+      metadata:
+        long_name: "Ice Water Path"
+        units: "kg m-2"
   - FDLC:
       rename: rldscs
+      metadata:
+        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
+        units: "W m-2"
   - OLRC:
       rename: rlutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
+        units: "W m-2"
   - FSSC:
       rename: rsdscs
+      metadata:
+        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - FSO:
       rename: rsdt
+      metadata:
+        long_name: "TOA Incident Shortwave Radiation"
+        units: "W m-2"
   - FSR:
       rename: rsut
+      metadata:
+        long_name: "TOA Outgoing Shortwave Radiation"
+        units: "W m-2"
   - FSRC:
       rename: rsutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   #- TT:
   #    rename: ta700
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
+  #    metadata:
+  #      long_name: "Air Temperature"
+  #      units: "K"
   #- WW:
   #    rename: wap500
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
+  #    metadata:
+  #      long_name: "Pressure Tendency"
+  #      units: "Pa s-1"
   - BCD:
       destination: null
   - TCD:
@@ -42,14 +63,14 @@ daily:
       compute: BCD/CDCB
       mask: CDCB <= 0
       metadata:
-        long_name: Air Pressure at Convective Cloud Base
-        units: Pa
+        long_name: "Air Pressure at Convective Cloud Base"
+        units: "Pa"
   - cct:
       compute: TCD/CDCB
       mask: CDCB <= 0
       metadata:
-        long_name: Air Pressure at Convective Cloud Top
-        units: Pa
+        long_name: "Air Pressure at Convective Cloud Top"
+        units: "Pa"
   - CLWT:
       destination: null
   - FSGC:
@@ -57,10 +78,10 @@ daily:
   - clwvi:
       compute: CICT+CLWT
       metadata:
-        long_name: Condensed Water Path
-        units: kg m-2
+        long_name: "Condensed Water Path"
+        units: "kg m-2"
   - rsuscs:
       compute: FSSC-FSGC
       metadata:
-        long_name: Surface Upwelling Clear-Sky Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"

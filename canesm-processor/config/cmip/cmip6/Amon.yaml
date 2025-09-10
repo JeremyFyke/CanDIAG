@@ -1,10 +1,4 @@
 setup:
-  chunks:
-    chunk_3d_t4:
-      lat: -1
-      level: -1
-      lon: -1
-      time: 4
   stages:
   - daily
   - monthly
@@ -14,111 +8,240 @@ monthly:
   variables:
   - CLD:
       chunks: ${chunks.chunk_3d_t4}
-      rename: cls
+      rename: cl
       scale: 100.0
+      metadata:
+        long_name: "Percentage Cloud Cover"
+        units: "%"
   - CIC:
       chunks: ${chunks.chunk_3d_t4}
       rename: cli
+      metadata:
+        long_name: "Mass Fraction of Cloud Ice"
+        units: "kg kg-1"
   - CICT:
       rename: clivi
+      metadata:
+        long_name: "Ice Water Path"
+        units: "kg m-2"
   - CLDT:
       rename: clt
-      scale: 100.0
+      #scale: 100.0  # done in daily
+      metadata:
+        long_name: "Total Cloud Cover Percentage"
+        units: "%"
   - CLW:
       rename: clw
+      metadata:
+        long_name: "Mass Fraction of Cloud Liquid Water"
+        unit: "kg kg-1"
   - CO2:
       chunks: ${chunks.chunk_3d_t4}
       rename: co2
       scale: 28.970/44.011*1E6
+      metadata:
+        long_name: "Mole Fraction of CO2"
+        units: "mol mol-1"
   - VI16:
       rename: co2mass
+      metadata:
+        long_name: "Total Atmospheric Mass of CO2"
+        units: "kg"
   - QFS:
       rename: evspsbl
+      metadata:
+        long_name: "Evaporation Including Sublimation and Transpiration"
+        units: "kg m-2 s-1"
   - HFL:
       rename: hfls
+      metadata:
+        long_name: "Surface Upward Latent Heat Flux"
+        units: "W m-2"
   - HFS:
       rename: hfss
+      metadata:
+        long_name: "Surface Upward Sensible Heat Flux"
+        units: "W m-2"
   - RH:
       chunks: ${chunks.chunk_3d_t4}
       rename: hur
-      scale: 100.0
+      #scale: 100.0  # done in daily
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
   - SRH:
       rename: hurs
-      scale: 100.0
+      #scale: 100.0  # done in daily
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
   - SQ:
       rename: huss
+      metadata:
+        long_name: "Near-Surface Specific Humidity"
+        units: "1"
   #- QQ:
   #    rename: hus
+  #    metadata:
+  #      long_name: "Specific Humidity"
+  #      units: "1"
   - PCP:
       rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
   - PCPC:
       rename: prc
+      metadata:
+        long_name: "Convective Precipitation"
+        units: "kg m-2 s-1"
   - PCPN:
       rename: prsn
+      metadata:
+        long_name: "Snowfall Flux"
+        units: "kg m-2 s-1"
   - PWAT:
-      rename: pnw
+      rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
   - FDL:
       rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
   - FDLC:
       rename: rldscs
+      metadata:
+        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
+        units: "W m-2"
   - OLR:
       rename: rlut
+      metadata:
+        long_name: "TOA Outgoing Longwave Radiation"
+        units: "W m-2"
   - OLRC:
       rename: rlutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
+        units: "W m-2"
   - FSS:
       rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
   - FSSC:
       rename: rsdscs
+      metadata:
+        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - FSO:
       rename: rsdt
+      metadata:
+        long_name: "TOA Incident Shortwave Radiation"
+        units: "W m-2"
   - FSR:
       rename: rsut
+      metadata:
+        long_name: "TOA Outgoing Shortwave Radiation"
+        units: "W m-2"
   - FSRC:
       rename: rsutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - CSCB:
       rename: sci
+      metadata:
+        long_name": "Fraction of Time Shallow Convection Occurs"
+        units: "1"
   - SWA:
       rename: sfcWind
+      metadata:
+        long_name: "Near-Surface Wind Speed"
+        units": "m s-1"
   - TT:
       chunks: ${chunks.chunk_3d_t4}
       rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
   - ST:
       rename: tas
       shift: 273.15
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
   - STMX:
       rename: tasmax
       shift: 273.15
+      metadata:
+        long_name: "Daily Maximum Near-Surface Air Temperature"
+        units: "K"
   - STMN:
       rename: tasmin
       shift: 273.15
+      metadata:
+        long_name: "Daily Minimum Near-Surface Air Temperature"
+        units: "K"
   - UFS:
       rename: tauu
       scale: -1.0
+      metadata:
+        long_name: "Surface Downward Eastward Wind Stress"
+        units: "Pa"
   - VFS:
       rename: tauv
       scale: -1.0
+      metadata:
+        long_name: "Surface Downward Northward Wind Stress"
+        units: "Pa"
   - GTA:
       rename: ts
       shift: 273.15
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
   - UU:
       chunks: ${chunks.chunk_3d_t4}
       rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
   - SU:
       rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
   - VV:
       chunks: ${chunks.chunk_3d_t4}
       rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
   - SV:
       rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
   - OMET:
       chunks: ${chunks.chunk_3d_t4}
       rename: wap
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg
-      scale: 1/9.81
+      #scale: 1/9.81  # done in daily
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
   - CDCB:
       rename: ci
+      metadata:
+        long_name: "Fraction of Time Convection Occurs in Cell"
+        units: "1"
   - BCD:
       destination: null
   - TCD:
@@ -141,41 +264,41 @@ monthly:
       compute: BCD/CDCB
       mask: CDCB <= 0
       metadata:
-        long_name: Air Pressure at Convective Cloud Base
-        units: Pa
+        long_name: "Air Pressure at Convective Cloud Base"
+        units: "Pa"
   - cct:
       compute: TCD/CDCB
       mask: CDCB <= 0
       metadata:
-        long_name: Air Pressure at Convective Cloud Top
-        units: Pa
+        long_name: "Air Pressure at Convective Cloud Top"
+        units: "Pa"
   - clwvi:
       compute: CLWT+CICT
       metadata:
-        long_name: Condensed Water Path
-        units: kg m-2
+        long_name: "Condensed Water Path"
+        units: "kg m-2"
   - rlus:
       compute: FDL-FLG
       metadata:
-        long_name: Surface Upwelling Longwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
   - rsus:
       compute: FSS-FSG
       metadata:
-        long_name: Surface Upwelling Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Shortwave Radiation"
+        units: "W m-2"
   - rsuscs:
       compute: FSSC-FSGC
       metadata:
-        long_name: Surface Upwelling Clear-Sky Shortwave Radiation
-        units: W m-2
+        long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"
   - sbl:
       compute: QFN+QFVF
       metadata:
-        long_name: Surface Snow and Ice Sublimation Flux
-        units: kg m-2 s-1
+        long_name: "Surface Snow and Ice Sublimation Flux"
+        units: "kg m-2 s-1"
   - rtmt:
       compute: ((FSO-FSLO)-FSR)+(FSLO-OLR)  # Only valid for 5.1 physics!
       metadata:
-        long_name: Net Downward Radiative Flux at Top of Model
-        units: W m-2
+        long_name: "Net Downward Radiative Flux at Top of Model"
+        units: "W m-2"
