@@ -41,4 +41,8 @@ e3hr:
       metadata:
         long_name: "Sea Level Pressure"
         units: "Pa"
-  - clwvi: '"3H30"+"3H31"'
+  - clwvi:
+      compute: '"3H30"+"3H31"'
+      metadata:
+        long_name: "Condensed Water Path"
+        units: "kg m-2"
