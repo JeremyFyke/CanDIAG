@@ -231,10 +231,8 @@ bail(){
       gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
       gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
-        # aerosol emissions (including both old and new sectors; will only use the ones that are defined). Don't include EBI{BOS} (old sector BIO*) because it's not needed in totals.
-        gsvars="$gsvars ESFS EAIS ESHS ESTS EFFS EABS EFIS ESAS" # BC
-        gsvars="$gsvars ESFB EAIB ESHB ESTB EFFB EABB EFIB ESAB" # OC
-        gsvars="$gsvars ESFO EAIO ESHO ESTO EFFO EABO EFIO ESAO" # SO2
+        # aerosol emissions (including both old and new sectors
+        gsvars="$gsvars EABB EABO EAB4"
         # aerosol deposition terms
         gsvars="$gsvars WDL6 WDD6 WDS6  DD6 WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
         # more xtrachem vars
@@ -6444,15 +6442,9 @@ NEWNAM       ES" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann $rtdlistadd"
         fi
 
-# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE (old sectors)
-#                                                                         or TSUE = EAIS+ESHS+ESTS+EFFS+EABS+EFIS+ESAS+ESVC+ESVE  (new sectors)
+# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = EAB4+ESVC+ESVE 
         x="TSUE"
-        # infer value of switch_new_lltrans based on existence of new-sector var EFFS
-	if [ -s gsEFFS01 ] ; then
-          xs="EAIS ESHS ESTS EFFS EABS EFIS ESAS ESVC ESVE" # new sectors
-        else 
-          xs="ESFS EAIS ESTS EFIS ESVC ESVE" # old sectors
-	fi 
+        xs="EAB4 ESVC ESVE" 
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6470,15 +6462,9 @@ NEWNAM       ES" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB (old sectors)
-#                                                                             or TBCE = EAIB+ESHB+ESTB+EFFB+EABB+EFIB+ESAB (new sectors)
+# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = EABB
         x="TBCE"
-	# infer value of switch_new_lltrans based on existence of new-sector var EFFB
-	if [ -s gsEFFB01 ] ; then
-          xs="EAIB ESHB ESTB EFFB EABB EFIB ESAB" # new sectors
-        else 
-          xs="ESFB EAIB ESTB EFIB" # old sectors
-	fi 
+	xs="EABB"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6496,15 +6482,9 @@ NEWNAM     $x" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
-#                                                                              or TOCE = EAIO+ESHO+ESTO+EFFO+EABO+EFIO+ESAO (new sectors)
+#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = EABO
         x="TOCE"
-	# infer value of switch_new_lltrans based on existence of new-sector var EFFO
-	if [ -s gsEFFO01 ] ; then
-          xs="EAIO ESHO ESTO EFFO EABO EFIO ESAO" # new sectors
-        else 
-          xs="ESFO EAIO ESTO EFIO" # old sectors
-	fi 
+        xs="EABO"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
