@@ -22,6 +22,7 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx_design",
     "sphinx_tabs.tabs",
+    "sphinx_click",
 ]
 
 templates_path = ["_templates"]

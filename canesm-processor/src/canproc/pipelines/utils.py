@@ -25,6 +25,9 @@ OPERATION_MAP = {
     "<": "xr.lt",
     "<=": "xr.le",
     "==": "xr.eq",
+    "is": "xr.is_",
+    "is not": "xr.not_",
+    "~": "xr.invert",
 }
 
 
@@ -65,6 +68,25 @@ def get_name_from_dict(data: dict | str):
         return data
     # add check for multiple keys
     return list(data.keys())[0]  # probably don't need to create a list
+
+
+def find_reuse(d: dict, key: str = "reuse"):
+    """Check if dictionary contains reuse key and return the value"""
+    """ returns: str | list[str] if reuse key in dict, else False"""
+    for k, v in d.items():
+        if k == key:
+            return v
+        if isinstance(v, dict):
+            r = find_reuse(v)
+            if r:
+                return r
+        elif isinstance(v, list):
+            for i in v:
+                if isinstance(i, dict):
+                    r = find_reuse(i)
+                    if r:
+                        return r
+    return False
 
 
 def get_md_from_dict(metadata: dict, fill_defaults: bool = True):
@@ -132,7 +154,7 @@ def format_stages(pipeline: dict):
         if stage == "setup":
             continue
 
-        for key in ["encoding", "source"]:
+        for key in ["encoding", "source", "loader"]:
             if key in pipeline[stage]:
                 continue
 
@@ -142,6 +164,59 @@ def format_stages(pipeline: dict):
             pipeline[stage][key] = pipeline["setup"][key]
 
     return pipeline
+
+
+def default_var_name(variable: str | None = None) -> str:
+
+    uuid = UUID()
+    # if variable:
+    # return f"{variable}-{uuid.short}"
+    return f"{uuid.short}"
+
+
+def format_dag_operation(dag: dict, self_arg: str | None = None) -> list[dict]:
+
+    if "function" not in dag:
+        raise ValueError(f"DAG element {dag} must provide a function name")
+
+    fdag = dict(dag)
+
+    if "args" not in dag:
+        fdag["args"] = []
+
+    # xr.self requires dataset passed as first argument, add if needed
+    if ".self." in dag["function"] and fdag["args"] == []:
+        fdag["args"] = [self_arg]
+
+    if "name" not in dag:
+        fdag["name"] = default_var_name()
+
+    return fdag
+
+
+def convert_shortform_dag(dag: dict[str, dict | list[dict]], variable: str | None = None):
+
+    if isinstance(dag, list):
+        longform = {"dag": list(dag)}
+    elif isinstance(dag, dict):
+        if "dag" not in dag:
+            raise KeyError("dag should have the form {dag: [{...}, {...}, ...]}")
+        longform = dict(dag)
+    else:
+        raise ValueError("{dag} is not in a recognizable format, should be a dictionary or list")
+
+    self_arg = variable
+    for idx, op in enumerate(longform["dag"]):
+        longform["dag"][idx] = format_dag_operation(op, self_arg=self_arg)
+        self_arg = longform["dag"][idx]["name"]
+
+    if "output" not in longform:
+        longform["output"] = longform["dag"][-1]["name"]
+
+    if isinstance(longform["output"], str):
+        longform["output"] = [longform["output"]]
+
+    return longform
 
 
 def format_variables(pipeline: dict):
@@ -167,13 +242,21 @@ def format_variables(pipeline: dict):
         # change computed variables in str format to dictionary format
         for idx, variable in enumerate(pipeline[stage]["variables"]):
             if isinstance(variable, str):
+                pipeline[stage]["variables"][idx] = {variable: {}}
                 continue
+
             name = get_name_from_dict(variable)
             if isinstance(variable[name], str):
                 variable[name] = {"compute": variable[name]}
                 pipeline[stage]["variables"][idx] = variable
+                continue
 
-        for key in ["reuse", "resample", "encoding", "cycle", "area_mean", "source"]:
+            if "dag" in variable[name]:
+                full_dag = convert_shortform_dag(variable[name]["dag"], name)
+                variable[name]["dag"] = full_dag
+                pipeline[stage]["variables"][idx] = variable
+
+        for key in ["reuse", "resample", "encoding", "cycle", "area_mean", "source", "loader"]:
 
             if key not in pipeline[stage]:
                 continue
@@ -405,7 +488,10 @@ def check_dag_args_for_name(dag: dict, name: str, exact: bool = True) -> bool:
     for node in dag["dag"]:
         for arg in flatten_list(node["args"]):
             if exact:
-                if name == arg or (exact and name in arg):
+                if name == arg:
+                    return True
+            else:
+                if name in str(arg):
                     return True
     return False
 
@@ -421,6 +507,9 @@ ast_ops = {
     ast.LtE: "<=",
     ast.Lt: "<",
     ast.Eq: "==",
+    ast.Is: "is",
+    ast.IsNot: "is not",
+    ast.Invert: "~",
 }
 
 
@@ -455,6 +544,33 @@ def binary_op_to_name(op: ast.AST):
     return f"[{left}{ast_ops[type(op.op)]}{right}]".replace("-", "–")
 
 
+def evaluate_unary_op(node: ast.AST):
+    if isinstance(node, ast.UnaryOp):
+        operand_value = node.operand.value
+        if isinstance(node.op, ast.USub):
+            return -operand_value
+        elif isinstance(node.op, ast.UAdd):
+            return +operand_value
+        elif isinstance(node.op, ast.Not):
+            return not operand_value
+        elif isinstance(node.op, ast.Invert):
+            return ~operand_value
+    elif isinstance(node, ast.Constant):
+        return node.value
+    else:
+        raise ValueError(f"Unsupported AST node type: {type(node)}")
+
+
+def gen_formula_code(formula):
+    fcode = "_"
+    for c in formula.replace(" ", ""):
+        if c.isalpha() or c.isnumeric():
+            fcode += str(c)
+        else:
+            fcode += str(ord(c))
+    return fcode
+
+
 class AstParser(ast.NodeVisitor):
     """Parse formula into a DAG using the `ast` module
 
@@ -475,10 +591,14 @@ class AstParser(ast.NodeVisitor):
 
         if isinstance(op, ast.BinOp):
             return binary_op_to_name(op)
+        elif isinstance(op, ast.UnaryOp):
+            return evaluate_unary_op(op)
         elif isinstance(op, ast.Name):
             return op.id
         elif isinstance(op, ast.Constant):
             return op.value
+        elif isinstance(op, ast.Attribute):
+            raise ValueError("Attributes are not supported in this parser")
         else:
             return op
 

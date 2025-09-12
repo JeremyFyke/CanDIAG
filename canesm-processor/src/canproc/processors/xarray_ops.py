@@ -11,7 +11,10 @@ def xarray_method(f, *args, **kwargs):
     if kwargs is None:
         kwargs = {}
     try:
-        return getattr(args[0], f)(**kwargs)
+        if len(args) > 1:
+            return getattr(args[0], f)(*args[1:], **kwargs)
+        else:
+            return getattr(args[0], f)(**kwargs)
     except AttributeError:
         raise AttributeError(f"xarray Dataset contains no function {f}.")
 

@@ -18,7 +18,6 @@ Lets create a simple diagnostic pipeline where we do a few things:
     setup:
 
         canesm_version: "6.0"
-        file_format: "netcdf4"
 
         # output directories define where results from each stage will go.
         output_directories:
@@ -84,4 +83,4 @@ To run a pipeline you can use the command line utility:
 
 .. code-block:: bash
 
-    canproc-pipeline canesm_pipeline.yaml
+    canproc-pipeline canesm_pipeline.yaml path/to/input/data path/to/output/directory

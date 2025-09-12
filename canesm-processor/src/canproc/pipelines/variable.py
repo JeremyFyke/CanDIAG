@@ -1,10 +1,44 @@
 from canproc.dag import DAGProcess, DAG
+from canproc.pipelines.loaders import FileLoader, FileWriter
 from canproc.pipelines.utils import UUID, AstParser
-from typing import Callable
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Any
 from typing_extensions import Self
 import ast
+
+
+class TrackedAttribute:
+
+    def __init__(self, tag: str | None = None, value=None):
+
+        self._current = None
+        self._value: dict[str, Any] = {}
+        if tag and value:
+            self._value[tag] = value
+
+    def update(self, tag: str, value):
+        self._current = tag
+        self._value[tag] = value
+
+    def tag_current(self, tag: str):
+        if self._current is None:
+            self._value[tag] = self()
+        self._value[tag] = self(self._current)
+
+    def __call__(self, tag: str | None = None):
+
+        if tag is not None:
+            if tag == "latest":
+                try:
+                    tag = list(self._value.keys())[-1]
+                except:
+                    return None
+            return self._value[tag]
+
+        if self._value.keys():
+            return self._value[list(self._value.keys())[-1]]
+
+        return None
 
 
 class Variable:
@@ -21,12 +55,29 @@ class Variable:
     >>> dag = variable.render()
     """
 
+    # list of operations that can be applied to a variable
+    # this is a subset of Variable methods
+    allowed_operations = [
+        "shift",
+        "scale",
+        "divide",
+        "rename",
+        "destination",
+        "mask",
+        "persist",
+        "resample",
+        "cycle",
+        "area_mean",
+        "cell_area",
+    ]
+
     def __init__(
         self,
         name: str,
+        loader: FileLoader | None = None,
+        writer: FileWriter | None = None,
         metadata: dict = {},
-        get_filename: Callable | None = None,
-        from_file: bool = True,
+        **kwargs,
     ):
         """Initialization
 
@@ -34,54 +85,55 @@ class Variable:
         ----------
         name : str
             name given to the variable. Used for generating function names
+        loader : FileLoader, optional
+            custom loader used to load variable
         metadata : dict, optional
             dictionary of metadata assigned to variable
-        get_filename : Callable | None, optional
-            method used to get the filename for opening the dataset, by default None
-        from_file : bool, optional
-            whether the file is derived from a on-disk source (True) or computed (False), by default True
         """
 
         self.name: str = name  # used for node names
-        self.var_name: str = name  # used for renaming and branching
         self.time_dim: str = "time"  # time variable, used in cycles
         self.current_uuid: UUID = UUID()
         self._nodes: list[str] = []
         self.output: list[str] = []
         self.tags: dict[str, str] = {}
         self.operations: list[DAGProcess] = []
-        self.metadata = metadata
-        self.from_file = from_file
-        self.allowed_operations = [
-            "shift",
-            "scale",
-            "divide",
-            "rename",
-            "destination",
-            "mask",
-            "persist",
-            "resample",
-            "cycle",
-            "area_mean",
-        ]
-        self._output_filename: str | None = None
         self.current_label = None
-        self.chunks = {"time": 96}
+        self.loader = loader
+        self.writer = writer
 
-        if get_filename is not None:
-            self.get_filename = get_filename
-        else:
-            self.get_filename = lambda input_dir, var: (input_dir / f"{var}.nc").as_posix()
+        # Tracked variables - we need to keep track of these so that a DAG node
+        # can refer to a specific version. eg., if a variable is branched and both
+        # versions are written to a file they will have different output_filenames.
+        # See test pipeline `test_multistage_branching`.
+        self.metadata = TrackedAttribute(self.current(), metadata)
+        self.var_name = TrackedAttribute(self.current(), name)
+        self.output_filename = TrackedAttribute(self.current(), f"{name}.nc")
+        try:
+            chunks = loader.kwargs["chunks"]
+        except Exception as err:
+            if "chunks" in kwargs:
+                chunks = kwargs["chunks"]
+            else:
+                chunks = {}
+        self.chunks = TrackedAttribute(self.current(), chunks)
+        self.tracked = [self.output_filename, self.chunks, self.var_name, self.metadata]
 
     @property
-    def output_filename(self) -> str:
-        if self._output_filename is None:
-            return f"{self.name}.nc"
-        else:
-            return self._output_filename
+    def from_file(self):
+        return self.loader is not None
 
     def destination(self, value: str, reuse_from_tag: str | list[str] | None = None):
-        self._output_filename = value
+        if reuse_from_tag is not None:
+            tag = self.get_tag(reuse_from_tag)
+        else:
+            tag = self.current()
+        self.output_filename.update(tag, value)
+        try:
+            chunks = self.chunks(self.current())
+        except KeyError:
+            chunks = {}
+        self.chunks.update(tag, chunks)
 
     def next(self, label: str | None = None) -> str:
         """get the next node ID
@@ -99,6 +151,7 @@ class Variable:
         self.current_uuid = UUID()
         self.current_label = label
         self._nodes.append(self.current())
+
         return self.current()
 
     def current(self, custom_label: str | None = None) -> str:
@@ -128,6 +181,8 @@ class Variable:
         tag : str
         """
         self.tags[tag] = self.current()
+        for tracked in self.tracked:
+            tracked.tag_current(self.current())
 
     def get_tag(self, tag: str | list[str], allow_fallback: bool = False) -> str:
         """get the ID of the node with the tag. If a list is provided then return the first valid.
@@ -190,6 +245,24 @@ class Variable:
             self.output.append(self.get_tag(tag))
         self.output.append(self.current(custom_label=custom_label))
 
+    def update_tracked(self, tag: str):
+        for tracked in self.tracked:
+            tracked.update(tag, tracked(tag))
+
+    def set_tracked_variables_to_tag(self, reuse_from_tag: str | list[str] | None):
+        if reuse_from_tag is not None:
+            try:
+                tag = self.get_tag(reuse_from_tag)
+            except KeyError:
+                self.add_tag(
+                    reuse_from_tag if isinstance(reuse_from_tag, str) else reuse_from_tag[0]
+                )
+                tag = self.current()
+        else:
+            tag = self.current()
+
+        self.update_tracked(tag)
+
     def dag(
         self,
         dag: dict,
@@ -209,6 +282,13 @@ class Variable:
 
         """
 
+        if isinstance(dag["output"], list):
+            if len(dag["output"]) > 1:
+                raise ValueError(
+                    f"only dags with a single output are supported, received {dag['output']}"
+                )
+            dag["output"] = dag["output"][0]
+
         # replace dag inputs with correct names.
         if variables:
             for node in dag["dag"]:
@@ -223,8 +303,17 @@ class Variable:
                             )
                             for a in arg
                         ]
+                    elif isinstance(arg, dict):
+                        arg = {
+                            key: (
+                                variables[a].get_tag(reuse_from_tag, allow_fallback=allow_fallback)
+                                if a in variables.keys()
+                                else a
+                            )
+                            for key, a in arg.items()
+                        }
                     else:
-                        if arg in variables:
+                        if isinstance(arg, str) and arg in variables:
                             arg = variables[arg].get_tag(
                                 reuse_from_tag, allow_fallback=allow_fallback
                             )
@@ -246,9 +335,16 @@ class Variable:
         # TODO: this doesn't properly handle kwargs but we can't simply do a replace like in args
         # due to operations such as xr.self.rename({"ST": "TAS"}) where the kwarg overlaps with args
         # but doesn't need replacement
-        # NOTE: not clear if replacing kwargs would generally work anyway for local dask,
+        # NOTE: not clear if replacing kwargs would generally work anyway for dask,
         # see: https://github.com/dask/dask/issues/3741
         int_nodes = [el for el in dag["dag"] if self.name not in el["args"]]
+
+        # move output node to the end
+        for item in int_nodes:
+            if item["name"] == dag["output"]:
+                # remove output node and append it to the end
+                int_nodes.append(int_nodes.pop(int_nodes.index(item)))
+
         for node in int_nodes:
             name = node["name"]
             new_name = self.next(f"{name}")
@@ -256,16 +352,11 @@ class Variable:
                 args = sub_node["args"]
                 if name in args:
                     args[args.index(name)] = new_name
-                    node["name"] = new_name
+            node["name"] = new_name
 
-        # update names and output to match output
-        out_nodes = [el for el in dag["dag"] if dag["output"] in el["name"]]
-        if len(out_nodes) > 1:
-            raise ValueError("only one output node is allowed")
+            if name == dag["output"]:
+                dag["output"] = new_name
 
-        output = self.next(f'{out_nodes[0]["name"]}')
-        out_nodes[0]["name"] = output
-        dag["output"] = output
         for process in dag["dag"]:
             self.operations.append(DAGProcess(**process))
 
@@ -283,11 +374,10 @@ class Variable:
     ):
         """append an operation to the variable starting from the last node"""
 
-        # input = [self.get_tag(reuse_from_tag, allow_fallback=True)]
         if not reuse_from_tag:
             input = [self.current()]
         else:
-            input = [self.get_tag(reuse_from_tag)]
+            input = [self.get_tag(reuse_from_tag, allow_fallback=True)]
         output = self.next(short_name)
         if args is not None:
             input += args
@@ -295,44 +385,88 @@ class Variable:
             DAGProcess(name=output, function=function, args=input, kwargs=kwargs)
         )
 
+        if reuse_from_tag in [None, "latest"]:
+            tag = "latest"
+        else:
+            tag = self.get_tag(reuse_from_tag, allow_fallback=True)
+            # tag = self.tags[reuse_from_tag]
+
+        self.update_tracked(tag)
+
     def sort(self, sortby: str = "time", reuse_from_tag: str | list[str] | None = None):
         self.add_op("xr.self.sortby", kwargs={"variables": sortby}, short_name="sort")
 
-    def open(self, input_dir, engine: str, assume_single_var: bool = True):
-
-        # TODO: filename should probably be optional arg and created only if None
-        filename = self.get_filename(input_dir, self.name)
-        kwargs = {"engine": engine, "parallel": engine == "netcdf4", "chunks": self.chunks}
-        if not assume_single_var:
-            kwargs["vars"] = [self.name]
+    def open(
+        self,
+    ):
+        """Use the variable loader to load the file into memory"""
 
         output = self.next("open")
         self.operations.append(
-            DAGProcess(name=output, function="open_mfdataset", args=[filename], kwargs=kwargs)
+            DAGProcess(
+                name=output,
+                function=self.loader.function,
+                args=self.loader.args,
+                kwargs=self.loader.kwargs,
+            )
         )
 
-    def write(self, output_dir: str, **kwargs):
+    def write(
+        self,
+        output_dir: str,
+        reuse_from_tag: str | list[str] | None = None,
+        filename: str | None = None,
+        **kwargs,
+    ):
+        """
+        Write the file to disk
 
-        filename = None
-        if "destination" in kwargs:
-            filename = kwargs.pop("destination")
+        Parameters
+        ----------
+        output_dir: str
+            path to the directory where the variable will be save
+        reuse_from_tag: str (optional)
+            tag to get the output_filename from. Defaults to current
+        """
 
         if filename is None:
-            filename = self.output_filename
+            if reuse_from_tag:
+                tag = self.get_tag(reuse_from_tag, allow_fallback=True)
+            else:
+                tag = None
 
-        input = [self.current(), (Path(output_dir) / filename).as_posix()]
+            if self.output_filename(tag) is None:
+                tag = self.current()
+                var_name = self.var_name(tag)
+                self.output_filename.update(tag, f"{var_name}.nc")
+                filename = self.output_filename(tag)
+            else:
+                filename = self.output_filename(tag)
+
+        posix_path = (Path(output_dir) / filename).as_posix()
+        input = [self.current(), posix_path]
+
         output = self.current("to_netcdf")
         self.operations.append(
-            DAGProcess(name=output, function="to_netcdf", args=input, kwargs=kwargs)
+            DAGProcess(
+                name=output,
+                function=self.writer.function,
+                args=input,
+                kwargs=self.writer.kwargs,
+            )
         )
+        # output = self.current("to_netcdf")
+        # self.operations.append(
+        #     DAGProcess(name=output, function="to_netcdf", args=input, kwargs=kwargs)
+        # )
         self.store_output(custom_label="to_netcdf")
+        return posix_path
 
     def rename(self, new_name: str, reuse_from_tag: str | list[str] | None = None):
-        if self._output_filename is None:
-            self._output_filename = f"{new_name}.nc"
 
         self.add_op("rename", args=[new_name], short_name="rename", reuse_from_tag=reuse_from_tag)
-        self.var_name = new_name
+        self.output_filename.update(self.current(), f"{new_name}.nc")
+        self.var_name.update(self.current(), new_name)
 
     def shift(self, shift: float | int, reuse_from_tag: str | list[str] | None = None):
         self.add_op("xr.add", args=[shift], short_name="shift", reuse_from_tag=reuse_from_tag)
@@ -381,7 +515,6 @@ class Variable:
         input = self.current()
         output = self.next(method)
         self.operations.append(DAGProcess(name=output, function=f"xr.self.{method}", args=[input]))
-        # self.persist()
 
     def cycle(
         self,
@@ -409,23 +542,25 @@ class Variable:
     def persist(self, reuse_from_tag: str | list[str] | None = None):
         self.add_op("xr.self.persist", short_name="persist", reuse_from_tag=reuse_from_tag)
 
-    def area_mean(
-        self,
-        reuse_from_tag: str | list[str] | None = None,
-    ):
+    def area_mean(self, reuse_from_tag: str | list[str] | None = None, **kwargs):
 
         input = self.get_tag(reuse_from_tag, allow_fallback=True)
+        args = [input]
         output = self.next("area_mean")
-        self.operations.append(DAGProcess(name=output, function=f"area_mean", args=[input]))
+        if "weights" in kwargs:
+            weights = kwargs.pop("weights")
+            args += [weights]
+        self.operations.append(
+            DAGProcess(name=output, function=f"area_mean", args=args, kwargs=kwargs)
+        )
 
-    def zonal_mean(
-        self,
-        reuse_from_tag: str | list[str] | None = None,
-    ):
+    def zonal_mean(self, reuse_from_tag: str | list[str] | None = None, **kwargs):
 
         input = self.get_tag(reuse_from_tag, allow_fallback=True)
         output = self.next("zonal_mean")
-        self.operations.append(DAGProcess(name=output, function=f"zonal_mean", args=[input]))
+        self.operations.append(
+            DAGProcess(name=output, function=f"zonal_mean", args=[input], kwargs=kwargs)
+        )
 
     def mask(
         self,
@@ -436,6 +571,14 @@ class Variable:
             "mask_where",
             args=[mask.get_tag(tag=reuse_from_tag, allow_fallback=True)],
             short_name="mask",
+        )
+
+    def cell_area(self, reuse_from_tag: str | list[str] | None = None, **kwargs):
+
+        input = self.get_tag(reuse_from_tag, allow_fallback=True)
+        output = self.next("cell_area")
+        self.operations.append(
+            DAGProcess(name=output, function=f"cell_area", args=[input], kwargs=kwargs)
         )
 
     def from_formula(
@@ -466,11 +609,33 @@ class Variable:
 
     def branch_from_variable(self, variable: Self, reuse_from_tag: str | list[str] | None = None):
         output = self.next()
+        tag = None
+        if reuse_from_tag is not None:
+            try:
+                tag = self.get_tag(reuse_from_tag, allow_fallback=True)
+            except KeyError:
+                if isinstance(reuse_from_tag, list):
+                    self.add_tag(reuse_from_tag[0])
+                else:
+                    self.add_tag(reuse_from_tag)
+                tag = self.get_tag(reuse_from_tag, allow_fallback=True)
+
+        # self.chunks.update(self.chunks.update(self.current(), self.chunks(tag)))
+        # allow_failure in the case of a dataset containing multiple variables
         self.operations.append(
             DAGProcess(
                 name=output,
-                function="xr.self.rename",
+                function="rename",
                 args=[variable.get_tag(reuse_from_tag, allow_fallback=True)],
-                kwargs={variable.var_name: self.var_name},
+                kwargs={"name": self.var_name(tag), "allow_failure": True},
+            )
+        )
+
+    def get(self, key, reuse_from_tag: str | list[str] | None = None, **kwargs):
+        input = self.get_tag(reuse_from_tag, allow_fallback=True)
+        output = self.next("get")
+        self.operations.append(
+            DAGProcess(
+                name=output, function=f"xr.self.__getitem__", args=[input], kwargs={"key": key}
             )
         )

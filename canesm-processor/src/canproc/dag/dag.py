@@ -81,6 +81,13 @@ class DAG(BaseModel):
         ids += sorted(self.output)
         return sha256("".join(ids).encode("utf-8")).hexdigest()
 
+    def get_nodes_by_name(self, name: str, exclude: str | None = None) -> list[DAGProcess]:
+        nodes = []
+        for node in self.dag:
+            if name in node.name and (exclude is None or exclude not in node.name):
+                nodes.append(node)
+        return nodes
+
     def __repr__(self):
         out = "DAGProcesses:\n"
         out += "\n".join([f"   * {d!r}" for d in self.dag])

@@ -39,6 +39,62 @@ Output directories are specified relative to the input directory.
    If a stage is not present in :code:`output_directories` the variables created in that stage will not be written to disc.
 
 
+Loading Data
+^^^^^^^^^^^^
+
+Input Files
+"""""""""""
+By default input files are expected to be in a flat directory in ``input_dir`` with filenames of ``{input}/{variable}.nc``. 
+This can be customized using the ``source`` keyword. As with ``encoding``, the value of ``source`` is propagated to variables in each stage.
+If ``source`` is set at the ``stage`` or ``variable`` level, the lower level value will take precedent.
+For example, if most of our input files are organized in monthly folders, expect for some land variables we could write our configuration as:
+
+.. code-block:: YAML
+
+    setup:
+
+      # defines the format to look for input files {input} and {variable} will be replaced dynamically.
+      source: "{input}/*/{variable}.nc"
+
+    monthly:
+
+       variables:
+         - GT
+         - BEG
+         - ST:
+             source: "{input}/land/CLASSIC_{variable}.nc"
+
+
+Custom Loaders
+""""""""""""""
+By default ``xarray``'s ``open_mfdataset`` is used to open files, but if you would like to use other methods this can be overwritten. 
+If a name of a function is provided then the source will be passed to this function. If additional arguments or kwargs are required 
+these should be set using ``args`` and ``kwargs``. If a filename is expected then it should be passed as an arg and ``source`` will 
+be dynamically replaced.
+
+.. code-block:: YAML
+
+    setup:
+
+      # defines the format to look for input files {input} and {variable} will be replaced dynamically.
+      source: "{input}/*/{variable}.nc"
+
+    monthly:
+
+       variables:
+         - ST:
+             source: "{input}/land/CLASSIC_{variable}.001"
+             loader: mymodule.load_ccc
+         - GT: 
+             loader:
+               function: xr.open_mfdataset
+               args: [source]  # uses the default source specified on setup
+               kwargs:
+                 engine: netcdf4
+                 decode_times: false
+                 parallel: false
+
+
 General information
 ^^^^^^^^^^^^^^^^^^^
 
@@ -47,7 +103,6 @@ General information
     setup:
       # general options that may affect how we process yaml->dag
       canesm_version: "6.0"
-      file_format: "netcdf4"
 
 
 Ordering Stages
@@ -99,7 +154,8 @@ This will tell the :code:`daily` stage to use the variables from the output of
 the :code:`transforms` stage and the :code:`monthly` stage to use the variables from 
 the output of the :code:`daily` stage. This will be applied to all variables in 
 the stage in this file. Variables that are not defined in prior stages, e.g. :code:`ST` here,
-will fallback to earlier stages, in this case the raw data loaded from disc.
+will fallback to earlier stages, in this case the raw data loaded from disc. If multiple stages
+are reused a list can be provided e.g.: :code:`reuse: [transforms, monthly]`
 
 
 Resampling Stages
@@ -210,7 +266,8 @@ A default RTD stage that converts variables to yearly global average values.
 Custom Stages
 *************
 Users can create their own stages. These do not perform any operations by default except saving the ouptut to a file.
-
+Instead, users can provide function names, arguments and keyword arguments that are constructed into a :code:`DAG`. 
+Most parameters are optional, but in the complete form:
 
 .. code-block:: YAML
 
@@ -267,3 +324,28 @@ specific encoding for the monthly, variable, :code:`GT` we can set this at the v
     daily:
       variables:
         - ST
+
+
+Variable Attributes
+*******************
+
+By default, the output variables are assigned a `long_name` and `units` attribute. You can specify the desired values
+by listing them in the YAML configuration; otherwise, they will be listed as "N/A". Additional attributes can also be listed
+under the `metadata` key. The minimum and maximum values in the data array can also be added as an attribute by adding
+the keys `min/max: True`.
+
+.. code-block:: YAML
+
+    setup:
+      ...
+
+    monthly:
+      reuse: daily
+      variables:
+        - GT:
+            metadata:
+              long_name: "Monthly mean ground temperature aggregated over all tiles"
+              units: "K"
+              min: True
+              max: True
+              project: CMIP

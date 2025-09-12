@@ -34,11 +34,8 @@ Add to YAML
         - FSO
         - BALT:
             dag:
-              dag:
-                - name: weighted_average_radiation
-                  function: myanalysis.weighted_average
-                  args: [OLR, FSR, FSO]
-              output: weighted_average_radiation
+              - function: myanalysis.weighted_average
+                args: [OLR, FSR, FSO]
 
 
 Register the Package

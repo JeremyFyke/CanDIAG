@@ -4,7 +4,10 @@ from canproc.pipelines.utils import (
     merge_destination,
     MergeException,
     replace_constants,
+    AstParser,
 )
+import xarray as xr
+import ast
 import pytest
 
 
@@ -95,3 +98,22 @@ def test_replacement_list():
     variables = {"system": {"cores": 9}, "launch": True}
     config = replace_constants(config, variables)
     assert config == {"system": {"cpu": [9, 9]}, "launch": True, "unchanged": "test"}
+
+
+@pytest.mark.parametrize(
+    "formula, function, args",
+    [
+        ("TEST < 2", "xr.lt", ["TEST", 2]),
+        ("TEST > -2", "xr.gt", ["TEST", -2]),
+        ("TEST is not False", "xr.not_", ["TEST", False]),
+        ("TEST is True", "xr.is_", ["TEST", True]),
+        ("TEST is ~2", "xr.is_", ["TEST", -3]),
+    ],
+    ids=["less than positive", "greater than negative", "not False", "is True", "invert 2"],
+)
+def test_ast_parser(formula, function, args):
+
+    tree = ast.parse(formula)
+    dag = AstParser().build_dag(tree)
+    assert dag["dag"][0]["function"] == function
+    assert dag["dag"][0]["args"] == args

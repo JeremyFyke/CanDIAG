@@ -55,12 +55,39 @@ Operations can be applied to a variable using the :code:`DAG` format.
         - GT:
             dag:
               dag:
-                - name: ST
+                - name: renamed
                   function: xr.self.rename
+                  args: [GT]
                   kwargs:
                     GT: ST
-              output: ST
+                - name: initial_time
+                  function: xr.self.isel
+                  args: [renamed]
+                  kwargs: 
+                    time: 0
+                - name: global_mean
+                  function: xr.self.mean
+                  args: [initial_time]  
+              output: global_mean
 
+This format provides the most flexibility for creating complex dags, but is often overkill for simple function calls.
+For example, ince :code:`self` is specified in the function names we know what the first argument is.
+Similarly, lists are ordered, so we know the order in which these are called, and assume we want the output of the final operation.
+Therefore, a simplified version is also supported and equivalent to the above:
+
+.. code-block:: YAML
+
+    mystage:
+      variables:
+        - GT:
+            dag:
+              - function: xr.self.rename
+                kwargs:
+                  GT: ST
+              - function: xr.self.isel
+                kwargs: 
+                  time: 0 
+              - function: xr.self.mean
 
 Shortcuts
 ^^^^^^^^^
@@ -77,6 +104,61 @@ Common operations can be applied using some keyword shortcuts. These are expande
             rename: ST
             scale: 1.8
             shift: 32
+
+
+xarray Dataset and DataArray operations can also be applied directly with keyword arguments provided as a dictionary:
+
+
+.. code-block:: yaml
+
+    mystage:
+      variables:
+        - GT:
+          # get the first value of every month and 
+            rename: ST
+            groupby: {group: "time.month"}
+            first: {}  # if no keyword arguments are needed provide an empty dictionary
+            area_mean: {method: sum}
+
+
+Spatial Averaging
+^^^^^^^^^^^^^^
+
+We can compute the averages of variables over a specified region or using
+specified weights using the `area_mean` keyword. For example, we can use the
+`area_mean` keyword for all variables in a given stage.
+
+
+.. code-block:: yaml
+
+    mystage:
+      area_mean: True
+      variables:
+        - FLND
+        - GT
+
+
+In this example, each variable in the stage is spatially averaged over the
+global grid (default). To specify averaging over a particular region or to use
+custom weighting, the `region` and `weights` keywords can be used.
+
+
+.. code-block:: yaml
+
+    mystage:
+      variables:
+        - FLND
+        - GT
+        - GT_tropics:
+            branch: GT
+            area_mean:
+              region:
+                lat: [-10, 10]
+                lon: [-100, 30]
+        - GT_ilnd:
+            branch: GT
+            area_mean:
+              weights: FLND
 
 
 Computed Values

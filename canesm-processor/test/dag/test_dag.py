@@ -1,6 +1,6 @@
 from canproc.dag.dag import merge
 from canproc.dag.dag import DAG, DAGProcess
-from canproc.runners import DaskRunner
+from canproc.runners import DaskRunner, DaskDistributedRunner
 from canproc.processors.base import area_mean
 import numpy as np
 import json
@@ -152,20 +152,6 @@ def test_dag_merge_keep(model_dict):
 
 def test_dask_distributed_client(model_dict):
 
-    from dask.distributed import Client, LocalCluster
-
-    dag = DAG(
-        dag=[
-            DAGProcess(name="load1", function=np.arange, args=[8]),
-            DAGProcess(name="load2", function=np.arange, args=[0, 4]),
-            DAGProcess(name="concat", function="np.concatenate", args=[["load1", "load2"]]),
-            DAGProcess(name="mean", function=np.mean, args=["concat"]),
-        ],
-        output="mean",
-    )
-    runner = DaskRunner()
-    cluster = LocalCluster(n_workers=1, threads_per_worker=1)
-    client = cluster.get_client()
-    runner.scheduler = client.get
-    x = runner.run(dag)
+    runner = DaskDistributedRunner(workers=1, threads_per_worker=1)
+    x = runner.run(DAG(**model_dict))
     assert x == pytest.approx(2.833333333, abs=1e-6)

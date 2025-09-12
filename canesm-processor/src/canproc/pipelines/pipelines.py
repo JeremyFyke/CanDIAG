@@ -1,3 +1,10 @@
+from canproc.pipelines.loaders import (
+    FileLoader,
+    FileWriter,
+    create_loader,
+    default_loader,
+    create_writer,
+)
 from canproc.pipelines.utils import (
     flatten_list,
     format_variables,
@@ -13,12 +20,28 @@ from canproc.pipelines.utils import (
     check_dag_args_for_name,
     merge_variables,
     replace_constants,
+    find_reuse,
+    gen_formula_code,
     MergeException,
 )
-from canproc.pipelines.variable import Variable
-from canproc import DAG, merge
+from canproc.pipelines.variable import Variable, FileLoader
+from canproc import DAG, merge, DAGProcess
 from pathlib import Path
 import yaml
+from collections import namedtuple
+import warnings
+
+
+MergedOutput = namedtuple("Output", ["node", "path"])
+
+try:
+    import netCDF4
+
+    NC_ENGINE = "netcdf4"
+except ImportError:
+    import h5netcdf
+
+    NC_ENGINE = "h5netcdf"
 
 
 class Pipeline:
@@ -61,7 +84,7 @@ class Pipeline:
 
         self.input_dir = Path(input_dir)
         if output_dir is None:
-            self.output_dir = input_dir
+            self.output_dir = Path(input_dir)
         else:
             self.output_dir = Path(output_dir)
 
@@ -75,12 +98,18 @@ class Pipeline:
         for directory in self.directories:
             self.directories[directory] = self.output_dir / Path(self.directories[directory])
 
+        self.merged_netcdf: dict[str, list[MergedOutput]] = {}
+        if "output_filenames" in self.config["setup"]:
+            for stage, filename in self.config["setup"]["output_filenames"].items():
+                self.merged_netcdf[filename] = []
+
     def _include_pipelines(self):
         """Collect and merge all the sub pipelines"""
 
         if "pipelines" not in self.config:
             self.config = format_stages(self.config)
             self.config = format_variables(self.config)
+            self.config = replace_constants(self.config, self.config["setup"])
             return
 
         pipelines = flatten_list(include_pipelines(self.path))
@@ -121,6 +150,87 @@ class Pipeline:
                 except ValueError:
                     pass
 
+        # sort stages according to reuse keys
+        self.stages = sorted(self.stages, key=lambda stage: bool(find_reuse(self.config[stage])))
+
+    def create_default_loader(self, filename: str, kwargs: dict) -> FileLoader:
+        if "file_format" in self.config["setup"]:
+            warnings.warn(
+                "specifying `file_format` is deprecated and will be removed.",
+                DeprecationWarning,
+            )
+            if "netcdf" in self.config["setup"]["file_format"].lower():
+                engine = NC_ENGINE
+            else:
+                raise ValueError(
+                    "If file_format is specified it must be 'netcdf', otherwise a custom `loader` is required"
+                )
+        else:
+            engine = NC_ENGINE
+
+        loader_kwargs = {
+            "engine": engine,
+            "parallel": True,
+            "chunks": {"time": 96},
+        }
+        if "chunks" in kwargs:
+            loader_kwargs["chunks"] = kwargs.pop("chunks")
+
+        return default_loader(filename, kwargs=loader_kwargs)
+
+    def _initialize_variable(
+        self, stage: str, name: str, var: dict, extract_var: str | None = None
+    ):
+        from_file = True
+        kwargs = {}
+
+        # if its computed its always not from file,
+        # this supersedes dag which may reuse the computed variable
+        if (
+            "compute" in var[name]
+            or "branch" in var[name]
+            or "extract_from" in var[name]
+            or isinstance(var[name], str)
+        ):
+            from_file = False
+
+            if "branch" in var[name] or "extract_from" in var[name]:
+                if "branch" in var[name]:
+                    branch = var[name]["branch"]
+                else:
+                    branch = var[name]["extract_from"]
+                for v in self.config[stage]["variables"]:
+                    key = list(v.keys())[0]
+                    if key == branch:
+                        if "chunks" in v[key]:
+                            kwargs["chunks"] = v[key]["chunks"]
+
+        elif "dag" in var[name]:
+            from_file = check_dag_args_for_name(var[name]["dag"], name)
+
+        if from_file:
+            filename = (
+                source_filename(var[name]["source"])(self.input_dir, name)
+                if "source" in var[name]
+                else self.file_lookup(self.input_dir, name)
+            )
+            if "loader" in var[name]:
+                loader = create_loader(var[name]["loader"], filename)
+            else:
+                loader = self.create_default_loader(filename, var[name])
+        else:
+            loader = None
+
+        if "writer" in var[name]:
+            writer = create_writer(var[name]["writer"])
+        else:
+            writer = FileWriter("to_netcdf", args=[], kwargs={"engine": NC_ENGINE})
+
+        if "metadata" in var[name]:
+            kwargs["metadata"] = var[name]["metadata"]
+
+        self.variables[name] = Variable(name, loader=loader, writer=writer, **kwargs)
+
     def _initialize_variables(self):
         """
         Collect variables from all stages
@@ -128,40 +238,25 @@ class Pipeline:
 
         for stage in self.stages:
             for var in self.config[stage]["variables"]:
-                name = get_name_from_dict(var)
+                # check if variable should be initialized from another stage
+                reuse_from = find_reuse(var)
+                if reuse_from and (reuse_from != "loader"):
+                    if isinstance(reuse_from, list):
+                        vars = []
+                        for rf in reuse_from:
+                            vars += [list(v.keys())[0] for v in self.config[rf]["variables"]]
+                    else:
+                        vars = [list(v.keys())[0] for v in self.config[reuse_from]["variables"]]
+                    if list(var.keys())[0] in vars:
+                        continue
 
+                name = get_name_from_dict(var)
                 # skip already created variables to preserve from_file information
                 if name not in self.variables:
-                    from_file = True
+                    self._initialize_variable(stage, name, var)
 
-                    if isinstance(var, dict):
-
-                        # if its computed its always not from file,
-                        # this supersedes dag which may reuse the computed variable
-                        if (
-                            "compute" in var[name]
-                            or "branch" in var[name]
-                            or isinstance(var[name], str)
-                        ):
-                            from_file = False
-                        elif "dag" in var[name]:
-                            from_file = check_dag_args_for_name(var[name]["dag"], name)
-
-                    self.variables[name] = Variable(
-                        name,
-                        get_filename=(
-                            source_filename(var[name]["source"])
-                            if isinstance(var, dict) and "source" in var[name]
-                            else self.file_lookup
-                        ),
-                        from_file=from_file,
-                    )
-
-                if isinstance(var, dict) and "chunks" in var[name]:
-                    self.variables[name].chunks = var[name]["chunks"]
-                    del var[name]["chunks"]
-
-            # order dictionary so computed operations occur last (e.g. resample monthly happens first).
+        # order dictionary so computed operations occur last (e.g. resample monthly happens first).
+        for stage in self.stages:
             for var in self.config[stage]["variables"]:
                 self.config[stage]["variables"].sort(
                     key=lambda x: self.variables[get_name_from_dict(x)].from_file, reverse=True
@@ -173,11 +268,7 @@ class Pipeline:
         """
         for var in self.variables.values():
             if var.from_file:
-                var.open(
-                    self.input_dir,
-                    engine=self.config["setup"]["file_format"],
-                    assume_single_var=self.config["setup"]["canesm_version"] != "5.2",
-                )
+                var.open()
                 var.add_tag("native")
 
     @staticmethod
@@ -202,7 +293,11 @@ class Pipeline:
         """
 
         name, variable = self.parse_name_and_variable(var)
-        tag = variable["reuse"] if "reuse" in variable else None
+        tag = (
+            variable["reuse"]
+            if "reuse" in variable
+            else ("native" if self.variables[name].from_file else None)
+        )
         precomputed = False
 
         # specialized stages for variables
@@ -226,22 +321,26 @@ class Pipeline:
 
         # general computation stages
         # if we added a computation (ie resample) we need to start the compute stage from there
-        if isinstance(var, dict):
-            if precomputed:
-                current = f"{stage}:precompute"
-                self.variables[name].add_tag(current)
-            else:
-                current = tag
-            self._add_stage_to_computation(var, stage, tag=current)
+        if precomputed:
+            current = f"{stage}:precompute"
+            self.variables[name].add_tag(current)
         else:
-            self.variables[name].add_tag(stage)
+            current = tag
+        self._add_stage_to_computation(var, stage, tag=current)
 
     def create_mask(self, formula: str, tag: list[str] | str | None = None, mask_tag: str = "mask"):
         vars, ops = parse_formula(formula)
+        # update mask tag to include operations
+        uid = gen_formula_code(formula.replace(" ", ""))
+        mask_tag += uid
+
         var = self.variables[vars[0]]
-        var.from_formula(formula, self.variables, reuse_from_tag=tag)
-        var.add_tag(mask_tag)
-        return var
+        if mask_tag in var.tags:
+            return var, mask_tag
+        else:
+            var.from_formula(formula, self.variables, reuse_from_tag=tag)
+            var.add_tag(mask_tag)
+            return var, mask_tag
 
     def _add_stage_to_computation(
         self, var: dict[str, dict], stage: str, tag: str | list[str] | None = None
@@ -260,6 +359,7 @@ class Pipeline:
 
         name, operations = self.parse_name_and_variable(var)
         variable = self.variables[name]
+        metadata = {}
 
         # branch if needed before applying other operations
         if "branch" in operations:
@@ -268,8 +368,14 @@ class Pipeline:
             )
             tag = "latest"
 
-        for key in operations:
+        if "extract_from" in operations:
+            variable.branch_from_variable(
+                self.variables[operations.pop("extract_from")], reuse_from_tag=tag
+            )
+            variable.get(name, reuse_from_tag="latest")
+            tag = "latest"
 
+        for key in operations:
             if key == "compute":
                 variable.from_formula(operations[key], self.variables, reuse_from_tag=tag)
                 variable.rename(name, reuse_from_tag="latest")
@@ -277,9 +383,24 @@ class Pipeline:
             elif key == "dag":
                 variable.dag(
                     operations[key],
-                    reuse_from_tag=[tag, "latest"],
+                    reuse_from_tag=flatten_list([tag, "latest"]),
                     variables=self.variables,
                 )
+
+            elif key == "chunks":  # rechunk the variable if specified
+                tag_ = variable.get_tag(tag)
+                try:  # computed variables may not have tags yet
+                    current_chunks = variable.chunks(tag_)
+                except:
+                    current_chunks = None
+                if current_chunks != operations[key]:
+                    variable.add_op(
+                        function=f"xr.self.chunk",
+                        kwargs={"chunks": operations[key]},
+                        reuse_from_tag=tag,
+                        short_name="chunk",
+                    )
+                    tag = "latest"
 
             elif key in variable.allowed_operations:
                 # TODO: think about *args, **kwargs as inputs to avoid this if/else and make this more generic
@@ -287,36 +408,56 @@ class Pipeline:
                     vars, ops = parse_formula(operations[key])
                     if len(ops) > 0:
                         mask_tag = f"mask_{stage}"
-                        mask = self.create_mask(operations[key], tag=tag, mask_tag=mask_tag)
+                        mask, mask_tag = self.create_mask(
+                            operations[key], tag=tag, mask_tag=mask_tag
+                        )
                         variable.mask(mask, reuse_from_tag=mask_tag)
                     else:
                         mask = self.variables[operations[key]]
                         variable.mask(mask, reuse_from_tag=tag)
-                elif key == "area_mean":
-                    if operations[key]:
-                        variable.area_mean(reuse_from_tag=tag)
                 else:
                     if key in ["rename", "destination", "resample", "cycle"]:
                         arg = operations[key]
                     else:
                         # evaluate factor for computation
-                        try:
-                            arg = float(operations[key])
-                        except ValueError as e:
-                            arg = eval(operations[key])
+                        arg = operations[key]
+                        if isinstance(arg, str):
+                            try:
+                                arg = float(arg)
+                            except ValueError as e:
+                                arg = eval(arg)
 
-                    if isinstance(arg, dict):
-                        getattr(variable, key)(**arg, reuse_from_tag=tag)
+                    # destination should set the output at the current stage
+                    if key == "destination":
+                        tmp_tag = "latest"
                     else:
-                        getattr(variable, key)(arg, reuse_from_tag=tag)
+                        tmp_tag = tag
+
+                    if key == "area_mean" or key == "cell_area":
+                        if arg:  # check for area_mean: False
+                            if isinstance(arg, dict):
+                                if "weights" in arg.keys():
+                                    w = self.variables[arg["weights"]].get_tag(
+                                        tmp_tag, allow_fallback=True
+                                    )
+                                    arg["weights"] = w
+                                getattr(variable, key)(**arg, reuse_from_tag=tmp_tag)
+                            else:  # avoid passing True when `area_cell: True`
+                                getattr(variable, key)(reuse_from_tag=tmp_tag)
+                    else:
+                        if isinstance(arg, dict):
+                            getattr(variable, key)(**arg, reuse_from_tag=tmp_tag)
+                        else:
+                            getattr(variable, key)(arg, reuse_from_tag=tmp_tag)
 
             else:
                 if key == "metadata":  # update metadata
                     # TODO: should we be using `assign_attrs` or merging dictionaries from previous stages?
-                    variable.metadata = get_md_from_dict(operations[key])
+                    metadata = get_md_from_dict(operations[key])
+                    continue  # don't update pointer to latest since we haven't added operation
                 # keys that are option and not operations
-                elif key in ["reuse", "encoding", "source"]:
-                    continue
+                elif key in ["chunks", "reuse", "encoding", "source", "loader"]:
+                    continue  # don't update pointer to latest since we haven't added operation
                 else:
                     try:
                         # could be isel, mean, etc; any xarray Dataset operation
@@ -326,6 +467,10 @@ class Pipeline:
 
             tag = "latest"  # subsequent operations should use values from this stage
 
+        # fill metadata defaults if not already filled
+        metadata = get_md_from_dict(metadata)
+        # update metadata dictionary before tagging
+        variable.metadata.update(f"{stage}", metadata)
         self.variables[name].add_tag(f"{stage}")
 
     def _write_and_tag(self, var: str | dict, stage: str):
@@ -342,61 +487,106 @@ class Pipeline:
             if a str used for the name of the file. If `None` default name is used. If `False` no file is written.
         """
 
+        # check if writing is turned off for this stage
+        if stage not in self.directories:
+            return
+
         name, operations = self.parse_name_and_variable(var)
-        if isinstance(operations, dict):
-            # turn write off if destination is None
-            write = (
-                False
-                if "destination" in operations
-                and (
-                    operations["destination"] == "None"
-                    or operations["destination"] is False
-                    or operations["destination"] is None
-                )
-                else True
-            )
-            destination = operations.pop("destination", None)
-        else:
-            # by default write file with default filename
-            write = True
-            destination = None
+        reuse_tag = stage  # make sure we use the latest stage by default
+        kwargs = {}
 
-        kwargs = {"destination": destination}
+        # turn write off if destination is None
+        if "destination" in operations and (
+            operations["destination"] == "None"
+            or operations["destination"] is False
+            or operations["destination"] is None
+        ):
+            return
+
+        destination = operations.pop("destination", None)
+
         if "encoding" in operations:
-            kwargs["encoding"] = operations["encoding"]
-        kwargs["metadata"] = self.variables[name].metadata
+            self.variables[name].writer.kwargs["encoding"] = operations["encoding"]
 
-        if write:
-            try:
-                self.variables[name].write(output_dir=self.directories[stage], **kwargs)
-            except KeyError:
-                pass
+        if "reuse" in operations:
+            reuse_tag = flatten_list([reuse_tag, operations["reuse"]])
+
+        _tag = self.variables[name].get_tag(reuse_tag)
+        self.variables[name].writer.kwargs["metadata"] = self.variables[name].metadata(_tag)
+        try:
+            posix_path = self.variables[name].write(
+                output_dir=self.directories[stage],
+                reuse_from_tag=reuse_tag,
+                filename=destination,
+                **kwargs,
+            )
+        except KeyError as e:
+            raise KeyError(f"Variable {name} could not be written due to key error: {e}")
+            # pass
+        else:
+            # TODO: knowing that "to_netcdf" needs to be specified is pretty brittle
+            if self.merged_netcdf and stage in self.config["setup"]["output_filenames"]:
+                self.merged_netcdf[self.config["setup"]["output_filenames"][stage]].append(
+                    MergedOutput(node=self.variables[name].current("to_netcdf"), path=posix_path)
+                )
 
     def _build_dag(self):
 
         for stage in self.stages:
             for var in self.config[stage]["variables"]:
                 name, operations = self.parse_name_and_variable(var)
-                if isinstance(var, dict):
-                    # for "computed" variables don't reapply monthly, zonal, etc
-                    if (
-                        "compute" in operations
-                        or "branch" in operations
-                        or isinstance(operations, str)
-                        or (
-                            "dag" in operations
-                            and not check_dag_args_for_name(operations["dag"], name)
-                        )
-                    ):
-                        self._add_stage_to_computation(var, stage, tag=stage)
-                        self._write_and_tag(var, stage)
-                        continue
+
+                # prefer variables from this stage, otherwise use the previous
+                tag = [
+                    x for x in flatten_list([stage, operations.get("reuse", None)]) if x is not None
+                ]
+                self.variables[name].set_tracked_variables_to_tag(tag)
+
+                # for "computed" variables don't reapply monthly, zonal, etc
+                if (
+                    "compute" in operations
+                    or "branch" in operations
+                    or "extract_from" in operations
+                    or isinstance(operations, str)
+                    or (
+                        "dag" in operations and not check_dag_args_for_name(operations["dag"], name)
+                    )
+                ):
+
+                    self._add_stage_to_computation(var, stage, tag=tag)
+                    self._write_and_tag(var, stage)
+                    continue
 
                 self._add_stage_to_variable(var, stage)
                 self._write_and_tag(var, stage)
 
     def _merge_stages(self):
         return merge([v.render() for v in self.variables.values()], keep_intermediate=True)
+
+    def _merge_netcdf_output(self):
+
+        ops = []
+        output = []
+        for output_filename, inputs in self.merged_netcdf.items():
+            input_files = [o.path for o in inputs]
+            input_nodes = [o.node for o in inputs]
+            output_file = self.output_dir / output_filename
+            node_name = f"merge_netcdf_{output_file}"
+            output.append(node_name)
+            ops.append(
+                DAGProcess(
+                    name=node_name,
+                    function="merge_netcdf",
+                    args=[input_files, output_file, True, input_nodes],
+                    kwargs={
+                        "open_kwargs": {"engine": NC_ENGINE},
+                        "write_kwargs": {"engine": NC_ENGINE},
+                    },
+                )
+            )
+        if ops:
+            return DAG(dag=ops, output=output)
+        return []
 
     def render(self) -> DAG:
         """render a DAG suitable for running
@@ -411,7 +601,11 @@ class Pipeline:
         self._initialize_variables()
         self._open_files()
         self._build_dag()
-        return self._merge_stages()
+        dag = self._merge_stages()
+        merge_dag = self._merge_netcdf_output()
+        if merge_dag:
+            dag = merge([dag, merge_dag])
+        return dag
 
 
 def canesm_pipeline(

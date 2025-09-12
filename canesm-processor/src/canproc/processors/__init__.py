@@ -8,4 +8,10 @@ from canproc.processors.base import (
     open_mfdataset,
     to_netcdf,
     rename,
+    merge_netcdf,
+    cell_area,
+)
+from canproc.processors.physics import (
+    interpolate_to_pressure,
+    interpolate_pressure_to_altitude_hypsometric,
 )

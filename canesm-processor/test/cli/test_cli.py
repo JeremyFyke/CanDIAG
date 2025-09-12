@@ -7,7 +7,7 @@ import pytest
 @pytest.fixture()
 def pipeline_file():
     file = (
-        Path(__file__).parent.parent
+        Path(__file__).parent.parent.parent
         / "src"
         / "canproc"
         / "templates"
@@ -20,7 +20,7 @@ def pipeline_file():
 def test_run():
     runner = CliRunner()
     result = runner.invoke(
-        run, [(Path(__file__).resolve().parent / "data" / "test.json").as_posix()]
+        run, [(Path(__file__).resolve().parent.parent / "data" / "test.json").as_posix()]
     )
     assert result.exit_code == 0
     assert float(result.output.strip()) == pytest.approx(2.833333333, abs=1e-6)

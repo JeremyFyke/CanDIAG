@@ -15,3 +15,4 @@ so is not as general as the :code:`DAG` format and aims to be a compromise betwe
    stages
    example
    custom
+   running

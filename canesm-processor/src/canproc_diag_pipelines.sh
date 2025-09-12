@@ -1,5 +1,6 @@
 #!/bin/bash
-source activate py3_canesm-processor_v1
+source activate /space/hall5/sitestore/eccc/crd/ccrn/users/rlr001/miniconda3/envs/canproc-312
+#source activate py3_canesm-processor_v2
 
 export CANPROC_DIR=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor
 export PATH=${CANPROC_DIR}/src:${CANPROC_DIR}/src/canproc:${PATH}
@@ -13,9 +14,9 @@ is_defined $uxxx              || { >&2 echo "uxxx (model file prefix) must be de
 is_on_path access             || { >&2 echo "access must be on your PATH!"; exit 1; }
 
 if [[ "$full_cmorization" == "off" ]]; then
-  pipeline_config=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor/config/cmip/dev_cmip6.yaml
+  pipeline_config=${CANPROC_DIR}/config/cmip/dev_cmip6.yaml
 else
-  pipeline_config=${CANESM_SRC_ROOT}/CanDIAG/canesm-processor/config/cmip/core_cmip6.yaml
+  pipeline_config=${CANPROC_DIR}/config/cmip/core_cmip6.yaml
 fi
 rm -rf canproc_inp_dir
 mkdir -p canproc_inp_dir

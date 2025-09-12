@@ -18,3 +18,7 @@ monthly:
     - COMB: 
         compute: "2.5 * FSO + FSR * ( OLR / (FSO + BALT) )"
         destination: None
+    - MASK_NEG:
+       compute: "FSO < -3"
+    - MASK_POS:
+       compute: "FSO < 3"

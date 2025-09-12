@@ -4,4 +4,4 @@ from canproc.dag.utils import register_module
 import importlib.metadata
 
 
-__version__ = 2025.04
+__version__ = importlib.metadata.version("canesm-process")
