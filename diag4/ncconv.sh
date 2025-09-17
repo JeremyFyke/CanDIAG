@@ -194,6 +194,9 @@
     bail $bail_msg
   fi
 
+  # use this variable to see if netcdf files have been created for these dates
+  pycmor_chunk=$(printf "%04d%02d-%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+
   # final check using array 'before' to make sure every netcdf file was generated 
   if [[ -z "$first" ]]; then
     for ctabdir in $ctabdirlist; do
@@ -201,16 +204,17 @@
       vardirlist=$(find $ctabdir -maxdepth 1 -mindepth 1 -type d)
       for vardir in $vardirlist; do
         var=$(basename "$vardir")
-        # Finds files which end in DDDD-DDDD.nc or DDDDDD-DDDDDD.nc, where D is a digit
-        # This is done to only grab yearly files generated and avoid variables that are 
-        #  not expected to generate yearly files
-        after=$(find $vardir -mindepth 3 -type f  -regextype posix-extended -regex '.*([0-9]{4}-[0-9]{4}|[0-9]{6}-[0-9]{6})\.nc$' -printf '.' | wc -c)
+        # only checks locations which have yearly files
+        if (( before["$ctab $var"] == 0 )); then
+          continue 
+        fi
+        # finds files which end in $pycmor_chunk.nc, where $pycmor_chunk are the dates of the year's data
+        # being created by pycmor
+        after=$(find $vardir -mindepth 3 -type f -name "*$pycmor_chunk.nc" -printf '.' | wc -c)
         # when after = 0 that means the variable is not a yearly variable, so it is skipped
         if (( after == 0 )); then
-          continue        
-        elif (( after != before["$ctab $var"] + 1 )); then
           bail_msg="Pycmor did not create a file for $ctab $var"
-          bail $bail_msg
+          bail $bail_msg                  
         fi
       done
     done
