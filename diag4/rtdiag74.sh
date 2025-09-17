@@ -7301,5 +7301,5 @@ C*RELABL  +TIME      1001                                       100101    1" | c
     #canam_rtd_dest_dir=${canam_rtd_dest_dir} # default location for rtd files
     [ -z "$canam_rtd_staging_dir" ] && "RTDIAG canam_rtd_dest_dir not defined"
     rm -f        $canam_rtd_staging_dir/$rtdfile
-    chmod o=r newtrd
+    chmod o=r newrtd
     cp -p newrtd $canam_rtd_staging_dir/$rtdfile
