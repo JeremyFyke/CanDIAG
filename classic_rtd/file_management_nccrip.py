@@ -4,6 +4,7 @@ from pathlib import Path
 import xarray as xr
 import subprocess
 import os
+import shutil
 
 from common import FIX_VARIABLES, create_time_labels, log_message
 
@@ -41,7 +42,7 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type):
         if exists(f'{folder_name}/{var}'):
             _run_nccrip(stdout_file, folder_name, var)
             # fix name and put it under gs folder
-            os.rename(
+            shutil.move(
                 src=f'x_{var.lower()}.nc',
                 dst=f'{folder_name}/x_{var.lower()}.nc'
             )
