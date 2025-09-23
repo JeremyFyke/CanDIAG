@@ -5,9 +5,57 @@
 #       tools within CCCma_tools (i.e. make_file_name_list/data_file_list)
 
 #~~~~~~~~~~~~~~~
+# tiled files
+#~~~~~~~~~~~~~~~
+if (( with_del_tiled_hist == 1 )); then
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteTILEDHIST_suffix_list; then 
+        :
+    elif is_defined $mdeleteTILEDHIST_suffix_list_common || is_defined $mdeleteTILEDHIST_suffix_list_agcm || is_defined $mdeleteTILEDHIST_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteTILEDHIST_suffix_list="${mdeleteTILEDHIST_suffix_list_common} ${mdeleteTILEDHIST_suffix_list_agcm} ${mdeleteTILEDHIST_suffix_list_ocean}"
+    else
+        bail "mdeleteTILEDHIST_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
+
+    lsuffix_list=$(echo "$mdeleteTILEDHIST_suffix_list" | tr '[:upper:]' '[:lower:]')
+
+    export suffix_list=${lsuffix_list}
+    export prefix_list=${uxxx}
+    export runid
+    make_file_list_args="--nomulti_list"
+    if [[ $mdeleteTILEDHIST_leave_last_mon == "on" ]]; then
+        # add a month offset so the last files are left
+        make_file_list_args="${make_file_list_args} --mon_offset=-1"
+    fi
+    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
+    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    tmp_file_list=tmp_tiled_hist_file_list
+
+    # -- create list and add filenames to a variable
+    make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
+            bail "Failed to make $tmp_file_list"
+    filelist=$(get_file_entries $tmp_file_list)
+
+    # delete files
+    delete_database_files $filelist
+
+fi
+
+#~~~~~~~~~~~~~~~
 # history files
 #~~~~~~~~~~~~~~~
-if (( with_delhistFE == 1 )); then
+if (( with_delhist == 1 )); then
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteHIST_suffix_list; then 
+        :
+    elif is_defined $mdeleteHIST_suffix_list_common || is_defined $mdeleteHIST_suffix_list_agcm || is_defined $mdeleteHIST_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteHIST_suffix_list="${mdeleteHIST_suffix_list_common} ${mdeleteHIST_suffix_list_agcm} ${mdeleteHIST_suffix_list_ocean}"
+    else
+        bail "mdeleteHIST_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
+
     # build list of files to delete
 
     # -- determine inputs to make_file_name_list
@@ -35,7 +83,17 @@ fi
 #~~~~~~~~~~~~~~~
 # restart files
 #~~~~~~~~~~~~~~~
-if (( with_delrsFE == 1 )); then
+if (( with_delrs == 1 )); then
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteRS_suffix_list; then 
+        :
+    elif is_defined $mdeleteRS_suffix_list_common || is_defined $mdeleteRS_suffix_list_agcm || is_defined $mdeleteRS_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean}"
+    else
+        bail "mdeleteRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
+
     # build list of files to delete
     export suffix_list=${mdeleteRS_suffix_list}
     export prefix_list=${uxxx}
@@ -62,6 +120,16 @@ fi
 # diagnostic files
 #~~~~~~~~~~~~~~~~~~
 if (( with_deldiag == 1 )); then
+    # We need to check for existence of lists and concat if necessary
+    if is_defined $mdeleteDIAG_suffix_list; then 
+        :
+    elif is_defined $mdeleteDIAG_suffix_list_common || is_defined $mdeleteDIAG_suffix_list_agcm || is_defined $mdeleteDIAG_suffix_list_ocean; then
+        #concatenate lists from agcm, common, and ocean
+        export mdeleteDIAG_suffix_list="${mdeleteDIAG_suffix_list_common} ${mdeleteDIAG_suffix_list_agcm} ${mdeleteDIAG_suffix_list_ocean}"
+    else
+        bail "mdeleteDIAG_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+    fi 
+
     # build list of files to delete
     export suffix_list=${mdeleteDIAG_suffix_list}
     export prefix_list=${mdeleteDIAG_prefix_list}

@@ -412,11 +412,3 @@ for m in `seq $mon 1 $mon_last12` ; do
   save site${y}${m} ${uxxx}_${runid}_${y}_m${m}_site
 done
 fi # ! -s SIT
-
-# delete GCM,INV,etc. files
-delete GCM
-delete INV
-delete 3HR na
-delete CTM na
-delete TND na
-delete SIT na
