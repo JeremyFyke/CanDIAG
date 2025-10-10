@@ -70,10 +70,12 @@
 #  CLDO : total overlapped cloud amount with optical depth cutoff (for gcm16+)
 #  CLWT : integrated cloud water path
 #  CICT : integrated cloud ice path
-#  TBND : frequency of times temperature passed to radiation out of bounds
 #  ECAE : aerosol extinction at 550 nm - all species
 #  ECDU : aerosol extinction at 550 nm - mineral dust only
 #  ECSS : aerosol extinction at 550 nm - sea salt only
+#  TBND : frequency of times temperature passed to radiation out of bounds
+#  TAUB : frequency of times gas optical thickness is below minimum threshold
+#  EA55 : aerosol extinction at 550 nm
 #  EV55 : stratospheric aerosol extinction at 550 nm
 #  EV11 : stratospheric aerosol extinction at 11 microns
 #   RKM : eddy viscosity coefficient for momentum
@@ -293,7 +295,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (may not exist in older runs)
-    gsvars="TBND RKM RKH RKQ"
+    gsvars="TBND TAUB EA55 RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -448,6 +450,10 @@
 
     if [ -s TBND ] ; then
       statsav TBND RKM RKH RKQ new_gp new_xp $stat2nd
+    fi
+
+    if [ -s TAUB ] ; then
+      statsav TAUB EA55 new_gp new_xp $stat2nd
     fi
 
     if [ -s ECAE ] ; then

@@ -44,7 +44,7 @@ export stop_time=$( echo $stop_time | awk '{$1=$1;print}' )
 # get cimp6 directory structure down to variant number
 ncout="$RUNPATH/nc_output"
 cd $ncout
-dircmip6=${ncout}/$(find CMIP6 -maxdepth 5 -mindepth 5 -type d)
+dircmip6=${ncout}/$(find ${ncconv_conv_project} -maxdepth 5 -mindepth 5 -type d)
 
 # get cmor table list in the directory
 cd $dircmip6
