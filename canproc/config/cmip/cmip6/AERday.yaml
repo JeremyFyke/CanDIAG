@@ -17,10 +17,8 @@ daily:
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       destination: null
-      scale: 1/9.81
   #- zg10:
   #    branch: GZ
-  #    #scale: 1/9.81
   #    rename: zg10
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
@@ -29,7 +27,6 @@ daily:
   #      units: "m"
   #- zg100:
   #    branch: GZ
-  #    #scale: 1/9.81
   #    rename: zg100
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
@@ -38,7 +35,6 @@ daily:
   #      units: "m"
   #- zg1000:
   #    branch: GZ
-  #    #scale: 1/9.81
   #    rename: zg1000
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
@@ -47,7 +43,6 @@ daily:
   #      units: "m"
   #- zg500:
   #    branch: GZ
-  #    #scale: 1/9.81
   #    rename: zg500
   #    chunks: ${chunks.chunk_3d_t4}
   #    # Extract from 3D array on pressure levels
