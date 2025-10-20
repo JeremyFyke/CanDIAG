@@ -37,4 +37,5 @@ python ${CANPROC_DIR}/canproc-pipeline.py \
     -t 1
 
 canproc_diag_out=canproc_diag${job_start_year}${job_start_month}_${job_stop_year}${job_stop_month}
-save $diag_output_dir/diags ${canproc_diag_out}
+mv $diag_output_dir/diags ${RUNPATH}/${canproc_diag_out}
+save-all-patt ${RUNPATH}/${canproc_diag_out} '*.nc*
