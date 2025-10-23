@@ -78,7 +78,6 @@ daily:
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg
-      scale: 1/9.81
       metadata:
         long_name: "Geopotential Height"
         units: "m"

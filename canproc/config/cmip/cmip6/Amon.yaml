@@ -201,7 +201,6 @@ monthly:
         cell_methods: "time: mean"
   - ST:
       rename: tas
-      shift: 273.15
       metadata:
         long_name: "Near-Surface Air Temperature"
         units: "K"
@@ -211,7 +210,6 @@ monthly:
         resolution: MS
         method: max
       rename: tasmax
-      shift: 273.15
       metadata:
         long_name: "Daily Maximum Near-Surface Air Temperature"
         units: "K"
@@ -221,7 +219,6 @@ monthly:
         resolution: MS
         method: min
       rename: tasmin
-      shift: 273.15
       metadata:
         long_name: "Daily Minimum Near-Surface Air Temperature"
         units: "K"
@@ -242,7 +239,6 @@ monthly:
         cell_methods: "time: mean"
   - GTA:
       rename: ts
-      shift: 273.15
       metadata:
         long_name: "Surface Temperature"
         units: "K"
@@ -283,7 +279,6 @@ monthly:
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg
-      #scale: 1/9.81  # done in daily
       metadata:
         long_name: "Geopotential Height"
         units: "m"

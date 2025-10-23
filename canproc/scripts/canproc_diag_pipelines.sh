@@ -36,5 +36,15 @@ python ${CANPROC_DIR}/canproc-pipeline.py \
     -w 10 \
     -t 1
 
-canproc_diag_out=canproc_diag${job_start_year}${job_start_month}_${job_stop_year}${job_stop_month}
-save $diag_output_dir/diags ${canproc_diag_out}
+fileList=$(ls canproc_out_all/diags/*/*)
+start_month=$(printf "%02d" ${job_start_month})
+end_month=$(printf "%02d" ${job_stop_month})
+canproc_runpath_base=canproc_diag${job_start_year}${start_month}_${job_stop_year}${end_month}
+for file in $fileList ; do
+    filename=$(basename "$file" ".nc")
+    directory=$(dirname "$file")
+    subfolder=$(basename "$directory")
+    lng_name=${filename}_${job_start_year}${start_month}_${job_stop_year}${end_month}.nc
+    mkdir -p ${RUNPATH}/${canproc_runpath_base}/$subfolder
+    save $diag_output_dir/diags/$subfolder/${filename}.nc ${canproc_runpath_base}/$subfolder/${lng_name}
+done

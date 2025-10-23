@@ -32,14 +32,12 @@ hourly:
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg
-      scale: 1/9.81
       metadata:
         long_name: "Geopotential Height"
         units: "m"
         cell_methods: "time: point"
   #- zg500:
   #    branch: GZ
-  #    #scale: 1/9.81
   #    # Extract from 3D array
   #    rename: zg500
   #    chunks: ${chunks.chunk_3d_t4}

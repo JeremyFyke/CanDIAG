@@ -23,6 +23,7 @@ setup:
     6hr: "{variable}_6hr.nc"
     day: "{variable}_day.nc"
     mon: "{variable}_mon.nc"
+    zmon: "{variable}_zmon.nc"
 
 # Custom Pipelines
 pipelines:
