@@ -4,6 +4,7 @@ setup:
     - monthly_max
 
 monthly_max:
+  reuse: fare
   variables:
     - PCP:
         destination: null

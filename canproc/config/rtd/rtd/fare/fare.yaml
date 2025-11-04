@@ -1,0 +1,3 @@
+pipelines:
+  - init_fare.yaml
+  - mon_fare.yaml
