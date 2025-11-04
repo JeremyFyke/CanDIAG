@@ -1,0 +1,32 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - ta700:
+      branch: TT
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      dag:  # Extract from 3D array
+          - name: tt_sel
+            function: xr.self.sel
+            args: [TT]
+            kwargs: {"level": 700}
+  - WW:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: wap500
+      metadata:
+        long_name: "Pressure Tendency"
+        units: "Pa s-1"
+        cell_methods: "time: mean"
+      dag:  # Extract from 3D array
+          - name: ww_sel
+            function: xr.self.sel
+            args: [WW]
+            kwargs: {"level": 500}

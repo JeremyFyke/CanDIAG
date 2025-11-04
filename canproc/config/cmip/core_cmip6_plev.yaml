@@ -1,0 +1,23 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    hourly: "diags/hourly_plev"
+    daily: "diags/daily"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+  
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
+
+# Custom Pipelines
+pipelines:
+  - generated_info.yaml
+  - encoding.yaml
+
+  - cmip6/plev/6hrPlevPt.yaml
+  - cmip6/plev/AERday.yaml
+  - cmip6/plev/CFday.yaml
+  - cmip6/plev/Eday.yaml

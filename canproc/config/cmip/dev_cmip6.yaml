@@ -38,4 +38,3 @@ pipelines:
   - cmip6/Eday.yaml
   - cmip6/day.yaml
   - cmip6/6hrLev.yaml
-  - cmip6/6hrPlevPt.yaml

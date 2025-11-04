@@ -36,6 +36,25 @@ python ${CANPROC_DIR}/canproc-pipeline.py \
     -w 10 \
     -t 1
 
+pipeline_pres_config=${CANPROC_DIR}/config/cmip/core_cmip6_plev.yaml
+rm -rf canproc_inp_pres_dir
+mkdir -p canproc_inp_pres_dir
+diag_input_dir=$PWD/canproc_inp_pres_dir
+diag_output_dir=$PWD/canproc_out_all
+
+for mm in $(seq $job_start_month $job_stop_month) ; do
+  mo=$(printf "%02d" ${mm})
+  saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc
+  access canproc_inp_pres_dir/agcm_output_${mo} $saved_nc_output_directory
+done
+python ${CANPROC_DIR}/canproc-pipeline.py \
+    -c $pipeline_pres_config \
+    -i $diag_input_dir \
+    -o $diag_output_dir \
+    -s distributed \
+    -w 10 \
+    -t 1
+
 canproc_diag_out=canproc_diag${job_start_year}${job_start_month}_${job_stop_year}${job_stop_month}
 mv $diag_output_dir/diags ${RUNPATH}/${canproc_diag_out}
-save-all-patt ${RUNPATH}/${canproc_diag_out} '*.nc*
+save-all-patt ${RUNPATH}/${canproc_diag_out} '*.nc*'
