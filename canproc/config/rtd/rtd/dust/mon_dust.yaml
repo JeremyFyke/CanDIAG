@@ -1,6 +1,5 @@
 setup:
   stages:
-    - level_select
     - monthly
 
 monthly:

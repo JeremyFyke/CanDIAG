@@ -4,32 +4,25 @@ setup:
     - monthly
 
 monthly:
-  reuse: level_select
+  area_mean: True
   variables:
-    - tland_frac:
-        destination: null
-    - ocean_frac:
-        destination: null
-
     - CLDT:
+        area_mean: False
         destination: null
     - cldt_g_mon:
         branch: CLDT
-        area_mean: True
         metadata:
           long_name: "Monthly global total cloudiness CLDT"
           units: "fraction"
     - cldt_o_mon:
         branch: CLDT
         mask: ocean_frac <= 0
-        area_mean: True
         metadata:
           long_name: "Monthly ocean total cloudiness CLDT"
           units: "fraction"
     - cldt_l_mon:
         branch: CLDT
         mask: tland_frac <= 0
-        area_mean: True
         metadata:
           long_name: "Monthly land total cloudiness CLDT"
           units: "fraction"
