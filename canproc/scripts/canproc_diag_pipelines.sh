@@ -47,14 +47,30 @@ for mm in $(seq $job_start_month $job_stop_month) ; do
   saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc
   access canproc_inp_pres_dir/agcm_output_${mo} $saved_nc_output_directory
 done
-python ${CANPROC_DIR}/canproc-pipeline.py \
+if find "$diag_input_dir" -maxdepth 0 -empty | read; then
+  echo "Pressure-level model output files not present."
+else
+  python ${CANPROC_DIR}/canproc-pipeline.py \
     -c $pipeline_pres_config \
     -i $diag_input_dir \
     -o $diag_output_dir \
     -s distributed \
     -w 10 \
     -t 1
+fi
 
-canproc_diag_out=canproc_diag${job_start_year}${job_start_month}_${job_stop_year}${job_stop_month}
-mv $diag_output_dir/diags ${RUNPATH}/${canproc_diag_out}
-save-all-patt ${RUNPATH}/${canproc_diag_out} '*.nc*'
+start_month=$(printf "%02d" ${job_start_month})
+end_month=$(printf "%02d" ${job_stop_month})
+fileList=$(ls canproc_out_all/diags/*/*)
+canproc_runpath_base=canproc_diag${job_start_year}${start_month}_${job_stop_year}${end_month}
+for file in $fileList ; do
+    filename=$(basename "$file" ".nc")
+    directory=$(dirname "$file")
+    subfolder=$(basename "$directory")
+    lng_name=${filename}_${job_start_year}${start_month}_${job_stop_year}${end_month}.nc
+    mkdir -p ${RUNPATH}/${canproc_runpath_base}/$subfolder
+    save $diag_output_dir/diags/$subfolder/${filename}.nc ${canproc_runpath_base}/$subfolder/${lng_name}
+done
+#canproc_diag_out=canproc_diag${job_start_year}${start_month}_${job_stop_year}${end_month}
+#mv $diag_output_dir/diags ${RUNPATH}/${canproc_diag_out}
+#save-all-patt ${RUNPATH}/${canproc_diag_out} '*.nc*'
