@@ -51,6 +51,7 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+  pycmor_opts="${pycmor_opts} --diagnostics "${ncconv_diagnostics_pipeline}" 
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
@@ -62,10 +63,10 @@
 
   # nc_output folder has not been created yet this is the first loop
   #  and the check can be skipped
-  if [ -d "$ncout" ]; then
+  if [ -d "$ncout/${ncconv_conv_project}" ]; then
 
     declare -A before
-    ctabdirlist=$(find ${ncout}/CMIP6 -maxdepth 6 -mindepth 6 -type d)
+    ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
 
     # Count files (non-recursive) before the rsync
     for ctabdir in $ctabdirlist; do
