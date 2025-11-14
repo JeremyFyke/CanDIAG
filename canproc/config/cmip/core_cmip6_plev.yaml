@@ -2,8 +2,8 @@ setup:
   # define where the output files for each stage will be written too.
   # This is relative to the "output_directory" parameter
   output_directories:
-    hourly: "diags/hourly_plev"
-    daily: "diags/daily_plev"
+    hourly: "diags/hourly"
+    daily: "diags/daily"
 
   canesm_version: "6.0"
   file_format: "netcdf4"
@@ -12,8 +12,10 @@ setup:
   chunks:
     chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
   cmor_filename:
-    6hrPlev: "{variable}_6hrPlev.nc"
-    dayPlev: "{variable}_dayPlev.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    Eday: "{variable}_Eday.nc"
+    6hrPlevPt: "{variable}_6hrPlevPt.nc"
 
 # Custom Pipelines
 pipelines:

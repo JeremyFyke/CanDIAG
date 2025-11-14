@@ -6,11 +6,10 @@ daily:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.dayPlev}
+      template: ${cmor_filename.Eday}
   variables:
-  - UU:  # plev19
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ua
+  - ua:  # plev19
+      branch: UU  # branch from: AERday
       metadata:
         long_name: "Eastward Wind"
         units: "m s-1"
@@ -29,9 +28,8 @@ daily:
   #      long_name: "Omega (=dp/dt)"
   #      units: "Pa s-1"
   #      cell_methods: "time: mean"
-  - GZ:  # plev19
-      chunks: ${chunks.chunk_3d_t4}
-      rename: zg
+  - zg:  # plev19
+      branch: GZ  # branch from: AERday
       metadata:
         long_name: "Geopotential Height"
         units: "m"

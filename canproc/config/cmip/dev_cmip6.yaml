@@ -16,11 +16,16 @@ setup:
     chunk_zonal_t4: {lat: -1, level: -1, time: 4}
     chunk_zonal_t8: {lat: -1, level: -1, time: 8}
   cmor_filename:
-    3hr: "{variable}_3hr.nc"
-    6hr: "{variable}_6hr.nc"
+    6hrLev: "{variable}_6hrLev.nc"
     day: "{variable}_day.nc"
-    mon: "{variable}_mon.nc"
-    zmon: "{variable}_zmon.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    Eday: "{variable}_Eday.nc"
+    AERmon: "{variable}_AERmon.nc"
+    Amon: "{variable}_Amon.nc"
+    CFmon: "{variable}_CFmon.nc"
+    Emon: "{variable}_Emon.nc"
+    AERmonZ: "{variable}_AERmonZ.nc"
 
 # Custom Pipelines
 pipelines:

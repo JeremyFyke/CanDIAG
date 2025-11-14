@@ -6,7 +6,7 @@ daily:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.dayPlev}
+      template: ${cmor_filename.AERday}
   variables:
   - UU:
       chunks: ${chunks.chunk_3d_t4}

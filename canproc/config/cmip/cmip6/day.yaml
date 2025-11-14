@@ -236,12 +236,6 @@ daily:
         long_name: "Geopotential Height"
         units: "m"
         cell_methods: "time: mean"
-  - WGL:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
-  - WGF:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
   - mrso:
       compute: WGL+WGF
       dag:

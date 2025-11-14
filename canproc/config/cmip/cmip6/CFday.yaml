@@ -6,7 +6,7 @@ daily:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.day}
+      template: ${cmor_filename.CFday}
   variables:
   - CICT:
       rename: clivi

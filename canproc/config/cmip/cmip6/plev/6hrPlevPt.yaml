@@ -6,7 +6,7 @@ hourly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.6hrPlev}
+      template: ${cmor_filename.6hrPlevPt}
   variables:
   - VV:  # plev3
       chunks: ${chunks.chunk_3d_t4}

@@ -7,7 +7,7 @@ monthly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.mon}
+      template: ${cmor_filename.Amon}
   reuse: daily
   variables:
   - CLD:
@@ -44,10 +44,8 @@ monthly:
         long_name: "Mass Fraction of Cloud Liquid Water"
         unit: "kg kg-1"
         cell_methods: "time: mean"
-  - CO2:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: co2
-      scale: 28.970/44.011*1E6
+  - co2:
+      branch: CO2 # branch from: AERmon
       metadata:
         long_name: "Mole Fraction of CO2"
         units: "mol mol-1"
@@ -304,8 +302,6 @@ monthly:
   - FSGC:
       destination: null
   - FLG:
-      destination: null
-  - CLWT:
       destination: null
   - ccb:
       compute: BCD/CDCB
