@@ -51,8 +51,44 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+  pycmor_opts="${pycmor_opts} --diagnostics "${ncconv_diagnostics_pipeline}" 
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
+
+  #######
+  # Check files to make sure new cmor files generated
+  #######
+
+  ncout="$RUNPATH/nc_output"
+
+  # nc_output folder has not been created yet this is the first loop
+  #  and the check can be skipped
+  if [ -d "$ncout/${ncconv_conv_project}" ]; then
+
+    declare -A before
+    ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
+
+    # Count files (non-recursive) before the rsync
+    for ctabdir in $ctabdirlist; do
+      ctab=$(basename "$ctabdir")
+      vardirlist=$(find $ctabdir -maxdepth 1 -mindepth 1 -type d)
+      for vardir in $vardirlist; do
+        var=$(basename "$vardir")
+        # Finds files which end in DDDD-DDDD.nc or DDDDDD-DDDDDD.nc, where D is a digit
+        # This is done to only grab yearly files generated and avoid variables that are 
+        #  not expected to generate yearly files
+        before["$ctab $var"]=$(find $vardir -mindepth 3 -type f \
+        -regextype posix-extended \
+        -regex '.*[0-9]{4}.*-[0-9]{4}.*\.nc$' \
+        -printf '.' | wc -c)
+        # before["$ctab $var"]=$(find $vardir -mindepth 3 -type f  -regextype posix-extended -regex '.*([0-9]{4}-[0-9]{4}|[0-9]{6}-[0-9]{6})\.nc$' -printf '.' | wc -c)
+        echo Before: $ctab $var -> ${before[$ctab $var]} files\n
+      done
+    done
+
+  else
+    first=true
+  fi
 
   # check if we want to run the conversion in parallel groups
   if [[ "$tabs2conv" == *"|"* ]]; then
