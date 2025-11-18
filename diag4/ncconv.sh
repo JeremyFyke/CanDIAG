@@ -15,7 +15,7 @@
 
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
-  output_dir=${RUNPATH}/nc_output
+  output_dir=${nc_output_dir}
   tmp_nc_dir=output/${ncconv_conv_project}
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
@@ -51,6 +51,7 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+  pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_conv_pipeline}"
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
@@ -58,7 +59,7 @@
   # Check files to make sure new cmor files generated
   #######
 
-  ncout="$RUNPATH/nc_output"
+  ncout="${output_dir}"
 
   # nc_output folder has not been created yet this is the first loop
   #  and the check can be skipped
