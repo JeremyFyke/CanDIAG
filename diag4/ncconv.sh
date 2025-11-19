@@ -8,6 +8,7 @@
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
+set -x
   CONV_DIR=$(pwd)
   eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
@@ -16,7 +17,11 @@
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${RUNPATH}/nc_output
-  tmp_nc_dir=output/${ncconv_conv_project}
+  if [ -z "${ncconv_drs_specs}" ]; then
+    tmp_nc_dir=output/${ncconv_conv_project}
+  else 
+    tmp_nc_dir=output/${ncconv_drs_specs}/${ncconv_conv_project}
+  fi
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
@@ -51,7 +56,7 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
-  pycmor_opts="${pycmor_opts} --diagnostics "${ncconv_diagnostics_pipeline}" 
+  pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}" 
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
