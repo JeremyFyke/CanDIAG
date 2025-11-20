@@ -1,0 +1,99 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.day}
+  variables:
+  - ta_plev8:
+      rename: ta
+      dag:  # extract plev8
+          - name: ta_sel8
+            function: xr.self.sel
+            args: [ta]
+            kwargs:
+              level: ${plev.plev8}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+
+  - ua_plev8:
+      rename: ua
+      dag:
+          - name: ua_sel8
+            function: xr.self.sel
+            args: [ua]
+            kwargs:
+              level: ${plev.plev8}
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - va_plev8:
+      rename: va
+      dag:
+          - name: va_sel8
+            function: xr.self.sel
+            args: [va]
+            kwargs:
+              level: ${plev.plev8}
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - zg_plev8:
+      rename: zg
+      dag:
+          - name: zg_sel8
+            function: xr.self.sel
+            args: [zg]
+            kwargs:
+              level: ${plev.plev8}
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+
+  #- hur_plev8:
+  #    rename: hur
+  #    dag:
+  #        - name: rh_sel8
+  #          function: xr.self.sel
+  #          args: [RH]
+  #          kwargs:
+  #            level: ${plev.plev8}
+  #    metadata:
+  #      long_name: "Relative Humidity"
+  #      units: "%"
+  #      cell_methods: "time: mean"
+  #- hus_plev8:
+  #     branch: QQ
+  #     rename: hus
+  #     dag:
+  #        - name: qq_sel8
+  #          function: xr.self.sel
+  #          args: [QQ]
+  #          kwargs:
+  #            level: ${plev.plev8}
+  #     metadata:
+  #       long_name: "Specific Humidity"
+  #       units: "1"
+  #       cell_methods: "time: mean"
+  #- wap_plev8:
+  #   rename: wap
+  #   dag:
+  #       - name: omet_sel8
+  #         function: xr.self.sel
+  #         args: [OMET]
+  #         kwargs:
+  #           level: ${plev.plev8}
+  #   metadata:
+  #     long_name: "Omega (=dp/dt)"
+  #     units: "Pa s-1"
+  #     cell_methods: "time: mean"

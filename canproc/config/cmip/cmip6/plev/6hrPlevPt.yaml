@@ -19,7 +19,8 @@ hourly:
           - name: vv_sel
             function: xr.self.sel
             args: [VV]
-            kwargs: {"level": [850, 500, 250]}
+            kwargs:
+              level: ${plev.plev3}
   - TT:  # plev3
       chunks: ${chunks.chunk_3d_t4}
       rename: ta
@@ -31,7 +32,8 @@ hourly:
           - name: tt_sel
             function: xr.self.sel
             args: [TT]
-            kwargs: {"level": [850, 500, 250]}
+            kwargs:
+              level: ${plev.plev3}
   - UU:  # plev3
       chunks: ${chunks.chunk_3d_t4}
       rename: ua
@@ -43,7 +45,8 @@ hourly:
           - name: uu_sel
             function: xr.self.sel
             args: [UU]
-            kwargs: {"level": [850, 500, 250]}
+            kwargs:
+              level: ${plev.plev3}
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       rename: zg500
@@ -55,4 +58,5 @@ hourly:
           - name: zg_sel
             function: xr.self.sel
             args: [GZ]
-            kwargs: {"level": 500}
+            kwargs:
+              level: ${plev.p500}
