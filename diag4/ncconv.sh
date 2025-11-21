@@ -8,7 +8,6 @@
 #==================================================
 # setup working directory, and setup conversion env
 #==================================================
-set -x
   CONV_DIR=$(pwd)
   eval ${ncconv_env_setup_command}
   export NCCONV_DIR=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
