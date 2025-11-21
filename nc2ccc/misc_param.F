@@ -8,7 +8,7 @@
       implicit none
 
 c.....Root directory for CCCma source code etc
-      character(256) :: ccrnsrc="dummy"
+      character(500) :: ccrnsrc="dummy"
 
 c.....Location of udunits.dat
       ! _UDUNITS_DATA_PATH is replaced via a cpp key def at compile
