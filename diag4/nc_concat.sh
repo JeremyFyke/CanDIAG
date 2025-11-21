@@ -44,10 +44,10 @@ export stop_time=$( echo $stop_time | awk '{$1=$1;print}' )
 # get cimp6 directory structure down to variant number
 ncout="$RUNPATH/nc_output"
 cd $ncout
-dircmip6=${ncout}/$(find CMIP6 -maxdepth 5 -mindepth 5 -type d)
+dir_project=${ncout}/$(find "${ncconv_conv_project}" -maxdepth 5 -mindepth 5 -type d)
 
 # get cmor table list in the directory
-cd $dircmip6
+cd $dir_project
 [[ $ctablist ]] || ctablist=$(ls )
 
 # remove some tables from the concatenation list
@@ -66,7 +66,7 @@ proc_limit=$((2 * ncpus))
 n_procs=0
 ncconv_dir=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
 for ctab in $ctablist; do
-    cd $dircmip6/$ctab
+    cd $dir_project/$ctab
     # get variable list in the directory
     varslist=$(ls )
 
