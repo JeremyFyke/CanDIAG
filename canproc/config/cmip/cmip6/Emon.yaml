@@ -7,7 +7,7 @@ monthly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.mon}
+      template: ${cmor_filename.Emon}
   reuse: daily
   variables:
   - CLND:
@@ -176,12 +176,12 @@ monthly:
       destination: null
   - CFLH:
       destination: null
-  - FSSC:
-      destination: null
+  #- FSSC:
+  #    destination: null
   - FSDC:
       destination: null
-  - FSS:
-      destination: null
+  #- FSS:
+  #    destination: null
   - FSD:
       destination: null
   - WGF:

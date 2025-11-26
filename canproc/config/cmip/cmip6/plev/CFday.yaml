@@ -3,21 +3,22 @@ setup:
   - daily
 
 daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.CFday}
   variables:
-  - TT:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
   - ta700:
-      branch: TT
+      dag:
+          - name: tt_sel700
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              level: ${plev.p700}
       metadata:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: tt_sel
-            function: xr.self.sel
-            args: [TT]
-            kwargs: {"level": 700}
   - WW:
       chunks: ${chunks.chunk_3d_t4}
       rename: wap500
@@ -25,8 +26,9 @@ daily:
         long_name: "Pressure Tendency"
         units: "Pa s-1"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: ww_sel
+      dag:
+          - name: ww_sel500
             function: xr.self.sel
             args: [WW]
-            kwargs: {"level": 500}
+            kwargs:
+              level: ${plev.p500}

@@ -1,0 +1,28 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null      
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  #- RH:
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    scale: 100.0
+  #    destination: null
+  #- OMET:
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    destination: null
+  #- QQ:
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    destination: null

@@ -27,14 +27,6 @@ daily:
         long_name: "Surface Upward Sensible Heat Flux"
         units: "W m-2"
         cell_methods: "time: mean"
-  - RH:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: hur
-      scale: 100.0
-      metadata:
-        long_name: "Relative Humidity"
-        units: "%"
-        cell_methods: "time: mean"
   - SRH:
       rename: hurs
       scale: 100.0
@@ -68,12 +60,6 @@ daily:
   #      long_name: "Snow Area Percentage"
   #      units: "%"
   #      cell_methods: "time: mean"
-  #- QQ:
-  #     rename: hus
-  #     metadata:
-  #       long_name: "Specific Humidity"
-  #       units: "1"
-  #       cell_methods: "time: mean"
   #- ??:
   #    rename: psl
   #    metadata:
@@ -164,13 +150,6 @@ daily:
         long_name: "Daily Maximum Near-Surface Wind Speed"
         units: "m s-1"
         cell_methods: "time: mean"
-  - TT:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ta
-      metadata:
-        long_name: "Air Temperature"
-        units: "K"
-        cell_methods: "time: mean"
   - ST:
       rename: tas
       metadata:
@@ -195,25 +174,11 @@ daily:
         long_name: "Surface Temperature Where Land or Sea Ice"
         units: "K"
         cell_methods: "time: mean"
-  - UU:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ua
-      metadata:
-        long_name: "Eastward Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
   - SU:
       chunks: ${chunks.chunk_3d_t4}
       rename: uas
       metadata:
         long_name: "Eastward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - VV:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: va
-      metadata:
-        long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
   - SV:
@@ -222,26 +187,6 @@ daily:
         long_name: "Northward Near-Surface Wind"
         units: "m s-1"
         cell_methods: "time: mean"
-  - OMET:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: wap
-      metadata:
-        long_name: "Omega (=dp/dt)"
-        units: "Pa s-1"
-        cell_methods: "time: mean"
-  - GZ:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: zg
-      metadata:
-        long_name: "Geopotential Height"
-        units: "m"
-        cell_methods: "time: mean"
-  - WGL:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
-  - WGF:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
   - mrso:
       compute: WGL+WGF
       dag:

@@ -22,7 +22,7 @@ def run_pipeline(config: str, input: str, output: str, scheduler: str, workers: 
     else:
         runner = DaskRunner(scheduler=scheduler)
 
-    runner.run(dag)
+    runner.run(dag, target_size=20)
 
 
 if __name__ == '__main__':

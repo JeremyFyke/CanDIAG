@@ -6,7 +6,7 @@ monthly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.mon}
+      template: ${cmor_filename.AERmon}
   variables:
   - ABST:
       rename: abs550aer

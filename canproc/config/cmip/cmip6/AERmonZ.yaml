@@ -7,7 +7,7 @@ zonal:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.zmon}
+      template: ${cmor_filename.AERmonZ}
   reuse: monthly
   variables:
   - TT:

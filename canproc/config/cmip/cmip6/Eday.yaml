@@ -7,7 +7,7 @@ daily:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.day}
+      template: ${cmor_filename.Eday}
   reuse: level_select
   variables:
   - WGL:
@@ -103,8 +103,6 @@ daily:
         cell_methods: "time: mean"
   - VI16:
       destination: null
-  - FSSC:
-      destination: null
   - FSDC:
       destination: null
   - rsdscsdiff:
@@ -113,8 +111,6 @@ daily:
         long_name: "Surface Diffuse Downwelling Clear Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - FSS:
-      destination: null
   - FSD:
       destination: null
   - rsdsdiff:
