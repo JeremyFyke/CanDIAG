@@ -72,7 +72,7 @@ for ctab in $ctablist; do
 
     # loop over all variables and do the concatenation
     for var in $varslist ; do
-        (${ncconv_dir}/bin/ncat.var $runid $ctab $var $ncout) &
+        (${ncconv_dir}/bin/ncat.var $runid $ctab $var $ncout ${ncconv_conv_project}) &
 
         # increment the process count, waiting if we've reached the limit
         n_procs=$((n_procs + 1))
