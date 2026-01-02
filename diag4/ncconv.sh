@@ -69,7 +69,7 @@
 
   # nc_output folder has not been created yet this is the first loop
   #  and the check can be skipped
-  if [ -d "$ncout" ]; then
+  if [ $job_start_year -eq $run_start_year ]; then
 
     declare -A before
     ctabdirlist=$(find ${ncout}/CMIP6 -maxdepth 6 -mindepth 6 -type d)
@@ -200,7 +200,7 @@
   fi
 
   # use this variable to see if netcdf files have been created for these dates
-  pycmor_pattern=$(printf "*%04d*-%04d*.nc" $job_start_year $job_stop_year)
+  pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
 
   # final check using array 'before' to make sure every netcdf file was generated 
   if [[ -z "$first" ]]; then
