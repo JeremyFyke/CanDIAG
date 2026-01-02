@@ -192,7 +192,7 @@
   fi
 
   # use this variable to see if netcdf files have been created for these dates
-  pycmor_pattern=$(printf "*%04d*-%04d*.nc" $job_start_year $job_stop_year)
+  pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
 
   # final check using array 'before' to make sure every netcdf file was generated 
   if [[ -z "$first" ]]; then
