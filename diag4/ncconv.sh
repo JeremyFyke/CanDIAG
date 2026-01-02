@@ -62,7 +62,7 @@
 
   # nc_output folder has not been created yet this is the first loop
   #  and the check can be skipped
-  if [ -d "$ncout" ]; then
+  if [ $job_start_year -eq $run_start_year ]; then
 
     declare -A before
     ctabdirlist=$(find ${ncout}/CMIP6 -maxdepth 6 -mindepth 6 -type d)
