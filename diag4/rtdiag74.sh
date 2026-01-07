@@ -70,7 +70,7 @@ bail(){
 
     PhysA="on"  # gs file must exist
     release gs$mon1
-    access  gs$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
+    access  gs$mon1 ${uxxx}_${runid}_${yr1}_m${mon1}_gs na nocp=$DIAG_NOCP
     if [ ! -s gs$mon1 ] ; then
       echo "Error: **** ${uxxx}_${runid}_${yr1}_m${mon1}_gs is not found. ****"
       exit 1
@@ -240,7 +240,7 @@ bail(){
 
       #   check if CO2 (scalar CO2 concentrations) exists in gs file
       release gs${mon1}
-      access  gs${mon1} ${uxxx}_${runid}_${yr1}_m${mon1}_gs na
+      access  gs${mon1} ${uxxx}_${runid}_${yr1}_m${mon1}_gs na nocp=$DIAG_NOCP
 
       echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME  CO2" | ccc select gs${mon1} co2_gs || true
       if [ -s co2_gs ] ; then
@@ -525,7 +525,7 @@ NEWNAM     MON1" >> ic.xsave
 #                                      gs file
       if [ -n "$gsvars" ] ; then
         release gs${m}
-        access  gs${m} ${uxxx}_${runid}_${yr}_m${m}_gs
+        access  gs${m} ${uxxx}_${runid}_${yr}_m${m}_gs nocp=$DIAG_NOCP
         if [ $m -eq $mon1 ] ; then
 #                                      add additional time-invariant variables
           gsvars1="$gsvars DPTH DZG FLND FLKR FLKU"
@@ -696,7 +696,7 @@ NEWNAM     MON1" >> ic.xsave
 #                                      ss file
       if [ -n "$ssvars" -o -n "$sstrac" ] ; then
         release ss${m}
-        access  ss${m} ${uxxx}_${runid}_${yr}_m${m}_ss
+        access  ss${m} ${uxxx}_${runid}_${yr}_m${m}_ss nocp=$DIAG_NOCP
         SSVARS=`fmtselname $ssvars $sstrac`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$SSVARS" | ccc select ss${m} $ssvars $sstrac || true
         for x in $ssvars $sstrac ; do
