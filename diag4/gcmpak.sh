@@ -38,8 +38,9 @@ fi
 # get the agcm restart file so we can access necessary variables from
 #	the namelists the model used
 access AGCM_RS_BUNDLE ${uxxx}_${runid}_${year_last}_m${mon_last}_agcmrs
-nlat=$(get_namelist_var nlat AGCM_RS_BUNDLE/agcmrs_modl.dat   | awk '{printf "%5d",$1}')	# pad to 5 chars due to
-lonsl=$(get_namelist_var lonsl AGCM_RS_BUNDLE/agcmrs_modl.dat | awk '{printf "%5d",$1}')	#	using input cards..
+modl_file=$(find AGCM_RS_BUNDLE/ -name *modl.dat) #for compatibility with config-canesm system
+nlat=$(get_namelist_var nlat ${modl_file} | awk '{printf "%5d",$1}')	# pad to 5 chars due to
+lonsl=$(get_namelist_var lonsl ${modl_file} | awk '{printf "%5d",$1}')	#	using input cards..
 echo nlat="$nlat" lonsl="$lonsl"
 
 # access tracers_info and convert to binary
