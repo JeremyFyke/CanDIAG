@@ -9,8 +9,10 @@
 is_defined $job_start_date                  || { >&2 echo "job_start_date must be defined!"; exit 1; }
 is_defined $job_start_year                  || { >&2 echo "job_start_year must be defined!"; exit 1; }
 is_defined $job_start_month                 || { >&2 echo "job_start_month must be defined!"; exit 1; }
+is_defined $job_start_day                   || { >&2 echo "job_start_day must be defined!"; exit 1; }
 is_defined $job_stop_year                   || { >&2 echo "job_stop_year must be defined!"; exit 1; }
 is_defined $job_stop_month                  || { >&2 echo "job_stop_month must be defined!"; exit 1; }
+is_defined $job_stop_day                    || { >&2 echo "job_stop_day must be defined!"; exit 1; }
 is_defined $with_dump_rs                    || { >&2 echo "with_dump_rs must be defined!"; exit 1; }
 is_defined $with_dump_hist                  || { >&2 echo "with_dump_hist must be defined!"; exit 1; }
 is_defined $with_dump_diag                  || { >&2 echo "with_dump_diag must be defined!"; exit 1; }
@@ -18,6 +20,7 @@ is_defined $with_dump_tser                  || { >&2 echo "with_dump_tser must b
 is_defined $with_dump_nc                    || { >&2 echo "with_dump_nc must be defined!"; exit 1; }
 is_defined $with_dump_config                || { >&2 echo "with_dump_config must be defined!"; exit 1; }
 is_defined $RUNPATH                         || { >&2 echo "RUNPATH must be defined!"; exit 1; }
+is_defined $RUNID_ROOT                      || { >&2 echo "RUNID_ROOT must be defined!"; exit 1; }
 is_defined $uxxx                            || { >&2 echo "uxxx must be defined!"; exit 1; }
 is_on_path archive-files                    || { >&2 echo "archive-files must be on your PATH!"; exit 1; }
 is_on_path hpcarchive                       || { >&2 echo "hpcarchive must be on your PATH!"; exit 1; }
@@ -285,10 +288,12 @@ fi
 #~~~~~~~~~~~~~~
 if (( with_dump_nc == 1 )); then
     file_prefix=${ncdf_uxxx:-nc}
-    netcdf_dir="${RUNPATH}/nc_output"
+    netcdf_dir="${RUNID_ROOT}/data/nc_output"
 
     # get list of netcdf files (function from CanESM_shell_functions.sh)
-    files2archive=$( get_list_of_cmorized_netcdf_files -f -c data_directory=${netcdf_dir} chunk_start_date=${job_start_date} chunk_stop_date=${job_stop_date} )
+    start_arg=$(printf "%04d-%02d-%02d" $job_start_year $job_start_month $job_start_day)
+    stop_arg=$(printf "%04d-%02d-%02d" $job_stop_year $job_stop_month $job_stop_day)
+    files2archive=$( get_list_of_cmorized_netcdf_files -f -c data_directory=${netcdf_dir} chunk_start_date=${start_arg} chunk_stop_date=${stop_arg} )
 
     # archive
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
