@@ -1,9 +1,10 @@
 setup:
   stages:
+    - daily
     - monthly
 
 monthly:
-  reuse: fare
+  reuse: [daily, fare]
   variables:
     - dland_frac:
         metadata:
