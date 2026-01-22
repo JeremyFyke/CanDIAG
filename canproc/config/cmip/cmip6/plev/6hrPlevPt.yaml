@@ -1,0 +1,58 @@
+setup:
+  stages:
+  - hourly
+
+hourly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrPlevPt}
+  variables:
+  - VV:  # plev3
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      dag:
+          - name: vv_sel
+            function: xr.self.sel
+            args: [VV]
+            kwargs: {"level": [850, 500, 250]}
+  - TT:  # plev3
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      dag:
+          - name: tt_sel
+            function: xr.self.sel
+            args: [TT]
+            kwargs: {"level": [850, 500, 250]}
+  - UU:  # plev3
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      dag:
+          - name: uu_sel
+            function: xr.self.sel
+            args: [UU]
+            kwargs: {"level": [850, 500, 250]}
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg500
+      metadata:
+        long_name: "Geopotential Height at 500hPa"
+        units: "m"
+        cell_methods: "time: mean"
+      dag:
+          - name: zg_sel
+            function: xr.self.sel
+            args: [GZ]
+            kwargs: {"level": 500}

@@ -1,0 +1,88 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Eday}
+  variables:
+  - ua:  # plev19
+      branch: UU  # branch from: AERday
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - VV:  # plev19
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  #- OMET:  # plev19
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    rename: wap
+  #    metadata:
+  #      long_name: "Omega (=dp/dt)"
+  #      units: "Pa s-1"
+  #      cell_methods: "time: mean"
+  - zg:  # plev19
+      branch: GZ  # branch from: AERday
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+
+  - TT:  # plev19
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - ta500:
+      branch: TT
+      chunks: ${chunks.chunk_3d_t4}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      dag:  # Extract from 3D array
+          - name: tt_sel
+            function: xr.self.sel
+            args: [TT]
+            kwargs: {"level": 500}
+  - ta850:
+      branch: TT
+      chunks: ${chunks.chunk_3d_t4}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      dag:  # Extract from 3D array
+          - name: tt_sel
+            function: xr.self.sel
+            args: [TT]
+            kwargs: {"level": 850}
+
+  #- QQ:  # plev19
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    rename: hus
+  #    metadata:
+  #      long_name: "Specific Humidity"
+  #      units: "1"
+  #      cell_methods: "time: mean"
+  #- hus850:
+  #    branch: QQ
+  #    chunks: ${chunks.chunk_3d_t4}
+  #    metadata:
+  #      long_name": "Specific Humidity"
+  #      units: "1"
+  #      cell_methods: "time: mean"
+  #    dag:  # Extract from 3D array
+  #        - name: qq_sel
+  #          function: xr.self.sel
+  #          args: [QQ]
+  #          kwargs: {"level": 850}

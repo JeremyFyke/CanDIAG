@@ -7,6 +7,7 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.day}
+      # template: ${cmor_filename}
   variables:
   - CLDT:
       rename: clt
@@ -236,37 +237,37 @@ daily:
         long_name: "Geopotential Height"
         units: "m"
         cell_methods: "time: mean"
-  - WGL:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
-  - WGF:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
-  - mrso:
-      compute: WGL+WGF
-      dag:
-        dag:
-          - name: soil_sum
-            function: xr.self.sum
-            args: [mrso]
-            kwargs:
-              dim: level # sum over soil levels axis
-        output: soil_sum
-      metadata:
-        long_name: "Total Soil Moisture Content"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - mrsos:
-      compute: WGL+WGF
-      dag:
-        dag:
-          - name: soil_top
-            function: xr.self.isel
-            args: [mrsos]
-            kwargs:
-              level: -1
-        output: soil_top
-      metadata:
-        long_name: "Moisture in Upper Portion of Soil Column"
-        units: "kg m-2"
-        cell_methods: "time: mean"
+  # - mrso:
+  #     dag:
+  #       dag:
+  #         - name: soil_sum
+  #           function: xr.self.sum
+  #           args: [wglf]
+  #           kwargs:
+  #             dim: level # sum over soil levels axis
+  #         - name: mrso_rename
+  #           function: rename
+  #           args: [soil_sum]
+  #           kwargs: {wglf: mrso}
+  #       output: mrso_rename              
+  #     metadata:
+  #       long_name: "Total Soil Moisture Content"
+  #       units: "kg m-2"
+  #       cell_methods: "time: mean"
+  # - mrsos:
+  #     dag:
+  #       dag:
+  #         - name: soil_top
+  #           function: xr.self.isel
+  #           args: [wglf]
+  #           kwargs:
+  #             level: 0
+  #         - name: mrsos_rename  # (2) rename
+  #           function: rename
+  #           args: [soil_top]
+  #           kwargs: {wglf: mrlso}
+  #       output: mrsos_rename              
+  #     metadata:
+  #       long_name: "Moisture in Upper Portion of Soil Column"
+  #       units: "kg m-2"
+  #       cell_methods: "time: mean"

@@ -7,7 +7,8 @@ monthly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.mon}
+      template: ${cmor_filename.Amon}
+      # template: ${cmor_filename}
   reuse: daily
   variables:
   - CLD:
@@ -44,20 +45,21 @@ monthly:
         long_name: "Mass Fraction of Cloud Liquid Water"
         unit: "kg kg-1"
         cell_methods: "time: mean"
-  - CO2:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: co2
-      scale: 28.970/44.011*1E6
-      metadata:
-        long_name: "Mole Fraction of CO2"
-        units: "mol mol-1"
-        cell_methods: "time: mean"
-  - VI16:
-      rename: co2mass
-      metadata:
-        long_name: "Total Atmospheric Mass of CO2"
-        units: "kg"
-        cell_methods: "time: mean"
+  # - CO2:
+  #     destination: null
+  # - co2:
+  #     branch: CO2 # branch from: AERmon
+  #     scale: 28.970/44.011*1E6
+  #     metadata:
+  #       long_name: "Mole Fraction of CO2"
+  #       units: "mol mol-1"
+  #       cell_methods: "time: mean"
+  # - VI16:
+  #     rename: co2mass
+  #     metadata:
+  #       long_name: "Total Atmospheric Mass of CO2"
+  #       units: "kg"
+  #       cell_methods: "time: mean"
   - QFS:
       rename: evspsbl
       metadata:
@@ -174,12 +176,12 @@ monthly:
         long_name: "TOA Outgoing Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - FSRC:
-      rename: rsutcs
-      metadata:
-        long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
-        units: "W m-2"
-        cell_methods: "time: mean"
+  # - FSRC:
+  #     rename: rsutcs
+  #     metadata:
+  #       long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
+  #       units: "W m-2"
+  #       cell_methods: "time: mean"
   - CSCB:
       rename: sci
       metadata:
@@ -295,8 +297,6 @@ monthly:
       destination: null
   - QFN:
       destination: null
-  - QFVF:
-      destination: null
   - FSLO:
       destination: null
   - FSG:
@@ -304,8 +304,6 @@ monthly:
   - FSGC:
       destination: null
   - FLG:
-      destination: null
-  - CLWT:
       destination: null
   - ccb:
       compute: BCD/CDCB
@@ -345,8 +343,9 @@ monthly:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - sbl:
-      compute: QFN+QFVF
+  - sbl_Amon:
+      compute: QFN + QFVF
+      rename: sbl
       metadata:
         long_name: "Surface Snow and Ice Sublimation Flux"
         units: "kg m-2 s-1"
