@@ -1,4 +1,5 @@
 setup:
+  # stages: [daily, monthly, fixed]
   stages: [fixed]
 
 fixed:
@@ -48,27 +49,27 @@ fixed:
   - PORG:
       destination: null  
   - PORG_fixed:
-      # destination: null
+      destination: null
       dag:
         - name: PORG_fix_levels
-          function: candiag.level_to_sdepth
+          function: cmor_user_functions.level_to_sdepth
           args: [PORG, DZG_single_field]              
         - name: PORG_single_field
           function: xr.self.isel
           args: [PORG_fix_levels]  
           kwargs: {time: 0}               
   - DZG_fixed:
-      # destination: null
+      destination: null
       dag:
         - name: DZG_fixed_first_step
-          function: candiag.fix_DZG
+          function: cmor_user_functions.fix_DZG
           args: [DZG_single_field,DPTH_single_field]    
         - name: DZG_rename
           function: rename
           args: [DZG_fixed_first_step]
           kwargs: {name: DZG_fixed}                      
   - DZG_x_PORG:
-      # destination: null
+      destination: null
       compute: DZG_fixed * PORG_fixed     
   - glaciers:
       destination: null
@@ -76,7 +77,7 @@ fixed:
   - FLND:
       destination: null
   - FLND_single_field:
-    #   destination: null
+      destination: null
       dag:
         - name: FLND_first_step
           function: xr.self.isel
@@ -110,7 +111,7 @@ fixed:
             dim: ["time"]
             drop: True          
   - FLND_FLKU:
-      # destination: null
+      destination: null
       compute: FLND_single_field + FLKU_single_field         
   # then run fx variables
   - areacella:

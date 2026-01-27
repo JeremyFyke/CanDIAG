@@ -123,22 +123,22 @@ monthly:
         long_name: "SO2 Volume Mixing Ratio"
         units: "mol mol-1"
         cell_methods: "time: mean"
-  - EAIB:
-      destination: null
-  - ESTB:
-      destination: null
-  - EFIB:
-      destination: null
+#   - EAIB:
+#       destination: null
+#   - ESTB:
+#       destination: null
+#   - EFIB:
+#       destination: null
   - EDSL:
       destination: null
   - EDSO:
       destination: null
-  - EAIS:
-      destination: null
-  - ESTS:
-      destination: null
-  - EFIS:
-      destination: null
+#   - EAIS:
+#       destination: null
+#   - ESTS:
+#       destination: null
+#   - EFIS:
+#       destination: null
   - ESVC:
       destination: null
   - ESVE:

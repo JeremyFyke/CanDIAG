@@ -21,7 +21,7 @@ def fix_DZG(data, DPTH):
     # DPTH = DPTH[dv]
     # DPTH = DPTH['DPTH]
 
-    mask_for_glaciers = DPTH.where(DPTH<-3.5).isnull()
+    mask_for_glaciers = DPTH.where(DPTH<-3.5).notnull()
 
     # before applying glacier mask, use max at each DZG level to fix sdepth coords like in level_to_sdepth
     data = data.rename(
