@@ -93,7 +93,7 @@ fixed:
   - FLKU:
       destination: null
   - FLKU_single_field:
-      # destination: null
+      destination: null
       dag:
         - name: FLKU_first_step
           function: xr.self.isel
