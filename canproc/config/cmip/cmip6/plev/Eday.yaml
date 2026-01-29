@@ -78,36 +78,36 @@ daily:
         units: "m"
         cell_methods: "time: mean"
 
-  #- hus:
-  #    dag:
-  #        - name: qq_sel19
-  #          function: xr.self.sel
-  #          args: [QQ]
-  #          kwargs:
-  #            level: ${plev.plev19}
-  #    metadata:
-  #      long_name: "Specific Humidity"
-  #      units: "1"
-  #      cell_methods: "time: mean"
-  #- hus850:
-  #    dag:
-  #        - name: hus_sel850
-  #          function: xr.self.sel
-  #          args: [hus]
-  #          kwargs:
-  #            level: ${plev.p850}
-  #    metadata:
-  #      long_name": "Specific Humidity"
-  #      units: "1"
-  #      cell_methods: "time: mean"
-  #- wap:  # plev19
-  #    dag:
-  #        - name: omet_sel19
-  #          function: xr.self.sel
-  #          args: [OMET]
-  #          kwargs:
-  #            level: ${plev.plev19}
-  #    metadata:
-  #      long_name: "Omega (=dp/dt)"
-  #      units: "Pa s-1"
-  #      cell_methods: "time: mean"
+  - hus:
+      dag:
+          - name: hu_sel19
+            function: xr.self.sel
+            args: [HU]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - hus850:
+      dag:
+          - name: hus_sel850
+            function: xr.self.sel
+            args: [hus]
+            kwargs:
+              level: ${plev.p850}
+      metadata:
+        long_name": "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - wap:  # plev19
+      dag:
+          - name: ww_sel19
+            function: xr.self.sel
+            args: [WW]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
+        cell_methods: "time: mean"

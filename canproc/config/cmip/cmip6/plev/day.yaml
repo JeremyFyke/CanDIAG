@@ -60,40 +60,40 @@ daily:
         units: "m"
         cell_methods: "time: mean"
 
-  #- hur_plev8:
-  #    rename: hur
-  #    dag:
-  #        - name: rh_sel8
-  #          function: xr.self.sel
-  #          args: [RH]
-  #          kwargs:
-  #            level: ${plev.plev8}
-  #    metadata:
-  #      long_name: "Relative Humidity"
-  #      units: "%"
-  #      cell_methods: "time: mean"
-  #- hus_plev8:
-  #     branch: QQ
-  #     rename: hus
-  #     dag:
-  #        - name: qq_sel8
-  #          function: xr.self.sel
-  #          args: [QQ]
-  #          kwargs:
-  #            level: ${plev.plev8}
-  #     metadata:
-  #       long_name: "Specific Humidity"
-  #       units: "1"
-  #       cell_methods: "time: mean"
-  #- wap_plev8:
-  #   rename: wap
-  #   dag:
-  #       - name: omet_sel8
-  #         function: xr.self.sel
-  #         args: [OMET]
-  #         kwargs:
-  #           level: ${plev.plev8}
-  #   metadata:
-  #     long_name: "Omega (=dp/dt)"
-  #     units: "Pa s-1"
-  #     cell_methods: "time: mean"
+  - hur_plev8:
+      rename: hur
+      dag:
+          - name: rh_sel8
+            function: xr.self.sel
+            args: [HR]
+            kwargs:
+              level: ${plev.plev8}
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+  - hus_plev8:
+       branch: HU
+       rename: hus
+       dag:
+          - name: hu_sel8
+            function: xr.self.sel
+            args: [HU]
+            kwargs:
+              level: ${plev.plev8}
+       metadata:
+         long_name: "Specific Humidity"
+         units: "1"
+         cell_methods: "time: mean"
+  - wap_plev8:
+     rename: wap
+     dag:
+         - name: ww_sel8
+           function: xr.self.sel
+           args: [WW]
+           kwargs:
+             level: ${plev.plev8}
+     metadata:
+       long_name: "Omega (=dp/dt)"
+       units: "Pa s-1"
+       cell_methods: "time: mean"

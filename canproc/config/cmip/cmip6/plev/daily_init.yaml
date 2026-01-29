@@ -16,13 +16,13 @@ daily:
   - GZ:
       chunks: ${chunks.chunk_3d_t4}
       destination: null
-  #- RH:
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    scale: 100.0
-  #    destination: null
-  #- OMET:
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    destination: null
-  #- QQ:
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    destination: null
+  - HR:
+      chunks: ${chunks.chunk_3d_t4}
+      scale: 100.0
+      destination: null
+  - WW:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - HU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
