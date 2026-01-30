@@ -7,12 +7,13 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.AERday}
+  reuse: hourly
   variables:
   - ua10:
       dag:
-          - name: uu_sel10
+          - name: ua_sel10
             function: xr.self.sel
-            args: [UU]
+            args: [ua]
             kwargs:
               level: ${plev.p10}
       metadata:
@@ -22,42 +23,45 @@ daily:
 
   - zg10:
       dag:
-          - name: gz_sel10
+          - name: zg_sel10
             function: xr.self.sel
-            args: [GZ]
+            args: [zg]
             kwargs:
               level: ${plev.p10}
       metadata:
         long_name: "Geopotential Height at 10hPa"
         units: "m"
         cell_methods: "time: mean"
+
   - zg100:
       dag:
-          - name: gz_sel100
+          - name: zg_sel100
             function: xr.self.sel
-            args: [GZ]
+            args: [zg]
             kwargs:
               level: ${plev.p100}
       metadata:
         long_name: "Geopotential Height at 100hPa"
         units: "m"
         cell_methods: "time: mean"
+
   - zg500:
       dag:
-          - name: gz_sel500
+          - name: zg_sel500
             function: xr.self.sel
-            args: [GZ]
+            args: [zg]
             kwargs:
               level: ${plev.p500}
       metadata:
         long_name: "Geopotential Height at 500hPa"
         units: "m"
         cell_methods: "time: mean"
+
   - zg1000:
       dag:
-          - name: gz_sel1000
+          - name: zg_sel1000
             function: xr.self.sel
-            args: [GZ]
+            args: [zg]
             kwargs:
               level: ${plev.p1000}
       metadata:

@@ -74,13 +74,13 @@ monthly:
   #      long_name: "Total Direct Emission Rate of SO4"
   #      units: "kg m-2 s-1"
   #      cell_methods: "time: mean"
-  #- ??:
-  #    scale: 100.0
-  #    rename: ps
-  #    metadata:
-  #      long_name: "Surface Air Pressure"
-  #      units: "Pa"
-  #      cell_methods: "time: mean"
+  - P0:
+      scale: 100.0
+      rename: ps
+      metadata:
+        long_name: "Surface Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
   - CLWT:
       rename: lwp
       metadata:

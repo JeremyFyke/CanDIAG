@@ -42,7 +42,6 @@ rm -rf canproc_inp_pres_dir
 mkdir -p canproc_inp_pres_dir
 diag_input_dir=$PWD/canproc_inp_pres_dir
 
-mkdir -p $diag_output_dir
 for mm in $(seq $job_start_month $job_stop_month) ; do
   mo=$(printf "%02d" ${mm})
   saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc

@@ -7,12 +7,13 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.CFday}
+  reuse: hourly
   variables:
   - ta700:
       dag:
-          - name: tt_sel700
+          - name: ta_sel700
             function: xr.self.sel
-            args: [TT]
+            args: [ta]
             kwargs:
               level: ${plev.p700}
       metadata:
@@ -21,9 +22,9 @@ daily:
         cell_methods: "time: mean"
   - wap500:
       dag:
-          - name: ww_sel500
+          - name: wap_sel500
             function: xr.self.sel
-            args: [WW]
+            args: [wap]
             kwargs:
               level: ${plev.p500}
       metadata:

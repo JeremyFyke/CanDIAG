@@ -7,9 +7,9 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.day}
+  reuse: hourly
   variables:
   - ta_plev8:
-      rename: ta
       dag:  # extract plev8
           - name: ta_sel8
             function: xr.self.sel
@@ -22,7 +22,6 @@ daily:
         cell_methods: "time: mean"
 
   - ua_plev8:
-      rename: ua
       dag:
           - name: ua_sel8
             function: xr.self.sel
@@ -35,7 +34,6 @@ daily:
         cell_methods: "time: mean"
 
   - va_plev8:
-      rename: va
       dag:
           - name: va_sel8
             function: xr.self.sel
@@ -48,7 +46,6 @@ daily:
         cell_methods: "time: mean"
 
   - zg_plev8:
-      rename: zg
       dag:
           - name: zg_sel8
             function: xr.self.sel
@@ -61,9 +58,8 @@ daily:
         cell_methods: "time: mean"
 
   - hur_plev8:
-      rename: hur
       dag:
-          - name: rh_sel8
+          - name: hur_sel8
             function: xr.self.sel
             args: [HR]
             kwargs:
@@ -72,11 +68,10 @@ daily:
         long_name: "Relative Humidity"
         units: "%"
         cell_methods: "time: mean"
+
   - hus_plev8:
-       branch: HU
-       rename: hus
        dag:
-          - name: hu_sel8
+          - name: hus_sel8
             function: xr.self.sel
             args: [HU]
             kwargs:
@@ -85,12 +80,12 @@ daily:
          long_name: "Specific Humidity"
          units: "1"
          cell_methods: "time: mean"
+
   - wap_plev8:
-     rename: wap
      dag:
-         - name: ww_sel8
+         - name: wap_sel8
            function: xr.self.sel
-           args: [WW]
+           args: [wap]
            kwargs:
              level: ${plev.plev8}
      metadata:

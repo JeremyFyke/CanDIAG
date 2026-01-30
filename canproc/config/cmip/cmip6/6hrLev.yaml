@@ -8,11 +8,22 @@ hourly:
     kwargs:
       template: ${cmor_filename.6hrLev}
   variables:
-  #- QQ:
-  #    rename: hus
-  #    chunks: ${chunks.chunk_3d}
-  #- ??:
-  #    rename: ps
+  - HU:
+      rename: hus
+      chunks: ${chunks.chunk_3d_t4}
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"
+        
+  - P0:
+      rename: ps
+      scale: 100.0
+      metadata:
+        long_name: "Surface Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+        
   - TT:
       chunks: ${chunks.chunk_3d_t4}
       rename: ta

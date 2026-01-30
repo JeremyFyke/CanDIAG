@@ -39,8 +39,8 @@ pipelines:
   - cmip6/plev/6hrPlevPt.yaml
 
   - cmip6/plev/daily_init.yaml
+  - cmip6/plev/Eday.yaml
   - cmip6/plev/AERday.yaml
   - cmip6/plev/CFday.yaml
   - cmip6/plev/day.yaml
-  - cmip6/plev/Eday.yaml
   - cmip6/plev/Amon.yaml

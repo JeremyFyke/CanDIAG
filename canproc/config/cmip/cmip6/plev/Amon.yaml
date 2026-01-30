@@ -68,7 +68,7 @@ monthly:
   #          kwargs:
   #            level: ${plev.plev19}
   #    metadata:
-  #      long_name: "Mole Fraction of CO2"
+  #     long_name: "Mole Fraction of CO2"
   #      units: "mol mol-1"
   #      cell_methods: "time: mean"
   - HR:
@@ -103,7 +103,7 @@ monthly:
             args: [WW]
             kwargs:
               level: ${plev.plev19}
-      rename: wap
+      rename: hus
       metadata:
         long_name: "Omega (=dp/dt)"
         units: "Pa s-1"
