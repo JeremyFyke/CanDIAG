@@ -19,16 +19,14 @@ daily:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
-  - WW:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: wap500
-      metadata:
-        long_name: "Pressure Tendency"
-        units: "Pa s-1"
-        cell_methods: "time: mean"
+  - wap500:
       dag:
           - name: ww_sel500
             function: xr.self.sel
             args: [WW]
             kwargs:
               level: ${plev.p500}
+      metadata:
+        long_name: "Pressure Tendency"
+        units: "Pa s-1"
+        cell_methods: "time: mean"

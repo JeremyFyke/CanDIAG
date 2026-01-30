@@ -41,8 +41,8 @@ pipeline_pres_config=${CANPROC_DIR}/config/cmip/core_cmip6_plev.yaml
 rm -rf canproc_inp_pres_dir
 mkdir -p canproc_inp_pres_dir
 diag_input_dir=$PWD/canproc_inp_pres_dir
-diag_output_dir=$PWD/canproc_out_all
 
+mkdir -p $diag_output_dir
 for mm in $(seq $job_start_month $job_stop_month) ; do
   mo=$(printf "%02d" ${mm})
   saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc
@@ -59,19 +59,6 @@ else
     -w 10 \
     -t 1
 fi
-
-start_month=$(printf "%02d" ${job_start_month})
-end_month=$(printf "%02d" ${job_stop_month})
-fileList=$(ls canproc_out_all/diags/*/*)
-canproc_runpath_base=canproc_diag${job_start_year}${start_month}_${job_stop_year}${end_month}
-for file in $fileList ; do
-    filename=$(basename "$file" ".nc")
-    directory=$(dirname "$file")
-    subfolder=$(basename "$directory")
-    lng_name=${filename}_${job_start_year}${start_month}_${job_stop_year}${end_month}.nc
-    mkdir -p ${RUNPATH}/${canproc_runpath_base}/$subfolder
-    save $diag_output_dir/diags/$subfolder/${filename}.nc ${canproc_runpath_base}/$subfolder/${lng_name}
-done
 
 start_month=$(printf "%02d" ${job_start_month})
 end_month=$(printf "%02d" ${job_stop_month})
