@@ -8,10 +8,8 @@ monthly:
     kwargs:
       template: ${cmor_filename.Lmon}
   reuse: [daily,fixed]
-  variables:
+  variables: 
   - QFVL:
-      destination: null
-  - QFVF:
       destination: null
   - QFVG:
       destination: null
@@ -33,6 +31,8 @@ monthly:
       destination: null
   - CFRD:
       destination: null
+  - CFNB:
+      destination: null      
   - BRFR:
       rename: baresoilFrac
       scale: 100
@@ -126,9 +126,6 @@ monthly:
       rename: mrros
       metadata: {long_name: Surface Runoff, units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}
-
-  - CFNB:
-      destination: null
   - nbp:
       branch: CFNB
       scale: 12E-9
@@ -149,7 +146,6 @@ monthly:
           land time: mean'}
   - nppRoot:
       branch: CFNR
-    #   rename: nppRoot
       scale: 12E-9
       metadata: {long_name: 'Net Primary Production Allocated to Roots as Carbon Mass
           Flux [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where

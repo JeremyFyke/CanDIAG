@@ -7,7 +7,6 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.AERday}
-      # template: ${cmor_filename}
   variables:
   - ODST:
       rename: od550aer

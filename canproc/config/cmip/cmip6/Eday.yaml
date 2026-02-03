@@ -8,38 +8,8 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.Eday}
-    #   template: ${cmor_filename}
   reuse: level_select
   variables:
-  # - WGL:
-  #     destination: null
-  # - WGF:
-  #     destination: null
-  # - mrsfl:
-  #     branch: WGF
-  #     chunks: ${chunks.chunk_3d_t4}
-  #   #   rename: mrsfl
-  #     metadata:
-  #       long_name: "Frozen Water Content of Soil Layer"
-  #       units: "kg m-2"
-  #       cell_methods: "time: mean"
-  # - mrsll:
-  #     branch: WGL
-  #     chunks: ${chunks.chunk_3d_t4}
-  #   #   rename: mrsll
-  #     metadata:
-  #       long_name: "Liquid Water Content of Soil Layer"
-  #       units: "kg m-2"
-  #       cell_methods: "time: mean"
-  # - wglf:
-  #     compute: WGL+WGF
-  #     destination: null
-  # - mrsol:
-  #     branch: wglf
-  #     metadata:
-  #       long_name: "Total Water Content of Soil Layer"
-  #       units: "kg m-2"
-  #       cell_methods: "time: mean"
   - PWAT:
       rename: prw
       metadata:

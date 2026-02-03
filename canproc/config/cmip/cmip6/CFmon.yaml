@@ -8,7 +8,6 @@ monthly:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.CFmon}
-      # template: ${cmor_filename}
   reuse: daily
   variables:
   - clis:

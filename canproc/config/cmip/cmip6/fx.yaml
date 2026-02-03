@@ -1,5 +1,4 @@
 setup:
-  # stages: [daily, monthly, fixed]
   stages: [fixed]
 
 fixed:
@@ -10,7 +9,6 @@ fixed:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.fx}
-  # reuse: [daily,monthly]
   variables:
   # ====================================================================
   # first get some prerequisite variables, select single fields and squeeze time dimension
@@ -52,7 +50,8 @@ fixed:
       destination: null
       dag:
         - name: PORG_fix_levels
-          function: cmor_user_functions.level_to_sdepth
+          # function: candiag.level_to_sdepth
+          function: candiag.level_to_sdepth
           args: [PORG, DZG_single_field]              
         - name: PORG_single_field
           function: xr.self.isel
@@ -62,7 +61,8 @@ fixed:
       destination: null
       dag:
         - name: DZG_fixed_first_step
-          function: cmor_user_functions.fix_DZG
+          # function: candiag.fix_DZG
+          function: candiag.fix_DZG
           args: [DZG_single_field,DPTH_single_field]    
         - name: DZG_rename
           function: rename
@@ -112,7 +112,8 @@ fixed:
             drop: True          
   - FLND_FLKU:
       destination: null
-      compute: FLND_single_field + FLKU_single_field         
+      compute: FLND_single_field + FLKU_single_field   
+  # ====================================================================      
   # then run fx variables
   - areacella:
       dag:
@@ -127,7 +128,7 @@ fixed:
         long_name: "Grid-Cell Area for Atmospheric Grid Variables"
         units: "m2"
         cell_methods: "area: sum"
-  - mrsofc:
+  - mrsofc: # note that Vivek is recomputing this in the model to better capture the Field Capacity definition
       dag:
         - name: mrsofc_sum
           function: xr.self.sum
@@ -162,7 +163,6 @@ fixed:
             drop: True              
   - orog:
       compute: PHIS_single_field / 9.80616
-      # mask: FLND_single_field == 0
       metadata:
         long_name: "Surface Altitude"
         units: "m"

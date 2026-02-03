@@ -7,7 +7,6 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.day}
-      # template: ${cmor_filename}
   variables:
   - CLDT:
       rename: clt
@@ -27,14 +26,6 @@ daily:
       metadata:
         long_name: "Surface Upward Sensible Heat Flux"
         units: "W m-2"
-        cell_methods: "time: mean"
-  - RH:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: hur
-      scale: 100.0
-      metadata:
-        long_name: "Relative Humidity"
-        units: "%"
         cell_methods: "time: mean"
   - SRH:
       rename: hurs
@@ -69,12 +60,6 @@ daily:
   #      long_name: "Snow Area Percentage"
   #      units: "%"
   #      cell_methods: "time: mean"
-  #- QQ:
-  #     rename: hus
-  #     metadata:
-  #       long_name: "Specific Humidity"
-  #       units: "1"
-  #       cell_methods: "time: mean"
   #- ??:
   #    rename: psl
   #    metadata:
@@ -165,13 +150,6 @@ daily:
         long_name: "Daily Maximum Near-Surface Wind Speed"
         units: "m s-1"
         cell_methods: "time: mean"
-  - TT:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ta
-      metadata:
-        long_name: "Air Temperature"
-        units: "K"
-        cell_methods: "time: mean"
   - ST:
       rename: tas
       metadata:
@@ -196,25 +174,11 @@ daily:
         long_name: "Surface Temperature Where Land or Sea Ice"
         units: "K"
         cell_methods: "time: mean"
-  - UU:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ua
-      metadata:
-        long_name: "Eastward Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
   - SU:
       chunks: ${chunks.chunk_3d_t4}
       rename: uas
       metadata:
         long_name: "Eastward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - VV:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: va
-      metadata:
-        long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
   - SV:
@@ -223,51 +187,3 @@ daily:
         long_name: "Northward Near-Surface Wind"
         units: "m s-1"
         cell_methods: "time: mean"
-  - OMET:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: wap
-      metadata:
-        long_name: "Omega (=dp/dt)"
-        units: "Pa s-1"
-        cell_methods: "time: mean"
-  - GZ:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: zg
-      metadata:
-        long_name: "Geopotential Height"
-        units: "m"
-        cell_methods: "time: mean"
-  # - mrso:
-  #     dag:
-  #       dag:
-  #         - name: soil_sum
-  #           function: xr.self.sum
-  #           args: [wglf]
-  #           kwargs:
-  #             dim: level # sum over soil levels axis
-  #         - name: mrso_rename
-  #           function: rename
-  #           args: [soil_sum]
-  #           kwargs: {wglf: mrso}
-  #       output: mrso_rename              
-  #     metadata:
-  #       long_name: "Total Soil Moisture Content"
-  #       units: "kg m-2"
-  #       cell_methods: "time: mean"
-  # - mrsos:
-  #     dag:
-  #       dag:
-  #         - name: soil_top
-  #           function: xr.self.isel
-  #           args: [wglf]
-  #           kwargs:
-  #             level: 0
-  #         - name: mrsos_rename  # (2) rename
-  #           function: rename
-  #           args: [soil_top]
-  #           kwargs: {wglf: mrlso}
-  #       output: mrsos_rename              
-  #     metadata:
-  #       long_name: "Moisture in Upper Portion of Soil Column"
-  #       units: "kg m-2"
-  #       cell_methods: "time: mean"

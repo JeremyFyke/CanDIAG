@@ -8,65 +8,59 @@ daily:
     kwargs:
       template: ${cmor_filename.AERday}
   variables:
-  - UU:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
   - ua10:
-      branch: UU
+      dag:
+          - name: uu_sel10
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              level: ${plev.p10}
       metadata:
         long_name: "Eastward Wind at 10hPa"
         units: "m s-1"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: uu_sel
-            function: xr.self.sel
-            args: [UU]
-            kwargs: {"level": 10}
 
-  - GZ:
-      chunks: ${chunks.chunk_3d_t4}
-      destination: null
   - zg10:
-      branch: GZ
+      dag:
+          - name: gz_sel10
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.p10}
       metadata:
         long_name: "Geopotential Height at 10hPa"
         units: "m"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: zg_sel
+  - zg100:
+      dag:
+          - name: gz_sel100
             function: xr.self.sel
             args: [GZ]
-            kwargs: {"level": 10}
-  - zg100:
-      branch: GZ
+            kwargs:
+              level: ${plev.p100}
       metadata:
         long_name: "Geopotential Height at 100hPa"
         units: "m"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: zg_sel
+  - zg500:
+      dag:
+          - name: gz_sel500
             function: xr.self.sel
             args: [GZ]
-            kwargs: {"level": 100}
-  - zg500:
-      branch: GZ
+            kwargs:
+              level: ${plev.p500}
       metadata:
         long_name: "Geopotential Height at 500hPa"
         units: "m"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: zg_sel
+  - zg1000:
+      dag:
+          - name: gz_sel1000
             function: xr.self.sel
             args: [GZ]
-            kwargs: {"level": 500}
-  - zg1000:
-      branch: GZ
+            kwargs:
+              level: ${plev.p1000}
       metadata:
         long_name: "Geopotential Height at 1000hPa"
         units: "m"
         cell_methods: "time: mean"
-      dag:  # Extract from 3D array
-          - name: zg_sel
-            function: xr.self.sel
-            args: [GZ]
-            kwargs: {"level": 1000}

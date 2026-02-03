@@ -7,7 +7,6 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.CFday}
-      # template: ${cmor_filename}
   variables:
   - CICT:
       rename: clivi

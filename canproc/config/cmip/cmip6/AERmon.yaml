@@ -7,7 +7,6 @@ monthly:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.AERmon}
-        # template: ${cmor_filename}
   variables:
   - ABST:
       rename: abs550aer
@@ -22,9 +21,6 @@ monthly:
         units: "m"
         cell_methods: "time: mean"
   - CO2:
-      destination: null
-  - co2:
-      branch: CO2
       chunks: ${chunks.chunk_3d_t4}
       rename: co2
       scale: 28.970/44.011*1E6
@@ -123,22 +119,22 @@ monthly:
         long_name: "SO2 Volume Mixing Ratio"
         units: "mol mol-1"
         cell_methods: "time: mean"
-#   - EAIB:
-#       destination: null
-#   - ESTB:
-#       destination: null
-#   - EFIB:
-#       destination: null
+  - EAIB:
+      destination: null
+  - ESTB:
+      destination: null
+  - EFIB:
+      destination: null
   - EDSL:
       destination: null
   - EDSO:
       destination: null
-#   - EAIS:
-#       destination: null
-#   - ESTS:
-#       destination: null
-#   - EFIS:
-#       destination: null
+  - EAIS:
+      destination: null
+  - ESTS:
+      destination: null
+  - EFIS:
+      destination: null
   - ESVC:
       destination: null
   - ESVE:

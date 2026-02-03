@@ -7,7 +7,6 @@ monthly:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.LImon}
-    #   template: ${cmor_filename}
   reuse: [daily,fixed]
   variables:
   - sbl:

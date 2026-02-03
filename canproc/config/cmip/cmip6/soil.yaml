@@ -1,15 +1,15 @@
+# this version applies DZG and candiag.py to fix level -> sdepth coordinate values and dimension labelling
 setup:
   stages:
    - fixed
    - daily
    - monthly
 
-
 daily:
   reuse: [fixed]
   variables:
     - mrsll: # Eday.yaml
-        source: "{input}/*/mc_rlg-pl-imsi-n17_*_*_nc.001/WGL.nc"
+        source: "{input}/agcm_output_*/WGL.nc"
         chunks: ${chunks.chunk_3d_t4}
         metadata:
           long_name: "Liquid Water Content of Soil Layer"
@@ -27,7 +27,7 @@ daily:
            args: [fix_levels]
            kwargs: {name: mrsll}
     - mrsfl: # Eday.yaml
-        source: "{input}/*/mc_rlg-pl-imsi-n17_*_*_nc.001/WGF.nc"
+        source: "{input}/agcm_output_*/WGF.nc"
         chunks: ${chunks.chunk_3d_t4}
         metadata:
           long_name: "Frozen Water Content of Soil Layer"
