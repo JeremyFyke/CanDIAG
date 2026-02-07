@@ -55,8 +55,8 @@ monthly:
         long_name: "Deforested Biomass That Goes into Atmosphere as a Result of Anthropogenic Land-Use Change [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - CFLF:
-      rename: fVegLitterSenescence
+  - fVegLitterSenescence:
+      branch: CFLF # already read in in Lmon
       scale: 12E-9
       metadata:
         long_name: "Total Carbon Mass Flux from Vegetation to Litter as a Result of Leaf, Branch, and Root Senescence"
@@ -109,15 +109,15 @@ monthly:
         long_name: "Net Carbon Mass Flux out of Atmosphere Due to Net Ecosystem Productivity on Land [kgC m-2 s-1]"
         units: "kg m-2"
         cell_methods: "time: mean"
-  - CFNB:
-      rename: netAtmosLandCO2Flux
+  - netAtmosLandCO2Flux:
+      branch: CFNB # already read in in Lmon
       scale: 12E-9
       metadata:
         long_name: "Net Flux of CO2 Between Atmosphere and Land (Positive into Land) as a Result of All Processes [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - CFNS:
-      rename: nppStem
+  - nppStem:
+      branch: CFNS
       scale: 12E-9
       metadata:
         long_name: "Net Primary Production Allocated to Stem as Carbon Mass Flux [kgC m-2 s-1]"
@@ -184,20 +184,6 @@ monthly:
   #    destination: null
   - FSD:
       destination: null
-  - WGF:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mrsfl
-      metadata:
-        long_name: "Frozen Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - WGL:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mrsll
-      metadata:
-        long_name: "Liquid Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
   #- ??:
   #    rename: ps
   #    metadata:
@@ -233,29 +219,4 @@ monthly:
       metadata:
         long_name: "Surface Diffuse Downwelling Shortwave Radiation"
         units: "W m-2"
-        cell_methods: "time: mean"
-  - mrsol:
-      compute: WGL+WGF
-      metadata:
-        long_name: "Total Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - mrlso:
-      branch: WGL
-      dag:
-        dag:
-          - name: soil_sum          # (1) sum over soil levels axis
-            function: xr.self.sum
-            args: [WGL]
-            kwargs:
-              dim: level
-          - name: mrlso_integrated  # (2) rename
-            function: xr.self.rename
-            args: [soil_sum]
-            kwargs:
-              mrsll: mrlso
-        output: mrlso_integrated
-      metadata:
-        long_name: "Soil Liquid Water Content"
-        units: "kg m-2"
         cell_methods: "time: mean"

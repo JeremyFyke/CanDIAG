@@ -7,6 +7,7 @@ setup:
     daily: "diags/daily"
     monthly: "diags/monthly"
     zonal: "diags/zonal"
+    fixed: "diags/fx"
 
   canesm_version: "6.0"
   file_format: "netcdf4"
@@ -30,12 +31,15 @@ setup:
     CFmon: "{variable}_CFmon.nc"
     Emon: "{variable}_Emon.nc"
     AERmonZ: "{variable}_AERmonZ.nc"
+    fx: "{variable}_fx.nc"    
+    Lmon: "{variable}_Lmon.nc"
+    LImon: "{variable}_LImon.nc"     
+    soil: "{variable}.nc"
 
 # Custom Pipelines
 pipelines:
   - generated_info.yaml
   - encoding.yaml
-
   - cmip6/levels.yaml
   - cmip6/Amon.yaml
   - cmip6/AERmon.yaml
@@ -50,3 +54,7 @@ pipelines:
   - cmip6/E3hr.yaml
   - cmip6/CF3hr.yaml
   - cmip6/3hr.yaml
+  - cmip6/fx.yaml
+  - cmip6/soil.yaml  
+  - cmip6/Lmon.yaml
+  - cmip6/LImon.yaml    

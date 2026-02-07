@@ -10,26 +10,6 @@ daily:
       template: ${cmor_filename.Eday}
   reuse: level_select
   variables:
-  - WGL:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mrsfl
-      metadata:
-        long_name: "Frozen Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - WGF:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mrsll
-      metadata:
-        long_name: "Liquid Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - mrsol:
-      compute: WGL+WGF
-      metadata:
-        long_name: "Total Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
   - PWAT:
       rename: prw
       metadata:
