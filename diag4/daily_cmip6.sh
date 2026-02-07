@@ -111,6 +111,7 @@
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL       YYYYMMDD" > ic.tstep_model
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL       YYYYMMDD" > ic.tstep_accmodel
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
+    echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_6h    
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_1h
 
     bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
@@ -447,6 +448,55 @@
                " >> ic.xsave.6h
              vars_all="$vars_all $v.t.6h"
         done # vars
+
+# ------------------------------------ xsave
+
+        # vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
+        # rm -f old
+        # while [ -n "$vars0" ] ; do
+        #   vars1=`echo "$vars0" | cut -f1-80 -d' '`
+        #   head -160 ic.xsave.6h > ic.xsave1
+        #   echo vars=$vars1
+        #   cat ic.xsave1
+        #   xsave old $vars1 new input=ic.xsave1
+        #   mv new old
+        #   vars0=`echo "$vars0" | cut -f81- -d' '`
+        #   tail -n +161 ic.xsave.6h > ic.xsave1 ; mv ic.xsave1 ic.xsave.6h
+        # done
+
+#   ---------------------------------- save results.
+
+        # save old ${flabel}6h
+
+# ============================================================
+# 6-hour time mean variables
+# ============================================================
+
+#------------------------------------- Single level variables
+
+        vars="6h01 6h02 6h03" # sui svi - sampled SU/SV - not available yet
+
+        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+        VARS=`fmtselname ${vars}`
+
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+
+        for v in $vars_u; do
+
+            if [ -s $v ] ; then
+      #                                      create upper case of v        
+                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+      #                                      relabel time step
+                tstep $v $v.t.6h input=ic.tstep_accmodel_6h
+      #                                      accumulate xsave input card
+                echo "C*XSAVE       ${V}
+                    " >> ic.xsave.6h
+                  vars_all="$vars_all $v.t.6h"
+            fi
+        done # vars
+
+#=============================================
+# Save all of the 6-hour data to file
 
 # ------------------------------------ xsave
 
