@@ -40,6 +40,7 @@ setup:
 pipelines:
   - generated_info.yaml
   - encoding.yaml
+  - fare/fare.yaml
   - cmip6/levels.yaml
   - cmip6/Amon.yaml
   - cmip6/AERmon.yaml
@@ -54,7 +55,7 @@ pipelines:
   - cmip6/E3hr.yaml
   - cmip6/CF3hr.yaml
   - cmip6/3hr.yaml
-  - cmip6/fx.yaml
-  - cmip6/soil.yaml  
+#  - cmip6/fx.yaml
+#  - cmip6/soil.yaml
   - cmip6/Lmon.yaml
   - cmip6/LImon.yaml    

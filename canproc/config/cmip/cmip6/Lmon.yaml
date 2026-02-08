@@ -1,13 +1,13 @@
 setup:
   canesm_version: '6.0'
   file_format: netcdf4
-  stages: [daily,fixed,monthly,monthly_sums]
+  stages: [daily,monthly,monthly_sums]
 monthly:
   writer:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.Lmon}
-  reuse: [daily,fixed]
+  reuse: daily
   variables: 
   - QFVL:
       destination: null
@@ -202,7 +202,7 @@ monthly:
           mean where land over all_area_types time: mean'}
   - TG:
       rename: tsl
-      mask: FLND_single_field == 0
+      mask: dland_frac <= 0
       metadata: {long_name: Temperature of Soil, units: K, cell_methods: 'area: mean
           where land time: mean'}
 monthly_sums:

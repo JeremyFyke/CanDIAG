@@ -60,12 +60,12 @@ daily:
   #      long_name: "Snow Area Percentage"
   #      units: "%"
   #      cell_methods: "time: mean"
-  #- ??:
-  #    rename: psl
-  #    metadata:
-  #      long_name: "Sea Level Pressure"
-  #      units: "Pa"
-  #      cell_methods: "time: mean"
+  - PSLL:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
   - SQ:
       rename: huss
       metadata:

@@ -14,20 +14,20 @@ fixed:
   # first get some prerequisite variables, select single fields and squeeze time dimension
   - DPTH:
       destination: null
-  - DPTH_single_field: 
+  - DPTH_single_field:
       destination: null
       dag:
         - name: DPTH_first_step
           function: xr.self.isel
-          args: [DPTH]  
+          args: [DPTH]
           kwargs:
-            time: [0]               
+            time: [0]
         - name: single_field_squeezed
           function: xr.self.squeeze
           args: [DPTH_first_step]
-          kwargs: 
+          kwargs:
             dim: ["time"]
-            drop: True     
+            drop: True
   - DZG:
       destination: null
   - DZG_single_field:
@@ -37,13 +37,13 @@ fixed:
           function: xr.self.isel
           args: [DZG]
           kwargs:
-            time: [0]        
+            time: [0]
         - name: DZG_second_step
           function: xr.self.squeeze
           args: [DZG_first_step]
-          kwargs: 
+          kwargs:
             dim: ["time"]
-            drop: True                      
+            drop: True
   - PORG:
       destination: null  
   - PORG_fixed:
@@ -52,25 +52,25 @@ fixed:
         - name: PORG_fix_levels
           # function: candiag.level_to_sdepth
           function: candiag.level_to_sdepth
-          args: [PORG, DZG_single_field]              
+          args: [PORG, DZG_single_field]
         - name: PORG_single_field
           function: xr.self.isel
-          args: [PORG_fix_levels]  
-          kwargs: {time: 0}               
+          args: [PORG_fix_levels]
+          kwargs: {time: 0}
   - DZG_fixed:
       destination: null
       dag:
         - name: DZG_fixed_first_step
           # function: candiag.fix_DZG
           function: candiag.fix_DZG
-          args: [DZG_single_field,DPTH_single_field]    
+          args: [DZG_single_field,DPTH_single_field]
         - name: DZG_rename
           function: rename
           args: [DZG_fixed_first_step]
-          kwargs: {name: DZG_fixed}                      
+          kwargs: {name: DZG_fixed}
   - DZG_x_PORG:
       destination: null
-      compute: DZG_fixed * PORG_fixed     
+      compute: DZG_fixed * PORG_fixed
   - glaciers:
       destination: null
       compute: DPTH_single_field < -3.5
@@ -87,9 +87,9 @@ fixed:
         - name: FLND_field
           function: xr.self.squeeze
           args: [FLND_first_step]
-          kwargs: 
+          kwargs:
             dim: ["time"]
-            drop: True       
+            drop: True
   - FLKU:
       destination: null
   - FLKU_single_field:
@@ -107,12 +107,12 @@ fixed:
         - name: FLKU_field
           function: xr.self.squeeze
           args: [FLKU_rename]
-          kwargs: 
+          kwargs:
             dim: ["time"]
-            drop: True          
+            drop: True
   - FLND_FLKU:
       destination: null
-      compute: FLND_single_field + FLKU_single_field   
+      compute: FLND_single_field + FLKU_single_field
   # ====================================================================      
   # then run fx variables
   - areacella:
@@ -123,7 +123,7 @@ fixed:
           kwargs: {broadcast: True}
         - function: rename
           args: [FLND_FLKU_cell_area]
-          kwargs: {name: areacella}          
+          kwargs: {name: areacella}
       metadata:
         long_name: "Grid-Cell Area for Atmospheric Grid Variables"
         units: "m2"
@@ -140,7 +140,7 @@ fixed:
       metadata:
         long_name: "Capacity of Soil to Store Water (Field Capacity)"
         units: "kg m-2"
-        cell_methods: "area: mean where land"  
+        cell_methods: "area: mean where land"
   - PHIS:
       destination: null
   - PHIS_single_field:
@@ -154,28 +154,28 @@ fixed:
         - name: PHIS_rename
           function: rename
           args: [PHIS_first_step]
-          kwargs: {name: PHIS_single_field}            
+          kwargs: {name: PHIS_single_field}
         - name: PHIS_field
           function: xr.self.squeeze
           args: [PHIS_rename]
-          kwargs: 
+          kwargs:
             dim: ["time"]
-            drop: True              
+            drop: True
   - orog:
       compute: PHIS_single_field / 9.80616
       metadata:
         long_name: "Surface Altitude"
         units: "m"
-        cell_methods: "area: mean"      
+        cell_methods: "area: mean"
   - sftgif:
       compute: glaciers * FLND_single_field * 100
       metadata:
         long_name: "Percentage of grid cell covered by land ice (ice sheet, ice shelf, ice cap, glacier)"
         units: "%"
-        cell_methods: "area: mean"          
+        cell_methods: "area: mean"
   - sftlf:
       compute: FLND_FLKU * 100
       metadata:
         long_name: "Percentage of the Grid Cell Occupied by Land (Including Lakes)"
         units: "%"
-        cell_methods: "area: mean"           
+        cell_methods: "area: mean"
