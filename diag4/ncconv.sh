@@ -16,7 +16,11 @@
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${nc_output_dir}
-  tmp_nc_dir=output/${ncconv_conv_project}
+  if [ -z "${ncconv_drs_specs}" ]; then
+    tmp_nc_dir=output/${ncconv_conv_project}
+  else 
+    tmp_nc_dir=output/${ncconv_drs_specs}/${ncconv_conv_project}
+  fi
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
@@ -63,10 +67,10 @@
 
   # nc_output folder has not been created yet this is the first loop
   #  and the check can be skipped
-  if [ -d "$ncout" ]; then
+  if [ $job_start_year -ne $run_start_year ]; then
 
     declare -A before
-    ctabdirlist=$(find ${ncout}/CMIP6 -maxdepth 6 -mindepth 6 -type d)
+    ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
 
     # Count files (non-recursive) before the rsync
     for ctabdir in $ctabdirlist; do
@@ -193,7 +197,7 @@
   fi
 
   # use this variable to see if netcdf files have been created for these dates
-  pycmor_pattern=$(printf "*%04d*-%04d*.nc" $job_start_year $job_stop_year)
+  pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
 
   # final check using array 'before' to make sure every netcdf file was generated 
   if [[ -z "$first" ]]; then

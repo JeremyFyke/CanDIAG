@@ -5,6 +5,7 @@
 #       tools within CCCma_tools (i.e. make_file_name_list/data_file_list)
 is_defined $runid                   || { >&2 echo "runid must be defined!"; exit 1; }
 is_defined $RUNPATH                 || { >&2 echo "RUNPATH must be defined!"; exit 1; }
+is_defined $RUNID_ROOT              || { >&2 echo "RUNID_ROOT must be defined!"; exit 1; }
 is_defined $job_start_year          || { >&2 echo "job_start_year must be defined!"; exit 1; }
 is_defined $job_start_month         || { >&2 echo "job_start_month must be defined!"; exit 1; }
 is_defined $job_stop_year           || { >&2 echo "job_stop_year must be defined!"; exit 1; }
@@ -150,8 +151,10 @@ fi
 #~~~~~~~~~~~~~~
 if (( with_del_nc == 1 )); then
     # get list of files we want to delete
-    netcdf_dir="${RUNPATH}/nc_output"
-    filelist=$( get_list_of_cmorized_netcdf_files -c -f data_directory=${netcdf_dir} chunk_start_date=${job_start_date} chunk_stop_date=${job_stop_date} )
+    netcdf_dir="${RUNID_ROOT}/data/nc_output"
+    start_arg=$(printf "%04d-%02d-%02d" $job_start_year $job_start_month $job_start_day)
+    stop_arg=$(printf "%04d-%02d-%02d" $job_stop_year $job_stop_month $job_stop_day)
+    filelist=$( get_list_of_cmorized_netcdf_files -c -f data_directory=${netcdf_dir} chunk_start_date=${start_arg} chunk_stop_date=${stop_arg} )
 
     # remove entries from list if user wants to keep some files on disk
     if is_defined $keep_vartab_pairs; then
