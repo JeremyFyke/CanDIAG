@@ -55,7 +55,7 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
-  pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_type}"
+  pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}"
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
