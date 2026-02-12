@@ -1,0 +1,83 @@
+setup:
+  stages:
+    - daily
+    - monthly
+
+monthly:
+  reuse: [daily, fare]
+  variables:
+    - dland_frac:
+        metadata:
+          long_name: "Global land tile"
+          units: "fraction"
+        destination: null
+    - ulake_frac:
+        metadata:
+          long_name: "Unresolved lakes tile"
+          units: "fraction"
+        destination: null
+    - rlake_frac:
+        metadata:
+          long_name: "Resolved lakes water tile"
+          units: "fraction"
+        destination: null
+    - iric_frac:
+        metadata:
+          long_name: "Resolved lakes sea ice tile"
+          units: "fraction"
+        destination: null
+    - water_frac:
+        metadata:
+          long_name: "Ocean sea water tile"
+          units: "fraction"
+        destination: null
+    - sice_frac:
+        metadata:
+          long_name: "Ocean sea ice tile"
+          units: "fraction"
+        destination: null
+
+    - owic_frac:
+        metadata:
+          long_name: "Ocean (water & ice) fraction"
+          units: "fraction"
+        destination: null
+    - ocean_frac:
+        metadata:
+          long_name: "Ocean (water & ice) fraction"
+          units: "fraction"
+        destination: null
+
+    - tland_frac:
+        metadata:
+          long_name: "Total land fraction (dry land + unresolved lakes but no resolved lakes)"
+          units: "fraction"
+        destination: null
+    - lland_frac:
+        metadata:
+          long_name: "Land plus lakes"
+          units: "fraction"
+        destination: null
+
+    - noant_frac:
+        metadata:
+          long_name: "Land excluding Antarctica"
+          units: "fraction"
+        destination: null
+
+    # latitude band masks
+    - globe_frac_nhe:
+        metadata:
+          long_name: "Northern hemisphere extratropics (30N-90N)"
+          units: "None"
+        destination: null
+    - globe_frac_she:
+        metadata:
+          long_name: "Southern hemisphere extratropics (30S-90S)"
+          units: "None"
+        destination: null
+    - globe_frac_tr:
+        metadata:
+          long_name: "Tropics (30S-30N)"
+          units: "None"
+        destination: null

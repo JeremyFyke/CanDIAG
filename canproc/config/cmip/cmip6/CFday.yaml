@@ -6,7 +6,7 @@ daily:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.day}
+      template: ${cmor_filename.CFday}
   variables:
   - CICT:
       rename: clivi
@@ -50,22 +50,6 @@ daily:
         long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  #- TT:
-  #    rename: ta700
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    # Extract from 3D array on pressure levels
-  #    metadata:
-  #      long_name: "Air Temperature"
-  #      units: "K"
-  #      cell_methods: "time: mean"
-  #- WW:
-  #    rename: wap500
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    # Extract from 3D array on pressure levels
-  #    metadata:
-  #      long_name: "Pressure Tendency"
-  #      units: "Pa s-1"
-  #      cell_methods: "time: mean"
   - BCD:
       destination: null
   - TCD:

@@ -2,17 +2,10 @@
 # in the current RTD
 setup:
   stages:
-    - level_select
     - monthly
 
 monthly:
-  reuse: level_select
   variables:
-    - ocean_frac:
-        destination: null
-    - tland_frac:
-        destination: null
-   
     - SRH:
         destination: null
     - srh_g_mon:

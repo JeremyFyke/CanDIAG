@@ -1,0 +1,187 @@
+# this version applies DZG and candiag.py to fix level -> sdepth coordinate values and dimension labelling
+setup:
+  stages:
+   - fixed
+   - daily
+   - monthly
+
+daily:
+  reuse: [fixed]
+  variables:
+    - WGL:
+        chunks: ${chunks.chunk_3d_t4}
+        metadata:
+          long_name: "Liquid Water Content of Soil Layer"
+          units: "kg m-2"
+        destination: null
+    - mrsll: # Eday.yaml
+        branch: WGL
+        metadata:
+          long_name: "Liquid Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}
+        dag:
+         - name: fix_levels
+           function: candiag.level_to_sdepth
+           args: [mrsll, DZG]
+         - function: rename
+           args: [fix_levels]
+           kwargs: {name: mrsll}
+    - WGF:
+        chunks: ${chunks.chunk_3d_t4}
+        metadata:
+          long_name: "Frozen Water Content of Soil Layer"
+          units: "kg m-2"
+        destination: null
+    - mrsfl: # Eday.yaml
+        branch: WGF
+        metadata:
+          long_name: "Frozen Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}
+        dag:
+         - name: fix_levels
+           function: candiag.level_to_sdepth
+           args: [mrsfl, DZG]
+         - function: rename
+           args: [fix_levels]
+           kwargs: {name: mrsfl}
+    - mrsol: # Eday.yaml
+        compute: "mrsll + mrsfl"
+        metadata:
+          long_name: "Total Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"   
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}
+    - mrsos: # day.yaml
+        dag:
+         - function: xr.self.isel
+           args: [mrsol]
+           kwargs: {sdepth: 0}
+           name: mrsos_top_level
+         - function: rename
+           args: [mrsos_top_level]
+           kwargs: {name: mrsos}      
+        metadata:
+         long_name: "Moisture in Upper Portion of Soil Column"
+         units: "kg m-2"
+         cell_methods: "time: mean"
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.day}     
+    - mrso: # day.yaml
+        dag:
+          - function: xr.self.sum
+            args: [mrsol]
+            kwargs: {dim: sdepth}
+            name: mrso_sum
+          - function: rename
+            args: [mrso_sum]
+            kwargs: {name: mrso}     
+        metadata:
+          long_name: "Total Soil Moisture Content"
+          units: "kg m-2"
+          cell_methods: "time: mean"
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.day}
+    - mrlso:
+        destination: null
+        dag:
+          - function: xr.self.sum
+            args: [mrsll]
+            kwargs: {dim: sdepth}
+            name: mrsll_sum
+          - function: rename
+            args: [mrsll_sum]
+            kwargs: {name: mrlso}
+    - mrfso:
+        destination: null
+        dag:
+          - function: xr.self.sum
+            args: [mrsfl]
+            kwargs: {dim: sdepth}
+            name: mrfso_sum
+          - function: rename
+            args: [mrfso_sum]
+            kwargs: {name: mrfso}                                                   
+
+monthly:
+  reuse: [daily]
+  variables:
+    - mrsll: # Emon.yaml
+        metadata:
+          long_name: "Liquid Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Emon}
+    - mrlso: # Emon.yaml
+        metadata:
+          long_name: "Soil Liquid Water Content"
+          units: "kg m-2"
+          cell_methods: "time: mean"       
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Emon}                    
+    - mrsfl: # Emon.yaml
+        metadata:
+          long_name: "Frozen Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"      
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Emon}
+    - mrfso: # Lmon.yaml
+        metadata: 
+          long_name: "Soil Frozen Water Content"
+          units: "kg m-2"
+          cell_methods: "area: mean where land time: mean" 
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Lmon}                
+    - mrsol: # Emon.yaml
+        metadata:
+          long_name: "Total Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"         
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Emon}             
+    - mrsos: # Lmon.yaml
+        metadata:
+         long_name: "Moisture in Upper Portion of Soil Column"
+         units: "kg m-2"
+         cell_methods: "time: mean"    
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Lmon}                 
+    - mrso: # Lmon.yaml
+        metadata:
+          long_name: "Total Soil Moisture Content"
+          units: "kg m-2"
+          cell_methods: "time: mean"    
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Lmon}                                      

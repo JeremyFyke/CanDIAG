@@ -1,0 +1,114 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Eday}
+  reuse: hourly
+  variables:
+  - ua:  # plev19
+      dag:
+          - name: uu_sel19
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - va:
+      dag:
+          - name: vv_sel19
+            function: xr.self.sel
+            args: [VV]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - ta:
+      dag:
+          - name: tt_sel19
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - ta500:
+      dag:
+          - name: ta_sel500
+            function: xr.self.sel
+            args: [ta]
+            kwargs:
+              level: ${plev.p500}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - ta850:
+      dag:
+          - name: ta_sel850
+            function: xr.self.sel
+            args: [ta]
+            kwargs:
+              level: ${plev.p850}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+
+  - zg:
+      dag:
+          - name: gz_sel19
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+
+  - hus:
+      dag:
+          - name: hu_sel19
+            function: xr.self.sel
+            args: [HU]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - hus850:
+      dag:
+          - name: hus_sel850
+            function: xr.self.sel
+            args: [hus]
+            kwargs:
+              level: ${plev.p850}
+      metadata:
+        long_name": "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - wap:  # plev19
+      dag:
+          - name: ww_sel19
+            function: xr.self.sel
+            args: [WW]
+            kwargs:
+              level: ${plev.plev19}
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
+        cell_methods: "time: mean"

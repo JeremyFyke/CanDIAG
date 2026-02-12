@@ -6,7 +6,7 @@ cf3hr:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.3hr}
+      template: ${cmor_filename.CF3hr}
   variables:
   - CDCI:
       rename: ci

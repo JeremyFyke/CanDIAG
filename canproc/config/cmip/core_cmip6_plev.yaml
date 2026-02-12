@@ -1,0 +1,46 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    hourly: "diags/hourly"
+    daily: "diags/daily"
+    monthly: "diags/monthly"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+ 
+  plev:
+    p10: 10
+    p100: 100
+    p500: 500
+    p700: 700
+    p850: 850
+    p1000: 1000
+    plev3: [850, 500, 250]
+    plev8: [1000, 850, 700, 500, 250, 100, 50, 10]
+    plev19: [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20, 10, 5, 1]
+
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
+  cmor_filename:
+    Amon: "{variable}_Amon.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    Eday: "{variable}_Eday.nc"
+    day: "{variable}_day.nc"
+    6hrPlevPt: "{variable}_6hrPlevPt.nc"
+
+# Custom Pipelines
+pipelines:
+  - generated_info.yaml
+  - encoding.yaml
+
+  - cmip6/plev/6hrPlevPt.yaml
+
+  - cmip6/plev/daily_init.yaml
+  - cmip6/plev/Eday.yaml
+  - cmip6/plev/AERday.yaml
+  - cmip6/plev/CFday.yaml
+  - cmip6/plev/day.yaml
+  - cmip6/plev/Amon.yaml

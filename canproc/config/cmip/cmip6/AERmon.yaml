@@ -6,7 +6,7 @@ monthly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.mon}
+      template: ${cmor_filename.AERmon}
   variables:
   - ABST:
       rename: abs550aer
@@ -74,13 +74,13 @@ monthly:
   #      long_name: "Total Direct Emission Rate of SO4"
   #      units: "kg m-2 s-1"
   #      cell_methods: "time: mean"
-  #- ??:
-  #    scale: 100.0
-  #    rename: ps
-  #    metadata:
-  #      long_name: "Surface Air Pressure"
-  #      units: "Pa"
-  #      cell_methods: "time: mean"
+  - P0:
+      scale: 100.0
+      rename: ps
+      metadata:
+        long_name: "Surface Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
   - CLWT:
       rename: lwp
       metadata:
@@ -119,21 +119,11 @@ monthly:
         long_name: "SO2 Volume Mixing Ratio"
         units: "mol mol-1"
         cell_methods: "time: mean"
-  - EAIB:
-      destination: null
-  - ESTB:
-      destination: null
-  - EFIB:
+  - EAB4:
       destination: null
   - EDSL:
       destination: null
   - EDSO:
-      destination: null
-  - EAIS:
-      destination: null
-  - ESTS:
-      destination: null
-  - EFIS:
       destination: null
   - ESVC:
       destination: null
@@ -167,18 +157,18 @@ monthly:
       destination: null
   - WDL6:
       destination: null
-  #- emibc: 
-  #    compute: ESFB+EAIB+ESTB+EFIB
-  #    metadata:
-  #      long_name: "Total Emission Rate of Black Carbon Aerosol Mass"
-  #      units: "kg m-2 s-1"
-  #      cell_methods: "time: mean"
-  #- emiso2:
-  #    compute: 2.00*(ESFS+EAIS+ESTS+EFIS+ESVC+ESVE+NOXD+DOXD)
-  #    metadata:
-  #      long_name: "Total Emission Rate of SO2"
-  #      units: "kg m-2 s-1"
-  #      cell_methods: "time: mean"
+  - EABB:
+      rename: emibc
+      metadata:
+        long_name: "Total Emission Rate of Black Carbon Aerosol Mass"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - emiso2:
+      compute: 2.00*(EAB4+ESVC+ESVE+NOXD+DOXD)
+      metadata:
+        long_name: "Total Emission Rate of SO2"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
   - emidms:
       compute: 1.94*(EDSL+EDSO)
       metadata:
