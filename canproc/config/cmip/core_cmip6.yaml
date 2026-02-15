@@ -58,4 +58,4 @@ pipelines:
 #  - cmip6/fx.yaml
 #  - cmip6/soil.yaml
   - cmip6/Lmon.yaml
-  - cmip6/LImon.yaml    
+#  - cmip6/LImon.yaml
