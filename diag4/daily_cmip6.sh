@@ -489,7 +489,7 @@
       #                                      relabel time step
                 tstep $v $v.t.6h input=ic.tstep_accmodel_6h
       #                                      accumulate xsave input card
-                echo "C*XSAVE       ${V}
+                echo "C*XSAVE       ${v}
                     " >> ic.xsave.6h
                   vars_all="$vars_all $v.t.6h"
             fi
