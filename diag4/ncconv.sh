@@ -16,7 +16,11 @@
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${RUNPATH}/nc_output
-  tmp_nc_dir=output/${ncconv_conv_project}
+  if [ -z "${ncconv_drs_specs}" ]; then
+    tmp_nc_dir=output/${ncconv_conv_project}
+  else 
+    tmp_nc_dir=output/${ncconv_drs_specs}/${ncconv_conv_project}
+  fi
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
@@ -51,6 +55,7 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+  pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}" 
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
@@ -65,7 +70,7 @@
   if [ $job_start_year -ne $run_start_year ]; then
 
     declare -A before
-    ctabdirlist=$(find ${ncout}/CMIP6 -maxdepth 6 -mindepth 6 -type d)
+    ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
 
     # Count files (non-recursive) before the rsync
     for ctabdir in $ctabdirlist; do

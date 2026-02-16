@@ -12,7 +12,7 @@ is_defined $year                    || bail "year must be defined!"
 is_defined $mon                     || bail "mon must be defined!"
 is_defined $year_rtdiag_start       || bail "year_rtdiag_start must be defined!"
 is_defined $month_rtdiag_start      || bail "month_rtdiag_start must be defined!"
-is_defined $canam_rtd_staging_dir   || bail "canam_rtd_staging_dir must be defined!"
+is_defined $classic_rtd_staging_dir || bail "classic_rtd_staging_dir must be defined!"
 is_defined $classic_rtd_env_command || bail "classic_rtd_env_command must be defined!"
 is_defined $keep_old_rtdiag         || keep_old_rtdiag=off
 is_defined $keep_old_rtdiag_number  || keep_old_rtdiag_number=3
@@ -60,7 +60,5 @@ if [[ "$keep_old_rtdiag" == "off" ]]; then
 fi
 
 # send file to staging directory
-RTD_base_folder=$(dirname "$canam_rtd_staging_dir")
-classic_rtd_staging_dir="${RTD_base_folder}/classic"
 rm -f                ${classic_rtd_staging_dir}/${classicrtdfile}
 cp -p classic_rtd.nc ${classic_rtd_staging_dir}/${classicrtdfile}
