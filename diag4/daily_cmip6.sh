@@ -187,7 +187,7 @@
 
 # ------------------------------------ sampled gs variables
 
-        vars="wgf wgl gt sno sicn sic snot gtt fare porf"
+        vars="wgf wgl gt sno sicn sic snot gtt fare"
         VARS=`fmtselname ${vars}`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
 
