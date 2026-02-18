@@ -27,7 +27,7 @@ daily:
         dag:
          - name: fix_levels
            function: candiag.level_to_sdepth
-           args: [mrsll, DZG]
+           args: [mrsll, DZG_single_field]
          - function: rename
            args: [fix_levels]
            kwargs: {name: mrsll}
@@ -50,7 +50,7 @@ daily:
         dag:
          - name: fix_levels
            function: candiag.level_to_sdepth
-           args: [mrsfl, DZG]
+           args: [mrsfl, DZG_single_field]
          - function: rename
            args: [fix_levels]
            kwargs: {name: mrsfl}

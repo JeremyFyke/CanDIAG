@@ -37,8 +37,8 @@ pipelines:
   - generated_info.yaml
   - encoding.yaml
   - fare/fare.yaml
-#  - cmip6/soil.yaml
-#  - cmip6/fx.yaml
+  - cmip6/soil.yaml
+  - cmip6/fx.yaml
   - cmip6/levels.yaml
   - cmip6/Amon.yaml
   - cmip6/AERmon.yaml

@@ -13,6 +13,10 @@ fixed:
   # ====================================================================
   # first get some prerequisite variables, select single fields and squeeze time dimension
   - DPTH:
+      loader:
+        function : open_mfdataset
+        args: [source]
+        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
   - DPTH_single_field:
       destination: null
@@ -29,6 +33,10 @@ fixed:
             dim: ["time"]
             drop: True
   - DZG:
+      loader:
+        function : open_mfdataset
+        args: [source]
+        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
   - DZG_single_field:
       destination: null
@@ -45,7 +53,11 @@ fixed:
             dim: ["time"]
             drop: True
   - PORG:
-      destination: null  
+      loader:
+        function : open_mfdataset
+        args: [source]
+        kwargs: {concat_dim: "time", combine: "nested"}
+      destination: null
   - PORG_fixed:
       destination: null
       dag:
@@ -75,6 +87,10 @@ fixed:
       destination: null
       compute: DPTH_single_field < -3.5
   - FLND:
+      loader:
+        function : open_mfdataset
+        args: [source]
+        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
   - FLND_single_field:
       destination: null
@@ -91,6 +107,10 @@ fixed:
             dim: ["time"]
             drop: True
   - FLKU:
+      loader:
+        function : open_mfdataset
+        args: [source]
+        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
   - FLKU_single_field:
       destination: null
