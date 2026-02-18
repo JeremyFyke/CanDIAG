@@ -187,7 +187,7 @@
 
 # ------------------------------------ sampled gs variables
 
-        vars="wgf wgl gt sno sicn sic snot gtt fare tg"
+        vars="wgf wgl gt sno sicn sic snot gtt fare"
         VARS=`fmtselname ${vars}`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars
 
@@ -258,7 +258,7 @@
 
 #       bin daily
         vars=""
-        for v in pmsl wgfl gt sno wgf wgl tg; do
+        for v in pmsl wgfl gt sno wgf wgl; do
           binsml $v $v.d input=ic.binsml.isgg
           mv $v.d $v
           vars="$vars $v"
