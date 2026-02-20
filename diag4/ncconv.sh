@@ -65,9 +65,8 @@
 
   ncout="$RUNPATH/nc_output"
 
-  # nc_output folder has not been created yet this is the first loop
-  #  and the check can be skipped
-  if [ -d "$ncout/${ncconv_conv_project}" ]; then
+  # if this is the first loop, the check can be skipped
+  if [ $job_start_year -ne $run_start_year ]; then
 
     declare -A before
     ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
@@ -172,6 +171,14 @@
 
   #-- create tar file
   tar -czvf $log_tar_file $dir_to_be_tarrd
+
+  #-- store list of successful outputs, if it exists
+  successes_tmp=successful_outputs_by_realm
+  successes_store=${output_dir}/${successes_dir}/${chunk}/
+  if [[ -d "$successes_tmp" ]]; then
+    mkdir -p ${successes_store}
+    mv ${successes_tmp}/* ${successes_store} || echo "No successful file lists present in ${successes_tmp}"
+  fi
 
   # store netcdf files if any were produced, bail if not
   if [[ -d "$tmp_nc_dir" ]] ; then
