@@ -24,6 +24,9 @@
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
+  # name of tmp directory where success lists are stored
+  successes_tmp=successful_outputs_by_realm
+
   # get run tables
   assumed_experiment_table_dir="experiments_table"
   run_experiment_table_dir=$(dirname $ncconv_exptab)
@@ -128,6 +131,17 @@
         done
     done
     mv ${work_space_dirs}*/*.log* .
+
+    # take output in successes lists for each process and stream into unified successes list 
+    for work_space_dir in $(ls -d ${work_space_dirs}*); do
+      if [[ -d ${work_space_dir}/${successes_tmp} ]]; then
+        mkdir -p ${successes_tmp}
+        for f in $(ls ${work_space_dir}/${successes_tmp}); do
+          cat ${work_space_dir}/${successes_tmp}/$f >> ${successes_tmp}/$f
+        done
+      fi
+    done
+
   else
     # run all groups together
     time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
@@ -173,8 +187,7 @@
   tar -czvf $log_tar_file $dir_to_be_tarrd
 
   #-- store list of successful outputs, if it exists
-  successes_tmp=successful_outputs_by_realm
-  successes_store=${output_dir}/${successes_dir}/${chunk}/
+  successes_store=${output_dir}/${successes_tmp}/${chunk}/
   if [[ -d "$successes_tmp" ]]; then
     mkdir -p ${successes_store}
     mv ${successes_tmp}/* ${successes_store} || echo "No successful file lists present in ${successes_tmp}"
