@@ -99,3 +99,9 @@ daily:
         long_name: "Surface Diffuse Downwelling Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
+  - STDA:
+      rename: tdps
+      metadata:
+        long_name: "2m Dewpoint Temperature"
+        units: "K"
+        cell_methods: "time: mean"

@@ -14,9 +14,9 @@ is_defined $uxxx              || { >&2 echo "uxxx (model file prefix) must be de
 is_on_path access             || { >&2 echo "access must be on your PATH!"; exit 1; }
 
 if [[ "$full_cmorization" == "off" ]]; then
-  pipeline_config=${CANPROC_DIR}/config/cmip/dev_cmip6.yaml
+  pipeline_config=${CANPROC_DIR}/config/cmip/dev_cmip7.yaml
 else
-  pipeline_config=${CANPROC_DIR}/config/cmip/core_cmip6.yaml
+  pipeline_config=${CANPROC_DIR}/config/cmip/core_cmip7.yaml
 fi
 rm -rf canproc_inp_dir
 mkdir -p canproc_inp_dir
@@ -37,7 +37,7 @@ python ${CANPROC_DIR}/canproc-pipeline.py \
     -t 1
 
 # Run the pressure-level variable pipeline
-pipeline_pres_config=${CANPROC_DIR}/config/cmip/core_cmip6_plev.yaml
+pipeline_pres_config=${CANPROC_DIR}/config/cmip/core_cmip7_plev.yaml
 rm -rf canproc_inp_pres_dir
 mkdir -p canproc_inp_pres_dir
 diag_input_dir=$PWD/canproc_inp_pres_dir

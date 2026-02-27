@@ -7,6 +7,7 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.CFday}
+  reuse: hourly
   variables:
   - CICT:
       rename: clivi
@@ -85,4 +86,11 @@ daily:
       metadata:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
+        cell_methods: "time: mean"
+  - P0:
+      rename: ps
+      scale: 100.0
+      metadata:
+        long_name: "Surface Pressure"
+        units: "Pa"
         cell_methods: "time: mean"

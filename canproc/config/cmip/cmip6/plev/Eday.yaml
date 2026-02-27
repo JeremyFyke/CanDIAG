@@ -16,6 +16,9 @@ daily:
             args: [UU]
             kwargs:
               level: ${plev.plev19}
+          - function: rename
+            args: [uu_sel19]
+            kwargs: {name: ua}
       metadata:
         long_name: "Eastward Wind"
         units: "m s-1"
@@ -28,6 +31,9 @@ daily:
             args: [VV]
             kwargs:
               level: ${plev.plev19}
+          - function: rename
+            args: [vv_sel19]
+            kwargs: {name: va}
       metadata:
         long_name: "Northward Wind"
         units: "m s-1"
@@ -40,10 +46,14 @@ daily:
             args: [TT]
             kwargs:
               level: ${plev.plev19}
+          - function: rename
+            args: [tt_sel19]
+            kwargs: {name: ta}
       metadata:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
+
   - ta500:
       dag:
           - name: ta_sel500
@@ -51,10 +61,14 @@ daily:
             args: [ta]
             kwargs:
               level: ${plev.p500}
+          - function: rename
+            args: [ta_sel500]
+            kwargs: {name: ta500}
       metadata:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
+
   - ta850:
       dag:
           - name: ta_sel850
@@ -62,8 +76,11 @@ daily:
             args: [ta]
             kwargs:
               level: ${plev.p850}
+          - function: rename
+            args: [ta_sel850]
+            kwargs: {name: ta850}
       metadata:
-        long_name: "Air Temperature"
+        long_name": "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
 
@@ -74,6 +91,9 @@ daily:
             args: [GZ]
             kwargs:
               level: ${plev.plev19}
+          - function: rename
+            args: [gz_sel19]
+            kwargs: {name: zg}
       metadata:
         long_name: "Geopotential Height"
         units: "m"
@@ -86,10 +106,29 @@ daily:
             args: [HU]
             kwargs:
               level: ${plev.plev19}
+          - function: rename
+            args: [hu_sel19]
+            kwargs: {name: hus}
       metadata:
         long_name: "Specific Humidity"
         units: "1"
         cell_methods: "time: mean"
+
+  - hur:
+      dag:
+          - name: hr_sel19
+            function: xr.self.sel
+            args: [HR]
+            kwargs:
+              level: ${plev.plev19}
+          - function: rename
+            args: [hr_sel19]
+            kwargs: {name: hur}
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+
   - hus850:
       dag:
           - name: hus_sel850
@@ -97,10 +136,14 @@ daily:
             args: [hus]
             kwargs:
               level: ${plev.p850}
+          - function: rename
+            args: [hus_sel850]
+            kwargs: {name: hus850}
       metadata:
         long_name": "Specific Humidity"
         units: "1"
         cell_methods: "time: mean"
+
   - wap:  # plev19
       dag:
           - name: ww_sel19
@@ -108,6 +151,9 @@ daily:
             args: [WW]
             kwargs:
               level: ${plev.plev19}
+          - function: rename
+            args: [ww_sel19]
+            kwargs: {name: wap}
       metadata:
         long_name: "Omega (=dp/dt)"
         units: "Pa s-1"

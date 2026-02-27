@@ -10,50 +10,22 @@ monthly:
       template: ${cmor_filename.Amon}
   reuse: daily
   variables:
-  - TT:  #plev19
-      dag:
-          - name: tt_sel19
-            function: xr.self.sel
-            args: [TT]
-            kwargs:
-              level: ${plev.plev19}
-      rename: ta
+  - ta:  #plev19
       metadata:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
-  - UU:
-      dag:
-          - name: uu_sel19
-            function: xr.self.sel
-            args: [UU]
-            kwargs:
-              level: ${plev.plev19}
-      rename: ua
+  - ua:
       metadata:
         long_name: "Eastward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
-  - VV:
-      dag:
-          - name: vv_sel19
-            function: xr.self.sel
-            args: [VV]
-            kwargs:
-              level: ${plev.plev19}
-      rename: va
+  - va:
       metadata:
         long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
-  - GZ:
-      dag:
-          - name: gz_sel19
-            function: xr.self.sel
-            args: [GZ]
-            kwargs:
-              level: ${plev.plev19}
-      rename: zg
+  - zg:
       metadata:
         long_name: "Geopotential Height"
         units: "m"
@@ -71,39 +43,17 @@ monthly:
   #      long_name: "Mole Fraction of CO2"
   #      units: "mol mol-1"
   #      cell_methods: "time: mean"
-  - HR:
-      dag:
-          - name: hr_sel19
-            function: xr.self.sel
-            args: [HR]
-            kwargs:
-              level: ${plev.plev19}
-
-      rename: hur
-      metadata:
+  - hur:
+       metadata:
         long_name: "Relative Humidity"
         units: "%"
         cell_methods: "time: mean"
-  - HU:
-      dag:
-          - name: hu_sel19
-            function: xr.self.sel
-            args: [HU]
-            kwargs:
-              level: ${plev.plev19}
-      rename: hus
+  - hus:
       metadata:
         long_name: "Specific Humidity"
         units: "1"
         cell_methods: "time: mean"
-  - WW:
-      dag:
-          - name: ww_sel19
-            function: xr.self.sel
-            args: [WW]
-            kwargs:
-              level: ${plev.plev19}
-      rename: wap
+  - wap:
       metadata:
         long_name: "Omega (=dp/dt)"
         units: "Pa s-1"

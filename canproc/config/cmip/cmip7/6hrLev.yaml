@@ -1,0 +1,55 @@
+setup:
+  stages:
+  - hourly
+
+hourly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrLev}
+  variables:
+  - HU:
+      rename: hus
+      chunks: ${chunks.chunk_3d_t4}
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"
+        
+  - P0:
+      rename: ps
+      scale: 100.0
+      metadata:
+        long_name: "Surface Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+        
+  - PSMI:
+      rename: psl
+      metadata:
+        long_name: "Surface Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+

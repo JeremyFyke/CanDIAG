@@ -5,7 +5,6 @@ setup:
     hourly: "diags/hourly"
     daily: "diags/daily"
     monthly: "diags/monthly"
-    zonal: "diags/zonal"
     fixed: "diags/fx"
 
   canesm_version: "6.0"
@@ -14,8 +13,6 @@ setup:
 
   chunks:
     chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
-    chunk_zonal_t4: {lat: -1, level: -1, time: 4}
-    chunk_zonal_t8: {lat: -1, level: -1, time: 8}
   cmor_filename:
     6hrLev: "{variable}_6hrLev.nc"
     day: "{variable}_day.nc"
@@ -27,7 +24,6 @@ setup:
     Amon: "{variable}_Amon.nc"
     CFmon: "{variable}_CFmon.nc"
     Emon: "{variable}_Emon.nc"
-    AERmonZ: "{variable}_AERmonZ.nc"
     Lmon: "{variable}_Lmon.nc"
     LImon: "{variable}_LImon.nc"    
     fx: "{variable}_fx.nc"
@@ -36,7 +32,6 @@ setup:
 pipelines:
   - generated_info.yaml
   - encoding.yaml
-  - fare/fare.yaml
   - cmip6/soil.yaml
   - cmip6/fx.yaml
   - cmip6/levels.yaml
@@ -44,7 +39,6 @@ pipelines:
   - cmip6/AERmon.yaml
   - cmip6/CFmon.yaml
   - cmip6/Emon.yaml
-  - cmip6/AERmonZ.yaml
   - cmip6/AERday.yaml
   - cmip6/CFday.yaml
   - cmip6/Eday.yaml

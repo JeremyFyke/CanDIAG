@@ -9,6 +9,21 @@ daily:
       template: ${cmor_filename.CFday}
   reuse: hourly
   variables:
+  - hur700:
+      dag:
+          - name: hur_sel700
+            function: xr.self.sel
+            args: [hur]
+            kwargs:
+              level: ${plev.p700}
+          - function: rename
+            args: [hur_sel700]
+            kwargs: {name: hur700}
+      metadata:
+        long_name: "Air Temperature"
+        units: "%"
+        cell_methods: "time: mean"
+
   - ta700:
       dag:
           - name: ta_sel700
@@ -16,10 +31,14 @@ daily:
             args: [ta]
             kwargs:
               level: ${plev.p700}
+          - function: rename
+            args: [ta_sel700]
+            kwargs: {name: ta700}
       metadata:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
+
   - wap500:
       dag:
           - name: wap_sel500
@@ -27,6 +46,9 @@ daily:
             args: [wap]
             kwargs:
               level: ${plev.p500}
+          - function: rename
+            args: [wap_sel500]
+            kwargs: {name: wap500}
       metadata:
         long_name: "Pressure Tendency"
         units: "Pa s-1"

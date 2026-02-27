@@ -6,8 +6,11 @@ setup:
     3hr: "diags/3hr"
     daily: "diags/daily"
     monthly: "diags/monthly"
-    zonal: "diags/zonal"
     fixed: "diags/fx"
+
+  run_info:
+    calendar: "noleap"
+    experiment_start_date: "hours since 1979-01-01 00:00:00"
 
   canesm_version: "6.0"
   file_format: "netcdf4"
@@ -15,8 +18,6 @@ setup:
 
   chunks:
     chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
-    chunk_zonal_t4: {lat: -1, level: -1, time: 4}
-    chunk_zonal_t8: {lat: -1, level: -1, time: 8}
   cmor_filename:
     3hr: "{variable}_3hr.nc"
     E3hr: "{variable}_E3hr.nc"
@@ -30,7 +31,6 @@ setup:
     Amon: "{variable}_Amon.nc"
     CFmon: "{variable}_CFmon.nc"
     Emon: "{variable}_Emon.nc"
-    AERmonZ: "{variable}_AERmonZ.nc"
     fx: "{variable}_fx.nc"    
     Lmon: "{variable}_Lmon.nc"
     LImon: "{variable}_LImon.nc"     
@@ -38,14 +38,13 @@ setup:
 
 # Custom Pipelines
 pipelines:
-  - generated_info.yaml
+#  - generated_info.yaml
   - encoding.yaml
   - cmip6/levels.yaml
   - cmip6/Amon.yaml
   - cmip6/AERmon.yaml
   - cmip6/CFmon.yaml
   - cmip6/Emon.yaml
-  - cmip6/AERmonZ.yaml
   - cmip6/AERday.yaml
   - cmip6/CFday.yaml
   - cmip6/Eday.yaml
