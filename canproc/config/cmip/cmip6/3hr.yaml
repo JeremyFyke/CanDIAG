@@ -90,7 +90,7 @@ setup:
       rename: huss
       metadata:
         long_name: "Near-Surface Specific Humidity"
-        units: 1
+        units: "1"
         cell_methods: "time: mean"
   - 3H21:
       rename: tas

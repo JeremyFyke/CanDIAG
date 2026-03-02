@@ -16,7 +16,7 @@ pipelines:
   - generated_info.yaml
   - encoding.yaml
 
-  - rtd/levels.yaml
+  - rtd/fare/fare.yaml
   - rtd/dust/dust.yaml
   - rtd/flux/flux.yaml
   - rtd/humidity/humidity.yaml

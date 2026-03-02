@@ -1,12 +1,16 @@
-# These variables are available on an annual time series in the current RTD
 setup:
   stages:
+    - daily
     - monthly_max
 
-monthly_max:
+daily:
   variables:
     - PCP:
         destination: null
+
+monthly_max:
+  reuse: daily
+  variables:
     - pcpmax_g_mon:
         branch: PCP
         area_mean: True
