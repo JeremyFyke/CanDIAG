@@ -1,0 +1,52 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    hourly: "diags/hourly"
+    daily: "diags/daily"
+    monthly: "diags/monthly"
+    fixed: "diags/fx"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
+  cmor_filename:
+    6hrLev: "{variable}_6hrLev.nc"
+    6hrPlev: "{variable}_6hrPlev.nc"
+    6hrPlev: "{variable}_6hrPlev.nc"
+    day: "{variable}_day.nc"
+    soil: "{variable}.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    Eday: "{variable}_Eday.nc"
+    AERmon: "{variable}_AERmon.nc"
+    Amon: "{variable}_Amon.nc"
+    CFmon: "{variable}_CFmon.nc"
+    Emon: "{variable}_Emon.nc"
+    Lmon: "{variable}_Lmon.nc"
+    LImon: "{variable}_LImon.nc"    
+    fx: "{variable}_fx.nc"
+
+# Custom Pipelines
+pipelines:
+  - generated_info.yaml
+  - encoding.yaml
+  - cmip7/soil.yaml
+  - cmip7/fx.yaml
+  - cmip7/levels.yaml
+  - cmip7/Amon.yaml
+  - cmip7/AERmon.yaml
+  - cmip7/CFmon.yaml
+  - cmip7/Emon.yaml
+  - cmip7/AERday.yaml
+  - cmip7/CFday.yaml
+  - cmip7/Eday.yaml
+  - cmip7/day.yaml
+  - cmip7/6hrLev.yaml
+  - cmip7/6hrPlev.yaml
+  - cmip7/6hrPlevPt.yaml
+  - cmip7/Lmon.yaml
+  - cmip7/LImon.yaml

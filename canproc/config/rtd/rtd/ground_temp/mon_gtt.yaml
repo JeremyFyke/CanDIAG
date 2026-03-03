@@ -2,35 +2,72 @@
 # cycles in the current RTD
 setup:
   stages:
-    - level_select
     - monthly
 
 monthly:
-  reuse: level_select
   area_mean: True
   variables:
-    - GTTilnd:
-        rename: gtt_dl_mon
+    - GTT:
+        shift: -273.15
+        metadata:
+          long_name: "Global skin temperature tiles"
+          units: "°C"
+        destination: null
+
+    - gtt_dl_mon:
+        branch: GTT
+        isel:
+          level: 0
+        mask: dland_frac <= 0
         metadata:
           long_name: "Monthly skin temperature land tile"
           units: "°C"
-    - GTTiulk:
-        rename: gtt_u_mon
+    - gtt_u_mon:
+        branch: GTT
+        isel:
+          level: 1
+        mask: ulake_frac <= 0
         metadata:
           long_name: "Monthly skin temperature unresolved lakes tile"
           units: "°C"
-    - GTTiwat:
-        rename: gtt_w_mon
+    - gtt_w_mon:
+        branch: GTT
+        isel:
+          level: 4
+        mask: water_frac <= 0
         metadata:
           long_name: "Monthly skin temperature open water tile"
           units: "°C"
-    - GTTisic:
-        rename: gtt_i_mon
+    - gtt_i_mon:
+        branch: GTT
+        isel:
+          level: 5
+        mask: sice_frac <= 0
         metadata:
           long_name: "Monthly skin temperature sea ice tile"
           units: "°C"
-    - GTTowic:
-        rename: gtt_oi_mon
+    - gtt_oi_mon:
+        compute: gtt_w_mon + gtt_i_mon
+        mask: owic_frac <= 0
         metadata:
           long_name: "Monthly skin temperature ocean (water & ice) tile"
           units: "°C"
+
+    #- GTTirwt:
+    #    branch: GTT
+    #    isel:
+    #      level: 2
+    #    mask: rlake_frac <= 0
+    #    metadata:
+    #      long_name: "Skin temperature resolved lakes water tile"
+    #      units: "°C"
+    #    destination: null
+    #- GTTiric:
+    #    branch: GTT
+    #    isel:
+    #      level: 3
+    #    mask: iric_frac <= 0
+    #    metadata:
+    #      long_name: "Skin temperature resolved lakes sea ice tile"
+    #      units: "°C"
+    #    destination: null

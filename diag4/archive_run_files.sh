@@ -43,9 +43,9 @@ if (( with_dump_rs == 1 )); then
         # We need to check for existence of lists and concat if necessary
         if is_defined $canesm_dump_histRS0_suffix_list; then 
             :
-        elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean; then
+        elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean || is_defined $canesm_dump_histRS0_suffix_list_cpl; then
             #concatenate lists from agcm, common, and ocean
-            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean}"
+            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean} ${canesm_dump_histRS0_suffix_list_cpl} "
         else
             bail "canesm_dump_histRS0_suffix_list or model specific lists (common, agcm, ocean) not defined!"
         fi 
@@ -91,9 +91,9 @@ if (( with_dump_rs == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_histRS_suffix_list; then 
         :
-    elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean; then
+    elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean || is_defined $canesm_dump_histRS_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean}"
+        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean} ${canesm_dump_histRS_suffix_list_cpl}"
     else
         bail "canesm_dump_histRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
     fi 
@@ -140,9 +140,9 @@ if (( with_dump_hist == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_hist_suffix_list; then 
         :
-    elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean; then
+    elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean || is_defined $canesm_dump_hist_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean}"
+        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean} ${canesm_dump_hist_suffix_list_cpl}"
     else
         bail "canesm_dump_hist_suffix_list or model specific lists are not defined!"
     fi 

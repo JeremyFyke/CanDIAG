@@ -1,0 +1,147 @@
+setup:
+  stages:
+    - fare
+
+fare:
+  variables:
+    - FARE:
+        metadata:
+          long_name: "Area fraction of each tile"
+          units: "fraction"
+        destination: null
+    - dland_frac:  #FAREilnd
+        branch: FARE
+        isel:
+          level: 0
+        metadata:
+          long_name: "Global land tile"
+          units: "fraction"
+        destination: null
+    - ulake_frac:  #FAREiulk
+        branch: FARE
+        isel:
+          level: 1
+        metadata:
+          long_name: "Unresolved lakes tile"
+          units: "fraction"
+        destination: null
+    - rlake_frac:  #FAREirwt
+        branch: FARE
+        isel:
+          level: 2
+        metadata:
+          long_name: "Resolved lakes water tile"
+          units: "fraction"
+        destination: null
+    - iric_frac:  #FAREiric
+        branch: FARE
+        isel:
+          level: 3
+        metadata:
+          long_name: "Resolved lakes sea ice tile"
+          units: "fraction"
+        destination: null
+    - water_frac:  #FAREiwat
+        branch: FARE
+        isel:
+          level: 4
+        metadata:
+          long_name: "Ocean sea water tile"
+          units: "fraction"
+        destination: null
+    - sice_frac:  #FAREisic
+        branch: FARE
+        isel:
+          level: 5
+        metadata:
+          long_name: "Ocean sea ice tile"
+          units: "fraction"
+        destination: null
+
+    - owic_frac:
+        compute: water_frac+sice_frac
+        metadata:
+          long_name: "Ocean (water & ice) fraction"
+          units: "fraction"
+        destination: null
+    - ocean_frac:
+        compute: water_frac-rlake_frac
+        metadata:
+          long_name: "Ocean (water & ice) fraction"
+          units: "fraction"
+        destination: null
+
+    - tland_frac:
+        compute: dland_frac+ulake_frac
+        metadata:
+          long_name: "Total land fraction (dry land + unresolved lakes but no resolved lakes)"
+          units: "fraction"
+        destination: null
+    - lland_frac:
+        compute: dland_frac+ulake_frac+rlake_frac
+        metadata:
+          long_name: "Land plus lakes"
+          units: "fraction"
+        destination: null
+
+    #- DPTH:
+    #    destination: null
+    #- nogla_frac:
+    #    branch: dland_frac
+    #    dag:
+    #      dag:  # mask DPTH < 3.5
+    #        - name: mask_glc
+    #          function: candiag.mask_glc
+    #          args: [dland_frac, DPTH, 3.5]
+    #      output: mask_glc
+    #    metadata:
+    #      long_name: "Land excluding glaciers"
+    #      units: "fraction"
+    #    destination: null
+    - noant_frac:
+        branch: dland_frac
+        dag:
+          dag:  # mask anything south of 60S
+            - name: mask_ant
+              function: candiag.mask_lat_lt
+              args: [dland_frac, -60.0]
+          output: mask_ant
+        metadata:
+          long_name: "Land excluding Antarctica"
+          units: "fraction"
+        destination: null
+
+    # latitude band masks
+    - globe_frac_nhe:
+        dag:
+          dag: 
+            - name: masknh
+              function: candiag.mask_lat_bnds
+              args: [dland_frac, 90.0, 30.0]
+          output: masknh
+        metadata:
+          long_name: "Northern hemisphere extratropics (30N-90N)"
+          units: "None"
+        destination: null
+    - globe_frac_she:
+        dag:
+          dag:
+            - name: masksh
+              function: candiag.mask_lat_bnds
+              args: [dland_frac, -30.0, -90.0]
+          output: masksh
+        metadata:
+          long_name: "Southern hemisphere extratropics (30S-90S)"
+          units: "None"
+        destination: null
+    - globe_frac_tr:
+        dag:
+          dag:
+            - name: masktr
+              function: candiag.mask_lat_bnds
+              args: [dland_frac, 30.0, -30.0]
+          output: masktr
+        metadata:
+          long_name: "Tropics (30S-30N)"
+          units: "None"
+        destination: null

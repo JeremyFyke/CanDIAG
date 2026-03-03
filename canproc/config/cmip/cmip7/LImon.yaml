@@ -1,0 +1,42 @@
+setup:
+  canesm_version: '6.0'
+  file_format: netcdf4
+  stages: [daily,fixed,monthly]
+monthly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.LImon}
+  reuse: [daily,fixed]
+  variables:
+  - sbl:
+       branch: QFN
+       mask: FLND_single_field == 0
+       metadata: {long_name: Surface Snow and Ice Sublimation Flux, units: kg m-2 s-1,
+         cell_methods: 'area: mean where land time: mean'}
+  - FN:
+      rename: snc
+      mask: FLND_single_field == 0
+      scale: 100
+      metadata: {long_name: Snow Area Percentage, units: '%', cell_methods: 'area:
+          time: mean'}
+  - ZN:
+      rename: snd
+      mask: FLND_single_field == 0
+      metadata: {long_name: Snow Depth, units: m, cell_methods: 'area: mean where
+          land time: mean'}
+  - SMLT:
+      rename: snw
+      mask: FLND_single_field == 0
+      metadata: {long_name: Surface Snow Melt, units: kg m-2 s-1, cell_methods: 'area:
+          mean where land time: mean'}
+  - SNO:
+      rename: snw
+      mask: FLND_single_field == 0
+      metadata: {long_name: Surface Snow Amount, units: kg m-2, cell_methods: 'area:
+          mean where land time: mean'}
+  - TN:
+      rename: tsn
+      mask: FLND_single_field == 0
+      metadata: {long_name: Snow Internal Temperature, units: K, cell_methods: 'area:
+          mean where land time: mean (with samples weighted by snow mass)'}
