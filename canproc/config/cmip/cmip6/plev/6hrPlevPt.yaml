@@ -1,0 +1,264 @@
+setup:
+  stages:
+  - hourly
+
+hourly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrPlevPt}
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - HU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - HR:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - va:  # plev3
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      dag:
+          - name: vv_sel
+            function: xr.self.sel
+            args: [VV]
+            kwargs:
+              level: ${plev.plev3}
+          - function: rename
+            args: [vv_sel]
+            kwargs: {name: va}
+  - ta:  # plev3
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+      dag:
+          - name: tt_sel
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              level: ${plev.plev3}
+          - function: rename
+            args: [tt_sel]
+            kwargs: {name: ta}
+  - ua:  # plev3
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      dag:
+          - name: uu_sel
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              level: ${plev.plev3}
+          - function: rename
+            args: [uu_sel]
+            kwargs: {name: ua}
+  - zg:
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: point"
+      dag:
+          - name: zg_sel
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.p500}
+          - function: rename
+            args: [zg_sel]
+            kwargs: {name: zg}
+
+  - ua7h:  # plev7h
+      dag:
+          - name: uu_sel7h
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              level: ${plev.plev7h}
+          - function: rename
+            args: [uu_sel7h]
+            kwargs: {name: ua7h}
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - va7h:
+      dag:
+          - name: vv_sel7h
+            function: xr.self.sel
+            args: [VV]
+            kwargs:
+              level: ${plev.plev7h}
+          - function: rename
+            args: [vv_sel7h]
+            kwargs: {name: va7h}
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - ta7h:
+      dag:
+          - name: tt_sel7h
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              level: ${plev.plev7h}
+          - function: rename
+            args: [tt_sel7h]
+            kwargs: {name: ta7h}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+
+  - zg7h:
+      dag:
+          - name: gz_sel7h
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.plev7h}
+          - function: rename
+            args: [gz_sel7h]
+            kwargs: {name: zg7h}
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: point"
+
+  - hus7h:
+      dag:
+          - name: hu_sel7h
+            function: xr.self.sel
+            args: [HU]
+            kwargs:
+              level: ${plev.plev7h}
+          - function: rename
+            args: [hu_sel7h]
+            kwargs: {name: hus7h}
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"
+
+  - hur100:
+      dag:
+          - name: hr_sel100
+            function: xr.self.sel
+            args: [HR]
+            kwargs:
+              level: ${plev.p100}
+          - function: rename
+            args: [hr_sel100]
+            kwargs: {name: hur100}
+      metadata:
+        long_name: "Relative Humidity at 100hPa"
+        units: "%"
+        cell_methods: "time: point"
+
+  - hur500:
+      dag:
+          - name: hr_sel500
+            function: xr.self.sel
+            args: [HR]
+            kwargs:
+              level: ${plev.p500}
+          - function: rename
+            args: [hr_sel500]
+            kwargs: {name: hur500}
+      metadata:
+        long_name: "Relative Humidity at 500hPa"
+        units: "%"
+        cell_methods: "time: point"
+
+  - hur850:
+      dag:
+          - name: hr_sel850
+            function: xr.self.sel
+            args: [HR]
+            kwargs:
+              level: ${plev.p850}
+          - function: rename
+            args: [hr_sel850]
+            kwargs: {name: hur850}
+      metadata:
+        long_name: "Relative Humidity at 850hPa"
+        units: "%"
+        cell_methods: "time: point"
+
+  - zg500:
+      dag:
+          - name: zg_sel500
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.p500}
+          - function: rename
+            args: [zg_sel500]
+            kwargs: {name: zg500}
+      metadata:
+        long_name: "Geopotential Height at 500hPa"
+        units: "m"
+        cell_methods: "time: point"
+
+  - zg700:
+      dag:
+          - name: zg_sel700
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.p700}
+          - function: rename
+            args: [zg_sel700]
+            kwargs: {name: zg700}
+      metadata:
+        long_name: "Geopotential Height at 700hPa"
+        units: "m"
+        cell_methods: "time: point"
+
+  - zg925:
+      dag:
+          - name: zg_sel925
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.p925}
+          - function: rename
+            args: [zg_sel925]
+            kwargs: {name: zg925}
+      metadata:
+        long_name: "Geopotential Height at 925hPa"
+        units: "m"
+        cell_methods: "time: point"
+
+  - zg1000:
+      dag:
+          - name: zg_sel1000
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              level: ${plev.p1000}
+          - function: rename
+            args: [zg_sel1000]
+            kwargs: {name: zg1000}
+      metadata:
+        long_name: "Geopotential Height at 1000hPa"
+        units: "m"
+        cell_methods: "time: point"

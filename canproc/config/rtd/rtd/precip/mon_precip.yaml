@@ -1,33 +1,11 @@
 # These variables are available on an annual time series in the current RTD
 setup:
   stages:
-    - level_select
     - monthly
 
 monthly:
   area_mean: True
-  reuse: level_select
   variables:
-    - ocean_frac:
-        area_mean: False
-        destination: null
-    - dland_frac:
-        area_mean: False
-        destination: null
-    - tland_frac:
-        area_mean: False
-        destination: null
-
-    - globe_frac_nhe:
-        area_mean: False
-        destination: null
-    - globe_frac_she:
-        area_mean: False
-        destination: null
-    - globe_frac_tr:
-        area_mean: False
-        destination: null
-
     - PCP:
         area_mean: False
         destination: null

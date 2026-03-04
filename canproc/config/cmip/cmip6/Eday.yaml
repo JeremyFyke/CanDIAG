@@ -7,29 +7,9 @@ daily:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.day}
+      template: ${cmor_filename.Eday}
   reuse: level_select
   variables:
-  - WGL:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mrsfl
-      metadata:
-        long_name: "Frozen Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - WGF:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mrsll
-      metadata:
-        long_name: "Liquid Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
-  - mrsol:
-      compute: WGL+WGF
-      metadata:
-        long_name: "Total Water Content of Soil Layer"
-        units: "kg m-2"
-        cell_methods: "time: mean"
   - PWAT:
       rename: prw
       metadata:
@@ -53,34 +33,6 @@ daily:
       metadata:
         long_name: "Surface Temperature"
         units: "K"
-        cell_methods: "time: mean"
-  - UU:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ua
-      metadata:
-        long_name: "Eastward Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - VV:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: va
-      metadata:
-        long_name: "Northward Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - OMET:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: wap
-      metadata:
-        long_name: "Omega (=dp/dt)"
-        units: "Pa s-1"
-        cell_methods: "time: mean"
-  - GZ:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: zg
-      metadata:
-        long_name: "Geopotential Height"
-        units: "m"
         cell_methods: "time: mean"
   - VI03:
       destination: null
@@ -131,8 +83,6 @@ daily:
         cell_methods: "time: mean"
   - VI16:
       destination: null
-  - FSSC:
-      destination: null
   - FSDC:
       destination: null
   - rsdscsdiff:
@@ -141,8 +91,6 @@ daily:
         long_name: "Surface Diffuse Downwelling Clear Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - FSS:
-      destination: null
   - FSD:
       destination: null
   - rsdsdiff:
@@ -151,44 +99,9 @@ daily:
         long_name: "Surface Diffuse Downwelling Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - TT:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ta
+  - STDA:
+      rename: tdps
       metadata:
-        long_name: "Air Temperature"
+        long_name: "2m Dewpoint Temperature"
         units: "K"
         cell_methods: "time: mean"
-  #- ta800:
-  #    branch: TT
-  #    rename: ta800
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    # Extract from 3D array on pressure levels
-  #    metadata:
-  #      long_name: "Air Temperature"
-  #      units: "K"
-  #      cell_methods: "time: mean"
-  #- ta850:
-  #    branch: TT
-  #    rename: ta850
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    # Extract from 3D array on pressure levels
-  #    metadata:
-  #      long_name: "Air Temperature"
-  #      units: "K"
-  #      cell_methods: "time: mean"
-  #- QQ:
-  #    rename: hus
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    metadata:
-  #      long_name": "Specific Humidity"
-  #      units: "1"
-  #      cell_methods: "time: mean"
-  #- hus850:
-  #    branch: QQ
-  #    rename: hus850
-  #    chunks: ${chunks.chunk_3d_t4}
-  #    # Extract from 3D array on pressure levels
-  #    metadata:
-  #      long_name": "Specific Humidity"
-  #      units: "1"
-  #      cell_methods: "time: mean"

@@ -7,7 +7,7 @@ monthly:
   writer:
     function: to_netcdf
     kwargs:
-      template: ${cmor_filename.mon}
+      template: ${cmor_filename.Amon}
   reuse: daily
   variables:
   - CLD:
@@ -33,7 +33,6 @@ monthly:
         cell_methods: "time: mean"
   - CLDT:
       rename: clt
-      #scale: 100.0  # done in daily
       metadata:
         long_name: "Total Cloud Cover Percentage"
         units: "%"
@@ -43,14 +42,6 @@ monthly:
       metadata:
         long_name: "Mass Fraction of Cloud Liquid Water"
         unit: "kg kg-1"
-        cell_methods: "time: mean"
-  - CO2:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: co2
-      scale: 28.970/44.011*1E6
-      metadata:
-        long_name: "Mole Fraction of CO2"
-        units: "mol mol-1"
         cell_methods: "time: mean"
   - VI16:
       rename: co2mass
@@ -76,17 +67,8 @@ monthly:
         long_name: "Surface Upward Sensible Heat Flux"
         units: "W m-2"
         cell_methods: "time: mean"
-  - RH:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: hur
-      #scale: 100.0  # done in daily
-      metadata:
-        long_name: "Relative Humidity"
-        units: "%"
-        cell_methods: "time: mean"
   - SRH:
       rename: hurs
-      #scale: 100.0  # done in daily
       metadata:
         long_name: "Near-Surface Relative Humidity"
         units: "%"
@@ -97,11 +79,6 @@ monthly:
         long_name: "Near-Surface Specific Humidity"
         units: "1"
         cell_methods: "time: mean"
-  #- QQ:
-  #    rename: hus
-  #    metadata:
-  #      long_name: "Specific Humidity"
-  #      units: "1"
   - PCP:
       rename: pr
       metadata:
@@ -192,13 +169,6 @@ monthly:
         long_name: "Near-Surface Wind Speed"
         units": "m s-1"
         cell_methods: "time: mean"
-  - TT:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ta
-      metadata:
-        long_name: "Air Temperature"
-        units: "K"
-        cell_methods: "time: mean"
   - ST:
       rename: tas
       metadata:
@@ -243,24 +213,10 @@ monthly:
         long_name: "Surface Temperature"
         units: "K"
         cell_methods: "time: mean"
-  - UU:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: ua
-      metadata:
-        long_name: "Eastward Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
   - SU:
       rename: uas
       metadata:
         long_name: "Eastward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - VV:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: va
-      metadata:
-        long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
   - SV:
@@ -268,20 +224,6 @@ monthly:
       metadata:
         long_name: "Northward Near-Surface Wind"
         units: "m s-1"
-        cell_methods: "time: mean"
-  - OMET:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: wap
-      metadata:
-        long_name: "Omega (=dp/dt)"
-        units: "Pa s-1"
-        cell_methods: "time: mean"
-  - GZ:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: zg
-      metadata:
-        long_name: "Geopotential Height"
-        units: "m"
         cell_methods: "time: mean"
   - CDCB:
       rename: ci
@@ -304,8 +246,6 @@ monthly:
   - FSGC:
       destination: null
   - FLG:
-      destination: null
-  - CLWT:
       destination: null
   - ccb:
       compute: BCD/CDCB
@@ -345,8 +285,11 @@ monthly:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - sbl:
+  - QFN_QFVF:
+      destination: null
       compute: QFN+QFVF
+  - QFN_QFVF:
+      rename: sbl
       metadata:
         long_name: "Surface Snow and Ice Sublimation Flux"
         units: "kg m-2 s-1"

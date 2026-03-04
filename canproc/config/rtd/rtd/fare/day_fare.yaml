@@ -1,0 +1,12 @@
+setup:
+  stages:
+    - daily
+
+daily:
+  reuse: fare
+  variables:
+    - tland_frac:
+        metadata:
+          long_name: "Total land fraction (dry land + unresolved lakes but no resolved lakes)"
+          units: "fraction"
+        destination: null

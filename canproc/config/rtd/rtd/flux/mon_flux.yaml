@@ -1,22 +1,10 @@
 setup:
   stages:
-    - level_select
     - monthly
 
 monthly:
-  reuse: level_select
   area_mean: True
   variables:
-    - tland_frac:
-        area_mean: False
-        destination: null
-    - lland_frac:
-        area_mean: False
-        destination: null
-    - ocean_frac:
-        area_mean: False
-        destination: null
-
     - HFS:
         area_mean: False
         destination: null
