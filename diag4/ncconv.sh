@@ -19,7 +19,7 @@
   if [ -z "${ncconv_drs_specs}" ]; then
     tmp_nc_dir=output/${ncconv_conv_project}
   else 
-    tmp_nc_dir=output/${ncconv_drs_specs}/${ncconv_conv_project}
+    tmp_nc_dir=output/${ncconv_drs_specs}
   fi
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
