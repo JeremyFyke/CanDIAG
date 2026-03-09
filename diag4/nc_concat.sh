@@ -54,15 +54,30 @@ dir_project=${ncout}/$(find "${project_root}" -name ${variant_id_patt} -type d)
 
 # get cmor table list in the directory
 cd $dir_project
-[[ $ctablist ]] || ctablist=$(ls )
+# [[ $ctablist ]] || ctablist=$(ls )
+if [ -z "$ctablist" ]; then
+    if [[ "$ncconv_conv_project" == "CMIP6" || "$ncconv_conv_project" == "SNAPSI" ]]; then
+        ctablist=$(ls )
 
-# remove some tables from the concatenation list
-#   - fixed and climatology tables are ignored for obvious reasons
-#   - subdaily frequencies are not functional at the moment
-do_not_concat_list="Ofx fx Oclim CFsubhr 6hrLev"
-for ctab in $do_not_concat_list ; do
-    ctablist=$(echo ${ctablist} | sed "s/${ctab}//")
-done
+        # remove some tables from the concatenation list
+        #   - fixed and climatology tables are ignored for obvious reasons
+        #   - subdaily frequencies are not functional at the moment
+        do_not_concat_list="Ofx fx Oclim CFsubhr 6hrLev"
+        for ctab in $do_not_concat_list ; do
+            ctablist=$(echo ${ctablist} | sed "s/${ctab}//")
+        done
+    elif [[ "$ncconv_conv_project" == "CMIP7" ]]; then
+        #in CMIP7 tables are organized by region/frequency/variable/brand/
+        ctablist=$(find . -maxdepth 2 -mindepth 2 -type d | sed 's|^./||') 
+    
+        # do_not_concat_list="fx subhr 1hr 3hr 6hr"
+        # for ctab in $do_not_concat_list ; do
+        #     ctablist=$(echo ${ctablist} | sed "s/.*${ctab}//")
+        # done
+    fi
+fi
+
+
 
 #===================================================================================================
 # Loop over all (desired) cmor tables, putting the concatenation for each variable in the background
@@ -74,11 +89,15 @@ ncconv_dir=${CANESM_SRC_ROOT}/CCCma_tools/data_conv/ncconv
 for ctab in $ctablist; do
     cd $dir_project/$ctab
     # get variable list in the directory
-    varslist=$(ls )
+    if [[ "$ncconv_conv_project" == "CMIP6" || "$ncconv_conv_project" == "SNAPSI" ]]; then
+        varslist=$(ls )
+    elif [[ "$ncconv_conv_project" == "CMIP7" ]]; then
+        varslist=$(find . -maxdepth 2 -mindepth 2 -type d | sed 's|^./||')
+    fi
 
     # loop over all variables and do the concatenation
     for var in $varslist ; do
-        (${ncconv_dir}/bin/ncat.var $runid $ctab $var $ncout ${ncconv_conv_project}) &
+        (${ncconv_dir}/bin/ncat_${ncconv_conv_project}.var $runid $ctab $var $ncout ${project_root}) &
 
         # increment the process count, waiting if we've reached the limit
         n_procs=$((n_procs + 1))
