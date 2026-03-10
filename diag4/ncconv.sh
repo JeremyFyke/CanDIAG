@@ -78,7 +78,7 @@
 
     declare -A before
     variant_id_patt="r?i?p?f?"
-    dir_project=${ncout}/$(find "${project_root}" -name ${variant_id_patt} -type d)
+    dir_project=$(find "${ncout}/${project_root}" -name ${variant_id_patt} -type d)
     ctabdirlist=$(find ${dir_project} -maxdepth $ctab_depth -mindepth $ctab_depth -type d)
 
     # Count files (non-recursive) before the rsync
