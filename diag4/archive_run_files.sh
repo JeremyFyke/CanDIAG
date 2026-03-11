@@ -206,6 +206,9 @@ if (( with_dump_hist == 1 )); then
             tmp_month=$((tmp_month+1))
         fi
     done
+    
+    wait # wait for the  archive-files launched above
+
 fi
 
 #~~~~~~~~~~~~~~~~~~
