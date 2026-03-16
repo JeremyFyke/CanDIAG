@@ -231,8 +231,9 @@
   # final check using array 'before' to make sure every netcdf file was generated 
   if [[ -z "$first" ]]; then
     for ctabdir in $ctabdirlist; do
-      ctab=$(basename "$ctabdir")
-      vardirlist=$(find $ctabdir -maxdepth 1 -mindepth 1 -type d)
+      # ctab=$(basename "$ctabdir")
+      ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
+      vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
       for vardir in $vardirlist; do
         var=$(basename "$vardir")
         # only checks locations which have yearly files
