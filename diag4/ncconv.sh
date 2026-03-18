@@ -17,10 +17,11 @@
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${nc_output_dir}
   if [ -z "${ncconv_drs_specs}" ]; then
-    tmp_nc_dir=output/${ncconv_conv_project}
+    project_root=${ncconv_conv_project}
   else 
-    tmp_nc_dir=output/${ncconv_drs_specs}/${ncconv_conv_project}
+    project_root=${ncconv_drs_specs}
   fi
+  tmp_nc_dir=output/${project_root}
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
@@ -72,7 +73,7 @@
   if [ $job_start_year -ne $run_start_year ]; then
 
     declare -A before
-    ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
+    ctabdirlist=$(find ${ncout}/${project_root} -maxdepth 6 -mindepth 6 -type d)
 
     # Count files (non-recursive) before the rsync
     for ctabdir in $ctabdirlist; do
