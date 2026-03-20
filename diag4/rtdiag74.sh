@@ -6992,8 +6992,8 @@ NEWNAM     CO2L" >> ic.xsave_ann
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the end of a year
-        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}last
-        globavgf gs${x}last _ gtavg
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}${m}last
+        globavgf gs${x}${m}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}last
@@ -7010,7 +7010,9 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         x="VS${iCO2}"
 #                                      CO2 burden at the end of a year
         if [ -s gs${x}${m} ] ; then
-        globavgf gs${x}${m} _ gtavg
+        nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} gs${x}${m}last
+        globavgf gs${x}${m}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
