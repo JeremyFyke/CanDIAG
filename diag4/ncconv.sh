@@ -235,7 +235,7 @@
       ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
       vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
       for vardir in $vardirlist; do
-        var=$(basename "$vardir")
+        var="${vardir#$ctabdir/}" #remove everything up through ctabdir
         # only checks locations which have yearly files
         if (( before["$ctab $var"] == 0 )); then
           continue 
