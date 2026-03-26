@@ -165,6 +165,7 @@
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
         vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
+        vars2="${vars2} pet qfg qfvl qfvf rofb rofo tg" #new for cmip7
 
         vars="${vars1} ${vars2}"
 
@@ -258,7 +259,7 @@
 
 #       bin daily
         vars=""
-        for v in pmsl wgfl gt sno wgf wgl ; do
+        for v in pmsl wgfl gt sno wgf wgl; do
           binsml $v $v.d input=ic.binsml.isgg
           mv $v.d $v
           vars="$vars $v"
