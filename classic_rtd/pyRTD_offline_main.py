@@ -2,7 +2,6 @@
 import argparse
 import xarray as xr
 
-# import cccbuffer
 from operations import call_operation, variable_combination
 from file_management_nccrip import load_annual_file_nccrip_offline
 from common import generate_grid_area, load_json, adjust_annual_ds, combine_previous_dataset
@@ -85,11 +84,6 @@ if __name__ == '__main__':
                    int(args['year']),
                    args['run_path'],
                    args['previous_ncdf_file'])
-
-    # runid = 'ral-canesm-24jan-04'
-    # year = 6000
-    # run_path = '/fs/homeu2/eccc/crd/ccrn_shr/ral003/hall6/canesm_runs'
-    # rtd_ds = _main(runid, year, run_path)
 
     print('Saving RTD file.')
     print(rtd_ds)

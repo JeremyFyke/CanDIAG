@@ -37,15 +37,12 @@
 #                                       observations.
 #
 
-# --- Determine dimensions of the target grid
-    nlon=`echo "$resol" | cut -f1 -d'_' | $AWK '{printf "%5i", $1}'`
-    nlat=`echo "$resol" | cut -f2 -d'_' | $AWK '{printf "%5i", $1}'`
 #
 # --- Define ccg function to add global means to ggplot plots
 #
 ccg(){
   if [ "$datatype" = "gridsig" ] ; then
-     avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+     avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
   else
      globavg $2 _ gavg_$2
      avg=$(ggstat gavg_$2 | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
@@ -80,8 +77,8 @@ ccz(){
 # --- Define a function to print out global average
 printglb(){
   if [ "$datatype" = "gridsig" ] ; then
-     glbline1=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
-     glbline2=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
+     glbline1=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
+     glbline2=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
   else
      glbline1=$(globavg $1 | head -1 | awk '{printf "%-30s",$2}')
      glbline2=$(globavg $1 | grep SURFACE | head -1 | cut -c45-73)
@@ -122,6 +119,11 @@ rm Input_Cards
       access uwiscm    $obsuwisc_msk     # UWISC mask
       access snow      $obssnow          # SNOW mass data
 
+# --- Determine dimensions of the target grid
+      nlon=$(ggstat filey | grep PMSL | tail -1 | awk '{printf "%5d", $6}')
+      nlat=$(ggstat filey | grep PMSL | tail -1 | awk '{printf "%5d", $7}')
+      mlat=$(ggstat filey | grep PMSL | tail -1 | awk '{printf "%5d", -$7}')
+
 # select subset of ERA fields to accelerate interpolation
 ccc   xfind filex subset << eor
 XFIND.      1 PMSL
@@ -149,33 +151,32 @@ eor
       if [ "$datatype" = "gridsig" ] ; then
         #ryj: for interpolating obs to GU grid
         shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-        mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
-        printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg filex filex.1 ; mv filex.1 filex
-	for v in pcpe5 pcpce5; do
-	  printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
-	  # convert to mm/day
-	  echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
-	done
+        printf "LLAGG     $nlon$mlat 1  1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg filex filex.1 ; mv filex.1 filex
+        for v in pcpe5 pcpce5; do
+          printf "LLAGG     $nlon$mlat 1  5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+          # convert to mm/day
+          echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+        done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
         for v in gpcp cmap; do
-        printf "LLAGG     $nlon$mlat   -5    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+        printf "LLAGG     $nlon$mlat 1 -1    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
         done
 
 # interpolate 1x1 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
         for v in ceres ceresm cerescld uwisc uwiscm snow ; do
-        printf "LLAGG     $nlon$mlat   -5    0     1.E38       0.5       0.5    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+        printf "LLAGG     $nlon$mlat 1 -5    0     1.E38       0.5       0.5    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
         done
 
       else
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
         echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg filex filex.1 ; mv filex.1 filex
-	for v in pcpe5 pcpce5; do
-	  echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg $v $v.1 ; mv $v.1 $v
-	  # convert to mm/day
-	  echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
-	done
+        for v in pcpe5 pcpce5; do
+          echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg $v $v.1 ; mv $v.1 $v
+          # convert to mm/day
+          echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+        done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution
         for v in gpcp cmap ; do
@@ -941,7 +942,7 @@ ccg ggplot tdif200
     add u2 v2 amp2
     sqroot amp2 amp
     if [ "$datatype" = "gridsig" ] ; then
-       avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl amp |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+       avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl amp |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
     else
        globavg amp _ gavg_amp
        avg=$(ggstat gavg_amp | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
@@ -961,7 +962,7 @@ ccg ggplot tdif200
     add u2 v2 amp2
     sqroot amp2 amp
     if [ "$datatype" = "gridsig" ] ; then
-       avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl amp |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+       avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl amp |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
     else
        globavg amp _ gavg_amp
        avg=$(ggstat gavg_amp | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
@@ -977,8 +978,16 @@ ccg ggplot tdif200
 #
 #                                       velocity potential at 850 and 200 mbs
 #                                       (mean fields).
+#                                       RSK: gwtqd is designed for Gaussian grids only, with cyclic longitude. 
+#                                            it is only approximate for regular lat/lon grids.
 #
 #                                       model run.
+    if [ "$datatype" = "gridsig" ] ; then
+      # add cyclic longitude for lat/lon grids
+      for f in u200y v200y u850y v850y ; do
+	addcyc $f $f.cyc ; mv $f.cyc $f
+      done
+    fi
     echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200y v200y vor200 div200
     echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u850y v850y vor850 div850
 
@@ -987,11 +996,17 @@ ccg ggplot tdif200
     rm u200y v200y u850y v850y vor200 div200 vor850 div850
     echo "XLIN.          -1.        0." |ccc xlin nchi200 schi200
     echo "XLIN.          -1.        0." |ccc xlin nchi850 schi850
-    echo "COFAGG    $lon$lat" |ccc cofagg schi200 c200y
-    echo "COFAGG    $lon$lat" |ccc cofagg schi850 c850y
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi200 c200y
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi850 c850y
     rm nchi200 nchi850 schi200 schi850
 #
 #                                       control run.
+    if [ "$datatype" = "gridsig" ] ; then
+      # add cyclic longitude for lat/lon grids
+      for f in u200x v200x u850x v850x ; do
+        addcyc $f $f.cyc ; mv $f.cyc $f
+      done
+    fi
     echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200x v200x vor200 div200
     echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u850x v850x vor850 div850
     splinv div200 nchi200
@@ -999,13 +1014,13 @@ ccg ggplot tdif200
     rm u200x v200x u850x v850x vor200 div200 vor850 div850
     echo "XLIN.          -1.        0." |ccc xlin nchi200 schi200
     echo "XLIN.          -1.        0." |ccc xlin nchi850 schi850
-    echo "COFAGG    $lon$lat" |ccc cofagg schi200 c200x
-    echo "COFAGG    $lon$lat" |ccc cofagg schi850 c850x
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi200 c200x
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi850 c850x
     rm nchi200 nchi850 schi200 schi850
 #
     joinup chi c850y c200y c850x c200x
     if [ "$datatype" = "gridsig" ] ; then
-       avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl chi |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+       avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl chi |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
     else
        globavg chi _ gavg_chi
        avg=$(ggstat gavg_chi | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')

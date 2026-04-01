@@ -1,0 +1,32 @@
+setup:
+  stages:
+  - daily
+  - zonal
+
+zonal:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.EdayZ}
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_zonal_t8}
+      rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "longitude: time: mean where air"
+  - UU:
+      chunks: ${chunks.chunk_zonal_t8}
+      rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "longitude: time: mean where air"
+  - GZ:
+      chunks: ${chunks.chunk_zonal_t4}
+      rename: zg
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "longitude: time: mean where air"

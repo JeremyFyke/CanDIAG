@@ -13,13 +13,14 @@ import cdo
 # DPTH is used to determine when glacier are present.
 # glacier binary mask (DPTH=-4)
 # glacier & bedrock binary mask (DPTH=-3 + DPTH=-4)
+
 FIX_VARIABLES = ['FLND', 'FLKU', 'FLKR', 'DPTH']
 DAYS_IN_MONTH = np.array([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 
 
-def log_message(stdout_file, message):
+def log_message(stdout_file, message, mode='a'):
     """Helper function to log messages to the stdout file."""
-    with open(stdout_file, 'a') as f:
+    with open(stdout_file, mode) as f:
         print(message, file=f)
 
 
@@ -49,14 +50,9 @@ def generate_grid_area(target_grid):
                          output="grid_area.nc")
         del cdo_obj
 
-    grid_area = xr.open_dataset("grid_area.nc", engine="netcdf4")
+    grid_area = xr.open_dataset("grid_area.nc")
 
     return grid_area['cell_area']
-
-
-def create_file_names_offline(runid, year, month, file_type):
-    """Create file name specifically to test CanESM generated tm and gs files."""
-    return f"mc_{runid}_{year}_m{month:02d}_{file_type}.001"
 
 
 def simplify_coords(ds, name):
@@ -68,30 +64,19 @@ def simplify_coords(ds, name):
     return ds
 
 
-def create_time_labels(ds, year, month):
+def create_time_labels(ds, year):
     """Create and assign the time labels to the 'time' coordinate."""
-    time_values_datetime = generate_time_stamps(year, month, len(ds['time'].values))
+    frequency_in_hours = np.sum(DAYS_IN_MONTH) * 24 / len(ds['time'].values)
+    frequency_in_hours = datetime.timedelta(hours=frequency_in_hours)
+    initial_time_stamp_zero_hour = cftime.datetime(
+        year, 1, 1, 0, 0, 0, calendar='noleap'
+    )
+    time_values_datetime = [initial_time_stamp_zero_hour +
+                            n*frequency_in_hours for n in range(len(ds['time'].values))]
+
     ds = ds.assign_coords({'time': np.array(time_values_datetime)})
 
     return ds
-
-
-def generate_time_stamps(year, month, values_per_month):
-    """Generate time stamps based on initial date and data frequency (number of points)."""
-    initial_time_stamp_zero_hour = cftime.datetime(
-                                    year, month, 1, 0, 0, 0, calendar='noleap'
-                                )
-
-    total_hours_in_month = DAYS_IN_MONTH[month-1] * 24
-
-    # Calculate frequency in hours per data point
-    frequency_in_hours = total_hours_in_month / values_per_month
-    frequency_in_hours = datetime.timedelta(hours=frequency_in_hours)
-
-    time_stamps = [initial_time_stamp_zero_hour +
-                   n*frequency_in_hours for n in range(values_per_month)]
-
-    return time_stamps
 
 
 def adjust_annual_ds(inital_ds, variables):
@@ -107,7 +92,7 @@ def adjust_annual_ds(inital_ds, variables):
 def combine_previous_dataset(final_ds, previous_data):
     """Combine calculated dataset with previous one adding the days since 0000-01-01."""
     if previous_data is not None:
-        previous_ds = xr.load_dataset(previous_data, engine="netcdf4")
+        previous_ds = xr.load_dataset(previous_data)
         final_ds = xr.merge([final_ds, previous_ds])
 
     return final_ds

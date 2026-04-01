@@ -16,16 +16,12 @@
 #                                      ocean as well as for each regional ocean
 #
 
-# --- Determine target grid dimensions
-    nlon=`echo "$resol" | cut -f1 -d'_' | $AWK '{printf "%5i", $1}'`
-    nlat=`echo "$resol" | cut -f2 -d'_' | $AWK '{printf "%5i", $1}'`
-
 #
 # --- Define ccg function to add global means to ggplot plots
 #
 ccg(){
   if [ "$datatype" = "gridsig" ] ; then
-     avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+     avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
   else
      globavg $2 _ gavg_$2
      avg=$(ggstat gavg_$2 | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
@@ -40,8 +36,8 @@ ccg(){
 # --- Define a function to print out global average
 printglb(){
   if [ "$datatype" = "gridsig" ] ; then
-     glbline1=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
-     glbline2=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
+     glbline1=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
+     glbline2=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
   else
      glbline1=$(globavg $1 | head -1 | awk '{printf "%-30s",$2}')
      glbline2=$(globavg $1 | grep SURFACE | head -1 | cut -c45-73)
@@ -79,6 +75,11 @@ rm Input_Cards
     access obsp ${obs_era}mam_gp
     access obss ${obs_era}jja_gp
     access obsf ${obs_era}son_gp
+
+# --- Determine target grid dimensions
+    nlon=$(ggstat ggw | grep FSG | tail -1 | awk '{printf "%5d", $6}')
+    nlat=$(ggstat ggw | grep FSG | tail -1 | awk '{printf "%5d", $7}')
+    mlat=$(ggstat ggw | grep FSG | tail -1 | awk '{printf "%5d", -$7}')
 
 #   ---------------------------------- print out datasets.
     rm -f dummy
@@ -151,9 +152,8 @@ XFIND.        PCPN" | ccc xfind ggf fsgf flgf hfsf pcpf pcpnf
     if [ "$datatype" = "gridsig" ] ; then
       #ryj: for interpolating obs to GU grid
       shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-      mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
       for s in w p s f ; do
-        printf "LLAGG     $nlon$mlat   -5    0     1.E38      0.5       0.5     1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_balt$s obs_balt$s.1 ; mv obs_balt$s.1 obs_balt$s
+        printf "LLAGG     $nlon$mlat 1 -5    0     1.E38      0.5       0.5     1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_balt$s obs_balt$s.1 ; mv obs_balt$s.1 obs_balt$s
       done
     else
       for s in w p s f ; do
@@ -190,7 +190,7 @@ XFIND.        LH" | ccc xfind obsf obs_fsgf obs_flgf obs_hfsf obs_hflf
 #                                       interpolate to target resolution
     if [ "$datatype" = "gridsig" ] ; then
       for s in w p s f ; do
-        printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_beg$s obs_beg$s.1 ; mv obs_beg$s.1 obs_beg$s
+        printf "LLAGG     $nlon$mlat 1  5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_beg$s obs_beg$s.1 ; mv obs_beg$s.1 obs_beg$s
       done
     else
       for s in w p s f ; do
@@ -236,6 +236,9 @@ C* BINSML    90   92   92   91" | ccc binsml ${v} ${v}a
     echo "NEWNAM.   ABEG" | ccc newnam x5 abeg
     rm fsga flga hfsa pcpa pcpna pcpra lata x1 x2 x3 x4 x5
     printglb abeg dummy
+
+  ### ryj001: skip following part for global 1x1 grid
+  if (( $nlon -eq 128 )) ; then
 
 #
 #  ------------------------------------ make sea-land masks
@@ -361,7 +364,11 @@ ccg ggplot obs_begao
 # -----------------------------------    recomputed implied transport
 #                                        with unbiased beg.
 #                                        (unbalanced energy removed)
-    globavg zbego unbalanced.beg
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl zbego unbalanced.beg
+    else
+      globavg zbego unbalanced.beg
+    fi
     echo "XYLIN        1.       -1.        0." | ccc xylin zbego unbalanced.beg corec.zbego
     echo "ZLATINT     GAU   NP" | ccc zlatint corec.zbego corec.zlbego
     echo "XLIN    2.5505E14" | ccc xlin corec.zlbego corec.iheatrans
@@ -452,6 +459,10 @@ ccg ggplot obs_begao
     xmplot curves input=ic.plts
     rm iheatrans.glob iheatrans.atl iheatrans.pac iheatrans.ind
     rm curves
+  else
+    ### plot globavl results for 1x1 grid
+    txtplot input=dummy
+  fi
 #
 tailfram=$(cat $(which tailfram.cdk) |sed '1,2d')
 echo "$tailfram" > Input_Cards

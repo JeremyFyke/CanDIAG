@@ -1,0 +1,49 @@
+# These variables are also available on an annual time series and as annual
+# cycles in the current RTD
+setup:
+  stages:
+    - monthly
+
+monthly:
+  area_mean: True
+  variables:
+    - PSA:
+        rename: psa_g_mon
+        metadata:
+          long_name: "Monthly surface pressure PSA"
+          units: "hPa"
+
+    - ST:
+        shift: -273.15
+        area_mean: False
+        destination: null
+    - st_g_mon:
+        branch: ST
+        metadata:
+          long_name: "Monthly global screen temperature"
+          units: "°C"
+    - st_o_mon:
+        branch: ST
+        mask: ocean_frac <= 0
+        metadata:
+          long_name: "Monthly screen temperature over ocean"
+          units: "°C"
+    - st_l_mon:
+        branch: ST
+        mask: tland_frac <= 0
+        metadata:
+          long_name: "Monthly screen temperature over land"
+          units: "°C"
+
+    - st_a_mon:
+        branch: ST
+        mask: noant_frac <= 0
+        metadata:
+          long_name: "Monthly screen temperature over land w/o Antarctica"
+          units: "°C"
+    #- st_n_mon:
+    #    branch: ST
+    #    mask: nogla_frac <= 0
+    #    metadata:
+    #      long_name: "Monthly screen temperature over land w/o glaciers"
+    #      units: "°C"

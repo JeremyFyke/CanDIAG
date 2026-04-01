@@ -224,14 +224,15 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
                                        # calculate q,t,phi on pressure grid.
 
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   ES TEMP LNSP PHIS" | ccc select npakgg gses gstemp gslnsp gsphis
-if [[ $issp -gt $isgg ]]; then  ### add by ryj001
-  ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
-  s1=$(echo $issp|awk '{printf "%9d",$1}')
-  s3=$(echo $issp|awk '{printf "%4d",$1}')
-  echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
-fi
+         if [[ $issp -gt $isgg ]]; then  ### add by ryj001
+           ### For CORDEX, 3D dynamics saved 6-hourly; but lnsp saved 1-hourly
+           s1=$(echo $issp|awk '{printf "%9d",$1}')
+           s3=$(echo $issp|awk '{printf "%4d",$1}')
+echo "SELECT    STEPS $s1 $t2 $s3 LEVS    1    1 NAME LNSP" | ccc select gslnsp dummy; mv dummy gslnsp
+         fi
 
                                        # select RH from gs files
+         gsrh="on"
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME   RH" | ccc select npakgg gsrh
 
          if [[ $gempsav == on ]] ; then
@@ -300,7 +301,7 @@ $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
 $p97$p98$p99$p100" | ccc gsaplt gstemp gsphi gsrgasm gslnsp gpt gpphi
             fi
-            rm gsshum gsrgasm
+            #rm gsshum gsrgasm
          else
 echo "SELECT.   STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME  PHI" | ccc select npakgg gsphi
 echo "GSAPZ(T)  $plv       0.0    6.5E-3$coord$plid
@@ -319,7 +320,7 @@ echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gspmslph gstemp gslnsp gsp
          else
 echo "GSMSLPH       6.5E-3    0$lay$coord$plid" | ccc gsmslph gstemp gslnsp gsphis pmsl
          fi
-         rm gsphi gstemp gsphis
+         #rm gsphi gstemp gsphis
                                        # calculate u and v on pressure grid.
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME    U    V" | ccc select npakgg gsu gsv
          if [[ $gempsav == on ]] ; then
@@ -357,7 +358,7 @@ $p65$p66$p67$p68$p69$p70$p71$p72$p73$p74$p75$p76$p77$p78$p79$p80
 $p81$p82$p83$p84$p85$p86$p87$p88$p89$p90$p91$p92$p93$p94$p95$p96
 $p97$p98$p99$p100" | ccc gsapl gsv gslnsp gpv
          fi
-         rm gsu gsv
+         #rm gsu gsv
 
                                        # calculate w on pressure grid.
          if [[ $gempsav == on ]] ; then
@@ -492,9 +493,9 @@ echo "COFAGG.   $lon$lat    0$npg" | ccc cofagg spdiv  gpdiv
       fi
       save pmsl  ${flabel}_pmsl
 
-#   ---------------------------------- save gs files (only for specsig)
+#   ---------------------------------- save gs files (only for specsig and gridsig)
 
-      if [ "$datatype" = "specsig" -a "$gssave" = "on" ] ; then
+      if [ "$datatype" = "specsig" -o "$gssave" = "on" ] ; then
         save gsshum ${flabel}_gsq
         save gsphi  ${flabel}_gsz
         save gstemp ${flabel}_gst

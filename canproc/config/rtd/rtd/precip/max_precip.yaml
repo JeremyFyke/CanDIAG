@@ -1,0 +1,32 @@
+setup:
+  stages:
+    - daily
+    - monthly_max
+
+daily:
+  variables:
+    - PCP:
+        destination: null
+
+monthly_max:
+  reuse: daily
+  variables:
+    - pcpmax_g_mon:
+        branch: PCP
+        area_mean: True
+        resample:
+          resolution: MS
+          method: max
+        metadata:
+          long_name: "Monthly max precipitation rate over globe"
+          units: "mm/day"
+    - pcpmax_l_mon:
+        branch: PCP
+        mask: tland_frac <= 0
+        area_mean: True
+        resample:
+          resolution: MS
+          method: max
+        metadata:
+          long_name: "Monthly max precipitation rate over land"
+          units: "mm/day"

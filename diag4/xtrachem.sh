@@ -8,28 +8,27 @@
 #
 #  Select sulphate-related fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDL6 WDD6 WDS6  DD6
-SELECT     SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4" | ccc select npakgg WDL6 WDD6 WDS6 DD6 \
-                  SLO3 SLHP SDO3 SDHP \
-                  SSO3 SSHP DOX4
+varlist="WDL6 WDD6 WDS6  DD6 SLO3 SLHP SDO3 SDHP SSO3 SSHP DOX4"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}                  
 #
 #  Select sulphur dioxide-related fields: misc
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDL4 WDD4 WDS4  DD4
-SELECT     EAB4 ESVC ESVE NOXD DOXD" | ccc select npakgg WDL4 WDD4 WDS4 DD4 \
-                  EAB4 ESVC ESVE NOXD DOXD
-#
-#  Select black carbon fields
-#
-echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB" | ccc select npakgg WDLB WDDB WDSB DDB
-#
-#  Select organic carbon fields
-#
-echo "SELECT          $r1 $r2 $r3         1    1      WDLO WDDO WDSO  DDO" | ccc select npakgg WDLO WDDO WDSO DDO
+varlist="WDL4 WDD4 WDS4  DD4 ESVC ESVE NOXD DOXD EAB4"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  Select black and organic carbon emissions
 #
 echo "SELECT          $r1 $r2 $r3         1    1      EABB EABO" | ccc select npakgg EABB EABO
+#
+#  Select black carbon deposition fields
+#
+echo "SELECT          $r1 $r2 $r3         1    1      WDLB WDDB WDSB  DDB" | ccc select npakgg WDLB WDDB WDSB DDB
+#
+#  Select organic carbon deposition fields
+#
+echo "SELECT          $r1 $r2 $r3         1    1      WDLO WDDO WDSO  DDO" | ccc select npakgg WDLO WDDO WDSO DDO
 #
 #  Select sea salt-related fields
 #
@@ -70,7 +69,8 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
             WDLD WDDD WDSD DDD \
             WDLA WDDA WDSA DDA \
             WDLC WDDC WDSC DDC \
-            EDSL EDSO"
+            EDSL EDSO \
+            EAB4 EABB EABO"
 
     if [ -s EMBC ] ; then
       vars2="EMBC EMOC EMS2"
