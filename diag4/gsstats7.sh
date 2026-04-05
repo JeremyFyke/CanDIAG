@@ -1,5 +1,6 @@
 #!/bin/sh
 #  Convert to script - 13/DEC/2017 - DY
+# jnsc:                    - Added TTPS, TTPL, TTSC, TTLC, and TROP
 # ml:                      - remove: FMI, OBEG and OBWG.
 # ml: based on gsstats6.dk - remove: CBGO and RES.
 # ml: based on gsstats5.dk - remove: GC.
@@ -78,6 +79,10 @@
 #   RKM : eddy viscosity coefficient for momentum
 #   RKH : eddy viscosity coefficient for temperature
 #   RKQ : eddy viscosity coefficient for moisture
+#  TTPS : solar heating rate 
+#  TTPL : thermal heating rate 
+#  TTSC : clear-sky solar heating rate 
+#  TTLC : clear-sky thermal heating rate 
 #
 #  PBLH : height of planetary boundary layer
 #   TCV : top of convection
@@ -173,6 +178,7 @@
 #   GTA : mean surface temperature (accumulated)
 #   PSA : mean surface pressure (accumulated)
 #
+#  TROP : location of climatological tropopause (Pa)
 # RADIATION:
 #
 #  1) Energy fluxes:
@@ -284,7 +290,7 @@
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
      FSAM FLAM FSAN FLAN PWM QHM QFM QTM FSDC OFSG HSEA \
-     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
+     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TROP"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
@@ -300,6 +306,11 @@
 
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
+#   select accumulated heating rates
+    gsvars="TTPS TTPL TTSC TTLC"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
@@ -400,12 +411,13 @@
             QFG  ROFO ROF  QFVG RIVO \
             TV   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
             WVF  WVL  SNO  WGF  WGL  WSNO ZPND GA   GFLX \
-            HBL  ILMO PET  ROFB ROFS UE   WTAB \
+            HBL  ILMO PET  ROFB ROFS UE   WTAB TROP \
             ZN   SMLT MV   TT   SIC  SICN \
             WTRN WTRG WTRV GTA  PSA \
             FSO  FSA  FLA  FSS  FSG  FLG  FDL  FSV  FSD  HFS  HFL \
             BALT BALG BEG  \
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
+	    TTPS TTPL TTSC TTLC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \

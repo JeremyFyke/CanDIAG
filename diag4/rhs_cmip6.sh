@@ -132,7 +132,7 @@
 # Being code/script
 
 # ===============================================================
-# Access ss and td files
+# Access ss, gs and td files
 # To try and make the script robust only try to split the "td"
 # files if they are present.
 # ===============================================================
@@ -156,7 +156,7 @@ outvars=""
 
 # Temperature, specific humidity, U and V
 tdvars1="ttp qtp utp vtp \
-         ttpv ttpm ttpc ttpp ttpk ttpn ttps ttpl ttsc ttlc \
+         ttpv ttpm ttpc ttpp ttpk ttpn \
          qtpv qtpm qtpc qtpp \
          utpv utpg utpc utps utpn \
          vtpv vtpg vtpc vtps vtpn"
