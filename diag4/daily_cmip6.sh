@@ -113,6 +113,7 @@
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_6h
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_1h
+    echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_1h
 
     bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
     bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
@@ -381,7 +382,10 @@
         vars_all=""
         vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
         echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
-
+      # 100
+      # 150, 175, 200, 225, 250 plev5
+      # 925, 850, 700, 600, 500, 250, 50 plev7h
+      # 1000 (geopotential)
         for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
@@ -461,7 +465,7 @@
 
 #------------------------------------- Single level variables
 
-        vars="6h01 6h02 6h03" # sui svi - sampled SU/SV - not available yet
+        vars="6h01 6h02 6h03 6h04 6h05 6h06 6h07 6h08 6h09 6h10 6h11" # See phys_array.inc for mapping to physical quantities
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
@@ -475,6 +479,33 @@
                 #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
       #                                      relabel time step
                 tstep $v $v.t.6h input=ic.tstep_accmodel_6h
+      #                                      accumulate xsave input card
+                echo "C*XSAVE       ${v}
+                    " >> ic.xsave.6h
+                  vars_all="$vars_all $v.t.6h"
+            fi
+        done # vars
+
+# ============================================================
+# 6-hour sampled variables
+# ============================================================
+
+#------------------------------------- Single level variables
+
+        vars="6i01 6i02 6i03 6i04" # Samples instanteous fields
+
+        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+        VARS=`fmtselname ${vars}`
+
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+
+        for v in $vars_u; do
+
+            if [ -s $v ] ; then
+      #                                      create upper case of v        
+                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+      #                                      relabel time step
+                tstep $v $v.t.6h input=ic.tstep_model_6h
       #                                      accumulate xsave input card
                 echo "C*XSAVE       ${v}
                     " >> ic.xsave.6h
@@ -504,11 +535,16 @@
 
         save old ${flabel}6h
 
+
 # ------------------------------------ 1-h variables
+# ============================================================
+# 1-hour time mean variables
+# ============================================================
 
         rm -f ic.xsave.1h
         vars_all=""
-        vars="pchf pshf plhf" # 1-h precipitation components
+        vars="1h01 1h02 1h03 1h04 1h05 1h06 1h07 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
+        vars="$vars 1h10 1h11 1h12 1h13 1h4 1h15 1h16 1h17"
 
         VARS=`fmtselname $vars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
@@ -520,6 +556,33 @@
           echo "C*XSAVE       ${V}
                " >> ic.xsave.1h
           vars_all="$vars_all $v.t.1h"
+        done # vars
+
+# ============================================================
+# 1-hour sampled variables
+# ============================================================
+
+#------------------------------------- Single level variables
+
+        vars="1i01" # Samples instanteous fields
+
+        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+        VARS=`fmtselname ${vars}`
+
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+
+        for v in $vars_u; do
+
+            if [ -s $v ] ; then
+      #                                      create upper case of v        
+                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+      #                                      relabel time step
+                tstep $v $v.t.1h input=ic.tstep_model_1h
+      #                                      accumulate xsave input card
+                echo "C*XSAVE       ${v}
+                    " >> ic.xsave.1h
+                  vars_all="$vars_all $v.t.1h"
+            fi
         done # vars
 
 # ------------------------------------ xsave

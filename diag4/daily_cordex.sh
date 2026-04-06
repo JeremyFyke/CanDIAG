@@ -60,7 +60,7 @@
 #      pmsl_6h temp_6h u_6h v_6h (levels =  925  850  700  600  500  250  200   50)
 #
 #      suffix=1h
-#      pchf pshf plhf
+#      ih01 ih02 ih03 -> pchf pshf plhf
 
 #      suffix=dx (zonal mean)
 #      omeg phi rh shum temp u v
