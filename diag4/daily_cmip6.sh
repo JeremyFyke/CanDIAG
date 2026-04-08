@@ -381,12 +381,9 @@
         rm -f ic.xsave.6h
         vars_all=""
         vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
-        echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
-      # 100
-      # 150, 175, 200, 225, 250 plev5
-      # 925, 850, 700, 600, 500, 250, 50 plev7h
-      # 1000 (geopotential)
-        for v in $vars ; do
+        echo "SELLEV       13 1000  925  850  700  600  500  250  225  200  175  150  100   50" > ic.sellev.6h
+        
+	for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
           elif [ "$v" = "gprh" ] ; then
@@ -440,24 +437,6 @@
              vars_all="$vars_all $v.t.6h"
         done # vars
 
-## ------------------------------------ xsave
-# 
-        # vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
-        # rm -f old
-        # while [ -n "$vars0" ] ; do
-        #   vars1=`echo "$vars0" | cut -f1-80 -d' '`
-        #   head -160 ic.xsave.6h > ic.xsave1
-        #   echo vars=$vars1
-        #   cat ic.xsave1
-        #   xsave old $vars1 new input=ic.xsave1
-        #   mv new old
-        #   vars0=`echo "$vars0" | cut -f81- -d' '`
-        #   tail -n +161 ic.xsave.6h > ic.xsave1 ; mv ic.xsave1 ic.xsave.6h
-        # done
-
-#   ---------------------------------- save results.
-
-        #save old ${flabel}6h
 
 # ============================================================
 # 6-hour time mean variables
@@ -544,7 +523,7 @@
         rm -f ic.xsave.1h
         vars_all=""
         vars="1h01 1h02 1h03 1h04 1h05 1h06 1h07 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
-        vars="$vars 1h10 1h11 1h12 1h13 1h4 1h15 1h16 1h17"
+        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16 1h17"
 
         VARS=`fmtselname $vars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
