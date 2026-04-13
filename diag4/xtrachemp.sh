@@ -36,15 +36,9 @@ echo "SELECT          $r1 $r2 $r3         1    1      DOX4" | ccc select npakgg 
 #
 #  ---------------------------------- select sulphur dioxide-related fields
 #
-varlist="WDD4 WDS4  DD4 DOXD ESVC ESVE NOXD"
+varlist="WDD4 WDS4  DD4 DOXD EAB4 ESVC ESVE NOXD"
 VARS1=$(fmtselname ${varlist})
 echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}                  
-#
-#  ---------------------------------- select sulphur dioxide emissions
-#
-varlist="EAIS EFFS EABS ESHS ESTS EFIS ESAS"
-VARS1=$(fmtselname ${varlist})
-echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}
 #
 #  ---------------------------------- select black and organic carbon emissions
 #
