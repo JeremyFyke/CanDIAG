@@ -27,7 +27,7 @@ if [ \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then dpalist=${dp
         echo "XFIND.        DATA DESCRIPTION" | ccc xfind npakgg modinfo
       else
         # create 'modinfo' file from individual variables
-        modinfo_vars="TRIN PARM DPTH DZG PORG FLND FLKU FLKR" # ZLAT ZLON
+        modinfo_vars="TRIN PARM DPTH DZG PORG FLND FLKU FLKR PORF" # ZLAT ZLON
         MODINFO_VARS=`fmtselname $modinfo_vars`
         echo "C*SELECT   STEP         0 999999999    1         099999 NAME$MODINFO_VARS" | ccc select npakgg $MODINFO_VARS
         cat $MODINFO_VARS > modinfo
