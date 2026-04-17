@@ -376,14 +376,18 @@
 #   ---------------------------------- save results.
         save old ${flabel}dp
 
+# ============================================================
+# 6-hour sampled variables
+# ============================================================
+
 # ------------------------------------ 3D pressure level 6-h variables
 
         rm -f ic.xsave.6h
         vars_all=""
-        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
+        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi gprh" # sui svi - sampled SU/SV - not available yet
         echo "SELLEV       13 1000  925  850  700  600  500  250  225  200  175  150  100   50" > ic.sellev.6h
         
-	for v in $vars ; do
+	      for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
           elif [ "$v" = "gprh" ] ; then
@@ -437,6 +441,46 @@
              vars_all="$vars_all $v.t.6h"
         done # vars
 
+if [ "$gssave" = "on" ] ; then
+   vars="gsshum gstemp gsu gsv gsphi gsrhum ps"
+   access gsshum ${flabel}_gsq
+   access gstemp ${flabel}_gst
+   access gsu    ${flabel}_gsu
+   access gsv    ${flabel}_gsv
+   access gsphi  ${flabel}_gsz
+   access gsrhum ${flabel}_gsrh
+   access ps     ${flabel}_ps
+
+   for v in $vars ; do
+    if [ "$v" = "gstemp" ] ; then
+      V="TL"
+    elif [ "$v" = "gsrhum" ] ; then
+      V="RHL"
+    elif [ "$v" = "gsshum" ] ; then
+      V="QL"
+    elif [ "$v" = "gsu" ] ; then
+      V="UL"
+    elif [ "$v" = "gsv" ] ; then
+      V="VL"
+    elif [ "$v" = "gsphi" ] ; then
+      V="GZL"
+    elif [ "$v" = "ps" ] ; then
+      V="PS" 
+    else
+      V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+    fi
+
+# relabel time step
+    tstep $v $v.t.6h input=ic.tstep_model_6h
+# accumulate xsave input card
+    echo "C*XSAVE       ${V}
+          " >> ic.xsave.6h
+        vars_all="$vars_all $v.t.6h"
+  done # vars
+else
+   echo "daily_cmip6.sh needs to have gssave=on to save 6-hourly ps, q, u, v, t, gz and rh on model levels."
+   exit 1
+fi
 
 # ============================================================
 # 6-hour time mean variables
@@ -471,7 +515,7 @@
 
 #------------------------------------- Single level variables
 
-        vars="6i01 6i02 6i03 6i04" # Samples instanteous fields
+        vars="6i01 6i02 6i03 6i04 6i05" # Samples instanteous fields
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
@@ -530,11 +574,11 @@
 #                                      relabel time step
         for v in $vars ; do
           V=`echo "$v" | tr 'a-z' 'A-Z'`
-          tstep $v $v.t.1h input=ic.tstep_accmodel_1h
+          #tstep $v $v.t.1h input=ic.tstep_accmodel_1h
 #                                      accumulate xsave input card
           echo "C*XSAVE       ${V}
                " >> ic.xsave.1h
-          vars_all="$vars_all $v.t.1h"
+          vars_all="$vars_all $v"
         done # vars
 
 # ============================================================
@@ -556,11 +600,11 @@
       #                                      create upper case of v        
                 #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
       #                                      relabel time step
-                tstep $v $v.t.1h input=ic.tstep_model_1h
+                #tstep $v $v.t.1h input=ic.tstep_model_1h
       #                                      accumulate xsave input card
                 echo "C*XSAVE       ${v}
                     " >> ic.xsave.1h
-                  vars_all="$vars_all $v.t.1h"
+                  vars_all="$vars_all $v"
             fi
         done # vars
 
@@ -588,7 +632,7 @@
         access beta ${flabel}_gpbeta
 
         vars_all=""
-        vars="gpt gprh gpq gpu gpv gpw gpz"
+        vars="gpt gprh gpq gpu gpv gpw gpz gpttps gpttpl"
 
 #                                      access all variables
         for v in $vars ; do

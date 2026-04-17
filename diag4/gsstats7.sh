@@ -311,10 +311,41 @@
 
 #   select accumulated heating rates
     gsvars="TTPS TTPL TTSC TTLC"
+# We need to come up some 4 letter combination indicating this is on model levels since
+# will also have in the same file heating rates on pressure levels.
+    gsvarso="TLPS TLPL TLSC TLLC"
     GSVARS=`fmtselname $gsvars`
-    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvarso
+
+# Now grab the radiative heating rates on pressure levels
+   access TTPS ${flabel}_gpttps
+   access TTPL ${flabel}_gpttpl
+   access TTSC ${flabel}_gpttsc
+   access TTLC ${flabel}_gpttlc
 
     release npakgg
+
+#   Fields needed to save variables on model levels
+if [ "$gssave" = "on" ] ; then
+   access gsshum ${flabel}_gsq
+   access gstemp ${flabel}_gst
+   access gsu    ${flabel}_gsu
+   access gsv    ${flabel}_gsv
+   access gsphi  ${flabel}_gsz
+   access gsrhum ${flabel}_gsrh
+
+# Make a copy of the temperature, specific humidity and wind files so they can be used in
+# statsav with the correct names.
+   ln gsshum QL
+   ln gstemp TL
+   ln gsu UL
+   ln gsv VL
+   ln gsphi GZL
+   ln gsrhum RHL
+else
+   echo "ggstats7.sh needs to have gssave=on to save monthly mean q, u, v, t, gz and rh on model levels."
+   exit 1
+fi
 
 #   Derivative variables computation (mainly based on eng_stat4.dk)
 
@@ -417,12 +448,16 @@
             FSO  FSA  FLA  FSS  FSG  FLG  FDL  FSV  FSD  HFS  HFL \
             BALT BALG BEG  \
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
-	          TTPS TTPL TTSC TTLC \
+	          TLPS TLPL TLSC TLLC TTPS TTPL TTSC TTLC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ "$gssave" = "on" ] ; then
+      statsav QL TL UL VL GZL RHL new_gp new_xp $stat2nd
+    fi
 
     if [ -s TBND ] ; then
       statsav TBND EA55 RKM RKH RKQ new_gp new_xp $stat2nd
