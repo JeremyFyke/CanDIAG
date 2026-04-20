@@ -6,7 +6,8 @@ setup:
     3hr: "diags/3hr"
     daily: "diags/daily"
     monthly: "diags/monthly"
-    fixed: "diags/fx"
+    monthly_sums: "diags/monthly"
+    fixed: "diags/fx"    
 
 #  run_info:
 #    calendar: "noleap"

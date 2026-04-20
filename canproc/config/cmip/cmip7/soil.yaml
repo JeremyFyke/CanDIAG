@@ -111,7 +111,17 @@ daily:
             name: mrfso_sum
           - function: rename
             args: [mrfso_sum]
-            kwargs: {name: mrfso}                                                   
+            kwargs: {name: mrfso}
+    - mrsow:
+        compute: (mrsll + mrsfl) / DZG_x_PORG
+        metadata:
+          long_name: "Total Soil Wetness"
+          units: "1"
+          cell_methods: "time: mean"   
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}                                                             
 
 monthly:
   reuse: [daily]

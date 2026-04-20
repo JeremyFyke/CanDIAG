@@ -54,12 +54,11 @@ daily:
         long_name: "Daily Minimum Near-Surface Relative Humidity"
         units: "%"
         cell_methods: "time: minimum"
-  #- ??:
-  #    rename: snc
-  #    metadata:
-  #      long_name: "Snow Area Percentage"
-  #      units: "%"
-  #      cell_methods: "time: mean"
+  - FNLA:
+      rename: snc
+      scale: 100
+      metadata: {long_name: Snow Area Percentage, units: '%', cell_methods: 'area:
+          time: mean'}
   - PSLL:
       rename: psl
       metadata:

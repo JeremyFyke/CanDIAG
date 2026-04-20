@@ -14,19 +14,18 @@ monthly:
        mask: FLND_single_field == 0
        metadata: {long_name: Surface Snow and Ice Sublimation Flux, units: kg m-2 s-1,
          cell_methods: 'area: mean where land time: mean'}
-  - FN:
+  - FNLA:
       rename: snc
-      mask: FLND_single_field == 0
       scale: 100
       metadata: {long_name: Snow Area Percentage, units: '%', cell_methods: 'area:
-          time: mean'}
+          time: mean'}  
   - ZN:
       rename: snd
       mask: FLND_single_field == 0
       metadata: {long_name: Snow Depth, units: m, cell_methods: 'area: mean where
           land time: mean'}
   - SMLT:
-      rename: snw
+      rename: snm
       mask: FLND_single_field == 0
       metadata: {long_name: Surface Snow Melt, units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}

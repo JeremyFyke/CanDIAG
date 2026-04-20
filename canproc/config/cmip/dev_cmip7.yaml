@@ -5,6 +5,7 @@ setup:
     hourly: "diags/hourly"
     daily: "diags/daily"
     monthly: "diags/monthly"
+    monthly_sums: "diags/monthly"
     fixed: "diags/fx"
 
   canesm_version: "6.0"

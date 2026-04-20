@@ -128,8 +128,8 @@ monthly:
         long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - FSS:
-      rename: rsds
+  - rsds:
+      branch: FSS # FSS read in in Emon
       metadata:
         long_name: "Surface Downwelling Shortwave Radiation"
         units: "W m-2"

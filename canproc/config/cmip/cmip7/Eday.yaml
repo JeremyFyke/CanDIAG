@@ -105,3 +105,32 @@ daily:
         long_name: "2m Dewpoint Temperature"
         units: "K"
         cell_methods: "time: mean"
+  - QFG:
+      rename: evspsblsoi
+      metadata: {long_name: Water Evaporation from Soil, units: kg m-2 s-1, cell_methods: 'area:
+          mean where land time: mean'}
+  - QFVL:
+      destination: null
+  - QFVF:
+      destination: null
+  - evspsblveg:
+      compute: QFVL + QFVF
+      metadata: {long_name: Evaporation from Canopy, units: kg m-2 s-1, cell_methods: 'area:
+          mean where land time: mean'}
+  - ROFB:
+      rename: mrrob
+      metadata: {long_name: Subsurface Runoff, units: kg m-2 s-1, cell_methods: 'area:
+          mean where land time: mean'}       
+  - ROFO:
+      rename: mrros
+      metadata: {long_name: Surface Runoff, units: kg m-2 s-1, cell_methods: 'area:
+          mean where land time: mean'}
+  - TG:
+      rename: tsl
+      mask: FLND_single_field == 0
+      metadata: {long_name: Temperature of Soil, units: K, cell_methods: 'area: mean
+          where land time: mean'}      
+  - CLAI:
+      rename: lai
+      metadata: {long_name: Leaf Area Index, units: '1', cell_methods: 'area: mean
+          where land time: mean'}          

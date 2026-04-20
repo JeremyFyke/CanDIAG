@@ -52,7 +52,7 @@ fixed:
           kwargs:
             dim: ["time"]
             drop: True
-  - PORG:
+  - PORG: # will eventually be PORF?
       loader:
         function : open_mfdataset
         args: [source]
@@ -196,3 +196,16 @@ fixed:
         long_name: "Percentage of the Grid Cell Occupied by Land (Including Lakes)"
         units: "%"
         cell_methods: "area: mean"
+  - depthsl:
+      dag:
+        - function: xr.self.sum
+          args: [DZG_fixed]
+          kwargs: {dim: sdepth}
+          name: DZG_fixed_sum
+        - function: rename
+          args: [DZG_fixed_sum]
+          kwargs: {name: depthsl} 
+      metadata:
+        long_name: "Total (Cumulative) Thickness of All Soil Layers"
+        units: "m"
+        cell_methods: "area: mean"            
