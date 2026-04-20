@@ -304,6 +304,11 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+#   variables related to transport
+    gsvars="IT01 IT02 IT03 IT04"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
     GSVARS=`fmtselname $gsvars`
@@ -344,7 +349,6 @@ if [ "$gssave" = "on" ] ; then
    ln gsrhum RHL
 else
    echo "ggstats7.sh needs to have gssave=on to save monthly mean q, u, v, t, gz and rh on model levels."
-   exit 1
 fi
 
 #   Derivative variables computation (mainly based on eng_stat4.dk)
