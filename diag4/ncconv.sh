@@ -64,6 +64,7 @@
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
   pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}"
+  pycmor_opts="${pycmor_opts} --nemo_cfg_file ${prefix}_${job_start_YYYY}_m${job_start_MM}_domain_cfg.nc"
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
