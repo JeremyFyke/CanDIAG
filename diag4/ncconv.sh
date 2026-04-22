@@ -224,3 +224,33 @@
     bail_msg="${bail_msg} See the chunk's ($chunk) conversion logs at ${log_storage_dir} for additional information."
     bail $bail_msg
   fi
+
+  # use this variable to see if netcdf files have been created for these dates
+  pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
+
+  # final check using array 'before' to make sure every netcdf file was generated 
+  if [[ -z "$first" ]]; then
+    for ctabdir in $ctabdirlist; do
+      # ctab=$(basename "$ctabdir")
+      ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
+      vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
+      for vardir in $vardirlist; do
+        var="${vardir#$ctabdir/}" #remove everything up through ctabdir
+        # only checks locations which have yearly files
+        if (( before["$ctab $var"] == 0 )); then
+          continue 
+        fi
+        # finds files which end in $pycmor_chunk.nc or $pyscmor_year.nc, where $pycmor_chunk 
+        # or $pyscmor_year are the dates of the year's data being created by pycmor
+        after=$(find "$vardir" -mindepth 3 -type f \
+            -name "$pycmor_pattern" \
+            -printf '.' | wc -c)
+        # when after = 0 that means the variable is not a yearly variable, so it is skipped
+        if (( after == 0 )); then
+          bail_msg="Pycmor did not create a file for $ctab $var"
+          bail $bail_msg                  
+        fi
+      done
+    done
+  fi
+  
