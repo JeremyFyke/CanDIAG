@@ -141,7 +141,7 @@ for tier in $daily_cmam_tiers ; do
     # call must not exceed 86. If selecting more than 86 variables, split them 
     # into several subsets.
 
-    vars1="sq stmn stmx st pcp pcpn swa rof qfs fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
+    vars1="sq stmn stmx st pcp pcpn swa rof qfs qfn fmi flg fsg hfl hfs srh srhn srhx fn ufs vfs"
     vars1="${vars1} cldt pcpc su sv swx fdl fss fslo fla olr fnla odst"
     vars1="${vars1} fso fsr fssc fsdc fsd fsgc fdlc flgc olrc fsrc clwt cict bcd tcd cdcb"
 
