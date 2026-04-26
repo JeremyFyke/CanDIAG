@@ -304,8 +304,8 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
-#   variables related to transport
-    gsvars="IT01 IT02 IT03 IT04"
+#   variables related to transport and tropopause
+    gsvars="IT01 IT02 IT03 IT04 TTTZ TTTP TTTT"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -471,6 +471,14 @@ fi
       statsav EV55 EV11 new_gp new_xp $stat2nd
     fi
 
+    if [ -s IT01 ] ; then
+      statsav IT01 IT02 IT03 IT04 new_gp new_xp $stat2nd
+    fi
+
+    if [ -s TTTZ ] ; then
+      statsav TTTZ TTTP TTTT new_gp new_xp $stat2nd
+    fi
+    
 #   monthly extremes
     VARMAX="PCP STMX"
     if [ -s SWA ] ; then
