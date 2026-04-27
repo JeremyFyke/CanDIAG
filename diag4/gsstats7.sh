@@ -343,17 +343,9 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
     #   prognostic methane diagnostic variables
-    if [ "$with_prognostic_ch4" == 1 ] ; then 
-      gsvars="CH4P CH4O CH4F CH4S MTOR MTOK CH4L CH4D CH4A OHND CH4M CTER COTH CSUP"
-      GSVARS=`fmtselname $gsvars`
-      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-    fi
-    # methane control exp output
-    if [ "$with_prognostic_ch4" == 2 ] ; then 
-      gsvars="CH4P"
-      GSVARS=`fmtselname $gsvars`
-      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-    fi
+    gsvars="CH4P CH4O CH4F CH4S MTOR MTOK CH4L CH4D CH4A OHND CH4M CTER COTH CSUP"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
     release npakgg
 
@@ -465,11 +457,11 @@
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
-    if [ "$with_prognostic_ch4" == 1 ] ; then 
+    if [ -s CH4O ] ; then
       statsav CH4P CH4O CH4F CH4S MTOR MTOK CH4L CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
     fi
 
-    if [ "$with_prognostic_ch4" == 2 ] ; then 
+    if [ -s CH4P ] ; then
       statsav CH4P new_gp new_xp $stat2nd
     fi
 
