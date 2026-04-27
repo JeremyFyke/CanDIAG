@@ -76,11 +76,8 @@ if (( with_dump_rs == 1 )); then
         date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
-        if [[ $canesm_dump_histRS_short_term == "on" ]]; then
-            archive_project="crd_short_term"
-        else
-            archive_project="crd_cccma"
-        fi
+        archive_project=$canesm_dump_rs_project
+
         archive-files -c -a $archive_name -p $archive_project $files2archive
     fi
 
@@ -123,11 +120,8 @@ if (( with_dump_rs == 1 )); then
     date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_histRS_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_histRS_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_rs_project
+
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -156,11 +150,7 @@ if (( with_dump_hist == 1 )); then
     export suffix_list=$canesm_dump_hist_suffix_list
     export prefix_list=${canesm_dump_hist_prefix}
     export runid
-    if [[ $canesm_dump_hist_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_hist_project
 
     # interate through all the months
     tmp_year=$job_start_year
@@ -244,11 +234,7 @@ if (( with_dump_diag == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_diag_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_diag_project
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -278,11 +264,7 @@ if (( with_dump_tser == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_tser_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_tser_project
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -302,11 +284,7 @@ if (( with_dump_nc == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_nc_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_nc_project
 
     # archive the files but maintain part of the file structure within the archive (achieved via '-s')
     archive-files -s ${netcdf_dir}/ -a $archive_name -p $archive_project $files2archive
@@ -321,21 +299,11 @@ if (( with_dump_config == 1 )) ; then
     # we do this at the beginning and end of a run segment
     if [[ "$job_start_date" == "$run_segment_start_date" ]] || [[ "$job_stop_date" == "$run_segment_stop_date" ]]; then
 
-        # if we're tracking code version, update the config repo first
-        if (( CODE_CHECKS == 1 )); then
-            (( PRODUCTION == 1 )) &&  flgs="" || flgs="-d"
-            strict_check $flgs $runid archivecfgfiles_${job_start_date}_${job_stop_date}
-        fi
-
         file_prefix=cfg
         date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-        if [[ $canesm_dump_cfg_short_term == "on" ]]; then
-            archive_project="crd_short_term"
-        else
-            archive_project="crd_cccma"
-        fi
+        archive_project=$canesm_dump_cfg_project
         archive-files -n -a $archive_name -p $archive_project $canesm_dump_cfg_files
     fi
 fi
