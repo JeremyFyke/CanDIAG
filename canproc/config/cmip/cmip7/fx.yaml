@@ -61,19 +61,14 @@ fixed:
   - PORG_fixed:
       destination: null
       dag:
-        - name: PORG_fix_levels
-          # function: candiag.level_to_sdepth
-          function: candiag.level_to_sdepth
-          args: [PORG, DZG_single_field]
         - name: PORG_single_field
           function: xr.self.isel
-          args: [PORG_fix_levels]
+          args: [PORG]
           kwargs: {time: 0}
   - DZG_fixed:
       destination: null
       dag:
         - name: DZG_fixed_first_step
-          # function: candiag.fix_DZG
           function: candiag.fix_DZG
           args: [DZG_single_field,DPTH_single_field]
         - name: DZG_rename
@@ -140,7 +135,9 @@ fixed:
         - function: cell_area
           args: [FLND_FLKU]
           name: FLND_FLKU_cell_area
-          kwargs: {broadcast: True}
+          kwargs:
+            broadcast: True
+            radius: 6371220.0
         - function: rename
           args: [FLND_FLKU_cell_area]
           kwargs: {name: areacella}

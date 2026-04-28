@@ -9,13 +9,13 @@ hourly:
       template: ${cmor_filename.6hrLev}
   variables:
   - HU:
-      rename: hus
       chunks: ${chunks.chunk_3d_t4}
+      rename: hus
       metadata:
         long_name: "Specific Humidity"
         units: "1"
         cell_methods: "time: point"
-        
+
   - P0:
       rename: ps
       scale: 100.0
@@ -24,10 +24,11 @@ hourly:
         units: "Pa"
         cell_methods: "time: point"
         
-  - PSMI:
+  - PN:
       rename: psl
+      scale: 100.0
       metadata:
-        long_name: "Surface Pressure"
+        long_name: "Sea Level Pressure"
         units: "Pa"
         cell_methods: "time: point"
 
@@ -38,6 +39,7 @@ hourly:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: point"
+
   - UU:
       chunks: ${chunks.chunk_3d_t4}
       rename: ua
@@ -45,6 +47,7 @@ hourly:
         long_name: "Eastward Wind"
         units: "m s-1"
         cell_methods: "time: point"
+
   - VV:
       chunks: ${chunks.chunk_3d_t4}
       rename: va

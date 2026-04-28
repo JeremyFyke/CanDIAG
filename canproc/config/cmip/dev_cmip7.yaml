@@ -12,11 +12,21 @@ setup:
   source: "{input}/agcm_output_*/{variable}.nc"
 
   chunks:
-    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, alevel: -1}
+    chunk_3ds_t4: {time: 4, lat: -1, lon: -1, sdepth: -1}
+
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      parallel: True
+      chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
+      shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
+      set_coords: ["alevel", "ap", "b", "alevel_bnd"]
+
   cmor_filename:
     6hrLev: "{variable}_6hrLev.nc"
-    6hrPlev: "{variable}_6hrPlev.nc"
-    6hrPlev: "{variable}_6hrPlev.nc"
     day: "{variable}_day.nc"
     soil: "{variable}.nc"
     AERday: "{variable}_AERday.nc"
@@ -46,7 +56,5 @@ pipelines:
   - cmip7/Eday.yaml
   - cmip7/day.yaml
   - cmip7/6hrLev.yaml
-  - cmip7/6hrPlev.yaml
-  - cmip7/6hrPlevPt.yaml
   - cmip7/Lmon.yaml
   - cmip7/LImon.yaml

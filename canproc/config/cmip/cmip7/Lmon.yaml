@@ -191,7 +191,7 @@ monthly:
         - name: soil_sum
           function: xr.self.sum
           args: [QFVG]
-          kwargs: {dim: level}
+          kwargs: {dim: sdepth}
         - function: rename
           args: [soil_sum]
           kwargs: {name: tran}

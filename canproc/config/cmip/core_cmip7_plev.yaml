@@ -11,7 +11,7 @@ setup:
   file_format: "netcdf4"
   source: "{input}/agcm_output_*/{variable}.nc"
  
-  plev:
+  plevs:
     p10: 10
     p100: 100
     p200: 200
@@ -25,12 +25,12 @@ setup:
     plev19: [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20, 10, 5, 1]
 
   chunks:
-    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
-    chunk_zonal_t4: {lat: -1, level: -1, time: 4}
-    chunk_zonal_t8: {lat: -1, level: -1, time: 8}
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, plev: -1}
+    chunk_zonal_t4: {lat: -1, plev: -1, time: 4}
+    chunk_zonal_t8: {lat: -1, plev: -1, time: 8}
   cmor_filename:
     Amon: "{variable}_Amon.nc"
-    AERmonZ: "{variable}_AERmonZ.nc"
+#    AERmonZ: "{variable}_AERmonZ.nc"
     AERday: "{variable}_AERday.nc"
     CFday: "{variable}_CFday.nc"
     Eday: "{variable}_Eday.nc"
@@ -51,4 +51,4 @@ pipelines:
   - cmip7/plev/CFday.yaml
 #  - cmip7/plev/EdayZ.yaml
   - cmip7/plev/Amon.yaml
-  - cmip7/plev/AERmonZ.yaml
+#  - cmip7/plev/AERmonZ.yaml

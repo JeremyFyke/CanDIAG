@@ -41,7 +41,7 @@ monthly:
       rename: clw
       metadata:
         long_name: "Mass Fraction of Cloud Liquid Water"
-        unit: "kg kg-1"
+        units: "kg kg-1"
         cell_methods: "time: mean"
   - VI16:
       rename: co2mass

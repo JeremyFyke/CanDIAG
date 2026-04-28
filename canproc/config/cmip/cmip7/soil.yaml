@@ -9,7 +9,7 @@ daily:
   reuse: [fixed]
   variables:
     - WGL:
-        chunks: ${chunks.chunk_3d_t4}
+        chunks: ${chunks.chunk_3ds_t4}
         metadata:
           long_name: "Liquid Water Content of Soil Layer"
           units: "kg m-2"
@@ -25,14 +25,11 @@ daily:
           kwargs:
             template: ${cmor_filename.Eday}
         dag:
-         - name: fix_levels
-           function: candiag.level_to_sdepth
-           args: [mrsll, DZG_single_field]
          - function: rename
-           args: [fix_levels]
+           args: [mrsll]
            kwargs: {name: mrsll}
     - WGF:
-        chunks: ${chunks.chunk_3d_t4}
+        chunks: ${chunks.chunk_3ds_t4}
         metadata:
           long_name: "Frozen Water Content of Soil Layer"
           units: "kg m-2"
@@ -48,11 +45,8 @@ daily:
           kwargs:
             template: ${cmor_filename.Eday}
         dag:
-         - name: fix_levels
-           function: candiag.level_to_sdepth
-           args: [mrsfl, DZG_single_field]
          - function: rename
-           args: [fix_levels]
+           args: [mrsfl]
            kwargs: {name: mrsfl}
     - mrsol: # Eday.yaml
         compute: "mrsll + mrsfl"
