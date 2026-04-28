@@ -167,7 +167,7 @@
         vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
         vars2="${vars2} pet qfg qfvl qfvf rofb rofo tg phmn phmx si01 si02 si03 si04 si05" #new for cmip7
-        vars2="${vars2} it01 it02 it03 it04"
+        vars2="${vars2} it01 it02 it03 it04 stda"
 
         vars="${vars1} ${vars2}"
 
@@ -516,9 +516,9 @@ fi
 # 6-hour sampled variables
 # ============================================================
 
-#------------------------------------- Single level variables
+#------------------------------------- Single/multi level variables
 
-        vars="6i01 6i02 6i03 6i04 6i05" # Samples instanteous fields
+        vars="6i01 6i02 6i03 6i04 6i05 6i06 6i07 6i08" # Samples instanteous fields
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
@@ -639,7 +639,7 @@ fi
         access beta ${flabel}_gpbeta
 
         vars_all=""
-        vars="gpt gprh gpq gpu gpv gpw gpz gpttps gpttpl"
+        vars="gpt gprh gpq gpu gpv gpw gpz"
 
 #                                      access all variables
         for v in $vars ; do
@@ -674,6 +674,26 @@ fi
                " >> ic.xsave
           vars_all="$vars_all $v.t"
         done
+
+# handle heating rate differently since it was already averaged to daily
+        vars="gpttps gpttpl"
+
+#                                      access all variables
+        for v in $vars ; do
+          V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+#                                      access
+          release $v
+          access  $v ${flabel}_$v
+#                                      regular zonal mean
+          zonavg $v $v.dz
+#                                      relabel time step
+          tstep $v.dz $v.t input=ic.tstep_accmodel
+#                                      accumulate xsave input card
+          echo "C*XSAVE       $V
+               " >> ic.xsave
+          vars_all="$vars_all $v.t"
+        done
+
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
