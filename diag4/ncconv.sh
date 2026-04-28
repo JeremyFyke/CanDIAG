@@ -17,10 +17,15 @@
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${nc_output_dir}
   if [ -z "${ncconv_drs_specs}" ]; then
-    tmp_nc_dir=output/${ncconv_conv_project}
+    project_root=${ncconv_conv_project}
+    ctab_depth=1
+    var_depth=1
   else 
-    tmp_nc_dir=output/${ncconv_drs_specs}/${ncconv_conv_project}
+    project_root=${ncconv_drs_specs}
+    ctab_depth=2
+    var_depth=2
   fi
+  tmp_nc_dir=output/${project_root}
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
 
@@ -59,6 +64,7 @@
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
   pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}"
+  pycmor_opts="${pycmor_opts} --nemo_cfg_file ${prefix}_${job_start_YYYY}_m${job_start_MM}_domain_cfg.nc"
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
@@ -72,14 +78,18 @@
   if [ $job_start_year -ne $run_start_year ]; then
 
     declare -A before
-    ctabdirlist=$(find ${ncout}/${ncconv_conv_project} -maxdepth 6 -mindepth 6 -type d)
+    variant_id_patt="r?i?p?f?"
+    dir_project=$(find "${ncout}/${project_root}" -name ${variant_id_patt} -type d)
+    ctabdirlist=$(find ${dir_project} -maxdepth $ctab_depth -mindepth $ctab_depth -type d)
 
     # Count files (non-recursive) before the rsync
     for ctabdir in $ctabdirlist; do
-      ctab=$(basename "$ctabdir")
-      vardirlist=$(find $ctabdir -maxdepth 1 -mindepth 1 -type d)
+      # ctab=$(basename "$ctabdir")
+      ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
+      vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
       for vardir in $vardirlist; do
-        var=$(basename "$vardir")
+        # var=$(basename "$vardir")
+        var="${vardir#$ctabdir/}" #remove everything up through ctabdir
         # Finds files which end in DDDD-DDDD.nc or DDDDDD-DDDDDD.nc, where D is a digit
         # This is done to only grab yearly files generated and avoid variables that are 
         #  not expected to generate yearly files
@@ -222,10 +232,11 @@
   # final check using array 'before' to make sure every netcdf file was generated 
   if [[ -z "$first" ]]; then
     for ctabdir in $ctabdirlist; do
-      ctab=$(basename "$ctabdir")
-      vardirlist=$(find $ctabdir -maxdepth 1 -mindepth 1 -type d)
+      # ctab=$(basename "$ctabdir")
+      ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
+      vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
       for vardir in $vardirlist; do
-        var=$(basename "$vardir")
+        var="${vardir#$ctabdir/}" #remove everything up through ctabdir
         # only checks locations which have yearly files
         if (( before["$ctab $var"] == 0 )); then
           continue 

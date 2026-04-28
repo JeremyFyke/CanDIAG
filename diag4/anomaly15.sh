@@ -37,9 +37,6 @@
 #                                       observations.
 #
 
-# --- Determine dimensions of the target grid
-    nlon=`echo "$resol" | cut -f1 -d'_' | $AWK '{printf "%5i", $1}'`
-    nlat=`echo "$resol" | cut -f2 -d'_' | $AWK '{printf "%5i", $1}'`
 #
 # --- Define ccg function to add global means to ggplot plots
 #
@@ -122,6 +119,11 @@ rm Input_Cards
       access uwiscm    $obsuwisc_msk     # UWISC mask
       access snow      $obssnow          # SNOW mass data
 
+# --- Determine dimensions of the target grid
+      nlon=$(ggstat filey | grep PMSL | tail -1 | awk '{printf "%5d", $6}')
+      nlat=$(ggstat filey | grep PMSL | tail -1 | awk '{printf "%5d", $7}')
+      mlat=$(ggstat filey | grep PMSL | tail -1 | awk '{printf "%5d", -$7}')
+
 # select subset of ERA fields to accelerate interpolation
 ccc   xfind filex subset << eor
 XFIND.      1 PMSL
@@ -149,14 +151,13 @@ eor
       if [ "$datatype" = "gridsig" ] ; then
         #ryj: for interpolating obs to GU grid
         shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-        mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
         printf "LLAGG     $nlon$mlat 1  1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg filex filex.1 ; mv filex.1 filex
-	for v in pcpe5 pcpce5; do
-	  printf "LLAGG     $nlon$mlat 1  5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
-	  # convert to mm/day
-	  echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
-	done
+        for v in pcpe5 pcpce5; do
+          printf "LLAGG     $nlon$mlat 1  5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+          # convert to mm/day
+          echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+        done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
         for v in gpcp cmap; do
@@ -171,11 +172,11 @@ eor
       else
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
         echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg filex filex.1 ; mv filex.1 filex
-	for v in pcpe5 pcpce5; do
-	  echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg $v $v.1 ; mv $v.1 $v
-	  # convert to mm/day
-	  echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
-	done
+        for v in pcpe5 pcpce5; do
+          echo "LLAGG     $nlon$nlat    5                                       1" | ccc llagg $v $v.1 ; mv $v.1 $v
+          # convert to mm/day
+          echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
+        done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution
         for v in gpcp cmap ; do
@@ -995,15 +996,15 @@ ccg ggplot tdif200
     rm u200y v200y u850y v850y vor200 div200 vor850 div850
     echo "XLIN.          -1.        0." |ccc xlin nchi200 schi200
     echo "XLIN.          -1.        0." |ccc xlin nchi850 schi850
-    echo "COFAGG    $lon$lat" |ccc cofagg schi200 c200y
-    echo "COFAGG    $lon$lat" |ccc cofagg schi850 c850y
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi200 c200y
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi850 c850y
     rm nchi200 nchi850 schi200 schi850
 #
 #                                       control run.
     if [ "$datatype" = "gridsig" ] ; then
       # add cyclic longitude for lat/lon grids
       for f in u200x v200x u850x v850x ; do
-	addcyc $f $f.cyc ; mv $f.cyc $f
+        addcyc $f $f.cyc ; mv $f.cyc $f
       done
     fi
     echo "GWTQD  $lrt$lmt$typ    1" |ccc gwtqd u200x v200x vor200 div200
@@ -1013,8 +1014,8 @@ ccg ggplot tdif200
     rm u200x v200x u850x v850x vor200 div200 vor850 div850
     echo "XLIN.          -1.        0." |ccc xlin nchi200 schi200
     echo "XLIN.          -1.        0." |ccc xlin nchi850 schi850
-    echo "COFAGG    $lon$lat" |ccc cofagg schi200 c200x
-    echo "COFAGG    $lon$lat" |ccc cofagg schi850 c850x
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi200 c200x
+    echo "COFAGG    $nlon$nlat" |ccc cofagg schi850 c850x
     rm nchi200 nchi850 schi200 schi850
 #
     joinup chi c850y c200y c850x c200x

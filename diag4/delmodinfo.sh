@@ -55,6 +55,14 @@ if [ \( "$SITE_ID" = 'Dorval'  -o "$SITE_ID" = 'DrvlSC' \) ] ; then dpalist=${dp
     sed '1d' trinfo.txt > tmpfile; mv tmpfile trinfo.txt
     source trinfo.txt
 
+    echo "C*SELECT   STEP         0         0    1         0    0 NAME PARM" | ccc select modinfo parm
+    bin2txt parm parm.txt >/dev/null
+    [ ! -s parm.txt ] && bail "parm.txt is missing or empty"
+    tail -8 parm.txt > tmpfile; mv tmpfile parm.txt
+    source parm.txt
+
+    lat=$(echo $nlat | awk '{printf "%5d",$1}')
+    lon=$(echo $lonsl | awk '{printf "%5d",$1}')
 #   ---------------------------------- compute beta and PS
 
     if [ "$datatype" = "specsig" -o "$datatype" = "gridsig" ] ; then

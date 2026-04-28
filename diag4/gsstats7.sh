@@ -72,7 +72,9 @@
 #  CICT : integrated cloud ice path
 #  TBND : frequency of times temperature passed to radiation out of bounds
 #  TAUB : frequency of times gas optical thickness is below minimum threshold
-#  EA55 : aerosol extinction at 550 nm
+#  EA55 : Total aerosol extinction at 550 nm
+#  ECDU : Mineral dust aerosol extinction at 550 nm
+#  ECSS : Sea salt aerosol extinction at 550 nm
 #  EV55 : stratospheric aerosol extinction at 550 nm
 #  EV11 : stratospheric aerosol extinction at 11 microns
 #   RKM : eddy viscosity coefficient for momentum
@@ -303,7 +305,12 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (may not exist in older runs)
-    gsvars="TBND TAUB EA55 RKM RKH RKQ"
+    gsvars="TBND RKM RKH RKQ"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
+#   select another set of variables for aerosol extinction diagnostics
+    gsvars="EA55 ECDU ECSS"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -453,7 +460,11 @@
     fi
 
     if [ -s TBND ] ; then
-      statsav TBND TAUB EA55 RKM RKH RKQ new_gp new_xp $stat2nd
+      statsav TBND TAUB RKM RKH RKQ new_gp new_xp $stat2nd
+    fi
+
+    if [ -s ECDU ] ; then
+      statsav EA55 ECDU ECSS new_gp new_xp $stat2nd
     fi
 
     if [ -s EV55 ] ; then
