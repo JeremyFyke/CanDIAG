@@ -102,6 +102,13 @@ monthly:
         long_name: "Load of Dust"
         units: "kg m-2"
         cell_methods: "time: mean"
+  - EA55:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ec550aer
+      metadata:
+        long_name: "Aerosol Extinction Coefficient"
+        units: "m-1"
+        cell_methods: "time: mean"
   - CFNE:
       rename: nep
       scale: 12.011E-9
