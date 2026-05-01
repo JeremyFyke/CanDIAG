@@ -122,10 +122,29 @@
         # prior to launching, create a workable subdirectory
         work_space=${CONV_DIR}/${work_space_dirs}_${n}
         mkdir $work_space
+
+        # Split a table further into variables 
+        # This table must be isolated on its own process like: 
+        # "| table/var1 var2 .../ |"
+        unset vars_arg
+        if [[ "$table_group" == *"/"* ]]; then
+            vars=$(echo $table_group | cut -d'/' -f2)
+            bad_stuff=$(echo $table_group | cut -d'/' -f3)
+            table_group_tmp="${table_group}"
+            table_group=$(echo $table_group | cut -d'/' -f1)
+            vars_arg="-c $vars"
+
+            if [ -n "$bad_stuff" ] || [[ "${table_group}" == *" "* ]]; then
+                bail_msg="Error in table_group: [ ${table_group_tmp} ]"
+                bail_msg+="When specifying vars to convert using \"/\", each subdivided table must be given its own process. "
+                bail $bail_msg
+            fi
+        fi
+
         (   cd $work_space;                  \
             cp -r ${CONV_DIR}/projects . ;   \
             cp -r ${CONV_DIR}/${assumed_experiment_table_dir} $assumed_experiment_table_dir ;   \
-            time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
+            time pycmor.py $pycmor_opts -t "${table_group}" ${vars_arg} >> conv.log${n} 2>&1 ) &
     done
 
     # wait for completion
@@ -153,6 +172,13 @@
 
   else
     # run all groups together
+
+    if [[ "$tabs2conv" == *"/"* ]]; then
+        bail_msg="Error in ncconv_tabs2conv:"
+        bail_msg+="When specifying vars to convert using \"/\", each subdivided table must be given its own process. "
+        bail $bail_msg
+    fi
+
     time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
   fi
 
