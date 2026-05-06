@@ -121,18 +121,17 @@
 
         # prior to launching, create a workable subdirectory
         work_space=${CONV_DIR}/${work_space_dirs}_${n}
-        mkdir $work_space
-
+        
         # Split a table further into variables 
         # This table must be isolated on its own process like: 
         # "| table/var1 var2 .../ |"
-        unset vars_arg
+        unset vars
         if [[ "$table_group" == *"/"* ]]; then
             vars=$(echo $table_group | cut -d'/' -f2)
             bad_stuff=$(echo $table_group | cut -d'/' -f3)
             table_group_tmp="${table_group}"
             table_group=$(echo $table_group | cut -d'/' -f1)
-            vars_arg="-c $vars"
+            work_space=${CONV_DIR}/${work_space_dirs}_part_${n}
 
             if [ -n "$bad_stuff" ] || [[ "${table_group}" == *" "* ]]; then
                 bail_msg="Error in table_group: [ ${table_group_tmp} ]"
@@ -141,10 +140,12 @@
             fi
         fi
 
+        mkdir $work_space
+
         (   cd $work_space;                  \
             cp -r ${CONV_DIR}/projects . ;   \
             cp -r ${CONV_DIR}/${assumed_experiment_table_dir} $assumed_experiment_table_dir ;   \
-            time pycmor.py $pycmor_opts -t "${table_group}" ${vars_arg} >> conv.log${n} 2>&1 ) &
+            time pycmor.py $pycmor_opts -t "${table_group}" -c "${vars}" >> conv.log${n} 2>&1 ) &
     done
 
     # wait for completion
@@ -152,13 +153,35 @@
 
     # link/move log files and output into parent directory
     #   - we use hard links for the directories to avoid copying a copious amount of files
-    dirs2sync="pycmor_logs cmor_logs output"
-    for d in $dirs2sync; do
-        for work_space_dir in $(ls -d ${work_space_dirs}*/${d}); do
-            rsync -ax --link-dest=$(pwd)/${work_space_dir}/ $(pwd)/${work_space_dir}/ $(pwd)/${d}/
-        done
+    dirs2sync="pycmor_logs cmor_logs"
+    for work_space_dir in $(ls -d ${work_space_dirs}*); do
+        #first, check for output/ and copy it (hardlink)
+        if [[ -d ${work_space_dir}/output/ ]]; then
+            rsync -ax --link-dest=$(pwd)/${work_space_dir}/output/ $(pwd)/${work_space_dir}/output/ $(pwd)/output/
+        fi
+
+        #now we need to get the logs
+        if [[ "$work_space_dir" == *"part"* ]]; then  #in the case that the table is split into parts, stream the files into a unified log
+            pycmor_driver_log=$(basename ${work_space_dir}/pycmor-driver*.log)
+            cat ${work_space_dir}/${pycmor_driver_log} >> $(pwd)/${pycmor_driver_log}
+            mv ${work_space_dir}/conv.log* .
+            for d in $dirs2sync; do
+                logf_list=$(find ${work_space_dir}/$d/ -type f)
+                for logf in $logf_list; do
+                    logf_base=$(basename $logf)
+                    path_logf=$(dirname $logf)
+                    path_logf=${path_logf#*${work_space_dir}/} #remove the tmp workspace directory
+                    mkdir -p ${path_logf}/
+                    cat $logf >> $(pwd)/${path_logf}/${logf_base}
+                done
+            done
+        else
+            for d in $dirs2sync; do
+                rsync -ax --link-dest=$(pwd)/${work_space_dir}/${d}/ $(pwd)/${work_space_dir}/${d}/ $(pwd)/${d}/
+            done
+            mv $work_space_dir/*.log* .
+        fi
     done
-    mv ${work_space_dirs}*/*.log* .
 
     # take output in successes lists for each process and stream into unified successes list 
     for work_space_dir in $(ls -d ${work_space_dirs}*); do
