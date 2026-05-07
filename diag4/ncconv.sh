@@ -94,7 +94,7 @@
         #  not expected to generate yearly files
         before["$ctab $var"]=$(find $vardir -mindepth 3 -type f \
         -regextype posix-extended \
-        -regex '.*[0-9]{4}.*-[0-9]{4}.*\.nc$' \
+        -regex '.*[0-9]{4,}-[0-9]{4,}\.nc$' \
         -printf '.' | wc -c)
         # before["$ctab $var"]=$(find $vardir -mindepth 3 -type f  -regextype posix-extended -regex '.*([0-9]{4}-[0-9]{4}|[0-9]{6}-[0-9]{6})\.nc$' -printf '.' | wc -c)
         echo Before: $ctab $var -> ${before[$ctab $var]} files\n
