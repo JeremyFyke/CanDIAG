@@ -22,9 +22,13 @@ setup:
     kwargs:
       engine: h5netcdf
       parallel: True
+      use_cftime: True
       chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
       shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
       set_coords: ["alevel", "ap", "b", "alevel_bnd"]
+      coords: minimal       # Avoid broadcasting coords (and variables that will be coords) along time dimension
+      data_vars: minimal    # Only data_vars/coords in which the dimension already appears are included.
+      compat: override      # Pick the data from the first file and skip the checks
 
   cmor_filename:
     6hrLev: "{variable}_6hrLev.nc"

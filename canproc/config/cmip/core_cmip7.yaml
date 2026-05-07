@@ -27,6 +27,7 @@ setup:
     kwargs:
       engine: h5netcdf
       parallel: True
+      use_cftime: True
       chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
       shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
       set_coords: ["alevel", "ap", "b", "alevel_bnd"]
@@ -53,6 +54,8 @@ setup:
     Lmon: "{variable}_Lmon.nc"
     LImon: "{variable}_LImon.nc"     
     soil: "{variable}.nc"
+    SIday: "{variable}_SIday.nc"
+    SImon: "{variable}_SImon.nc"
 
 # Custom Pipelines
 pipelines:
@@ -77,3 +80,4 @@ pipelines:
   - cmip7/soil.yaml
   - cmip7/Lmon.yaml
   - cmip7/LImon.yaml
+  - cmip7/seaice.yaml
