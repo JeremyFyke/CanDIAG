@@ -5,8 +5,9 @@
 #                                      and "gs" files.
 
 #                                      gp level and surface files
-
-      for v in gplnpm gplnpt gpmap gppmsl gpps ps gslnsp ; do
+      gpfiles="gplnpm gplnpt gpmap gppmsl gpps ps gslnsp"
+      gpfiles="$gpfiles gpttlc gpttpl gpttps gpttsc"
+      for v in ${gpfiles} ; do
         access $v ${flabel}_$v nocp na
         delete $v na
       done
