@@ -27,11 +27,11 @@ if (( with_delhistFE == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $mdeleteHIST_suffix_list; then 
         :
-    elif is_defined $mdeleteHIST_suffix_list_common || is_defined $mdeleteHIST_suffix_list_agcm || is_defined $mdeleteHIST_suffix_list_ocean; then
+    elif is_defined $mdeleteHIST_suffix_list_common || is_defined $mdeleteHIST_suffix_list_agcm || is_defined $mdeleteHIST_suffix_list_ocean || is_defined $mdeleteHIST_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export mdeleteHIST_suffix_list="${mdeleteHIST_suffix_list_common} ${mdeleteHIST_suffix_list_agcm} ${mdeleteHIST_suffix_list_ocean}"
+        export mdeleteHIST_suffix_list="${mdeleteHIST_suffix_list_common} ${mdeleteHIST_suffix_list_agcm} ${mdeleteHIST_suffix_list_ocean} ${mdeleteHIST_suffix_list_cpl}"
     else
-        bail "mdeleteHIST_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+        bail "mdeleteHIST_suffix_list or model specific lists (common, agcm, ocean, cpl) not defined!"
     fi 
 
     # build list of files to delete
@@ -65,11 +65,11 @@ if (( with_delrsFE == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $mdeleteRS_suffix_list; then 
         :
-    elif is_defined $mdeleteRS_suffix_list_common || is_defined $mdeleteRS_suffix_list_agcm || is_defined $mdeleteRS_suffix_list_ocean; then
+    elif is_defined $mdeleteRS_suffix_list_common || is_defined $mdeleteRS_suffix_list_agcm || is_defined $mdeleteRS_suffix_list_ocean || is_defined $mdeleteRS_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean}"
+        export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean} ${mdeleteRS_suffix_list_cpl}"
     else
-        bail "mdeleteRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
+        bail "mdeleteRS_suffix_list or model specific lists (common, agcm, ocean, cpl) not defined!"
     fi 
 
     # build list of files to delete

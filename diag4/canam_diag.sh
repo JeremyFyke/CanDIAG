@@ -9,8 +9,6 @@ set -e
 #
 is_defined $CANESM_SRC_ROOT     || { >&2 echo "CANESM_SRC_ROOT must be defined!"; exit 1;}
 is_defined $canam_diag_decks    || { >&2 echo "canam_diag_decks must be defined!"; exit 1;}
-is_defined $canam_diag_lon      || { >&2 echo "canam_diag_lon must be defined!"; exit 1;}
-is_defined $canam_diag_lat      || { >&2 echo "canam_diag_lat must be defined!"; exit 1;}
 is_defined $canam_diag_trac     || { >&2 echo "canam_diag_trac must be defined!"; exit 1;}
 is_defined $canam_diag_datatype || { >&2 echo "canam_diag_datatype must be defined!"; exit 1;}
 is_defined $job_start_year      || { >&2 echo "job_start_year must be defined!"; exit 1;}
@@ -35,12 +33,6 @@ is_on_path merge_diag_scripts   || { >&2 echo "merge_diag_scripts must be on you
 
 # year needed to compute the correct timestamps for diagnostics
 year_offset=$((job_start_year-1))
-
-# land mask file and used diag lat/lon vars
-resol=${canam_diag_lon}_${canam_diag_lat}
-mask=land_mask_${resol}
-lon="$(printf "%5d" $canam_diag_lon)"
-lat="$(printf "%5d" $canam_diag_lat)"
 
 # list of tracers
 trac=${canam_diag_trac}

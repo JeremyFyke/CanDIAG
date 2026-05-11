@@ -5,7 +5,7 @@ setup:
     hourly: "diags/hourly"
     daily: "diags/daily"
     monthly: "diags/monthly"
-    zonal: "diags/zonal"
+    fixed: "diags/fx"
 
   canesm_version: "6.0"
   file_format: "netcdf4"
@@ -13,29 +13,36 @@ setup:
 
   chunks:
     chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
-    chunk_zonal_t4: {lat: -1, level: -1, time: 4}
-    chunk_zonal_t8: {lat: -1, level: -1, time: 8}
   cmor_filename:
-    3hr: "{variable}_3hr.nc"
-    6hr: "{variable}_6hr.nc"
+    6hrLev: "{variable}_6hrLev.nc"
     day: "{variable}_day.nc"
-    mon: "{variable}_mon.nc"
-    zmon: "{variable}_zmon.nc"
+    soil: "{variable}.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    Eday: "{variable}_Eday.nc"
+    AERmon: "{variable}_AERmon.nc"
+    Amon: "{variable}_Amon.nc"
+    CFmon: "{variable}_CFmon.nc"
+    Emon: "{variable}_Emon.nc"
+    Lmon: "{variable}_Lmon.nc"
+    LImon: "{variable}_LImon.nc"    
+    fx: "{variable}_fx.nc"
 
 # Custom Pipelines
 pipelines:
   - generated_info.yaml
   - encoding.yaml
-
+  - cmip6/soil.yaml
+  - cmip6/fx.yaml
   - cmip6/levels.yaml
   - cmip6/Amon.yaml
   - cmip6/AERmon.yaml
   - cmip6/CFmon.yaml
   - cmip6/Emon.yaml
-  - cmip6/AERmonZ.yaml
   - cmip6/AERday.yaml
   - cmip6/CFday.yaml
   - cmip6/Eday.yaml
   - cmip6/day.yaml
   - cmip6/6hrLev.yaml
-  - cmip6/6hrPlevPt.yaml
+  - cmip6/Lmon.yaml
+  - cmip6/LImon.yaml  

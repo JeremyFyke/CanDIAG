@@ -129,8 +129,8 @@ rm Input_Cards
 
 #   ---------------------------------- interpolate to the model resolution
 
-    nlon=$(echo $resol | cut -f1 -d'_' | $AWK '{printf "%5i", $1}')
-    nlat=$(echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", $1}')
+    nlon=$(ggstat gp | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+    nlat=$(ggstat gp | grep FLND | tail -1 | awk '{printf "%5d", $7}')
 
 # select subset of ERA fields to accelerate interpolation
     echo 'XFIND       1 PMSL
@@ -146,7 +146,7 @@ XFIND       1 LH' | ccc xfind era subset
     if [ "$datatype" = "gridsig" ] ; then
       #ryj: for interpolating obs to GU grid
       shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-      mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
+      mlat=$(ggstat gp | grep FLND | tail -1 | awk '{printf "%5d", -$7}')
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
       printf "LLAGG     $nlon$mlat 1  1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg era era.1 ; mv era.1 era
       for v in pcpe5 pcpce5; do

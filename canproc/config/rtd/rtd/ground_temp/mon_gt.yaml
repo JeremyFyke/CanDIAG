@@ -2,18 +2,10 @@
 # cycles in the current RTD
 setup:
   stages:
-    - level_select
+    - monthly
 
 monthly:
-  reuse: level_select
   variables:
-    - ocean_frac:
-        destination: null
-    - dland_frac:
-        destination: null
-    - ulake_frac:
-        destination: null
-
     - GT:
         shift: -273.15
         destination: null

@@ -1,0 +1,38 @@
+setup:
+  stages:
+  - hourly
+
+hourly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrPlevPt}
+  variables:
+  - SUL:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - SVL:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - SRHI:
+      rename: hurs
+      scale: 100.0
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
+        cell_methods: "time: point"
+
+  - PCPI:
+      rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: point"
+

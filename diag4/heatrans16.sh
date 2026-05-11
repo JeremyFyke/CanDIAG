@@ -16,10 +16,6 @@
 #                                      ocean as well as for each regional ocean
 #
 
-# --- Determine target grid dimensions
-    nlon=`echo "$resol" | cut -f1 -d'_' | $AWK '{printf "%5i", $1}'`
-    nlat=`echo "$resol" | cut -f2 -d'_' | $AWK '{printf "%5i", $1}'`
-
 #
 # --- Define ccg function to add global means to ggplot plots
 #
@@ -79,6 +75,11 @@ rm Input_Cards
     access obsp ${obs_era}mam_gp
     access obss ${obs_era}jja_gp
     access obsf ${obs_era}son_gp
+
+# --- Determine target grid dimensions
+    nlon=$(ggstat ggw | grep FSG | tail -1 | awk '{printf "%5d", $6}')
+    nlat=$(ggstat ggw | grep FSG | tail -1 | awk '{printf "%5d", $7}')
+    mlat=$(ggstat ggw | grep FSG | tail -1 | awk '{printf "%5d", -$7}')
 
 #   ---------------------------------- print out datasets.
     rm -f dummy
@@ -151,7 +152,6 @@ XFIND.        PCPN" | ccc xfind ggf fsgf flgf hfsf pcpf pcpnf
     if [ "$datatype" = "gridsig" ] ; then
       #ryj: for interpolating obs to GU grid
       shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-      mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
       for s in w p s f ; do
         printf "LLAGG     $nlon$mlat 1 -5    0     1.E38      0.5       0.5     1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg obs_balt$s obs_balt$s.1 ; mv obs_balt$s.1 obs_balt$s
       done

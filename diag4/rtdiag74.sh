@@ -449,73 +449,130 @@ NEWNAM     MON1" >> ic.xsave
 
     if [ "$gridtype" = "gaussian" ] ; then
       if [ $nlat -eq 64 ] ; then
-	# Gaussian 128x64 grid
-	echo "nlat=$nlat lonsl=$lonsl"
-	echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    0" | ccc mkwght grid_cell_area_fraction
+      # Gaussian 128x64 grid
+        echo "nlat=$nlat lonsl=$lonsl"
+        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    0" | ccc mkwght grid_cell_area_fraction
 
-	# NINO3.4 (5S-5N; 170W-120W=190E-240E)
-	wind_nino34="   69   86   31   34"
-	wght_nino34="C*MKWGHT     64    1  128    1   641 1 0    0"
-	wgi1_nino34=".944444444"
-	wgi2_nino34=".833333333"
-	wgj1_nino34=".791536780"
-	wgj2_nino34=".791536780"
+        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+        wind_nino34="   69   86   31   34"
+        wght_nino34="C*MKWGHT     64    1  128    1   641 1 0    0"
+        wgi1_nino34=".944444444"
+        wgi2_nino34=".833333333"
+        wgj1_nino34=".791536780"
+        wgj2_nino34=".791536780"
 
-	# NINO4 (5S-5N; 160E-150W =160E-210E)
-	wind_nino4="   58   76   31   34"
-	wght_nino4="C*MKWGHT     64    1  128    1   641 1 0    0"
-	wgi1_nino4=".611111111"
-	wgi2_nino4=".166666667"
-	wgj1_nino4=".791536780"
-	wgj2_nino4=".791536780"
+        # NINO4 (5S-5N; 160E-150W =160E-210E)
+        wind_nino4="   58   76   31   34"
+        wght_nino4="C*MKWGHT     64    1  128    1   641 1 0    0"
+        wgi1_nino4=".611111111"
+        wgi2_nino4=".166666667"
+        wgj1_nino4=".791536780"
+        wgj2_nino4=".791536780"
 
-	# NINO3 (5S-5N; 90W-150W =210E-270E)
-	wind_nino3="   76   97   31   34"
-	wght_nino3="C*MKWGHT     64    1  128    1   641 1 0    0"
-	wgi1_nino3=".833333333"
-	wgi2_nino3=".500000000"
-	wgj1_nino3=".791536780"
-	wgj2_nino3=".791536780"
+        # NINO3 (5S-5N; 90W-150W =210E-270E)
+        wind_nino3="   76   97   31   34"
+        wght_nino3="C*MKWGHT     64    1  128    1   641 1 0    0"
+        wgi1_nino3=".833333333"
+        wgi2_nino3=".500000000"
+        wgj1_nino3=".791536780"
+        wgj2_nino3=".791536780"
 
       else
-	echo "ERROR: invalid nlat=$nlat for gridtype=$gridtype"
-	exit 1
+        echo "ERROR: invalid nlat=$nlat for gridtype=$gridtype"
+        exit 1
       fi
 
     elif [ "$gridtype" = "uniform" ] ; then
       if [ $nlat -eq 180 ] ; then
-	# Uniform 1x1 grid
-	echo "nlat=$nlat lonsl=$lonsl"
+        # Uniform 1x1 grid
+        echo "nlat=$nlat lonsl=$lonsl"
         # RSK: modified parameters for no cyclic longitude
-	echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  0 0    2" | ccc mkwght grid_cell_area_fraction
+        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  0 0    2" | ccc mkwght grid_cell_area_fraction
 
-	# NINO3.4 (5S-5N; 170W-120W=190E-240E)
-	wind_nino34="  191  241   86   95"
-	wght_nino34="C*MKWGHT    180    1  360    1  1801 0 0    2"
-	wgi1_nino34=".500000000"
-	wgi2_nino34=".500000000"
-	wgj1_nino34="1.00000000"
-	wgj2_nino34="1.00000000"
+        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+        wind_nino34="  191  241   86   95"
+        wght_nino34="C*MKWGHT    180    1  360    1  1801 0 0    2"
+        wgi1_nino34=".500000000"
+        wgi2_nino34=".500000000"
+        wgj1_nino34="1.00000000"
+        wgj2_nino34="1.00000000"
 
-	# NINO4 (5S-5N; 160E-150W =160E-210E)
-	wind_nino4="  161  211   86   95"
-	wght_nino4="C*MKWGHT    180    1  360    1  1801 0 0    2"
-	wgi1_nino4=".500000000"
-	wgi2_nino4=".500000000"
-	wgj1_nino4="1.00000000"
-	wgj2_nino4="1.00000000"
+        # NINO4 (5S-5N; 160E-150W =160E-210E)
+        wind_nino4="  161  211   86   95"
+        wght_nino4="C*MKWGHT    180    1  360    1  1801 0 0    2"
+        wgi1_nino4=".500000000"
+        wgi2_nino4=".500000000"
+        wgj1_nino4="1.00000000"
+        wgj2_nino4="1.00000000"
 
-	# NINO3 (5S-5N; 90W-150W =210E-270E)
-	wind_nino3="  211  271   86   95"
-	wght_nino3="C*MKWGHT    180    1  360    1  1801 0 0    2"
-	wgi1_nino3=".500000000"
-	wgi2_nino3=".500000000"
-	wgj1_nino3="1.00000000"
-	wgj2_nino3="1.00000000"
+        # NINO3 (5S-5N; 90W-150W =210E-270E)
+        wind_nino3="  211  271   86   95"
+        wght_nino3="C*MKWGHT    180    1  360    1  1801 0 0    2"
+        wgi1_nino3=".500000000"
+        wgi2_nino3=".500000000"
+        wgj1_nino3="1.00000000"
+        wgj2_nino3="1.00000000"
 
+      elif [ $nlat -eq 360 ] ; then
+        # Uniform 0.5 x 0.5 grid
+        echo "nlat=$nlat lonsl=$lonsl"
+        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    2" | ccc mkwght grid_cell_area_fraction
+
+        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+        wind_nino34="  381  481  171  190"
+        wght_nino34="C*MKWGHT    360    1  720    1  3601 0 0    2"
+        wgi1_nino34=".500000000"
+        wgi2_nino34=".500000000"
+        wgj1_nino34="1.00000000"
+        wgj2_nino34="1.00000000"
+
+        # NINO4 (5S-5N; 160E-150W =160E-210E)
+        wind_nino4="  321  421  171  190"
+        wght_nino4="C*MKWGHT    360    1  720    1  3601 0 0    2"
+        wgi1_nino4=".500000000"
+        wgi2_nino4=".500000000"
+        wgj1_nino4="1.00000000"
+        wgj2_nino4="1.00000000"
+
+        # NINO3 (5S-5N; 90W-150W =210E-270E)
+        wind_nino3="  421  541  171  190"
+        wght_nino3="C*MKWGHT    360    1  720    1  3601 0 0    2"
+        wgi1_nino3=".500000000"
+        wgi2_nino3=".500000000"
+        wgj1_nino3="1.00000000"
+        wgj2_nino3="1.00000000"
+
+      elif [ $nlat -eq 720 ] ; then
+        # Uniform 0.25 x 0.25 grid
+        echo "nlat=$nlat lonsl=$lonsl"
+        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    2" | ccc mkwght grid_cell_area_fraction
+
+        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+        wind_nino34="  761  961  341  380"
+        wght_nino34="C*MKWGHT    720    1 1440    1  7201 0 0    2"
+        wgi1_nino34=".500000000"
+        wgi2_nino34=".500000000"
+        wgj1_nino34="1.00000000"
+        wgj2_nino34="1.00000000"
+
+        # NINO4 (5S-5N; 160E-150W =160E-210E)
+        wind_nino4="  641  841  341  380"
+        wght_nino4="C*MKWGHT    720    1 1440    1  7201 0 0    2"
+        wgi1_nino4=".500000000"
+        wgi2_nino4=".500000000"
+        wgj1_nino4="1.00000000"
+        wgj2_nino4="1.00000000"
+
+        # NINO3 (5S-5N; 90W-150W =210E-270E)
+        wind_nino3="  841 1081  341  380"
+        wght_nino3="C*MKWGHT    720    1 1440    1  7201 0 0    2"
+        wgi1_nino3=".500000000"
+        wgi2_nino3=".500000000"
+        wgj1_nino3="1.00000000"
+        wgj2_nino3="1.00000000"
       else
-	echo "ERROR: invalid nlat=$nlat for gridtype=$gridtype"
-	exit 1
+        echo "ERROR: invalid nlat=$nlat for gridtype=$gridtype"
+        exit 1
       fi
     else
       echo "ERROR: invalid gridtype=$gridtype"
@@ -6935,8 +6992,8 @@ NEWNAM     CO2L" >> ic.xsave_ann
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
 #                                      CO2 burden at the end of a year
-        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}last
-        globavgf gs${x}last _ gtavg
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}${m}last
+        globavgf gs${x}${m}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}last
@@ -6953,7 +7010,9 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         x="VS${iCO2}"
 #                                      CO2 burden at the end of a year
         if [ -s gs${x}${m} ] ; then
-        globavgf gs${x}${m} _ gtavg
+        nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} gs${x}${m}last
+        globavgf gs${x}${m}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
