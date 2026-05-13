@@ -1,18 +1,15 @@
-# this version applies DZG and candiag.py to fix level -> sdepth coordinate values and dimension labelling
 setup:
   stages:
-   - fixed
    - daily
    - monthly
+   - fare
 
 daily:
-  reuse: [fixed]
   variables:
     - SICN:
         destination: null
-
-    - siconca: # Eday.yaml
-        compute: 100*FLND_FLKU*SICN
+    - siconca:
+        compute: 100*tland_frac*SICN
         metadata:
           long_name: "Sea-Ice Area Percentage (Atmospheric Grid)"
           units: "%"
@@ -23,13 +20,12 @@ daily:
             template: ${cmor_filename.SIday}
 
 monthly:
-  reuse: [fixed, daily]
+  reuse: [daily]
   variables:
     - SICN:
         destination: null
-
     - siconca:
-        compute: 100*FLND_FLKU*SICN
+        compute: 100*tland_frac*SICN
         metadata:
           long_name: "Sea-Ice Area Percentage (Atmospheric Grid)"
           units: "%"

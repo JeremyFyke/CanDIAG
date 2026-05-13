@@ -49,6 +49,7 @@ setup:
 pipelines:
   - generated_info.yaml
   - encoding.yaml
+  - fare/fare.yaml
   - cmip7/soil.yaml
   - cmip7/fx.yaml
   - cmip7/levels.yaml

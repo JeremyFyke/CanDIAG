@@ -61,6 +61,7 @@ setup:
 pipelines:
   - generated_info.yaml
   - encoding.yaml
+  - fare/fare.yaml
   - cmip7/levels.yaml
   - cmip7/Amon.yaml
   - cmip7/AERmon.yaml

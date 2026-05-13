@@ -112,8 +112,18 @@ daily:
           - function: rename
             args: [mrfso_sum]
             kwargs: {name: mrfso}
-    - mrsow:
+    - mrsow_depth:
         compute: (mrsll + mrsfl) / DZG_x_PORG
+        destination: null
+    - mrsow:
+        dag:
+          - function: xr.self.sum
+            args: [mrsow_depth]
+            kwargs: {dim: sdepth}
+            name: mrsow_sum
+          - function: rename
+            args: [mrsow_sum]
+            kwargs: {name: mrsow}
         metadata:
           long_name: "Total Soil Wetness"
           units: "1"

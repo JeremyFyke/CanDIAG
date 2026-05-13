@@ -22,53 +22,38 @@ def fix_DZG(data, DPTH):
     return data
 
 # landCoverFrac
-def generate_landCoverFrac(FLND_single_field, CURF, FLKU_single_field):
+def generate_landCoverFrac(LAND: xr.Dataset | xr.DataArray, CURF: xr.Dataset | xr.DataArray, LAKE: xr.Dataset | xr.DataArray):
 
     # land ocean lakes = 1 to start with, then consider others
-    FLND_single_field = to_array(FLND_single_field)
-    CURF = to_array(CURF)
-    FLKU_single_field = to_array(FLKU_single_field)
+    LAND = to_array(LAND)
+    CURF_arr = to_array(CURF)
+    LAKE = to_array(LAKE)
 
     # Adjust PFT frac to be per grid-cell, not per land area
-    CURF_gridcell = CURF * FLND_single_field
+    CURF_gridcell = CURF_arr * LAND
 
     # Sum PFTs across level and calculate bare ground (results in time,lat,lon)
-    PFT_total = CURF_gridcell.sum(dim="level")
-    BARE = FLND_single_field - PFT_total
-
-    # If CURF has 'time', broadcast BARE and FLKU to match (add time dim)
-    if 'time' in CURF.dims:
-        # BARE: (time, lat, lon)
-        BARE = BARE
-        # Lakes: broadcast along time
-        lakes = FLKU_single_field.expand_dims(time=CURF['time']).transpose("time", "lat", "lon")
-    else:
-        lakes = FLKU_single_field
+    PFT_total = CURF_gridcell.sum(dim="vegtype")
+    BARE = LAND - PFT_total
 
     bare = BARE.expand_dims(vegtype=["Bare ground"])
-    lakes = lakes.expand_dims(vegtype=["Lakes"])
-
-    pft_labels = [
-        'NdlEvgTr','NdlDcdTr','BdlEvgTr','BdlDCoTr','BdlDDrTr',
-        'CropC3','CropC4','GrassC3','GrassC4'
-    ]
-    pfts = CURF_gridcell.copy()
-    pfts['level'] = pft_labels
-    pfts = pfts.rename({"level": "vegtype"})
+    lakes = LAKE.expand_dims(vegtype=["Lakes"])
 
     # Concatenate: ensure all have same dims (vegtype, time, lat, lon)
-    all_veg = xr.concat([bare, lakes, pfts], dim="vegtype")
+    all_veg = xr.concat([bare, lakes, CURF_gridcell], dim="vegtype")
     ds = xr.Dataset({"landCoverFrac": all_veg})
 
     # found in checks that some cells sum to 1.00000012 when summing Bare, Lakes and PFTs
     # control for this with a mask and lower values a bit
     gcell_max = 0.99999
-    exceedence_mask = xr.where(ds['landCoverFrac'].sum(dim='vegtype') > gcell_max, True, False)
-    fixed_fractional_cvg = ds['landCoverFrac'] / ds['landCoverFrac'].sum(dim='vegtype') * gcell_max
+    new_PFT_total = ds['landCoverFrac'].sum(dim='vegtype')
+    exceedence_mask = xr.where(new_PFT_total > gcell_max, True, False)
+    fixed_fractional_cvg = ds['landCoverFrac'] / new_PFT_total * gcell_max
     ds_fixed = xr.full_like(ds,fill_value=0)
     ds_fixed['landCoverFrac'] = xr.where(
         exceedence_mask,
         fixed_fractional_cvg * 100,
         ds['landCoverFrac'] * 100
     )
-    return ds_fixed    
+    ds_fixed_out = xr.merge([ds_fixed, CURF[["lat_bnds", "lon_bnds"]]])
+    return ds_fixed_out

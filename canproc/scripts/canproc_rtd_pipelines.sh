@@ -1,7 +1,6 @@
 #!/bin/bash
 
-source /home/scrd108/canesm_libs/canproc/pyenv_3.12_canproc_6.0.0-b6_2026-03-09/bin/activate
-#source /home/scrd108/canesm_libs/canproc/latest/bin/activate
+source /home/scrd108/canesm_libs/canproc/latest/bin/activate
 
 export CANPROC_DIR=${CANESM_SRC_ROOT}/CanDIAG/canproc
 export PATH=${CANPROC_DIR}/diagnostics:${PATH}

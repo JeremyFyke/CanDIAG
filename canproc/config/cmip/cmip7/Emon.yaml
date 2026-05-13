@@ -10,6 +10,10 @@ monthly:
       template: ${cmor_filename.Emon}
   reuse: daily
   variables:
+  - CFLV:
+      destination: null
+  - CFPD:
+      destination: null
   - CLND:
       rename: cLand
       metadata:
@@ -48,8 +52,15 @@ monthly:
         long_name: "Carbon Mass in Wood"
         units: "kg m-2"
         cell_methods: "time: mean"
-  - CFLV:
-      rename: fDeforestToAtmos
+  - fAnthDisturb:
+      branch: CFLV
+      scale: 12.011E-9
+      metadata:
+        long_name: "Carbon Mass Flux from Vegetation, Litter or Soil Pools into the Atmosphere Due to any Human Activity [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - fDeforestToAtmos:
+      branch: CFLV
       scale: 12.011E-9
       metadata:
         long_name: "Deforested Biomass That Goes into Atmosphere as a Result of Anthropogenic Land-Use Change [kgC m-2 s-1]"
@@ -243,8 +254,8 @@ monthly:
         units: "K"
         cell_methods: "time: mean"
   # Feb 23 adding new variables
-  - CFPD:
-      rename: fProductDecomp
+  - fProductDecomp:
+      branch: CFPD
       scale: 12.011E-9
       metadata:
         long_name: "Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [kgC m-2 s-1]"
@@ -257,6 +268,18 @@ monthly:
         long_name: "Carbon Mass Flux from Litter, CWD or any non-Living Pool into Atmosphere Due to CO2 Emission from All Fire [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean" # wondering if this is correct
+  - fFireAll:
+      compute: 12.011E-9*(CFFD+CFFV+CFLV)
+      metadata:
+        long_name: "Carbon Mass Flux into Atmosphere Due to CO2 Emission from Fire Including All Sources [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fLuc:
+      compute: 12.011E-9*(CFLV+CFPD)
+      metadata:
+        long_name: "Net Carbon Mass Flux into Atmosphere Due to Land-Use Change [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
   - fVegFire:
       branch: CFFV
       scale: 12.011E-9
@@ -264,7 +287,11 @@ monthly:
         long_name: "Carbon Mass Flux from Vegetation into Atmosphere Due to CO2 Emission from All Fire [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean" # wondering if this is correct
-  - NFGN: 
+  - NFGA:
+      destination: null
+  - NFLH:
+      destination: null
+  - NFGN:
       rename: fNgasNonFire
       metadata:
         long_name: "Total Nitrogen Lost to the Atmosphere (Including NHx, NOx, N2O, N2) from All Processes Except Fire"
@@ -300,8 +327,8 @@ monthly:
         long_name: "Total Nitrogen Added for Cropland Fertilisation (Artificial and Manure)"
         units: "kg m-2 s-1"
         cell_methods: "time: mean" # wondering if this is correct
-  - NFGA:
-      rename: fNgas
+  - fNgas:
+      branch: NFGA
       metadata:
         long_name: "Total Nitrogen Lost to the Atmosphere (Sum of NHx, NOx, N2O, N2)"
         units: "kg m-2 s-1"
@@ -312,10 +339,16 @@ monthly:
         long_name: "Total Nitrogen Lost to the Atmosphere (Including NHx, NOx, N2O, N2) from Fire"
         units: "kg m-2 s-1"
         cell_methods: "time: mean" # wondering if this is correct
-  - NFLH:
-      rename: fNleach
+  - fNleach:
+      branch: NFLH
       metadata:
         long_name: "Total Nitrogen Loss to Leaching or Runoff (Sum of Ammonium, Nitrite and Nitrate)"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fNloss:
+      compute: NFLH+NFGA
+      metadata:
+        long_name: "Total Nitrogen Loss (Including to Leaching or Atmosphere (Sum of Ammonium, Nitrite and Nitrate)"
         units: "kg m-2 s-1"
         cell_methods: "time: mean" # wondering if this is correct
   - NFNM:
@@ -358,6 +391,12 @@ monthly:
         long_name: "Mineral Nitrogen in the Soil"
         units: "kg m-2"
         cell_methods: "time: mean" 
+  - NPRD:
+      rename: nProduct
+      metadata:
+        long_name: "Nitrogen Mass in Products of Land-Use Change"
+        units: "kg m-2"
+        cell_methods: "time: mean"
   - nSoil:
       branch: NHUM
       metadata:
@@ -384,12 +423,36 @@ monthly:
         long_name: "Surface Upwelling Shortwave Radiation over Snow"
         units: "W m-2"
         cell_methods: "area: time: mean where snow (mask=snc)"
-  # - VEGH: # not yet outputted
-  #     rename: vegHeight
-  #     metadata:
-  #       long_name: "Vegetation Height"
-  #       units: "m"
-  #       cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - VGHT:
+      rename: vegHeight
+      metadata:
+        long_name: "Vegetation Height"
+        units: "m"
+        cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - VGHG:
+      rename: vegHeightGrass
+      metadata:
+        long_name: "Grass Height"
+        units: "m"
+        cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - VHTR:
+      rename: vegHeightTree
+      metadata:
+        long_name: "Tree Height"
+        units: "m"
+        cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - CVTR:
+      rename: cVegTree
+      metadata:
+        long_name: "Carbon Mass in Vegetation on Tree Tiles"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
+  - CVGA:
+      rename: cVegGrass
+      metadata:
+        long_name: "Carbon Mass in Vegetation on Grass Tiles"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
   - CH4H:
       rename: wetlandCH4
       scale: 12.011E-9 # is the scaling correct on this? same as CH4prod above, nearly same description as CW1D in phys_arrays.inc

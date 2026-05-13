@@ -236,10 +236,6 @@ monthly:
       destination: null
   - TCD:
       destination: null
-  - QFN:
-      destination: null
-  - QFVF:
-      destination: null
   - FSLO:
       destination: null
   - FSG:
@@ -286,11 +282,12 @@ monthly:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - QFN_QFVF:
+  - QFN:
       destination: null
+  - QFVF:
+      destination: null
+  - sbl:
       compute: QFN+QFVF
-  - QFN_QFVF:
-      rename: sbl
       metadata:
         long_name: "Surface Snow and Ice Sublimation Flux"
         units: "kg m-2 s-1"
