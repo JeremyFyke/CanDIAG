@@ -30,7 +30,7 @@
       fi
 #                                      eta level files
 
-      for v in gsq gsz gst gsu gsv gsw gspres gsrho ; do
+      for v in gsq gsz gst gsu gsv gsw gspres gsrho gsrh ; do
         access $v ${flabel}_$v nocp na
         delete $v na
       done
