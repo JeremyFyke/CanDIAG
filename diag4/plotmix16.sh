@@ -38,7 +38,7 @@
 #
 ccg(){
   if [ "$datatype" = "gridsig" ] ; then
-     avg=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
+     avg=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $2 |grep "SURFACE MEAN IS"|head -1|awk '{printf "%10.3f\n",$11}')
   else
      globavg $2 _ gavg_$2
      avg=$(ggstat gavg_$2 | grep GRID | head -1 | cut -c73-85 | awk '{printf "%g", $1}' | tr -d ' ')
@@ -56,8 +56,8 @@ ccg(){
 # --- Define a function to print out global average
 printglb(){
   if [ "$datatype" = "gridsig" ] ; then
-     glbline1=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
-     glbline2=$(echo "C* GLOBAVL${shiftdy}         1"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
+     glbline1=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |head -1 |sed 's/,input=.ccc_cards//'| awk '{printf "%-30s",$2}')
+     glbline2=$(echo "C* GLOBAVL${shiftdy}         0"|ccc globavl $1 |grep "SURFACE MEAN IS"|head -1| cut -c45-73)
   else
      glbline1=$(globavg $1 | head -1 | awk '{printf "%-30s",$2}')
      glbline2=$(globavg $1 | grep SURFACE | head -1 | cut -c45-73)
@@ -129,8 +129,8 @@ rm Input_Cards
 
 #   ---------------------------------- interpolate to the model resolution
 
-    nlon=$(echo $resol | cut -f1 -d'_' | $AWK '{printf "%5i", $1}')
-    nlat=$(echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", $1}')
+    nlon=$(ggstat gp | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+    nlat=$(ggstat gp | grep FLND | tail -1 | awk '{printf "%5d", $7}')
 
 # select subset of ERA fields to accelerate interpolation
     echo 'XFIND       1 PMSL
@@ -146,28 +146,28 @@ XFIND       1 LH' | ccc xfind era subset
     if [ "$datatype" = "gridsig" ] ; then
       #ryj: for interpolating obs to GU grid
       shiftdy=$(echo $nlat |awk '{printf "%10.5f", 90.0/$1}')
-      mlat=`echo $resol | cut -f2 -d'_' | $AWK '{printf "%5i", -$1}'`
+      mlat=$(ggstat gp | grep FLND | tail -1 | awk '{printf "%5d", -$7}')
 # interpolate ERA on unshifted LAT/LON grid to the target resolution (area-weighted)
-      printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg era era.1 ; mv era.1 era
+      printf "LLAGG     $nlon$mlat 1  1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg era era.1 ; mv era.1 era
       for v in pcpe5 pcpce5; do
-	printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+	printf "LLAGG     $nlon$mlat 1  5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
 	# convert to mm/day
 	echo "          86400." | ccc xlin $v $v.1 ; mv $v.1 $v
       done
 
 # interpolate 5x5 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
       for v in gpcp cmap isccp; do
-      printf "LLAGG     $nlon$mlat   -5    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+      printf "LLAGG     $nlon$mlat 1 -1    0     1.E38      1.25      1.25    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
       done
 
 # interpolate 1x1 degree datasets on shifted LAT/LON grid to the target resolution (area-weighted)
       for v in ceres ceresm cerescld uwisc uwiscm ssmi ssmim snow ; do
-      printf "LLAGG     $nlon$mlat   -5    0     1.E38       0.5       0.5    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+      printf "LLAGG     $nlon$mlat 1 -5    0     1.E38       0.5       0.5    1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
       done
 
 # interpolate Warren clouds 5x5 degree dataset on unshifted LAT/LON grid to the target resolution (area-weighted)
       for v in warrencld; do
-      printf "LLAGG     $nlon$mlat    5                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
+      printf "LLAGG     $nlon$mlat 1  1                                       1\nC* LLAGG  ${shiftdy}        0.    0" | ccc llagg $v $v.1 ; mv $v.1 $v
       done
 
     else
@@ -210,8 +210,13 @@ XFIND       1 LH' | ccc xfind era subset
     zonavg mo zmo
     zonavg mil zmil
     echo "  FPOW.          -1." |ccc fpow zmil izmil
-    globavg mo gmo
-    globavg mil gmil
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl mo gmo
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl mil gmil
+    else
+      globavg mo gmo
+      globavg mil gmil
+    fi
     rm zmil mil ml mi
     rm sicn data_description
 #
@@ -552,11 +557,19 @@ ccg ggplot tolwpx
 #                                       - model masked
     rzonavg tmlwp mask rztmlwp
     echo "FMSKPLT           -1 NEXT   GE       0.5                   1" |ccc fmskplt tmlwp tmlwpx mask
-    globavg tmlwpx model_lwp
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl tmlwpx model_lwp
+    else
+      globavg tmlwpx model_lwp
+    fi
     printglb model_lwp dummy
 
     rzonavg tolwp mask rztolwp
-    globavg tolwpx uwisc_lwp
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl tolwpx uwisc_lwp
+    else
+      globavg tolwpx uwisc_lwp
+    fi
     printglb uwisc_lwp dummy
     joinup plts rztmlwp rztolwp
     echo "C* FMSKPLT        -1 NEXT   GT       0.0                        1" | ccc fmskplt plts pltsm zmask
@@ -583,11 +596,19 @@ ccg ggplot tolwpx
 #                                       - model masked
     rzonavg tmlwp mask rztmlwp
     echo "FMSKPLT           -1 NEXT   GT     0.5E0                   1" |ccc fmskplt tmlwp tmlwpx mask
-    globavg tmlwpx model_lwp
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl tmlwpx model_lwp
+    else
+      globavg tmlwpx model_lwp
+    fi
     printglb model_lwp dummy
 #
     rzonavg tolwp mask rztolwp
-    globavg tolwpx ssmi_lwp
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl tolwpx ssmi_lwp
+    else
+      globavg tolwpx ssmi_lwp
+    fi
     printglb ssmi_lwp dummy
 
     joinup plts rztmlwp rztolwp
@@ -828,7 +849,11 @@ XFIND         LW cloud-radiative effect at TOA  (W/m2)' | ccc xfind ceresm ocfst
     echo "              2   99  100                                                      " >>ic.plts
     xmplot plts input=ic.plts
 #                                      model and obs for balt where obs available.
-    globavg mask gmask
+    if [ "$datatype" = "gridsig" ] ; then
+      echo "C* GLOBAVL${shiftdy}         0"|ccc globavl mask gmask
+    else
+      globavg mask gmask
+    fi
     div mbalt  gmask baltm
     div mobalt gmask obaltm
     rm ceres ceresm zbalt zobalt plts mask mobalt gmask

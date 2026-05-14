@@ -3,7 +3,7 @@ import numpy as np
 import xarray as xr
 from dataclasses import dataclass
 
-from common import DAYS_IN_MONTH
+from common import DAYS_IN_MONTH, log_message
 
 # lists that define the type of annual aggregation of an operation.
 # If the yearly quantity of the operation IS NOT THE SUM OF ALL MONTHS
@@ -27,7 +27,7 @@ class OperationValues:
 
 def create_yearly_data(monthly_ds, dict_options, var):
     """Generate yearly quantities for all variable on the dataset based on monthly values."""
-    yearly_final_ds = monthly_ds.resample(time='Y').sum()
+    yearly_final_ds = monthly_ds.resample(time='YE').sum()
     yearly_final_ds = yearly_final_ds.rename({'time': 'time_year'})
 
     if yearly_final_ds[var].operation in OPERATIONS_YEARLY_MEAN:
@@ -66,7 +66,7 @@ def variable_combination(grid_data, variables, expression):
 
 def _select_final_grid(grid_data, grid_area, land_frac, operation_values, dict_options):
     """Select latitude range and optionally combine land fraction variables."""
-    
+
     if operation_values.initial_lat is not None:
         lat_slice = slice(operation_values.final_lat, operation_values.initial_lat)
         grid_data = grid_data.sel(lat=lat_slice)
@@ -110,7 +110,7 @@ def _add_ncdf_attributes(calculated_ds, dict_options, variable, operation,
 
 
 def call_operation(grid_data, variable, var_name, dict_options, grid_area,
-                   land_frac):
+                   land_frac, stdout_file):
     """Perform operation on a dataArray and returns a dataset with calculated monthly values.
        Selections (lat range, layers, etc.) are performed before the operation and conversions
        (scale, offset, etc.) are performed after the operation.
@@ -165,13 +165,17 @@ def call_operation(grid_data, variable, var_name, dict_options, grid_area,
     operation_func = operation_functions.get(operation)
 
     if operation_func:
-        monthly_ds = operation_func(final_grid_data, final_grid_area, operation_values, final_land_frac)
+        monthly_ds = operation_func(final_grid_data, final_grid_area, operation_values, final_land_frac).compute()
     else:
         raise ValueError(f"Unsupported operation: {operation}")
 
     monthly_ds = _add_ncdf_attributes(
         monthly_ds, dict_options, variable, operation, operation_values, var_name
     )
+
+    log_message(stdout_file, f"Operation: {operation}")
+    log_message(stdout_file, f"Variable: {variable}")
+
     annually_ds = create_yearly_data(monthly_ds, dict_options, var_name)
     monthly_ds = monthly_ds.rename_vars({var_name: f'monthly_{var_name}'})
     calculated_ds = xr.merge([monthly_ds, annually_ds])
@@ -196,7 +200,7 @@ def _calculate_global_sum(grid_data, cell_area, offset, scale, grid_data_fractio
 def global_sum_of_monthly_sums(grid_data, cell_area, operation_values,
                                grid_data_fraction):
     """Calculate monthly sums for each grid cell then calculate the global sum."""
-    monthly_sum = grid_data.resample(time='1M').sum(dim='time', skipna=True)
+    monthly_sum = grid_data.resample(time='1ME').sum(dim='time', skipna=True)
 
     # getting 1st day of each month only to correct the label later
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
@@ -248,7 +252,7 @@ def avg_N_levels_global_mean_of_monthly_averages(grid_data,
 def global_mean_of_monthly_averages(grid_data, cell_area, operation_values,
                                     grid_data_fraction):
     """Calculate the mean of each month for each grid cell then the global mean."""
-    monthly_means = grid_data.resample(time='1M').mean(dim='time')
+    monthly_means = grid_data.resample(time='1ME').mean(dim='time')
 
     # getting 1st day of each month only to correct the label later
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
@@ -258,10 +262,8 @@ def global_mean_of_monthly_averages(grid_data, cell_area, operation_values,
     if grid_data_fraction is not None:
         land_area = (cell_area * grid_data_fraction)
 
-    global_mean = (monthly_means * land_area).sum(['lat', 'lon'],
-                                                  skipna=True)/land_area.sum(['lat', 'lon'], skipna=True)
+    global_mean = (monthly_means * land_area).sum(['lat', 'lon'], skipna=True)/land_area.sum(['lat', 'lon'], skipna=True)
     global_mean = (global_mean + operation_values.offset) * operation_values.scale
-
     global_mean['time'] = time_1st_day_each_month
 
     return global_mean
@@ -270,7 +272,7 @@ def global_mean_of_monthly_averages(grid_data, cell_area, operation_values,
 def global_sum_of_monthly_averages(grid_data, cell_area, operation_values,
                                    grid_data_fraction):
     """Calculate sum of each month for each grid cell then the global mean."""
-    monthly_means = grid_data.resample(time='1M').mean(dim='time')
+    monthly_means = grid_data.resample(time='1ME').mean(dim='time')
 
     # getting 1st day of each month only to correct the label later
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
@@ -312,7 +314,7 @@ def global_sum_last_day_month(grid_data, global_area, operation_values,
     mask_time = np.logical_and(grid_data.time.dt.day == 1, grid_data.time.dt.hour == 0)
     time_1st_day_each_month = grid_data.sel(time=mask_time).time
 
-    last_day_each_month = grid_data.resample(time='1M').last()
+    last_day_each_month = grid_data.resample(time='1ME').last()
     global_sum = _calculate_global_sum(last_day_each_month,
                                        global_area,
                                        operation_values.offset,

@@ -75,7 +75,9 @@
 #  ECSS : aerosol extinction at 550 nm - sea salt only
 #  TBND : frequency of times temperature passed to radiation out of bounds
 #  TAUB : frequency of times gas optical thickness is below minimum threshold
-#  EA55 : aerosol extinction at 550 nm
+#  EA55 : Total aerosol extinction at 550 nm
+#  ECDU : Mineral dust aerosol extinction at 550 nm
+#  ECSS : Sea salt aerosol extinction at 550 nm
 #  EV55 : stratospheric aerosol extinction at 550 nm
 #  EV11 : stratospheric aerosol extinction at 11 microns
 #   RKM : eddy viscosity coefficient for momentum
@@ -127,7 +129,6 @@
 #  ROFV : Total water flow from bottom of vegetation canopy
 #  ROVG : Water flow from bottom of vegetation canopy onto bare soil
 #  QFVG : Water extraction from soil layers due to transpiration
-#  RIVO : River runoff
 #
 # 3) Energy storage terms:
 #
@@ -261,6 +262,13 @@
 #  QHM : moisture hybrid correction      averaged/accumulated over month.
 #  QFM : moisture holefill correction    averaged/accumulated over month.
 #  QTM : moisture |physics tendency|     averaged/accumulated over month.
+#
+#  Bounday layer u/v/t/q
+#
+# UBLI : Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]
+# VBLI : Instantaneous magnitude of notherly wind compnent at heights above ground  [m/s]
+# TBLI : Instantaneous air temperature at heights above ground [K]
+# QBLI : Instantaneous specific humidity at heights above ground [kg/kg]
 
 #  access gs files
 
@@ -272,12 +280,7 @@
     gsvars="UFS OUFS VFS OVFS BWG \
      PCP PCPC PCPN PWAT QFS SQ SU SV \
      CLD CLW CIC RH CLDT CLWT CICT PBLH TCV DR \
-     FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN FSGG FLGG HFSG HFLG HMFG HFCG \
-     PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG QFG ROFO ROF QFVG \
-     TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
-    if [[ "$agcm_river_routing" == ".true." ]]; then
-       gsvars="$gsvars RIVO"
-    fi
+     FSGV FLGV HMFV HFCV HFSV HFLV FSGN FLGN HMFN HFCN HFSN HFLN"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 #   rename CLD to SCLD (for backward compatibility)
@@ -286,21 +289,31 @@
     mv RH RHC
 
 #   select another set of variables (do not exceed 86 vars!)
+    gsvars="FSGG FLGG HFSG HFLG HMFG HFCG PIVF PIVL QFVF QFVL ROFV QFN PIN ROFN ROVG PIG \
+     QFG ROFO ROF QFVG TV TN GT TBAS FVG FN FVN SKYG SKYN TG WVF WVL SNO WGF WGL"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
+#   select another set of variables (do not exceed 86 vars!)
     gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
-     BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO \
-     FSAM FLAM FSAN FLAN PWM FSDC OFSG HSEA \
+     BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
+
+#   select another set of variables (do not exceed 86 vars!)
+    gsvars="FSAM FLAM FSAN FLAN PWM FSDC OFSG HSEA \
      WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (may not exist in older runs)
-    gsvars="TBND TAUB EA55 RKM RKH RKQ"
+    gsvars="TBND RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
-#   select another set of variables (new aerosol extinction diagnostics)
-    gsvars="ECAE ECDU ECSS"
+#   select another set of variables for aerosol extinction diagnostics
+    gsvars="EA55 ECDU ECSS"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -322,23 +335,20 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+#   select boundary layer variables
+    gsvars="UBLI VBLI TBLI QBLI "
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
     #   prognostic methane diagnostic variables
-    if [ "$with_prognostic_ch4" == 1 ] ; then 
-      gsvars="CH4P CH4O CH4F CH4S MTOR MTOK CH4L CH4D CH4A OHND CH4M CTER COTH CSUP"
-      GSVARS=`fmtselname $gsvars`
-      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-    fi
-    # methane control exp output
-    if [ "$with_prognostic_ch4" == 2 ] ; then 
-      gsvars="CH4P"
-      GSVARS=`fmtselname $gsvars`
-      echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
-    fi
+    gsvars="CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
     release npakgg
 
@@ -446,20 +456,12 @@
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
-            FSAM FLAM FSAN FLAN PWM  QHM  QFM  QTM  FSDC \
+            FSAM FLAM FSAN FLAN PWM FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
-    if [ "$with_prognostic_ch4" == 1 ] ; then 
-      statsav CH4P CH4O CH4F CH4S MTOR MTOK CH4L CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
-    fi
-
-    if [ "$with_prognostic_ch4" == 2 ] ; then 
-      statsav CH4P new_gp new_xp $stat2nd
-    fi
-
-    if [ -s RIVO ] ; then
-      statsav RIVO new_gp new_xp $stat2nd
+    if [ -s CH4F ] ; then
+      statsav CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
     fi
 
     if [ -s ELIT ] ; then
@@ -471,15 +473,11 @@
     fi
 
     if [ -s TBND ] ; then
-      statsav TBND RKM RKH RKQ new_gp new_xp $stat2nd
+      statsav TBND TAUB RKM RKH RKQ new_gp new_xp $stat2nd
     fi
 
-    if [ -s TAUB ] ; then
-      statsav TAUB EA55 new_gp new_xp $stat2nd
-    fi
-
-    if [ -s ECAE ] ; then
-      statsav ECAE ECDU ECSS new_gp new_xp $stat2nd
+    if [ -s ECDU ] ; then
+      statsav EA55 ECDU ECSS new_gp new_xp $stat2nd
     fi
 
     if [ -s EV55 ] ; then
@@ -488,6 +486,10 @@
 
     if [ -s QHM ] ; then
       statsav QHM QFM QTM new_gp new_xp $stat2nd
+    fi
+
+    if [ -s UBLI ] ; then
+      statsav UBLI VBLI TBLI QBLI new_gp new_xp $stat2nd
     fi
 
 #   monthly extremes

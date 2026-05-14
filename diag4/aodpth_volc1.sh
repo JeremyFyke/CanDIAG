@@ -10,7 +10,7 @@
 #  ----------------------------------  AEROSOL RADIATIVE PROPERTIES
 #                                      AT BAND 1
 #
-varnames="ODBV EXB2 EXB3 EXBT ODB2 ODB3 ODBT OFB2 OFB3 OFBT ABB2 ABB3 ABBT"
+varnames="ODBV ODSV EXB2 EXB3 EXBT ODB2 ODB3 ODBT OFB2 OFB3 OFBT ABB2 ABB3 ABBT"
 
 ARVARS=$(fmtselname ${varnames})
 echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS" | ccc select npakgg ${varnames} || true
@@ -26,12 +26,7 @@ SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST" | ccc select npakgg EXS1 EXS2 EXS3 EXS
                     OFS1 OFS2 OFS3 OFS4 \
                     OFS5 OFST ABS1 ABS2 \
                     ABS3 ABS4 ABS5 ABST
-#
-#  ------ STRATOSPHERIC AEROSOL OPTICAL DEPTH AT 550 NM (TYPE 1)
-#
-echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME ODSV" | ccc select npakgg ODSV || true
-
-#
+##
 #  -------------------DUST AND TOTAL OPTICAL DEPTH, AAOD, AE
 #                     IN DAYLIGHT AND UNDER CLEAR-SKY CONDITIONS
 #

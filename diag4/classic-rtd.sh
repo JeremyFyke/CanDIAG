@@ -12,12 +12,11 @@ is_defined $year                    || bail "year must be defined!"
 is_defined $mon                     || bail "mon must be defined!"
 is_defined $year_rtdiag_start       || bail "year_rtdiag_start must be defined!"
 is_defined $month_rtdiag_start      || bail "month_rtdiag_start must be defined!"
-is_defined $canam_rtd_staging_dir   || bail "canam_rtd_staging_dir must be defined!"
+is_defined $classic_rtd_staging_dir || bail "classic_rtd_staging_dir must be defined!"
 is_defined $classic_rtd_env_command || bail "classic_rtd_env_command must be defined!"
 is_defined $keep_old_rtdiag         || keep_old_rtdiag=off
 is_defined $keep_old_rtdiag_number  || keep_old_rtdiag_number=3
 
-# set memray executable location
 # Set local params
 repolocation=${CANESM_SRC_ROOT}/CanDIAG/classic_rtd
 
@@ -30,10 +29,10 @@ yearm1=$(pad_integer $yearm1 4)
 if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearly assumptions
     # get the previous rtd file and append to it
     access previous_year sc_${runid}_${year_rtdiag_start}01_${yearm1}12_classic_rtd.nc
-    python ${repolocation}/pyRTD_main.py $year previous_year
+    python ${repolocation}/pyRTD_main.py $WRK_DIR  $year previous_year
 else
     # start fresh
-    python ${repolocation}/pyRTD_main.py $year
+    python ${repolocation}/pyRTD_main.py $WRK_DIR  $year
 fi
 
 # post  process CLASSIC rtd to add variables from rtd_post_processing.json
@@ -61,7 +60,5 @@ if [[ "$keep_old_rtdiag" == "off" ]]; then
 fi
 
 # send file to staging directory
-RTD_base_folder=$(dirname "$canam_rtd_staging_dir")
-classic_rtd_staging_dir="${RTD_base_folder}/classic"
 rm -f                ${classic_rtd_staging_dir}/${classicrtdfile}
 cp -p classic_rtd.nc ${classic_rtd_staging_dir}/${classicrtdfile}

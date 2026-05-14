@@ -15,7 +15,7 @@
         "fluxes":["CFGP","CFNP","CFNE","CFLF","CFHT","CFRV","CFNB","CFRD","CFRH","CFRD,CFRH","CFLV","CFLD","CFLH","CFLV,CFLD,CFLH","CFFV","CFFD","CFFV,CFFD","CFGP,CFRV,CFRH,CFRD,CFNB,CFFV,CFFD","CFPD"]
     },
     "N": {
-        "pools":["NNH4","NNO3","NVEG","NDEB","NHUM","NVLE","NVST","NVRO"],
+        "pools":["NH4M","NO3M","NVEG","NDEB","NHUM","NVLE","NVST","NVRO"],
         "fluxes":["NFBN","NFDE","NFFE","NFGN","NFGF","NFGA","NFNM","NFOX","NFUP","NFVS","NF2O"]
     }
 }

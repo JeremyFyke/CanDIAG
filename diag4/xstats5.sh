@@ -180,13 +180,17 @@ ccc       select npaksp sslnsp sstemp input=.select_input_card
           cofagg sslnsp gslnsp input=.cofagg_input_card
           cofagg sstemp gstemp input=.cofagg_input_card
 
+#         calculate pressure at eta levels
+          echo "GSAPRES   $coord$plid" | ccc gsapres gstemp gslnsp gspres
         elif [ "$datatype" = "gridsig" ] ; then
-#         grid sigma case
-          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP" > .select_input_card
-ccc       select npakgg gslnsp gstemp input=.select_input_card
+          ### grid sigma case
+          echo "SELECT    STEPS $t1 $t2 $t3 LEVS-9001 1000 NAME LNSP TEMP  APT" > .select_input_card
+          ccc select npakgg gslnsp gstemp gsapt input=.select_input_card
+
+          ### change hPa into Pa
+          echo "C*XLIN        100.00"  | ccc xlin gsapt gspres
         fi
-#       calculate pressure at eta levels
-        echo "GSAPRES   $coord$plid" | ccc gsapres gstemp gslnsp gspres
+ 
 #       calculate dry air density at eta levels
         div gspres gstemp gspot
         echo "C*XLIN        287.04        0.  RHO    1" | ccc xlin gspot gsrho
@@ -236,8 +240,29 @@ ccc     select npakgg gstrac input=.select_input_card || true
             echo " GSTRACX. $coord $itrvar$XREF$XPOW$ml2pl$mr2mc" > .gstracx_input_card
           fi
           cat .gsapl_input_card >> .gstracx_input_card
-          gstracx gstrac gslnsp gsrho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
-          rm -f gstrac
+
+          ### get the first step in the gslnsp and tracer file
+          sp1=$(ggstat gslnsp |head|grep GRID|head -1|awk '{print $3}')
+          sx1=$(ggstat gstrac |head|grep GRID|head -1|awk '{print $3}')
+   
+          ### get the steps in a day; and the reminder of the first step
+          sid=`echo $delt | awk '{print 3600/$1*24}'`
+          mp1=$((sp1%sid))
+          mx1=$((sx1%sid))
+   
+          if [[ $mp1 -eq $mx1 ]]; then 
+            ### tracer has the same output frequency
+            gstracx gstrac gslnsp gsrho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
+          else
+            [[ $mx1 -eq 0 ]] && mx1=$sid
+   
+            ### select lnsp and rho so that they have the same steps as tracers
+            mx1=`echo "$mx1"  | awk '{printf "%4d", $1}'`
+            echo "C*SELECT.  STEP         0 999999999 $mx1     -9000 1200 NAME  ALL" | ccc select gslnsp lnsp
+            echo "C*SELECT.  STEP         0 999999999 $mx1     -9000 1200 NAME  ALL" | ccc select gsrho  rho
+            gstracx gstrac   lnsp   rho ${x}_ML ${x} ${x}_MC _ input=.gstracx_input_card
+          fi
+          rm -f gstrac lnsp rho
         fi
       fi
 
@@ -247,6 +272,8 @@ ccc     select npakgg gstrac input=.select_input_card || true
       rm -f ${x}_ML
 #                                      MR on pressure levels
       gpxstat beta u v w ${x} new_gp new_xp input=.ic_gpxstat_pl
+# save 3D tracers on pressure levels to be used in daily_cmip6.sh
+      save ${x}   ${flabel}_gp${x,,}      
       rm -f ${x}
 #                                      MC on model levels
       gpxstat beta u v w ${x}_MC new_gp new_xp input=.ic_gpxstat_ml

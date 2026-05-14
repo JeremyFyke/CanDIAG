@@ -1717,11 +1717,11 @@
         },        
         "file_type": "tm"
     },    
-    "NNH4" : 
+    "NH4M" : 
     { 
         "ncdf_name":
         {
-            "NNH4_global_sum":{
+            "NH4M_global_sum":{
                 "scale": 1e-9,
                 "description":"Global mass of mineral ammonium in the soil",
                 "short_description": "Soil mineral NH4 mass (first day)", 
@@ -1734,11 +1734,11 @@
         },
         "file_type": "tm"
     },
-    "NNO3" : 
+    "NO3M" : 
     { 
         "ncdf_name":
         {
-            "NNO3_global_sum":{
+            "NO3M_global_sum":{
                 "scale": 1e-9,
                 "description":"Global mass of mineral nitrate in the soil", 
                 "short_description": "Soil mineral NO3 mass (first day)",

@@ -36,9 +36,9 @@ echo "SELECT          $r1 $r2 $r3         1    1      DOX4" | ccc select npakgg 
 #
 #  ---------------------------------- select sulphur dioxide-related fields
 #
-echo "SELECT          $r1 $r2 $r3         1    1      WDD4 WDS4  DD4 DOXD
-SELECT     EAB4 ESVC ESVE NOXD" | ccc select npakgg WDD4 WDS4 DD4 DOXD \
-                  EAB4 ESVC ESVE NOXD
+varlist="WDD4 WDS4  DD4 DOXD EAB4 ESVC ESVE NOXD"
+VARS1=$(fmtselname ${varlist})
+echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg ${varlist}                  
 #
 #  ---------------------------------- select black and organic carbon emissions
 #
@@ -54,7 +54,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
             WDD4 WDS4 DD4 DOXD \
             EAB4 ESVC ESVE NOXD \
             EDSL EDSO \
-            EABB EABO"
+            EAB4 EABB EABO"
 
      statsav $vars new_gp new_xp $stat2nd
 #

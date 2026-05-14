@@ -5,6 +5,28 @@
 #       It also relies on make_file_name_lists, data_file_lists, and other functions within 
 #       CanESM_shell_functions.sh
 
+# Check environment
+is_defined $job_start_date                  || { >&2 echo "job_start_date must be defined!"; exit 1; }
+is_defined $job_start_year                  || { >&2 echo "job_start_year must be defined!"; exit 1; }
+is_defined $job_start_month                 || { >&2 echo "job_start_month must be defined!"; exit 1; }
+is_defined $job_start_day                   || { >&2 echo "job_start_day must be defined!"; exit 1; }
+is_defined $job_stop_year                   || { >&2 echo "job_stop_year must be defined!"; exit 1; }
+is_defined $job_stop_month                  || { >&2 echo "job_stop_month must be defined!"; exit 1; }
+is_defined $job_stop_day                    || { >&2 echo "job_stop_day must be defined!"; exit 1; }
+is_defined $with_dump_rs                    || { >&2 echo "with_dump_rs must be defined!"; exit 1; }
+is_defined $with_dump_hist                  || { >&2 echo "with_dump_hist must be defined!"; exit 1; }
+is_defined $with_dump_diag                  || { >&2 echo "with_dump_diag must be defined!"; exit 1; }
+is_defined $with_dump_tser                  || { >&2 echo "with_dump_tser must be defined!"; exit 1; }
+is_defined $with_dump_nc                    || { >&2 echo "with_dump_nc must be defined!"; exit 1; }
+is_defined $with_dump_config                || { >&2 echo "with_dump_config must be defined!"; exit 1; }
+is_defined $RUNPATH                         || { >&2 echo "RUNPATH must be defined!"; exit 1; }
+is_defined $RUNID_ROOT                      || { >&2 echo "RUNID_ROOT must be defined!"; exit 1; }
+is_defined $uxxx                            || { >&2 echo "uxxx must be defined!"; exit 1; }
+is_on_path archive-files                    || { >&2 echo "archive-files must be on your PATH!"; exit 1; }
+is_on_path hpcarchive                       || { >&2 echo "hpcarchive must be on your PATH!"; exit 1; }
+is_on_path make_file_name_list              || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
+is_on_path data_file_lists                  || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
+
 # Restart files
 #   TODO: there is a notable amount of repeated code in here.. we can probably take a functional
 #           approach to clean this up
@@ -12,6 +34,8 @@ if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
     if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
+        is_defined $job_restart_year                || { >&2 echo "job_restart_year must be defined!"; exit 1; }
+        is_defined $job_restart_month               || { >&2 echo "job_restart_month must be defined!"; exit 1; }
         #--------------------------
         # archive initial restarts 
         #--------------------------
@@ -19,9 +43,9 @@ if (( with_dump_rs == 1 )); then
         # We need to check for existence of lists and concat if necessary
         if is_defined $canesm_dump_histRS0_suffix_list; then 
             :
-        elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean; then
+        elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean || is_defined $canesm_dump_histRS0_suffix_list_cpl; then
             #concatenate lists from agcm, common, and ocean
-            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean}"
+            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean} ${canesm_dump_histRS0_suffix_list_cpl} "
         else
             bail "canesm_dump_histRS0_suffix_list or model specific lists (common, agcm, ocean) not defined!"
         fi 
@@ -52,11 +76,8 @@ if (( with_dump_rs == 1 )); then
         date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
-        if [[ $canesm_dump_histRS_short_term == "on" ]]; then
-            archive_project="crd_short_term"
-        else
-            archive_project="crd_cccma"
-        fi
+        archive_project=$canesm_dump_rs_project
+
         archive-files -c -a $archive_name -p $archive_project $files2archive
     fi
 
@@ -67,9 +88,9 @@ if (( with_dump_rs == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_histRS_suffix_list; then 
         :
-    elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean; then
+    elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean || is_defined $canesm_dump_histRS_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean}"
+        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean} ${canesm_dump_histRS_suffix_list_cpl}"
     else
         bail "canesm_dump_histRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
     fi 
@@ -99,11 +120,8 @@ if (( with_dump_rs == 1 )); then
     date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_histRS_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_histRS_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_rs_project
+
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -116,9 +134,9 @@ if (( with_dump_hist == 1 )); then
     # We need to check for existence of lists and concat if necessary
     if is_defined $canesm_dump_hist_suffix_list; then 
         :
-    elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean; then
+    elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean || is_defined $canesm_dump_hist_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean}"
+        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean} ${canesm_dump_hist_suffix_list_cpl}"
     else
         bail "canesm_dump_hist_suffix_list or model specific lists are not defined!"
     fi 
@@ -132,11 +150,7 @@ if (( with_dump_hist == 1 )); then
     export suffix_list=$canesm_dump_hist_suffix_list
     export prefix_list=${canesm_dump_hist_prefix}
     export runid
-    if [[ $canesm_dump_hist_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_hist_project
 
     # interate through all the months
     tmp_year=$job_start_year
@@ -168,8 +182,11 @@ if (( with_dump_hist == 1 )); then
             date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
             time_stamp=$(date -u +%Y%j%H%M)
             archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
-            archive-files -c -a $archive_name -p $archive_project $files2archive
+            archive-files -c -a $archive_name -p $archive_project $files2archive &
         fi
+
+        # break if config =='OMIP' because only annual historical files are produce then
+        [[ $config == "OMIP" ]] && break
 
         # increment month
         if (( tmp_month == 12 )); then
@@ -179,6 +196,9 @@ if (( with_dump_hist == 1 )); then
             tmp_month=$((tmp_month+1))
         fi
     done
+    
+    wait # wait for the  archive-files launched above
+
 fi
 
 #~~~~~~~~~~~~~~~~~~
@@ -214,11 +234,7 @@ if (( with_dump_diag == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_diag_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_diag_project
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -248,11 +264,7 @@ if (( with_dump_tser == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_tser_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_tser_project
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -272,11 +284,7 @@ if (( with_dump_nc == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_nc_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_nc_project
 
     # archive the files but maintain part of the file structure within the archive (achieved via '-s')
     archive-files -s ${netcdf_dir}/ -a $archive_name -p $archive_project $files2archive
@@ -285,22 +293,17 @@ fi
 #~~~~~~~~~~~~~~
 # Config Files
 #~~~~~~~~~~~~~~
-if (( with_dump_config == 1 )) && [[ "$job_stop_date" == "$run_stop_date" ]]; then
-    # if we're tracking code version, update the config repo first
-    if (( CODE_CHECKS == 1 )); then
-        (( PRODUCTION == 1 )) &&  flgs="" || flgs="-d"
-        strict_check $flgs $runid archivecfgfiles_${job_start_date}_${job_stop_date}
-    fi
+if (( with_dump_config == 1 )) ; then
+    is_defined $canesm_dump_cfg_files || { >&2 echo "canesm_dump_cfg_files must be defined if 'with_dump_config' == 1"; exit 1; }
 
-    file_prefix=cfg
-    config_dir=${WRK_DIR}/config
-    date_string=$(printf "%04d%02d_%04d%02d" $run_start_year $run_start_month $run_stop_year $run_stop_month)
-    time_stamp=$(date -u +%Y%j%H%M)
-    archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_cfg_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
+    # we do this at the beginning and end of a run segment
+    if [[ "$job_start_date" == "$run_segment_start_date" ]] || [[ "$job_stop_date" == "$run_segment_stop_date" ]]; then
+
+        file_prefix=cfg
+        date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+        time_stamp=$(date -u +%Y%j%H%M)
+        archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
+        archive_project=$canesm_dump_cfg_project
+        archive-files -n -a $archive_name -p $archive_project $canesm_dump_cfg_files
     fi
-    archive-files -n -a $archive_name -p $archive_project $config_dir
 fi

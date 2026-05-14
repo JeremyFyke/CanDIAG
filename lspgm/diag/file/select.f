@@ -217,7 +217,7 @@ C
      1                    (NAME(I),I=1,MIN(4,NFOUT))                            B4
 
 C
-C     * MODIFY POSSIBLE '9999999999' ENTERED NT1/NT2ï¿½ VALUE TO '999999999'
+C     * MODIFY POSSIBLE '9999999999' ENTERED NT1/NT2Â VALUE TO '999999999'
 C
       IF (ABS(NT81).EQ.I109) THEN
        IF(NT81.LT.0) THEN
@@ -390,8 +390,6 @@ C
       IF (.NOT.OK .OR. (NT.GT.NT2.AND..NOT.LINF.AND..NOT.LEOF)) THEN
         WRITE(6,6040) NRIN,(NROUT(I),I=1,NFOUT)
         DO I=1,NFOUT
-          ITNF=10+I
-          CLOSE(ITNF)
           IF (NROUT(I).EQ.0) THEN
             WRITE(6,6070)NAME(I)
             LMISS=.TRUE.
@@ -460,119 +458,9 @@ C
       ENDDO
       LENARG1=LEN_TRIM(ARG(1))
 C
-C     * ATTEMPT TO OPEN THE FILE '.VARTABLE'.
-C     * DO NOT ABORT IF IT DOES NOT EXIST.
-C
-      OPEN(1,FILE=DIRNAM(1:LENDIR)//'/.VARTABLE',
-     1     STATUS='OLD',FORM='FORMATTED',ERR=220)
-      REWIND 1
-C
-C     * CHECK THE TIME STEP AND LEVEL RANGES OBTAINED FROM .VARTABLE
-C
-      NFOUND=0
- 205  READ(1,5020,END=215)(ITAB(J),J=1,5)
-      CALL LVACODE(ITAB(4),ITAB(4),1)
-      CALL LVACODE(ITAB(5),ITAB(5),1)
-      DO I=1,NFOUT
-        IF (ITAB(1).EQ.NAME(I)) THEN
-C
-C         * SET LSEL=.FALSE. IF THE TIME AND LEVEL RANGES READ FROM .VARTABLE
-C         * ARE WITHIN THE REQUESTED RANGES READ FROM THE INPUT CARD
-C
-          IF ( INT.EQ.1 .AND.
-     1         NT1.LE.ITAB(2).AND.((NT2.GE.ITAB(3).OR.LINF)).AND.
-     2         LV1.LE.ITAB(4).AND.LV2.GE.ITAB(5)) LSEL(I)=.FALSE.
-          NFOUND=NFOUND+1
-C
-C         * PROCEED IF ALL VARIABLES ARE FOUND, OTHERWISE READ NEXT ENTRY.
-C
-          IF (NFOUND.EQ.NFOUT) GO TO 220
-          GOTO 205
-        ENDIF
-      ENDDO
-      GOTO 205
- 215  WRITE(6,6035)
- 220  CONTINUE
-C
 C     * DO FOR EACH VARIABLE
 C
       DO I=1,NFOUT
-        IF (LSEL(I)) THEN
-C
-C         * SELECT FROM A SPLIT FILE...
-C
-          WRITE(6,6090) ARG(1)(1:LENARG1),FNAM(I)
-C
-C         * REMOVE THE OUTPUT FILE FIRST TO ENSURE THAT DATA ARE NOT
-C         * OVERWRITTEN IN CASE IT IS A LINK.
-C         *
-C         * ENSURE THE CLOSURE OF THE ASSOCIATED UNIT NUMBER BEFORE
-C         * AND THE RE-OPENNING OF IT AFTER THE SYSTEM CALL.
-C         * OTHERWISE, THE FILE UNIT ASSOCIATION GETS MESSED UP AND
-C         * THE FILE REMOVAL TO GET DEFERRED LEADING TO THE
-C         * DISAPPEARANCE OF THE FILE TO WHICH THE OUTPUT DATA IS
-C         * WRITTEN TO.
-C
-          ITNF=10+I
-          INQUIRE(ITNF,OPENED=STAT)
-          IF (STAT) THEN
-           CLOSE (ITNF)
-          ENDIF
-          CALL SYSTEM(' \rm -f '//ARG(I+1))
-          OPEN(ITNF,FILE=ARG(I+1),FORM='UNFORMATTED')
-          REWIND ITNF
-C
-C         * OPEN OUTPUT FILE
-C
-          OPEN(50+I,FILE=DIRNAM(1:LENDIR)//'/'//FNAM(I),
-     1         STATUS='OLD', FORM='UNFORMATTED',ERR=260)
-          REWIND 50+I
-C
-C         * READ THE NEXT RECORD
-C
-          NRIN=0
-          NROUT(I)=0
-          FIRST=.TRUE.
- 250      CALL RECGET(50+I, -1,-1,-1,-1, IBUF,LA,OK)
-          IF (.NOT.OK .AND. NRIN.EQ.0) THEN
-C
-C           * INPUT FILE IS EMPTY.
-C
-            WRITE(6,6060)
-            GOTO 260
-          ENDIF
-          NT=IBUF(2)
-          IF (.NOT.OK.OR.((NT.GT.NT2.AND..NOT.LINF).AND..NOT.LEOF))THEN
-            WRITE(6,6040) NRIN,NROUT(I)
-            IF (NROUT(I).EQ.0) THEN
-C
-C             * OUTPUT FILE IS EMPTY
-C
-              WRITE(6,6070)
-              GOTO 260
-            ENDIF
-            GO TO 270
-          ENDIF
-          CALL LVACODE(L,IBUF(4),1)
-          NRIN=NRIN+1
-C
-C         * IF TIMESTEP AND LEVEL NUMBERS ARE NOT WITHIN THE REQUESTED
-C         * INTERVALS, GO BACK AND READ THE NEXT RECORD.
-C
-          IF (NT.LT.NT1.OR.(NT.GT.NT2.AND..NOT.LINF).OR.
-     +         L.LT.LV1.OR.L.GT.LV2) GO TO 250
-          IF (NEGINT.AND.FIRST) THEN
-            NT1=NT
-            WRITE(6,6050)NT1
-            FIRST=.FALSE.
-          ENDIF
-          IF (MOD(NT-NT1,INT).NE.0) GO TO 250
-          CALL RECPUT(10+I,IBUF)
-          NROUT(I)=NROUT(I)+1
-          GO TO 250
- 260      LMISS=.TRUE.
-          WRITE(6,6080) ARG(1)(1:LENARG1),FNAM(I)
-        ELSE
 C
 C         * MAKE A SYMLINK TO A SPLIT FILE...
 C         *
@@ -587,7 +475,6 @@ C
           CALL SYSTEM(' \rm -f '//ARG(I+1)//
      1         '; \ln -s '//DIRNAM(1:LENDIR)//'/'//
      2         FNAM(I)//' '//ARG(I+1))
-        ENDIF
  270    CONTINUE
       ENDDO
       IF(LMISS)CALL                                XIT('SELECT',-7)

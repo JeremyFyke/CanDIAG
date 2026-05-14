@@ -1,0 +1,104 @@
+setup:
+  stages:
+    - level_select
+
+level_select:
+  variables:
+    - VSXX:
+        destination: null
+        metadata:
+          long_name: "Sampled vertically-integrated tracer amount"
+          units: "Kg/m2"
+    - VI01:  # global liquid water content burden
+        branch: VSXX
+        isel:
+          level: 0
+        rename: LWC
+        destination: null
+    - VI02:  # global ice water content burden
+        branch: VSXX
+        isel:
+          level: 1
+        rename: IWC
+        destination: null
+    - VI03:  # global hydrophobic black C burden
+        branch: VSXX
+        isel:
+          level: 2
+        rename: BCO
+        destination: null
+    - VI04:  # global hydrophilic black C burden
+        branch: VSXX
+        isel:
+          level: 3
+        rename: BCY
+        destination: null
+    - globalbcburden:  # total global black C burden
+        compute: "VI03+VI04"
+        destination: null
+    - VI05:  # global hydrophobic org. C burden
+        branch: VSXX
+        isel:
+          level: 4
+        rename: OCO
+        destination: null
+    - VI06:  # global hydrophilic org. C burden
+        branch: VSXX
+        isel:
+          level: 5
+        rename: OCY
+        destination: null
+    - VI07:  # global fine sea salt burden
+        branch: VSXX
+        isel:
+          level: 6
+        rename: SSA
+        destination: null
+    - VI08:  # global coarse sea salt burden
+        branch: VSXX
+        isel:
+          level: 7
+        rename: SSC
+        destination: null
+    - VI09:  # global fine mineral dust burden
+        branch: VSXX
+        isel:
+          level: 8
+        rename: DUA
+        destination: null
+    - VI10:  # global coarse mineral dust burden
+        branch: VSXX
+        isel:
+          level: 9
+        rename: DUC
+        destination: null
+    - VI11:  # global sulfur burden in DMS
+        branch: VSXX
+        isel:
+          level: 10
+        rename: DMS
+        destination: null
+    - VI12:  # global sulfur burden in SO2
+        branch: VSXX
+        isel:
+          level: 11
+        rename: SO2
+        destination: null
+    - VI13:  # global sulfur burden in SO4
+        branch: VSXX
+        isel:
+          level: 12
+        rename: SO4
+        destination: null
+    - VI14:  # global sulfur burden in HPO
+        branch: VSXX
+        isel:
+          level: 13
+        rename: HPO
+        destination: null
+    - VI15:  # global hydrogen peroxide burden
+        branch: VSXX
+        isel:
+          level: 14
+        rename: H2O
+        destination: null

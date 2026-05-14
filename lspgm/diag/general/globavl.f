@@ -1,8 +1,11 @@
       PROGRAM GLOBAVL
-C     PROGRAM GLOBAVL (LL,       AVG,       INPUT,    OUTPUT,           )       C2
-C    1           TAPE1=LL, TAPE2=AVG, TAPE5=INPUT, TAPE6=OUTPUT)
+C     PROGRAM GLOBAVL (LL,       AVG,       AVG1,        GMASK,                 C2
+C    1                                      INPUT,       OUTPUT,        )       C2
+C    2           TAPE1=LL, TAPE2=AVG, TAPE3=AVG1,  TAPE4=GMASK,                 C2
+C    3                                TAPE5=INPUT, TAPE6=OUTPUT)                C2 
 C     ----------------------------------------------------------                C2
 C                                                                               C2
+C     JUN 07/23 - S.KHARIN (ADD OPTIONAL SCALAR OUTPUT AVG1 AND OPTIONAL MASK)  C2
 C     FEB 16/10 - F.MAJAESS (ENSURE "ILAT" IS WITHIN SINGLE ARRAY DIMENSION)    C2
 C     SEP 18/06 - F.MAJAESS (IMPROVE SPECIAL VALUE HANDLING)                    
 C     NOV 02/04 - S.KHARIN  (PRINT AVERAGES EXCLUDING SPECIAL VALUES.           
@@ -10,7 +13,7 @@ C                            PRINT DIMENSIONS OF THE FIELDS.)
 C     MAR 05/02 - F.MAJAESS (REVISED FOR "CHAR" KIND RECORDS)                 
 C     DEC 19/00 - S. KHARIN (USE EXACT EXPRESSION FOR GRID BOX AREAS)
 C                                                                               C2
-CGLOBAVL - CALCULATES SURFACE MEAN OF FIELD ON A LAT/LON GRID           1  1 C  C1
+CGLOBAVL - CALCULATES SURFACE MEAN OF FIELD ON A LAT/LON GRID           1  2 C  C1
 C                                                                               C3
 CAUTHOR  - G. FLATO AND S. KHARIN (BASED ON GLOBAVG).                           C3
 C                                                                               C3
@@ -29,15 +32,22 @@ C                                                                               
 C      LL    = INPUT FILE OF FIELDS.                                            C3
 C              THE FILE CAN CONTAIN "LABL" AND/OR "CHAR" RECORDS.               C3
 C              THE FIELDS THEMSELVES MUST BE TYPE ZONL OR GRID.                 C3
+C      GMASK = (OPTIONAL) MASK TO BE USED TO COMPUTE SPATIAL MEAN:              C3
+C              SINT=MEAN(LL*GMASK)/MEAN(GMASK). VALID ONLY FOR KIND=GRID.       C3
+C              ONLY THE FIRST RECORD OF GMASK IS USED.                          C3
 C                                                                               C3
 COUTPUT FILE...                                                                 C3
 C                                                                               C3
-C       AVG  = SPECIFICATION OF THIS FILE ON THE PROGRAM CALL IS OPTIONAL.      C3
-C              IF AVG IS SPECIFIED THEN                                         C3
+C       AVG  = (OPTIONAL) IF AVG IS SPECIFIED THEN                              C3
 C                THE COMPUTED GLOBAL MEAN IS WRITTEN TO FILE AVG.               C3
 C                THE TYPE OF FILE AVG IS THE SAME AS THAT FOR THE INPUT FILE    C3
 C                LL. (UNCHANGED IBUF STRUCTURE    FOR EACH RECORD).             C3
-C              OTHERWISE, THE COMPUTED VALUES ARE ONLY WRITTEN TO FILE OUTPUT.  C3
+C
+C       AVG1 = (OPTIONAL) IF AVG1 IS SPECIFIED THEN                             C3
+C                THE COMPUTED GLOBAL MEAN IS WRITTEN TO FILE AVG1.              C3
+C                THE TYPE OF FILE AVG1 IS 1X1 GRID.                             C3
+C              IF NONE OF AVG OR AVG1 ARE SPECIFIED,                            C3
+C              THE COMPUTED AVG VALUES ARE PRINTED OUT ONLY.                    C3
 C
 CINPUT PARAMETERS...
 C                                                                               C5
@@ -62,10 +72,16 @@ C
      +INTEGER (I-N)
 
       COMMON/JCLPNTR/STDOUT
-      COMMON/F/F(SIZES_BLONP1xBLAT)
+      COMMON/F/F(SIZES_BLONP1xBLAT),GMASK(SIZES_BLONP1xBLAT)
       COMMON/ICOM/IBUF(8),IDAT(SIZES_BLONP1xBLATxNWORDIO)
+      INTEGER JBUF(8)
       REAL*8 DLAT,BLAT,SINL0,SINL1,SUMW,D,FN,DSH,DNH,DEQ,DGL,SUMWN
       REAL*8 WL(SIZES_BLAT)
+C
+C     * IUA/IUST  - ARRAY KEEPING TRACK OF UNITS ASSIGNED/STATUS.
+C
+      INTEGER IUA(100),IUST(100)
+      COMMON /JCLPNTU/ IUA,IUST
 C
       LOGICAL OK,LISTCV,STDOUT
       DATA MAXX/SIZES_BLONP1xBLATxNWORDIO/,SPVAL/1.E+38/,EPS/1.E-6/
@@ -78,14 +94,22 @@ C     * SETUP IN "SPVALT" THE TOLERANCE TO CHECK "SPVAL" AGAINST.
 
       SPVALT=EPS*SPVAL
 
-      NF=4
-      CALL JCLPNT(NF,1,2,5,6)
+      NF=6
+      CALL JCLPNT(NF,1,2,3,4,5,6)
       REWIND 1
-      IF(NF.GT.3)THEN
+      LISTCV=.TRUE.
+      IF (IUST(2).EQ.1) THEN
         LISTCV=.FALSE.
         REWIND 2
-      ELSE
-        LISTCV=.TRUE.
+      ENDIF
+      IF (IUST(3).EQ.1) THEN
+        LISTCV=.FALSE.
+        REWIND 3
+      ENDIF
+      LMASK=.FALSE.
+      IF (IUST(4).EQ.1) THEN
+        REWIND 4
+        LMASK=.TRUE.
       ENDIF
 C
 C     *  READ INPUT CARD AND ECHO INPUT VARIABLES TO STD. OUTPUT
@@ -142,6 +166,28 @@ C     *  GRID CASE
 C
   160 ILG = IBUF(5)
       ILAT = IBUF(6)
+C
+C     * READ IN MASK, IF SPECIFIED (ONLY THE FIRST RECORD IS READ)
+C
+      IF (LMASK.AND.NFL.EQ.0) THEN
+C
+C       * PRESERVE IBUF(1-8)
+C
+        DO I=1,8
+          JBUF(I)=IBUF(I)
+        ENDDO
+        CALL GETFLD2 (4,GMASK,NC4TO8("GRID"),-1,-1,-1,IBUF,MAXX,OK)
+C
+C       * CHECK DIMENSIONS
+C
+        IF(IBUF(5).NE.ILG.OR.IBUF(6).NE.ILAT) CALL XIT('GLOBAVL',-3)
+C
+C       * RESTORE IBUF(1-8)
+C
+        DO I=1,8
+          IBUF(I)=JBUF(I)
+        ENDDO
+      ENDIF
 C
 C     * SET NUMBER OF LONGITUDES TO BE USED IN AVERAGE (ILG1) DEPENDING
 C     * ON WHETHER GRID HAS REPEATED LONGITUDE OR NOT.
@@ -200,8 +246,13 @@ C       * SOUTHERN HEMISPHERE FIRST
           DO I=1,ILG1
             IJ = (J - 1) * ILG + I
             IF(ABS(F(IJ)-SPVAL).GT.SPVALT) THEN
-              FN = FN + F(IJ) * WL(J)
-              WN = WN + WL(J)
+              IF(LMASK)THEN
+                FN = FN + F(IJ) * GMASK(IJ) * WL(J)
+                WN = WN + WL(J) * GMASK(IJ)
+              ELSE
+                FN = FN + F(IJ) * WL(J)
+                WN = WN + WL(J)
+              ENDIF
             ELSE
               NSPSH = NSPSH + 1
             ENDIF
@@ -222,8 +273,13 @@ C       * NORTHERN HEMISPHERE NEXT
           DO I=1,ILG1
             IJ = (J - 1) * ILG + I
             IF(ABS(F(IJ)-SPVAL).GT.SPVALT) THEN
-              FN = FN + F(IJ) * WL(J)
-              WN = WN + WL(J)
+              IF(LMASK)THEN
+                FN = FN + F(IJ) * GMASK(IJ) * WL(J)
+                WN = WN + WL(J) * GMASK(IJ)
+              ELSE
+                FN = FN + F(IJ) * WL(J)
+                WN = WN + WL(J)
+              ENDIF
             ELSE
               NSPNH = NSPNH + 1
             ENDIF
@@ -249,8 +305,13 @@ C       * SOUTHERN HEMISPHERE FIRST
           DO I=1,ILG1
             IJ = (J - 1) * ILG + I
             IF(ABS(F(IJ)-SPVAL).GT.SPVALT) THEN
-              FN = FN + F(IJ) * WL(J)
-              WN = WN + WL(J)
+              IF(LMASK)THEN
+                FN = FN + F(IJ) * GMASK(IJ) * WL(J)
+                WN = WN + WL(J) * GMASK(IJ)
+              ELSE
+                FN = FN + F(IJ) * WL(J)
+                WN = WN + WL(J)
+              ENDIF
             ELSE
               NSPSH = NSPSH + 1
             ENDIF
@@ -267,8 +328,13 @@ C       * EQUATORIAL BAND NEXT
         DO I=1,ILG1
           IJ = (J - 1) * ILG + I
           IF(ABS(F(IJ)-SPVAL).GT.SPVALT) THEN
-            FN = FN + F(IJ) * WL(J)
-            WN = WN + WL(J)
+            IF(LMASK)THEN
+              FN = FN + F(IJ) * GMASK(IJ) * WL(J)
+              WN = WN + WL(J) * GMASK(IJ)
+            ELSE
+              FN = FN + F(IJ) * WL(J)
+              WN = WN + WL(J)
+            ENDIF
           ELSE
             NSPEQ = NSPEQ + 1
           ENDIF
@@ -288,8 +354,13 @@ C       * NORTHERN HEMISPHERE LAST
           DO I=1,ILG1
             IJ = (J - 1) * ILG + I
             IF(ABS(F(IJ)-SPVAL).GT.SPVALT) THEN
-              FN = FN + F(IJ) * WL(J)
-              WN = WN + WL(J)
+              IF(LMASK)THEN
+                FN = FN + F(IJ) * GMASK(IJ) * WL(J)
+                WN = WN + WL(J)
+              ELSE
+                FN = FN + F(IJ) * GMASK(IJ) * WL(J)
+                WN = WN + WL(J)
+              ENDIF
             ELSE
               NSPNH = NSPNH + 1
             ENDIF
@@ -336,16 +407,21 @@ C
 C       * PUT THE GLOBAL AVERAGE VALUE INTO EVERY ELEMENT OF ARRAY F
 C
         IF (IBUF(1).EQ.NC4TO8("ZONL")) ILG = 1
-        DO J=1,ILAT
-          DO I=1,ILG
-            IJ = (J - 1) * ILG + I
-            F(IJ) = DGL
-          ENDDO
+        DO IJ=1,ILAT*ILG
+          IF (ABS(F(IJ)-SPVAL).GT.SPVALT) F(IJ) = DGL
         ENDDO
 C
 C       * WRITE F TO OUTPUT FILE, AVG=TAPE2.
 C
-        CALL PUTFLD2(2,F,IBUF,MAXX)
+        IF (IUST(2).EQ.1) THEN
+          CALL PUTFLD2(2,F,IBUF,MAXX)
+        ENDIF
+        IF (IUST(3).EQ.1) THEN
+          IBUF(1)=NC4TO8("GRID")
+          IBUF(5)=1
+          IBUF(6)=1
+          CALL PUTFLD2(3,DGL,IBUF,MAXX)
+        ENDIF
 
       ENDIF
 
@@ -357,7 +433,7 @@ C     * WRITE ERROR MESSAGE IF END OF FILE ON INPUT CARD
 C
   900 CALL                                         XIT('GLOBAVL',-4)
 C----------------------------------------------------------------
- 5000 FORMAT(10X,E10.0,5X,I5)                                                   C4
+ 5000 FORMAT(10X,E10.0,I10)                                                     C4
  6010 FORMAT('  GLOBAVL GRID PARAMETERS: SHFTLT=',E12.6,', IRPT=',I5)
  6020 FORMAT('  GLOBAVL READ',I5,' FIELDS')
  6030 FORMAT(' FROM ',A4,1X,I10,1X,A4,3(1X,I5),
