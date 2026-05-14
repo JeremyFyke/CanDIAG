@@ -54,8 +54,10 @@
   fi
 
   # build argument list
-  if (( PRODUCTION == 1 )) ; then
+  if (( ncconv_prod_checks == 1 )) ; then
     pycmor_opts="--prod"
+    # empty retracted_vars file, no retracted variables or now
+    cp $NCCONV_DIR/tables/retracted_vars_template.json ${assumed_experiment_table_dir}/retracted_vars.json
   fi
 
   pycmor_opts="${pycmor_opts} -L -r $runid"
