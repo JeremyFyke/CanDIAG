@@ -182,7 +182,8 @@ if (( with_dump_hist == 1 )); then
             date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
             time_stamp=$(date -u +%Y%j%H%M)
             archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
-            archive-files -c -a $archive_name -p $archive_project $files2archive &
+            archive-files -c -a $archive_name -p $archive_project $files2archive  &
+            pids+=($!) # collect the job id of the background process
         fi
 
         # break if config =='OMIP' because only annual historical files are produce then
@@ -197,7 +198,10 @@ if (( with_dump_hist == 1 )); then
         fi
     done
     
-    wait # wait for the  archive-files launched above
+    # loop over the pids, wait for each to verify their success
+    for pid in "${pids[@]}"; do 
+        wait "$pid" || bail "Error in the history files archive"
+    done
 
 fi
 
