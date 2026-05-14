@@ -464,6 +464,10 @@
       statsav CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
     fi
 
+    if [ -s RIVO ] ; then
+      statsav RIVO new_gp new_xp $stat2nd
+    fi
+
     if [ -s ELIT ] ; then
       statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX new_gp new_xp $stat2nd
     fi
