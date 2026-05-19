@@ -158,6 +158,51 @@ hourly:
         units: "1"
         cell_methods: "time: point"
 
+  - uaUTLS:  # plev7h
+      dag:
+          - name: uu_selUTLS
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              plev: ${plevs.plev5u}
+          - function: rename
+            args: [uu_selUTLS]
+            kwargs: {name: uaUTLS}
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - vaUTLS:
+      dag:
+          - name: vv_selUTLS
+            function: xr.self.sel
+            args: [VV]
+            kwargs:
+              plev: ${plevs.plev5u}
+          - function: rename
+            args: [vv_selUTLS]
+            kwargs: {name: vaUTLS}
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - taUTLS:
+      dag:
+          - name: tt_selUTLS
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              plev: ${plevs.plev5u}
+          - function: rename
+            args: [tt_selUTLS]
+            kwargs: {name: taUTLS}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+
   - hur100:
       dag:
           - name: hr_sel100
