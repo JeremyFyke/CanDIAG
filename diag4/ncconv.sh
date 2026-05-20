@@ -66,6 +66,8 @@
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
   pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}"
+  #below option is needed to patch mesh mask in runs with land processors eliminated (NEMO)
+  pycmor_opts="${pycmor_opts} --nemo_cfg_file sc_${runid}_${job_start_YYYY}${job_start_MM}_${job_stop_YYYY}${job_stop_MM}_domain_cfg.nc"
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
 
