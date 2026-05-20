@@ -65,8 +65,8 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
-  if (( with_nc_compress==1 )) ; then
-    pycmor_opts="${pycmor_opts} --deflatelevel 2"
+  if (( with_nc_compress>0 )) ; then
+    pycmor_opts="${pycmor_opts} --deflatelevel ${with_nc_compress}"
     echo "Compressing CMORized Outputs"
   fi
   pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}"
