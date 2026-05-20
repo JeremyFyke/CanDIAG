@@ -116,7 +116,7 @@
   # check if we want to run the conversion in parallel groups
   if [[ "$tabs2conv" == *"|"* ]]; then
     # create an array for each group
-    readarray -d "|" -t table_groups <<< "$tabs2conv"
+    IFS='|' read -r -a table_groups <<< "$tabs2conv"
 
     # we need to run pycmor in temporary work spaces so the parallel processes
     #   don't interfere with each other. Here we define the basename for these dirs

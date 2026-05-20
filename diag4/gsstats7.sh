@@ -70,6 +70,9 @@
 #  CLDO : total overlapped cloud amount with optical depth cutoff (for gcm16+)
 #  CLWT : integrated cloud water path
 #  CICT : integrated cloud ice path
+#  ECAE : aerosol extinction at 550 nm - all species
+#  ECDU : aerosol extinction at 550 nm - mineral dust only
+#  ECSS : aerosol extinction at 550 nm - sea salt only
 #  TBND : frequency of times temperature passed to radiation out of bounds
 #  TAUB : frequency of times gas optical thickness is below minimum threshold
 #  EA55 : Total aerosol extinction at 550 nm
@@ -459,6 +462,10 @@
 
     if [ -s CH4F ] ; then
       statsav CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
+    fi
+
+    if [ -s RIVO ] ; then
+      statsav RIVO new_gp new_xp $stat2nd
     fi
 
     if [ -s ELIT ] ; then

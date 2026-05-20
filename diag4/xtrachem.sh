@@ -61,10 +61,10 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
     vars="WDL6 WDD6 WDS6 DD6 \
             SLO3 SLHP SDO3 SDHP \
             SSO3 SSHP DOX4 \
-            WDL4 WDD4 WDS4 DD4 \
+            WDL4 WDD4 WDS4 DD4 EAB4 \
             ESVC ESVE NOXD DOXD \
-            WDLB WDDB WDSB DDB \
-            WDLO WDDO WDSO DDO \
+            WDLB WDDB WDSB DDB EABB \
+            WDLO WDDO WDSO DDO EABO \
             WDLS WDDS WDSS DDS \
             WDLD WDDD WDSD DDD \
             WDLA WDDA WDSA DDA \

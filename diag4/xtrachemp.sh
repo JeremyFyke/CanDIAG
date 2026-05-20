@@ -52,7 +52,7 @@ echo "SELECT          $r1 $r2 $r3         1    1      EDSL EDSO" | ccc select np
 #
     vars="DOX4 \
             WDD4 WDS4 DD4 DOXD \
-            ESVC ESVE NOXD \
+            EAB4 ESVC ESVE NOXD \
             EDSL EDSO \
             EAB4 EABB EABO"
 

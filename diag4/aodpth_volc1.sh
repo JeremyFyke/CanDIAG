@@ -55,6 +55,9 @@ fmask ODST OMSK  input=.fmask_input_card
       if [ -s ODMT ] ; then
         vars="$vars ODM3 ODMT ABMT OFMT ODMK"
       fi
+      if [ -s ODSV ] ; then
+        vars="$vars ODSV"
+      fi
       for ivar in ${varnames} ; do
         if [ -s $ivar ] ; then
           vars="$vars $ivar"
