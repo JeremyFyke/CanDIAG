@@ -15,7 +15,7 @@ daily:
             function: xr.self.sel
             args: [UU]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [uu_sel19]
             kwargs: {name: ua}
@@ -30,7 +30,7 @@ daily:
             function: xr.self.sel
             args: [VV]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [vv_sel19]
             kwargs: {name: va}
@@ -45,7 +45,7 @@ daily:
             function: xr.self.sel
             args: [TT]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [tt_sel19]
             kwargs: {name: ta}
@@ -60,12 +60,12 @@ daily:
             function: xr.self.sel
             args: [ta]
             kwargs:
-              level: ${plev.p850}
+              plev: ${plevs.p850}
           - function: rename
             args: [ta_sel850]
             kwargs: {name: ta850}
       metadata:
-        long_name": "Air Temperature"
+        long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
 
@@ -75,7 +75,7 @@ daily:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [gz_sel19]
             kwargs: {name: zg}
@@ -90,7 +90,7 @@ daily:
             function: xr.self.sel
             args: [HU]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [hu_sel19]
             kwargs: {name: hus}
@@ -105,7 +105,7 @@ daily:
             function: xr.self.sel
             args: [HR]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [hr_sel19]
             kwargs: {name: hur}
@@ -120,7 +120,7 @@ daily:
             function: xr.self.sel
             args: [WW]
             kwargs:
-              level: ${plev.plev19}
+              plev: ${plevs.plev19}
           - function: rename
             args: [ww_sel19]
             kwargs: {name: wap}

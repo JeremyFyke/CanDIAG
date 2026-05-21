@@ -1,13 +1,13 @@
 setup:
   canesm_version: '6.0'
   file_format: netcdf4
-  stages: [daily,fixed,monthly,monthly_sums]
+  stages: [daily,fare,monthly,monthly_sums]
 monthly:
   writer:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.Lmon}
-  reuse: [daily,fixed]
+  reuse: [daily]
   variables: 
   - QFVL:
       destination: null
@@ -33,6 +33,8 @@ monthly:
       destination: null
   - CFNB:
       destination: null      
+  - CURF:
+      destination: null            
   - BRFR:
       rename: baresoilFrac
       scale: 100
@@ -83,23 +85,23 @@ monthly:
           mean where land time: mean'}
   - fFire:
       compute: CFFV + CFFD
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Carbon Mass Flux into Atmosphere Due to CO2 Emission
           from Fire Excluding Land-Use Change [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}
   - CFHT:
       rename: fLitterSoil
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: Total Carbon Mass Flux from Litter to Soil, units: kg
           m-2 s-1, cell_methods: 'area: mean where land time: mean'}
   - fVegLitter:
       branch: CFLF
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: Total Carbon Mass Flux from Vegetation to Litter, units: kg
           m-2 s-1, cell_methods: 'area: mean where land time: mean'}
   - CFGP:
       rename: gpp
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Carbon Mass Flux out of Atmosphere Due to Gross Primary
           Production on Land [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}
@@ -112,12 +114,19 @@ monthly:
       rename: lai
       metadata: {long_name: Leaf Area Index, units: '1', cell_methods: 'area: mean
           where land time: mean'}
-  - CURF:
-      rename: landCoverFrac
-      scale: 100
-      metadata: {long_name: Percentage of Area by Vegetation or Land-Cover Category,
-        units: '%', cell_methods: 'area: mean where land over all_area_types time:
-          mean'}
+  - landCoverFrac:
+      metadata:
+            long_name: "Percentage of Area by Vegetation or Land-Cover Category"
+            units: "%"
+            cell_methods: "area: mean where land over all_area_types time: mean"
+      dag:
+        - name: generated_landcvr
+          function: candiag.generate_landCoverFrac
+          args: [dland_frac, CURF, ulake_frac]
+        - name: lndCvr_rename
+          function: rename
+          args: [generated_landcvr]
+          kwargs: {name: landCoverFrac}
   - ROF:
       rename: mrro
       metadata: {long_name: Total Runoff, units: kg m-2 s-1, cell_methods: 'area:
@@ -128,31 +137,31 @@ monthly:
           mean where land time: mean'}
   - nbp:
       branch: CFNB
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Carbon Mass Flux out of Atmosphere Due to Net Biospheric
           Production on Land [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}
   - CFNP:
       rename: npp
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Net Primary Production on Land as Carbon Mass Flux [kgC
           m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where land time:
           mean'}
   - CFNL:
       rename: nppLeaf
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Net Primary Production Allocated to Leaves as Carbon
           Mass Flux [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where
           land time: mean'}
   - nppRoot:
       branch: CFNR
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Net Primary Production Allocated to Roots as Carbon Mass
           Flux [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where
           land time: mean'}
   - nppWood:
       compute: CFNR + CFNS
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Net Primary Production Allocated to Wood as Carbon Mass
           Flux [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where
           land time: mean'}
@@ -162,25 +171,25 @@ monthly:
           mean where land time: mean'}
   - CFRV:
       rename: ra
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Carbon Mass Flux into Atmosphere Due to Autotrophic (Plant)
           Respiration on Land [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}
   - CFRG:
       rename: rGrowth
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Total Autotrophic Respiration on Land as Carbon Mass
           Flux [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where
           land time: mean'}
   - rh:
       compute: CFRH + CFRD
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Total Heterotrophic Respiration on Land as Carbon Mass
           Flux [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area: mean where
           land time: mean'}
   - CFRM:
       rename: rMaint
-      scale: 12E-9
+      scale: 12.011E-9
       metadata: {long_name: 'Carbon Mass Flux into Atmosphere Due to Maintenance Autotrophic
           Respiration on Land [kgC m-2 s-1]', units: kg m-2 s-1, cell_methods: 'area:
           mean where land time: mean'}
@@ -191,7 +200,7 @@ monthly:
         - name: soil_sum
           function: xr.self.sum
           args: [QFVG]
-          kwargs: {dim: level}
+          kwargs: {dim: sdepth}
         - function: rename
           args: [soil_sum]
           kwargs: {name: tran}
@@ -202,7 +211,7 @@ monthly:
           mean where land over all_area_types time: mean'}
   - TG:
       rename: tsl
-      mask: FLND_single_field == 0
+      mask: dland_frac <= 0
       metadata: {long_name: Temperature of Soil, units: K, cell_methods: 'area: mean
           where land time: mean'}
 monthly_sums:
@@ -215,6 +224,7 @@ monthly_sums:
   - CBRN:
       rename: burntFractionAll
       resample: {resolution: MS, method: sum}
+      scale: 100
       metadata: {long_name: Percentage of Entire Grid Cell That Is Covered by Burnt
           Vegetation (All Classes), units: '%', cell_methods: 'area: mean where land
           over all_area_types time: mean'}

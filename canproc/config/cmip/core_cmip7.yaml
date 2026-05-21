@@ -6,7 +6,8 @@ setup:
     3hr: "diags/3hr"
     daily: "diags/daily"
     monthly: "diags/monthly"
-    fixed: "diags/fx"
+    monthly_sums: "diags/monthly"
+    fixed: "diags/fx"    
 
 #  run_info:
 #    calendar: "noleap"
@@ -17,7 +18,23 @@ setup:
   source: "{input}/agcm_output_*/{variable}.nc"
 
   chunks:
-    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, alevel: -1}
+    chunk_3ds_t4: {time: 4, lat: -1, lon: -1, sdepth: -1}
+
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      parallel: True
+      use_cftime: True
+      chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
+      shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
+      set_coords: ["alevel", "ap", "b", "alevel_bnd"]
+      coords: minimal       # Avoid broadcasting coords (and variables that will be coords) along time dimension
+      data_vars: minimal    # Only data_vars/coords in which the dimension already appears are included.
+      compat: override      # Pick the data from the first file and skip the checks
+
   cmor_filename:
     3hr: "{variable}_3hr.nc"
     E3hr: "{variable}_E3hr.nc"
@@ -37,11 +54,14 @@ setup:
     Lmon: "{variable}_Lmon.nc"
     LImon: "{variable}_LImon.nc"     
     soil: "{variable}.nc"
+    SIday: "{variable}_SIday.nc"
+    SImon: "{variable}_SImon.nc"
 
 # Custom Pipelines
 pipelines:
   - generated_info.yaml
   - encoding.yaml
+  - fare/fare.yaml
   - cmip7/levels.yaml
   - cmip7/Amon.yaml
   - cmip7/AERmon.yaml
@@ -61,3 +81,4 @@ pipelines:
   - cmip7/soil.yaml
   - cmip7/Lmon.yaml
   - cmip7/LImon.yaml
+  - cmip7/seaice.yaml

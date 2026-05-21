@@ -36,7 +36,7 @@ hourly:
             function: xr.self.sel
             args: [VV]
             kwargs:
-              level: ${plev.plev3}
+              plev: ${plevs.plev3}
           - function: rename
             args: [vv_sel]
             kwargs: {name: va}
@@ -50,7 +50,7 @@ hourly:
             function: xr.self.sel
             args: [TT]
             kwargs:
-              level: ${plev.plev3}
+              plev: ${plevs.plev3}
           - function: rename
             args: [tt_sel]
             kwargs: {name: ta}
@@ -64,7 +64,7 @@ hourly:
             function: xr.self.sel
             args: [UU]
             kwargs:
-              level: ${plev.plev3}
+              plev: ${plevs.plev3}
           - function: rename
             args: [uu_sel]
             kwargs: {name: ua}
@@ -78,7 +78,7 @@ hourly:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.plev3}
+              plev: ${plevs.plev3}
           - function: rename
             args: [zg_sel]
             kwargs: {name: zg}
@@ -89,7 +89,7 @@ hourly:
             function: xr.self.sel
             args: [UU]
             kwargs:
-              level: ${plev.plev7h}
+              plev: ${plevs.plev7h}
           - function: rename
             args: [uu_sel7h]
             kwargs: {name: ua7h}
@@ -104,7 +104,7 @@ hourly:
             function: xr.self.sel
             args: [VV]
             kwargs:
-              level: ${plev.plev7h}
+              plev: ${plevs.plev7h}
           - function: rename
             args: [vv_sel7h]
             kwargs: {name: va7h}
@@ -119,7 +119,7 @@ hourly:
             function: xr.self.sel
             args: [TT]
             kwargs:
-              level: ${plev.plev7h}
+              plev: ${plevs.plev7h}
           - function: rename
             args: [tt_sel7h]
             kwargs: {name: ta7h}
@@ -134,7 +134,7 @@ hourly:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.plev7h}
+              plev: ${plevs.plev7h}
           - function: rename
             args: [gz_sel7h]
             kwargs: {name: zg7h}
@@ -149,7 +149,7 @@ hourly:
             function: xr.self.sel
             args: [HU]
             kwargs:
-              level: ${plev.plev7h}
+              plev: ${plevs.plev7h}
           - function: rename
             args: [hu_sel7h]
             kwargs: {name: hus7h}
@@ -158,13 +158,58 @@ hourly:
         units: "1"
         cell_methods: "time: point"
 
+  - uaUTLS:  # plev7h
+      dag:
+          - name: uu_selUTLS
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              plev: ${plevs.plev5u}
+          - function: rename
+            args: [uu_selUTLS]
+            kwargs: {name: uaUTLS}
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - vaUTLS:
+      dag:
+          - name: vv_selUTLS
+            function: xr.self.sel
+            args: [VV]
+            kwargs:
+              plev: ${plevs.plev5u}
+          - function: rename
+            args: [vv_selUTLS]
+            kwargs: {name: vaUTLS}
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - taUTLS:
+      dag:
+          - name: tt_selUTLS
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              plev: ${plevs.plev5u}
+          - function: rename
+            args: [tt_selUTLS]
+            kwargs: {name: taUTLS}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+
   - hur100:
       dag:
           - name: hr_sel100
             function: xr.self.sel
             args: [HR]
             kwargs:
-              level: ${plev.p100}
+              plev: ${plevs.p100}
           - function: rename
             args: [hr_sel100]
             kwargs: {name: hur100}
@@ -179,7 +224,7 @@ hourly:
             function: xr.self.sel
             args: [HR]
             kwargs:
-              level: ${plev.p500}
+              plev: ${plevs.p500}
           - function: rename
             args: [hr_sel500]
             kwargs: {name: hur500}
@@ -194,7 +239,7 @@ hourly:
             function: xr.self.sel
             args: [HR]
             kwargs:
-              level: ${plev.p850}
+              plev: ${plevs.p850}
           - function: rename
             args: [hr_sel850]
             kwargs: {name: hur850}
@@ -209,7 +254,7 @@ hourly:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.p500}
+              plev: ${plevs.p500}
           - function: rename
             args: [zg_sel500]
             kwargs: {name: zg500}
@@ -224,7 +269,7 @@ hourly:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.p700}
+              plev: ${plevs.p700}
           - function: rename
             args: [zg_sel700]
             kwargs: {name: zg700}
@@ -239,7 +284,7 @@ hourly:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.p925}
+              plev: ${plevs.p925}
           - function: rename
             args: [zg_sel925]
             kwargs: {name: zg925}
@@ -258,7 +303,7 @@ hourly:
             function: xr.self.sel
             args: [VV]
             kwargs:
-              level: ${plev.p200}
+              plev: ${plevs.p200}
           - function: rename
             args: [vv_sel200]
             kwargs: {name: va200}
@@ -273,7 +318,7 @@ hourly:
             function: xr.self.sel
             args: [UU]
             kwargs:
-              level: ${plev.p200}
+              plev: ${plevs.p200}
           - function: rename
             args: [uu_sel200]
             kwargs: {name: ua200}
