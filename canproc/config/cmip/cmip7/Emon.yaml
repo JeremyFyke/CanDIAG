@@ -10,6 +10,10 @@ monthly:
       template: ${cmor_filename.Emon}
   reuse: daily
   variables:
+  - CFLV:
+      destination: null
+  - CFPD:
+      destination: null
   - CLND:
       rename: cLand
       metadata:
@@ -48,16 +52,23 @@ monthly:
         long_name: "Carbon Mass in Wood"
         units: "kg m-2"
         cell_methods: "time: mean"
-  - CFLV:
-      rename: fDeforestToAtmos
-      scale: 12E-9
+  - fAnthDisturb:
+      branch: CFLV
+      scale: 12.011E-9
+      metadata:
+        long_name: "Carbon Mass Flux from Vegetation, Litter or Soil Pools into the Atmosphere Due to any Human Activity [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - fDeforestToAtmos:
+      branch: CFLV
+      scale: 12.011E-9
       metadata:
         long_name: "Deforested Biomass That Goes into Atmosphere as a Result of Anthropogenic Land-Use Change [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - fVegLitterSenescence:
       branch: CFLF # already read in in Lmon
-      scale: 12E-9
+      scale: 12.011E-9
       metadata:
         long_name: "Total Carbon Mass Flux from Vegetation to Litter as a Result of Leaf, Branch, and Root Senescence"
         units: "kg m-2 s-1"
@@ -102,23 +113,30 @@ monthly:
         long_name: "Load of Dust"
         units: "kg m-2"
         cell_methods: "time: mean"
+  - EA55:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ec550aer
+      metadata:
+        long_name: "Aerosol Extinction Coefficient"
+        units: "m-1"
+        cell_methods: "time: mean"
   - CFNE:
       rename: nep
-      scale: 12E-9
+      scale: 12.011E-9
       metadata:
         long_name: "Net Carbon Mass Flux out of Atmosphere Due to Net Ecosystem Productivity on Land [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - netAtmosLandCO2Flux:
       branch: CFNB # already read in in Lmon
-      scale: 12E-9
+      scale: 12.011E-9
       metadata:
         long_name: "Net Flux of CO2 Between Atmosphere and Land (Positive into Land) as a Result of All Processes [kgC m-2 s-1]"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - nppStem:
       branch: CFNS
-      scale: 12E-9
+      scale: 12.011E-9
       metadata:
         long_name: "Net Primary Production Allocated to Stem as Carbon Mass Flux [kgC m-2 s-1]"
         units: "kg m-2 s-1"
@@ -160,14 +178,14 @@ monthly:
         cell_methods: "time: mean"
   - CW1D:
       rename: wetlandCH4prod
-      scale: 12E-9
+      scale: 12.011E-9
       metadata:
         long_name: "Grid Averaged Methane Production (Methanogenesis) from Wetlands"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - WFRA:
       rename: wetlandFrac
-      scale: 12E-9
+      scale: 12.011E-9
       metadata:
         long_name: "Wetland Percentage Cover"
         units: "%"
@@ -180,8 +198,8 @@ monthly:
   #    destination: null
   - FSDC:
       destination: null
-  #- FSS:
-  #    destination: null
+  - FSS:
+     destination: null
   - FSD:
       destination: null
   #- ??:
@@ -203,7 +221,7 @@ monthly:
   #      units: "m s-2"
   #      cell_methods: "time: mean"
   - fDeforestToProduct:
-      compute: (CFLD*CFLH)*12E-9
+      compute: (CFLD*CFLH)*12.011E-9
       metadata:
         long_name: "Deforested Biomass That Goes into Product Pool as a Result of Anthropogenic Land-Use Change"
         units: "kg m-2 s-1"
@@ -235,3 +253,267 @@ monthly:
         long_name: "2m Dewpoint Temperature"
         units: "K"
         cell_methods: "time: mean"
+  # Feb 23 adding new variables
+  - fProductDecomp:
+      branch: CFPD
+      scale: 12.011E-9
+      metadata:
+        long_name: "Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - fLitterFire:
+      branch: CFFD
+      scale: 12.011E-9
+      metadata:
+        long_name: "Carbon Mass Flux from Litter, CWD or any non-Living Pool into Atmosphere Due to CO2 Emission from All Fire [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fFireAll:
+      compute: 12.011E-9*(CFFD+CFFV+CFLV)
+      metadata:
+        long_name: "Carbon Mass Flux into Atmosphere Due to CO2 Emission from Fire Including All Sources [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fLuc:
+      compute: 12.011E-9*(CFLV+CFPD)
+      metadata:
+        long_name: "Net Carbon Mass Flux into Atmosphere Due to Land-Use Change [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fVegFire:
+      branch: CFFV
+      scale: 12.011E-9
+      metadata:
+        long_name: "Carbon Mass Flux from Vegetation into Atmosphere Due to CO2 Emission from All Fire [kgC m-2 s-1]"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - NFGA:
+      destination: null
+  - NFLH:
+      destination: null
+  - NFGN:
+      rename: fNgasNonFire
+      metadata:
+        long_name: "Total Nitrogen Lost to the Atmosphere (Including NHx, NOx, N2O, N2) from All Processes Except Fire"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - NF2O: 
+      rename: fN2O
+      metadata:
+        long_name: "Total Land N2O Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - NFOX:
+      rename: fNOx
+      metadata:
+        long_name: "Total Land NOx Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - NFVS:
+      rename: fNVegSoil
+      metadata:
+        long_name: "Total Nitrogen Mass Flux from Vegetation Directly to Soil"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct     
+  - NFDE:
+      rename: fNdep
+      metadata:
+        long_name: "Dry and Wet Deposition of Reactive Nitrogen onto Land"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct              
+  - NFFE:
+      rename: fNfert
+      metadata:
+        long_name: "Total Nitrogen Added for Cropland Fertilisation (Artificial and Manure)"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fNgas:
+      branch: NFGA
+      metadata:
+        long_name: "Total Nitrogen Lost to the Atmosphere (Sum of NHx, NOx, N2O, N2)"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - NFGF:
+      rename: fNgasFire
+      metadata:
+        long_name: "Total Nitrogen Lost to the Atmosphere (Including NHx, NOx, N2O, N2) from Fire"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fNleach:
+      branch: NFLH
+      metadata:
+        long_name: "Total Nitrogen Loss to Leaching or Runoff (Sum of Ammonium, Nitrite and Nitrate)"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - fNloss:
+      compute: NFLH+NFGA
+      metadata:
+        long_name: "Total Nitrogen Loss (Including to Leaching or Atmosphere (Sum of Ammonium, Nitrite and Nitrate)"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct
+  - NFNM:
+      rename: fNnetmin
+      metadata:
+        long_name: "Net Nitrogen Release from Soil and Litter as the Outcome of Nitrogen Immobilisation and Gross Mineralisation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct 
+  - NFUP:
+      rename: fNup
+      metadata:
+        long_name: "Total Plant Nitrogen Uptake (Sum of Ammonium and Nitrate) Irrespective of the Source of Nitrogen"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean" # wondering if this is correct         
+  - NH4M:
+      destination: null
+  - NO3M:
+      destination: null
+  - NVEG:
+      destination: null
+  - NDEB:
+      destination: null
+  - NHUM:
+      destination: null
+  - nLand:
+      compute: NH4M + NO3M + NVEG + NDEB + NHUM
+      metadata:
+        long_name: "Total Nitrogen in All Terrestrial Nitrogen Pools"
+        units: "kg m-2"
+        cell_methods: "time: mean"  
+  - nLitter:
+      branch: NDEB
+      metadata:
+        long_name: "Nitrogen Mass in Litter Pool"
+        units: "kg m-2"
+        cell_methods: "time: mean" 
+  - nMineral:
+      compute: NH4M + NO3M
+      metadata:
+        long_name: "Mineral Nitrogen in the Soil"
+        units: "kg m-2"
+        cell_methods: "time: mean" 
+  - NPRD:
+      rename: nProduct
+      metadata:
+        long_name: "Nitrogen Mass in Products of Land-Use Change"
+        units: "kg m-2"
+        cell_methods: "time: mean"
+  - nSoil:
+      branch: NHUM
+      metadata:
+        long_name: "Nitrogen Mass in Soil Pool"
+        units: "kg m-2"
+        cell_methods: "time: mean"         
+  - nVeg:
+      branch: NVEG
+      metadata:
+        long_name: "Nitrogen Mass in Vegetation"
+        units: "kg m-2"
+        cell_methods: "time: mean"   
+  - rsdss:
+      branch: FSS # FSS loaded above, used here and in Amon
+      mask: FNLA == 0 # only over snowy regions
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation over Snow"
+        units: "W m-2"
+        cell_methods: "area: time: mean where snow (mask=snc)"      
+  - rsuss:
+      branch: rsus
+      mask: FNLA == 0 # only over snowy regions
+      metadata:
+        long_name: "Surface Upwelling Shortwave Radiation over Snow"
+        units: "W m-2"
+        cell_methods: "area: time: mean where snow (mask=snc)"
+  - VGHT:
+      rename: vegHeight
+      metadata:
+        long_name: "Vegetation Height"
+        units: "m"
+        cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - VGHG:
+      rename: vegHeightGrass
+      metadata:
+        long_name: "Grass Height"
+        units: "m"
+        cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - VHTR:
+      rename: vegHeightTree
+      metadata:
+        long_name: "Tree Height"
+        units: "m"
+        cell_methods: "area: time: mean where vegetation (mask=vegFrac)"
+  - CVTR:
+      rename: cVegTree
+      metadata:
+        long_name: "Carbon Mass in Vegetation on Tree Tiles"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
+  - CVGA:
+      rename: cVegGrass
+      metadata:
+        long_name: "Carbon Mass in Vegetation on Grass Tiles"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
+  - CH4H:
+      rename: wetlandCH4
+      scale: 12.011E-9 # is the scaling correct on this? same as CH4prod above, nearly same description as CW1D in phys_arrays.inc
+      metadata:
+        long_name: "Grid Averaged Methane Emissions from Wetlands"
+        units: "kg m-2 s-1"
+        cell_methods: "area: mean where land time: mean"
+  - NVLE:
+      rename: nLeaf
+      metadata:
+        long_name: "Nitrogen Mass in Leaves"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"      
+  - nMineralNH4:
+      branch: NH4M
+      metadata:
+        long_name: "Mineral Ammonium in the Soil"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
+  - nMineralNO3:
+      branch: NO3M
+      metadata:
+        long_name: "Mineral Nitrate in the Soil"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"       
+  - NVRO:
+      rename: nRoot
+      metadata:
+        long_name: "Nitrogen Mass in Roots"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
+  - NVST:
+      rename: nStem
+      metadata:
+        long_name: "Nitrogen Mass in Stem"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"       
+  - rhLitter:
+      branch: CFRD
+      scale: 12.011E-9
+      metadata:
+        long_name: "Carbon Mass Flux into Atmosphere Due to Heterotrophic Respiration from Litter on Land"
+        units: "kg m-2 s-1"
+        cell_methods: "area: mean where land time: mean"
+  - rhSoil:
+      branch: CFRH
+      scale: 12.011E-9
+      metadata:
+        long_name: "Carbon Mass Flux into Atmosphere Due to Heterotrophic Respiration from Soil on Land"
+        units: "kg m-2 s-1"
+        cell_methods: "area: mean where land time: mean"        
+  - PET:
+      rename: evspsblpot
+      metadata:
+        long_name: "Potential Evapotranspiration"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"    
+  - NFBN:
+      rename: fBNF
+      metadata:
+        long_name: "Biological Nitrogen Fixation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"        
+
