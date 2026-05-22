@@ -2,9 +2,17 @@ setup:
   stages: [fixed]
 
 fixed:
+  source: "{input}/agcm_output_01/{variable}.nc"
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      concat_dim: "time"
+      combine: "nested"
   encoding:
     dtype: float32
-    _FillValue: 1.0e+20
+    _FillValue: 1.0e20
   writer:
     function: to_netcdf
     kwargs:
@@ -13,134 +21,84 @@ fixed:
   # ====================================================================
   # first get some prerequisite variables, select single fields and squeeze time dimension
   - DPTH:
-      loader:
-        function : open_mfdataset
-        args: [source]
-        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
-  - DPTH_single_field:
+  - DPTH_fixed:
       destination: null
       dag:
-        - name: DPTH_first_step
-          function: xr.self.isel
+        - function: xr.self.squeeze
           args: [DPTH]
-          kwargs:
-            time: [0]
-        - name: single_field_squeezed
-          function: xr.self.squeeze
-          args: [DPTH_first_step]
           kwargs:
             dim: ["time"]
             drop: True
   - DZG:
-      loader:
-        function : open_mfdataset
-        args: [source]
-        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
-  - DZG_single_field:
+  - DZG_fixed:
       destination: null
       dag:
-        - name: DZG_first_step
-          function: xr.self.isel
+        - function: xr.self.squeeze
           args: [DZG]
-          kwargs:
-            time: [0]
-        - name: DZG_second_step
-          function: xr.self.squeeze
-          args: [DZG_first_step]
           kwargs:
             dim: ["time"]
             drop: True
-  - PORG:
-      loader:
-        function : open_mfdataset
-        args: [source]
-        kwargs: {concat_dim: "time", combine: "nested"}
+  - PORG: # will eventually be PORF?
       destination: null
   - PORG_fixed:
       destination: null
       dag:
-        - name: PORG_fix_levels
-          # function: candiag.level_to_sdepth
-          function: candiag.level_to_sdepth
-          args: [PORG, DZG_single_field]
-        - name: PORG_single_field
-          function: xr.self.isel
-          args: [PORG_fix_levels]
-          kwargs: {time: 0}
-  - DZG_fixed:
+        - function: xr.self.squeeze
+          args: [PORG]
+          kwargs:
+            dim: ["time"]
+            drop: True
+  - DZG_fixed_glc:
       destination: null
       dag:
-        - name: DZG_fixed_first_step
-          # function: candiag.fix_DZG
-          function: candiag.fix_DZG
-          args: [DZG_single_field,DPTH_single_field]
+        - name: DZG_fixed_mask_glc
+          function: candiag.mask_glc
+          args: [DZG_fixed, DPTH_fixed, -3.5]
         - name: DZG_rename
           function: rename
-          args: [DZG_fixed_first_step]
-          kwargs: {name: DZG_fixed}
+          args: [DZG_fixed_mask_glc]
+          kwargs: {name: DZG_fixed_glc}
   - DZG_x_PORG:
       destination: null
-      compute: DZG_fixed * PORG_fixed
-  - glaciers:
-      destination: null
-      compute: DPTH_single_field < -3.5
+      compute: DZG_fixed_glc * PORG_fixed
   - FLND:
-      loader:
-        function : open_mfdataset
-        args: [source]
-        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
-  - FLND_single_field:
+  - FLND_fixed:
       destination: null
       dag:
-        - name: FLND_first_step
-          function: xr.self.isel
+        - function: xr.self.squeeze
           args: [FLND]
-          kwargs:
-            time: [0]
-        - name: FLND_field
-          function: xr.self.squeeze
-          args: [FLND_first_step]
           kwargs:
             dim: ["time"]
             drop: True
   - FLKU:
-      loader:
-        function : open_mfdataset
-        args: [source]
-        kwargs: {concat_dim: "time", combine: "nested"}
       destination: null
-  - FLKU_single_field:
+  - FLKU_fixed:
       destination: null
       dag:
-        - name: FLKU_first_step
-          function: xr.self.isel
+        - function: xr.self.squeeze
           args: [FLKU]
-          kwargs:
-            time: [0]
-        - name: FLKU_rename
-          function: rename
-          args: [FLKU_first_step]
-          kwargs: {name: FLKU_single_field}
-        - name: FLKU_field
-          function: xr.self.squeeze
-          args: [FLKU_rename]
           kwargs:
             dim: ["time"]
             drop: True
+  - FLND_100:
+      destination: null
+      compute: FLND_fixed*100
   - FLND_FLKU:
       destination: null
-      compute: FLND_single_field + FLKU_single_field
+      compute: FLND_fixed + FLKU_fixed
   # ====================================================================      
   # then run fx variables
   - areacella:
       dag:
-        - function: cell_area
+        - name: FLND_FLKU_cell_area
+          function: cell_area
           args: [FLND_FLKU]
-          name: FLND_FLKU_cell_area
-          kwargs: {broadcast: True}
+          kwargs:
+            broadcast: True
+            radius: 6371220.0
         - function: rename
           args: [FLND_FLKU_cell_area]
           kwargs: {name: areacella}
@@ -188,14 +146,46 @@ fixed:
         units: "m"
         cell_methods: "area: mean"
   - sftgif:
-      compute: glaciers * FLND_single_field * 100
+      dag:
+        - name: sftgit_stg
+          function: candiag.unmask_glc
+          args: [FLND_100, DPTH_fixed, -3.5]
+        - function: rename
+          args: [sftgit_stg]
+          kwargs: {name: sftgif}
       metadata:
         long_name: "Percentage of grid cell covered by land ice (ice sheet, ice shelf, ice cap, glacier)"
         units: "%"
         cell_methods: "area: mean"
   - sftlf:
-      compute: FLND_FLKU * 100
+      compute: FLND_FLKU*100
       metadata:
         long_name: "Percentage of the Grid Cell Occupied by Land (Including Lakes)"
         units: "%"
         cell_methods: "area: mean"
+  - DZG_x_PORG:
+      rename: slthick
+      metadata:
+        long_name: "Thickness of Soil Layers"
+        units: "m"
+        cell_methods: "area: mean"
+  - depthsl:
+      dag:
+        - function: xr.self.sum
+          args: [DZG_fixed]
+          kwargs: {dim: sdepth}
+          name: DZG_fixed_sum
+        - function: xr.self.isel
+          args: [PORG_fixed]
+          kwargs: {sdepth: 0}
+          name: porg_top_level
+        - name: DZG_masked_with_porg1
+          function: candiag.mask_glc
+          args: [DZG_fixed_sum, porg_top_level, 1.0e-15]
+        - function: rename
+          args: [DZG_masked_with_porg1]
+          kwargs: {name: depthsl} 
+      metadata:
+        long_name: "Total (Cumulative) Thickness of All Soil Layers"
+        units: "m"
+        cell_methods: "area: mean"            

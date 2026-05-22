@@ -11,8 +11,8 @@ monthly:
   reuse: daily
   variables:
   - CLD:
-      chunks: ${chunks.chunk_3d_t4}
       rename: cl
+      chunks: ${chunks.chunk_3d_t4}
       scale: 100.0
       metadata:
         long_name: "Percentage Cloud Cover"
@@ -39,9 +39,10 @@ monthly:
         cell_methods: "time: mean"
   - CLW:
       rename: clw
+      chunks: ${chunks.chunk_3d_t4}
       metadata:
         long_name: "Mass Fraction of Cloud Liquid Water"
-        unit: "kg kg-1"
+        units: "kg kg-1"
         cell_methods: "time: mean"
   - VI16:
       rename: co2mass
@@ -127,8 +128,8 @@ monthly:
         long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - FSS:
-      rename: rsds
+  - rsds:
+      branch: FSS # FSS read in in Emon
       metadata:
         long_name: "Surface Downwelling Shortwave Radiation"
         units: "W m-2"
@@ -235,10 +236,6 @@ monthly:
       destination: null
   - TCD:
       destination: null
-  - QFN:
-      destination: null
-  - QFVF:
-      destination: null
   - FSLO:
       destination: null
   - FSG:
@@ -285,11 +282,12 @@ monthly:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - QFN_QFVF:
+  - QFN:
       destination: null
+  - QFVF:
+      destination: null
+  - sbl:
       compute: QFN+QFVF
-  - QFN_QFVF:
-      rename: sbl
       metadata:
         long_name: "Surface Snow and Ice Sublimation Flux"
         units: "kg m-2 s-1"

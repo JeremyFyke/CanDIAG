@@ -20,6 +20,15 @@ def mask_glc(data: xr.Dataset | xr.DataArray, dpth: xr.Dataset | xr.DataArray, t
     return mask
 
 
+# Mask a dataset everywhere except glaciers
+# note: a user-defined function is needed to expand depth to have
+# the appropriate number of timesteps
+def unmask_glc(data: xr.Dataset | xr.DataArray, dpth: xr.Dataset | xr.DataArray, thresh: float):
+    dpth_ext = to_array(dpth).data * np.ones(to_array(data).shape)
+    mask_array = dpth_ext <= thresh
+    mask = data.where(mask_array, 0)
+    return mask
+
 # Mask a dataset over latitude bands
 def mask_lat_bnds(data: xr.Dataset | xr.DataArray, lat1: float, lat2: float):
     # data: xarray dataset containing grid specs to generate mask

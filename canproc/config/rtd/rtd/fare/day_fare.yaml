@@ -10,3 +10,13 @@ daily:
           long_name: "Total land fraction (dry land + unresolved lakes but no resolved lakes)"
           units: "fraction"
         destination: null
+    - dland_frac:
+        metadata:
+          long_name: "Global land tile"
+          units: "fraction"
+        destination: null
+    - sice_frac:
+        metadata:
+          long_name: "Ocean sea ice tile"
+          units: "fraction"
+        destination: null
