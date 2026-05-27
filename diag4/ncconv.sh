@@ -127,11 +127,15 @@
         (   cd $work_space;                  \
             cp -r ${CONV_DIR}/projects . ;   \
             cp -r ${CONV_DIR}/${assumed_experiment_table_dir} $assumed_experiment_table_dir ;   \
-            time pycmor.py $pycmor_opts -t "${table_group}" >> conv.log${n} 2>&1 ) &
+            pycmor.py $pycmor_opts -t "$table_group" >> conv.log${n} \
+                                                   2> >(tee -a conv.log${n} >&2) ) & 
+        pids+=($!) # collect the job id of the background process
     done
 
-    # wait for completion
-    wait
+    # loop over the pids, wait for each to verify their success
+    for pid in "${pids[@]}"; do 
+        wait "$pid" || bail "Error in pycmor.py"
+    done
 
     # link/move log files and output into parent directory
     #   - we use hard links for the directories to avoid copying a copious amount of files
@@ -155,7 +159,8 @@
 
   else
     # run all groups together
-    time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
+    pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log \
+                                           2> >(tee -a conv.log >&2)
   fi
 
   # check how comprehensive the conversion was 
@@ -222,7 +227,7 @@
         sleep 30
     done
   else
-    bail_msg="pycmor failed to produce ANY output! Are you sure the timeseries files are on disk?"
+    bail_msg="pycmor failed to produce ANY output! An error occurred?"
     bail_msg="${bail_msg} See the chunk's ($chunk) conversion logs at ${log_storage_dir} for additional information."
     bail $bail_msg
   fi
