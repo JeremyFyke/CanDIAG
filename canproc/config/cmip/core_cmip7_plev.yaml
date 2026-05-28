@@ -45,9 +45,11 @@ setup:
 
   cmor_filename:
     Amon: "{variable}_Amon.nc"
+    Emon: "{variable}_Emon.nc"
 #    AERmonZ: "{variable}_AERmonZ.nc"
     AERday: "{variable}_AERday.nc"
     CFday: "{variable}_CFday.nc"
+    day: "{variable}_day.nc"
     Eday: "{variable}_Eday.nc"
     EdayZ: "{variable}_EdayZ.nc"
     6hrPlevPt: "{variable}_6hrPlevPt.nc"
@@ -61,9 +63,11 @@ pipelines:
   - cmip7/plev/6hrPlevPt.yaml
   - cmip7/plev/6hrPlev.yaml
   - cmip7/plev/daily_init.yaml
+  - cmip7/plev/day.yaml
   - cmip7/plev/Eday.yaml
   - cmip7/plev/AERday.yaml
   - cmip7/plev/CFday.yaml
 #  - cmip7/plev/EdayZ.yaml
   - cmip7/plev/Amon.yaml
+  - cmip7/plev/Emon.yaml
 #  - cmip7/plev/AERmonZ.yaml

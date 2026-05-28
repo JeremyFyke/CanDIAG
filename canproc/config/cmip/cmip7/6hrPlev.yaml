@@ -35,3 +35,10 @@ hourly:
         long_name: "Near-Surface Relative Humidity"
         units: "%"
         cell_methods: "time: mean"
+
+  - 3H22:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
