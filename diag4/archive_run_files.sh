@@ -34,43 +34,37 @@ if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
     if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
-        is_defined $job_restart_year                || { >&2 echo "job_restart_year must be defined!"; exit 1; }
-        is_defined $job_restart_month               || { >&2 echo "job_restart_month must be defined!"; exit 1; }
+        files2archive=""
         #--------------------------
         # archive initial restarts 
         #--------------------------
 
         # We need to check for existence of lists and concat if necessary
-        if is_defined $canesm_dump_histRS0_suffix_list; then 
+        if is_defined $canesm_dump_histRS0_suffix_list; then
             :
         elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean || is_defined $canesm_dump_histRS0_suffix_list_cpl; then
             #concatenate lists from agcm, common, and ocean
-            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list_common} ${canesm_dump_histRS0_suffix_list_agcm} ${canesm_dump_histRS0_suffix_list_ocean} ${canesm_dump_histRS0_suffix_list_cpl} "
+           if is_defined $canesm_dump_histRS0_suffix_list_agcm ; then
+              for suffix_item in $canesm_dump_histRS0_suffix_list_agcm ; do
+                  rs_suffix=$(echo "${suffix_item%+*}")
+                  files2archive="$files2archive ${model_rs_atm}${rs_suffix}"
+              done
+           fi
+           if is_defined $canesm_dump_histRS0_suffix_list_ocean ; then
+              for suffix_item in $canesm_dump_histRS0_suffix_list_ocean ; do
+                  rs_suffix=$(echo "${suffix_item%+*}")
+                  files2archive="$files2archive ${model_rs_ocn}${rs_suffix}"
+              done
+           fi
+           if is_defined $canesm_dump_histRS0_suffix_list_cpl; then
+              for suffix_item in $canesm_dump_histRS0_suffix_list_cpl ; do
+                  rs_suffix=$(echo "${suffix_item%+*}")
+                  files2archive="$files2archive ${model_rs_cpl}${rs_suffix}"
+              done
+           fi
         else
             bail "canesm_dump_histRS0_suffix_list or model specific lists (common, agcm, ocean) not defined!"
         fi 
-
-        #bandaid for histRS0 in Maestro case
-        if is_defined $months_rs; then
-            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list//months_rs/${months_rs}}"
-        fi
-        if is_defined $months_ab; then
-            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list//months_ab/${months_ab}}"
-        fi
-
-        # produce list of files
-        #   - first run legacy scrip make_file_name_list to produce key/value pair file 
-        #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
-        export suffix_list=$canesm_dump_histRS0_suffix_list
-        export prefix_list=${uxxx}
-        export runid
-        start_arg=$(printf "%04d:%02d" $job_restart_year $job_restart_month)
-        stop_arg=$(printf "%04d:%02d" $job_restart_year $job_restart_month)
-        filelist_name=tmp_arch_rs0_filelist
-        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
-
-        #   - now extract file entries into shellvar
-        files2archive=$(get_file_entries $filelist_name)
 
         # archive
         date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
@@ -86,35 +80,32 @@ if (( with_dump_rs == 1 )); then
     #------------------------------------------------------------------------
 
     # We need to check for existence of lists and concat if necessary
-    if is_defined $canesm_dump_histRS_suffix_list; then 
+    files2archive=""
+    if is_defined $canesm_dump_histRS_suffix_list; then
         :
     elif is_defined $canesm_dump_histRS_suffix_list_common || is_defined $canesm_dump_histRS_suffix_list_agcm || is_defined $canesm_dump_histRS_suffix_list_ocean || is_defined $canesm_dump_histRS_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list_common} ${canesm_dump_histRS_suffix_list_agcm} ${canesm_dump_histRS_suffix_list_ocean} ${canesm_dump_histRS_suffix_list_cpl}"
+        if is_defined $canesm_dump_histRS_suffix_list_agcm ; then
+           for suffix_item in $canesm_dump_histRS_suffix_list_agcm ; do
+               rs_suffix=$(echo "${suffix_item%+*}")
+               files2archive="$files2archive ${model_rs_atm}${rs_suffix}"
+           done
+        fi
+        if is_defined $canesm_dump_histRS_suffix_list_ocean ; then
+           for suffix_item in $canesm_dump_histRS_suffix_list_ocean ; do
+               rs_suffix=$(echo "${suffix_item%+*}")
+               files2archive="$files2archive ${model_rs_ocn}${rs_suffix}"
+           done
+        fi
+        if is_defined $canesm_dump_histRS_suffix_list_cpl; then
+           for suffix_item in $canesm_dump_histRS_suffix_list_cpl ; do
+               rs_suffix=$(echo "${suffix_item%+*}")
+               files2archive="$files2archive ${model_rs_cpl}${rs_suffix}"
+           done
+        fi
     else
         bail "canesm_dump_histRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
     fi 
-
-    #bandaid for histRS in Maestro case
-    if is_defined $months_rs; then
-        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list//months_rs/${months_rs}}"
-    fi
-    if is_defined $months_ab; then
-        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list//months_ab/${months_ab}}"
-    fi
-
-    # produce list of files
-    #   - first run legacy scrip make_file_name_list to produce key/value pair file 
-    export suffix_list=$canesm_dump_histRS_suffix_list
-    export prefix_list=${uxxx}
-    export runid
-    filelist_name=tmp_arch_rs_filelist
-    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
-    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
-    make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
-
-    #   - now extract file entries into shellvar
-    files2archive=$(get_file_entries $filelist_name)
 
     # archive
     date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
@@ -136,72 +127,35 @@ if (( with_dump_hist == 1 )); then
         :
     elif is_defined $canesm_dump_hist_suffix_list_common || is_defined $canesm_dump_hist_suffix_list_agcm || is_defined $canesm_dump_hist_suffix_list_ocean || is_defined $canesm_dump_hist_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
-        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list_common} ${canesm_dump_hist_suffix_list_agcm} ${canesm_dump_hist_suffix_list_ocean} ${canesm_dump_hist_suffix_list_cpl}"
+        if is_defined $canesm_dump_hist_suffix_list_agcm ; then
+           for suffix_item in $canesm_dump_hist_suffix_list_agcm ; do
+               rs_suffix=$(echo "${suffix_item%+*}")
+               files2archive="$files2archive ${model}${rs_suffix}"
+           done
+        fi
+        if is_defined $canesm_dump_hist_suffix_list_ocean ; then
+           for suffix_item in $canesm_dump_histRS_suffix_list_ocean ; do
+               rs_suffix=$(echo "${suffix_item%+*}")
+               files2archive="$files2archive ${model}${rs_suffix}"
+           done
+        fi
+        if is_defined $canesm_dump_hist_suffix_list_cpl; then
+           for suffix_item in $canesm_dump_hist_suffix_list_cpl ; do
+               rs_suffix=$(echo "${suffix_item%+*}")
+               files2archive="$files2archive ${model}${rs_suffix}"
+           done
+        fi
     else
         bail "canesm_dump_hist_suffix_list or model specific lists are not defined!"
     fi 
 
-    #bandaid for hist in Maestro case
-    if is_defined $months_gs; then 
-        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list//months_gs/${months_gs}}"
-    fi
-
-    # set constant input variables
-    export suffix_list=$canesm_dump_hist_suffix_list
-    export prefix_list=${canesm_dump_hist_prefix}
-    export runid
     archive_project=$canesm_dump_hist_project
 
-    # interate through all the months
-    tmp_year=$job_start_year
-    tmp_month=$job_start_month
-    while true ; do
-        # check if we should run this iteration
-        if (( tmp_year > job_stop_year )) || (( tmp_year == job_stop_year && tmp_month > job_stop_month )); then
-            break
-        fi
-
-        # produce filelist
-        #   - first run legacy scrip make_file_name_list to produce key/value pair file 
-        #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
-        filelist_name=tmp_arch_hist_${tmp_year}_${tmp_month}
-        start_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
-        stop_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
-        make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || make_file_name_list_status="failed"
-        if [[ "$make_file_name_list_status" == "failed" ]] && is_file $filelist_name ; then
-            # make_file_name_list failed for an unknown reason, bail
-            bail "Unexpected error from make_file_name_list!"
-        fi
-
-        # archive files if any were found
-        if is_file $filelist_name; then
-            # extract file entries into a shell var
-            files2archive=$(get_file_entries $filelist_name)
-
-            # archive
-            date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
-            time_stamp=$(date -u +%Y%j%H%M)
-            archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
-            archive-files -c -a $archive_name -p $archive_project $files2archive  &
-            pids+=($!) # collect the job id of the background process
-        fi
-
-        # break if config =='OMIP' because only annual historical files are produce then
-        [[ $config == "OMIP" ]] && break
-
-        # increment month
-        if (( tmp_month == 12 )); then
-            tmp_month=1
-            tmp_year=$((tmp_year+1))
-        else
-            tmp_month=$((tmp_month+1))
-        fi
-    done
-    
-    # loop over the pids, wait for each to verify their success
-    for pid in "${pids[@]}"; do 
-        wait "$pid" || bail "Error in the history files archive"
-    done
+    # archive
+    date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
+    time_stamp=$(date -u +%Y%j%H%M)
+    archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
+    archive-files -c -a $archive_name -p $archive_project $files2archive
 
 fi
 

@@ -25,37 +25,38 @@ is_defined $with_del_nc             || { >&2 echo "with_del_nc must be defined!"
 #~~~~~~~~~~~~~~~
 if (( with_delhistFE == 1 )); then
     # We need to check for existence of lists and concat if necessary
+    files2delete=""
     if is_defined $mdeleteHIST_suffix_list; then 
         :
     elif is_defined $mdeleteHIST_suffix_list_common || is_defined $mdeleteHIST_suffix_list_agcm || is_defined $mdeleteHIST_suffix_list_ocean || is_defined $mdeleteHIST_suffix_list_cpl; then
         #concatenate lists from agcm, common, and ocean
         export mdeleteHIST_suffix_list="${mdeleteHIST_suffix_list_common} ${mdeleteHIST_suffix_list_agcm} ${mdeleteHIST_suffix_list_ocean} ${mdeleteHIST_suffix_list_cpl}"
+
+        # build list of files to delete
+        for suffix_item in $mdeleteHIST_suffix_list ; do
+            if [ "${suffix_item}" == "gs" ] || [ "${suffix_item}" == "nc" ] ; then continue ; fi # These are monthly (post-processed) cccma history files
+            hist_delete_item=${model}${suffix_item}
+            files2delete="$files2delete ${hist_delete_item}"
+        done
+
+        if is_defined $mdeleteHIST_suffix_list_agcm ; then
+           # Special handling for regridded "gs" and "nc" history files
+           for suffix_item in $mdeleteHIST_suffix_list_agcm ; do
+               if [ "${suffix_item}" == "gs" ] || [ "${suffix_item}" == "nc" ] ; then
+                  for mm in $(seq ${job_start_month} ${job_stop_month}); do
+                      mo=$(printf "%02d" ${mm})
+                      gsdir=${uxxx}_${runid}_${job_start_YYYY}_m${mo}_gs
+                      files2delete="$files2delete ${gsdir}"
+                  done
+               fi
+           done
+        fi
     else
         bail "mdeleteHIST_suffix_list or model specific lists (common, agcm, ocean, cpl) not defined!"
     fi 
 
-    # build list of files to delete
-
-    # -- determine inputs to make_file_name_list
-    export suffix_list=${mdeleteHIST_suffix_list}
-    export prefix_list=${uxxx}
-    export runid
-    make_file_list_args="--nomulti_list"
-    if [[ $mdeleteHIST_leave_last_mon == "on" ]]; then
-        # add a month offset so the last files are left
-        make_file_list_args="${make_file_list_args} --mon_offset=-1"
-    fi
-    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
-    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
-    tmp_file_list=tmp_hist_file_list
-
-    # -- create list and add filenames to a variable
-    make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
-            bail "Failed to make $tmp_file_list!"
-    filelist=$(get_file_entries $tmp_file_list)
-
     # delete files
-    delete_database_files $filelist
+    delete_database_files $files2delete
 fi
 
 #~~~~~~~~~~~~~~~
@@ -63,35 +64,34 @@ fi
 #~~~~~~~~~~~~~~~
 if (( with_delrsFE == 1 )); then
     # We need to check for existence of lists and concat if necessary
+    files2delete=""
     if is_defined $mdeleteRS_suffix_list; then 
         :
     elif is_defined $mdeleteRS_suffix_list_common || is_defined $mdeleteRS_suffix_list_agcm || is_defined $mdeleteRS_suffix_list_ocean || is_defined $mdeleteRS_suffix_list_cpl; then
-        #concatenate lists from agcm, common, and ocean
+        #concatenate lists from agcm, common, and ocean, and build list of files to delete
         export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean} ${mdeleteRS_suffix_list_cpl}"
+        if is_defined $mdeleteRS_suffix_list_agcm ; then
+           for suffix_item in $mdeleteRS_suffix_list_agcm ; do
+               files2delete="$files2delete ${model_rs_atm}${suffix_item}"
+           done
+        fi
+        if is_defined $mdeleteRS_suffix_list_ocean ; then
+           for suffix_item in $mdeleteRS_suffix_list_ocean ; do
+               files2delete="$files2delete ${model_rs_ocn}${suffix_item}"
+           done
+        fi
+        if is_defined $mdeleteRS_suffix_list_cpl; then
+           for suffix_item in $mdeleteRS_suffix_list_cpl ; do
+               files2delete="$files2delete ${model_rs_cpl}${suffix_item}"
+           done
+        fi
     else
         bail "mdeleteRS_suffix_list or model specific lists (common, agcm, ocean, cpl) not defined!"
     fi 
 
-    # build list of files to delete
-    export suffix_list=${mdeleteRS_suffix_list}
-    export prefix_list=${uxxx}
-    export runid
-    make_file_list_args="--nomulti_list"
-    if [[ $mdeleteRS_leave_last_mon == "on" ]]; then
-        # add a month offset so the last files are left
-        make_file_list_args="${make_file_list_args} --mon_offset=-1"
-    fi
-    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
-    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
-    tmp_file_list=tmp_rs_file_list
-
-    # -- create list and add filenames to a variable
-    make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
-            bail "Failed to make $tmp_file_list!"
-    filelist=$(get_file_entries $tmp_file_list)
 
     # delete files
-    delete_database_files $filelist
+    delete_database_files $files2delete
 fi
 
 #~~~~~~~~~~~~~~~~~~
