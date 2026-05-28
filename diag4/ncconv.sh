@@ -282,7 +282,7 @@
   pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
 
   # final check using array 'before' to make sure every netcdf file was generated 
-if [[ -z "$first" && "$ncconv_error_handling" == "True" ]]; then
+if [[ -z "$first" && "$enable_ncconv_error_handling" == "True" ]]; then
     for ctabdir in $ctabdirlist; do
       # ctab=$(basename "$ctabdir")
       ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
