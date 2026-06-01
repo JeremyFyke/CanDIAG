@@ -1,0 +1,36 @@
+setup:
+  stages:
+   - daily
+   - monthly
+   - fare
+
+daily:
+  variables:
+    - SICN:
+        destination: null
+    - siconca:
+        compute: 100*tland_frac*SICN
+        metadata:
+          long_name: "Sea-Ice Area Percentage (Atmospheric Grid)"
+          units: "%"
+          cell_methods: "time: mean"   
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.SIday}
+
+monthly:
+  reuse: [daily]
+  variables:
+    - SICN:
+        destination: null
+    - siconca:
+        compute: 100*tland_frac*SICN
+        metadata:
+          long_name: "Sea-Ice Area Percentage (Atmospheric Grid)"
+          units: "%"
+          cell_methods: "time: mean"
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.SImon}

@@ -3,6 +3,7 @@ setup:
   - hourly
 
 hourly:
+  resample: 6h
   writer:
     function: to_netcdf
     kwargs:
@@ -27,30 +28,10 @@ hourly:
         units: "K"
         cell_methods: "time: mean"
 
-  - SU:
-      rename: uas
-      metadata:
-        long_name: "Eastward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - SV:
-      rename: vas
-      metadata:
-        long_name: "Northward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-
-  - SRH:
+  - SRHI:
       rename: hurs
       scale: 100.0
       metadata:
         long_name: "Near-Surface Relative Humidity"
         units: "%"
-        cell_methods: "time: mean"
-
-  - PCP:
-      rename: pr
-      metadata:
-        long_name: "Precipitation"
-        units: "kg m-2 s-1"
         cell_methods: "time: mean"

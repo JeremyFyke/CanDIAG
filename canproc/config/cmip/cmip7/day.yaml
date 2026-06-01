@@ -1,6 +1,7 @@
 setup:
   stages:
   - daily
+  - fare
 
 daily:
   writer:
@@ -54,12 +55,11 @@ daily:
         long_name: "Daily Minimum Near-Surface Relative Humidity"
         units: "%"
         cell_methods: "time: minimum"
-  #- ??:
-  #    rename: snc
-  #    metadata:
-  #      long_name: "Snow Area Percentage"
-  #      units: "%"
-  #      cell_methods: "time: mean"
+  - FNLA:
+      rename: snc
+      scale: 100
+      metadata: {long_name: Snow Area Percentage, units: '%', cell_methods: 'area:
+          time: mean'}
   - PSLL:
       rename: psl
       metadata:
@@ -169,7 +169,19 @@ daily:
         units: "K"
         cell_methods: "time: mean"
   - GTT:
-      rename: tslsi
+      destination: null
+  - GTT_land:
+      branch: GTT
+      isel:
+        level: 0
+      destination: null
+  - GTT_seaice:
+      branch: GTT
+      isel:
+        level: 5
+      destination: null
+  - tslsi:
+      compute: (GTT_land*dland_frac + GTT_seaice*sice_frac)/(dland_frac+sice_frac)
       metadata:
         long_name: "Surface Temperature Where Land or Sea Ice"
         units: "K"

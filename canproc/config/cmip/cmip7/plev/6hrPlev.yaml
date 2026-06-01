@@ -14,7 +14,7 @@ hourly:
             function: xr.self.sel
             args: [GZ]
             kwargs:
-              level: ${plev.p1000}
+              plev: ${plevs.p1000}
           - function: rename
             args: [zg_sel1000]
             kwargs: {name: zg1000}

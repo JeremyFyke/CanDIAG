@@ -19,7 +19,7 @@ monthly_max:
         rename: stmnmin_g_mon
         area_mean: True
         resample:
-          resolution: YS
+          resolution: MS
           method: min
         metadata:
           long_name: "Monthly min of minimum screen temperature over globe"

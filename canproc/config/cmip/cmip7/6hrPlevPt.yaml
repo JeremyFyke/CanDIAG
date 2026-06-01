@@ -3,6 +3,7 @@ setup:
   - hourly
 
 hourly:
+  resample: 6h
   writer:
     function: to_netcdf
     kwargs:
@@ -19,14 +20,6 @@ hourly:
       metadata:
         long_name: "Northward Near-Surface Wind"
         units: "m s-1"
-        cell_methods: "time: point"
-
-  - SRHI:
-      rename: hurs
-      scale: 100.0
-      metadata:
-        long_name: "Near-Surface Relative Humidity"
-        units: "%"
         cell_methods: "time: point"
 
   - PCPI:

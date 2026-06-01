@@ -366,6 +366,10 @@
    access TTPL ${flabel}_gpttpl
    access TTSC ${flabel}_gpttsc
    access TTLC ${flabel}_gpttlc
+    #   prognostic methane diagnostic variables
+    gsvars="CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
     release npakgg
 
@@ -433,6 +437,7 @@ fi
       div  FSRC   FSO  LPAC
     fi
 
+
 #   Ground albedo. Limit fsrg to non-negative values to avoid problems
 #   with small numerical differences when fss is near zero.
     sub    FSS   FSG  fsrg
@@ -497,6 +502,10 @@ fi
             FSAM FLAM FSAN FLAN PWM FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
+
+    if [ -s CH4F ] ; then
+      statsav CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
+    fi
 
     if [ -s ELIT ] ; then
       statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX new_gp new_xp $stat2nd
