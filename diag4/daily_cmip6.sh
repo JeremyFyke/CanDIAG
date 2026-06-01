@@ -674,7 +674,7 @@ fi
 
 #------------------------------------- Single level variables
 
-        vars="1i01 1i02 1i03" # Samples instanteous fields
+        vars="1i01 1i02 1i03 1i04 1i05" # Samples instanteous fields
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`
