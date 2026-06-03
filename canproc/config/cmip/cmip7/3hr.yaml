@@ -2,6 +2,31 @@ setup:
   stages:
   - 3hr
 
+3hrPt:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.3hrPt}
+  variables:
+  - SUL:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - SVL:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - 3I01:
+      rename: bldep
+      metadata:
+        long_name: "Boundary layer Depth"
+        units: "m"
+        cell_methods: "time: point"
+
 3hr:
   writer:
     function: to_netcdf
@@ -30,6 +55,12 @@ setup:
       rename: mrro
       metadata:
         long_name: "Total Runoff"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - 3H37:
+      rename: mrros
+      metadata:
+        long_name: "Surface Runoff"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - 3H05:
@@ -98,18 +129,6 @@ setup:
       metadata:
         long_name: "Near-Surface Air Temperature"
         units: "K"
-        cell_methods: "time: mean"
-  - 3H22:
-      rename: uas
-      metadata:
-        long_name: "Eastward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - 3H23:
-      rename: vas
-      metadata:
-        long_name: "Northward Near-Surface Wind"
-        units: "m s-1"
         cell_methods: "time: mean"
   #- ??:
   #    rename: tos

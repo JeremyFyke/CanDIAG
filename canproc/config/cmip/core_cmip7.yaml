@@ -37,6 +37,7 @@ setup:
 
   cmor_filename:
     3hr: "{variable}_3hr.nc"
+    3hrPt: "{variable}_3hrPt.nc"
     E3hr: "{variable}_E3hr.nc"
     CF3hr: "{variable}_CF3hr.nc"
     6hrLev: "{variable}_6hrLev.nc"
