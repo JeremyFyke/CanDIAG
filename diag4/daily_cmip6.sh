@@ -864,7 +864,6 @@ fi
 # Access and select the variables.
 
     for v in $vars ; do
-      if [ -s $v ] ; then
         if [ "$v" = "gst" ] ; then
           V="TEMP"
         elif [ "$v" = "gsq" ] ; then
