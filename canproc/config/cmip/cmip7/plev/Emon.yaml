@@ -1,0 +1,22 @@
+setup:
+  stages:
+  - daily
+  - monthly
+
+monthly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Emon}
+  reuse: daily
+  variables:
+  - utendogw:  #plev19
+      metadata:
+        long_name: "Eastward Acceleration Due to Orographic Gravity Wave Drag"
+        units: "m s-2"
+        cell_methods: "time: mean"
+  - vtendogw:
+      metadata:
+        long_name: "Northward Acceleration Due to Orographic Gravity Wave Drag"
+        units: "m s-2"
+        cell_methods: "time: mean"

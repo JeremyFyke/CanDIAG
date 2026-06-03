@@ -42,12 +42,12 @@ setup:
         long_name: "Precipitation"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - 3H08:
-      rename: prc
-      metadata:
-        long_name: "Convective Precipitation"
-        units: "kg m-2 s-1"
-        cell_methods: "time: mean"
+#  - 3H08:
+#      rename: prc
+#      metadata:
+#        long_name: "Convective Precipitation"
+#        units: "kg m-2 s-1"
+#        cell_methods: "time: mean"
   - 3H11:
       rename: prsn
       metadata:
@@ -60,12 +60,12 @@ setup:
         long_name: "Surface Downwelling Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - 3H13:
-      rename: rldscs
-      metadata:
-        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
-        units: "W m-2"
-        cell_methods: "time: mean"
+#  - 3H13:
+#      rename: rldscs
+#      metadata:
+#        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
+#        units: "W m-2"
+#        cell_methods: "time: mean"
   - 3H14:
       destination: null
   - 3H15:
@@ -75,11 +75,12 @@ setup:
         units: "W m-2"
         cell_methods: "time: mean"
   - 3H16:
-      rename: rsdscs
-      metadata:
-        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
-        units: "W m-2"
-        cell_methods: "time: mean"
+#      rename: rsdscs
+#      metadata:
+#        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
+#        units: "W m-2"
+#        cell_methods: "time: mean"
+      destination: null
   - 3H17:
       destination: null
   - 3H18:

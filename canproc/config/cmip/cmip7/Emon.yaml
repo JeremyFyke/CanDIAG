@@ -208,18 +208,6 @@ monthly:
   #      long_name: "Surface Air Pressure"
   #      units: "Pa"
   #      cell_methods: "time: mean"
-  #- ??:
-  #    rename: utendogw
-  #    metadata:
-  #      long_name: "Eastward Acceleration Due to Orographic Gravity Wave Drag"
-  #      units: "m s-2"
-  #      cell_methods: "time: mean"
-  #- ??:
-  #    rename: vtendogw
-  #    metadata:
-  #      long_name: "Northward Acceleration Due to Orographic Gravity Wave Drag"
-  #      units: "m s-2"
-  #      cell_methods: "time: mean"
   - fDeforestToProduct:
       compute: (CFLD*CFLH)*12.011E-9
       metadata:
