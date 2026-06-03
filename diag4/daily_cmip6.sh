@@ -328,7 +328,7 @@
 
 # ------------------------------------ 3D pressure level daily
 
-        vars="gpt gpq gpu gpv gpw gpz"
+        vars="gpt gpq gpu gpv gpw gpz gprh"
         echo -e "SELLEV       19 1000  925  850  700  600  500  400  300  250  200  150  100   70\n             50   30   20   10 -500 -100" > ic.sellev
 #       access all variables
         for v in $vars ; do
@@ -523,7 +523,7 @@ fi
   #                                      create upper case of v        
             #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
   #                                      relabel time step
-            tstep $v $.t.6h input=ic.tstep_accmodel_6h
+            tstep $v $v.t.6h input=ic.tstep_accmodel_6h
   #                                      accumulate xsave input card
             echo "C*XSAVE       ${v}
                 " >> ic.xsave.6h
@@ -744,16 +744,18 @@ fi
 #                                      access
           release $v
           access  $v ${flabel}_$v
-#                                      bin daily
-          binsml $v $v.d input=ic.binsml.isgg
-#                                      regular zonal mean
-          zonavg $v.d $v.dz
-#                                      relabel time step
-          tstep $v.dz $v.t input=ic.tstep_model
-#                                      accumulate xsave input card
-          echo "C*XSAVE       $V
-               " >> ic.xsave
-          vars_all="$vars_all $v.t"
+          if [ -s $v ] ; then
+  #                                      bin daily
+            binsml $v $v.d input=ic.binsml.isgg
+  #                                      regular zonal mean
+            zonavg $v.d $v.dz
+  #                                      relabel time step
+            tstep $v.dz $v.t input=ic.tstep_model
+  #                                      accumulate xsave input card
+            echo "C*XSAVE       $V
+                " >> ic.xsave
+            vars_all="$vars_all $v.t"
+          fi
         done
 
 # handle heating rate differently since it was already averaged to daily
@@ -765,14 +767,16 @@ fi
 #                                      access
           release $v
           access  $v ${flabel}_$v
-#                                      regular zonal mean
-          zonavg $v $v.dz
-#                                      relabel time step
-          tstep $v.dz $v.t input=ic.tstep_accmodel
-#                                      accumulate xsave input card
-          echo "C*XSAVE       $V
-               " >> ic.xsave
-          vars_all="$vars_all $v.t"
+          if [ -s $v ] ; then
+  #                                      regular zonal mean
+            zonavg $v $v.dz
+  #                                      relabel time step
+            tstep $v.dz $v.t input=ic.tstep_accmodel
+  #                                      accumulate xsave input card
+            echo "C*XSAVE       $V
+                " >> ic.xsave
+            vars_all="$vars_all $v.t"
+          fi
         done
 # ------------------------------------ xsave
 
@@ -860,36 +864,40 @@ fi
 # Access and select the variables.
 
     for v in $vars ; do
-      if [ "$v" = "gst" ] ; then
-        V="TEMP"
-      elif [ "$v" = "gsq" ] ; then
-        V="SHUM"
-      elif [ "$v" = "gsu" ] ; then
-        V="U"
-      elif [ "$v" = "gsv" ] ; then
-        V="V"
-      elif [ "$v" = "gsw" ] ; then
-        V="OMET"
-      elif [ "$v" = "gsz" ] ; then
-        V="PHI"
-      elif [ "$v" = "ps" -o "$v" = "gsps" ] ; then
-        V="PS"
-      else
-        V=`echo "$v" | sed -e's/^gs//' | tr 'a-z' 'A-Z'`
-      fi
+      if [ -s $v ] ; then
+        if [ "$v" = "gst" ] ; then
+          V="TEMP"
+        elif [ "$v" = "gsq" ] ; then
+          V="SHUM"
+        elif [ "$v" = "gsu" ] ; then
+          V="U"
+        elif [ "$v" = "gsv" ] ; then
+          V="V"
+        elif [ "$v" = "gsw" ] ; then
+          V="OMET"
+        elif [ "$v" = "gsz" ] ; then
+          V="PHI"
+        elif [ "$v" = "ps" -o "$v" = "gsps" ] ; then
+          V="PS"
+        else
+          V=`echo "$v" | sed -e's/^gs//' | tr 'a-z' 'A-Z'`
+        fi
 
-      release $v
-      access  $v ${flabel}_$v
+        release $v
+        access  $v ${flabel}_$v
 
-# Bin the data into daily means
-      binsml $v $v.d input=ic.binsml.isgg
+  # Only process the data if the variable/file is accessible
+        if [ -s $v ] ; then
+  # Bin the data into daily means
+          binsml $v $v.d input=ic.binsml.isgg
 
-# Relabel the timestep and accumulate list of variables that are found into vars_all and cards needed for xsave
-      tstep $v.d $v.t input=ic.tstep_model
+  # Relabel the timestep and accumulate list of variables that are found into vars_all and cards needed for xsave
+          tstep $v.d $v.t input=ic.tstep_model
 
-      echo "C*XSAVE       $V
-           " >> ic.xsave
-      vars_all="$vars_all $v.t"
+          echo "C*XSAVE       $V
+              " >> ic.xsave
+          vars_all="$vars_all $v.t"
+       fi
     done
 
 # List of variables we want related to the CFMIP data request.

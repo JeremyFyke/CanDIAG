@@ -311,7 +311,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (may not exist in older runs)
-    gsvars="TBND RKM RKH RKQ"
+    gsvars="TBND TAUB RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -496,13 +496,19 @@ fi
             FSO  FSA  FLA  FSS  FSG  FLG  FDL  FSV  FSD  HFS  HFL \
             BALT BALG BEG  \
             ST   STMX STMN FSR  FSRC OLR  OLRC FSAC FLAC \
-            TLPS TLPL TLSC TLLC TTPS TTPL TTSC TTLC \
             FSTC FSGC FLTC FLGC FDLC CFST CFSB CFLT CFLB CFT  CFB \
             SRH  SRHN SRHX SWA  SWX  SWXU SWXV FSSC CLDO FSLO \
             FSAM FLAM FSAN FLAN PWM FSDC \
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
+    if [ -s TLPS ] ; then
+      statsav TLPS TLPL TLSC TLLC new_gp new_xp $stat2nd
+    fi
+
+    if [ -s TTPS TTPL TTSC TTLC ] ; then
+      statsav TTPS TTPL TTSC TTLC new_gp new_xp $stat2nd
+    fi
     if [ -s CH4F ] ; then
       statsav CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
     fi
