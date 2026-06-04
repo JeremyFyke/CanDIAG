@@ -43,10 +43,10 @@ monthly:
         long_name: "Eddy Viscosity Coefficient for Momentum"
         units: "m2 s-1"
         cell_methods: "time: mean"
-  #- ??:
-  #    rename: ps
-  #    scale: 100
-  #    metadata:
-  #      long_name: "Surface Air Pressure"
-  #      units: "Pa"
-  #      cell_methods: "time: mean"
+  - ps:
+      branch: P0  # branch from Amon
+      scale: 100
+      metadata:
+        long_name: "Surface Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"

@@ -1,7 +1,8 @@
 import argparse
 from canproc import register_module
 from canproc.pipelines import Pipeline
-from canproc.runners import DaskRunner, DaskDistributedRunner
+#from canproc.runners import DaskRunner, DaskDistributedRunner
+from canproc.runners.ray import RayRunner
 import diagnostics
 import os
 
@@ -17,10 +18,14 @@ def run_pipeline(config: str, input: str, output: str, scheduler: str, workers: 
     for directory in pipeline.directories.values():
         os.makedirs(directory, exist_ok=True)
 
-    if scheduler == "distributed":
-        runner = DaskDistributedRunner(workers=workers, threads_per_worker=threads_per_worker)
-    else:
-        runner = DaskRunner(scheduler=scheduler)
+    #if scheduler == "distributed":
+    #    runner = DaskDistributedRunner(workers=workers, threads_per_worker=threads_per_worker)
+    #else:
+    #    runner = DaskRunner(scheduler=scheduler)
+    runner = RayRunner(
+        num_cpus=workers,
+        runtime_env={"py_modules": [diagnostics]},
+    )
 
     runner.run(dag)
 
