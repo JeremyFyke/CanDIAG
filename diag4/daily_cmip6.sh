@@ -537,20 +537,35 @@ fi
 
 #------------------------------------- Single/multi level variables
 
-        vars="6i01 6i02 6i03 6i04 6i05 6i06 6i07 6i08" # Samples instanteous fields
+        # First select 6-hourly data from available 3-hourly output
+        step3h=$((3*3600/delt))
+        step6h=$(echo $step3h | awk '{printf "%4d",$1*2}') # steps in 6 hours
+        vars1="GTL SUL SVL PWTI PCPI"
+        for var in $vars1 ; do
+          VAR3H=$(fmtselname $var)
+          echo "C*SELECT   STEP         0 999999999 $step6h     -900199999 NAME$VAR3H" | ccc select npakgg/$var $var.l || true
+        done
 
-        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
-        VARS=`fmtselname ${vars}`
+        vars2="6I07 6I08" # Samples 6hr instantaneous fields
+        for var in $vars2 ; do
+          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var.l || true
+        done
 
-        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+        vars_u="${vars1} ${vars2}"
+#        vars="6i01 6i02 6i03 6i04 6i05 6i06 6i07 6i08" # Samples instanteous fields
+
+#        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+#        VARS=`fmtselname ${vars}`
+
+#        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u; do
 
-            if [ -s $v ] ; then
+            if [ -s $v.l ] ; then
       #                                      create upper case of v
                 #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
       #                                      relabel time step
-                tstep $v $v.t.6h input=ic.tstep_model_6h
+                tstep $v.l $v.t.6h input=ic.tstep_model_6h
       #                                      accumulate xsave input card
                 echo "C*XSAVE       ${v}
                     " >> ic.xsave.6h
@@ -585,17 +600,18 @@ fi
 # ------------------------------------ 3-h variables
      ### canam_gem now has all history files saved in the gs directory
      if [[ $splitfiles == off ]]; then
-        ### first variable in the array has index 0, will not be used in the loop
-        v3h=(V3H CLDT HFL HFS ROF WGL WGF PCP PCPC PCPL PCPS PCPN FDL FDLC FLG FSS FSSC FSD FSG FSGC SQ ST SU SV OLR FSR OLRC FSRC FSO PWAT CLWT CICT PMSL STDA SWA UPBL VPBL ROFO)
+        ### v3hs - List of labels in the spectral model output; and v3hg - list of labels in the GEM model output
+        v3hs=(CLDT  HFL  HFS  ROF  WGL  WGF  PCP PCPN  FDL  FLG  FSS FSSC  FSD  FSG FSGC  OLR  FSR OLRC FSRC PWAT CLWT CICT  SWA UPBL VPBL ROFO)
+        v3hg=(3H01 3H02 3H03 3H04 3H05 3H06 3H07 3H11 3H12 3H14 3H15 3H16 3H17 3H18 3H19 3H24 3H25 3H26 3H27 3H29 3H30 3H31 3H34 3H35 3H36 3H37)
         rm -f ic.xsave.3h
         vars_all=""
 
-        for n in {01..37}; do
-          var="3H$n"
+        for n in ${!v3hs[@]}; do
+          var=${v3hg[$n]}
           echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
           if [[ -s $var ]]; then
              ### rename variable
-             V=$(printf "%4s" ${v3h[$((10#$n))]})
+             V=$(printf "%4s" ${v3hs[$n]})
              echo "C*NEWNAM   $V" | ccc newnam $var $var.3t
 
              ### relabel time step
@@ -607,10 +623,10 @@ fi
           fi
         done
 
-        acculist="SWI SRHI PCPI PCNI PCCI QFSI QFNI QFVI UFII VFII HFLI"
-        acculist="$acculist HFSI FDLL FLGI FSSI FSIG FSCI FGCI FLCI FSOI FSRI OLRI"
-        acculist="$acculist OLCI FRCI PWTI CLTI CLWI CICI BLTI PSMI CDCI CSCI GTL"
-        acculist="$acculist TCDI BCDI STL STDL SUL SVL 3I01"
+        acculist="SRHI PCPI "
+        acculist="$acculist FDLL FSSI FSCI FLCI FSRI OLRI"
+        acculist="$acculist OLCI FRCI PWTI CLTI CLWI CICI"
+        acculist="$acculist ISQ GTL STL SUL SVL PBLI"
 
         for var in $acculist; do
           echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
@@ -651,8 +667,8 @@ fi
 
         rm -f ic.xsave.1h
         vars_all=""
-        vars="1h01 1h02 1h03 1h04 1h05 1h06 1h07 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
-        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16 1h17 1h18"
+        vars="pc1h ps1h 1h04 1h05 1h06 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
+        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16"
 
          VARS=`fmtselname $vars`
          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
@@ -674,7 +690,7 @@ fi
 
 #------------------------------------- Single level variables
 
-        vars="1i01 1i02 1i03 1i04 1i05" # Samples instanteous fields
+        vars="1i01 1i02 1i03 1i04 1i05 1i06" # Samples instanteous fields
 
         vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
         VARS=`fmtselname ${vars}`

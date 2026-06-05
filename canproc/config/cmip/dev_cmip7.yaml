@@ -2,7 +2,7 @@ setup:
   # define where the output files for each stage will be written too.
   # This is relative to the "output_directory" parameter
   output_directories:
-    hourly: "diags/hourly"
+    hourly: "diags/6hourly"
     daily: "diags/daily"
     monthly: "diags/monthly"
     monthly_sums: "diags/monthly"

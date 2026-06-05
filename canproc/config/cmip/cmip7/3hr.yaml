@@ -1,8 +1,8 @@
 setup:
   stages:
-  - 3hr
+  - 3hourly
 
-3hrPt:
+3hourly:
   writer:
     function: to_netcdf
     kwargs:
@@ -20,14 +20,14 @@ setup:
         long_name: "Northward Near-Surface Wind"
         units: "m s-1"
         cell_methods: "time: point"
-  - 3I01:
+  - PBLI:
       rename: bldep
       metadata:
         long_name: "Boundary layer Depth"
         units: "m"
         cell_methods: "time: point"
 
-3hr:
+3hourly:
   writer:
     function: to_netcdf
     kwargs:
@@ -118,18 +118,18 @@ setup:
       destination: null
   - 3H19:
       destination: null
-  - 3H20:
+  - ISQ:
       rename: huss
       metadata:
         long_name: "Near-Surface Specific Humidity"
         units: "1"
-        cell_methods: "time: mean"
-  - 3H21:
+        cell_methods: "time: point"
+  - STL:
       rename: tas
       metadata:
         long_name: "Near-Surface Air Temperature"
         units: "K"
-        cell_methods: "time: mean"
+        cell_methods: "time: point"
   #- ??:
   #    rename: tos
   #- ??:
@@ -165,4 +165,16 @@ setup:
       metadata:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
+        cell_methods: "time: mean"
+  - 3H35:
+      rename: ua100m
+      metadata:
+        long_name: "Eastward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - 3H36:
+      rename: va100m
+      metadata:
+        long_name: "Northward Wind at 100m"
+        units: "m s-1"
         cell_methods: "time: mean"

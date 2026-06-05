@@ -1,8 +1,8 @@
 setup:
   stages:
-  - hourly
+  - 6hourly
 
-hourly:
+6hourly:
   resample: 6h
   writer:
     function: to_netcdf
@@ -35,8 +35,9 @@ hourly:
         units: "kg m-2 s-1"
         cell_methods: "time: point"
 
-  - PSMI:
+  - PN:
       rename: psl
+      scale: 100.0
       metadata:
         long_name: "Sea Level Pressure"
         units: "Pa"

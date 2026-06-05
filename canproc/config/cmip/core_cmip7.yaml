@@ -2,8 +2,9 @@ setup:
   # define where the output files for each stage will be written too.
   # This is relative to the "output_directory" parameter
   output_directories:
-    hourly: "diags/hourly"
-    3hr: "diags/3hr"
+    6hourly: "diags/6hourly"
+    3hourly: "diags/3hourly"
+    custom_stage: "diags/custom_stage"
     daily: "diags/daily"
     monthly: "diags/monthly"
     monthly_sums: "diags/monthly"
@@ -36,6 +37,8 @@ setup:
       compat: override      # Pick the data from the first file and skip the checks
 
   cmor_filename:
+    E1hr: "{variable}_E1hr.nc"
+    AERhr: "{variable}_AERhr.nc"
     3hr: "{variable}_3hr.nc"
     3hrPt: "{variable}_3hrPt.nc"
     E3hr: "{variable}_E3hr.nc"
@@ -78,6 +81,8 @@ pipelines:
   - cmip7/E3hr.yaml
   - cmip7/CF3hr.yaml
   - cmip7/3hr.yaml
+  - cmip7/1hr.yaml
+  - cmip7/AERhr.yaml
   - cmip7/fx.yaml
   - cmip7/soil.yaml
   - cmip7/Lmon.yaml

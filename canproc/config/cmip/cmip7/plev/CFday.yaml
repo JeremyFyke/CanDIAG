@@ -7,7 +7,7 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.CFday}
-  reuse: hourly
+  reuse: 6hourly
   variables:
   - hur700:
       dag:

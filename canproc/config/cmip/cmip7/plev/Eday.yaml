@@ -7,7 +7,7 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.Eday}
-  reuse: hourly
+  reuse: 6hourly
   variables:
   - ta850:
       dag:

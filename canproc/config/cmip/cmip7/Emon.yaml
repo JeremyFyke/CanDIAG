@@ -504,4 +504,10 @@ monthly:
         long_name: "Biological Nitrogen Fixation"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"        
+  - depdust:
+      compute: DDD+WDLD+WDDD+WDSD
+      metadata:
+        long_name: "Total Deposition Rate of Dust"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
 

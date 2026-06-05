@@ -275,12 +275,6 @@ monthly:
         long_name: "Wet Deposition Rate of SO4"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - depdust:
-      compute: DDD+WDLD+WDDD+WDSD
-      metadata:
-        long_name: "Total Deposition Rate of Dust"
-        units: "kg m-2 s-1"
-        cell_methods: "time: mean"
   - mmrbc:
       compute: BCO+BCY
       metadata:
@@ -304,4 +298,16 @@ monthly:
       metadata:
         long_name: "Sea Salt Aerosol Mass Mixing Ratio"
         units: "kg kg-1"
+        cell_methods: "time: mean"
+  - TTTP:
+      rename: ptp
+      metadata:
+        long_name: "Tropopause Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
+  - TTTZ:
+      rename: ztp
+      metadata:
+        long_name: "Tropopause Altitude Above Geoid"
+        units: "m"
         cell_methods: "time: mean"
