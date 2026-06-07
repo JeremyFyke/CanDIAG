@@ -552,12 +552,6 @@ fi
         done
 
         vars_u="${vars1} ${vars2}"
-#        vars="6i01 6i02 6i03 6i04 6i05 6i06 6i07 6i08" # Samples instanteous fields
-
-#        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
-#        VARS=`fmtselname ${vars}`
-
-#        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
 
         for v in $vars_u; do
 
@@ -676,11 +670,11 @@ fi
          for v in $vars ; do
           if [ -s $v ] ; then
             V=`echo "$v" | tr 'a-z' 'A-Z'`
-            #tstep $v $v.t.1h input=ic.tstep_accmodel_1h
+            tstep $v $V.t.1h input=ic.tstep_accmodel_1h
   #                                      accumulate xsave input card
             echo "C*XSAVE       ${V}
                 " >> ic.xsave.1h
-            vars_all="$vars_all $v"
+            vars_all="$vars_all $V.t.1h"
           fi
         done # vars
 
@@ -700,14 +694,12 @@ fi
         for v in $vars_u; do
 
             if [ -s $v ] ; then
-      #                                      create upper case of v
-                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
       #                                      relabel time step
-                #tstep $v $v.t.1h input=ic.tstep_model_1h
+               tstep $v $v.t.1h input=ic.tstep_accmodel_1h
       #                                      accumulate xsave input card
-                echo "C*XSAVE       ${v}
+               echo "C*XSAVE       ${v}
                     " >> ic.xsave.1h
-                  vars_all="$vars_all $v"
+               vars_all="$vars_all $v.t.1h"
             fi
          done # vars
 # ------------------------------------ xsave
