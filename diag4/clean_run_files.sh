@@ -51,6 +51,13 @@ if (( with_delhistFE == 1 )); then
                fi
            done
         fi
+        if is_defined $mdeleteHIST_suffix_list_ocean ; then
+           # Special handling for ocean files
+           for suffix_item in $mdeleteHIST_suffix_list_ocean ; do
+               hist_delete_item=${model}${job_stop_YYYY}${job_stop_MM}${job_stop_DD}_${suffix_item}
+               files2delete="$files2delete ${hist_delete_item}"
+           done
+        fi
     else
         bail "mdeleteHIST_suffix_list or model specific lists (common, agcm, ocean, cpl) not defined!"
     fi 
@@ -72,23 +79,22 @@ if (( with_delrsFE == 1 )); then
         export mdeleteRS_suffix_list="${mdeleteRS_suffix_list_common} ${mdeleteRS_suffix_list_agcm} ${mdeleteRS_suffix_list_ocean} ${mdeleteRS_suffix_list_cpl}"
         if is_defined $mdeleteRS_suffix_list_agcm ; then
            for suffix_item in $mdeleteRS_suffix_list_agcm ; do
-               files2delete="$files2delete ${model_rs_atm}${suffix_item}"
+               files2delete="$files2delete ${prefix}_${grid_label_atm,,}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${suffix_item}"
            done
         fi
         if is_defined $mdeleteRS_suffix_list_ocean ; then
            for suffix_item in $mdeleteRS_suffix_list_ocean ; do
-               files2delete="$files2delete ${model_rs_ocn}${suffix_item}"
+               files2delete="$files2delete ${prefix}_${grid_label_ocn,,}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${suffix_item}"
            done
         fi
         if is_defined $mdeleteRS_suffix_list_cpl; then
            for suffix_item in $mdeleteRS_suffix_list_cpl ; do
-               files2delete="$files2delete ${model_rs_cpl}${suffix_item}"
+               files2delete="$files2delete ${prefix}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${suffix_item}"
            done
         fi
     else
         bail "mdeleteRS_suffix_list or model specific lists (common, agcm, ocean, cpl) not defined!"
     fi 
-
 
     # delete files
     delete_database_files $files2delete

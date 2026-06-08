@@ -33,7 +33,7 @@ is_on_path data_file_lists                  || { >&2 echo "data_file_lists must 
 if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
-    if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
+    if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_prefix" ]] ; then
         files2archive=""
         #--------------------------
         # archive initial restarts 
@@ -47,13 +47,13 @@ if (( with_dump_rs == 1 )); then
            if is_defined $canesm_dump_histRS0_suffix_list_agcm ; then
               for suffix_item in $canesm_dump_histRS0_suffix_list_agcm ; do
                   rs_suffix=$(echo "${suffix_item%+*}")
-                  files2archive="$files2archive ${model_rs_atm}${rs_suffix}"
+                  files2archive="$files2archive ${prefix}_${grid_label_atm,,}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${rs_suffix}"
               done
            fi
            if is_defined $canesm_dump_histRS0_suffix_list_ocean ; then
               for suffix_item in $canesm_dump_histRS0_suffix_list_ocean ; do
                   rs_suffix=$(echo "${suffix_item%+*}")
-                  files2archive="$files2archive ${model_rs_ocn}${rs_suffix}"
+                  files2archive="$files2archive ${prefix}_${grid_label_ocn,,}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${rs_suffix}"
               done
            fi
            if is_defined $canesm_dump_histRS0_suffix_list_cpl; then
@@ -88,13 +88,13 @@ if (( with_dump_rs == 1 )); then
         if is_defined $canesm_dump_histRS_suffix_list_agcm ; then
            for suffix_item in $canesm_dump_histRS_suffix_list_agcm ; do
                rs_suffix=$(echo "${suffix_item%+*}")
-               files2archive="$files2archive ${model_rs_atm}${rs_suffix}"
+               files2archive="$files2archive ${prefix}_${grid_label_atm,,}_${job_stop_YYYY}${job_stop_MM}${job_stop_DD}_${rs_suffix}"
            done
         fi
         if is_defined $canesm_dump_histRS_suffix_list_ocean ; then
            for suffix_item in $canesm_dump_histRS_suffix_list_ocean ; do
                rs_suffix=$(echo "${suffix_item%+*}")
-               files2archive="$files2archive ${model_rs_ocn}${rs_suffix}"
+               files2archive="$files2archive ${prefix}_${grid_label_ocn,,}_${job_stop_YYYY}${job_stop_MM}${job_stop_DD}_${rs_suffix}"
            done
         fi
         if is_defined $canesm_dump_histRS_suffix_list_cpl; then
