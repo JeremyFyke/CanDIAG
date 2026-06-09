@@ -299,6 +299,20 @@ monthly:
         long_name: "Sea Salt Aerosol Mass Mixing Ratio"
         units: "kg kg-1"
         cell_methods: "time: mean"
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
   - TTTP:
       rename: ptp
       metadata:

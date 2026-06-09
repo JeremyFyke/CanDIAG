@@ -510,4 +510,10 @@ monthly:
         long_name: "Total Deposition Rate of Dust"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
+  - rss:
+      branch: FSG
+      metadata:
+        long_name: "Net Shortwave Surface Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
 

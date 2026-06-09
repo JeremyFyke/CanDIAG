@@ -164,8 +164,6 @@
 #    ZN : Snow depth
 #  RHON : Snow density
 #  SMLT : Snow melting rate
-#    MV : Instantaneous vegetation canopy mass
-#    TT : Growth index for trees
 #   SIC : Sea-ice mass
 #  SICN : Sea-ice concentration
 #  WTRN : Gains/losses to snow pack because of freezing of surface water or because of disappearance of vegetation canopy
@@ -301,7 +299,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (do not exceed 86 vars!)
-    gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
+    gsvars="AN ZN RHON SMLT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO"
     GSVARS=`fmtselname $gsvars`
@@ -494,7 +492,7 @@ fi
             TV   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
             WVF  WVL  SNO  WGF  WGL  WSNO ZPND GA   GFLX \
             HBL  ILMO PET  ROFB ROFS UE   WTAB TROP STDA \
-            ZN   SMLT MV   TT   SIC  SICN \
+            ZN   SMLT SIC  SICN \
             WTRN WTRG WTRV GTA  PSA \
             FSO  FSA  FLA  FSS  FSG  FLG  FDL  FSV  FSD  HFS  HFL \
             BALT BALG BEG  \

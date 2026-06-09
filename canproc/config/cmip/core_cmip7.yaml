@@ -80,6 +80,7 @@ pipelines:
   - cmip7/6hrPlevPt.yaml
   - cmip7/E3hr.yaml
   - cmip7/CF3hr.yaml
+  - cmip7/3hrPt.yaml
   - cmip7/3hr.yaml
   - cmip7/1hr.yaml
   - cmip7/AERhr.yaml
