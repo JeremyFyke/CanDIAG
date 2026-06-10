@@ -16,7 +16,7 @@ if [ "$SITE_ID" = 'Dorval' -o "$SITE_ID" = 'DrvlSC' ] ; then dpalist=${dpalist:=
 
 #                                      remove gridded eta level files
       if [ "$gssave" = "on" ] ; then
-        for v in gsq gsz gst gsu gsv gsw ; do
+        for v in gsq gsz gst gsu gsv gsw gsrh; do
           access $v ${flabel}_$v nocp na
           if [ -f $v ] ; then
             delete $v na

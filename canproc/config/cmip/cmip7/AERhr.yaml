@@ -1,0 +1,23 @@
+setup:
+  stages:
+  - custom_stage
+
+custom_stage:
+  resample: 1h
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.AERhr}
+  variables:
+  - 1H14:
+      rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - PS1H:
+      rename: ps
+      metadata:
+        long_name: "Surface Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"

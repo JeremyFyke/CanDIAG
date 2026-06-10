@@ -1,14 +1,20 @@
 setup:
   stages:
-  - hourly
+  - 6hourly
 
-hourly:
+6hourly:
   resample: 6h
   writer:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.6hrPlevPt}
   variables:
+  - GTL:
+      rename: ts
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
+        cell_methods: "time: point"
   - SUL:
       rename: uas
       metadata:
@@ -25,7 +31,35 @@ hourly:
   - PCPI:
       rename: pr
       metadata:
-        long_name: "Precipitation"
+        long_name: "Total Precipitation Rate"
         units: "kg m-2 s-1"
         cell_methods: "time: point"
 
+  - PN:
+      rename: psl
+      scale: 100.0
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+
+  - PWTI:
+      rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
+        cell_methods: "time: point"
+
+  - 6I07:
+      rename: intuaw
+      metadata:
+        long_name: "Instantaneous Vertically Integrated Eastward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: point"
+
+  - 6I08:
+      rename: intvaw
+      metadata:
+        long_name: "Instantaneous Vertically Integrated Northward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: point"

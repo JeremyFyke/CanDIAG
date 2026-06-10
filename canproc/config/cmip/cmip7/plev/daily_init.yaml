@@ -26,3 +26,9 @@ daily:
   - HU:
       chunks: ${chunks.chunk_3d_t4}
       destination: null
+  - TDOX:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - TDOY:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null

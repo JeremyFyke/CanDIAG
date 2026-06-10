@@ -14,3 +14,15 @@ daily:
         long_name: "Ambient Aerosol Optical Thickness at 550nm"
         units: "1"
         cell_methods: "time: mean"
+  - PHMN:
+      rename: bldepmin
+      metadata:
+        long_name: "Minimum daily height of planetary boundary layer"
+        units: "m"
+        cell_methods: "time: mean"
+  - PHMX:
+      rename: bldepmax
+      metadata:
+        long_name: "Maximum daily height of planetary boundary layer"
+        units: "m"
+        cell_methods: "time: mean"
