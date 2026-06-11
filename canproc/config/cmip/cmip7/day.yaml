@@ -199,28 +199,19 @@ daily:
         units: "m s-1"
         cell_methods: "time: mean"
   - SI01:
-      destination: null
-  - SI02:
-      destination: null
-  - SI03:
-      destination: null
-  - noaahi2mmax:
-      branch: SI01
-      mask: SI01 < -999.0
+      rename: noaahi2mmax
       metadata:
         long_name: "Daily maximum 2m NOAA heat index"
         units: "degC"
         cell_methods: "time: mean"
-  - wbgt:
-      branch: SI02
-      mask: SI02 < -999.0
+  - SI02:
+      rename: wbgt
       metadata:
         long_name: "Daily 2m Wet Bulb Globe Temperature"
         units: "degC"
         cell_methods: "time: mean"
-  - wbgtmax:
-      branch: SI03
-      mask: SI03 < -999.0
+  - SI03:
+      rename: wbgtmax
       metadata:
         long_name: "Daily maximum 2m Wet Bulb Globe Temperature"
         units: "degC"
