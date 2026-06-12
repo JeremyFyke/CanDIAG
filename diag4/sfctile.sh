@@ -25,7 +25,7 @@
 #  Select variables
 #  (the number of variables for one select call must not exceed 86)
 
-    gsvars="GTT SNOT ANT FNT TNT RHNT BCNT REFT"
+    gsvars="GTT SNOT FNT ANT TNT RHNT BCNT REFT"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 

@@ -69,8 +69,7 @@ echo "SELECT          $r1 $r2 $r3         1    1 NAME$VARS1" | ccc select npakgg
             WDLD WDDD WDSD DDD \
             WDLA WDDA WDSA DDA \
             WDLC WDDC WDSC DDC \
-            EDSL EDSO \
-            EAB4 EABB EABO"
+            EDSL EDSO"
 
     if [ -s EMBC ] ; then
       vars2="EMBC EMOC EMS2"

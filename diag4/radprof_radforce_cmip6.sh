@@ -209,21 +209,21 @@
 if [ "$radforce_scenario" = "4XCO2" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4"
-    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3="olr1 fsr1 olc1 fsc1"
     gsvars3o="tal4 tas4 tcl4 tcs4"
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
     gsvars4o="hrsr hrlr hscr hlcr hrs4 hrl4 hsc4 hlc4"
 elif [ "$radforce_scenario" = "GHAN" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="laug saug ladg sadg lcug scug lcdg scdg"
-    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3="olr1 fsr1 olc1 fsc1"
     gsvars3o="talg tasg tclg tcsg"
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
     gsvars4o="hrsr hrlr hscr hlcr hrsg hrlg hscg hlcg"
 elif [ "$radforce_scenario" = "4XCO2_GHAN" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1 lau2 sau2 lad2 sad2 lcu2 scu2 lcd2 scd2"
     gsvars2o="lau4 sau4 lad4 sad4 lcu4 scu4 lcd4 scd4 laug saug ladg sadg lcug scug lcdg scdg"
-    gsvars3="lau1 sau1 lcu1 scu1 lau2 sau2 lcu2 scu2"
+    gsvars3="olr1 fsr1 olc1 frc1 olr2 fsr2 olc2 frc2"
     gsvars3o="tal4 tas4 tcl4 tcs4 talg tasg tclg tcsg"
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1 hrs2 hrl2 hsc2 hlc2"
     gsvars4o="hrsr hrlr hscr hlcr hrs4 hrl4 hsc4 hlc4 hrsg hrlg hscg hlcg"
@@ -242,7 +242,7 @@ elif [ "$radforce_scenario" = "VOL" ] ; then
 elif [ "$radforce_scenario" = "TEST" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
-    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3="olr1 fsr1 olc1 fsc1"
     gsvars3o="talt tast tclt tcst"
 # These groups below are used for the monthly and/or 6-hourly output
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
@@ -254,7 +254,7 @@ elif [ "$radforce_scenario" = "TEST" ] ; then
 elif [ "$radforce_scenario" = "RT_TEST" ] ; then
     gsvars2="lau1 sau1 lad1 sad1 lcu1 scu1 lcd1 scd1"
     gsvars2o="laut saut ladt sadt lcut scut lcdt scdt"
-    gsvars3="lau1 sau1 lcu1 scu1"
+    gsvars3="olr1 fsr1 olc1 fsc1"
     gsvars3o="talt tast tclt tcst"
 # These groups below are used for the monthly and/or 6-hourly output
     gsvars4="hrsr hrlr hscr hlcr hrs1 hrl1 hsc1 hlc1"
@@ -285,7 +285,7 @@ fi
 if [ ! -z "$gsvars3" ] ; then
   GSVARS3=`fmtselname $gsvars3`
 
-  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-1500-1500 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
+  echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-999999999 NAME$GSVARS3" | ccc select npakgg $gsvars3o || true
 fi
 
 # Radiative heating profiles

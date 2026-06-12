@@ -150,3 +150,27 @@ daily:
         long_name: "Surface Snow and Ice Sublimation Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
+  - IT01:
+      rename: intuadse
+      metadata:
+        long_name: "Vertically Integrated Eastward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+  - IT02:
+      rename: intvadse
+      metadata:
+        long_name: "Vertically Integrated Northward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+  - IT03:
+      rename: intuaw
+      metadata:
+        long_name: "Vertically Integrated Eastward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+  - IT04:
+      rename: intvaw
+      metadata:
+        long_name: "Vertically Integrated Northward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"

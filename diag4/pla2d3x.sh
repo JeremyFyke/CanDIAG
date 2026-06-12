@@ -16,8 +16,9 @@
 #
 #   varl3d='SSLD RESS VESS DSLD REDS VEDS BCLD REBC VEBC OCLD REOC VEOC AMLD REAM
 #           VEAM BCIC EFFR EFFV CORN CORM RSN1 RSN2 RSN3 RSM1 RSM2 RSM3 PM25 PM10
-#           DM25 DM10'
-   varl3d='PM25 PM10 DM25 DM10'
+#           DM25 DM10 MR25 MR10 DR25 DR10'
+#   varl1d='PM25 PM10 DM25 DM10' # PM concentrations (wet and dry)
+   varl3d='MR25 MR10 REAM VEAM RESS VESS REBC VEBC' # most frequently useful
    varl3dx=''
    varl2d=''
    varl2dx=''

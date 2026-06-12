@@ -1,8 +1,8 @@
 setup:
   stages:
-  - hourly
+  - 6hourly
 
-hourly:
+6hourly:
   writer:
     function: to_netcdf
     kwargs:
