@@ -198,21 +198,3 @@ daily:
         long_name: "Northward Near-Surface Wind"
         units: "m s-1"
         cell_methods: "time: mean"
-  - SI01:
-      rename: noaahi2mmax
-      metadata:
-        long_name: "Daily maximum 2m NOAA heat index"
-        units: "degC"
-        cell_methods: "time: mean"
-  - SI02:
-      rename: wbgt
-      metadata:
-        long_name: "Daily 2m Wet Bulb Globe Temperature"
-        units: "degC"
-        cell_methods: "time: mean"
-  - SI03:
-      rename: wbgtmax
-      metadata:
-        long_name: "Daily maximum 2m Wet Bulb Globe Temperature"
-        units: "degC"
-        cell_methods: "time: mean"
