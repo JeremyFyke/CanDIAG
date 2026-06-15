@@ -156,7 +156,6 @@ if (( with_dump_hist == 1 )); then
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
     archive-files -c -a $archive_name -p $archive_project $files2archive
-
 fi
 
 #~~~~~~~~~~~~~~~~~~
