@@ -111,7 +111,9 @@
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL       YYYYMMDD" > ic.tstep_model
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL       YYYYMMDD" > ic.tstep_accmodel
     echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_6h
+    echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_6h
     echo "C*TSTEP   $deltmin     ${yearoff}010100       ACCMODEL     YYYYMMDDHH" > ic.tstep_accmodel_1h
+    echo "C*TSTEP   $deltmin     ${yearoff}010100          MODEL     YYYYMMDDHH" > ic.tstep_model_1h
 
     bins_israd=`echo $israd $delt | awk '{printf "%05d",86400/($1*$2)}'`
     bins_isgg=`echo  $isgg  $delt | awk '{printf "%05d",86400/($1*$2)}'`
@@ -164,6 +166,8 @@
         vars2="${vars2} vi03 vi04 vi05 vi06 vi07 vi08 vi09 vi10 vi13"
         vars2="${vars2} sunl iccf icca iccp cltc cltm cllc cllm clmc clmm clhc clhm"
         vars2="${vars2} pl01 pl02 pl03 pl04 pl05 ml01 ml02 ml03 ml04 ml05 ictp mdti mdtl"
+        vars2="${vars2} pet qfg qfvl qfvf rofb rofo tg phmn phmx si01 si02 si03 si04 si05" #new for cmip7
+        vars2="${vars2} it01 it02 it03 it04 stda"
 
         vars="${vars1} ${vars2}"
 
@@ -257,7 +261,7 @@
 
 #       bin daily
         vars=""
-        for v in pmsl wgfl gt sno wgf wgl ; do
+        for v in pmsl wgfl gt sno wgf wgl; do
           binsml $v $v.d input=ic.binsml.isgg
           mv $v.d $v
           vars="$vars $v"
@@ -295,7 +299,7 @@
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         rm -f old
-        while [ -n "$vars0" ] ; do
+        while [[ -n "${vars0//[[:space:]]/}" ]] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave > ic.xsave1
           echo vars=$vars1
@@ -307,8 +311,9 @@
         done
 
 #   ---------------------------------- save results.
-
-        save old ${flabel}dd
+        if [ -s "old" ]; then
+          save old ${flabel}dd
+        fi
       fi # tier=1
 
 #
@@ -359,7 +364,7 @@
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         rm -f old
-        while [ -n "$vars0" ] ; do
+        while [[ -n "${vars0//[[:space:]]/}" ]] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave > ic.xsave1
           echo vars=$vars1
@@ -371,16 +376,22 @@
         done
 
 #   ---------------------------------- save results.
-        save old ${flabel}dp
+        if [ -s "old" ]; then
+          save old ${flabel}dp
+        fi
+
+# ============================================================
+# 6-hour sampled variables
+# ============================================================
 
 # ------------------------------------ 3D pressure level 6-h variables
 
         rm -f ic.xsave.6h
         vars_all=""
-        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi" # sui svi - sampled SU/SV - not available yet
-        echo "SELLEV        8  925  850  700  600  500  250  200   50" > ic.sellev.6h
-
-        for v in $vars ; do
+        vars="pmsl gpu gpv gpt gpq gpw gpz gpvr gpdiv gppsi gpchi gprh" # sui svi - sampled SU/SV - not available yet
+        echo "SELLEV       13 1000  925  850  700  600  500  250  225  200  175  150  100   50" > ic.sellev.6h
+        
+	      for v in $vars ; do
           if [ "$v" = "gpt" ] ; then
             V="TEMP"
           elif [ "$v" = "gprh" ] ; then
@@ -434,11 +445,108 @@
              vars_all="$vars_all $v.t.6h"
         done # vars
 
+if [ "$gssave" = "on" ] ; then
+   vars="gsshum gstemp gsu gsv gsphi gsrhum ps"
+   access gsshum ${flabel}_gsq
+   access gstemp ${flabel}_gst
+   access gsu    ${flabel}_gsu
+   access gsv    ${flabel}_gsv
+   access gsphi  ${flabel}_gsz
+   access gsrhum ${flabel}_gsrh
+   access ps     ${flabel}_ps
+
+   for v in $vars ; do
+    if [ "$v" = "gstemp" ] ; then
+      V="TL"
+    elif [ "$v" = "gsrhum" ] ; then
+      V="RHL"
+    elif [ "$v" = "gsshum" ] ; then
+      V="QL"
+    elif [ "$v" = "gsu" ] ; then
+      V="UL"
+    elif [ "$v" = "gsv" ] ; then
+      V="VL"
+    elif [ "$v" = "gsphi" ] ; then
+      V="GZL"
+    elif [ "$v" = "ps" ] ; then
+      V="PS" 
+    else
+      V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+    fi
+
+# relabel time step
+    tstep $v $v.t.6h input=ic.tstep_model_6h
+# accumulate xsave input card
+    echo "C*XSAVE       ${V}
+          " >> ic.xsave.6h
+        vars_all="$vars_all $v.t.6h"
+  done # vars
+else
+   echo "daily_cmip6.sh needs to have gssave=on to save 6-hourly ps, q, u, v, t, gz and rh on model levels."
+fi
+
+# ============================================================
+# 6-hour time mean variables
+# ============================================================
+
+#------------------------------------- Single level variables
+
+        vars="6h01 6h02 6h03 6h04 6h05 6h06 6h07 6h08 6h09 6h10 6h11" # See phys_array.inc for mapping to physical quantities
+
+        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+        VARS=`fmtselname ${vars}`
+
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+
+        for v in $vars_u; do
+
+            if [ -s $v ] ; then
+      #                                      create upper case of v        
+                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+      #                                      relabel time step
+                tstep $v $v.t.6h input=ic.tstep_accmodel_6h
+      #                                      accumulate xsave input card
+                echo "C*XSAVE       ${v}
+                    " >> ic.xsave.6h
+                  vars_all="$vars_all $v.t.6h"
+            fi
+        done # vars
+
+# ============================================================
+# 6-hour sampled variables
+# ============================================================
+
+#------------------------------------- Single/multi level variables
+
+        vars="6i01 6i02 6i03 6i04 6i05 6i06 6i07 6i08" # Samples instanteous fields
+
+        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+        VARS=`fmtselname ${vars}`
+
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+
+        for v in $vars_u; do
+
+            if [ -s $v ] ; then
+      #                                      create upper case of v        
+                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+      #                                      relabel time step
+                tstep $v $v.t.6h input=ic.tstep_model_6h
+      #                                      accumulate xsave input card
+                echo "C*XSAVE       ${v}
+                    " >> ic.xsave.6h
+                  vars_all="$vars_all $v.t.6h"
+            fi
+        done # vars
+
+#=============================================
+# Save all of the 6-hour data to file
+
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         rm -f old
-        while [ -n "$vars0" ] ; do
+        while [[ -n "${vars0//[[:space:]]/}" ]] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave.6h > ic.xsave1
           echo vars=$vars1
@@ -450,32 +558,67 @@
         done
 
 #   ---------------------------------- save results.
+        if [ -s "old" ]; then
+          save old ${flabel}6h
+        fi
 
-        save old ${flabel}6h
 
 # ------------------------------------ 1-h variables
+# ============================================================
+# 1-hour time mean variables
+# ============================================================
 
         rm -f ic.xsave.1h
         vars_all=""
-        vars="pchf pshf plhf" # 1-h precipitation components
+        vars="1h01 1h02 1h03 1h04 1h05 1h06 1h07 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
+        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16 1h17 1h18"
 
         VARS=`fmtselname $vars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
 #                                      relabel time step
         for v in $vars ; do
-          V=`echo "$v" | tr 'a-z' 'A-Z'`
-          tstep $v $v.t.1h input=ic.tstep_accmodel_1h
-#                                      accumulate xsave input card
-          echo "C*XSAVE       ${V}
-               " >> ic.xsave.1h
-          vars_all="$vars_all $v.t.1h"
+          if [ -s $v ] ; then
+            V=`echo "$v" | tr 'a-z' 'A-Z'`
+            #tstep $v $v.t.1h input=ic.tstep_accmodel_1h
+  #                                      accumulate xsave input card
+            echo "C*XSAVE       ${V}
+                " >> ic.xsave.1h
+            vars_all="$vars_all $v"
+          fi
+        done # vars
+
+# ============================================================
+# 1-hour sampled variables
+# ============================================================
+
+#------------------------------------- Single level variables
+
+        vars="1i01 1i02 1i03 1i04 1i05" # Samples instanteous fields
+
+        vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
+        VARS=`fmtselname ${vars}`
+
+        echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg ${vars_u} || true
+
+        for v in $vars_u; do
+
+            if [ -s $v ] ; then
+      #                                      create upper case of v        
+                #V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+      #                                      relabel time step
+                #tstep $v $v.t.1h input=ic.tstep_model_1h
+      #                                      accumulate xsave input card
+                echo "C*XSAVE       ${v}
+                    " >> ic.xsave.1h
+                  vars_all="$vars_all $v"
+            fi
         done # vars
 
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         rm -f old
-        while [ -n "$vars0" ] ; do
+        while [[ -n "${vars0//[[:space:]]/}" ]] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave.1h > ic.xsave1
           echo vars=$vars1
@@ -487,8 +630,9 @@
         done
 
 #   ---------------------------------- save results.
-
-        save old ${flabel}1h
+        if [ -s "old" ]; then
+          save old ${flabel}1h
+        fi
 
 # ------------------------------------ zonal mean pressure level daily
 # access beta for representative zonal avg
@@ -530,11 +674,31 @@
                " >> ic.xsave
           vars_all="$vars_all $v.t"
         done
+
+# handle heating rate differently since it was already averaged to daily
+        vars="gpttps gpttpl"
+
+#                                      access all variables
+        for v in $vars ; do
+          V=`echo "$v" | sed -e's/^gp//' | tr 'a-z' 'A-Z'`
+#                                      access
+          release $v
+          access  $v ${flabel}_$v
+#                                      regular zonal mean
+          zonavg $v $v.dz
+#                                      relabel time step
+          tstep $v.dz $v.t input=ic.tstep_accmodel
+#                                      accumulate xsave input card
+          echo "C*XSAVE       $V
+               " >> ic.xsave
+          vars_all="$vars_all $v.t"
+        done
+
 # ------------------------------------ xsave
 
         vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
         rm -f old
-        while [ -n "$vars0" ] ; do
+        while [[ -n "${vars0//[[:space:]]/}" ]] ; do
           vars1=`echo "$vars0" | cut -f1-80 -d' '`
           head -160 ic.xsave > ic.xsave1
           echo vars=$vars1
@@ -546,7 +710,9 @@
         done
 
 #   ---------------------------------- save results.
-        save old ${flabel}dx
+        if [ -s "old" ]; then
+          save old ${flabel}dx
+        fi
 
       fi # tier=2
     done # daily_cmip6_tiers
@@ -583,7 +749,7 @@
 
       vars0=`echo "$gsvars" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
       rm -f old
-      while [ -n "$vars0" ] ; do
+      while [[ -n "${vars0//[[:space:]]/}" ]] ; do
         vars1=`echo "$vars0" | cut -f1-80 -d' '`
         head -160 ic.xsave.gs > ic.xsave.gs1
         xsave old $vars1 new input=ic.xsave.gs1
@@ -593,8 +759,9 @@
       done
 
 #   ---------------------------------- save results.
-
-      save   old ${flabel}ds
+      if [ -s "old" ]; then
+         save   old ${flabel}ds
+      fi
 
 # ===============================================================
 # Daily mean of 3D variables on model levels
@@ -699,7 +866,7 @@
 
     vars0=`echo "$vars_all" | sed -e 's/^ *//' -e 's/  */ /g' -e 's/ *$/ /'`
     rm -f old
-    while [ -n "$vars0" ] ; do
+    while [[ -n "${vars0//[[:space:]]/}" ]] ; do
       vars1=`echo "$vars0" | cut -f1-80 -d' '`
       head -160 ic.xsave > ic.xsave1
       echo vars=$vars1

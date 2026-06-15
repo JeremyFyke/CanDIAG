@@ -437,26 +437,6 @@
       fi
     done
 
-# I initially saved the histograms over cloud top pressure and optical thickness into separate 
-# variables.  Try to select these here to support old implementations, i.e., that for CMIP5.
-# If they are not present then this section will do nothing.
-
-    varnames="it01 it02 it03 it04 it05 it06 it07 it08 it09 it10 it11 it12 it13 it14"
-    varnames="$varnames it15 it16 it17 it18 it19 it20 it21 it22 it23 it24 it25 it26 it27 it28"
-    varnames="$varnames it29 it30 it31 it32 it33 it34 it35 it36 it37 it38 it39 it40 it41 it42"
-    varnames="$varnames it43 it44 it45 it46 it47 it48 it49"
-
-    varnames_u=`echo ${varnames} | tr 'a-z' 'A-Z'`
-
-    V=`fmtselname ${varnames}`
-    echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME${V}" | ccc select npakgg ${varnames_u} || true
-
-    for ivar in ${varnames_u} ; do
-      if [ -s $ivar ] ; then
-        vars="$vars $ivar"
-      fi
-    done
-
 # ----------------------------------- Select CALIPSO and CloudSat cloud fraction fields at once
 
     varnames="clhc clhm clmc clmm cllc cllm cltc cltm cctm clcp clcm cccp cccm"

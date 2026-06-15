@@ -52,11 +52,8 @@ if (( with_dump_rs == 1 )); then
         date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
-        if [[ $canesm_dump_histRS_short_term == "on" ]]; then
-            archive_project="crd_short_term"
-        else
-            archive_project="crd_cccma"
-        fi
+        archive_project=$canesm_dump_rs_project
+
         archive-files -c -a $archive_name -p $archive_project $files2archive
     fi
 
@@ -99,11 +96,8 @@ if (( with_dump_rs == 1 )); then
     date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_histRS_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_histRS_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_rs_project
+
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -132,11 +126,7 @@ if (( with_dump_hist == 1 )); then
     export suffix_list=$canesm_dump_hist_suffix_list
     export prefix_list=${canesm_dump_hist_prefix}
     export runid
-    if [[ $canesm_dump_hist_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_hist_project
 
     # interate through all the months
     tmp_year=$job_start_year
@@ -214,11 +204,7 @@ if (( with_dump_diag == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_diag_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_diag_project
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -248,11 +234,7 @@ if (( with_dump_tser == 1 )); then
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_tser_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_tser_project
     archive-files -c -a $archive_name -p $archive_project $files2archive
 fi
 
@@ -261,20 +243,18 @@ fi
 #~~~~~~~~~~~~~~
 if (( with_dump_nc == 1 )); then
     file_prefix=${ncdf_uxxx:-nc}
-    netcdf_dir="${RUNPATH}/nc_output"
+    netcdf_dir="${RUNID_ROOT}/data/nc_output"
 
     # get list of netcdf files (function from CanESM_shell_functions.sh)
-    files2archive=$( get_list_of_cmorized_netcdf_files -f -c data_directory=${netcdf_dir} chunk_start_date=${job_start_date} chunk_stop_date=${job_stop_date} )
+    start_arg=$(printf "%04d-%02d-%02d" $job_start_year $job_start_month $job_start_day)
+    stop_arg=$(printf "%04d-%02d-%02d" $job_stop_year $job_stop_month $job_stop_day)
+    files2archive=$( get_list_of_cmorized_netcdf_files -f -c data_directory=${netcdf_dir} chunk_start_date=${start_arg} chunk_stop_date=${stop_arg} )
 
     # archive
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_nc_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
-    fi
+    archive_project=$canesm_dump_nc_project
 
     # archive the files but maintain part of the file structure within the archive (achieved via '-s')
     archive-files -s ${netcdf_dir}/ -a $archive_name -p $archive_project $files2archive
@@ -283,22 +263,18 @@ fi
 #~~~~~~~~~~~~~~
 # Config Files
 #~~~~~~~~~~~~~~
-if (( with_dump_config == 1 )) && [[ "$job_stop_date" == "$run_stop_date" ]]; then
-    # if we're tracking code version, update the config repo first
-    if (( CODE_CHECKS == 1 )); then
-        (( PRODUCTION == 1 )) &&  flgs="" || flgs="-d"
-        strict_check $flgs $runid archivecfgfiles_${job_start_date}_${job_stop_date}
-    fi
+if (( with_dump_config == 1 )) ; then
+    is_defined $canesm_dump_cfg_files || { >&2 echo "canesm_dump_cfg_files must be defined if 'with_dump_config' == 1"; exit 1; }
 
-    file_prefix=cfg
-    config_dir=${WRK_DIR}/config
-    date_string=$(printf "%04d%02d_%04d%02d" $run_start_year $run_start_month $run_stop_year $run_stop_month)
-    time_stamp=$(date -u +%Y%j%H%M)
-    archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
-    if [[ $canesm_dump_cfg_short_term == "on" ]]; then
-        archive_project="crd_short_term"
-    else
-        archive_project="crd_cccma"
+    # we do this at the beginning and end of a run segment
+    if [[ "$job_start_date" == "$run_segment_start_date" ]] || [[ "$job_stop_date" == "$run_segment_stop_date" ]]; then
+
+        file_prefix=cfg
+        date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+        time_stamp=$(date -u +%Y%j%H%M)
+        archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
+        archive_project=$canesm_dump_cfg_project
+        archive-files -n -a $archive_name -p $archive_project $canesm_dump_cfg_files
     fi
-    archive-files -n -a $archive_name -p $archive_project $config_dir
 fi
+

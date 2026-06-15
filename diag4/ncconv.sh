@@ -16,9 +16,21 @@
   # source additional pycmor settings (version strings/table lists)
   . ${NCCONV_DIR}/pycmor/pycmor.cfg
   output_dir=${RUNPATH}/nc_output
-  tmp_nc_dir=output/${ncconv_conv_project}
+  if [ -z "${ncconv_drs_specs}" ]; then
+    project_root=${ncconv_conv_project}
+    ctab_depth=1
+    var_depth=1
+  else 
+    project_root=${ncconv_drs_specs}
+    ctab_depth=2
+    var_depth=2
+  fi
+  tmp_nc_dir=output/${project_root}
   log_tar_file="${output_dir}/conv_logs/${chunk}.tar.gz"
   log_storage_dir=$(dirname $log_tar_file)
+
+  # name of tmp directory where success lists are stored
+  successes_tmp=successful_outputs_by_realm
 
   # get run tables
   assumed_experiment_table_dir="experiments_table"
@@ -42,8 +54,10 @@
   fi
 
   # build argument list
-  if (( PRODUCTION == 1 )) ; then
+  if (( ncconv_prod_checks == 1 )) ; then
     pycmor_opts="--prod"
+    # empty retracted_vars file, no retracted variables or now
+    cp $NCCONV_DIR/tables/retracted_vars_template.json ${assumed_experiment_table_dir}/retracted_vars.json
   fi
 
   pycmor_opts="${pycmor_opts} -L -r $runid"
@@ -51,8 +65,47 @@
   pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
+  pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}" 
 
   echo "Running pycmor with the following options: $tabs2conv $pycmor_opts"
+
+  #######
+  # Check files to make sure new cmor files generated
+  #######
+
+  ncout="$RUNPATH/nc_output"
+  
+  # if this is the first loop, the check can be skipped
+  if [ $job_start_year -ne $run_start_year ]; then
+
+    declare -A before
+    variant_id_patt="r?i?p?f?"
+    dir_project=$(find "${ncout}/${project_root}" -name ${variant_id_patt} -type d)
+    ctabdirlist=$(find ${dir_project} -maxdepth $ctab_depth -mindepth $ctab_depth -type d)
+
+    # Count files (non-recursive) before the rsync
+    for ctabdir in $ctabdirlist; do
+      # ctab=$(basename "$ctabdir")
+      ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
+      vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
+      for vardir in $vardirlist; do
+        # var=$(basename "$vardir")
+        var="${vardir#$ctabdir/}" #remove everything up through ctabdir
+        # Finds files which end in DDDD-DDDD.nc or DDDDDD-DDDDDD.nc, where D is a digit
+        # This is done to only grab yearly files generated and avoid variables that are 
+        #  not expected to generate yearly files
+        before["$ctab $var"]=$(find $vardir -mindepth 3 -type f \
+        -regextype posix-extended \
+        -regex '.*[0-9]{4}.*-[0-9]{4}.*\.nc$' \
+        -printf '.' | wc -c)
+        # before["$ctab $var"]=$(find $vardir -mindepth 3 -type f  -regextype posix-extended -regex '.*([0-9]{4}-[0-9]{4}|[0-9]{6}-[0-9]{6})\.nc$' -printf '.' | wc -c)
+        echo Before: $ctab $var -> ${before[$ctab $var]} files\n
+      done
+    done
+
+  else
+    first=true
+  fi
 
   # check if we want to run the conversion in parallel groups
   if [[ "$tabs2conv" == *"|"* ]]; then
@@ -89,6 +142,17 @@
         done
     done
     mv ${work_space_dirs}*/*.log* .
+
+    # take output in successes lists for each process and stream into unified successes list 
+    for work_space_dir in $(ls -d ${work_space_dirs}*); do
+      if [[ -d ${work_space_dir}/${successes_tmp} ]]; then
+        mkdir -p ${successes_tmp}
+        for f in $(ls ${work_space_dir}/${successes_tmp}); do
+          cat ${work_space_dir}/${successes_tmp}/$f >> ${successes_tmp}/$f
+        done
+      fi
+    done
+
   else
     # run all groups together
     time pycmor.py $pycmor_opts -t "$tabs2conv" >> conv.log 2>&1
@@ -133,6 +197,13 @@
   #-- create tar file
   tar -czvf $log_tar_file $dir_to_be_tarrd
 
+  #-- store list of successful outputs, if it exists
+  successes_store=${output_dir}/${successes_tmp}/${chunk}/
+  if [[ -d "$successes_tmp" ]]; then
+    mkdir -p ${successes_store}
+    mv ${successes_tmp}/* ${successes_store} || echo "No successful file lists present in ${successes_tmp}"
+  fi
+
   # store netcdf files if any were produced, bail if not
   if [[ -d "$tmp_nc_dir" ]] ; then
     # loop over rsync calls until the files are successfully transfered
@@ -155,3 +226,33 @@
     bail_msg="${bail_msg} See the chunk's ($chunk) conversion logs at ${log_storage_dir} for additional information."
     bail $bail_msg
   fi
+
+  # use this variable to see if netcdf files have been created for these dates
+  pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
+
+  # final check using array 'before' to make sure every netcdf file was generated 
+  if [[ -z "$first" ]]; then
+    for ctabdir in $ctabdirlist; do
+      # ctab=$(basename "$ctabdir")
+      ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id
+      vardirlist=$(find $ctabdir -maxdepth $var_depth -mindepth $var_depth -type d)
+      for vardir in $vardirlist; do
+        var="${vardir#$ctabdir/}" #remove everything up through ctabdir
+        # only checks locations which have yearly files
+        if (( before["$ctab $var"] == 0 )); then
+          continue 
+        fi
+        # finds files which end in $pycmor_chunk.nc or $pyscmor_year.nc, where $pycmor_chunk 
+        # or $pyscmor_year are the dates of the year's data being created by pycmor
+        after=$(find "$vardir" -mindepth 3 -type f \
+            -name "$pycmor_pattern" \
+            -printf '.' | wc -c)
+        # when after = 0 that means the variable is not a yearly variable, so it is skipped
+        if (( after == 0 )); then
+          bail_msg="Pycmor did not create a file for $ctab $var"
+          bail $bail_msg                  
+        fi
+      done
+    done
+  fi
+  
