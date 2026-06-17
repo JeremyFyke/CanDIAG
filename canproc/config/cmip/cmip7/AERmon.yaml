@@ -313,15 +313,3 @@ monthly:
         long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
-  - TTTP:
-      rename: ptp
-      metadata:
-        long_name: "Tropopause Air Pressure"
-        units: "Pa"
-        cell_methods: "time: mean"
-  - TTTZ:
-      rename: ztp
-      metadata:
-        long_name: "Tropopause Altitude Above Geoid"
-        units: "m"
-        cell_methods: "time: mean"
