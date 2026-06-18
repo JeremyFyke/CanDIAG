@@ -145,6 +145,9 @@ if (( with_dump_hist == 1 )); then
     if is_defined $months_gs; then 
         export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list//months_gs/${months_gs}}"
     fi
+    if is_defined $months_rs; then
+        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list//months_rs/${months_rs}}"
+    fi
 
     # set constant input variables
     export suffix_list=$canesm_dump_hist_suffix_list
@@ -164,6 +167,7 @@ if (( with_dump_hist == 1 )); then
         # produce filelist
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
         #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
+        make_file_name_list_status=""
         filelist_name=tmp_arch_hist_${tmp_year}_${tmp_month}
         start_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
         stop_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
