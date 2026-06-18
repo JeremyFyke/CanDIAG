@@ -52,7 +52,7 @@ monthly:
         cell_methods: "time: mean"
   - SMC:
       chunks: ${chunks.chunk_3d_t4}
-      rename: dmc
+      rename: smc
       metadata:
         long_name: "Shallow Convective Mass Flux"
         units: "kg m-2 s-1"

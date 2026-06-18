@@ -79,6 +79,46 @@ daily:
 monthly:
   reuse: [daily]
   variables:
+  - IT01:
+      rename: intuadse
+      metadata:
+        long_name: "Vertically Integrated Eastward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - IT02:
+      rename: intvadse
+      metadata:
+        long_name: "Vertically Integrated Northward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - IT03:
+      rename: intuaw
+      metadata:
+        long_name: "Vertically Integrated Eastward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - IT04:
+      rename: intvaw
+      metadata:
+        long_name: "Vertically Integrated Northward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
   - TTTP:
       rename: ptp
       metadata:

@@ -98,6 +98,12 @@ monthly:
         long_name: "Snowfall Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
+  - prra:
+      compute: PCP-PCPN
+      metadata:
+        long_name: "Rainfall Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
   - PWAT:
       rename: prw
       metadata:
