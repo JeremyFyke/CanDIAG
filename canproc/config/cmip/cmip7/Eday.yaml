@@ -115,6 +115,12 @@ daily:
       destination: null
   - QFN:
       destination: null
+  - QFS:
+      rename: evspsbl
+      metadata:
+        long_name: "Evaporation Including Sublimation and Transpiration"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
   - esn:
       branch: QFN
       metadata: {long_name: Snow Evaporation, units: kg m-2 s-1, cell_methods: 'area:

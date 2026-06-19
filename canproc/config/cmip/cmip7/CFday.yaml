@@ -9,6 +9,14 @@ daily:
       template: ${cmor_filename.CFday}
   reuse: 6hourly
   variables:
+  - CLD:
+      rename: cl
+      chunks: ${chunks.chunk_3d_t4}
+      scale: 100.0
+      metadata:
+        long_name: "Percentage Cloud Cover"
+        units: "%"
+        cell_methods: "time: mean"
   - CICT:
       rename: clivi
       metadata:

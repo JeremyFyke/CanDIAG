@@ -126,10 +126,18 @@ daily:
         long_name: "Net Shortwave Surface Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
+  - FLGC:
+      destination: null
   - rlus:
       compute: FDL-FLG
       metadata:
         long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - rluscs:
+      compute: FDLC-FLGC
+      metadata:
+        long_name: "Surface Upwelling Clear-Sky Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
   - rsus:
@@ -185,6 +193,16 @@ daily:
       metadata:
         long_name: "Surface Temperature Where Land or Sea Ice"
         units: "K"
+        cell_methods: "time: mean"
+  - SNOT:
+      destination: null
+  - snw:
+      branch: SNOT
+      isel:
+        level: 0
+      metadata:
+        long_name: "Surface Snow Amount"
+        units: "kg m-2"
         cell_methods: "time: mean"
   - SU:
       rename: uas

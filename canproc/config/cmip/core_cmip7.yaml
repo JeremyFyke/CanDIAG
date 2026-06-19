@@ -54,7 +54,8 @@ setup:
     Amon: "{variable}_Amon.nc"
     CFmon: "{variable}_CFmon.nc"
     Emon: "{variable}_Emon.nc"
-    fx: "{variable}_fx.nc"    
+    fx: "{variable}_fx.nc"
+    Efx: "{variable}_Efx.nc"
     Lmon: "{variable}_Lmon.nc"
     LImon: "{variable}_LImon.nc"     
     soil: "{variable}.nc"
@@ -73,6 +74,7 @@ pipelines:
   - cmip7/Emon.yaml
   - cmip7/AERday.yaml
   - cmip7/CFday.yaml
+#  - cmip7/CFday_highVol.yaml
   - cmip7/Eday.yaml
   - cmip7/day.yaml
   - cmip7/6hrLev.yaml

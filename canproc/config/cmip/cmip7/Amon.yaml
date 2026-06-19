@@ -242,6 +242,8 @@ monthly:
       destination: null
   - TCD:
       destination: null
+  - FLGC:
+      destination: null
   - FSLO:
       destination: null
   - FSG:
@@ -274,6 +276,12 @@ monthly:
       compute: FDL-FLG
       metadata:
         long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - rluscs:
+      compute: FDLC-FLGC
+      metadata:
+        long_name: "Surface Upwelling Clear-Sky Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
   - rsus:
