@@ -1,0 +1,125 @@
+setup:
+  stages:
+  - custom_stage
+
+custom_stage:
+  resample: 1h
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.E1hr}
+  variables:
+  - 1I01:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+  - 1I02:
+      rename: ua100m
+      metadata:
+        long_name: "Eastward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - 1I03:
+      rename: va100m
+      metadata:
+        long_name: "Northward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - 1I04:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - 1I05:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - 1I06:
+      rename: huss
+      metadata:
+        long_name: "Near-Surface Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"
+  - PC1H:
+      rename: pr
+      metadata:
+        long_name: "Total Precipitation rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - 1H16:
+      rename: bldep
+      metadata:
+        long_name: "Boundary layer Depth"
+        units: "m"
+        cell_methods: "time: mean"
+  - 1H04:
+      rename: hfls
+      metadata:
+        long_name: "Surface Upward Latent Heat Flux"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - 1H05:
+      rename: hfss
+      metadata:
+        long_name: "Surface Upward Sensible Heat Flux"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - 1H06:
+      rename: hurs
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+  - 1H08:
+      rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - 1H09:
+      destination: null
+  - 1H11:
+      destination: null
+  - 1H12:
+      destination: null
+  - rlus:
+      compute: '"1H08"-"1H09"'
+      metadata:
+        long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - 1H10:
+      rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - rsdsdiff:
+      compute: '"1H10"-"1H12"'
+      metadata:
+        long_name: "Surface Diffuse Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - rsus:
+      compute: '"1H10"-"1H11"'
+      metadata:
+        long_name: "Surface Upwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - 1H13:
+      rename: sfcWind
+      metadata:
+        long_name: "Near-Surface wind speed"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - 1H15:
+      rename: ts
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
+        cell_methods: "time: mean"

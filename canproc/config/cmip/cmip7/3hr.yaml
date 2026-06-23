@@ -1,8 +1,8 @@
 setup:
   stages:
-  - 3hr
+  - 3hourly
 
-3hr:
+3hourly:
   writer:
     function: to_netcdf
     kwargs:
@@ -32,6 +32,12 @@ setup:
         long_name: "Total Runoff"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
+  - 3H37:
+      rename: mrros
+      metadata:
+        long_name: "Surface Runoff"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
   - 3H05:
       destination: null
   - 3H06:
@@ -42,12 +48,12 @@ setup:
         long_name: "Precipitation"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - 3H08:
-      rename: prc
-      metadata:
-        long_name: "Convective Precipitation"
-        units: "kg m-2 s-1"
-        cell_methods: "time: mean"
+#  - 3H08:
+#      rename: prc
+#      metadata:
+#        long_name: "Convective Precipitation"
+#        units: "kg m-2 s-1"
+#        cell_methods: "time: mean"
   - 3H11:
       rename: prsn
       metadata:
@@ -60,12 +66,12 @@ setup:
         long_name: "Surface Downwelling Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - 3H13:
-      rename: rldscs
-      metadata:
-        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
-        units: "W m-2"
-        cell_methods: "time: mean"
+#  - 3H13:
+#      rename: rldscs
+#      metadata:
+#        long_name: "Surface Downwelling Clear-Sky Longwave Radiation"
+#        units: "W m-2"
+#        cell_methods: "time: mean"
   - 3H14:
       destination: null
   - 3H15:
@@ -75,41 +81,30 @@ setup:
         units: "W m-2"
         cell_methods: "time: mean"
   - 3H16:
-      rename: rsdscs
-      metadata:
-        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
-        units: "W m-2"
-        cell_methods: "time: mean"
+#      rename: rsdscs
+#      metadata:
+#        long_name: "Surface Downwelling Clear-Sky Shortwave Radiation"
+#        units: "W m-2"
+#        cell_methods: "time: mean"
+      destination: null
   - 3H17:
       destination: null
   - 3H18:
       destination: null
   - 3H19:
       destination: null
-  - 3H20:
+  - ISQ:
       rename: huss
       metadata:
         long_name: "Near-Surface Specific Humidity"
         units: "1"
-        cell_methods: "time: mean"
-  - 3H21:
+        cell_methods: "time: point"
+  - STL:
       rename: tas
       metadata:
         long_name: "Near-Surface Air Temperature"
         units: "K"
-        cell_methods: "time: mean"
-  - 3H22:
-      rename: uas
-      metadata:
-        long_name: "Eastward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
-  - 3H23:
-      rename: vas
-      metadata:
-        long_name: "Northward Near-Surface Wind"
-        units: "m s-1"
-        cell_methods: "time: mean"
+        cell_methods: "time: point"
   #- ??:
   #    rename: tos
   #- ??:
@@ -145,4 +140,16 @@ setup:
       metadata:
         long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
         units: "W m-2"
+        cell_methods: "time: mean"
+  - 3H35:
+      rename: ua100m
+      metadata:
+        long_name: "Eastward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - 3H36:
+      rename: va100m
+      metadata:
+        long_name: "Northward Wind at 100m"
+        units: "m s-1"
         cell_methods: "time: mean"

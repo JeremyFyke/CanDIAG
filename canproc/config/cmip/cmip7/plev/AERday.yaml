@@ -7,7 +7,7 @@ daily:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.AERday}
-  reuse: hourly
+  reuse: 6hourly
   variables:
   - ua10:
       dag:

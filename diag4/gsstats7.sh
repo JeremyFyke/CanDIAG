@@ -1,5 +1,6 @@
 #!/bin/sh
 #  Convert to script - 13/DEC/2017 - DY
+# jnsc:                    - Added TTPS, TTPL, TTSC, TTLC, TROP, and STDA
 # ml:                      - remove: FMI, OBEG and OBWG.
 # ml: based on gsstats6.dk - remove: CBGO and RES.
 # ml: based on gsstats5.dk - remove: GC.
@@ -83,6 +84,10 @@
 #   RKM : eddy viscosity coefficient for momentum
 #   RKH : eddy viscosity coefficient for temperature
 #   RKQ : eddy viscosity coefficient for moisture
+#  TTPS : solar heating rate
+#  TTPL : thermal heating rate
+#  TTSC : clear-sky solar heating rate
+#  TTLC : clear-sky thermal heating rate
 #
 #  PBLH : height of planetary boundary layer
 #   TCV : top of convection
@@ -159,8 +164,6 @@
 #    ZN : Snow depth
 #  RHON : Snow density
 #  SMLT : Snow melting rate
-#    MV : Instantaneous vegetation canopy mass
-#    TT : Growth index for trees
 #   SIC : Sea-ice mass
 #  SICN : Sea-ice concentration
 #  WTRN : Gains/losses to snow pack because of freezing of surface water or because of disappearance of vegetation canopy
@@ -176,6 +179,7 @@
 #
 #   GTA : mean surface temperature (accumulated)
 #   PSA : mean surface pressure (accumulated)
+#  TROP : location of climatological tropopause (Pa)
 #
 # RADIATION:
 #
@@ -295,7 +299,7 @@
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (do not exceed 86 vars!)
-    gsvars="AN ZN RHON SMLT MV TT SIC SICN WTRN WTRG WTRV GTA PSA \
+    gsvars="AN ZN RHON SMLT SIC SICN WTRN WTRG WTRV GTA PSA \
      FSO FSR FSRC OLR OLRC FSS FSG FLG FDL FDLC FSV FSD HFS HFL FSGC FLGC \
      BEG ST STMX STMN SRH SRHN SRHX SWA SWX SWXU SWXV FSSC CLDO FSLO"
     GSVARS=`fmtselname $gsvars`
@@ -303,12 +307,12 @@
 
 #   select another set of variables (do not exceed 86 vars!)
     gsvars="FSAM FLAM FSAN FLAN PWM FSDC OFSG HSEA \
-     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB"
+     WSNO ZPND GA GFLX HBL ILMO PET ROFB ROFS UE WTAB TROP STDA"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
 #   select another set of variables (may not exist in older runs)
-    gsvars="TBND RKM RKH RKQ"
+    gsvars="TBND TAUB RKM RKH RKQ"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -340,17 +344,56 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
+#   variables related to transport and tropopause
+    gsvars="IT01 IT02 IT03 IT04 TTTZ TTTP TTTT"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
+
 #   select tiled BEGL/BEGK/BEGO/BEGI/FARE
     gsvars="BEGL BEGK BEGO BEGI FARE"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars
 
+ #   select accumulated heating rates
+     gsvars="TTPS TTPL TTSC TTLC"
+# We need to come up some 4 letter combination indicating this is on model levels since
+# will also have in the same file heating rates on pressure levels.
+    gsvarso="TLPS TLPL TLSC TLLC"
+    GSVARS=`fmtselname $gsvars`
+    echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvarso
+
+# Now grab the radiative heating rates on pressure levels
+   access TTPS ${flabel}_gpttps
+   access TTPL ${flabel}_gpttpl
+   access TTSC ${flabel}_gpttsc
+   access TTLC ${flabel}_gpttlc
     #   prognostic methane diagnostic variables
     gsvars="CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
     release npakgg
+
+#   Fields needed to save variables on model levels
+if [ "$gssave" = "on" ] ; then
+   access gsshum ${flabel}_gsq
+   access gstemp ${flabel}_gst
+   access gsu    ${flabel}_gsu
+   access gsv    ${flabel}_gsv
+   access gsphi  ${flabel}_gsz
+   access gsrhum ${flabel}_gsrh
+
+# Make a copy of the temperature, specific humidity and wind files so they can be used in
+# statsav with the correct names.
+   ln gsshum QL
+   ln gstemp TL
+   ln gsu UL
+   ln gsv VL
+   ln gsphi GZL
+   ln gsrhum RHL
+else
+   echo "ggstats7.sh needs to have gssave=on to save monthly mean q, u, v, t, gz and rh on model levels."
+fi
 
 #   Derivative variables computation (mainly based on eng_stat4.dk)
 
@@ -448,8 +491,8 @@
             QFG  ROFO ROF  QFVG \
             TV   GT   TBAS FVG  FN   FVN  SKYN SKYG TG \
             WVF  WVL  SNO  WGF  WGL  WSNO ZPND GA   GFLX \
-            HBL  ILMO PET  ROFB ROFS UE   WTAB \
-            ZN   SMLT MV   TT   SIC  SICN \
+            HBL  ILMO PET  ROFB ROFS UE   WTAB TROP STDA \
+            ZN   SMLT SIC  SICN \
             WTRN WTRG WTRV GTA  PSA \
             FSO  FSA  FLA  FSS  FSG  FLG  FDL  FSV  FSD  HFS  HFL \
             BALT BALG BEG  \
@@ -460,6 +503,13 @@
             OFSG HSEA \
             new_gp new_xp $stat2nd
 
+    if [ -s TLPS ] ; then
+      statsav TLPS TLPL TLSC TLLC new_gp new_xp $stat2nd
+    fi
+
+    if [ -s TTPS TTPL TTSC TTLC ] ; then
+      statsav TTPS TTPL TTSC TTLC new_gp new_xp $stat2nd
+    fi
     if [ -s CH4F ] ; then
       statsav CH4F CH4S MTOR MTOK CH4D CH4A OHND CH4M CTER COTH CSUP new_gp new_xp $stat2nd
     fi
@@ -476,6 +526,10 @@
       statsav ELNI new_gp new_xp $stat2nd
     fi
 
+    if [ "$gssave" = "on" ] ; then
+      statsav QL TL UL VL GZL RHL new_gp new_xp $stat2nd
+    fi
+
     if [ -s TBND ] ; then
       statsav TBND TAUB RKM RKH RKQ new_gp new_xp $stat2nd
     fi
@@ -486,6 +540,14 @@
 
     if [ -s EV55 ] ; then
       statsav EV55 EV11 new_gp new_xp $stat2nd
+    fi
+
+    if [ -s IT01 ] ; then
+      statsav IT01 IT02 IT03 IT04 new_gp new_xp $stat2nd
+    fi
+
+    if [ -s TTTZ ] ; then
+      statsav TTTZ TTTP TTTT new_gp new_xp $stat2nd
     fi
 
     if [ -s QHM ] ; then

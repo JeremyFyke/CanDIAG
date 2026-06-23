@@ -1,37 +1,93 @@
 setup:
   stages:
-  - hourly
+  - 6hourly
 
-hourly:
-  resample: 6h
+6hourly:
   writer:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.6hrPlev}
   variables:
-  - 3H20:
+  - 6H09:
       rename: huss
       metadata:
         long_name: "Near-Surface Specific Humidity"
         units: "1"
         cell_methods: "time: mean"
-  - STL:
+  - 6H05:
       rename: tas
       metadata:
         long_name: "Near-Surface Air Temperature"
         units: "K"
         cell_methods: "time: mean"
-  - GTL:
+
+  - 6H06:
       rename: ts
       metadata:
         long_name: "Surface Temperature"
         units: "K"
         cell_methods: "time: mean"
 
-  - SRHI:
+  - 6H01:
       rename: hurs
       scale: 100.0
       metadata:
         long_name: "Near-Surface Relative Humidity"
         units: "%"
+        cell_methods: "time: mean"
+
+  - 6H12:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
+
+  - 6H07:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - 6H08:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - 6H04:
+      rename: sfcWind
+      metadata:
+        long_name: "Near-Surface wind speed"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - 6H10:
+      rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+
+  - 6H11:
+      rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+
+  - 6H02:
+      rename: prra
+      metadata:
+        long_name: "Total Liquid Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+
+  - 6H03:
+      rename: prsn
+      metadata:
+        long_name: "Snow Precipitation Rate"
+        units: "kg m-2 s-1"
         cell_methods: "time: mean"

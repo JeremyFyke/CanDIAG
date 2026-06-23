@@ -208,18 +208,6 @@ monthly:
   #      long_name: "Surface Air Pressure"
   #      units: "Pa"
   #      cell_methods: "time: mean"
-  #- ??:
-  #    rename: utendogw
-  #    metadata:
-  #      long_name: "Eastward Acceleration Due to Orographic Gravity Wave Drag"
-  #      units: "m s-2"
-  #      cell_methods: "time: mean"
-  #- ??:
-  #    rename: vtendogw
-  #    metadata:
-  #      long_name: "Northward Acceleration Due to Orographic Gravity Wave Drag"
-  #      units: "m s-2"
-  #      cell_methods: "time: mean"
   - fDeforestToProduct:
       compute: (CFLD*CFLH)*12.011E-9
       metadata:
@@ -516,4 +504,16 @@ monthly:
         long_name: "Biological Nitrogen Fixation"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"        
+  - depdust:
+      compute: DDD+WDLD+WDDD+WDSD
+      metadata:
+        long_name: "Total Deposition Rate of Dust"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - rss:
+      branch: FSG
+      metadata:
+        long_name: "Net Shortwave Surface Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
 

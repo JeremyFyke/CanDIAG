@@ -29,6 +29,34 @@ monthly:
         long_name: "Mass Fraction of Stratiform Cloud Liquid Water"
         units: "1"
         cell_methods: "time: mean"
+  - DMC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: dmc
+      metadata:
+        long_name: "Deep Convective Mass Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - DMCD:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mcd
+      metadata:
+        long_name: "Downdraft Convective Mass Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - DMCU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mcu
+      metadata:
+        long_name: "Convective Updraft Mass Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - SMC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: dmc
+      metadata:
+        long_name: "Shallow Convective Mass Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
   - RKH:
       chunks: ${chunks.chunk_3d_t4}
       rename: edt
@@ -49,4 +77,26 @@ monthly:
       metadata:
         long_name: "Surface Air Pressure"
         units: "Pa"
+        cell_methods: "time: mean"
+  - HR:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: hur
+      scale: 100.0
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+  - HU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: hus
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
         cell_methods: "time: mean"

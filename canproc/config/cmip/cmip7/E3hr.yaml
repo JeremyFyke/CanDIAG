@@ -1,8 +1,8 @@
 setup:
   stages:
-  - e3hr
+  - 3hourly
 
-e3hr:
+3hourly:
   writer:
     function: to_netcdf
     kwargs:
@@ -26,10 +26,10 @@ e3hr:
         long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
-  - 3H28:
-      rename: rsdt
+  - 3H27:
+      rename: rsutcs
       metadata:
-        long_name: "TOA Incident Shortwave Radiation"
+        long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
   - 3H29:
@@ -46,13 +46,19 @@ e3hr:
         long_name": "Ice Water Path"
         units: "kg m-2"
         cell_methods: "time: mean"
-  - 3H32:
-      rename: psl
+#  - 3H32:
+#      rename: psl
+#      metadata:
+#        long_name: "Sea Level Pressure"
+#        units: "Pa"
+#        cell_methods: "time: mean"
+  - 3H34:
+      rename: sfcWind
       metadata:
-        long_name: "Sea Level Pressure"
-        units: "Pa"
+        long_name: "Near-Surface wind speed"
+        units: "m s-1"
         cell_methods: "time: mean"
-  - clwvi: 
+  - clwvi:
       compute: '"3H30"+"3H31"'
       metadata:
         long_name: "Condensed Water Path"
