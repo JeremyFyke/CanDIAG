@@ -1,0 +1,203 @@
+setup:
+  stages:
+  - 3hourly
+
+3hourly:
+  variables:
+  - 3H04:
+      rename: mrro
+      metadata:
+        long_name: "Total Runoff"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.3hr}' } }
+  - 3H37:
+      rename: mrros
+      metadata:
+        long_name: "Surface Runoff"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - 3H05:
+      destination: null
+  - 3H06:
+      destination: null
+  - 3H07:
+      rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - 3H11:
+      rename: prsn
+      metadata:
+        long_name: "Snowfall Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - 3H16:
+      destination: null
+  - 3H17:
+      destination: null
+  - 3H19:
+      destination: null
+  - ISQ:
+      rename: huss
+      metadata:
+        long_name: "Near-Surface Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - STL:
+      rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - mrsos:
+      compute: '"3H05"+"3H06"'
+      metadata:
+        long_name: "Moisture in Upper Portion of Soil Column"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - rsuscs:
+      compute: '"3H16"-"3H19"'
+      metadata:
+        long_name: "Surface Upwelling Clear-Sky Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - 3H35:
+      rename: ua100m
+      metadata:
+        long_name: "Eastward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - 3H36:
+      rename: va100m
+      metadata:
+        long_name: "Northward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hr}
+  - 3H26:
+      rename: rlutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.E3hr}
+  - 3H27:
+      rename: rsutcs
+      metadata:
+        long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.E3hr}
+  - 3H34:
+      rename: sfcWind
+      metadata:
+        long_name: "Near-Surface wind speed"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.E3hr}
+  - SRHI:
+      rename: hurs
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.CF3hr}
+  - PCPI:
+      rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.CF3hr}
+  - PWTI:
+      rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.CF3hr}
+  - GTL:
+      rename: ts
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.CF3hr}
+  - SUL:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hrPt}
+  - SVL:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.3hrPt}

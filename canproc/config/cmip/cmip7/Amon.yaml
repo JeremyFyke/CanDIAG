@@ -46,6 +46,7 @@ monthly:
         cell_methods: "time: mean"
   - VI16:
       rename: co2mass
+      area_mean: True
       metadata:
         long_name: "Total Atmospheric Mass of CO2"
         units: "kg"

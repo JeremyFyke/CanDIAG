@@ -1,0 +1,99 @@
+setup:
+  stages:
+  - custom_stage
+
+custom_stage:
+  resample: 1h
+  variables:
+  - 1I01:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1I02:
+      rename: ua100m
+      metadata:
+        long_name: "Eastward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1I03:
+      rename: va100m
+      metadata:
+        long_name: "Northward Wind at 100m"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1I04:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1I05:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1I06:
+      rename: huss
+      metadata:
+        long_name: "Near-Surface Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - PC1H:
+      rename: pr
+      metadata:
+        long_name: "Total Precipitation rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1H06:
+      rename: hurs
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1H08:
+      rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1H10:
+      rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+  - 1H13:
+      rename: sfcWind
+      metadata:
+        long_name: "Near-Surface wind speed"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.E1hr}' } }
+
+  - 1H14:
+      rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.AERhr}' } }
+  - PS1H:
+      rename: ps
+      metadata:
+        long_name: "Surface Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.AERhr}' } }
