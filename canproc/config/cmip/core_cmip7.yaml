@@ -89,3 +89,4 @@ pipelines:
   - cmip7/Lmon.yaml
   - cmip7/LImon.yaml
   - cmip7/seaice.yaml
+  - cmip7/cmip7_extras.yaml
