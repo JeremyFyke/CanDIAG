@@ -93,3 +93,15 @@ monthly:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "time: mean"
+  - TTPS:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - TTPL:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - tntr:
+      compute: TTPL+TTPS
+      metadata:
+        long_name: "Tendency of Air Temperature Due to Radiative Heating"
+        units: "K s-1"
+        cell_methods: "time: mean"

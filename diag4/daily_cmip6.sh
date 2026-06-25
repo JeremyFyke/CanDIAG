@@ -510,7 +510,7 @@ fi
 
 #------------------------------------- Single level variables
 
-    vars="6h01 6h02 6h03 6h04 6h05 6h06 6h07 6h08 6h09 6h10 6h11" # See phys_array.inc for mapping to physical quantities
+    vars="6h01 6h02 6h03 6h04 6h05 6h06 6h07 6h08 6h09 6h10 6h11 6h12" # See phys_array.inc for mapping to physical quantities
 
     vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
     VARS=`fmtselname ${vars}`
@@ -621,9 +621,9 @@ fi
           fi
         done
 
-        acculist="$acculist SRHI ISQ STL SUL SVL"
+        acculist="SRHI ISQ STL SUL SVL"
         if [ "$highVolSave" = "on" ] ; then
-           acculist="GTL PCPI PBLI"
+           acculist="$acculist GTL PCPI PBLI"
            acculist="$acculist FDLL FSSI FSCI FLCI FSRI OLRI"
            acculist="$acculist OLCI FRCI PWTI CLTI CLWI CICI"
         fi
