@@ -13,10 +13,6 @@ fixed:
   encoding:
     dtype: float32
     _FillValue: 1.0e20
-  writer:
-    function: to_netcdf
-    kwargs:
-      template: ${cmor_filename.fx}
   variables:
   # ====================================================================
   # first get some prerequisite variables, select single fields and squeeze time dimension
@@ -106,6 +102,10 @@ fixed:
         long_name: "Grid-Cell Area for Atmospheric Grid Variables"
         units: "m2"
         cell_methods: "area: sum"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.fx}
   - mrsofc: # note that Vivek is recomputing this in the model to better capture the Field Capacity definition
       dag:
         - name: mrsofc_sum
@@ -119,6 +119,10 @@ fixed:
         long_name: "Capacity of Soil to Store Water (Field Capacity)"
         units: "kg m-2"
         cell_methods: "area: mean where land"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.fx}
   - PHIS:
       destination: null
   - PHIS_single_field:
@@ -145,6 +149,10 @@ fixed:
         long_name: "Surface Altitude"
         units: "m"
         cell_methods: "area: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.fx}
   - sftgif:
       dag:
         - name: sftgit_stg
@@ -157,18 +165,30 @@ fixed:
         long_name: "Percentage of grid cell covered by land ice (ice sheet, ice shelf, ice cap, glacier)"
         units: "%"
         cell_methods: "area: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.fx}
   - sftlf:
       compute: FLND_FLKU*100
       metadata:
         long_name: "Percentage of the Grid Cell Occupied by Land (Including Lakes)"
         units: "%"
         cell_methods: "area: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.fx}
   - DZG_x_PORG:
       rename: slthick
       metadata:
         long_name: "Thickness of Soil Layers"
         units: "m"
         cell_methods: "area: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Efx}
   - depthsl:
       dag:
         - function: xr.self.sum
@@ -189,3 +209,7 @@ fixed:
         long_name: "Total (Cumulative) Thickness of All Soil Layers"
         units: "m"
         cell_methods: "area: mean"            
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.fx}

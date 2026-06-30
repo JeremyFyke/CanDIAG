@@ -510,6 +510,12 @@ monthly:
         long_name: "Total Deposition Rate of Dust"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
+  - rls:
+      branch: FLG
+      metadata:
+        long_name: "Net Longwave Surface Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
   - rss:
       branch: FSG
       metadata:
@@ -517,3 +523,17 @@ monthly:
         units: "W m-2"
         cell_methods: "time: mean"
 
+  - TTLC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: tntrlcs
+      metadata:
+        long_name: "Tendency of Air Temperature Due to Clear Sky Longwave Radiative Heating"
+        units: "K s-1"
+        cell_methods: "time: mean"
+  - TTSC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: tntrscs
+      metadata:
+        long_name: "Tendency of Air Temperature Due to Clear Sky Shortwave Radiative Heating"
+        units: "K s-1"
+        cell_methods: "time: mean"

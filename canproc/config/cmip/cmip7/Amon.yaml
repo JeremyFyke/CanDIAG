@@ -46,6 +46,7 @@ monthly:
         cell_methods: "time: mean"
   - VI16:
       rename: co2mass
+      area_mean: True
       metadata:
         long_name: "Total Atmospheric Mass of CO2"
         units: "kg"
@@ -96,6 +97,12 @@ monthly:
       rename: prsn
       metadata:
         long_name: "Snowfall Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - prra:
+      compute: PCP-PCPN
+      metadata:
+        long_name: "Rainfall Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - PWAT:
@@ -236,6 +243,8 @@ monthly:
       destination: null
   - TCD:
       destination: null
+  - FLGC:
+      destination: null
   - FSLO:
       destination: null
   - FSG:
@@ -268,6 +277,12 @@ monthly:
       compute: FDL-FLG
       metadata:
         long_name: "Surface Upwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - rluscs:
+      compute: FDLC-FLGC
+      metadata:
+        long_name: "Surface Upwelling Clear-Sky Longwave Radiation"
         units: "W m-2"
         cell_methods: "time: mean"
   - rsus:

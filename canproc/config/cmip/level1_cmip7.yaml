@@ -1,0 +1,87 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    6hourly: "diags/6hourly"
+    3hourly: "diags/3hourly"
+    custom_stage: "diags/custom_stage"
+    daily: "diags/daily"
+    monthly: "diags/monthly"
+    monthly_sums: "diags/monthly"
+    fixed: "diags/fx"
+
+#  run_info:
+#    calendar: "noleap"
+#    experiment_start_date: "hours since 1979-01-01 00:00:00"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, alevel: -1}
+    chunk_3ds_t4: {time: 4, lat: -1, lon: -1, sdepth: -1}
+
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      parallel: True
+      use_cftime: True
+      chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
+      shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
+      set_coords: ["alevel", "ap", "b", "alevel_bnd"]
+      coords: minimal       # Avoid broadcasting coords (and variables that will be coords) along time dimension
+      data_vars: minimal    # Only data_vars/coords in which the dimension already appears are included.
+      compat: override      # Pick the data from the first file and skip the checks
+
+  cmor_filename:
+    E1hr: "{variable}_E1hr.nc"
+    AERhr: "{variable}_AERhr.nc"
+    3hr: "{variable}_3hr.nc"
+    3hrPt: "{variable}_3hrPt.nc"
+    E3hr: "{variable}_E3hr.nc"
+    CF3hr: "{variable}_CF3hr.nc"
+    6hrLev: "{variable}_6hrLev.nc"
+    6hrPlev: "{variable}_6hrPlev.nc"
+    6hrPlevPt: "{variable}_6hrPlevPt.nc"
+    day: "{variable}_day.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    Eday: "{variable}_Eday.nc"
+    AERmon: "{variable}_AERmon.nc"
+    Amon: "{variable}_Amon.nc"
+    CFmon: "{variable}_CFmon.nc"
+    Emon: "{variable}_Emon.nc"
+    fx: "{variable}_fx.nc"
+    Efx: "{variable}_Efx.nc"
+    Lmon: "{variable}_Lmon.nc"
+    LImon: "{variable}_LImon.nc"
+    soil: "{variable}.nc"
+    SIday: "{variable}_SIday.nc"
+    SImon: "{variable}_SImon.nc"
+
+# Custom Pipelines
+pipelines:
+  - generated_info.yaml
+  - encoding.yaml
+  - fare/fare.yaml
+  - cmip7/levels.yaml
+  - cmip7/Amon.yaml
+  - cmip7/AERmon.yaml
+  - cmip7/CFmon.yaml
+  - cmip7/Emon.yaml
+  - cmip7/AERday.yaml
+  - cmip7/CFday.yaml
+  - cmip7/Eday.yaml
+  - cmip7/day.yaml
+  - cmip7/6hr_level1.yaml
+  - cmip7/3hr_level1.yaml
+  - cmip7/1hr_level1.yaml
+  - cmip7/fx.yaml
+  - cmip7/soil.yaml
+  - cmip7/Lmon.yaml
+  - cmip7/LImon.yaml
+  - cmip7/seaice.yaml
+  - cmip7/cmip7_extras.yaml

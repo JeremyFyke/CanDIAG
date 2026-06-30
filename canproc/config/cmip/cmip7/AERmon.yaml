@@ -313,3 +313,22 @@ monthly:
         long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "time: mean"
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+  - tntrl:
+      branch: TTPL
+      metadata:
+        long_name: "Tendency of Air Temperature Due to Longwave Radiative Heating"
+        units: "K s-1"
+        cell_methods: "time: mean"
+  - tntrs:
+      branch: TTPS
+      metadata:
+        long_name: "Tendency of Air Temperature Due to Shortwave Radiative Heating"
+        units: "K s-1"
+        cell_methods: "time: mean"

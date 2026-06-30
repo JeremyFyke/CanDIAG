@@ -13,10 +13,12 @@ is_defined $job_stop_month    || { >&2 echo "job_stop_month must be defined!"; e
 is_defined $uxxx              || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
 is_on_path access             || { >&2 echo "access must be on your PATH!"; exit 1; }
 
-if [[ "$full_cmorization" == "off" ]]; then
-  pipeline_config=${CANPROC_DIR}/config/cmip/dev_cmip7.yaml
+if [[ "${agcm_output_level}" == "0" ]]; then
+  pipeline_config=${CANPROC_DIR}/config/cmip/level0_cmip7.yaml
+elif [[ "${agcm_output_level}" == "1" ]]; then
+  pipeline_config=${CANPROC_DIR}/config/cmip/level1_cmip7.yaml
 else
-  pipeline_config=${CANPROC_DIR}/config/cmip/core_cmip7.yaml
+  pipeline_config=${CANPROC_DIR}/config/cmip/level2_cmip7.yaml
 fi
 rm -rf canproc_inp_dir
 mkdir -p canproc_inp_dir
