@@ -38,14 +38,18 @@ monthly:
         cell_methods: "time: mean"
   - DMCD:
       chunks: ${chunks.chunk_3d_t4}
-      rename: mcd
+      destination: null
+  - DMCU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - mcd:
+      branch: DMCD
       metadata:
         long_name: "Downdraft Convective Mass Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - DMCU:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mcu
+  - mcu:
+      branch: DMCU
       metadata:
         long_name: "Convective Updraft Mass Flux"
         units: "kg m-2 s-1"

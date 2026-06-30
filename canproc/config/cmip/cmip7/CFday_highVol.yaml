@@ -23,6 +23,13 @@ daily:
         long_name: "Mass Fraction of Cloud Liquid Water"
         units: "kg kg-1"
         cell_methods: "time: mean"
+  - DMC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: mc
+      metadata:
+        long_name: "Convective Mass Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
   - HR:
       chunks: ${chunks.chunk_3d_t4}
       rename: hur
