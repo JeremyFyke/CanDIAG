@@ -1,0 +1,75 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.CFday}
+  reuse: 6hourly
+  variables:
+  - CIC:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: cli
+      metadata:
+        long_name: "Mass Fraction of Cloud Ice"
+        units: "kg kg-1"
+        cell_methods: "time: mean"
+  - CLW:
+      rename: clw
+      chunks: ${chunks.chunk_3d_t4}
+      metadata:
+        long_name: "Mass Fraction of Cloud Liquid Water"
+        units: "kg kg-1"
+        cell_methods: "time: mean"
+  - HR:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: hur
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+  - HU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: hus
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ta
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - WW:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: wap
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
+        cell_methods: "time: mean"
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: zg
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+

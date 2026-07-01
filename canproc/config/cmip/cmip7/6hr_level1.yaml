@@ -1,0 +1,168 @@
+setup:
+  stages:
+  - 6hourly
+
+6hourly:
+  variables:
+  - P0:
+      rename: ps
+      scale: 100.0
+      metadata:
+        long_name: "Surface Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.6hrLev}
+
+  - 6H09:
+      rename: huss
+      metadata:
+        long_name: "Near-Surface Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H05:
+      rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H06:
+      rename: ts
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H01:
+      rename: hurs
+      scale: 100.0
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H12:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H07:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H08:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H04:
+      rename: sfcWind
+      metadata:
+        long_name: "Near-Surface wind speed"
+        units: "m s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H10:
+      rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H11:
+      rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H02:
+      rename: prra
+      metadata:
+        long_name: "Total Liquid Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+  - 6H03:
+      rename: prsn
+      metadata:
+        long_name: "Snow Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
+
+  - GTL:
+      rename: ts
+      resample: 6h
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - SUL:
+      rename: uas
+      resample: 6h
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - SVL:
+      rename: vas
+      resample: 6h
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - PCPI:
+      rename: pr
+      resample: 6h
+      metadata:
+        long_name: "Total Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - PN:
+      rename: psl
+      scale: 100.0
+      resample: 6h
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - PWTI:
+      rename: prw
+      resample: 6h
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - 6I07:
+      rename: intuaw
+      metadata:
+        long_name: "Instantaneous Vertically Integrated Eastward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - 6I08:
+      rename: intvaw
+      metadata:
+        long_name: "Instantaneous Vertically Integrated Northward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+
