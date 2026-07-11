@@ -571,7 +571,7 @@ fi
         rm -f ic.xsave.1h
         vars_all=""
         vars="1h01 1h02 1h03 1h04 1h05 1h06 1h07 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
-        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16 1h17 1h18"
+        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16 1h17 1h18 1h19"
 
         VARS=`fmtselname $vars`
         echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
