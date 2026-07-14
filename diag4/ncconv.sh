@@ -62,8 +62,11 @@
 
   pycmor_opts="${pycmor_opts} -L -r $runid"
   pycmor_opts="${pycmor_opts} -p ${ncconv_conv_project} -k ${chunk}"
-  # pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
-  pycmor_opts="${pycmor_opts} -v cccma-table"
+  if [[ "$ncconv_conv_project" == "CMIP7" ]]; then
+    pycmor_opts="${pycmor_opts} -v cccma-table"
+  else
+    pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
+  fi
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
   pycmor_opts="${pycmor_opts} --diagnostics ${ncconv_diagnostics_pipeline}" 
