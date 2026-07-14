@@ -76,6 +76,48 @@ daily:
         kwargs:
           template: ${cmor_filename.day}
 
+  - CLDL:
+      destination: null
+  - CLLN:
+      destination: null
+  - CTLN:
+      destination: null
+  - RELL:
+      destination: null
+  - cldnvi:
+      compute: (CLLN*1.0e4)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Column Integrated Cloud Droplet Number"
+        units: "m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - reffsclwtop:
+      compute: (RELL*1.0e-6)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud-Top Effective Droplet Radius in Stratiform Cloud"
+        units: "m"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - scldncl:
+      compute: (CTLN*1.0e6)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud Droplet Number Concentration of Stratiform Cloud Tops"
+        units: "m-3"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+
 monthly:
   reuse: [daily]
   variables:
@@ -139,3 +181,55 @@ monthly:
         function: to_netcdf
         kwargs:
           template: ${cmor_filename.AERmon}
+  - CLDL:
+      destination: null
+  - CLLN:
+      destination: null
+  - CTLN:
+      destination: null
+  - RELL:
+      destination: null
+  - cldncl:
+      compute: (CTLN*1.0e6)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud Droplet Number Concentration of Cloud Tops"
+        units: "m-3"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - cldnvi:
+      compute: (CLLN*1.0e4)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Column Integrated Cloud Droplet Number"
+        units: "m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - reffsclwtop:
+      compute: RELL/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud-Top Effective Droplet Radius in Stratiform Cloud"
+        units: "m"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - scldncl:
+      compute: CTLN/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud Droplet Number Concentration of Stratiform Cloud Tops"
+        units: "m-3"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
