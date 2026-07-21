@@ -215,7 +215,7 @@ monthly:
         long_name: "Surface Downward Northward Wind Stress"
         units: "Pa"
         cell_methods: "time: mean"
-  - GTA:
+  - GT:
       rename: ts
       metadata:
         long_name: "Surface Temperature"
@@ -307,8 +307,15 @@ monthly:
         long_name: "Surface Snow and Ice Sublimation Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
+  - BALT:
+      destination: null
+      compute: ((FSO-FSLO)-FSR)+(FSLO-OLR)
+  - FSAM:
+      destination: null
+  - FLAM:
+      destination: null
   - rtmt:
-      compute: ((FSO-FSLO)-FSR)+(FSLO-OLR)  # Only valid for 5.1 physics!
+      compute: (BALT-(FLAM+FSAM))
       metadata:
         long_name: "Net Downward Radiative Flux at Top of Model"
         units: "W m-2"
@@ -324,6 +331,7 @@ monthly:
 
   - PSLL:
       rename: psl
+      scale: 100.0
       metadata:
         long_name: "Sea Level Pressure"
         units: "Pa"

@@ -7,6 +7,7 @@ daily:
   variables:
   - IT01:
       rename: intuadse
+      scale: 1.0e-6
       metadata:
         long_name: "Vertically Integrated Eastward Dry Static Energy Transport"
         units: "MJ m-1 s-1"
@@ -17,6 +18,7 @@ daily:
           template: ${cmor_filename.Eday}
   - IT02:
       rename: intvadse
+      scale: 1.0e-6
       metadata:
         long_name: "Vertically Integrated Northward Dry Static Energy Transport"
         units: "MJ m-1 s-1"
@@ -123,6 +125,7 @@ monthly:
   variables:
   - IT01:
       rename: intuadse
+      scale: 1.0e-6
       metadata:
         long_name: "Vertically Integrated Eastward Dry Static Energy Transport"
         units: "MJ m-1 s-1"
@@ -133,6 +136,7 @@ monthly:
           template: ${cmor_filename.Emon}
   - IT02:
       rename: intvadse
+      scale: 1.0e-6
       metadata:
         long_name: "Vertically Integrated Northward Dry Static Energy Transport"
         units: "MJ m-1 s-1"
@@ -212,7 +216,7 @@ monthly:
         kwargs:
           template: ${cmor_filename.Emon}
   - reffsclwtop:
-      compute: RELL/CLDL
+      compute: (RELL*1.0e-6)/CLDL
       mask: CLDL <= 0
       metadata:
         long_name: "Cloud-Top Effective Droplet Radius in Stratiform Cloud"
@@ -223,7 +227,7 @@ monthly:
         kwargs:
           template: ${cmor_filename.Emon}
   - scldncl:
-      compute: CTLN/CLDL
+      compute: (CTLN*1.0e6)/CLDL
       mask: CLDL <= 0
       metadata:
         long_name: "Cloud Droplet Number Concentration of Stratiform Cloud Tops"

@@ -62,6 +62,7 @@ daily:
           time: mean'}
   - PSLL:
       rename: psl
+      scale: 100
       metadata:
         long_name: "Sea Level Pressure"
         units: "Pa"
