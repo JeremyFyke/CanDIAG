@@ -38,21 +38,25 @@ monthly:
         cell_methods: "time: mean"
   - DMCD:
       chunks: ${chunks.chunk_3d_t4}
-      rename: mcd
+      destination: null
+  - DMCU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - mcd:
+      branch: DMCD
       metadata:
         long_name: "Downdraft Convective Mass Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
-  - DMCU:
-      chunks: ${chunks.chunk_3d_t4}
-      rename: mcu
+  - mcu:
+      branch: DMCU
       metadata:
         long_name: "Convective Updraft Mass Flux"
         units: "kg m-2 s-1"
         cell_methods: "time: mean"
   - SMC:
       chunks: ${chunks.chunk_3d_t4}
-      rename: dmc
+      rename: smc
       metadata:
         long_name: "Shallow Convective Mass Flux"
         units: "kg m-2 s-1"
@@ -70,13 +74,6 @@ monthly:
       metadata:
         long_name: "Eddy Viscosity Coefficient for Momentum"
         units: "m2 s-1"
-        cell_methods: "time: mean"
-  - ps:
-      branch: P0  # branch from Amon
-      scale: 100
-      metadata:
-        long_name: "Surface Air Pressure"
-        units: "Pa"
         cell_methods: "time: mean"
   - HR:
       chunks: ${chunks.chunk_3d_t4}
@@ -99,4 +96,16 @@ monthly:
       metadata:
         long_name: "Air Temperature"
         units: "K"
+        cell_methods: "time: mean"
+  - TTPS:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - TTPL:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - tntr:
+      compute: TTPL+TTPS
+      metadata:
+        long_name: "Tendency of Air Temperature Due to Radiative Heating"
+        units: "K s-1"
         cell_methods: "time: mean"

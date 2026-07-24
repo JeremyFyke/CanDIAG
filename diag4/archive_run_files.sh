@@ -145,6 +145,9 @@ if (( with_dump_hist == 1 )); then
     if is_defined $months_gs; then 
         export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list//months_gs/${months_gs}}"
     fi
+    if is_defined $months_rs; then
+        export canesm_dump_hist_suffix_list="${canesm_dump_hist_suffix_list//months_rs/${months_rs}}"
+    fi
 
     # set constant input variables
     export suffix_list=$canesm_dump_hist_suffix_list
@@ -164,6 +167,7 @@ if (( with_dump_hist == 1 )); then
         # produce filelist
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
         #       - here we set 'make_file_name_list' stop/stop be the same date as we only want files for this month
+        make_file_name_list_status=""
         filelist_name=tmp_arch_hist_${tmp_year}_${tmp_month}
         start_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
         stop_arg=$(printf "%04d:%02d" $tmp_year $tmp_month)
@@ -263,6 +267,12 @@ if (( with_dump_tser == 1 )); then
     if ! is_zero_size ${file_prefix}_rtd_files; then
         files2archive="${files2archive} $(cat ${file_prefix}_rtd_files)"
     fi
+    
+    # runlog json file
+     run_start_date_YYYYMMDD=$(printf "%04d%02d%02d" $run_start_year $run_start_month $run_start_day )
+     job_stop_date_YYYYMMDD=$(printf "%04d%02d%02d"  "$((job_stop_year - 1))"  $job_stop_month  $job_stop_day )
+     access runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json && \
+       files2archive="${files2archive} runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json" || echo runlog.json not found
     
     # archive
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)

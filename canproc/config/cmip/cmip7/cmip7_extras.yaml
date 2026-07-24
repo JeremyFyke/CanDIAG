@@ -1,0 +1,235 @@
+setup:
+  stages:
+   - daily
+   - monthly
+
+daily:
+  variables:
+  - IT01:
+      rename: intuadse
+      metadata:
+        long_name: "Vertically Integrated Eastward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - IT02:
+      rename: intvadse
+      metadata:
+        long_name: "Vertically Integrated Northward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - IT03:
+      rename: intuaw
+      metadata:
+        long_name: "Vertically Integrated Eastward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - IT04:
+      rename: intvaw
+      metadata:
+        long_name: "Vertically Integrated Northward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - SI01:
+      rename: noaahi2mmax
+      metadata:
+        long_name: "Daily maximum 2m NOAA heat index"
+        units: "degC"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.day}
+  - SI02:
+      rename: wbgt
+      metadata:
+        long_name: "Daily 2m Wet Bulb Globe Temperature"
+        units: "degC"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.day}
+  - SI03:
+      rename: wbgtmax
+      metadata:
+        long_name: "Daily maximum 2m Wet Bulb Globe Temperature"
+        units: "degC"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.day}
+
+  - CLDL:
+      destination: null
+  - CLLN:
+      destination: null
+  - CTLN:
+      destination: null
+  - RELL:
+      destination: null
+  - cldnvi:
+      compute: (CLLN*1.0e4)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Column Integrated Cloud Droplet Number"
+        units: "m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - reffsclwtop:
+      compute: (RELL*1.0e-6)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud-Top Effective Droplet Radius in Stratiform Cloud"
+        units: "m"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+  - scldncl:
+      compute: (CTLN*1.0e6)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud Droplet Number Concentration of Stratiform Cloud Tops"
+        units: "m-3"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Eday}
+
+monthly:
+  reuse: [daily]
+  variables:
+  - IT01:
+      rename: intuadse
+      metadata:
+        long_name: "Vertically Integrated Eastward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - IT02:
+      rename: intvadse
+      metadata:
+        long_name: "Vertically Integrated Northward Dry Static Energy Transport"
+        units: "MJ m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - IT03:
+      rename: intuaw
+      metadata:
+        long_name: "Vertically Integrated Eastward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - IT04:
+      rename: intvaw
+      metadata:
+        long_name: "Vertically Integrated Northward Moisture Transport"
+        units: "kg m-1 s-1"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - TTTP:
+      rename: ptp
+      metadata:
+        long_name: "Tropopause Air Pressure"
+        units: "Pa"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.AERmon}
+  - TTTZ:
+      rename: ztp
+      metadata:
+        long_name: "Tropopause Altitude Above Geoid"
+        units: "m"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.AERmon}
+  - CLDL:
+      destination: null
+  - CLLN:
+      destination: null
+  - CTLN:
+      destination: null
+  - RELL:
+      destination: null
+  - cldncl:
+      compute: (CTLN*1.0e6)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud Droplet Number Concentration of Cloud Tops"
+        units: "m-3"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - cldnvi:
+      compute: (CLLN*1.0e4)/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Column Integrated Cloud Droplet Number"
+        units: "m-2"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - reffsclwtop:
+      compute: RELL/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud-Top Effective Droplet Radius in Stratiform Cloud"
+        units: "m"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}
+  - scldncl:
+      compute: CTLN/CLDL
+      mask: CLDL <= 0
+      metadata:
+        long_name: "Cloud Droplet Number Concentration of Stratiform Cloud Tops"
+        units: "m-3"
+        cell_methods: "time: mean"
+      writer:
+        function: to_netcdf
+        kwargs:
+          template: ${cmor_filename.Emon}

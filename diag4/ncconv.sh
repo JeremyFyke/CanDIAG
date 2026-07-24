@@ -62,7 +62,11 @@
 
   pycmor_opts="${pycmor_opts} -L -r $runid"
   pycmor_opts="${pycmor_opts} -p ${ncconv_conv_project} -k ${chunk}"
-  pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
+  if [[ "$ncconv_conv_project" == "CMIP7" ]]; then
+    pycmor_opts="${pycmor_opts} -v cccma-table"
+  else
+    pycmor_opts="${pycmor_opts} -v ${version} -n ${newversion}"
+  fi
   pycmor_opts="${pycmor_opts} --exptable ${experiments_table_file}"
   pycmor_opts="${pycmor_opts} --usertable ${ncconv_user_table}"
   if (( with_nc_compress>0 )) ; then
@@ -291,7 +295,7 @@
   pycmor_pattern=$(printf "*%04d*.nc" $job_start_year)
 
   # final check using array 'before' to make sure every netcdf file was generated 
-  if [[ -z "$first" ]]; then
+if [[ -z "$first" && "$ncconv_error_handling" == "True" ]]; then
     for ctabdir in $ctabdirlist; do
       # ctab=$(basename "$ctabdir")
       ctab="${ctabdir#$dir_project/}"  #remove everything up through variant id

@@ -216,47 +216,47 @@
 #                                      tile-weighted surface temperature over land
         sellev gtt  gtt1  input=ic.sellev1
         sellev fare fare1 input=ic.sellev1
-	n1=`ggstat gtt1  | grep GRID | wc -l`
-	n2=`ggstat fare1 | grep GRID | wc -l`
-	if [ $n1 -gt $n2 ] ; then
-	  nbins=`expr $n1 / $n2`
-	  echo "          $nbins" | ccc bins gtt1 gtt1b
-	  ln fare1 fare1b
+        n1=`ggstat gtt1  | grep GRID | wc -l`
+        n2=`ggstat fare1 | grep GRID | wc -l`
+        if [ $n1 -gt $n2 ] ; then
+          nbins=`expr $n1 / $n2`
+          echo "          $nbins" | ccc bins gtt1 gtt1b
+          ln fare1 fare1b
           mlt gtt1b fare1b gts1b
-	elif [ $n2 -lt $n1 ] ; then
-	  nbins=`expr $n2 / $n1`
-	  echo "          $nbins" | ccc bins fare1 fare1b
-	  ln gtt1 gtt1b
+        elif [ $n2 -lt $n1 ] ; then
+          nbins=`expr $n2 / $n1`
+          echo "          $nbins" | ccc bins fare1 fare1b
+          ln gtt1 gtt1b
           mlt gtt1b fare1b gts1b
-	else
-	  cp ic.binsml.istile ic.binsml.istile1
-	  ln gtt1 gtt1b
-	  ln fare1 fare1b
+        else
+          cp ic.binsml.istile ic.binsml.istile1
+          ln gtt1 gtt1b
+          ln fare1 fare1b
           mlt gtt1b fare1b gts1b
-	fi
+        fi
 
 #                                      tile-weighted surface temperature over sea-ice
         echo "C*SELLEV      1    6" > ic.sellev6
         sellev gtt  gtt6  input=ic.sellev6
         sellev fare fare6 input=ic.sellev6
-	n1=`ggstat gtt6  | grep GRID | wc -l`
-	n2=`ggstat fare6 | grep GRID | wc -l`
-	if [ $n1 -gt $n2 ] ; then
-	  nbins=`expr $n1 / $n2`
-	  echo "          $nbins" | ccc bins gtt6 gtt6b
-	  ln fare6 fare6b
+        n1=`ggstat gtt6  | grep GRID | wc -l`
+        n2=`ggstat fare6 | grep GRID | wc -l`
+        if [ $n1 -gt $n2 ] ; then
+          nbins=`expr $n1 / $n2`
+          echo "          $nbins" | ccc bins gtt6 gtt6b
+          ln fare6 fare6b
           mlt gtt6b fare6b gts6b
-	elif [ $n2 -lt $n1 ] ; then
-	  nbins=`expr $n2 / $n1`
-	  echo "          $nbins" | ccc bins fare6 fare6b
-	  ln gtt6 gtt6b
+        elif [ $n2 -lt $n1 ] ; then
+          nbins=`expr $n2 / $n1`
+          echo "          $nbins" | ccc bins fare6 fare6b
+          ln gtt6 gtt6b
           mlt gtt6b fare6b gts6b
-	else
-	  cp ic.binsml.istile ic.binsml.istile1
-	  ln gtt6 gtt6b
-	  ln fare6 fare6b
+        else
+          cp ic.binsml.istile ic.binsml.istile1
+          ln gtt6 gtt6b
+          ln fare6 fare6b
           mlt gtt6b fare6b gts6b
-	fi
+        fi
 
 #       tile-weighted surface temperature over land and sea-ice
         add gts1b gts6b gts16b
@@ -464,7 +464,7 @@
         fi
         done # vars
 
-if [ "$gssave" = "on" ] ; then
+if [ "$gssave" = "on" -a "$highVolSave" = "on" ] ; then
    vars="gsshum gstemp gsu gsv gsphi gsrhum ps"
    access gsshum ${flabel}_gsq
    access gstemp ${flabel}_gst
@@ -501,7 +501,7 @@ if [ "$gssave" = "on" ] ; then
         vars_all="$vars_all $v.t.6h"
   done # vars
 else
-   echo "daily_cmip6.sh needs to have gssave=on to save 6-hourly ps, q, u, v, t, gz and rh on model levels."
+   echo "daily_cmip6.sh needs to have gssave=on and highVolSave=on to save 6-hourly ps, q, u, v, t, gz and rh on model levels."
 fi
 
 # ============================================================
@@ -510,7 +510,7 @@ fi
 
 #------------------------------------- Single level variables
 
-    vars="6h01 6h02 6h03 6h04 6h05 6h06 6h07 6h08 6h09 6h10 6h11" # See phys_array.inc for mapping to physical quantities
+    vars="6h01 6h02 6h03 6h04 6h05 6h06 6h07 6h08 6h09 6h10 6h11 6h12" # See phys_array.inc for mapping to physical quantities
 
     vars_u=`echo ${vars} | tr 'a-z' 'A-Z'`
     VARS=`fmtselname ${vars}`
@@ -595,8 +595,12 @@ fi
      ### canam_gem now has all history files saved in the gs directory
      if [[ $splitfiles == off ]]; then
         ### v3hs - List of labels in the spectral model output; and v3hg - list of labels in the GEM model output
-        v3hs=(CLDT  HFL  HFS  ROF  WGL  WGF  PCP PCPN  FDL  FLG  FSS FSSC  FSD  FSG FSGC  OLR  FSR OLRC FSRC PWAT CLWT CICT  SWA UPBL VPBL ROFO)
-        v3hg=(3H01 3H02 3H03 3H04 3H05 3H06 3H07 3H11 3H12 3H14 3H15 3H16 3H17 3H18 3H19 3H24 3H25 3H26 3H27 3H29 3H30 3H31 3H34 3H35 3H36 3H37)
+        v3hs=( ROF  WGL  WGF  PCP PCPN FSSC  FSD FSGC OLRC FSRC  SWA UPBL VPBL ROFO)
+        v3hg=(3H04 3H05 3H06 3H07 3H11 3H16 3H17 3H19 3H26 3H27 3H34 3H35 3H36 3H37)
+        if [ "$highVolSave" = "on" ] ; then
+           v3hs+=(CLDT  HFL  HFS  FDL  FLG  FSS  FSG  OLR  FSR PWAT CLWT CICT)
+           v3hg+=(3H01 3H02 3H03 3H12 3H14 3H15 3H18 3H24 3H25 3H29 3H30 3H31)
+        fi
         rm -f ic.xsave.3h
         vars_all=""
 
@@ -617,10 +621,12 @@ fi
           fi
         done
 
-        acculist="SRHI PCPI "
-        acculist="$acculist FDLL FSSI FSCI FLCI FSRI OLRI"
-        acculist="$acculist OLCI FRCI PWTI CLTI CLWI CICI"
-        acculist="$acculist ISQ GTL STL SUL SVL PBLI"
+        acculist="SRHI ISQ STL SUL SVL"
+        if [ "$highVolSave" = "on" ] ; then
+           acculist="$acculist GTL PCPI PBLI"
+           acculist="$acculist FDLL FSSI FSCI FLCI FSRI OLRI"
+           acculist="$acculist OLCI FRCI PWTI CLTI CLWI CICI"
+        fi
 
         for var in $acculist; do
           echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME $var" | ccc select npakgg $var || true
@@ -661,8 +667,11 @@ fi
 
         rm -f ic.xsave.1h
         vars_all=""
-        vars="pc1h ps1h 1h04 1h05 1h06 1h08 1h09" # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
-        vars="$vars 1h10 1h11 1h12 1h13 1h14 1h15 1h16"
+        # 1-h time averaged variables, check phys_arrays.inc for mapping to physical quantities
+        vars="pc1h ps1h 1h06 1h08 1h10 1h13 1h14"
+        if [ "$highVolSave" = "on" ] ; then
+           vars="$vars 1h04 1h05 1h09 1h11 1h12 1h15 1h16"
+        fi
 
          VARS=`fmtselname $vars`
          echo "C*SELECT   STEP         0 999999999    1     -900199999 NAME$VARS" | ccc select npakgg $vars || true
@@ -811,7 +820,7 @@ fi
 
 # ------------------------------------ (sub)daily on model levels
 
-    if [ "$gssave" = "on" ] ; then
+    if [ "$gssave" = "on" -a "$highVolSave" = "on" ] ; then
       # sampled 6-hourly data on model levels (requires gssave=on)
       # 3D sigma levels
       gsvars="ps gsq gst gsu gsv"
