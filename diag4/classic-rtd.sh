@@ -14,8 +14,6 @@ is_defined $year_rtdiag_start       || bail "year_rtdiag_start must be defined!"
 is_defined $month_rtdiag_start      || bail "month_rtdiag_start must be defined!"
 is_defined $classic_rtd_staging_dir || bail "classic_rtd_staging_dir must be defined!"
 is_defined $classic_rtd_env_command || bail "classic_rtd_env_command must be defined!"
-is_defined $keep_old_rtdiag         || keep_old_rtdiag=off
-is_defined $keep_old_rtdiag_number  || keep_old_rtdiag_number=3
 
 # Set local params
 repolocation=${CANESM_SRC_ROOT}/CanDIAG/classic_rtd
@@ -45,18 +43,6 @@ if [[ -e "classic_rtd_postproc.nc" ]]; then
     save classic_rtd_postproc.nc ${classicrtdfile}
 else
     save classic_rtd.nc ${classicrtdfile}
-fi
-
-# clean old rtd files
-if [[ "$keep_old_rtdiag" == "off" ]]; then
-    difference=$((year - year_rtdiag_start)) 
-    if [ $difference -gt $keep_old_rtdiag_number ]; then # ASSUMPTION: this relies on the yearly assumptions
-        year2del=$(( year - keep_old_rtdiag_number ))
-        year2del=$( pad_integer $year2del 4 )
-        release old
-        access  old sc_${runid}_${year_rtdiag_start}01_${year2del}12_classic_rtd.nc na nocp
-        delete  old na || true
-    fi
 fi
 
 # send file to staging directory

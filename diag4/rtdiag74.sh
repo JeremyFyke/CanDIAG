@@ -12,10 +12,6 @@
 #   CarbA=on/off            atmosphere carbon variables
 #   CarbL=on/off            land carbon variables
 #
-#   keep_old_rtdiag=on/off  keep older rtd files for all years
-#   keep_old_rtdiag_number  the number of rtdiag files for previous years that are kept on disk.
-#                           Default is 3, i.e., the current year plus previous two years.
-#                           If =1, only the latest rtdfile which includes the current year is kept on disk.
 #   rtd2vic=on/off          transfer rtd file to Victoria in /plots/pubplots/CanESM_run_plots/rtdfiles/.
 
 # ----------------------------------------------------------------------
@@ -396,18 +392,14 @@ globavgf(){
     fi
 
 #                                      rtd file names for the current and previous years
-    keep_old_rtdiag_number=${keep_old_rtdiag_number:=3}
-    echo keep_old_rtdiag_number=$keep_old_rtdiag_number
 
     yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
     yearmo=`echo $year $keep_old_rtdiag_number | awk '{printf "%04d", $1 - $2}'`
     rtdfile="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${year}${mon2}_rtd074" # current year rtd file
     rtdfile1="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtd074" # last year rtd file
-    rtdfileo="${uxxx_rtd}_${runid}_${year_rtdiag_start}${mon1}_${yearmo}${mon2}_rtd074" # older rtd file to be deleted (depends on keep_old_rtdiag_number)
-    echo year=$year yearm1=$yearm1 yearmo=$yearmo
+    echo year=$year yearm1=$yearm1
     echo rtdfile=$rtdfile
     echo rtdfile1=$rtdfile1
-    echo rtdfileo=$rtdfileo
 
 #                                      some common input cards
     echo "C*GGATIM      1    1    1    1" > ic.ggatim
@@ -7811,13 +7803,6 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ save new runtime diagnostics.
 
     save newrtd ${rtdfile}
-
-# ************************************ delete older rtd files
-    if [ "$keep_old_rtdiag" != "on" ] ; then
-      release old
-      access  old $rtdfileo na nocp
-      delete  old na || true
-    fi
 
 # ************************************ make copy to common location
 
