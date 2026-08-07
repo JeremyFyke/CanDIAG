@@ -7,12 +7,12 @@
 
 # Check environment
 is_defined $job_start_date                  || { >&2 echo "job_start_date must be defined!"; exit 1; }
-is_defined $job_start_year                  || { >&2 echo "job_start_year must be defined!"; exit 1; }
-is_defined $job_start_month                 || { >&2 echo "job_start_month must be defined!"; exit 1; }
-is_defined $job_start_day                   || { >&2 echo "job_start_day must be defined!"; exit 1; }
-is_defined $job_stop_year                   || { >&2 echo "job_stop_year must be defined!"; exit 1; }
-is_defined $job_stop_month                  || { >&2 echo "job_stop_month must be defined!"; exit 1; }
-is_defined $job_stop_day                    || { >&2 echo "job_stop_day must be defined!"; exit 1; }
+is_defined $job_start_YYYY                  || { >&2 echo "job_start_YYYY must be defined!"; exit 1; }
+is_defined $job_start_MM                    || { >&2 echo "job_start_MM must be defined!"; exit 1; }
+is_defined $job_start_DD                    || { >&2 echo "job_start_DD must be defined!"; exit 1; }
+is_defined $job_stop_YYYY                   || { >&2 echo "job_stop_YYYY must be defined!"; exit 1; }
+is_defined $job_stop_MM                     || { >&2 echo "job_stop_MM must be defined!"; exit 1; }
+is_defined $job_stop_DD                     || { >&2 echo "job_stop_DD must be defined!"; exit 1; }
 is_defined $with_dump_rs                    || { >&2 echo "with_dump_rs must be defined!"; exit 1; }
 is_defined $with_dump_hist                  || { >&2 echo "with_dump_hist must be defined!"; exit 1; }
 is_defined $with_dump_diag                  || { >&2 echo "with_dump_diag must be defined!"; exit 1; }
@@ -33,13 +33,14 @@ is_on_path data_file_lists                  || { >&2 echo "data_file_lists must 
 if (( with_dump_rs == 1 )); then
     # NOTE: the restarts actually have the normal "model file" prefix, but they get archived
     #   with an restart specific prefix..
-    if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_prefix" ]] ; then
+    if [[ $job_start_date == $run_start_date ]] && [[ ! -z "$canesm_dump_histRS0_suffix_list" ]] ; then
         files2archive=""
         #--------------------------
         # archive initial restarts 
         #--------------------------
 
         # We need to check for existence of lists and concat if necessary
+        date_string=${job_restart_YYYY}${job_restart_MM}${job_restart_DD}
         if is_defined $canesm_dump_histRS0_suffix_list; then
             :
         elif is_defined $canesm_dump_histRS0_suffix_list_common || is_defined $canesm_dump_histRS0_suffix_list_agcm || is_defined $canesm_dump_histRS0_suffix_list_ocean || is_defined $canesm_dump_histRS0_suffix_list_cpl; then
@@ -47,13 +48,13 @@ if (( with_dump_rs == 1 )); then
            if is_defined $canesm_dump_histRS0_suffix_list_agcm ; then
               for suffix_item in $canesm_dump_histRS0_suffix_list_agcm ; do
                   rs_suffix=$(echo "${suffix_item%+*}")
-                  files2archive="$files2archive ${prefix}_${grid_label_atm,,}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${rs_suffix}"
+                  files2archive="$files2archive ${prefix}_${grid_label_atm,,}_${date_string}_${rs_suffix}"
               done
            fi
            if is_defined $canesm_dump_histRS0_suffix_list_ocean ; then
               for suffix_item in $canesm_dump_histRS0_suffix_list_ocean ; do
                   rs_suffix=$(echo "${suffix_item%+*}")
-                  files2archive="$files2archive ${prefix}_${grid_label_ocn,,}_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}_${rs_suffix}"
+                  files2archive="$files2archive ${prefix}_${grid_label_ocn,,}_${date_string}_${rs_suffix}"
               done
            fi
            if is_defined $canesm_dump_histRS0_suffix_list_cpl; then
@@ -67,7 +68,6 @@ if (( with_dump_rs == 1 )); then
         fi 
 
         # archive
-        date_string=$(printf "%04d_m%02d" $job_restart_year $job_restart_month)
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${canesm_dump_histRS0_prefix}_${runid}_${date_string}_${time_stamp}
         archive_project=$canesm_dump_rs_project
@@ -88,13 +88,13 @@ if (( with_dump_rs == 1 )); then
         if is_defined $canesm_dump_histRS_suffix_list_agcm ; then
            for suffix_item in $canesm_dump_histRS_suffix_list_agcm ; do
                rs_suffix=$(echo "${suffix_item%+*}")
-               files2archive="$files2archive ${prefix}_${grid_label_atm,,}_${job_stop_YYYY}${job_stop_MM}${job_stop_DD}_${rs_suffix}"
+               files2archive="$files2archive ${model_rs_atm}${rs_suffix}"
            done
         fi
         if is_defined $canesm_dump_histRS_suffix_list_ocean ; then
            for suffix_item in $canesm_dump_histRS_suffix_list_ocean ; do
                rs_suffix=$(echo "${suffix_item%+*}")
-               files2archive="$files2archive ${prefix}_${grid_label_ocn,,}_${job_stop_YYYY}${job_stop_MM}${job_stop_DD}_${rs_suffix}"
+               files2archive="$files2archive ${model_rs_ocn}${rs_suffix}"
            done
         fi
         if is_defined $canesm_dump_histRS_suffix_list_cpl; then
@@ -108,7 +108,7 @@ if (( with_dump_rs == 1 )); then
     fi 
 
     # archive
-    date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
+    date_string=${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_histRS_prefix}_${runid}_${date_string}_${time_stamp}
     archive_project=$canesm_dump_rs_project
@@ -152,7 +152,7 @@ if (( with_dump_hist == 1 )); then
     archive_project=$canesm_dump_hist_project
 
     # archive
-    date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
+    date_string=${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
     archive-files -c -a $archive_name -p $archive_project $files2archive
@@ -180,15 +180,15 @@ if (( with_dump_diag == 1 )); then
     export prefix_list=$file_prefix
     export runid
     filelist_name=tmp_arch_diag_filelist
-    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
-    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    start_arg=${job_start_YYYY}":"${job_start_MM}
+    stop_arg=${job_stop_YYYY}":"${job_stop_MM}
     make_file_name_list --start=$start_arg --stop=$stop_arg $filelist_name || bail "Failed to make $filelist_name!"
 
     #   - now extract file entries into a shell var
     files2archive=$(get_file_entries $filelist_name)
 
     # archive
-    date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+    date_string=${job_start_YYYY}${job_start_MM}${job_start_DD}"_"${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
     archive_project=$canesm_dump_diag_project
@@ -204,8 +204,8 @@ if (( with_dump_tser == 1 )); then
     
     #   - first run legacy script data_file_lists to produce lists of specific filetypes
     data_directory=${RUNPATH}
-    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
-    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
+    start_arg=${job_start_YYYY}":"${job_start_MM}
+    stop_arg=${job_stop_YYYY}":"${job_stop_MM}
     data_file_lists $runid $data_directory --start=${start_arg} --stop=${stop_arg}
     if is_zero_size ${file_prefix}_time_series_files; then
         bail "Failed to build timeseries file list!"
@@ -218,7 +218,7 @@ if (( with_dump_tser == 1 )); then
     fi
     
     # archive
-    date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+    date_string=${job_start_YYYY}${job_start_MM}${job_start_DD}"_"${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
     archive_project=$canesm_dump_tser_project
@@ -233,12 +233,12 @@ if (( with_dump_nc == 1 )); then
     netcdf_dir="${RUNID_ROOT}/data/nc_output"
 
     # get list of netcdf files (function from CanESM_shell_functions.sh)
-    start_arg=$(printf "%04d-%02d-%02d" $job_start_year $job_start_month $job_start_day)
-    stop_arg=$(printf "%04d-%02d-%02d" $job_stop_year $job_stop_month $job_stop_day)
+    start_arg=${job_start_YYYY}"-"${job_start_MM}"-"${job_start_DD}
+    stop_arg=${job_stop_YYYY}"-"${job_stop_MM}"-"${job_stop_DD}
     files2archive=$( get_list_of_cmorized_netcdf_files -f -c data_directory=${netcdf_dir} chunk_start_date=${start_arg} chunk_stop_date=${stop_arg} )
 
     # archive
-    date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+    date_string=${job_start_YYYY}${job_start_MM}${job_start_DD}"_"${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
     time_stamp=$(date -u +%Y%j%H%M)
     archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
     archive_project=$canesm_dump_nc_project
@@ -257,7 +257,7 @@ if (( with_dump_config == 1 )) ; then
     if [[ "$job_start_date" == "$run_segment_start_date" ]] || [[ "$job_stop_date" == "$run_segment_stop_date" ]]; then
 
         file_prefix=cfg
-        date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
+        date_string=${job_start_YYYY}${job_start_MM}${job_start_DD}"_"${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
         time_stamp=$(date -u +%Y%j%H%M)
         archive_name=${file_prefix}_${runid}_${date_string}_${time_stamp}
         archive_project=$canesm_dump_cfg_project
