@@ -236,6 +236,12 @@ if (( with_dump_tser == 1 )); then
     if ! is_zero_size ${file_prefix}_rtd_files; then
         files2archive="${files2archive} $(cat ${file_prefix}_rtd_files)"
     fi
+
+    # runlog json file
+    run_start_date_YYYYMMDD=$(printf "%04d%02d%02d" $run_start_year $run_start_month $run_start_day )
+    job_stop_date_YYYYMMDD=$(printf "%04d%02d%02d"  $job_stop_year  $job_stop_month  $job_stop_day )
+    access runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json && \
+    files2archive="${files2archive} runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json" || echo runlog.json not found
     
     # archive
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
