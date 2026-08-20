@@ -146,12 +146,12 @@ if (( with_del_tser == 1 )); then
 
     # delete the rtd from previous year (current year needed for concatenation
     if [ "$keep_old_rtdiag" != "on" ]; then
-        rm ${prefix}_rtd_files
-        export RUNPATH="${RUNID_ROOT}/data/$((job_stop_year - 1))" # temporary, just to remove the previous RTDs
+        rm -f ${prefix}_rtd_files
+        data_path="${RUNID_ROOT}/data/$((job_stop_year - 1))"
         start_arg=$(printf "%04d:%02d" "$((job_start_year - 1))" "$job_start_month")
         stop_arg=$(printf "%04d:%02d" "$((job_stop_year - 1))"  "$job_stop_month")
-        if [[ -d "$RUNPATH" ]];then
-          data_file_lists $runid "$RUNPATH" --start=$start_arg --stop=$stop_arg ||
+        if [[ -d "$data_path" ]];then
+          data_file_lists $runid "$data_path" --start=$start_arg --stop=$stop_arg ||
               bail "Failed to make data file lists!"
           [[ -s ${prefix}_rtd_files ]] && fdb mdelete -f ${prefix}_rtd_files
           # runlog json file
@@ -161,7 +161,6 @@ if (( with_del_tser == 1 )); then
               delete runlog.json || echo runlog.json not found
         fi
 
-        export RUNPATH="${RUNID_ROOT}/data/$job_stop_year" # back to normal
     fi
 
 fi

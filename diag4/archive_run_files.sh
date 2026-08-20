@@ -270,7 +270,7 @@ if (( with_dump_tser == 1 )); then
     
     # runlog json file
      run_start_date_YYYYMMDD=$(printf "%04d%02d%02d" $run_start_year $run_start_month $run_start_day )
-     job_stop_date_YYYYMMDD=$(printf "%04d%02d%02d"  "$((job_stop_year - 1))"  $job_stop_month  $job_stop_day )
+     job_stop_date_YYYYMMDD=$(printf "%04d%02d%02d"  $job_stop_year  $job_stop_month  $job_stop_day )
      access runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json && \
        files2archive="${files2archive} runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json" || echo runlog.json not found
     
