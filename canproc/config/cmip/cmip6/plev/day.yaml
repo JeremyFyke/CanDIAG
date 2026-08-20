@@ -16,7 +16,7 @@ daily:
             function: xr.self.sel
             args: [ta]
             kwargs:
-              level: ${plev.plev8}
+              plev: ${plev.plev8}
       metadata:
         long_name: "Air Temperature"
         units: "K"
@@ -29,7 +29,7 @@ daily:
             function: xr.self.sel
             args: [ua]
             kwargs:
-              level: ${plev.plev8}
+              plev: ${plev.plev8}
       metadata:
         long_name: "Eastward Wind"
         units: "m s-1"
@@ -42,7 +42,7 @@ daily:
             function: xr.self.sel
             args: [va]
             kwargs:
-              level: ${plev.plev8}
+              plev: ${plev.plev8}
       metadata:
         long_name: "Northward Wind"
         units: "m s-1"
@@ -55,7 +55,7 @@ daily:
             function: xr.self.sel
             args: [zg]
             kwargs:
-              level: ${plev.plev8}
+              plev: ${plev.plev8}
       metadata:
         long_name: "Geopotential Height"
         units: "m"
@@ -68,7 +68,7 @@ daily:
             function: xr.self.sel
             args: [HR]
             kwargs:
-              level: ${plev.plev8}
+              plev: ${plev.plev8}
       metadata:
         long_name: "Relative Humidity"
         units: "%"
@@ -81,7 +81,7 @@ daily:
             function: xr.self.sel
             args: [HU]
             kwargs:
-              level: ${plev.plev8}
+              plev: ${plev.plev8}
        metadata:
          long_name: "Specific Humidity"
          units: "1"
@@ -94,7 +94,7 @@ daily:
            function: xr.self.sel
            args: [wap]
            kwargs:
-             level: ${plev.plev8}
+             plev: ${plev.plev8}
      metadata:
        long_name: "Omega (=dp/dt)"
        units: "Pa s-1"

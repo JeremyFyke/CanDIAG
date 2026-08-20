@@ -29,9 +29,9 @@ setup:
     plev19: [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20, 10, 5, 1]
 
   chunks:
-    chunk_3d_t4: {time: 4, lat: -1, lon: -1, level: -1}
-    chunk_zonal_t4: {lat: -1, level: -1, time: 4}
-    chunk_zonal_t8: {lat: -1, level: -1, time: 8}
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, plev: -1}
+    chunk_zonal_t4: {lat: -1, plev: -1, time: 4}
+    chunk_zonal_t8: {lat: -1, plev: -1, time: 8}
   cmor_filename:
     Amon: "{variable}_Amon.nc"
     AERmonZ: "{variable}_AERmonZ.nc"
@@ -52,6 +52,6 @@ pipelines:
   - cmip6/plev/Eday.yaml
   - cmip6/plev/AERday.yaml
   - cmip6/plev/CFday.yaml
-  - cmip6/plev/day.yaml
+    # - cmip6/plev/day.yaml
   - cmip6/plev/Amon.yaml
   - cmip6/plev/AERmonZ.yaml

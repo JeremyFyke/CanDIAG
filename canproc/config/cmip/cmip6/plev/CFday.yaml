@@ -15,7 +15,7 @@ daily:
             function: xr.self.sel
             args: [hur]
             kwargs:
-              level: ${plev.p700}
+              plev: ${plev.p700}
           - function: rename
             args: [hur_sel700]
             kwargs: {name: hur700}
@@ -30,7 +30,7 @@ daily:
             function: xr.self.sel
             args: [ta]
             kwargs:
-              level: ${plev.p700}
+              plev: ${plev.p700}
           - function: rename
             args: [ta_sel700]
             kwargs: {name: ta700}
@@ -45,7 +45,7 @@ daily:
             function: xr.self.sel
             args: [wap]
             kwargs:
-              level: ${plev.p500}
+              plev: ${plev.p500}
           - function: rename
             args: [wap_sel500]
             kwargs: {name: wap500}
