@@ -57,6 +57,9 @@ if (( with_dump_rs == 1 )); then
         if is_defined $months_ab; then
             export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list//months_ab/${months_ab}}"
         fi
+        if is_defined $last_month_in_year; then
+            export canesm_dump_histRS0_suffix_list="${canesm_dump_histRS0_suffix_list//last_month_in_year/${last_month_in_year}}"
+        fi
 
         # produce list of files
         #   - first run legacy scrip make_file_name_list to produce key/value pair file 
@@ -101,6 +104,9 @@ if (( with_dump_rs == 1 )); then
     fi
     if is_defined $months_ab; then
         export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list//months_ab/${months_ab}}"
+    fi
+    if is_defined $last_month_in_year; then
+        export canesm_dump_histRS_suffix_list="${canesm_dump_histRS_suffix_list//last_month_in_year/${last_month_in_year}}"
     fi
 
     # produce list of files
