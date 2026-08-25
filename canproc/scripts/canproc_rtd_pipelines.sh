@@ -13,8 +13,6 @@ is_defined $job_stop_month    || { >&2 echo "job_stop_month must be defined!"; e
 is_defined $uxxx              || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
 is_defined $year_rtdiag_start       || bail "year_rtdiag_start must be defined!"
 is_defined $canam_rtd_staging_dir   || bail "canam_rtd_staging_dir must be defined!"
-is_defined $keep_old_rtdiag         || keep_old_rtdiag=off
-is_defined $keep_old_rtdiag_number  || keep_old_rtdiag_number=3
 is_on_path access             || { >&2 echo "access must be on your PATH!"; exit 1; }
 is_on_path cdo                || { >&2 echo "cdo must be on your PATH!"; exit 1; }
 is_on_path save               || { >&2 echo "save must be on your PATH!"; exit 1; }
@@ -54,16 +52,6 @@ if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearl
 fi
 
 save $diag_output_dir/rtd_monthly.nc ${canproc_rtdfile}
-
-## clean old rtd files
-#difference=$((year - year_rtdiag_start))
-#if [ $difference -gt $keep_old_rtdiag_number ]; then # ASSUMPTION: this relies on the yearly assumptions
-#    year2del=$(( year - keep_old_rtdiag_number ))
-#    year2del=$( pad_integer $year2del 4 )
-#    release old
-#    access  old sc_${runid}-ng_${year_rtdiag_start}01_${year2del}${job_stop_month}_rtdnc.nc na nocp
-#    delete  old na || true
-#fi
 
 # send file to staging directory
 rm -f ${canam_rtd_staging_dir}/${canproc_rtdfile}

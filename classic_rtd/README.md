@@ -66,14 +66,6 @@ fi
 classicrtdfile=sc_${runid}_${year_rtdiag_start}01_${year}12_classic_rtd.nc	
 save classic_rtd.nc ${classicrtdfile}
 
-if [ "$keep_old_rtdiag" != "on" ] ; then
-    difference=$((year - year_rtdiag_start))
-    if [ $difference -gt $keep_old_rtdiag_number ]; then
-            release old
-            access  old sc_${runid}_${year_rtdiag_start}01_${yearmo}12_classic_rtd.nc na nocp
-            delete  old na || true
-    fi
-fi
 
 RTD_base_folder=$(dirname "$canam_rtd_staging_dir")
 classic_rtd_staging_dir="${RTD_base_folder}/classic"

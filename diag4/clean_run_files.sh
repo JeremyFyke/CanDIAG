@@ -142,14 +142,33 @@ fi
 if (( with_del_tser == 1 )); then
     # build list of files to delete
     prefix=${tser_uxxx:-sc}
-    data_dir=$RUNPATH
     start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
     stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
-    data_file_lists $runid $data_dir --start=$start_arg --stop=$stop_arg ||
+    data_file_lists $runid $RUNPATH --start=$start_arg --stop=$stop_arg ||
             bail "Failed to make data file lists!"
 
-    # delete files
-    delete_database_files -f ${prefix}_time_series_files
+    # delete the time series of the current year
+    [[ -s ${prefix}_time_series_files ]] && fdb mdelete -f ${prefix}_time_series_files
+
+    # delete the rtd from previous year (current year needed for concatenation
+    if [ "$keep_old_rtdiag" != "on" ]; then
+        rm -f ${prefix}_rtd_files
+        data_path="${RUNID_ROOT}/data/$((job_stop_year - 1))"
+        start_arg=$(printf "%04d:%02d" "$((job_start_year - 1))" "$job_start_month")
+        stop_arg=$(printf "%04d:%02d" "$((job_stop_year - 1))"  "$job_stop_month")
+        if [[ -d "$data_path" ]];then
+          data_file_lists $runid "$data_path" --start=$start_arg --stop=$stop_arg ||
+              bail "Failed to make data file lists!"
+          [[ -s ${prefix}_rtd_files ]] && fdb mdelete -f ${prefix}_rtd_files
+          # runlog json file
+          run_start_date_YYYYMMDD=$(printf "%04d%02d%02d" $run_start_year $run_start_month $run_start_day )
+          job_stop_date_YYYYMMDD=$(printf "%04d%02d%02d"  "$((job_stop_year - 1))"  $job_stop_month  $job_stop_day )
+          access runlog.json runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json && \
+              delete runlog.json || echo runlog.json not found
+        fi
+
+    fi
+
 fi
 
 #~~~~~~~~~~~~~~

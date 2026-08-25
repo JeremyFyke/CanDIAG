@@ -44,6 +44,7 @@ setup:
     Lmon: "{variable}_Lmon.nc"
     LImon: "{variable}_LImon.nc"    
     fx: "{variable}_fx.nc"
+    Efx: "{variable}_Efx.nc"
 
 # Custom Pipelines
 pipelines:
