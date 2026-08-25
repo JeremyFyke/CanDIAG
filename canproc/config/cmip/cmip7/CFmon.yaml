@@ -68,7 +68,7 @@ monthly:
         long_name: "Eddy Diffusivity Coefficient for Temperature"
         units: "m2 s-1"
         cell_methods: "time: mean"
-  - RKQ:
+  - RKM:
       chunks: ${chunks.chunk_3d_t4}
       rename: evu
       metadata:
