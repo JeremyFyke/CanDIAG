@@ -10,6 +10,7 @@ setup:
   variables:
   - 3H01:
       rename: clt
+      scale: 100.0
       metadata:
         long_name: "Total Cloud Cover Percentage"
         units: "%"

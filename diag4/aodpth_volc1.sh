@@ -10,22 +10,18 @@
 #  ----------------------------------  AEROSOL RADIATIVE PROPERTIES
 #                                      AT BAND 1
 #
-varnames="ODBV ODSV EXB2 EXB3 EXBT ODB2 ODB3 ODBT OFB2 OFB3 OFBT ABB2 ABB3 ABBT"
+varnames0="ODBV ODSV EXB2 EXB3 EXBT ODB2 ODB3 ODBT OFB2 OFB3 OFBT ABB2 ABB3 ABBT"
 
-ARVARS=$(fmtselname ${varnames})
-echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS" | ccc select npakgg ${varnames} || true
+ARVARS0=$(fmtselname ${varnames0})
+echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS0" | ccc select npakgg ${varnames0} || true
 #
 #  ----------------------------------- AEROSOL RADIATIVE PROPERTIES
 #                                      AT 550 NM
 #
-echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME EXS1 EXS2 EXS3 EXS4
-SELECT     EXS5 EXST ODS1 ODS2 ODS3 ODS4 ODS5 ODST OFS1 OFS2 OFS3 OFS4 OFS5 OFST
-SELECT     ABS1 ABS2 ABS3 ABS4 ABS5 ABST" | ccc select npakgg EXS1 EXS2 EXS3 EXS4 \
-                    EXS5 EXST ODS1 ODS2 \
-                    ODS3 ODS4 ODS5 ODST \
-                    OFS1 OFS2 OFS3 OFS4 \
-                    OFS5 OFST ABS1 ABS2 \
-                    ABS3 ABS4 ABS5 ABST
+varnames1="EXS1 EXS2 EXS3 EXS4 EXS5 EXST ODS1 ODS2 ODS3 ODS4 ODS5 ODST OFS1 OFS2 OFS3 OFS4 OFS5 OFST"
+varnames1="$varnames1 ABS1 ABS2 ABS3 ABS4 ABS5 ABST"
+ARVARS1=$(fmtselname ${varnames1})
+echo "SELECT    STEPS $t1 $t2 $t3 LEVS    1    1 NAME$ARVARS1" | ccc select npakgg ${varnames1} || true
 ##
 #  -------------------DUST AND TOTAL OPTICAL DEPTH, AAOD, AE
 #                     IN DAYLIGHT AND UNDER CLEAR-SKY CONDITIONS
@@ -45,20 +41,19 @@ fmask ODST OMSK  input=.fmask_input_card
 #
 #  ----------------------------------  SAVE SELECTED FIELDS
 #
-      vars="EXS1 EXS2 EXS3 EXS4 \
-            EXS5 EXST ODS1 ODS2 \
-            ODS3 ODS4 ODS5 ODST \
-            OFS1 OFS2 OFS3 OFS4 \
-            OFS5 OFST ABS1 ABS2 \
-            ABS3 ABS4 ABS5 ABST \
-            AMSK OMSK"
+      vars=""
+      for ivar in ${varnames1} ; do
+        if [ -s $ivar ] ; then
+          vars="$vars $ivar"
+        fi
+      done
       if [ -s ODMT ] ; then
         vars="$vars ODM3 ODMT ABMT OFMT ODMK"
       fi
       if [ -s ODSV ] ; then
         vars="$vars ODSV"
       fi
-      for ivar in ${varnames} ; do
+      for ivar in ${varnames0} ; do
         if [ -s $ivar ] ; then
           vars="$vars $ivar"
         fi

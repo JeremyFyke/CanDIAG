@@ -17,6 +17,7 @@ custom_stage:
         cell_methods: "time: point"
   - CLTI:
       rename: clt
+      scale: 100.0
       metadata:
         long_name: "Total Cloud Cover Percentage"
         units: "%"
@@ -85,12 +86,6 @@ custom_stage:
       rename: rsutcs
       metadata:
         long_name: "TOA Outgoing Clear-Sky Shortwave Radiation"
-        units: "W m-2"
-        cell_methods: "time: point"
-  - BLTI:
-      rename: rtmt
-      metadata:
-        long_name: "Net Downward Radiative Flux at Top of Model"
         units: "W m-2"
         cell_methods: "time: point"
   - GTL:
