@@ -25,11 +25,21 @@ mkdir -p canproc_inp_dir
 diag_input_dir=$PWD/canproc_inp_dir
 diag_output_dir=$PWD/canproc_out_all
 mkdir -p $diag_output_dir
-for mm in $(seq $job_start_month $job_stop_month) ; do
-  mo=$(printf "%02d" ${mm})
-  saved_nc_output_directory=${uxxx}_${runid}_${job_start_year}_m${mo}_nc
-  access canproc_inp_dir/agcm_output_${mo} $saved_nc_output_directory
-done
+
+start_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
+numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
+numDays=$(( (numHrs+24) / 24 ))
+if (( numDays > 31 )) ; then
+   for mm in $(seq $job_start_month $job_stop_month) ; do
+     mo=$(printf "%02d" ${mm})
+     saved_nc_output_directory=${uxxx}_${runid}_${job_start_year}_m${mo}_nc
+     access canproc_inp_dir/agcm_output_${mo} $saved_nc_output_directory
+   done
+else
+   saved_nc_output_directory=${uxxx}_${runid}_${start_yyyymmdd}_nc
+   access canproc_inp_dir/agcm_output_01 $saved_nc_output_directory
+fi
 python ${CANPROC_DIR}/canproc-pipeline.py \
     -c $pipeline_config \
     -i $diag_input_dir \
@@ -44,11 +54,16 @@ rm -rf canproc_inp_pres_dir
 mkdir -p canproc_inp_pres_dir
 diag_input_dir=$PWD/canproc_inp_pres_dir
 
-for mm in $(seq $job_start_month $job_stop_month) ; do
-  mo=$(printf "%02d" ${mm})
-  saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc
-  access canproc_inp_pres_dir/agcm_output_${mo} $saved_nc_output_directory
-done
+if (( numDays > 31 )) ; then
+   for mm in $(seq $job_start_month $job_stop_month) ; do
+     mo=$(printf "%02d" ${mm})
+     saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc
+     access canproc_inp_pres_dir/agcm_output_${mo} $saved_nc_output_directory
+   done
+else
+   saved_nc_output_directory=pc_${runid}_${start_yyyymmdd}_nc
+   access canproc_inp_pres_dir/agcm_output_01 $saved_nc_output_directory
+fi
 if find "$diag_input_dir" -maxdepth 0 -empty | read; then
   echo "Pressure-level model output files not present."
 else
