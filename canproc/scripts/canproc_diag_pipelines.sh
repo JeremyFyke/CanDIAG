@@ -26,18 +26,23 @@ diag_input_dir=$PWD/canproc_inp_dir
 diag_output_dir=$PWD/canproc_out_all
 mkdir -p $diag_output_dir
 
-start_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
-stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
-numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
+start_date=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+stop_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
+numHrs=$(r.date ${stop_date} ${start_date})
 numDays=$(( (numHrs+24) / 24 ))
 if (( numDays > 31 )) ; then
-   for mm in $(seq $job_start_month $job_stop_month) ; do
+   current_date=${start_date}
+   mm=0
+   while (( current_date < stop_date )); do
+     mm=$(( mm + 1 ))
      mo=$(printf "%02d" ${mm})
-     saved_nc_output_directory=${uxxx}_${runid}_${job_start_year}_m${mo}_nc
+     saved_nc_output_directory=${uxxx}_${runid}_${current_date}_nc
      access canproc_inp_dir/agcm_output_${mo} $saved_nc_output_directory
+     current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
    done
+   total_months=$mm
 else
-   saved_nc_output_directory=${uxxx}_${runid}_${start_yyyymmdd}_nc
+   saved_nc_output_directory=${uxxx}_${runid}_${start_date}_nc
    access canproc_inp_dir/agcm_output_01 $saved_nc_output_directory
 fi
 python ${CANPROC_DIR}/canproc-pipeline.py \
@@ -55,13 +60,15 @@ mkdir -p canproc_inp_pres_dir
 diag_input_dir=$PWD/canproc_inp_pres_dir
 
 if (( numDays > 31 )) ; then
-   for mm in $(seq $job_start_month $job_stop_month) ; do
+   current_date=${start_date}
+   for mm in $(seq 1 $total_months) ; do
      mo=$(printf "%02d" ${mm})
-     saved_nc_output_directory=pc_${runid}_${job_start_year}_m${mo}_nc
+     saved_nc_output_directory=pc_${runid}_${current_date}_nc
      access canproc_inp_pres_dir/agcm_output_${mo} $saved_nc_output_directory
+     current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
    done
 else
-   saved_nc_output_directory=pc_${runid}_${start_yyyymmdd}_nc
+   saved_nc_output_directory=pc_${runid}_${start_date}_nc
    access canproc_inp_pres_dir/agcm_output_01 $saved_nc_output_directory
 fi
 if find "$diag_input_dir" -maxdepth 0 -empty | read; then

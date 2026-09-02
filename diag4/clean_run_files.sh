@@ -41,12 +41,25 @@ if (( with_delhistFE == 1 )); then
 
         if is_defined $mdeleteHIST_suffix_list_agcm ; then
            # Special handling for regridded "gs" and "nc" history files
+           start_date=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+           stop_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
            for suffix_item in $mdeleteHIST_suffix_list_agcm ; do
-               if [ "${suffix_item}" == "gs" ] || [ "${suffix_item}" == "nc" ] ; then
-                  for mm in $(seq ${job_start_month} ${job_stop_month}); do
-                      mo=$(printf "%02d" ${mm})
-                      gsdir=${uxxx}_${runid}_${job_start_YYYY}_m${mo}_gs
+               current_date=${start_date}
+               if [ "${suffix_item}" == "gs" ] ; then
+                  while (( current_date < stop_date )); do
+                      current_year=$(echo $current_date | cut -c1-4)
+                      current_month=$(echo $current_date | cut -c5-6)
+                      gsdir=${uxxx}_${runid}_${current_year}_m${current_month}_gs
                       files2delete="$files2delete ${gsdir}"
+                      current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
+                  done
+               fi
+               if [ "${suffix_item}" == "nc" ] ; then
+                  while (( current_date < stop_date )); do
+                      gsdir1=${uxxx}_${runid}_${current_date}_nc
+                      gsdir2=pc_${runid}_${current_date}_nc
+                      files2delete="$files2delete ${gsdir1} ${gsdir2}"
+                      current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
                   done
                fi
            done
@@ -116,7 +129,19 @@ if (( with_deldiag == 1 )); then
 
     # build list of files to delete
     export suffix_list=${mdeleteDIAG_suffix_list}
-    export prefix_list=${mdeleteDIAG_prefix_list}
+    prefix_list=""
+    diag_delete_item=""
+    for prefix_item in $mdeleteDIAG_prefix_list ; do
+        if [ "${prefix_item}" == "canproc_diag" ] ; then
+           # Add CanPROC diagnostics files/folders  if present
+           start_date=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+           stop_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
+           diag_delete_item=${prefix_item}_${job_start_YYYY}${job_start_MM}_${job_stop_YYYY}${job_stop_MM}
+        else
+           prefix_list="${prefix_list} ${prefix_item}"
+        fi
+    done
+    export prefix_list=${prefix_list}
     export runid
     make_file_list_args="--nomulti_list"
     if [[ $mdeleteDIAG_leave_last_mon == "on" ]]; then
@@ -131,6 +156,7 @@ if (( with_deldiag == 1 )); then
     make_file_name_list $make_file_list_args --start=$start_arg --stop=$stop_arg $tmp_file_list ||
             bail "Failed to make $tmp_file_list!"
     filelist=$(get_file_entries $tmp_file_list)
+    filelist="$filelist ${diag_delete_item}"
 
     # delete files
     delete_database_files $filelist

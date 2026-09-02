@@ -21,12 +21,17 @@ repolocation=${CANESM_SRC_ROOT}/CanDIAG/classic_rtd
 # activate environment
 eval $classic_rtd_env_command
 
-# run rtd 
-yearm1=$(( year - 1 ))
+# run rtd
+if (( job_start_month == 1 )) ; then
+   yearm=$year
+else
+   yearm=$(( year - 1 ))
+fi
+yearm1=$(( yearm - 1 ))
 yearm1=$(pad_integer $yearm1 4)
-if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearly assumptions
+if (( job_start_year$year > year_rtdiag_start )); then # ASSUMPTION: this relies on the yearly assumptions
     # get the previous rtd file and append to it
-    access previous_year sc_${runid}_${year_rtdiag_start}01_${yearm1}12_classic_rtd.nc
+    access previous_year sc_${runid}_${year_rtdiag_start}${job_start_month}_${yearm1}${job_stop_month}_classic_rtd.nc
     python ${repolocation}/pyRTD_main.py $WRK_DIR  $year previous_year
 else
     # start fresh
@@ -38,7 +43,7 @@ fi
 python ${repolocation}/pyRTD_post_processing.py classic_rtd.nc
 
 # save
-classicrtdfile=sc_${runid}_${year_rtdiag_start}01_${year}12_classic_rtd.nc
+classicrtdfile=sc_${runid}_${year_rtdiag_start}${job_start_month}_${year}${job_stop_month}_classic_rtd.nc
 if [[ -e "classic_rtd_postproc.nc" ]]; then
     save classic_rtd_postproc.nc ${classicrtdfile}
 else

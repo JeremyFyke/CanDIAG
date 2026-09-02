@@ -29,10 +29,14 @@ stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
 numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
 numDays=$(( (numHrs+24) / 24 ))
 if (( numDays > 31 )) ; then
-   for mm in $(seq $job_start_month $job_stop_month) ; do
+   current_date=${start_yyyymmdd}
+   mm=0
+   while (( current_date < stop_yyyymmdd )); do
+     mm=$(( mm + 1 ))
      mo=$(printf "%02d" ${mm})
-     saved_nc_output_directory=${uxxx}_${runid}_${job_start_year}_m${mo}_nc
+     saved_nc_output_directory=${uxxx}_${runid}_${current_date}_nc
      access canproc_inp_dir/agcm_output_${mo} $saved_nc_output_directory
+     current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
    done
 else
    saved_nc_output_directory=${uxxx}_${runid}_${start_yyyymmdd}_nc
@@ -47,13 +51,12 @@ python ${CANPROC_DIR}/canproc-pipeline.py \
     -t 1
 
 year_rtdiag_start=`echo $year_rtdiag_start | awk '{printf "%04d", $1}'`;
-year=`echo ${job_stop_year} | awk '{printf "%04d", $1}'`;
-yearm1=$(( year - 1 ))
-yearm1=$(pad_integer $yearm1 4)
-canproc_rtdfile=sc_${runid}-ng_${year_rtdiag_start}01_${job_stop_year}${job_stop_month}_rtdnc.nc
+previous_rtd_date=$(date -d "$stop_yyyymmdd -1 month" +"%Y%m%d")
+previous_rtd_yymm=$(echo $previous_rtd_date | cut -c1-6)
+canproc_rtdfile=sc_${runid}_${year_rtdiag_start}${job_start_MM}_${job_stop_YYYY}${job_stop_MM}_rtdcp.nc
 if [ $year -gt $year_rtdiag_start ]; then # ASSUMPTION: this relies on the yearly assumptions
     # get the previous rtd file and append to it
-    access previous_year sc_${runid}-ng_${year_rtdiag_start}01_${yearm1}${job_stop_month}_rtdnc.nc
+    access previous_year sc_${runid}_${year_rtdiag_start}${job_start_MM}_${previous_rtd_yymm}_rtdcp.nc
 
     # Concantenate previous year rtd file with current year
     cdo -mergetime previous_year $diag_output_dir/rtd_monthly.nc latest_rtd_monthly.nc
