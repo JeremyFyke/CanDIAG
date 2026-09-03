@@ -43,9 +43,12 @@ israd=$((israd/delt))
 isgg=$((isgg/delt))
 isbeg=$((isbeg/delt))
 
-# calculate plid (pressure lid?)
-plid=$(echo $g1 $g2|awk '{printf "%10.3f",$1*sqrt($1/$2)*100000.0}')
-plid="$(printf "%10.2f" $plid)"
+# Calculate plid (model lid in Pa), if not already set on diagnostics config
+# Here, g1, g2 have the values of the top two hybrid sigma momentum levels
+if [[ -z $plid ]] ; then
+  plid=$(echo $g1 $g2|awk '{printf "%10.3f",$1*sqrt($1/$2)*100000.0}')
+  plid="$(printf "%10.2f" $plid)"
+fi
 
 # vars to satisfy downstream scripting
 #   NOTE: we should assess the need for these

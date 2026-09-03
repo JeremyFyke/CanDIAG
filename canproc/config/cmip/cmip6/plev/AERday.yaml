@@ -15,7 +15,7 @@ daily:
             function: xr.self.sel
             args: [ua]
             kwargs:
-              level: ${plev.p10}
+              plev: ${plev.p10}
           - function: rename
             args: [ua_sel10]
             kwargs: {name: ua10}
@@ -30,7 +30,7 @@ daily:
             function: xr.self.sel
             args: [zg]
             kwargs:
-              level: ${plev.p10}
+              plev: ${plev.p10}
           - function: rename
             args: [zg_sel10]
             kwargs: {name: zg10}
@@ -45,7 +45,7 @@ daily:
             function: xr.self.sel
             args: [zg]
             kwargs:
-              level: ${plev.p100}
+              plev: ${plev.p100}
           - function: rename
             args: [zg_sel100]
             kwargs: {name: zg100}
@@ -60,7 +60,7 @@ daily:
             function: xr.self.sel
             args: [zg]
             kwargs:
-              level: ${plev.p500}
+              plev: ${plev.p500}
           - function: rename
             args: [zg_sel500]
             kwargs: {name: zg500}
@@ -75,7 +75,7 @@ daily:
             function: xr.self.sel
             args: [zg]
             kwargs:
-              level: ${plev.p1000}
+              plev: ${plev.p1000}
           - function: rename
             args: [zg_sel1000]
             kwargs: {name: zg1000}
