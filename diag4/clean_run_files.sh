@@ -20,6 +20,9 @@ is_defined $with_del_nc             || { >&2 echo "with_del_nc must be defined!"
 #is_on_path make_file_name_list      || { >&2 echo "make_file_name_list must be on your PATH!"; exit 1; }
 #is_on_path data_file_lists          || { >&2 echo "data_file_lists must be on your PATH!"; exit 1; }
 
+start_date=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
+stop_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
+
 #~~~~~~~~~~~~~~~
 # history files
 #~~~~~~~~~~~~~~~
@@ -41,8 +44,6 @@ if (( with_delhistFE == 1 )); then
 
         if is_defined $mdeleteHIST_suffix_list_agcm ; then
            # Special handling for regridded "gs" and "nc" history files
-           start_date=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
-           stop_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
            for suffix_item in $mdeleteHIST_suffix_list_agcm ; do
                current_date=${start_date}
                if [ "${suffix_item}" == "gs" ] ; then
@@ -67,7 +68,7 @@ if (( with_delhistFE == 1 )); then
         if is_defined $mdeleteHIST_suffix_list_ocean ; then
            # Special handling for ocean files
            for suffix_item in $mdeleteHIST_suffix_list_ocean ; do
-               hist_delete_item=${model}${job_stop_YYYY}${job_stop_MM}${job_stop_DD}_${suffix_item}
+               hist_delete_item=${model}${stop_date}_${suffix_item}
                files2delete="$files2delete ${hist_delete_item}"
            done
         fi
@@ -134,9 +135,7 @@ if (( with_deldiag == 1 )); then
     for prefix_item in $mdeleteDIAG_prefix_list ; do
         if [ "${prefix_item}" == "canproc_diag" ] ; then
            # Add CanPROC diagnostics files/folders  if present
-           start_date=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
-           stop_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
-           diag_delete_item=${prefix_item}_${job_start_YYYY}${job_start_MM}_${job_stop_YYYY}${job_stop_MM}
+           diag_delete_item=${prefix_item}_${start_date}_${stop_date}
         else
            prefix_list="${prefix_list} ${prefix_item}"
         fi
@@ -168,13 +167,17 @@ fi
 if (( with_del_tser == 1 )); then
     # build list of files to delete
     prefix=${tser_uxxx:-sc}
-    start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
-    stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
-    data_file_lists $runid $RUNPATH --start=$start_arg --stop=$stop_arg ||
-            bail "Failed to make data file lists!"
-
-    # delete the time series of the current year
-    [[ -s ${prefix}_time_series_files ]] && fdb mdelete -f ${prefix}_time_series_files
+    date_range=${start_date}"_"${stop_date}
+    filelist=""
+    for sc_item in $RUNPATH/${prefix}_${runid}_${date_range}_* ; do
+       if [ -f $sc_item ] ; then
+          basefile=$(basename ${sc_item})
+          sc_file=${basefile%.*}
+          filelist="$filelist ${sc_file}"
+       fi
+    done
+    # delete files
+    delete_database_files $filelist
 
     # delete the rtd from previous year (current year needed for concatenation
     if [ "$keep_old_rtdiag" != "on" ]; then
@@ -207,6 +210,8 @@ if (( with_del_nc == 1 )); then
     stop_arg=$(printf "%04d-%02d-%02d" $job_stop_year $job_stop_month $job_stop_day)
     filelist=$( get_list_of_cmorized_netcdf_files -c -f data_directory=${netcdf_dir} chunk_start_date=${start_arg} chunk_stop_date=${stop_arg} )
 
+    netcdf_ng_dir="${RUNID_ROOT}/data/cmorized_output"
+
     # remove entries from list if user wants to keep some files on disk
     if is_defined $keep_vartab_pairs; then
         # create regex pattern to identify files to keep
@@ -227,4 +232,7 @@ if (( with_del_nc == 1 )); then
     # delete files then clean empty directories
     rm -f $filelist
     find $netcdf_dir -type d -empty -delete
+    if [ -d $netcdf_ng_dir ] ; then
+       find $netcdf_ng_dir -type d -delete
+    fi
 fi
