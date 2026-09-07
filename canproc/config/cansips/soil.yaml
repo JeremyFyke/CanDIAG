@@ -1,0 +1,69 @@
+setup:
+  stages:
+   - fixed
+   - monthly
+
+monthly:
+  reuse: [fixed]
+  variables:
+    - WGL:
+        chunks: ${chunks.chunk_3ds_t4}
+        destination: null
+    - mrsll:
+        branch: WGL
+        metadata:
+          long_name: "Liquid Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        destination: null
+    - WGF:
+        chunks: ${chunks.chunk_3ds_t4}
+        destination: null
+    - mrsfl:
+        branch: WGF
+        metadata:
+          long_name: "Frozen Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        destination: null
+    - mrsol:
+        compute: "mrsll + mrsfl"
+        metadata:
+          long_name: "Total Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"   
+        destination: null
+    - mrso:
+        dag:
+          - function: xr.self.sum
+            args: [mrsol]
+            kwargs: {dim: sdepth}
+            name: mrso_sum
+          - function: rename
+            args: [mrso_sum]
+            kwargs: {name: mrso}     
+        metadata:
+          long_name: "Total Soil Moisture Content"
+          units: "kg m-2"
+          cell_methods: "time: mean"
+        destination: null
+    - mrfso:
+        destination: null
+        dag:
+          - function: xr.self.sum
+            args: [mrsfl]
+            kwargs: {dim: sdepth}
+            name: mrfso_sum
+          - function: rename
+            args: [mrfso_sum]
+            kwargs: {name: mrfso}
+    - vfsm:
+        compute: ((mrso - mrfso) * 0.001 + mrfso * 0.00109051) #/ depthsl
+        metadata:
+          long_name: "Volumetric Soil Moisture"
+          units: "1"
+          cell_methods: "time: mean"
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Lmon}

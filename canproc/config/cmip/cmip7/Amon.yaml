@@ -33,6 +33,7 @@ monthly:
         cell_methods: "time: mean"
   - CLDT:
       rename: clt
+      scale: 100.0
       metadata:
         long_name: "Total Cloud Cover Percentage"
         units: "%"

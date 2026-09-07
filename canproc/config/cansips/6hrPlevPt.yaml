@@ -1,0 +1,69 @@
+setup:
+  stages:
+  - 6hourly
+
+6hourly:
+  resample: 6h
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrPlevPt}
+  variables:
+  - STL:
+      rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+  - STDL:
+      rename: tdps
+      metadata:
+        long_name: "2m Dewpoint Temperature"
+        units: "K"
+        cell_methods: "time: point"
+  - SUL:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - SVL:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+  - PN:
+      rename: psl
+      scale: 100.0
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+  - FARE:
+      metadata:
+        long_name: "Area fraction of each tile"
+        units: "fraction"
+      destination: null
+  - dland_frac:
+      branch: FARE
+      isel:
+        level: 0
+      metadata:
+        long_name: "Global land tile"
+        units: "fraction"
+      destination: null
+  - TG:
+      rename: tsl
+      mask: dland_frac <= 0
+      metadata:
+        long_name: "Temperature of Soil"
+        units: "K"
+        cell_methods: "area: mean where land time: point"
+  - CLTI:
+      rename: clt
+      metadata:
+        long_name: "Total Cloud Cover Fraction"
+        units: "1"
+        cell_methods: "time: point"
+

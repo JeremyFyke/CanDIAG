@@ -5,19 +5,14 @@ source /home/scrd108/canesm_libs/canproc/latest/bin/activate
 export CANPROC_DIR=${CANESM_SRC_ROOT}/CanDIAG/canproc
 export PATH=${CANPROC_DIR}/diagnostics:${PATH}
 
-is_defined $runid             || { >&2 echo "runid must be defined!"; exit 1; }
-is_defined $job_start_date    || { >&2 echo "job_start_date must be defined!"; exit 1; }
-is_defined $job_stop_date     || { >&2 echo "job_stop_date must be defined!"; exit 1; }
-is_defined $uxxx              || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
-is_on_path access             || { >&2 echo "access must be on your PATH!"; exit 1; }
+is_defined $runid                 || { >&2 echo "runid must be defined!"; exit 1; }
+is_defined $job_start_date        || { >&2 echo "job_start_date must be defined!"; exit 1; }
+is_defined $job_stop_date         || { >&2 echo "job_stop_date must be defined!"; exit 1; }
+is_defined $uxxx                  || { >&2 echo "uxxx (model file prefix) must be defined!"; exit 1; }
+is_defined $canproc_diag_pipeline || { >&2 echo "canproc_diag_pipeline must be defined!"; exit 1; }
+is_on_path access                 || { >&2 echo "access must be on your PATH!"; exit 1; }
 
-if [[ "${agcm_output_level}" == "0" ]]; then
-  pipeline_config=${CANPROC_DIR}/config/cmip/level0_cmip7.yaml
-elif [[ "${agcm_output_level}" == "1" ]]; then
-  pipeline_config=${CANPROC_DIR}/config/cmip/level1_cmip7.yaml
-else
-  pipeline_config=${CANPROC_DIR}/config/cmip/level2_cmip7.yaml
-fi
+pipeline_config=${CANPROC_DIR}/config/${canproc_diag_pipeline}
 rm -rf canproc_inp_dir
 mkdir -p canproc_inp_dir
 diag_input_dir=$PWD/canproc_inp_dir
@@ -52,7 +47,7 @@ python ${CANPROC_DIR}/canproc-pipeline.py \
     -t 1
 
 # Run the pressure-level variable pipeline
-pipeline_pres_config=${CANPROC_DIR}/config/cmip/core_cmip7_plev.yaml
+pipeline_pres_config=${CANPROC_DIR}/config/${canproc_diag_plev_pipeline}
 rm -rf canproc_inp_pres_dir
 mkdir -p canproc_inp_pres_dir
 diag_input_dir=$PWD/canproc_inp_pres_dir

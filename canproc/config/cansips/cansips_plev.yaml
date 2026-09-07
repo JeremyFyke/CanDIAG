@@ -1,0 +1,45 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    6hourly: "diags/6hourly"
+    monthly: "diags/monthly"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+ 
+  plevs:
+    p200: 200
+    p500: 500
+    p850: 850
+    plev12h: [1000, 925, 850, 700, 500, 400, 300, 200, 100, 50, 30, 10]
+
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, plev: -1}
+    chunk_zonal_t4: {lat: -1, plev: -1, time: 4}
+    chunk_zonal_t8: {lat: -1, plev: -1, time: 8}
+
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      parallel: True
+      use_cftime: True
+      chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
+      shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
+      coords: minimal       # Avoid broadcasting coords (and variables that will be coords) along time dimension
+      data_vars: minimal    # Only data_vars/coords in which the dimension already appears are included.
+      compat: override      # Pick the data from the first file and skip the checks
+
+  cmor_filename:
+    6hrPlevPt: "{variable}_6hrPlevPt.nc"
+    Amon: "{variable}_Amon.nc"
+
+# Custom Pipelines
+pipelines:
+  - ../cmip/generated_info.yaml
+  - ../cmip/encoding.yaml
+  - 6hrPlevPt_plev.yaml
+  - Amon_plev.yaml

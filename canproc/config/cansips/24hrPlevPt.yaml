@@ -1,0 +1,90 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  resample: 24h
+  variables:
+  - PWTI:
+      rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.24hrPlevPt}' } }
+  - CICI:
+      rename: clivi
+      metadata:
+        long_name: "Ice Water Path"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.24hrPlevPt}' } }
+  - CLWI:
+      rename: clwvi
+      metadata:
+        long_name: "Ice Water Path"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.24hrPlevPt}' } }
+  - RHON:
+      rename: rhosn
+      metadata:
+        long_name: "Snow Density"
+        units: "kg m-3"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.24hrPlevPt}' } }
+  - FARE:
+      metadata:
+        long_name: "Area fraction of each tile"
+        units: "1"
+      destination: null
+  - dland_frac:
+      branch: FARE
+      isel:
+        level: 0
+      metadata:
+        long_name: "Global land tile"
+        units: "1"
+      destination: null
+  - ulake_frac:
+      branch: FARE
+      isel:
+        level: 1
+      metadata:
+        long_name: "unresolved lakes tile"
+        units: "1"
+      destination: null
+  - tland_frac:
+      compute: dland_frac+ulake_frac
+      metadata:
+        long_name: "Total land fraction (dry land + unresolved lakes but no resolved lakes)"
+        units: "1"
+      destination: null
+  - SICN:
+      destination: null
+  - siconca:
+      compute: tland_frac*SICN
+      metadata:
+        long_name: "Sea-Ice Area Percentage (Atmospheric Grid)"
+        units: "1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.24hrPlevPt}' } }
+  - WGL:
+      chunks: ${chunks.chunk_3ds_t4}
+      metadata:
+        long_name: "Liquid Water Content of Soil Layer"
+        units: "kg m-2"
+      destination: null
+  - WGF:
+      chunks: ${chunks.chunk_3ds_t4}
+      metadata:
+        long_name: "Frozen Water Content of Soil Layer"
+        units: "kg m-2"
+      destination: null
+  - mrsol:
+      compute: WGF + WGL
+      metadata:
+        long_name: "Total Water Content of Soil Layer"
+        units: "kg m-2"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.24hrPlevPt}' } }

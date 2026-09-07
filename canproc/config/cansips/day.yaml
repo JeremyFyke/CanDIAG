@@ -1,0 +1,129 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  variables:
+  - STMX:
+      rename: tasmax
+      metadata:
+        long_name: "Daily Maximum Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - STMN:
+      rename: tasmin
+      metadata:
+        long_name: "Daily Minimum Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - PCP:
+      rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - PCPN:
+      rename: prsn
+      metadata:
+        long_name: "Snowfall Flux"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - HFL:
+      rename: hfls
+      metadata:
+        long_name: "Surface Upward Latent Heat Flux"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - HFS:
+      rename: hfss
+      metadata:
+        long_name: "Surface Upward Sensible Heat Flux"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - FDL:
+      rename: rlds
+      metadata:
+        long_name: "Surface Downwelling Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - FSS:
+      rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - FLG:
+      rename: rls
+      metadata:
+        long_name: "Net Longwave Surface Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - FSG:
+      rename: rss
+      metadata:
+        long_name: "Net Shortwave Surface Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - OLR:
+      rename: rlut
+      metadata:
+        long_name: "TOA Outgoing Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - ROF:
+      rename: mrro
+      metadata:
+        long_name: "Total Runoff"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.day}' } }
+  - UFS:
+      rename: tauu
+      metadata:
+        long_name: "Surface Downward Eastward Wind Stress"
+        units: "Pa"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.Eday}' } }
+  - VFS:
+      rename: tauv
+      metadata:
+        long_name: "Surface Downward Northward Wind Stress"
+        units: "Pa"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.Eday}' } }
+  - QFS:
+      rename: evspsbl
+      metadata:
+        long_name: "Evaporation Including Sublimation and Transpiration"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.Eday}' } }
+  - FSO:
+      destination: null
+  - FSR:
+      destination: null
+  - rsdt:
+      branch: FSO
+      metadata:
+        long_name: "TOA Incident Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.CFday}' } }
+  - rst:
+      compute: FSO - FSR
+      metadata:
+        long_name: "TOA Net Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.CFday}' } }

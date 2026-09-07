@@ -1,0 +1,99 @@
+setup:
+  stages:
+  - 6hourly
+
+6hourly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrPlevPt}
+  variables:
+  - TT:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - HU:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - ua12h:  # plev12h
+      dag:
+          - name: uu_sel12h
+            function: xr.self.sel
+            args: [UU]
+            kwargs:
+              plev: ${plevs.plev12h}
+          - function: rename
+            args: [uu_sel12h]
+            kwargs: {name: ua12h}
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - va12h:
+      dag:
+          - name: vv_sel12h
+            function: xr.self.sel
+            args: [VV]
+            kwargs:
+              plev: ${plevs.plev12h}
+          - function: rename
+            args: [vv_sel12h]
+            kwargs: {name: va12h}
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+
+  - ta12h:
+      dag:
+          - name: tt_sel12h
+            function: xr.self.sel
+            args: [TT]
+            kwargs:
+              plev: ${plevs.plev12h}
+          - function: rename
+            args: [tt_sel12h]
+            kwargs: {name: ta12h}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: point"
+
+  - zg12h:
+      dag:
+          - name: gz_sel12h
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              plev: ${plevs.plev12h}
+          - function: rename
+            args: [gz_sel12h]
+            kwargs: {name: zg12h}
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: point"
+
+  - hus12h:
+      dag:
+          - name: hu_sel12h
+            function: xr.self.sel
+            args: [HU]
+            kwargs:
+              plev: ${plevs.plev12h}
+          - function: rename
+            args: [hu_sel12h]
+            kwargs: {name: hus12h}
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: point"

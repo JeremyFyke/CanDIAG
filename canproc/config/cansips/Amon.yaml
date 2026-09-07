@@ -1,0 +1,105 @@
+setup:
+  stages:
+  - daily
+  - monthly
+
+monthly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Amon}
+  reuse: daily
+  variables:
+  - CLDT:
+      rename: clt
+      scale: 100.0
+      metadata:
+        long_name: "Total Cloud Cover Percentage"
+        units: "%"
+        cell_methods: "time: mean"
+  - SRH:
+      rename: hurs
+      metadata:
+        long_name: "Near-Surface Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+  - PCP:
+      rename: pr
+      metadata:
+        long_name: "Precipitation"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - OLR:
+      rename: rlut
+      metadata:
+        long_name: "TOA Outgoing Longwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - FSS:
+      rename: rsds
+      metadata:
+        long_name: "Surface Downwelling Shortwave Radiation"
+        units: "W m-2"
+        cell_methods: "time: mean"
+  - SWA:
+      rename: sfcWind
+      metadata:
+        long_name: "Near-Surface Wind Speed"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - ST:
+      rename: tas
+      metadata:
+        long_name: "Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - STMX:
+      resample:
+        resolution: MS
+        method: max
+      rename: tasmax
+      metadata:
+        long_name: "Daily Maximum Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: maximum"
+  - STMN:
+      resample:
+        resolution: MS
+        method: min
+      rename: tasmin
+      metadata:
+        long_name: "Daily Minimum Near-Surface Air Temperature"
+        units: "K"
+        cell_methods: "time: minimum"
+  - GT:
+      rename: ts
+      metadata:
+        long_name: "Surface Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - PSLL:
+      rename: psl
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "hPa"
+        cell_methods: "time: mean"
+  - FARE:
+      metadata:
+        long_name: "Area fraction of each tile"
+        units: "fraction"
+      destination: null
+  - dland_frac:
+      branch: FARE
+      isel:
+        level: 0
+      metadata:
+        long_name: "Global land tile"
+        units: "fraction"
+      destination: null
+  - SNO:
+      rename: snw
+      mask: dland_frac <= 0
+      metadata:
+        long_name: "Surface Snow Amount"
+        units: "kg m-2"
+        cell_methods: "area: mean where land time: mean"
