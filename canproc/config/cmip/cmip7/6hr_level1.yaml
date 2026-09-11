@@ -47,6 +47,7 @@ setup:
       writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
   - 6H12:
       rename: psl
+      scale: 100.0
       metadata:
         long_name: "Sea Level Pressure"
         units: "Pa"

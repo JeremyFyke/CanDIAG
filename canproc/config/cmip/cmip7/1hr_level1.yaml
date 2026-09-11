@@ -7,6 +7,7 @@ custom_stage:
   variables:
   - 1I01:
       rename: psl
+      scale: 100.0
       metadata:
         long_name: "Sea Level Pressure"
         units: "Pa"
