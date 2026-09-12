@@ -1,0 +1,58 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Eday}
+  variables:
+  - ua63:  # plev63
+      branch: UU
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - va63:
+      branch: VV
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - ta63:
+      branch: TT
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+
+  - zg63:
+      branch: GZ
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+
+  - hus63:
+      branch: HU
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+
+  - hur63:
+      branch: HR
+      metadata:
+        long_name: "Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+
+  - wap63:  # plev63
+      branch: WW
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
+        cell_methods: "time: mean"

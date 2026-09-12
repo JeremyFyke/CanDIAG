@@ -1,0 +1,74 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    6hourly: "diags/6hourly"
+    daily: "diags/daily"
+    monthly: "diags/monthly"
+    zonal: "diags/zonal"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+ 
+  plevs:
+    p10: 10
+    p100: 100
+    p200: 200
+    p500: 500
+    p700: 700
+    p850: 850
+    p925: 925
+    p1000: 1000
+    plev3: [850, 500, 250]
+    plev5u: [285, 250, 200, 170, 150]  # [250, 225, 200, 175, 150]
+    plev7h: [925, 850, 700, 600, 500, 250, 50]
+    plev19: [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20, 10, 5, 1]
+
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, plev: -1}
+    chunk_zonal_t4: {lat: -1, plev: -1, time: 4}
+    chunk_zonal_t8: {lat: -1, plev: -1, time: 8}
+
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      parallel: True
+      use_cftime: True
+      chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
+      shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
+      coords: minimal       # Avoid broadcasting coords (and variables that will be coords) along time dimension
+      data_vars: minimal    # Only data_vars/coords in which the dimension already appears are included.
+      compat: override      # Pick the data from the first file and skip the checks
+
+  cmor_filename:
+    Amon: "{variable}_Amon.nc"
+    Emon: "{variable}_Emon.nc"
+#    AERmonZ: "{variable}_AERmonZ.nc"
+    AERday: "{variable}_AERday.nc"
+    CFday: "{variable}_CFday.nc"
+    day: "{variable}_day.nc"
+    Eday: "{variable}_Eday.nc"
+    EdayZ: "{variable}_EdayZ.nc"
+    6hrPlevPt: "{variable}_6hrPlevPt.nc"
+    6hrPlev: "{variable}_6hrPlev.nc"
+
+# Custom Pipelines
+pipelines:
+  - generated_info.yaml
+  - encoding.yaml
+
+  - cmip7/plev/6hrPlevPt.yaml
+  - cmip7/plev/6hrPlev.yaml
+  - cmip7/plev/daily_init.yaml
+  - cmip7/plev/day.yaml
+  - cmip7/plev/Eday.yaml
+  - cmip7/plev/CMAM_Eday.yaml
+  - cmip7/plev/AERday.yaml
+  - cmip7/plev/CFday.yaml
+#  - cmip7/plev/EdayZ.yaml
+  - cmip7/plev/Amon.yaml
+  - cmip7/plev/Emon.yaml
+#  - cmip7/plev/AERmonZ.yaml
