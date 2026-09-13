@@ -53,8 +53,8 @@ def _nccrip_2_ncdf_file(stdout_file, variables, month, file_type):
     return unique_list
 
 
-def _load_mfncdf_files(stdout_file, variables, year):
-    """Load the nc files generated previously using nccrip."""
+def _load_mfncdf_files(stdout_file, variables, year, infile):
+    """Load the generated or regridded model output nc files."""
     combined_ds = xr.Dataset()
     frequencies_combined_ds = {}
     unique_list = list(set(variables))
@@ -63,16 +63,19 @@ def _load_mfncdf_files(stdout_file, variables, year):
     for variable in unique_list:
         log_message(stdout_file, f"Attempting to load: {variable}")
         log_message(stdout_file, f"Loading variable with mfdataset: {variable}")
-        matches = list(base.glob(f'gs??/x_{variable.lower()}.nc'))
+        if infile == "ccc":
+            matches = list(base.glob(f'gs??/x_{variable.lower()}.nc'))
+        else:
+            matches = list(base.glob(f'gs??_nc/{variable}.nc'))
 
         if not matches:
-            log_message(stdout_file, f"_load_mfncdf_files check, {variable} not there")
+            log_message(stdout_file, f"_load_mfncdf_files check, {variable} not available")
             continue
 
         log_message(stdout_file, f"Loaded dataset for {variable}")
 
         if variable in FIX_VARIABLES:
-            temp_ds = xr.open_dataset(matches[0])[variable]
+            temp_ds = xr.open_mfdataset(matches[0])[variable]
             temp_ds = temp_ds.isel(time=0).drop_vars('time')
         else:
             temp_ds = xr.open_mfdataset(matches)[variable]
@@ -116,10 +119,11 @@ def _rip_and_load_files(
     stdout_file,
     variables,
     file_type,
+    infile,
     year,
 ):
-    """Generate ncdf files (using nccrip), load and combine the files.
-    It will load all the monhtly files for the defined variables and combine
+    """Load and combine the input files.
+    It will load all the monthly files for the defined variables and combine
     the monthly values in one annual dataset.
     Args:
         variables (list): variables to be selected and returned in the.
@@ -128,10 +132,12 @@ def _rip_and_load_files(
     Returns:
         new_ds (datasets): ds with all the values of the year.
     """
-    for month in range(1, 13):
-        log_message(stdout_file, f"Processing month: {month}")
-        _nccrip_2_ncdf_file(stdout_file, variables, month, file_type)
-    new_ds = _load_mfncdf_files(stdout_file, variables, year)
+    if infile == "ccc":
+        for month in range(1, 13):
+            log_message(stdout_file, f"Processing month: {month}")
+            _nccrip_2_ncdf_file(stdout_file, variables, month, file_type)
+
+    new_ds = _load_mfncdf_files(stdout_file, variables, year, infile)
 
     log_message(stdout_file, f"Variables: {variables}")
     log_message(stdout_file, "Now attempting to load data arrays!")
@@ -141,10 +147,10 @@ def _rip_and_load_files(
     return new_ds
 
 
-def load_annual_file_nccrip(stdout_file, variables, year, file_type):
-    """Generate ncdf files (using nccrip), load and combine the files.
+def load_annual_file_nccrip(stdout_file, variables, year, infile, file_type):
+    """Load and combine the input files.
 
-    It will load all the monhtly files for the defined variables and combine
+    It will load all the monthly files for the defined variables and combine
     the monthly values in one annual dataset.
 
     Args:
@@ -163,7 +169,7 @@ def load_annual_file_nccrip(stdout_file, variables, year, file_type):
 
     if file_type == 'gs':
         #  common variables are properly converted netcdf files
-        annual_ds = _rip_and_load_files(stdout_file, variables + FIX_VARIABLES, file_type, year)
+        annual_ds = _rip_and_load_files(stdout_file, variables + FIX_VARIABLES, file_type, infile, year)
         log_message(stdout_file, '')
         log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
         log_message(stdout_file, f'{annual_ds}')
@@ -179,10 +185,14 @@ def load_annual_file_nccrip(stdout_file, variables, year, file_type):
         variables_present = [var for var in variables if var in annual_ds.variables]
         annual_ds = annual_ds[variables_present]
     else:
-        common_variables = _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
+        if infile == 'ccc':
+            # Generate ncdf files (using nccrip),
+            common_variables = _nccrip_2_ncdf_file(stdout_file, variables, 1, file_type)
+        else:
+            common_variables = variables
         # for CanESM6, all variables now under "gsXX" ("tm" no longer produced)
         # hard code at gs
-        annual_ds = _rip_and_load_files(stdout_file, common_variables, "gs", year,)
+        annual_ds = _rip_and_load_files(stdout_file, common_variables, "gs", infile, year,)
         log_message(stdout_file, '')
         log_message(stdout_file, 'annual_ds created by _load_ncdf_files, printing below')
         log_message(stdout_file, f'{annual_ds}')

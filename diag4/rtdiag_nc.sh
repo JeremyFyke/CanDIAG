@@ -103,10 +103,8 @@ globavgf(){
     vars="$vars ESDA DDA WDDA WDSA WDLA"
     vars="$vars ESDC DDC WDDC WDSC WDLC"
     if [ "$rtd_xtrachem" = "on" ] ; then
-      # aerosol emissions (including both old and new sectors; will only use the ones that are defined). Don't include EBI{BOS} (old sector BIO*) because it's not needed in totals.
-      vars="$vars ESFS EAIS ESHS ESTS EFFS EABS EFIS ESAS" # BC
-      vars="$vars ESFB EAIB ESHB ESTB EFFB EABB EFIB ESAB" # OC
-      vars="$vars ESFO EAIO ESHO ESTO EFFO EABO EFIO ESAO" # SO2
+      # aerosol emissions (total anthro + biomass burning)
+      vars="$vars EABB EABO EAB4" # BC, OC, SO2
       # aerosol deposition terms
       vars="$vars WDL6 WDD6 WDS6  DD6 WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
       # more xtrachem vars
@@ -175,8 +173,8 @@ globavgf(){
 
     # GET NEEDED VARIABLES FROM THE model parameters (set in the scripts environment)
     # grid size = nlat, lonsl
-    lonsl=$(ggstat gs01/FLND | grep FLND | tail -1 | awk '{printf "%5d", $5}')
-    nlat=$(ggstat gs01/FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+    lonsl=$(ggstat gs01/FLND | grep FLND | tail -1 | awk '{printf "%5d", $6}')
+    nlat=$(ggstat gs01/FLND | grep FLND | tail -1 | awk '{printf "%5d", $7}')
     # isbeg = coupling frequency and saving frequency of variables sent to coupler. Usually isbeg=12 (3hr), or isbeg=96 (24hr).
     # israd = saving frequency of accumulated variables. Usually israd=96 (24hr)
     # isgg = saving frequency of sampled variables. Usually isgg=24 (6hrs)
@@ -288,10 +286,8 @@ globavgf(){
       gsvars="$gsvars ESDA DDA WDDA WDSA WDLA"
       gsvars="$gsvars ESDC DDC WDDC WDSC WDLC"
       if [ "$rtd_xtrachem" = "on" ] ; then
-        # aerosol emissions (including both old and new sectors; will only use the ones that are defined). Don't include EBI{BOS} (old sector BIO*) because it's not needed in totals.
-        gsvars="$gsvars ESFS EAIS ESHS ESTS EFFS EABS EFIS ESAS" # BC
-        gsvars="$gsvars ESFB EAIB ESHB ESTB EFFB EABB EFIB ESAB" # OC
-        gsvars="$gsvars ESFO EAIO ESHO ESTO EFFO EABO EFIO ESAO" # SO2
+        # aerosol emissions (total anthro + biomass burning)
+        gsvars="$gsvars EABB EABO EAB4" # BC, OC, SO2
         # aerosol deposition terms
         gsvars="$gsvars WDL6 WDD6 WDS6  DD6 WDLB WDDB WDSB  DDB WDLO WDDO WDSO  DDO"
         # more xtrachem vars
@@ -456,7 +452,7 @@ globavgf(){
     yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
     rtdfile="${uxxx_rtd}_${runid}-ncf_${year_rtdiag_start}${mon1}_${year}${mon2}_rtdnc" # current year rtd file
     rtdfile1="${uxxx_rtd}_${runid}-ncf_${year_rtdiag_start}${mon1}_${yearm1}${mon2}_rtdnc" # last year rtd file
-    echo year=$year yearm1=$yearm1 
+    echo year=$year yearm1=$yearm1
     echo rtdfile=$rtdfile
     echo rtdfile1=$rtdfile1
 
@@ -500,7 +496,7 @@ NEWNAM     MON1" >> ic.xsave
 
     if [ "$gridtype" = "gaussian" ] ; then
       if [ $nlat -eq 64 ] ; then
-        # Gaussian 128x64 grid
+      # Gaussian 128x64 grid
         echo "nlat=$nlat lonsl=$lonsl"
         echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    0" | ccc mkwght grid_cell_area_fraction
 
@@ -564,6 +560,63 @@ NEWNAM     MON1" >> ic.xsave
         wgj1_nino3="1.00000000"
         wgj2_nino3="1.00000000"
 
+      elif [ $nlat -eq 360 ] ; then
+        # Uniform 0.5 x 0.5 grid
+        echo "nlat=$nlat lonsl=$lonsl"
+        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    2" | ccc mkwght grid_cell_area_fraction
+
+        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+        wind_nino34="  381  481  171  190"
+        wght_nino34="C*MKWGHT    360    1  720    1  3601 0 0    2"
+        wgi1_nino34=".500000000"
+        wgi2_nino34=".500000000"
+        wgj1_nino34="1.00000000"
+        wgj2_nino34="1.00000000"
+
+        # NINO4 (5S-5N; 160E-150W =160E-210E)
+        wind_nino4="  321  421  171  190"
+        wght_nino4="C*MKWGHT    360    1  720    1  3601 0 0    2"
+        wgi1_nino4=".500000000"
+        wgi2_nino4=".500000000"
+        wgj1_nino4="1.00000000"
+        wgj2_nino4="1.00000000"
+
+        # NINO3 (5S-5N; 90W-150W =210E-270E)
+        wind_nino3="  421  541  171  190"
+        wght_nino3="C*MKWGHT    360    1  720    1  3601 0 0    2"
+        wgi1_nino3=".500000000"
+        wgi2_nino3=".500000000"
+        wgj1_nino3="1.00000000"
+        wgj2_nino3="1.00000000"
+
+      elif [ $nlat -eq 720 ] ; then
+        # Uniform 0.25 x 0.25 grid
+        echo "nlat=$nlat lonsl=$lonsl"
+        echo "C*MKWGHT  $nlat    1$lonsl    1$nlat  1 0    2" | ccc mkwght grid_cell_area_fraction
+
+        # NINO3.4 (5S-5N; 170W-120W=190E-240E)
+        wind_nino34="  761  961  341  380"
+        wght_nino34="C*MKWGHT    720    1 1440    1  7201 0 0    2"
+        wgi1_nino34=".500000000"
+        wgi2_nino34=".500000000"
+        wgj1_nino34="1.00000000"
+        wgj2_nino34="1.00000000"
+
+        # NINO4 (5S-5N; 160E-150W =160E-210E)
+        wind_nino4="  641  841  341  380"
+        wght_nino4="C*MKWGHT    720    1 1440    1  7201 0 0    2"
+        wgi1_nino4=".500000000"
+        wgi2_nino4=".500000000"
+        wgj1_nino4="1.00000000"
+        wgj2_nino4="1.00000000"
+
+        # NINO3 (5S-5N; 90W-150W =210E-270E)
+        wind_nino3="  841 1081  341  380"
+        wght_nino3="C*MKWGHT    720    1 1440    1  7201 0 0    2"
+        wgi1_nino3=".500000000"
+        wgi2_nino3=".500000000"
+        wgj1_nino3="1.00000000"
+        wgj2_nino3="1.00000000"
       else
         echo "ERROR: invalid nlat=$nlat for gridtype=$gridtype"
         exit 1
@@ -6589,15 +6642,9 @@ NEWNAM       ES" >> ic.xsave_ann
         rtdlist_ann="$rtdlist_ann $rtdlistadd"
         fi
 
-# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = ESFS+EAIS+ESTS+EFIS+ESVC+ESVE (old sectors)
-#                                                                         or TSUE = EAIS+ESHS+ESTS+EFFS+EABS+EFIS+ESAS+ESVC+ESVE  (new sectors)
+# ------------------------------------ Total sulfur emissions (kg S/m2/sec): TSUE = EAB4+ESVC+ESVE
         x="TSUE"
-        # infer value of switch_new_lltrans based on existence of new-sector var EFFS
-        if [ -s gsEFFS01 ] ; then
-          xs="EAIS ESHS ESTS EFFS EABS EFIS ESAS ESVC ESVE" # new sectors
-        else 
-          xs="ESFS EAIS ESTS EFIS ESVC ESVE" # old sectors
-        fi
+        xs="EAB4 ESVC ESVE"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6615,15 +6662,9 @@ NEWNAM       ES" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = ESFB+EAIB+ESTB+EFIB (old sectors)
-#                                                                             or TBCE = EAIB+ESHB+ESTB+EFFB+EABB+EFIB+ESAB (new sectors)
+# ------------------------------------ Total black carbon emissions (kg/m2/sec): TBCE = EABB
         x="TBCE"
-	# infer value of switch_new_lltrans based on existence of new-sector var EFFB
-	if [ -s gsEFFB01 ] ; then
-          xs="EAIB ESHB ESTB EFFB EABB EFIB ESAB" # new sectors
-        else 
-          xs="ESFB EAIB ESTB EFIB" # old sectors
-	fi 
+        xs="EABB"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6641,15 +6682,9 @@ NEWNAM     $x" >> ic.xsave_ann
 NEWNAM     $x" >> ic.xsave_ann
         fi
 
-#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = ESFO+EAIO+ESTO+EFIO
-#                                                                              or TOCE = EAIO+ESHO+ESTO+EFFO+EABO+EFIO+ESAO (new sectors)
+#------------------------------------ Total organic carbon emissions (kg/m2/sec): TOCE = EABO
         x="TOCE"
-	# infer value of switch_new_lltrans based on existence of new-sector var EFFO
-	if [ -s gsEFFO01 ] ; then
-          xs="EAIO ESHO ESTO EFFO EABO EFIO ESAO" # new sectors
-        else 
-          xs="ESFO EAIO ESTO EFIO" # old sectors
-	fi 
+        xs="EABO"
         x1=`echo $xs | cut -f1 -d' '`
         if [ -s gs${x1}01 ] ; then
           for f in $xs ; do
@@ -6997,10 +7032,11 @@ NEWNAM     CO2L" >> ic.xsave_ann
 
         if [ -n "$iCO2" ] ; then
         x="VI${iCO2}"
-        if [ -s gs${x}${m} ] ; then
+
 #                                      CO2 burden at the end of a year
-        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}last
-        globavgf gs${x}last _ gtavg
+        if [ -s gs${x}${m} ] ; then
+        echo "C*RCOPY           $LEN2        $LEN2" | ccc rcopy gs${x}${m} gs${x}${m}last
+        globavgf gs${x}${m}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}last
@@ -7010,16 +7046,17 @@ NEWNAM     CO2L" >> ic.xsave_ann
         echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C)          (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VI${iCO2}" >> ic.xsave_ann
         fi
-	fi
+        fi
 
 # ------------------------------------ global CO2 burden end of year, sampled
 
         if [ -n "$iCO2" ] ; then
         x="VS${iCO2}"
-        if [ -s gs${x}${m} ] ; then
 #                                      CO2 burden at the end of a year
         if [ -s gs${x}${m} ] ; then
-        globavgf gs${x}${m} _ gtavg
+        nrec=`ggstat gs${x}${m} | grep GRID | wc -l | awk '{printf "%5d", $1}'`
+        echo "C*RCOPY        $nrec     $nrec" | ccc rcopy gs${x}${m} gs${x}${m}last
+        globavgf gs${x}${m}last _ gtavg
 #                                      convert BURDEN from Kg CO2/m2 to Pg C
 #                                      510099699 km2 x 10^6(km2->m2) x (12.011/44.011) / 10^12 = 139.210822
         echo "C*XLIN    139.210822" | ccc xlin gtavg gtgs${x}
@@ -7029,7 +7066,6 @@ NEWNAM     VI${iCO2}" >> ic.xsave_ann
         echo "C*XSAVE       ATMOSPHERIC CO2 BURDEN $MON2$LEN2 (PG C) SAMPLED  (ANN ${year_rtdiag_start}-${year})
 NEWNAM     VS${iCO2}" >> ic.xsave_ann
         fi
-	fi
 
 # ------------------------------------ annual global CO2 surface flux
 
@@ -7819,9 +7855,6 @@ C*RELABL  +TIME      1001                                       100101    1" | c
 # ************************************ save new runtime diagnostics.
 
     save newrtd ${rtdfile}
-
-
-# ************************************ make copy to common location
 
     #canam_rtd_dest_dir=${canam_rtd_dest_dir} # default location for rtd files
     [ -z "$canam_rtd_staging_dir" ] && echo "RTDIAG canam_rtd_dest_dir not defined"

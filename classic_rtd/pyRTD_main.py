@@ -18,7 +18,7 @@ from file_management_nccrip import load_annual_file_nccrip
 from operations import call_operation, variable_combination
 
 
-def _main_nccrip(stdout_file, year, previous_data=None):
+def _main_nccrip(stdout_file, year, infile, previous_data=None):
 
     print('Loading json file.')
     rtd_config, variables = load_json()
@@ -26,7 +26,7 @@ def _main_nccrip(stdout_file, year, previous_data=None):
     variables['gs'] = [v for v in variables['gs']]
 
     print('Converting annual gs files to nc files using nccrip.')
-    annual_gs, land_fractions = load_annual_file_nccrip(stdout_file, variables['gs'], year, 'gs')
+    annual_gs, land_fractions = load_annual_file_nccrip(stdout_file, variables['gs'], year, infile, 'gs')
     log_message(stdout_file, "")
     log_message(stdout_file, annual_gs)
     log_message(stdout_file, "")
@@ -44,7 +44,7 @@ def _main_nccrip(stdout_file, year, previous_data=None):
             log_message(stdout_file, "attempting load_annual_file_nccrip for tm case")
             log_message(stdout_file, "")
 
-            annual_tm, _ = load_annual_file_nccrip(stdout_file, variables[file_type], year, file_type)
+            annual_tm, _ = load_annual_file_nccrip(stdout_file, variables[file_type], year, infile, file_type)
 
         for v in var:
             log_message(stdout_file, "")
@@ -119,6 +119,7 @@ if __name__ == '__main__':
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("WRK_DIR", help="WRK_DIR location for run settings")
     parser.add_argument("year", help="Year of the run")
+    parser.add_argument("file_type", help="Model output file type")
     parser.add_argument("previous_ncdf_file", help="Previous NCDF file if exists",
                         nargs='?', const=None)
 
@@ -136,7 +137,7 @@ if __name__ == '__main__':
     log_message(stdout_file, f"running diagnostic loop at {current_datetime}")
 
     try:
-        rtd_ds = _main_nccrip(stdout_file, int(args['year']), args['previous_ncdf_file'])
+        rtd_ds = _main_nccrip(stdout_file, int(args['year']), args['file_type'], args['previous_ncdf_file'])
     except Exception as e:
         log_message(stdout_file, "")
         log_message(stdout_file, "Error in RTD main loop:")
