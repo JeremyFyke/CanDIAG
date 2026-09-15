@@ -1,0 +1,18 @@
+setup:
+  stages:
+  - monthly
+  - daily
+  - zonal
+
+monthly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.EmonZ}
+  reuse: [zonal, daily]
+  variables:
+  - utendogwz:
+      metadata:
+        long_name: "Eastward Acceleration Due to Orographic Gravity Wave Drag"
+        units: "m s-2"
+        cell_methods: "longitude: time: mean where air"

@@ -1,39 +1,32 @@
 setup:
   stages:
   - monthly
+  - daily
   - zonal
 
-zonal:
+monthly:
   writer:
     function: to_netcdf
     kwargs:
       template: ${cmor_filename.AERmonZ}
-  reuse: monthly
+  reuse: [zonal, daily]
   variables:
-  - TT:
-      chunks: ${chunks.chunk_zonal_t8}
-      rename: ta
+  - taz:
       metadata:
         long_name: "Air Temperature"
         units: "K"
         cell_methods: "longitude: time: mean where air"
-  - UU:
-      chunks: ${chunks.chunk_zonal_t8}
-      rename: ua
+  - uaz:
       metadata:
         long_name: "Eastward Wind"
         units: "m s-1"
         cell_methods: "longitude: time: mean where air"
-  - VV:
-      chunks: ${chunks.chunk_zonal_t8}
-      rename: va
+  - vaz:
       metadata:
         long_name: "Northward Wind"
         units: "m s-1"
         cell_methods: "longitude: time: mean where air"
-  - GZ:
-      chunks: ${chunks.chunk_zonal_t4}
-      rename: zg
+  - zgz:
       metadata:
         long_name: "Geopotential Height"
         units: "m"

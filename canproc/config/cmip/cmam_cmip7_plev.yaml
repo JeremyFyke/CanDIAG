@@ -24,6 +24,7 @@ setup:
     plev5u: [285, 250, 200, 170, 150]  # [250, 225, 200, 175, 150]
     plev7h: [925, 850, 700, 600, 500, 250, 50]
     plev19: [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20, 10, 5, 1]
+    plev39: [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 170, 150, 130, 115, 100, 90, 80, 70, 50, 30, 20, 15, 10, 7, 5, 3, 2, 1.5, 1, 0.7, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1, 0.07, 0.05, 0.03]
 
   chunks:
     chunk_3d_t4: {time: 4, lat: -1, lon: -1, plev: -1}
@@ -46,7 +47,8 @@ setup:
   cmor_filename:
     Amon: "{variable}_Amon.nc"
     Emon: "{variable}_Emon.nc"
-#    AERmonZ: "{variable}_AERmonZ.nc"
+    AERmonZ: "{variable}_AERmonZ.nc"
+    EmonZ: "{variable}_EmonZ.nc"
     AERday: "{variable}_AERday.nc"
     CFday: "{variable}_CFday.nc"
     day: "{variable}_day.nc"
@@ -68,7 +70,8 @@ pipelines:
   - cmip7/plev/CMAM_Eday.yaml
   - cmip7/plev/AERday.yaml
   - cmip7/plev/CFday.yaml
-#  - cmip7/plev/EdayZ.yaml
+  - cmip7/plev/EdayZ.yaml
   - cmip7/plev/Amon.yaml
   - cmip7/plev/Emon.yaml
-#  - cmip7/plev/AERmonZ.yaml
+  - cmip7/plev/AERmonZ.yaml
+  - cmip7/plev/EmonZ.yaml
