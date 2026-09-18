@@ -158,7 +158,8 @@ if (( with_dump_hist == 1 )); then
             date_string=$(printf "%04d_m%02d" $tmp_year $tmp_month)
             time_stamp=$(date -u +%Y%j%H%M)
             archive_name=${canesm_dump_hist_prefix}_${runid}_${date_string}_${time_stamp}
-            archive-files -c -a $archive_name -p $archive_project $files2archive
+            archive-files -c -a $archive_name -p $archive_project $files2archive &
+            pids+=($!) # collect the job id of the background process
         fi
 
         # increment month
@@ -169,6 +170,12 @@ if (( with_dump_hist == 1 )); then
             tmp_month=$((tmp_month+1))
         fi
     done
+
+    # loop over the pids, wait for each to verify their success
+    for pid in "${pids[@]}"; do
+        wait "$pid" || bail "Error in the history files archive"
+    done
+
 fi
 
 #~~~~~~~~~~~~~~~~~~
@@ -229,6 +236,12 @@ if (( with_dump_tser == 1 )); then
     if ! is_zero_size ${file_prefix}_rtd_files; then
         files2archive="${files2archive} $(cat ${file_prefix}_rtd_files)"
     fi
+
+    # runlog json file
+    run_start_date_YYYYMMDD=$(printf "%04d%02d%02d" $run_start_year $run_start_month $run_start_day )
+    job_stop_date_YYYYMMDD=$(printf "%04d%02d%02d"  $job_stop_year  $job_stop_month  $job_stop_day )
+    access runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json && \
+    files2archive="${files2archive} runlog_${runid}_${run_start_date_YYYYMMDD}-${job_stop_date_YYYYMMDD}.json" || echo runlog.json not found
     
     # archive
     date_string=$(printf "%04d%02d_%04d%02d" $job_start_year $job_start_month $job_stop_year $job_stop_month)
