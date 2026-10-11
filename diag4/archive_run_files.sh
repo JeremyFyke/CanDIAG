@@ -114,6 +114,7 @@ if (( with_dump_rs == 1 )); then
     export suffix_list=$canesm_dump_histRS_suffix_list
     export prefix_list=${uxxx}
     export runid
+    data_directory=${RUNPATH}
     filelist_name=tmp_arch_rs_filelist
     start_arg=$(printf "%04d:%02d" $job_start_year $job_start_month)
     stop_arg=$(printf "%04d:%02d" $job_stop_year $job_stop_month)
@@ -121,6 +122,18 @@ if (( with_dump_rs == 1 )); then
 
     #   - now extract file entries into shellvar
     files2archive=$(get_file_entries $filelist_name)
+
+    # Get the rtds files into the restart bundles (in addition to the times series archive)
+    #
+    # TODO: for time efficiency reasons, the data_file_lists function is call here, but
+    # this is FAR from the most optimal method. But I'll advice to keep it like this until
+    # a full refactor of make_file_name_list and data_file_lists is done. 
+    # Nicolas L. 2026-09-28
+    #
+    data_file_lists $runid ${RUNPATH} --start=${start_arg} --stop=${stop_arg}
+    if ! is_zero_size sc_rtd_files; then
+        files2archive="${files2archive} $(cat sc_rtd_files)"
+    fi
 
     # archive
     date_string=$(printf "%04d_m%02d" $job_stop_year $job_stop_month)
