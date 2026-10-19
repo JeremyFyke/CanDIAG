@@ -1,0 +1,85 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.AERday}
+  reuse: hourly
+  variables:
+  - ua10:
+      dag:
+          - name: ua_sel10
+            function: xr.self.sel
+            args: [ua]
+            kwargs:
+              plev: ${plev.p10}
+          - function: rename
+            args: [ua_sel10]
+            kwargs: {name: ua10}
+      metadata:
+        long_name: "Eastward Wind at 10hPa"
+        units: "m s-1"
+        cell_methods: "time: mean"
+
+  - zg10:
+      dag:
+          - name: zg_sel10
+            function: xr.self.sel
+            args: [zg]
+            kwargs:
+              plev: ${plev.p10}
+          - function: rename
+            args: [zg_sel10]
+            kwargs: {name: zg10}
+      metadata:
+        long_name: "Geopotential Height at 10hPa"
+        units: "m"
+        cell_methods: "time: mean"
+
+  - zg100:
+      dag:
+          - name: zg_sel100
+            function: xr.self.sel
+            args: [zg]
+            kwargs:
+              plev: ${plev.p100}
+          - function: rename
+            args: [zg_sel100]
+            kwargs: {name: zg100}
+      metadata:
+        long_name: "Geopotential Height at 100hPa"
+        units: "m"
+        cell_methods: "time: mean"
+
+  - zg500:
+      dag:
+          - name: zg_sel500
+            function: xr.self.sel
+            args: [zg]
+            kwargs:
+              plev: ${plev.p500}
+          - function: rename
+            args: [zg_sel500]
+            kwargs: {name: zg500}
+      metadata:
+        long_name: "Geopotential Height at 500hPa"
+        units: "m"
+        cell_methods: "time: mean"
+
+  - zg1000:
+      dag:
+          - name: zg_sel1000
+            function: xr.self.sel
+            args: [zg]
+            kwargs:
+              plev: ${plev.p1000}
+          - function: rename
+            args: [zg_sel1000]
+            kwargs: {name: zg1000}
+      metadata:
+        long_name: "Geopotential Height at 1000hPa"
+        units: "m"
+        cell_methods: "time: mean"

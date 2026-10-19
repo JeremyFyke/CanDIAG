@@ -1,0 +1,55 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.CFday}
+  reuse: hourly
+  variables:
+  - hur700:
+      dag:
+          - name: hur_sel700
+            function: xr.self.sel
+            args: [hur]
+            kwargs:
+              plev: ${plev.p700}
+          - function: rename
+            args: [hur_sel700]
+            kwargs: {name: hur700}
+      metadata:
+        long_name: "Air Temperature"
+        units: "%"
+        cell_methods: "time: mean"
+
+  - ta700:
+      dag:
+          - name: ta_sel700
+            function: xr.self.sel
+            args: [ta]
+            kwargs:
+              plev: ${plev.p700}
+          - function: rename
+            args: [ta_sel700]
+            kwargs: {name: ta700}
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+
+  - wap500:
+      dag:
+          - name: wap_sel500
+            function: xr.self.sel
+            args: [wap]
+            kwargs:
+              plev: ${plev.p500}
+          - function: rename
+            args: [wap_sel500]
+            kwargs: {name: wap500}
+      metadata:
+        long_name: "Pressure Tendency"
+        units: "Pa s-1"
+        cell_methods: "time: mean"

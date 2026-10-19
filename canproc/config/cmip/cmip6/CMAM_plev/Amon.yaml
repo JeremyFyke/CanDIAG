@@ -1,0 +1,60 @@
+setup:
+  stages:
+  - daily
+  - monthly
+
+monthly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Amon}
+  reuse: daily
+  variables:
+  - ta:  #plev63
+      metadata:
+        long_name: "Air Temperature"
+        units: "K"
+        cell_methods: "time: mean"
+  - ua:
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - va:
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: mean"
+  - zg:
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: mean"
+  #- CO2:
+  #    rename: co2
+  #    scale: 28.970/44.011*1E6
+  #    dag:
+  #        - name: co2_sel19
+  #          function: xr.self.sel
+  #          args: [CO2]
+  #          kwargs:
+  #            plev: ${plev.plev63}
+  #    metadata:
+  #      long_name: "Mole Fraction of CO2"
+  #      units: "mol mol-1"
+  #      cell_methods: "time: mean"
+  - hur:
+       metadata:
+        long_name: "Relative Humidity"
+        units: "%"
+        cell_methods: "time: mean"
+  - hus:
+      metadata:
+        long_name: "Specific Humidity"
+        units: "1"
+        cell_methods: "time: mean"
+  - wap:
+      metadata:
+        long_name: "Omega (=dp/dt)"
+        units: "Pa s-1"
+        cell_methods: "time: mean"
