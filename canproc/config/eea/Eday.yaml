@@ -1,0 +1,16 @@
+setup:
+  stages:
+  - daily
+
+daily:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.Eday}
+  variables:
+  - PWAT:
+      rename: prw
+      metadata:
+        long_name: "Water Vapor Path"
+        units: "kg m-2"
+        cell_methods: "time: mean"

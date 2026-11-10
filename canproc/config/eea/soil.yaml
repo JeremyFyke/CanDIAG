@@ -1,0 +1,74 @@
+# this version applies DZG and candiag.py to fix level -> sdepth coordinate values and dimension labelling
+setup:
+  stages:
+   - daily
+
+daily:
+  variables:
+    - WGL:
+        chunks: ${chunks.chunk_3ds_t4}
+        metadata:
+          long_name: "Liquid Water Content of Soil Layer"
+          units: "kg m-2"
+        destination: null
+    - mrsll: # Eday.yaml
+        branch: WGL
+        metadata:
+          long_name: "Liquid Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}
+        dag:
+         - function: rename
+           args: [mrsll]
+           kwargs: {name: mrsll}
+    - WGF:
+        chunks: ${chunks.chunk_3ds_t4}
+        metadata:
+          long_name: "Frozen Water Content of Soil Layer"
+          units: "kg m-2"
+        destination: null
+    - mrsfl: # Eday.yaml
+        branch: WGF
+        metadata:
+          long_name: "Frozen Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"        
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}
+        dag:
+         - function: rename
+           args: [mrsfl]
+           kwargs: {name: mrsfl}
+    - mrsol: # Eday.yaml
+        compute: "mrsll + mrsfl"
+        metadata:
+          long_name: "Total Water Content of Soil Layer"
+          units: "kg m-2"
+          cell_methods: "time: mean"   
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.Eday}
+    - mrsos: # day.yaml
+        dag:
+         - function: xr.self.isel
+           args: [mrsol]
+           kwargs: {sdepth: 0}
+           name: mrsos_top_level
+         - function: rename
+           args: [mrsos_top_level]
+           kwargs: {name: mrsos}      
+        metadata:
+         long_name: "Moisture in Upper Portion of Soil Column"
+         units: "kg m-2"
+         cell_methods: "time: mean"
+        writer:
+          function: to_netcdf
+          kwargs:
+            template: ${cmor_filename.day}     

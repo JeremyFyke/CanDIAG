@@ -1,0 +1,27 @@
+setup:
+  stages:
+  - 6hourly
+
+6hourly:
+  writer:
+    function: to_netcdf
+    kwargs:
+      template: ${cmor_filename.6hrPlevPt}
+  variables:
+  - GZ:
+      chunks: ${chunks.chunk_3d_t4}
+      destination: null
+  - zg7h:
+      dag:
+          - name: gz_sel7h
+            function: xr.self.sel
+            args: [GZ]
+            kwargs:
+              plev: ${plevs.plev7h}
+          - function: rename
+            args: [gz_sel7h]
+            kwargs: {name: zg7h}
+      metadata:
+        long_name: "Geopotential Height"
+        units: "m"
+        cell_methods: "time: point"

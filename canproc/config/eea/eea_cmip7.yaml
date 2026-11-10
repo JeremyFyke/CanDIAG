@@ -1,0 +1,48 @@
+setup:
+  # define where the output files for each stage will be written too.
+  # This is relative to the "output_directory" parameter
+  output_directories:
+    6hourly: "diags/6hourly"
+    3hourly: "diags/3hourly"
+    daily: "diags/daily"
+
+  canesm_version: "6.0"
+  file_format: "netcdf4"
+  source: "{input}/agcm_output_*/{variable}.nc"
+
+  chunks:
+    chunk_3d_t4: {time: 4, lat: -1, lon: -1, alevel: -1}
+    chunk_3ds_t4: {time: 4, lat: -1, lon: -1, sdepth: -1}
+
+  loader:
+    function: open_mfdataset
+    args: [source]
+    kwargs:
+      engine: h5netcdf
+      parallel: True
+      use_cftime: True
+      chunks: {time: 96}  # default chunks - can be overwritten by variable level `chunks` parameter
+      shift_time: True      # shift times backward to midpoint values to avoid end of year wrapping (eg last point in 2020-01-01 00:00:00 instead of 2019:12-31 12:00:00)
+      set_coords: ["alevel", "ap", "b", "alevel_bnd"]
+      coords: minimal       # Avoid broadcasting coords (and variables that will be coords) along time dimension
+      data_vars: minimal    # Only data_vars/coords in which the dimension already appears are included.
+      compat: override      # Pick the data from the first file and skip the checks
+
+  cmor_filename:
+    3hrPt: "{variable}_3hrPt.nc"
+    6hrLev: "{variable}_6hrLev.nc"
+    day: "{variable}_day.nc"
+    soil: "{variable}.nc"
+    Eday: "{variable}_Eday.nc"
+    6hrPlev: "{variable}_6hrPlev.nc"
+    6hrPlevPt: "{variable}_6hrPlevPt.nc"
+
+# Custom Pipelines
+pipelines:
+  - ../cmip/generated_info.yaml
+  - ../cmip/encoding.yaml
+  - 3hrPt.yaml
+  - 6hr.yaml
+  - day.yaml
+  - Eday.yaml
+  - soil.yaml

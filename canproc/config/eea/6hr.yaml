@@ -1,0 +1,72 @@
+setup:
+  stages:
+  - 6hourly
+
+6hourly:
+  resample: 6h
+  variables:
+  - PCPI:
+      rename: pr
+      metadata:
+        long_name: "Total Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - PN:
+      rename: psl
+      scale: 100.0
+      metadata:
+        long_name: "Sea Level Pressure"
+        units: "Pa"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - SUL:
+      rename: uas
+      metadata:
+        long_name: "Eastward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - SVL:
+      rename: vas
+      metadata:
+        long_name: "Northward Near-Surface Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlevPt}' } }
+  - UU:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: ua
+      metadata:
+        long_name: "Eastward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrLev}' } }
+  - VV:
+      chunks: ${chunks.chunk_3d_t4}
+      rename: va
+      metadata:
+        long_name: "Northward Wind"
+        units: "m s-1"
+        cell_methods: "time: point"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrLev}' } }
+
+  - 6H02:
+      destination: null
+      metadata:
+        long_name: "Total Liquid Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - 6H03:
+      destination: null
+      metadata:
+        long_name: "Snow Precipitation Rate"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+  - pr:
+      compute: '"6H02"+"6H03"'
+      metadata:
+        long_name: "Total Precipitation Rate including both liquid and solid phases"
+        units: "kg m-2 s-1"
+        cell_methods: "time: mean"
+      writer: { function: to_netcdf, kwargs: { template: '${cmor_filename.6hrPlev}' } }
