@@ -326,7 +326,7 @@
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
-    gsvars="ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX"
+    gsvars="ELIT OLIT ELCC ELCG PLCL RNEW CAPX"
     GSVARS=`fmtselname $gsvars`
     echo "C*SELECT  STEPS $t1 $t2 $t3 LEVS-9100 1000 NAME$GSVARS" | ccc select npakgg $gsvars || true
 
@@ -519,7 +519,7 @@ fi
     fi
 
     if [ -s ELIT ] ; then
-      statsav ELIT OLIT ELCC ELCG PLCL RNEW RSNW CAPX new_gp new_xp $stat2nd
+      statsav ELIT OLIT ELCC ELCG PLCL RNEW CAPX new_gp new_xp $stat2nd
     fi
 
     if [ -s ELNI ] ; then
