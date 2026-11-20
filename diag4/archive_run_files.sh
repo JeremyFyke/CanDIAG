@@ -107,6 +107,20 @@ if (( with_dump_rs == 1 )); then
         bail "canesm_dump_histRS_suffix_list or model specific lists (common, agcm, ocean) not defined!"
     fi 
 
+    # Get the rtds files into the restart bundles (in addition to the times series archive)
+    #
+    # TODO: for time efficiency reasons, the data_file_lists function is call here, but
+    # this is FAR from the most optimal method. But I'll advice to keep it like this until
+    # a full refactor of make_file_name_list and data_file_lists is done. 
+    # Nicolas L. 2026-09-28
+    #
+    start_arg=${job_start_YYYY}":"${job_start_MM}
+    stop_arg=${job_stop_YYYY}":"${job_stop_MM}
+    data_file_lists $runid ${RUNPATH} --start=${start_arg} --stop=${stop_arg}
+    if ! is_zero_size sc_rtd_files; then
+        files2archive="${files2archive} $(cat sc_rtd_files)"
+    fi
+
     # archive
     date_string=${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
     time_stamp=$(date -u +%Y%j%H%M)

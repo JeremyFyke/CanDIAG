@@ -86,7 +86,7 @@
   ncout="${output_dir}"
 
   # if this is the first loop, the check can be skipped
-  if [ $job_start_year -ne $run_start_year ]; then
+  if [ $job_start_year -ne $run_start_year ] && [ -e "${ncout}/${project_root}" ]; then
 
     declare -A before
     variant_id_patt="r?i?p?f?"
